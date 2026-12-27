@@ -1,3 +1,9 @@
+## 5.5.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `MinimalTooltip` says the same. On the web it heard it twice.
+
 ## 5.5.0
 
 ### Added
@@ -28,6 +34,11 @@
 - The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
   are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
   grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A `showMinimalActionSheet` with more actions than fit scrolls between its title and Cancel. It ran off the screen,
+  with Cancel out of reach and its title behind the clock.
+- The hint of an empty `MinimalMultiSelect` stands whole; it was cut after a few letters.
+- A bottom sheet with a long content, over the keyboard, keeps clear of a phone's status bar. Its title went behind the
+  clock.
 
 ## 5.4.0
 
@@ -505,3 +516,4 @@ Run `dart fix --apply` first: it makes the renames below. Then:
 - First release of Minimal as a package; the theme; the knobs; the parts; behaviour from ui_core; every size of
   screen; states at idle size; text entry built one way; sign-in buttons; the host library; Geist and Geist Mono
   bundled (SIL OFL 1.1), loaded by `minimalLoadFonts()`.
+

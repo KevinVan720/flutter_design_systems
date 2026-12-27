@@ -188,12 +188,6 @@ extension _Settings on _WorkspaceState {
       },
     );
     if (!phone) return page;
-    return PopScope<Object?>(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) go(Place.today);
-      },
-      child: page,
-    );
+    return StintBack.place(onBack: () => go(Place.today), child: page);
   }
 }

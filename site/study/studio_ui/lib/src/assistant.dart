@@ -1,38 +1,31 @@
 part of '../stint_studio.dart';
 
 extension _Assistant on _WorkspaceState {
-  // The page ends above the keyboard, so the screen needn't.
-  Widget assistant() => AboveKeyboard(
-    child: MediaQuery.removeViewInsets(
-      context: context,
-      removeBottom: true,
-      child: StudioScreen(
-        topBar: ListenableBuilder(
-          listenable: c.assistant,
-          builder: (_, _) => StudioAppBar(
-            title: Text(w.assistant),
-            automaticallyImplyLeading: false,
-            actions: [
-              if (c.assistant.entries.isNotEmpty)
-                StudioIconButton(
-                  icon: const Icon(LucideIcons.squarePen),
-                  tooltip: w.newChat,
-                  onPressed: c.assistant.newChat,
-                ),
-              command,
-            ],
-          ),
-        ),
-        scroll: false,
-        fullBleed: true,
-        body: c.state == DataState.ready
-            ? AssistantPage(model: c, kit: const _StudioAssistant())
-            : Padding(
-                padding: EdgeInsets.all(_StudioAssistant.margin(context)),
-                child: data(SizedBox.shrink),
-              ),
+  Widget assistant() => StudioScreen(
+    topBar: ListenableBuilder(
+      listenable: c.assistant,
+      builder: (_, _) => StudioAppBar(
+        title: Text(w.assistant),
+        automaticallyImplyLeading: false,
+        actions: [
+          if (c.assistant.entries.isNotEmpty)
+            StudioIconButton(
+              icon: const Icon(LucideIcons.squarePen),
+              tooltip: w.newChat,
+              onPressed: c.assistant.newChat,
+            ),
+          command,
+        ],
       ),
     ),
+    scroll: false,
+    fullBleed: true,
+    body: c.state == DataState.ready
+        ? AssistantPage(model: c, kit: const _StudioAssistant())
+        : Padding(
+            padding: EdgeInsets.all(_StudioAssistant.margin(context)),
+            child: data(SizedBox.shrink),
+          ),
   );
 }
 

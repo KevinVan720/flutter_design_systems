@@ -836,6 +836,9 @@ class PixelNavigationRail extends StatelessWidget {
 /// An app's places round its pages, as its window's width asks: a bar along
 /// the foot under 600, a rail to 1024, a column of rows past it.
 ///
+/// While a phone's keyboard is up the page ends at its top. The bar stays
+/// where it is, under the keyboard.
+///
 /// {@category Navigation}
 class PixelScaffold extends StatelessWidget {
   /// The app's places round its own [body].
@@ -1001,6 +1004,7 @@ class PixelScaffold extends StatelessWidget {
     final pages = branches;
     final Widget shell = pages != null
         ? RawAdaptiveShell.branches(
+            resizeToAvoidBottomInset: true,
             navigationMotion: theme.motion.travel(4),
             modeForWidth: modeForWidth,
             showNavigation: showNavigation,
@@ -1020,6 +1024,7 @@ class PixelScaffold extends StatelessWidget {
             branches: pages,
           )
         : RawAdaptiveShell(
+            resizeToAvoidBottomInset: true,
             navigationMotion: theme.motion.travel(4),
             modeForWidth: modeForWidth,
             showNavigation: showNavigation,

@@ -1997,26 +1997,34 @@ class CyberdeckAvatar extends StatelessWidget {
               child: Center(
                 child:
                     child ??
-                    Text(
-                      theme.textTheme.lettering.capitals
-                          // Each letter on its own: initials are not a word.
-                          ? [
-                              for (final letter in (initials ?? '').characters)
-                                upperCaseFor(
-                                  letter,
-                                  Localizations.maybeLocaleOf(context),
-                                ),
-                            ].join()
-                          : initials ?? '',
-                      style: cyberdeckTextOf(
-                        theme.textTheme.mono.copyWith(
-                          // By default a third of the size, kept between 11
-                          // and 18 px; a text style's size as given.
-                          fontSize: (size * 0.35).clamp(11.0, 18.0),
-                          fontWeight: FontWeight.w700,
-                          color: layered.foregroundColor ?? c.text,
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: size / 8),
+                      // Large text stays inside the tile.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          theme.textTheme.lettering.capitals
+                              // Each letter on its own: initials are not a word.
+                              ? [
+                                  for (final letter
+                                      in (initials ?? '').characters)
+                                    upperCaseFor(
+                                      letter,
+                                      Localizations.maybeLocaleOf(context),
+                                    ),
+                                ].join()
+                              : initials ?? '',
+                          style: cyberdeckTextOf(
+                            theme.textTheme.mono.copyWith(
+                              // By default a third of the size, kept between 11
+                              // and 18 px; a text style's size as given.
+                              fontSize: (size * 0.35).clamp(11.0, 18.0),
+                              fontWeight: FontWeight.w700,
+                              color: layered.foregroundColor ?? c.text,
+                            ),
+                            layered.textStyle,
+                          ),
                         ),
-                        layered.textStyle,
                       ),
                     ),
               ),
@@ -2063,21 +2071,26 @@ class CyberdeckAvatarGroup extends StatelessWidget {
   final CyberdeckStyle? style;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: spacing,
-    runSpacing: spacing,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: [
-      ...avatars,
-      if (overflowCount > 0)
-        CyberdeckAvatar(
-          initials:
-              '+${RawWidgetsLocalizations.of(context).formatDecimal(overflowCount)}',
-          size: size,
-          style: style,
-        ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final rest = RawWidgetsLocalizations.of(context)
+        .formatDecimal(overflowCount);
+    return RawWrap(
+      spacing: spacing,
+      runSpacing: spacing,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        ...avatars,
+        if (overflowCount > 0)
+          CyberdeckAvatar(
+            // The sign before the figure right to left too.
+            initials: '\u2066+$rest\u2069',
+            semanticLabel: '+$rest',
+            size: size,
+            style: style,
+          ),
+      ],
+    );
+  }
 }
 
 /// A compact 45° cut numeric count badge in Share Tech Mono.

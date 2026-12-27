@@ -1,3 +1,9 @@
+## 5.7.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `TermTooltip` says the same. On the web it heard it twice.
+
 ## 5.7.0
 
 ### Added
@@ -21,6 +27,12 @@
 - The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
   are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
   grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A page in `TermScaffold` and a `TermScreen` end at the top of a phone's keyboard, so a field at the foot stays in
+  sight. An app that padded the page for the keyboard itself has the room twice until it takes that out.
+- `TermTopBar` keeps clear of a phone's status bar, its background behind it, and a page under one hears that the room
+  is taken. An app that padded the bar for it takes that out; one in a `SafeArea` stays as it is.
+- A `TermPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in a
+  preview. It asked the device alone.
 - A `TermTopBar` title with no subtitle ends before the actions; a long one, or larger text, ran under them.
 - A long line of Chinese or Japanese in a narrow `TermListTile` wraps between its letters; it was cut.
 - A `TermListTile` measures a `SizedBox` with a width at its start and end: words beside an app's own mark wrapped as
@@ -551,3 +563,4 @@ Run `dart fix --apply` first: it makes the renames below. Then:
 - First release; `TermThemeData.from(palette, accentSlot:, accent:)` holds the accent to 4.5:1 (`termReadable` pulls
   a colour until it does); `TermThemeData` with night, paper and monochrome presets, `copyWith`, `lerp` and value
   equality; tap floors on the lattice; open lists by the keys.
+

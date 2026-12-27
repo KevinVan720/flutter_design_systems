@@ -7,7 +7,6 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -216,9 +215,7 @@ class SketchPageRoute<T> extends RawPageRoute<T> {
 class _SketchPageRoute<T> extends PageRoute<T> {
   _SketchPageRoute(SketchPage<T> page) : super(settings: page);
 
-  PageTransitionsBuilder get _builder =>
-      sketchPageTransitions[defaultTargetPlatform] ??
-      const SketchPageTransitionsBuilder();
+  static const _builder = SketchPageTransitionsBuilder();
 
   @override
   Color? get barrierColor => null;
@@ -252,11 +249,6 @@ class _SketchPageRoute<T> extends PageRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => _builder.buildTransitions<T>(
-    this,
-    context,
-    animation,
-    secondaryAnimation,
-    child,
-  );
+  ) => (sketchPageTransitions[RawPlatformScope.of(context)] ?? _builder)
+      .buildTransitions<T>(this, context, animation, secondaryAnimation, child);
 }

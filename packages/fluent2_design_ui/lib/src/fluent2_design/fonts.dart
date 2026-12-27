@@ -24,8 +24,8 @@ String fluent2FontFamily(String family) => fluent2FontPackage == null
     ? family
     : 'packages/$fluent2FontPackage/$family';
 
-/// The typeface of code, whose letters are all as wide: a browser has none of
-/// its own to give. One weight, Latin only.
+/// The typeface of code, monospaced: a browser has none of its own to give. One
+/// weight, Latin only.
 const String fluent2CodeFamily = 'Cascadia Mono';
 
 /// The typefaces Fluent 2 bundles, by family, each file's name under

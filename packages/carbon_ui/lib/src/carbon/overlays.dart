@@ -6,6 +6,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -318,6 +319,7 @@ class _ModalClose extends StatelessWidget {
 // Carbon's modal foot (`.cds--modal-footer.cds--btn-set`): 64 high, the
 // keys sharing it (one alone takes the end half), each 64 high with its
 // words 15 down from the top and 16 in, a 1 px `button-separator` between.
+// Where a share would break a word they stand one under the other.
 class _ModalFoot extends StatelessWidget {
   const _ModalFoot({required this.actions});
 
@@ -342,52 +344,178 @@ class _ModalFoot extends StatelessWidget {
         primaryButtonStyle: over(theme.primaryButtonStyle),
         textButtonStyle: over(theme.textButtonStyle),
       ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 64),
-        child: IntrinsicHeight(
-          child: CustomPaint(
-            foregroundPainter: _SeparatorPainter(
-              theme.colors.buttonSeparator,
-              actions.length < 2 ? 0 : actions.length,
-              Directionality.of(context),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (actions.length == 1) const Spacer(),
-                for (final a in actions) Expanded(child: a),
-              ],
-            ),
-          ),
-        ),
+      child: _ButtonSet(
+        separator: theme.colors.buttonSeparator,
+        children: actions,
       ),
     );
   }
 }
 
-class _SeparatorPainter extends CustomPainter {
-  const _SeparatorPainter(this.color, this.count, this.textDirection);
+// The keys side by side, equally wide and as tall as the tallest, [separator]
+// over the last pixel of each but the last. Where a share is narrower than a
+// key's longest word they take the whole width, one under the other, the last
+// (the confirming one) on top, as [RawActionBar] stacks them.
+class _ButtonSet extends MultiChildRenderObjectWidget {
+  const _ButtonSet({required this.separator, required super.children});
 
-  final Color color;
-  final int count;
-  final TextDirection textDirection;
+  final Color separator;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    if (count < 2) return;
-    final p = Paint()..color = color;
-    for (var i = 1; i < count; i++) {
-      final x = size.width * i / count;
-      final at = textDirection == TextDirection.rtl ? x : x - 1;
-      canvas.drawRect(Rect.fromLTWH(at, 0, 1, size.height), p);
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderButtonSet(separator, Directionality.of(context));
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderButtonSet renderObject,
+  ) => renderObject
+    ..separator = separator
+    ..textDirection = Directionality.of(context);
+}
+
+class _ButtonSetParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderButtonSet extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _ButtonSetParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _ButtonSetParentData> {
+  _RenderButtonSet(this._separator, this._textDirection);
+
+  static const double _least = 64;
+
+  Color _separator;
+  set separator(Color value) {
+    if (value == _separator) return;
+    _separator = value;
+    markNeedsPaint();
+  }
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _ButtonSetParentData) {
+      child.parentData = _ButtonSetParentData();
+    }
+  }
+
+  double get _widestWord => getChildrenAsList().fold(
+    0,
+    (width, key) => math.max(width, key.getMinIntrinsicWidth(double.infinity)),
+  );
+
+  // One key alone takes half.
+  int get _shares => math.max(2, childCount);
+
+  bool _stacks(double width) =>
+      _widestWord > width / _shares + precisionErrorTolerance;
+
+  double _heightOf(RenderBox key, double width) =>
+      math.max(_least, key.getMaxIntrinsicHeight(width));
+
+  double _heightAt(double width) {
+    final keys = getChildrenAsList();
+    return _stacks(width)
+        ? keys.fold(0, (height, key) => height + _heightOf(key, width))
+        : keys.fold(
+            _least,
+            (height, key) => math.max(height, _heightOf(key, width / _shares)),
+          );
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) => _widestWord;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _shares *
+      getChildrenAsList().fold(
+        0,
+        (width, key) =>
+            math.max(width, key.getMaxIntrinsicWidth(double.infinity)),
+      );
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _heightAt(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _heightAt(width);
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      defaultComputeDistanceToHighestActualBaseline(baseline);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.constrain(
+    Size(constraints.maxWidth, _heightAt(constraints.maxWidth)),
+  );
+
+  @override
+  void performLayout() {
+    final width = constraints.maxWidth;
+    size = computeDryLayout(constraints);
+    final keys = getChildrenAsList();
+    if (_stacks(width)) {
+      var y = 0.0;
+      for (final key in keys.reversed) {
+        final height = _heightOf(key, width);
+        key.layout(BoxConstraints.tightFor(width: width, height: height));
+        _place(key, Offset(0, y));
+        y += height;
+      }
+      return;
+    }
+    final share = width / _shares;
+    // From the end edge back, so that one key alone stands at the end.
+    for (final (i, key) in keys.reversed.indexed) {
+      key.layout(BoxConstraints.tightFor(width: share, height: size.height));
+      _place(
+        key,
+        Offset(
+          _textDirection == TextDirection.rtl
+              ? share * i
+              : width - share * (i + 1),
+          0,
+        ),
+      );
+    }
+  }
+
+  void _place(RenderBox key, Offset at) =>
+      (key.parentData! as _ButtonSetParentData).offset = at;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    defaultPaint(context, offset);
+    if (childCount < 2) return;
+    final line = Paint()..color = _separator;
+    final stacked = _stacks(size.width);
+    for (final key in getChildrenAsList()) {
+      final at = (key.parentData! as _ButtonSetParentData).offset;
+      final box = at & key.size;
+      final Rect edge;
+      if (stacked) {
+        if (key == firstChild) continue;
+        edge = Rect.fromLTWH(0, box.bottom - 1, box.width, 1);
+      } else {
+        if (key == lastChild) continue;
+        edge = _textDirection == TextDirection.rtl
+            ? Rect.fromLTWH(box.left, 0, 1, box.height)
+            : Rect.fromLTWH(box.right - 1, 0, 1, box.height);
+      }
+      context.canvas.drawRect(edge.shift(offset), line);
     }
   }
 
   @override
-  bool shouldRepaint(_SeparatorPainter old) =>
-      old.color != color ||
-      old.count != count ||
-      old.textDirection != textDirection;
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }
 
 /// Lays [builder]'s dialog over the page on the app's root navigator: the
@@ -771,6 +899,8 @@ Future<T?> _showSheet<T>({
       CarbonMotion.of(context).sheetSpring;
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       motion: RawMotion.spring(
         dampingRatio: spring.dampingRatio,
         stiffness: spring.stiffness,

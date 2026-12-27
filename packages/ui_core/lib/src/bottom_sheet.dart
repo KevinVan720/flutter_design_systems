@@ -302,7 +302,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   final bool coversNavigationBar;
 
   /// How it opens, settles and closes: a spring ([RawMotion.spring]); a timed
-  /// token or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it.
+  /// token or [RawMotion.none] runs as [RawMotionPolicy.simulationOf] gives it.
   /// Under Reduce Motion it fades on the effects spring instead. Null:
   /// `RawMotion.spring(dampingRatio: 1, stiffness: 700)`, or the deprecated
   /// [dampingRatio] and [stiffness] when given.
@@ -895,7 +895,7 @@ class RawBottomSheetPage<T> extends Page<T> {
   final bool coversNavigationBar;
 
   /// How it opens, settles and closes: a spring ([RawMotion.spring]); a timed
-  /// token or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it.
+  /// token or [RawMotion.none] runs as [RawMotionPolicy.simulationOf] gives it.
   /// Under Reduce Motion it fades on the effects spring instead. Null:
   /// `RawMotion.spring(dampingRatio: 1, stiffness: 700)`, or the deprecated
   /// [dampingRatio] and [stiffness] when given.

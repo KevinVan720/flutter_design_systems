@@ -268,6 +268,7 @@ Future<void> showNothingActionSheet({
         RawBottomSheetRoute<NothingSheetAction>(
           motion: nothingSheetMotion,
           closeMotion: nothingSheetMotion,
+          useSafeArea: true,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           builder: (context, details) => NothingTheme(

@@ -2,6 +2,8 @@
 /// action sheet that float up as clay over a dimmed background, and a toast.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -330,6 +332,7 @@ Future<T?> showClayBottomSheet<T>({
         data: theme,
         child: _TapBeside(
           close: details.close,
+          above: _overSlab(context),
           child: _Sheet(
             title: title,
             builder: builder,
@@ -364,11 +367,23 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> {
   bool get semanticsDismissible => false;
 }
 
+// What a tall slab leaves free over it: a phone's status bar, less the corner's height it stands below the screen's
+// foot by.
+double _overSlab(BuildContext context) {
+  final top = MediaQuery.paddingOf(context).top;
+  return MediaQuery.sizeOf(context).width >= 600
+      ? top
+      : math.max(0, top - ClayTheme.of(context).shapeScheme.corners.extraLarge);
+}
+
 class _TapBeside extends StatelessWidget {
-  const _TapBeside({required this.close, required this.child});
+  const _TapBeside({required this.close, required this.child, this.above = 0});
 
   final VoidCallback close;
   final Widget child;
+
+  // The least room over [child].
+  final double above;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
@@ -377,11 +392,14 @@ class _TapBeside extends StatelessWidget {
     onTap: close,
     child: Align(
       alignment: Alignment.bottomCenter,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: () {},
-        child: child,
+      child: Padding(
+        padding: EdgeInsets.only(top: above),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: () {},
+          child: child,
+        ),
       ),
     ),
   );
@@ -623,6 +641,8 @@ class ClaySheetPage<T> extends Page<T> {
       builder: (context, details) => scoped(
         _TapBeside(
           close: details.close,
+          // A sheet's 88 % of the screen leave the room themselves.
+          above: drawer ? _overSlab(context) : 0,
           child: _PageSheet(
             drawer: drawer,
             child: Builder(builder: current),
@@ -945,11 +965,13 @@ Future<T?> showClayActionSheet<T>({
         data: theme,
         child: _TapBeside(
           close: details.close,
+          above: MediaQuery.paddingOf(context).top,
           child: _ActionSheet<T>(
             title: title,
             message: message,
             actions: actions,
             cancelLabel: cancelLabel ?? words.cancelButtonLabel,
+            scrollController: details.scrollController,
           ),
         ),
       ),
@@ -963,12 +985,16 @@ class _ActionSheet<T> extends StatelessWidget {
     required this.message,
     required this.actions,
     required this.cancelLabel,
+    required this.scrollController,
   });
 
   final String? title;
   final String? message;
   final List<ClaySheetAction<T>> actions;
   final String cancelLabel;
+
+  // The route's: a drag on the keys at their top moves the sheet.
+  final ScrollController scrollController;
 
   @override
   Widget build(BuildContext context) {
@@ -996,47 +1022,84 @@ class _ActionSheet<T> extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ClaySurface(
-                decoration: face,
-                child: Padding(
-                  padding: const EdgeInsets.all(ClaySpacing.regular),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (title != null)
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            title!,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.label.copyWith(
-                              color: c.textSecondary,
+              // More keys than fit scroll under the title, to the slab's edge.
+              Flexible(
+                child: ClaySurface(
+                  decoration: face,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(
+                      theme.shapeScheme.corners.extraLarge,
+                    ),
+                    child: RawScrollingBody(
+                      controller: scrollController,
+                      minChildHeight: clayFieldRoom(context),
+                      top: title == null && message == null
+                          ? null
+                          : Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                ClaySpacing.regular,
+                                ClaySpacing.regular,
+                                ClaySpacing.regular,
+                                ClaySpacing.small,
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (title != null)
+                                    Semantics(
+                                      header: true,
+                                      child: Text(
+                                        title!,
+                                        textAlign: TextAlign.center,
+                                        style: theme.textTheme.label.copyWith(
+                                          color: c.textSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                  if (message != null) ...[
+                                    const SizedBox(height: ClaySpacing.tight),
+                                    Text(
+                                      message!,
+                                      textAlign: TextAlign.center,
+                                      style: theme.textTheme.secondary,
+                                    ),
+                                  ],
+                                ],
+                              ),
                             ),
-                          ),
+                      child: Padding(
+                        // The rest of the gap to the title scrolls: there the first
+                        // key's shadow falls.
+                        padding: EdgeInsets.fromLTRB(
+                          ClaySpacing.regular,
+                          ClaySpacing.regular -
+                              (title == null && message == null
+                                  ? 0
+                                  : ClaySpacing.small),
+                          ClaySpacing.regular,
+                          ClaySpacing.regular,
                         ),
-                      if (message != null) ...[
-                        const SizedBox(height: ClaySpacing.tight),
-                        Text(
-                          message!,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.secondary,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final (i, a) in actions.indexed) ...[
+                              if (i > 0)
+                                const SizedBox(height: ClaySpacing.small),
+                              ClayButton(
+                                icon: a.icon,
+                                isDestructiveAction: a.isDestructiveAction,
+                                onPressed: a.enabled
+                                    ? () => navigator.pop<T>(a.value)
+                                    : null,
+                                child: a.label,
+                              ),
+                            ],
+                          ],
                         ),
-                      ],
-                      if (title != null || message != null)
-                        const SizedBox(height: ClaySpacing.regular),
-                      for (final (i, a) in actions.indexed) ...[
-                        if (i > 0) const SizedBox(height: ClaySpacing.small),
-                        ClayButton(
-                          icon: a.icon,
-                          isDestructiveAction: a.isDestructiveAction,
-                          onPressed: a.enabled
-                              ? () => navigator.pop<T>(a.value)
-                              : null,
-                          child: a.label,
-                        ),
-                      ],
-                    ],
+                      ),
+                    ),
                   ),
                 ),
               ),

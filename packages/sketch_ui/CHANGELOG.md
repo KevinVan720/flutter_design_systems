@@ -1,3 +1,9 @@
+## 5.5.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `SketchTooltip` says the same. On the web it heard it twice.
+
 ## 5.5.0
 
 ### Added
@@ -21,6 +27,10 @@
 - The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
   are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
   grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A bottom sheet with a long content, or over the keyboard, keeps clear of a phone's status bar. Its title went behind
+  the clock.
+- A `SketchPage` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in a
+  preview. It asked the device alone.
 
 ## 5.4.0
 

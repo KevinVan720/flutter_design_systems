@@ -988,6 +988,23 @@ final Map<String, DocExample> _examples = {
       child: const Text('Save'),
     ),
   ),
+  'RawWrap': (context) => const IntrinsicWidth(
+    child: RawWrap(spacing: 8, children: [Text('Ada'), Text('Kit')]),
+  ),
+  'RawTooltipSemantics': (context) => RawTooltipSemantics(
+    child: RawTooltip(
+      semanticsTooltip: 'Save',
+      tooltipBuilder: (context, animation) => const Text('Save'),
+      child: Semantics(button: true, label: 'Save', child: const Text('S')),
+    ),
+  ),
+  'RawTooltipSemantics.isRound': (context) {
+    const button = Text('S');
+    const tipped = LookTooltip(message: 'Save', child: button);
+    Widget build(BuildContext context) =>
+        RawTooltipSemantics.isRound(context) ? button : tipped;
+    return Builder(builder: build);
+  },
   'RawRadioGroupTraversal': (context) {
     String? chosen = 'Day';
     void choose(String? value) => chosen = value;
@@ -2167,5 +2184,22 @@ void main() {
     self: 'test/doc_examples_test.dart',
     examples: _examples,
     wrap: harness,
+  );
+}
+
+/// A look's tooltip, for the examples: [RawTooltip] saying [message].
+class LookTooltip extends StatelessWidget {
+  const LookTooltip({super.key, required this.message, required this.child});
+
+  final String message;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => RawTooltipSemantics(
+    child: RawTooltip(
+      semanticsTooltip: message,
+      tooltipBuilder: (context, animation) => Text(message),
+      child: child,
+    ),
   );
 }

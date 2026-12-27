@@ -1,3 +1,16 @@
+## 5.6.0
+
+### Added
+
+- `BrutalIconButton`, and a `BrutalFloatingButton` without a label, show their `tooltip` over the button while a mouse
+  rests on it or the keyboard is on it. Until now only a screen reader heard it. A `BrutalTooltip` you put round the
+  button shows in its place.
+
+### Fixed
+
+- A screen reader hears a control's name once where its `BrutalTooltip` says the same.
+- A `BrutalTooltip` in a toast no longer fails for want of an overlay: a screen reader hears its words.
+
 ## 5.5.0
 
 ### Added
@@ -24,6 +37,11 @@
 - The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
   are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
   grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A bottom sheet with a long content, or over the keyboard, keeps clear of a phone's status bar. Its title went behind
+  the clock.
+- A `BrutalPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in
+  a preview. It asked the device alone.
+- A page of `BrutalScaffold` over its bar stands right on a phone's keyboard, not the bar's height over it.
 
 ## 5.4.0
 

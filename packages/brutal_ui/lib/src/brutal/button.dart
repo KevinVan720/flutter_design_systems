@@ -13,6 +13,7 @@ import 'menu.dart';
 import 'options.dart';
 import 'shared/state_rule.dart';
 import 'shared/keyed_row.dart';
+import 'shared/named_button.dart';
 import 'shared/pointer_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -546,7 +547,8 @@ enum _IconButtonKind { framed, plain }
 /// has no frame of its own, for a bar or a cell that frames it (the app bar's
 /// actions), and inverts under a press.
 ///
-/// [tooltip] names it for a screen reader. A null [onPressed] disables it.
+/// [tooltip] names it: a slab over it while a pointer rests on it or the
+/// keyboard is on it, and to a screen reader. A null [onPressed] disables it.
 ///
 /// Reads [style]'s `fill`, `foreground`, `edge`, `minimumSize` (its height
 /// is the square's side), `fixedSize`, `alignment`, `iconSize`,
@@ -588,7 +590,8 @@ class BrutalIconButton extends StatelessWidget {
   /// The glyph, usually an [Icon].
   final Widget icon;
 
-  /// What a screen reader calls it.
+  /// What it is called: shown in a [BrutalTooltip] over it, and its name to a
+  /// screen reader.
   final String tooltip;
 
   /// Whether it is on: a text-coloured typeface with paper glyph. Null (the default)
@@ -616,7 +619,7 @@ class BrutalIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
-    return RawButton(
+    final button = RawButton(
       mouseCursor: brutalCursor([style, theme.iconButtonStyle]),
       onPressed: onPressed,
       focusNode: focusNode,
@@ -695,6 +698,7 @@ class BrutalIconButton extends StatelessWidget {
         );
       },
     );
+    return brutalNamed(context, tooltip, child: button);
   }
 
   @override
@@ -956,7 +960,7 @@ class _TrianglePainter extends CustomPainter {
 /// BrutalFloatingButton(icon: Icon(LucideIcons.plus), tooltip: 'New event', onPressed: create)
 /// ```
 class BrutalFloatingButton extends StatelessWidget {
-  /// A floating button reading [tooltip] to a screen reader.
+  /// A floating button named by [tooltip].
   const BrutalFloatingButton({
     super.key,
     required this.onPressed,
@@ -972,7 +976,8 @@ class BrutalFloatingButton extends StatelessWidget {
   /// Its icon.
   final Widget icon;
 
-  /// What a screen reader calls it (and the label, when there is none).
+  /// What it does: shown in a [BrutalTooltip] over it and its name to a screen
+  /// reader, where it has no [label].
   final String tooltip;
 
   /// Words beside the icon (usually a [Text]), making it the wide slab.
@@ -989,72 +994,73 @@ class BrutalFloatingButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
-    return RawToasterKeepClear(
-      child: RawButton(
-        mouseCursor: brutalCursor([style, theme.floatingButtonStyle]),
-        onPressed: onPressed,
-        semanticLabel: brutalTextOf(label) ?? tooltip,
-        excludeSemantics: label == null || brutalTextOf(label) != null,
-        builder: (context, states, _) {
-          final layers = [style, theme.floatingButtonStyle];
-          final layered = RawStyleOf(layers, states);
-          final face = _buttonFace(
-            theme,
-            states,
-            kind: _ButtonKind.filled,
-            destructive: false,
-            layers: layers,
-          );
-          final side = layered.minimumSize?.height ?? 64;
-          // A round key is its square; with a label, as long as its words, and
-          // as the style's sizes hold it.
-          return ConstrainedBox(
-            constraints: label == null
-                ? BoxConstraints.tight(layered.sizeOf(Size.square(side)))
-                : layered.boxOf(BoxConstraints.tightFor(height: side)),
-            child: AnimatedBrutalSurface(
-              decoration: face,
-              child: Padding(
-                padding:
-                    layered.padding(Directionality.of(context)) ??
-                    EdgeInsets.symmetric(
-                      horizontal: label == null ? 0 : BrutalSpacing.large,
+    final button = RawButton(
+      mouseCursor: brutalCursor([style, theme.floatingButtonStyle]),
+      onPressed: onPressed,
+      semanticLabel: brutalTextOf(label) ?? tooltip,
+      excludeSemantics: label == null || brutalTextOf(label) != null,
+      builder: (context, states, _) {
+        final layers = [style, theme.floatingButtonStyle];
+        final layered = RawStyleOf(layers, states);
+        final face = _buttonFace(
+          theme,
+          states,
+          kind: _ButtonKind.filled,
+          destructive: false,
+          layers: layers,
+        );
+        final side = layered.minimumSize?.height ?? 64;
+        // A round key is its square; with a label, as long as its words, and
+        // as the style's sizes hold it.
+        return ConstrainedBox(
+          constraints: label == null
+              ? BoxConstraints.tight(layered.sizeOf(Size.square(side)))
+              : layered.boxOf(BoxConstraints.tightFor(height: side)),
+          child: AnimatedBrutalSurface(
+            decoration: face,
+            child: Padding(
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  EdgeInsets.symmetric(
+                    horizontal: label == null ? 0 : BrutalSpacing.large,
+                  ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconTheme.merge(
+                    data: IconThemeData(
+                      size: layered.iconSize ?? 28,
+                      color: face.foreground,
                     ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconTheme.merge(
-                      data: IconThemeData(
-                        size: layered.iconSize ?? 28,
-                        color: face.foreground,
+                    child: icon,
+                  ),
+                  if (label != null) ...[
+                    const SizedBox(width: BrutalSpacing.medium),
+                    brutalSlot(
+                      label!,
+                      layered.text(
+                        theme.textTheme.label.copyWith(color: face.foreground),
                       ),
-                      child: icon,
+                      (w, s) => RawCapCenter(
+                        capHeightFactor: BrutalTheme.of(context)
+                            .capHeightFactor,
+                        child: Text(w, maxLines: 1, style: s),
+                      ),
+                      maxLines: 1,
                     ),
-                    if (label != null) ...[
-                      const SizedBox(width: BrutalSpacing.medium),
-                      brutalSlot(
-                        label!,
-                        layered.text(
-                          theme.textTheme.label.copyWith(
-                            color: face.foreground,
-                          ),
-                        ),
-                        (w, s) => RawCapCenter(
-                          capHeightFactor: BrutalTheme.of(context)
-                              .capHeightFactor,
-                          child: Text(w, maxLines: 1, style: s),
-                        ),
-                        maxLines: 1,
-                      ),
-                    ],
                   ],
-                ),
+                ],
               ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
+    );
+    return RawToasterKeepClear(
+      child: label == null
+          ? brutalNamed(context, tooltip, child: button)
+          : button,
     );
   }
 

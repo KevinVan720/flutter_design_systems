@@ -183,6 +183,9 @@ class StreamlineDestination {
 /// beside or over [body]. The current place's icon and name are lit from
 /// behind in the accent.
 ///
+/// While a phone's keyboard is up the page ends at its top. The bar stays
+/// where it is, under the keyboard.
+///
 /// {@category Navigation}
 class StreamlineScaffold extends StatelessWidget {
   /// A frame of [destinations] round [body].
@@ -240,6 +243,7 @@ class StreamlineScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawAdaptiveShell(
+    resizeToAvoidBottomInset: true,
     modeForWidth: modeForWidth,
     showNavigation: showNavigation,
     destinations: [

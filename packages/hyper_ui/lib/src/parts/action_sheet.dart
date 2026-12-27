@@ -207,6 +207,7 @@ Future<void> showHyperActionSheet({
       .push<HyperSheetAction>(
         RawBottomSheetRoute<HyperSheetAction>(
           coversNavigationBar: true,
+          useSafeArea: true,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           motion: HyperMotion.sheet,

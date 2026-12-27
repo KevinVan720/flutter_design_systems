@@ -1,7 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawShapeScheme, RawWidgetsLocalizations, rawFocusInView;
+    show
+        RawPlatformScope,
+        RawShapeScheme,
+        RawWidgetsLocalizations,
+        rawFocusInView;
 
 import 'app_host.dart';
 import 'knobs.dart' show NeumorphicDensity;
@@ -589,7 +593,7 @@ class NeumorphicPageRoute<T> extends PageRoute<T> {
   // The look's page change, whatever theme stands above.
   static PageTransitionsBuilder _motion(BuildContext context) =>
       NeumorphicTheme.of(context)
-          .pageTransitionBuilders[defaultTargetPlatform]!;
+          .pageTransitionBuilders[RawPlatformScope.of(context)]!;
 
   @override
   Duration get transitionDuration =>

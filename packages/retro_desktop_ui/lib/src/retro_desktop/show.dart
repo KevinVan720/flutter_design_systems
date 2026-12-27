@@ -190,7 +190,7 @@ class RetroDesktopAvatarGroup extends StatelessWidget {
   );
 
   Widget _bare(BuildContext context) =>
-      Wrap(spacing: spacing, runSpacing: spacing, children: children);
+      RawWrap(spacing: spacing, runSpacing: spacing, children: children);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

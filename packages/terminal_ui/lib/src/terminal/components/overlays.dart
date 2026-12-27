@@ -558,8 +558,7 @@ class TermTooltip extends StatelessWidget {
     // long as the spring takes to close from open, so the tip stays until
     // it has closed.
     final closing = _settleTime(spring);
-    // The message joins the child's node: one control, one node.
-    return MergeSemantics(
+    return RawTooltipSemantics(
       child: RawTooltipPlacement(
         // On the line above, the words a cell in from the screen's edges.
         placement: RawPopoverPlacement(

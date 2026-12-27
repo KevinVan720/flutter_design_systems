@@ -1,3 +1,9 @@
+## 5.8.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `NeumorphicTooltip` says the same. On the web it heard it twice.
+
 ## 5.8.0
 
 ### Added
@@ -20,6 +26,12 @@
 - The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
   are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
   grouped: 1,284. A one-time code can be typed in the reader's digits.
+- `NeumorphicScaffold` stands over a phone's keyboard with its footer, so a field at the foot of the page stays in
+  sight. An app that padded the page for the keyboard itself has the room twice until it takes that out.
+- A page of `NeumorphicScaffold` with no bar above it (a place's first page with its title, a page with none) keeps
+  clear of a phone's status bar and goes out under it as it scrolls. Its title stood behind the clock.
+- A `NeumorphicPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as
+  in a preview. It asked the device alone.
 
 ## 5.7.0
 

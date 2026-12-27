@@ -517,13 +517,7 @@ extension _TimeAndSettings on _WorkspaceState {
       ),
     );
     if (!phone) return settings;
-    return PopScope<Object?>(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) go(Place.today);
-      },
-      child: settings,
-    );
+    return StintBack.place(onBack: () => go(Place.today), child: settings);
   }
 }
 

@@ -356,15 +356,46 @@ class PixelPageRoute<T> extends PageRoute<T> {
   @override
   Duration get transitionDuration => PixelMotion.standard.frames(4);
 
+  // On its own ground: the page under it never shows through as it comes, or
+  // goes under a finger.
   @override
   Widget buildPage(
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-  ) => builder(context);
+  ) => ColoredBox(
+    color: PixelTheme.of(context).colors.background,
+    child: builder(context),
+  );
 
+  // An iPhone's swipe back from the start edge round it.
   @override
   Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    const change = _PixelPageTransitions();
+    final builder = RawPlatformScope.of(context) == TargetPlatform.iOS
+        ? const SwipeBackPageTransitionsBuilder(change)
+        : change;
+    return builder.buildTransitions<T>(
+      this,
+      context,
+      animation,
+      secondaryAnimation,
+      child,
+    );
+  }
+}
+
+class _PixelPageTransitions extends PageTransitionsBuilder {
+  const _PixelPageTransitions();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,

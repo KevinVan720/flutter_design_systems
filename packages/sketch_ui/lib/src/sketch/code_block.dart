@@ -15,8 +15,8 @@ export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 /// Code to read and copy: a command, a key, a file, or a change to one ([SketchCodeBlock.lines]). It is a sheet from a
 /// squared pad in a drawn frame, its name in the hand over it beside the copy button.
 ///
-/// It is set in Fantasque Sans Mono, a typeface with letters all as wide, that Sketch brings along: the web has none.
-/// [style] and the theme's slot set another.
+/// It is set in Fantasque Sans Mono, a monospaced typeface that Sketch brings along: the web has none. [style] and the
+/// theme's slot set another.
 ///
 /// Long lines scroll sideways together, by the arrow keys as well, or [wrap]. A line a change adds or takes away is marked over in its colour behind
 /// a `+` or a `−`, and a screen reader hears which. The copy leaves out the numbers, the signs and the lines taken away.

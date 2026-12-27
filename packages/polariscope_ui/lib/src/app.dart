@@ -374,8 +374,34 @@ class PolariscopePageRoute<T> extends PageRoute<T> {
     Animation<double> secondaryAnimation,
   ) => builder(context);
 
+  // An iPhone's swipe back from the start edge round it.
   @override
   Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    const change = _PolariscopePageTransitions();
+    final builder = RawPlatformScope.of(context) == TargetPlatform.iOS
+        ? const SwipeBackPageTransitionsBuilder(change)
+        : change;
+    return builder.buildTransitions<T>(
+      this,
+      context,
+      animation,
+      secondaryAnimation,
+      child,
+    );
+  }
+}
+
+class _PolariscopePageTransitions extends PageTransitionsBuilder {
+  const _PolariscopePageTransitions();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,

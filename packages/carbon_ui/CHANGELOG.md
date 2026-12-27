@@ -1,3 +1,9 @@
+## 5.6.1
+
+### Fixed
+
+- A screen reader hears the name of any control once where its `CarbonTooltip` says the same, not only an icon button's.
+
 ## 5.6.0
 
 ### Added
@@ -27,6 +33,12 @@
   are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
   grouped: 1,284. A one-time code can be typed in the reader's digits.
 - The number field beside a `CarbonSlider` takes the reader's digits.
+- A bottom sheet with a long content, or over the keyboard, keeps clear of a phone's status bar. Its title went behind
+  the clock.
+- The keys along a dialog's or a sheet's foot stand one under the other, the confirming one on top, where a share of its
+  width would break a word: three keys on a phone, or large text.
+- A `CarbonPage` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in a
+  preview. It asked the device alone.
 
 ## 5.5.0
 

@@ -95,7 +95,8 @@ class _BrutalLocalizationsShared extends BrutalLocalizations {
   String get selectPageLabel => _shared.selectAllButtonLabel;
 
   @override
-  String rowCount(int count) => _shared.formatDecimal(count);
+  String rowCount(int count) =>
+      '${_shared.formatDecimal(count)} ${count == 1 ? 'row' : 'rows'}';
 
   @override
   String get busyLabel => _shared.loadingLabel;

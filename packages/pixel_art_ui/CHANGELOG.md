@@ -1,3 +1,12 @@
+## 5.5.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `PixelTooltip` says the same. On the web it heard it twice.
+- The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
+- A `PixelAvatarGroup` in an `IntrinsicWidth` or a column as wide as its content takes the width it draws. It asked for
+  more, as if its avatars did not overlap.
+
 ## 5.5.0
 
 ### Added
@@ -25,6 +34,16 @@
 - The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
   are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
   grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A page in `PixelScaffold` ends at the top of a phone's keyboard, so a field at its foot stays in sight. An app that
+  padded the page for the keyboard itself has the room twice until it takes that out.
+- An iPhone's swipe from the screen's start edge goes back from a `PixelPageRoute`.
+- A bottom sheet with a long content, or over the keyboard, keeps clear of a phone's status bar. Its title went behind
+  the clock.
+- A page of a `PixelPageRoute` stands on the app's ground: the page under it no longer shows through while one comes or
+  goes.
+- A `showPixelActionSheet` with more actions than fit scrolls between its title and Cancel. It ran off the screen, with
+  Cancel out of reach.
+- A `PixelTooltip` with only a `richMessage` shows; it never came up.
 
 ## 5.4.0
 

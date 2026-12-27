@@ -1,3 +1,16 @@
+## 5.6.0
+
+### Added
+
+- `StudioIconButton`, `StudioTransportKey` and a round `StudioFloatingKey` show their `tooltip` over the key while a
+  mouse rests on it or the keyboard is on it. Until now only a screen reader heard it. A `StudioTooltip` you put round
+  the key shows in its place.
+
+### Fixed
+
+- A screen reader hears a control's name once where its `StudioTooltip` says the same.
+- A `StudioTooltip` in a toast no longer fails for want of an overlay: a screen reader hears its words.
+
 ## 5.5.0
 
 ### Added
@@ -27,6 +40,10 @@
   are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
   grouped: 1,284. A one-time code can be typed in the reader's digits.
 - A chart whose points have no labels counts them from 1, not from 0.
+- A `StudioPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in
+  a preview. It asked the device alone.
+- A bottom sheet with a long content, over the keyboard, keeps clear of a phone's status bar. Its title went behind the
+  clock.
 
 ## 5.4.0
 

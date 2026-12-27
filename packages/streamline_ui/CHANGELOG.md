@@ -1,3 +1,10 @@
+## 5.4.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `StreamlineTooltip` says the same. On the web it heard it twice.
+- The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
+
 ## 5.4.0
 
 ### Added
@@ -23,6 +30,12 @@
 - The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
   are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
   grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A page in `StreamlineScaffold` ends at the top of a phone's keyboard, so a field at its foot stays in sight. An app
+  that padded the page for the keyboard itself has the room twice until it takes that out.
+- An iPhone's swipe from the screen's start edge goes back from a `StreamlinePageRoute`.
+- A bottom sheet with a long content, or over the keyboard, keeps clear of a phone's status bar. Its title went behind
+  the clock.
+- A `StreamlineTooltip` with only a `richMessage` shows; it never came up.
 
 ## 5.3.0
 

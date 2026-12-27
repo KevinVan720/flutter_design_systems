@@ -50,6 +50,7 @@ abstract final class OneMotion {
   static const dialog = RawMotion.timed(
     duration: Duration(milliseconds: 290),
     curve: Curves.linear,
+    exact: true,
   );
 
   /// How the dialog itself comes in that time.

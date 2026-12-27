@@ -1,3 +1,14 @@
+## 5.9.1
+
+### Changed
+
+- Needs ui_core 3.18.0, which has what `FrostedTooltip` did by itself: a tooltip that repeats its control's name is
+  heard once.
+
+### Fixed
+
+- A screen reader no longer finds the words of a `FrostedTooltip` a second time while it shows. The control says them.
+
 ## 5.9.0
 
 ### Added
@@ -38,6 +49,8 @@
   1,000 or more is grouped: 1,284. A one-time code can be typed in the reader's digits.
 - `FrostedAmountField` takes the reader's own digits and decimal sign (٤٢٫٥ or 42,5) and writes them as 0 to 9 and a
   point. They were dropped.
+- A `showFrostedActionSheet` with more actions than fit scrolls between its title and Cancel. It ran off the screen,
+  with Cancel out of reach and its title behind the clock.
 
 ## 5.8.0
 

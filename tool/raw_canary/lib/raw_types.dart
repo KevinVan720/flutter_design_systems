@@ -454,6 +454,7 @@ const List<Type> rawTypes = [
   RawToolbarOverflowBuilder,
   RawTooltipFocusTrigger,
   RawTooltipPlacement,
+  RawTooltipSemantics,
   RawTour,
   RawTourBarrier,
   RawTourBarrierBuilder,
@@ -476,4 +477,5 @@ const List<Type> rawTypes = [
   RawWorkMarkBuilder,
   RawWorkMarkDetails,
   RawWorkState,
+  RawWrap,
 ];

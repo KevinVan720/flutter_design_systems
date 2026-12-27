@@ -199,6 +199,11 @@ class _SetDown extends StatelessWidget {
   );
 }
 
+/// The scroll controller of the sheet round [context], for what scrolls on it:
+/// a drag down at its top moves the sheet. Null on none.
+ScrollController? keycapSheetScroll(BuildContext context) =>
+    _SheetScroll.of(context);
+
 class _SheetScroll extends InheritedWidget {
   const _SheetScroll({required this.controller, required super.child});
 
@@ -463,6 +468,8 @@ Future<T?> showKeycapSheet<T>({
   final theme = KeycapTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       motion: RawMotion.spring(
         dampingRatio: KeycapTheme.of(context).motion.sheetSpring.dampingRatio,
         stiffness: KeycapTheme.of(context).motion.sheetSpring.stiffness,

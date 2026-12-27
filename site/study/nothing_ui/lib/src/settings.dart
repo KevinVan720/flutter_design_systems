@@ -190,12 +190,7 @@ extension _Settings on _WorkspaceState {
         ],
       ),
     );
-    return PopScope<Object?>(
-      canPop: !_settingsOver,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) go(_behind);
-      },
-      child: page,
-    );
+    if (!_settingsOver) return page;
+    return StintBack.place(onBack: () => go(_behind), child: page);
   }
 }

@@ -176,11 +176,8 @@ extension _Projects on _WorkspaceState {
     builder: (ctx, _) {
       if (c.data.plans[id] == null) return const SizedBox.shrink();
       budget.showing(id);
-      return PopScope<Object?>(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) c.openProject(null);
-        },
+      return StintBack(
+        onBack: () => c.openProject(null),
         child: LayoutBuilder(
           builder: (ctx, box) {
             if (box.maxWidth < 96) return const SizedBox.shrink();
