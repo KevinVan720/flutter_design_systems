@@ -5,6 +5,7 @@
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
 - An empty `NothingTagInput` shows its whole hint. It was cut after a few letters.
+- A screen reader hears the name of a `NothingSelect.pill` before the choice. It heard the choice alone.
 
 ## 0.2.0
 
