@@ -1,3 +1,10 @@
+## 5.4.0
+
+### Fixed
+
+- A page in `StreamlineScaffold` ends at the top of a phone's keyboard, so a field at its foot stays in sight. An app
+  that padded the page for the keyboard itself has the room twice until it takes that out.
+
 ## 5.3.0
 
 ### Added
