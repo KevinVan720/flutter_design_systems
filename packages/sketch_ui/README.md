@@ -58,9 +58,9 @@ behaviour, the toasts, and ui_core's localizations in the app's language (right 
 | Group | Parts |
 |---|---|
 | Shell and navigation | app, host, page route, page, scroll behavior, scaffold, screen, app bar, navigation bar, navigation rail, side navigation, tab bar, breadcrumb, pagination, step progress, page dots, toolbar and more |
-| Forms | button, icon button, button group, split button, link, kbd, text field, search field, password field, input group, otp field, number field, select, combobox, tag input, file upload, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | card, list tile, list group, section header, disclosure, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree, timeline, accordion, message bubble, animated rows, followed list, code block, sound bars and more |
-| Overlays | dialog, sheet, popover, hover card, tooltip, menu, context menu, tour |
+| Forms | button, icon button, button group, split button, link, kbd, text field, search field, password field, input group, otp field, number field, select, combobox, tag input, file upload, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions and more |
+| Lists and data | card, list tile, list group, section header, disclosure, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree, timeline, accordion, message bubble, animated rows, followed list, code block, sound bars, board, thumbnail and more |
+| Overlays | dialog, sheet, popover, hover card, tooltip, menu, context menu, tour, image viewer |
 | Feedback | toaster, banner, badge, tag, progress bar, spinner, skeleton, status view, meter, work mark, swap, counter, arriving text |
 | Charts | line chart, area chart, bar chart, pie chart, sparkline, scatter chart, heatmap, gauge, stat |
 
@@ -144,7 +144,7 @@ Start from a preset below, or from Sketch's own theme, and change what you need.
 ## Platforms and requirements
 
 Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core
-^3.5.0 and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself,
+^3.16.0 and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself,
 as the 5.0.0 changelog shows.
 
 ## Licence and notices

@@ -11,6 +11,7 @@ import 'kit_gallery/demos/feedback.dart';
 import 'kit_gallery/demos/foundations.dart';
 import 'kit_gallery/demos/app.dart';
 import 'kit_gallery/demos/changes.dart';
+import 'kit_gallery/demos/work.dart';
 
 /// One page of the gallery: its title and the screen it shows, in light or dark mode.
 typedef GalleryPage = ({
@@ -29,6 +30,7 @@ const List<GalleryPage> galleryPages = [
   (id: 'overlays', title: 'Dialogs and sheets', build: kitOverlaysDemo),
   (id: 'feedback', title: 'Feedback', build: kitFeedbackDemo),
   (id: 'changes', title: 'Changes in place', build: kitChangesDemo),
+  (id: 'work', title: 'Boards, pictures and confirming', build: kitWorkDemo),
   (
     id: 'foundations',
     title: 'Type, colour and the pencil',

@@ -45,16 +45,6 @@ typedef SketchChartPointRef = RawChartPointRef;
 /// {@category Charts}
 typedef SketchPieSlice = RawPieSlice;
 
-// Each series' hatch angle, so series part without colour.
-const _angles = [
-  math.pi / 4,
-  -math.pi / 4,
-  0.0,
-  math.pi / 2,
-  math.pi / 8,
-  -3 * math.pi / 8,
-];
-
 // The axes' words, at the app's text scale.
 TextStyle _labelStyle(
   BuildContext context,
@@ -117,27 +107,6 @@ void _text(
     at - Offset(painter.width * alignX, painter.height * alignY),
   );
   painter.dispose();
-}
-
-// Hatching across [rect] at [angle], [gap] apart.
-void _hatch(
-  Canvas canvas,
-  Rect rect,
-  double angle,
-  Paint pen, {
-  double gap = 5,
-}) {
-  final c = rect.center;
-  final reach = rect.longestSide;
-  canvas
-    ..save()
-    ..clipRect(rect)
-    ..translate(c.dx, c.dy)
-    ..rotate(angle);
-  for (var x = -reach; x <= reach; x += gap) {
-    canvas.drawLine(Offset(x, -reach), Offset(x, reach), pen);
-  }
-  canvas.restore();
 }
 
 abstract class _AxesPainter extends CustomPainter {
@@ -336,10 +305,10 @@ class _LinePainter extends _AxesPainter {
           canvas
             ..save()
             ..clipPath(under);
-          _hatch(
+          sketchSeriesHatch(
             canvas,
             Rect.fromLTRB(plot.left, plot.top, plot.right, base),
-            _angles[i % _angles.length],
+            sketchSeriesAngles[i % sketchSeriesAngles.length],
             Paint()
               ..color = color.withValues(alpha: 0.45)
               ..strokeWidth = 1,
@@ -575,8 +544,8 @@ class _BarPainter extends _AxesPainter {
       canvas
         ..save()
         ..clipPath(inside);
-      final angle = _angles[bar.series % _angles.length];
-      _hatch(
+      final angle = sketchSeriesAngles[bar.series % sketchSeriesAngles.length];
+      sketchSeriesHatch(
         canvas,
         rect,
         angle,
@@ -587,7 +556,7 @@ class _BarPainter extends _AxesPainter {
       );
       // The picked bar cross-hatched: a second hatch across the first.
       if (picked) {
-        _hatch(
+        sketchSeriesHatch(
           canvas,
           rect,
           angle + math.pi / 2,
@@ -739,45 +708,6 @@ class _Readout extends StatelessWidget {
   }
 }
 
-class _Swatch extends CustomPainter {
-  const _Swatch(this.color, this.angle, this.roughness);
-
-  final Color color;
-  final double angle;
-  final double roughness;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    _hatch(
-      canvas,
-      rect,
-      angle,
-      Paint()
-        ..color = color
-        ..strokeWidth = 1.2,
-      gap: 3,
-    );
-    canvas.drawPath(
-      SketchPencil.box(
-        0x7377 ^ color.toARGB32(),
-        rect.deflate(0.5),
-        wobble: 0.5 * roughness,
-        overshoot: 0,
-      ),
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = 1.2,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Swatch old) =>
-      old.color != color || old.angle != angle || old.roughness != roughness;
-}
-
 class _Legend extends StatelessWidget {
   const _Legend({required this.entries, this.style});
 
@@ -798,9 +728,9 @@ class _Legend extends StatelessWidget {
               children: [
                 CustomPaint(
                   size: const Size.square(12),
-                  painter: _Swatch(
+                  painter: SketchSeriesSwatch(
                     color,
-                    _angles[i % _angles.length],
+                    sketchSeriesAngles[i % sketchSeriesAngles.length],
                     theme.effects.line,
                   ),
                 ),
@@ -1749,10 +1679,10 @@ class _PiePainter extends CustomPainter {
         ..save()
         ..clipPath(path)
         ..drawRect(outer, Paint()..color = paper);
-      _hatch(
+      sketchSeriesHatch(
         canvas,
         outer,
-        _angles[i % _angles.length],
+        sketchSeriesAngles[i % sketchSeriesAngles.length],
         Paint()
           ..color = color.withValues(alpha: lit == i ? 0.95 : 0.7)
           ..strokeWidth = 1.4,

@@ -17,6 +17,7 @@ import 'icons.dart';
 import 'parts/words.dart';
 import 'parts/choice_faces.dart' show sketchChoiceOverlay;
 import 'parts/ink_layers.dart';
+import 'parts/spring.dart';
 import 'parts/state_wash.dart';
 import 'parts/state_bleed.dart';
 import 'parts/styled.dart';
@@ -624,6 +625,7 @@ class SketchDataTable<R> extends StatelessWidget {
     required this.cell,
     this.selectable = true,
     this.onActivate,
+    this.detailBuilder,
     this.emptyText,
     this.cellBuilder,
     this.style,
@@ -645,6 +647,11 @@ class SketchDataTable<R> extends StatelessWidget {
 
   /// Called when a row is opened (Enter, a double press).
   final ValueChanged<R>? onActivate;
+
+  /// What is inside a row; null for a row with nothing inside. A chevron at the
+  /// row's start, or the right and left arrow keys, open it below the row, over
+  /// the table's whole width. The [controller] knows which rows are open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
 
   /// What it says with no rows; null: the app's "No results".
   final String? emptyText;
@@ -700,10 +707,51 @@ class SketchDataTable<R> extends StatelessWidget {
         ),
       ),
     );
-    final table = RawDataTable<R>(
+    // The chevrons' column, at the rows' start: a finger's width.
+    final chevrons = detailBuilder == null
+        ? 0.0
+        : RawTapTargets.of(context).touch.width;
+    Widget table({double? width}) => RawDataTable<R>(
       controller: controller,
       selectable: selectable,
       onActivate: onActivate,
+      detailBuilder: detailBuilder,
+      viewportWidth: width,
+      motion: theme.motion.state,
+      // Under its row, a note in the margin's line: it starts where the row's
+      // words do.
+      detailRowBuilder: (context, row, detail, animation) => SizeTransition(
+        sizeFactor: animation,
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: chevrons / 2 - 1,
+            end: SketchSpacing.medium,
+            bottom: SketchSpacing.medium,
+          ),
+          child: SketchRule(
+            color: c.accent,
+            side: AxisDirection.left,
+            width: theme.stroke,
+            seed: 0x64657461,
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(
+                start:
+                    chevrons / 2 +
+                    1 +
+                    (selectable ? box : 0) +
+                    pad.resolve(Directionality.of(context)).left,
+                top: SketchSpacing.small,
+                bottom: SketchSpacing.small,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: sketchSlotText(detail, style: body),
+              ),
+            ),
+          ),
+        ),
+      ),
       headerBuilder: (context, column, sort, states) => SketchHandHighlight(
         color: wash(states),
         seed: 0x6864 + column.hashCode % 97,
@@ -762,6 +810,7 @@ class SketchDataTable<R> extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (chevrons > 0) SizedBox(width: chevrons),
                   if (selectable)
                     RawButton(
                       onPressed: controller.pageRows.isEmpty
@@ -847,6 +896,17 @@ class SketchDataTable<R> extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (chevrons > 0)
+                      SizedBox(
+                        width: chevrons,
+                        child: switch (row.toggleExpanded) {
+                          null => null,
+                          final toggle => _RowChevron(
+                            isOpen: row.isExpanded,
+                            onTap: toggle,
+                          ),
+                        },
+                      ),
                     if (selectable)
                       SizedBox(
                         width: box,
@@ -881,15 +941,34 @@ class SketchDataTable<R> extends StatelessWidget {
           children: [
             LayoutBuilder(
               builder: (context, constraints) {
+                // A column of numbers needs less than one of words. The width is
+                // split by the columns' shares, so the one that needs most for
+                // its share sets the least, more of it in larger text.
+                final grown = MediaQuery.textScalerOf(context).scale(16) / 16;
+                var sum = 0.0, shares = 0, share = 0.0;
+                for (final column in controller.columns) {
+                  final own = flex(column);
+                  sum += column.numeric ? 120 : 160;
+                  shares += own;
+                  share = math.max(
+                    share,
+                    (column.numeric ? 60 + 30 * grown : 80 + 40 * grown) / own,
+                  );
+                }
                 final least =
-                    160.0 * controller.columns.length + (selectable ? box : 0);
+                    math.max(sum, share * shares) +
+                    (selectable ? box : 0) +
+                    chevrons;
                 if (!constraints.hasBoundedWidth ||
                     constraints.maxWidth >= least) {
-                  return table;
+                  return table();
                 }
                 return SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  child: SizedBox(width: least, child: table),
+                  child: SizedBox(
+                    width: least,
+                    child: table(width: constraints.maxWidth),
+                  ),
                 );
               },
             ),
@@ -935,8 +1014,78 @@ class SketchDataTable<R> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      FlagProperty('selectable', value: selectable, ifTrue: 'selectable'),
+    properties
+      ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
+      ..add(ObjectFlagProperty.has('detailBuilder', detailBuilder));
+  }
+}
+
+// The chevron at a row's start, which turns down as the row opens. The row
+// itself says whether it is open, and opens by the arrow keys.
+class _RowChevron extends StatefulWidget {
+  const _RowChevron({required this.isOpen, required this.onTap});
+
+  final bool isOpen;
+  final VoidCallback onTap;
+
+  @override
+  State<_RowChevron> createState() => _RowChevronState();
+}
+
+class _RowChevronState extends State<_RowChevron> {
+  bool _hovered = false;
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = SketchTheme.of(context);
+    final c = theme.colors;
+    final turn = Directionality.of(context) == TextDirection.rtl
+        ? -math.pi / 2
+        : math.pi / 2;
+    return ExcludeSemantics(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => setState(() => _pressed = true),
+          onTapUp: (_) => setState(() => _pressed = false),
+          onTapCancel: () => setState(() => _pressed = false),
+          onTap: widget.onTap,
+          child: Center(
+            child: SizedBox.square(
+              dimension: 32,
+              child: SketchFrame(
+                seed: 0x63686576,
+                decoration: SketchDecoration(
+                  round: true,
+                  overlay: _pressed
+                      ? c.pressOverlay
+                      : _hovered
+                      ? c.hoverOverlay
+                      : null,
+                ),
+                child: Center(
+                  child: SketchSpringValue(
+                    value: widget.isOpen ? 1 : 0,
+                    spring: theme.motion.stateSpring,
+                    builder: (context, t, child) =>
+                        Transform.rotate(angle: turn * t, child: child),
+                    child: sketchGlyph(
+                      context,
+                      RawGlyph.chevronEnd,
+                      size: 18,
+                      color: _hovered || widget.isOpen ? c.text : c.textMuted,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
