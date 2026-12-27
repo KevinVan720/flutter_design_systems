@@ -3,13 +3,17 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
+import '../parts/board.dart';
 import '../parts/button.dart';
 import '../parts/card.dart';
 import '../parts/chip.dart';
 import '../parts/choices.dart';
+import '../parts/confirm.dart';
 import '../parts/dialog.dart';
+import '../parts/image_viewer.dart';
 import '../parts/kit.dart';
 import '../parts/list_tile.dart';
+import '../parts/mentions.dart';
 import '../parts/navigation.dart';
 import '../parts/progress.dart';
 import '../parts/segmented.dart';
@@ -127,6 +131,10 @@ class HyperThemeData with Diagnosticable {
     this.workMarkStyle,
     this.codeBlockStyle,
     this.soundBarsStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.imageViewerStyle,
+    this.boardStyle,
   }) : glyphs = glyphs ?? hyperGlyphs;
 
   /// The dark look: dark grey cards on a black page.
@@ -203,6 +211,10 @@ class HyperThemeData with Diagnosticable {
     HyperStyle? workMarkStyle,
     HyperStyle? codeBlockStyle,
     HyperStyle? soundBarsStyle,
+    HyperStyle? confirmStyle,
+    HyperStyle? mentionsStyle,
+    HyperStyle? imageViewerStyle,
+    HyperStyle? boardStyle,
   }) => HyperThemeData(
     colors: HyperColors.dark,
     textTheme: HyperTextTheme.from(HyperColors.dark, typeface: typeface),
@@ -277,6 +289,10 @@ class HyperThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle,
     codeBlockStyle: codeBlockStyle,
     soundBarsStyle: soundBarsStyle,
+    confirmStyle: confirmStyle,
+    mentionsStyle: mentionsStyle,
+    imageViewerStyle: imageViewerStyle,
+    boardStyle: boardStyle,
   );
 
   /// The light look: white cards on a pale grey page.
@@ -353,6 +369,10 @@ class HyperThemeData with Diagnosticable {
     HyperStyle? workMarkStyle,
     HyperStyle? codeBlockStyle,
     HyperStyle? soundBarsStyle,
+    HyperStyle? confirmStyle,
+    HyperStyle? mentionsStyle,
+    HyperStyle? imageViewerStyle,
+    HyperStyle? boardStyle,
   }) => HyperThemeData(
     colors: HyperColors.light,
     textTheme: HyperTextTheme.from(HyperColors.light, typeface: typeface),
@@ -427,6 +447,10 @@ class HyperThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle,
     codeBlockStyle: codeBlockStyle,
     soundBarsStyle: soundBarsStyle,
+    confirmStyle: confirmStyle,
+    mentionsStyle: mentionsStyle,
+    imageViewerStyle: imageViewerStyle,
+    boardStyle: boardStyle,
   );
 
   /// The greys and inks.
@@ -527,6 +551,19 @@ class HyperThemeData with Diagnosticable {
 
   /// Every [HyperSoundBars]' look.
   final HyperStyle? soundBarsStyle;
+
+  /// Every [HyperSlideToConfirm]'s and [HyperHoldToConfirm]'s look.
+  final HyperStyle? confirmStyle;
+
+  /// The list of every [HyperMentions], over [menuStyle], and its pieces'
+  /// accent.
+  final HyperStyle? mentionsStyle;
+
+  /// The buttons of every image viewer ([showHyperImageViewer]).
+  final HyperStyle? imageViewerStyle;
+
+  /// The cards of every [HyperBoard].
+  final HyperStyle? boardStyle;
 
   /// Every [HyperDisclosure]'s and [HyperAccordion]'s look.
   final HyperStyle? disclosureStyle;
@@ -730,6 +767,10 @@ class HyperThemeData with Diagnosticable {
     HyperStyle? workMarkStyle,
     HyperStyle? codeBlockStyle,
     HyperStyle? soundBarsStyle,
+    HyperStyle? confirmStyle,
+    HyperStyle? mentionsStyle,
+    HyperStyle? imageViewerStyle,
+    HyperStyle? boardStyle,
   }) => HyperThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -787,6 +828,10 @@ class HyperThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
     codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
     floatingActionButtonStyle:
         floatingActionButtonStyle ?? this.floatingActionButtonStyle,
     linkStyle: linkStyle ?? this.linkStyle,
@@ -894,6 +939,10 @@ class HyperThemeData with Diagnosticable {
     workMarkStyle,
     codeBlockStyle,
     soundBarsStyle,
+    confirmStyle,
+    mentionsStyle,
+    imageViewerStyle,
+    boardStyle,
   ];
 
   @override

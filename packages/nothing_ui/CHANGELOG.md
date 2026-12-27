@@ -1,3 +1,15 @@
+## 0.2.0
+
+- `NothingSlideToConfirm` and `NothingHoldToConfirm`, for a step that should not happen by accident. The slide's disc
+  draws out into a pill, as a thick slider does. `onConfirm` may take its time and may fail: the part shows both.
+- `NothingMentions` round a text field: people after @, commands after /, each one piece of the text on a grey of its own.
+- `NothingThumbnail` and `showNothingImageViewer`: a picture opens out of its small one on black, with all of them small
+  in a row at the foot, to turn, zoom and pull away. A tap takes the words away.
+- `NothingBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `suggestion` on `NothingTextField`: how the text could go on, fainter than what is typed.
+- `NothingDataTable.detailBuilder`: rows that open.
+- `NothingMeter.parts`: a meter of several parts in greys. The one picked takes the accent.
+
 ## 0.1.0
 
 The first release of the Nothing OS look: controls in black, white and grey, with round shapes, figures made of dots and

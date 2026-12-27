@@ -198,11 +198,21 @@ class OneSelect<T extends Object> extends StatelessWidget {
 
 /// The piece a menu's rows stand on. Not exported.
 class OneMenuPanel extends StatelessWidget {
-  /// A piece that grows as [info] says; it is simply there when null.
-  const OneMenuPanel({super.key, this.info, this.style, required this.child});
+  /// A piece that grows as [info] or [animation] says; it is simply there when
+  /// both are null.
+  const OneMenuPanel({
+    super.key,
+    this.info,
+    this.animation,
+    this.style,
+    required this.child,
+  });
 
   /// How open it is, and where it opened from.
   final RawPopoverInfo? info;
+
+  /// How open a list at a line of text is.
+  final Animation<double>? animation;
 
   /// Its look over [OneThemeData.menuStyle].
   final OneStyle? style;
@@ -219,9 +229,9 @@ class OneMenuPanel extends StatelessWidget {
     final opened = info;
     return OneOpening(
       part: part,
-      animation: opened?.animation,
+      animation: opened?.animation ?? animation,
       from: opened == null
-          ? Alignment.center
+          ? AlignmentDirectional.topStart.resolve(part.direction)
           : oneGrowsFrom(opened, part.direction),
       face: OneFace(
         fill: part.colors.menu,
