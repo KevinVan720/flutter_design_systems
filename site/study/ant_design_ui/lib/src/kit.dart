@@ -207,7 +207,9 @@ class _AntKit extends StudioKit {
     required Widget body,
     required Widget? side,
   }) => switch (page(body)) {
-    final _TalkPage talk => talk.beside(side),
+    PageEdges(child: final _TalkPage talk) => PageEdges(
+      child: talk.beside(side),
+    ),
     final alone when side == null => alone,
     _ => page(together(body, side)),
   };
