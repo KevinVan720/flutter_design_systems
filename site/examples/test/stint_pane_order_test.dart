@@ -18,10 +18,6 @@ final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
     .cast<String>()
     .toList();
 
-/// Liquid Glass opens a task over its list, as an iPhone and an iPad push a
-/// page: the task is the page, and no list stands beside it.
-const taskOverList = {'liquid_glass'};
-
 /// The panes a cycle of stops passes through, each run once, from the
 /// first pane in [paneOrder].
 List<String> runsOf(List<String> panes) {
@@ -99,8 +95,6 @@ void main() {
           // list on the leading side.
           if (sharedPages.contains(look)) {
             expect(panes, contains('detail'));
-          } else if (taskOverList.contains(look)) {
-            expect(panes, contains('body'));
           } else if (width >= 1440) {
             expect(panes, containsAll(['list', 'detail']));
             double mid(String pane) {

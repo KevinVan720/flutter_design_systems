@@ -5,6 +5,7 @@ const sharedPages = {
   'ant',
   'cupertino',
   'frosted',
+  'liquid_glass',
   'material',
   'minimal',
   'spectrum',
