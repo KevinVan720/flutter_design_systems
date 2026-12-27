@@ -594,26 +594,31 @@ class _SheetKit extends StudioKit {
           label: '$label: $name',
           onTap: open,
           excludeSemantics: true,
-          child: NeumorphicButton(
-            style: const NeumorphicStyle(
-              textStyle: WidgetStatePropertyAll(
-                TextStyle(fontSize: 15, height: 20 / 15),
-              ),
-            ),
-            onPressed: open,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 8,
-              children: [
-                Flexible(
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+          // At a row's end, with no limit to its width, the button sets one of its
+          // own, too narrow for large words.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 320),
+            child: NeumorphicButton(
+              style: const NeumorphicStyle(
+                textStyle: WidgetStatePropertyAll(
+                  TextStyle(fontSize: 15, height: 20 / 15),
                 ),
-                const Icon(LucideIcons.chevronDown, size: 16),
-              ],
+              ),
+              onPressed: open,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 8,
+                children: [
+                  Flexible(
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const Icon(LucideIcons.chevronDown, size: 16),
+                ],
+              ),
             ),
           ),
         );
