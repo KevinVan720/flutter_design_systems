@@ -7,6 +7,8 @@
 - Buttons of one size are one height: a filled, a plain and a text one. With a shape of your own in the theme (a capsule)
   a plain or text button was taller than the filled one, in a roomy density the filled one was taller, and a fixed height
   was not kept by a large plain button. A filled one out of use in a row keeps its words on one line, as it does in use.
+- The figure of a `NeumorphicStatTile` stands alone, so it no longer has the even widths of a column, which left a gap
+  round every 1.
 - A screen reader hears a control's name once where its `NeumorphicTooltip` says the same. On the web it heard it twice.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
