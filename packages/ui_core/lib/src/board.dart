@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'haptics.dart';
 import 'internal/announce.dart';
 import 'internal/option_list.dart' show RawRowReveal;
+import 'internal/own_place.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
@@ -466,7 +467,10 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
   bool _stops = false;
 
   ScrollController get _across =>
-      widget.controller ?? (_ownController ??= ScrollController());
+      widget.controller ??
+      (_ownController ??= ScrollController(
+        keepScrollOffset: keepsOwnPlace(context),
+      ));
 
   RawWidgetsLocalizations get _words => RawWidgetsLocalizations.of(context);
 

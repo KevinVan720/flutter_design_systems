@@ -26,6 +26,34 @@
 - A field in a `RawTextEntryBox` stays the same field as its `hint` comes or goes. It was built anew, so a tag field lost
   its place in the text input as the first tag came.
 
+## 3.17.1
+
+### Fixed
+
+- `RawDateField` and `RawTimeField`: what is typed is the date or the time the app gets. 06/20/2026 over 15 March 2025
+  was 15 June, and 6:30 PM over 9:45 was 6:45: the separator typed after a part that had gone on by itself went on once
+  more. It belongs to the part before now, and so does a Tab. 29 February and 31 March can be typed over any date, a day
+  the month lacks is its last day, and the app no longer hears of a month 0, or of an hour 0 on a 12-hour clock. A
+  12-hour clock takes 18:30 and 00:30 too. A whole word for AM or PM is read as one: Greek's AM ended as PM.
+- `RawDateField` and `RawTimeField`: a date or a time pasted from a phone's keyboard fills every part, or none where it
+  is in another order. A pasted 6/20/2026 filled the month over and over.
+- `RawDateField`: no error shows, and none is said, while the year is half typed.
+- `RawDateTimeField`: typing goes on from the year to the hour, and a Backspace in an empty hour back to the year.
+- `RawDateField` and `RawTimeField` in a list: scrolled out of sight while typing, they keep the focus, the keyboard and
+  what is typed.
+- In a list with a `PageStorageKey`, `RawPicker` showed another row than its value and `RawCarousel` started at its last
+  slide. So did a scrolling `RawTabBar`, a `RawTabBarView`, a `RawCodeBlock` and a `RawBoard`. Each starts at its own
+  place now. A `RawCarousel` with such a key of its own comes back to its slide, and its details and its controller say
+  so.
+- Alt, Control or Cmd with an arrow or a letter goes on to the app and the browser: Alt and the left arrow go back while
+  `RawSlider`, `RawRangeSlider`, `RawRating`, `RawDialPicker`, `RawRulerPicker`, `RawSplitView`, `RawPicker`,
+  `RawNumberField`, `RawCalendarDatePicker`, a part of a color picker, a chart, `RawPartsMeter`, `RawTree`, `RawCarousel`,
+  `RawSwipeActions`, `RawTagInput`, `RawDataTable`, `RawSlideToConfirm` or an open list of `RawSelect` has the focus. They
+  took the arrow, and a wheel Cmd+K for the letter K. So did `RawMenuBar`, `RawScrollArea`, and the bar and the rail of
+  `RawAdaptiveShell`.
+- `RawTree`: the arrows, Home, End and the space bar are a text field's own where one in a row has the focus (a file's new
+  name). They moved through the rows, closed one or selected it.
+
 ## 3.17.0
 
 ### Added

@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 
 import 'disclosure.dart';
 import 'internal/in_view.dart';
+import 'internal/key_owner.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
@@ -710,6 +711,10 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
     }
     if (!_onRow) return KeyEventResult.ignored;
     final key = event.logicalKey;
+    // Control+Home is the first row, as in a spreadsheet.
+    final ends =
+        key == LogicalKeyboardKey.home || key == LogicalKeyboardKey.end;
+    if (isShortcutHeld && !ends) return KeyEventResult.ignored;
     final rows = widget.controller.pageRows;
     if (key == LogicalKeyboardKey.arrowDown) {
       _move(_current + 1);
