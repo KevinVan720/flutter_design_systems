@@ -164,20 +164,23 @@ class _ProjectPiece extends StatelessWidget {
               const SizedBox(height: 24),
               const _Rule(),
               const SizedBox(height: 14),
-              Row(
+              // Where a name has no room beside them, the faces go under it.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 12,
+                runSpacing: 12,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(w.stageName(plan.stage), style: text.row),
-                        Text(
-                          '${w.due} ${w.shortDate(plan.end)}',
-                          style: text.quiet,
-                        ),
-                      ],
-                    ),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(w.stageName(plan.stage), style: text.row),
+                      Text(
+                        '${w.due} ${w.shortDate(plan.end)}',
+                        style: text.quiet,
+                      ),
+                    ],
                   ),
                   _Hands(['maya', ...crew.roomOf(id).members]),
                 ],
