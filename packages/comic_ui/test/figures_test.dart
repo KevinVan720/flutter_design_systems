@@ -13,6 +13,7 @@ void main() {
     ),
     loadFonts: comicLoadFonts,
     parts: {
+      'one-time code': () => const ComicInputOtp(labelText: 'Code'),
       'number field': () => ComicNumberField(value: 12, onChanged: (_) {}),
       'rating': () => ComicRating(value: 3, onChanged: (_) {}),
       'pie chart': () => const ComicPieChart(
