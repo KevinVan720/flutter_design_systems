@@ -46,6 +46,8 @@ class _CalendarState extends State<_Calendar> {
       );
       return beside
           ? Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
               children: [
                 ranges,
                 Expanded(child: days),

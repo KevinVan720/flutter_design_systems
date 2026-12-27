@@ -23,9 +23,11 @@
 /// ```
 library;
 
+import 'dart:math' as math;
 import 'dart:ui' show CheckedState, Tristate;
 
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -53,11 +55,16 @@ typedef NamedDateRangesCase = ({
 ///
 /// * in a wide window they stand one under the other beside the days, on a phone
 ///   side by side over them, the one chosen in sight;
+/// * beside the days the first name is on the line of the months' names;
+/// * the row on a phone is cut only at an edge of what it stands on, the screen,
+///   a card or a panel, and the days take the whole width of the page or stand
+///   in the middle of it;
 /// * a press chooses both days at once, and the one chosen is marked for a screen
 ///   reader;
 /// * Tab reaches them, the arrow keys move between them, Enter chooses;
 /// * nothing overflows on a small phone, with large text too;
-/// * the same in [field]: in a wide window, on a phone and on its side.
+/// * the same in [field]: in a wide window, on a phone and on its side, and two
+///   months side by side share one pair of arrows.
 void testNamedDateRanges({
   required Widget Function(Widget child, TextDirection direction) app,
   Widget Function(NamedDateRangesCase tested)? calendar,
@@ -161,6 +168,51 @@ void testNamedDateRanges({
     day: tester.getRect(find.text('15').first),
   );
 
+  // Where the first line of a text stands.
+  double lineOf(WidgetTester tester, Finder text) {
+    final RenderParagraph words = tester.renderObject(
+      find.descendant(of: text, matching: find.byType(RichText)).first,
+    );
+    return tester.getTopLeft(text).dy +
+        words.getDryBaseline(words.constraints, TextBaseline.alphabetic)!;
+  }
+
+  // The row runs out to an edge of something round it.
+  void expectRunsOut(WidgetTester tester) {
+    final RenderBox row = tester.renderObject(find.byType(RawNamedDateRanges));
+    Rect placeOf(RenderObject box, Rect rect) =>
+        MatrixUtils.transformRect(box.getTransformTo(null), rect);
+    final own = placeOf(row, Offset.zero & row.size);
+    var seen = Rect.largest;
+    var inRow = true;
+    final lefts = <double>[], rights = <double>[];
+    RenderObject inner = tester.renderObject(named('Last month'));
+    for (var box = inner.parent; box != null; inner = box, box = box.parent) {
+      // A button cuts what it shows; the row begins with its own scroll view.
+      if (box is RenderAbstractViewport) inRow = false;
+      if (inRow) continue;
+      if (box.describeApproximatePaintClip(inner) case final cut?) {
+        seen = seen.intersect(placeOf(box, cut));
+      }
+      if (box is! RenderBox) continue;
+      final place = placeOf(box, Offset.zero & box.size);
+      if (place.left < own.left) lefts.add(place.left);
+      if (place.right > own.right) rights.add(place.right);
+    }
+    Matcher atOneOf(List<double> edges) =>
+        anyOf([for (final edge in edges) moreOrLessEquals(edge, epsilon: 0.5)]);
+    expect(
+      seen.left,
+      atOneOf(lefts),
+      reason: 'the row at $own is cut at no edge',
+    );
+    expect(
+      seen.right,
+      atOneOf(rights),
+      reason: 'the row at $own is cut at no edge',
+    );
+  }
+
   bool isChosen(WidgetTester tester, String name) {
     final flags = tester
         .getSemantics(named(name))
@@ -191,6 +243,16 @@ void testNamedDateRanges({
           greaterThan(-1),
         );
       }
+      final month = RegExp(r'(oct|nov)[a-z]*\.? 2026', caseSensitive: false);
+      final line = lineOf(tester, named('Today'));
+      expect(
+        [
+          for (final found in find.textContaining(month).evaluate())
+            (lineOf(tester, find.byWidget(found.widget)) - line).abs(),
+        ],
+        contains(lessThanOrEqualTo(1)),
+        reason: "the first name is not on the line of a month's",
+      );
       expect(isChosen(tester, 'Last 7 days'), isTrue);
       expect(isChosen(tester, 'Last month'), isFalse);
       await tester.tap(named('Last month'));
@@ -219,6 +281,7 @@ void testNamedDateRanges({
           expect(name.bottom, lessThan(day.top));
         }
         expect(named('Last month').hitTestable(), findsOne);
+        expectRunsOut(tester);
         await tester.drag(named('Last month'), Offset(rtl ? -900 : 900, 0));
         await tester.pumpAndSettle();
         expect(told, isEmpty);
@@ -252,6 +315,25 @@ void testNamedDateRanges({
     expect(told, [RawDateRange(DateTime(2026, 10, 20), _today)]);
   });
 
+  if (!opens) {
+    testWidgets('the days are as wide as a phone or in its middle', (
+      tester,
+    ) async {
+      for (final width in const [360.0, 402.0, 440.0]) {
+        await show(tester, Size(width, 840), value: _lastWeek);
+        final days = [
+          for (var day = 8; day <= 14; day++)
+            tester.getCenter(find.text('$day').first).dx,
+        ];
+        expect(
+          days.reduce(math.min),
+          moreOrLessEquals(width - days.reduce(math.max), epsilon: 2),
+          reason: 'the days leave room on one side of a page of $width',
+        );
+      }
+    }, variant: phones);
+  }
+
   testWidgets('named ranges fit a small phone', (tester) async {
     for (final textScale in const [1.0, 2.0]) {
       for (final direction in TextDirection.values) {
@@ -281,6 +363,21 @@ void testNamedDateRanges({
         '${window.width.toInt()} x ${window.height.toInt()}', (tester) async {
       final told = await pump(tester, field, window, value: _lastWeek);
       await open(tester);
+      final row = find.descendant(
+        of: find.byType(RawNamedDateRanges),
+        matching: find.byType(Scrollable),
+      );
+      if (row.evaluate().isNotEmpty) expectRunsOut(tester);
+      final semantics = tester.ensureSemantics();
+      final backs = find.semantics.byLabel(
+        RegExp('previous month', caseSensitive: false),
+      );
+      expect(
+        backs.evaluate().length,
+        lessThanOrEqualTo(1),
+        reason: 'months side by side share one pair of arrows',
+      );
+      semantics.dispose();
       await tester.ensureVisible(named('Last month'));
       await tester.pumpAndSettle();
       await tester.tap(named('Last month'));
