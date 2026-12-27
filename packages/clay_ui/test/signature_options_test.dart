@@ -96,6 +96,12 @@ final _options = <_Option>[
     apply: (t) => t.copyWith(relief: const ClayRelief(softness: 1.6)),
   ),
   (
+    id: 'relief_seam',
+    shown: _Shown.rest,
+    apply: (t) =>
+        t.copyWith(relief: const ClayRelief(softness: 1.6, edgeSoftness: 0)),
+  ),
+  (
     id: 'sheen_matte',
     shown: _Shown.rest,
     apply: (t) => t.copyWith(sheen: ClaySheen.matte),

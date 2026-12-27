@@ -93,7 +93,8 @@ Every value Claymorphism draws is open.
   `.compact` (two steps in).
 - **Corners and depth.** `ClayThemeData.shapeScheme` is the one source of Claymorphism's corners and relief, drawn as
   given.
-- **Relief.** `relief: ClayRelief(light:, shade:, shadow:, softness:)`, each a factor of Claymorphism's own (1).
+- **Relief.** `relief: ClayRelief(light:, shade:, shadow:, softness:)`, each a factor of Claymorphism's own (1);
+  `edgeSoftness:` sets the light and the shade inside the edges apart from the shadow, 0 for a crisp seam.
 - **Sheen.** `sheen: ClaySheen.satin` (Claymorphism's soft light, the default), `.matte` (chalky: the light spreads wide
   and dim) or `.gloss` (glazed: a bright streak across the lit side; `ClaySheen(kind:, strength:)` sets how bright).
 - **Light.** `light: ClayLight.topStart` (the default, mirrored right to left), `.top` (straight down: the lit band
@@ -106,8 +107,8 @@ Every value Claymorphism draws is open.
   a change of colour and a panel move, each a `RawMotion` (`RawMotion.spring`, `.timed` or `.none`).
 - **One part, or one subtree.** Every part takes a `style:` (`ClayStyle`) over its part theme in `ClayThemeData`;
   `ClayTheme.of(context)` reads the theme in scope.
-- **Presets.** `example/lib/presets/clay_presets.dart` builds five from the public API, as code to copy: Matte stone,
-  Puffy toy, Studio lavender, Glossy candy and Paper cut.
+- **Presets.** `example/lib/presets/clay_presets.dart` builds six from the public API, as code to copy: Matte stone,
+  Puffy toy, Studio lavender, Glossy candy, Paper cut and Cushion.
 
 ## Surfaces
 
