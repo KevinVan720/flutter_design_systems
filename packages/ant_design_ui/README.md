@@ -10,7 +10,7 @@ An independent Flutter version of the open-source Ant Design, not affiliated wit
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/phone_light.webp" width="25.2%" alt="Today on a light phone: the greeting and the questions that wait, in white cards on pale grey over a bar of five places.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/desktop_dark.webp" width="72.7%" alt="A project's talk on a dark desktop: grey bubbles on near-black, the project's facts beside them.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/desktop_dark.webp" width="72.7%" alt="A project's talk on a dark desktop: grey bubbles on near-black, and a question with its two answers as buttons.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/phone_dark.webp" width="25.2%" alt="The same talk on a dark phone, with the field for a message at the foot.">
 </p>
 

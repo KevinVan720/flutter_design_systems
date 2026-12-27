@@ -20,6 +20,16 @@ environment:
 
 resolution: workspace
 
+screenshots:
+  - description: "Stint on a light desktop: the board of tasks in four grey columns of white cards, beside a deep blue side menu with the open page in Ant Design's blue."
+    path: screenshots/desktop_light.webp
+  - description: "Today on a light phone: the greeting and the questions that wait, in white cards on pale grey over a bar of five places."
+    path: screenshots/phone_light.webp
+  - description: "A project's talk on a dark desktop: grey bubbles on near-black, and a question with its two answers as buttons."
+    path: screenshots/desktop_dark.webp
+  - description: "The same talk on a dark phone, with the field for a message at the foot."
+    path: screenshots/phone_dark.webp
+
 dependencies:
   flutter:
     sdk: flutter

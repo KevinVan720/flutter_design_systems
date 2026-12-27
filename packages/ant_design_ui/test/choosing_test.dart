@@ -177,6 +177,41 @@ void main() {
     expect(find.byType(AntCalendar), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
+  testWidgets(
+    "a press on a field's button opens the calendar once, and the key "
+    'on it takes the focus in',
+    (tester) async {
+      await show(
+        tester,
+        AntDatePicker(
+          labelText: 'Due',
+          value: DateTime(2026, 12, 15),
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+          onChanged: (_) {},
+        ),
+      );
+      final button = find.descendant(
+        of: find.byType(AntDatePicker),
+        matching: find.byType(AntIcon),
+      );
+      for (final kind in [PointerDeviceKind.mouse, PointerDeviceKind.touch]) {
+        await tester.tap(button, kind: kind, warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(find.byType(AntCalendar), findsOneWidget, reason: kind.name);
+        await tester.tapAt(const Offset(5, 5));
+        await tester.pumpAndSettle();
+        expect(find.byType(AntCalendar), findsNothing);
+      }
+      final semantics = tester.ensureSemantics();
+      tester.semantics.tap(find.semantics.byLabel('Select date'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AntCalendar), findsOneWidget);
+      semantics.dispose();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
+
   testWidgets('a tree checks a folder with all that is in it', (tester) async {
     final folders = AntTreeController<String>(
       roots: const ['Films'],

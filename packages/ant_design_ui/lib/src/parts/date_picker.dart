@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -904,8 +906,6 @@ class _Entry {
                   Expanded(
                     child: Text(
                       value ?? hintText,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: own.text(
                         own.type.large,
                         value == null ? c.textQuaternary : own.ink(c.text),
@@ -1006,6 +1006,8 @@ class _OpensState extends State<_Opens> {
   // key on the calendar's button takes it into the panel.
   bool _byKeyboard = false;
   bool _over = false, _inside = false;
+  // While a pointer presses: its press is the field's, on the button too.
+  bool _pointer = false;
 
   @override
   Widget build(BuildContext context) {
@@ -1039,9 +1041,13 @@ class _OpensState extends State<_Opens> {
           onExit: (_) => setState(() => _over = false),
           child: Listener(
             behavior: HitTestBehavior.opaque,
-            onPointerUp: !entry.enabled || anchor.isOpen
-                ? null
-                : (_) => open(byKeyboard: false),
+            onPointerDown: (_) => _pointer = true,
+            onPointerCancel: (_) => _pointer = false,
+            onPointerUp: (_) {
+              // The button hears of its press after this.
+              scheduleMicrotask(() => _pointer = false);
+              if (entry.enabled && !anchor.isOpen) open(byKeyboard: false);
+            },
             child: Focus(
               canRequestFocus: false,
               skipTraversal: true,
@@ -1110,14 +1116,12 @@ class _OpensState extends State<_Opens> {
     void Function({required bool byKeyboard}) open,
   ) => AntReach(
     child: RawButton(
-      // The field takes the pointer's press; this is the keyboard's.
+      // The field takes the pointer's press; this is the keyboard's and a
+      // screen reader's.
       onPressed: !widget.entry.enabled
           ? null
           : () {
-              if (FocusManager.instance.highlightMode ==
-                  FocusHighlightMode.traditional) {
-                open(byKeyboard: true);
-              }
+              if (!_pointer) open(byKeyboard: true);
             },
       expanded: isOpen,
       semanticLabel: widget.label,

@@ -288,8 +288,9 @@ class AntSelect<T extends Object> extends StatelessWidget {
     }
     final shown = Text(
       chosen?.label ?? hintText ?? '',
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+      // A phone's row grows with it.
+      maxLines: phone ? null : 1,
+      overflow: phone ? null : TextOverflow.ellipsis,
     );
     final before = prefix;
     final icon = chosen?.icon;
