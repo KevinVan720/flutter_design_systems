@@ -14,6 +14,7 @@ void main() {
     ),
     loadFonts: clayLoadFonts,
     parts: {
+      'one-time code': () => const ClayOtpField(semanticLabel: 'Code'),
       'line chart': () => const ClayLineChart(
         series: [
           RawChartSeries(
