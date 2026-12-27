@@ -205,7 +205,11 @@ class _ChatPageState extends State<ChatPage> {
     if (!kit.chatsHaveSide) return page(about ? aboutIt : view);
     return LayoutBuilder(
       builder: (context, box) {
-        final beside = box.maxWidth >= 920 && !largeText(context);
+        final beside = kit.hasRoomBeside(
+          context,
+          box.maxWidth,
+          fits: box.maxWidth >= 920 && !largeText(context),
+        );
         return kit.sided(
           context,
           page: (body) => page(body, beside: beside),
@@ -397,14 +401,13 @@ class NewChat extends StatefulWidget {
 }
 
 class _NewChatState extends State<NewChat> {
-  final field = RawMentionsController();
+  RawMentionsController get field => context.host.wordsFor('new');
   final focus = FocusNode();
   List<String> to = [];
   bool missing = false;
 
   @override
   void dispose() {
-    field.dispose();
     focus.dispose();
     super.dispose();
   }
@@ -421,6 +424,8 @@ class _NewChatState extends State<NewChat> {
       setState(() => missing = true);
       return;
     }
+    // The chat takes this page's place, and its field with it.
+    field.clear();
     context.host.crew.chatWith(members, text: text);
   }
 

@@ -94,23 +94,26 @@ class _StagesState extends State<Stages> {
                 right: -margins.right,
                 top: 0,
                 bottom: 0,
-                child: PageView(
-                  controller: pages,
-                  // A mouse turns the pages too.
-                  scrollBehavior: ScrollConfiguration.of(context).copyWith(
-                    scrollbars: false,
-                    dragDevices: PointerDeviceKind.values.toSet(),
+                child: kit.under(
+                  context,
+                  PageView(
+                    controller: pages,
+                    // A mouse turns the pages too.
+                    scrollBehavior: ScrollConfiguration.of(context).copyWith(
+                      scrollbars: false,
+                      dragDevices: PointerDeviceKind.values.toSet(),
+                    ),
+                    onPageChanged: (i) =>
+                        setState(() => host.stage = Stage.values[i]),
+                    children: [
+                      for (final stage in Stage.values)
+                        _StagePage(
+                          stage,
+                          key: PageStorageKey(stage),
+                          rowOf: _liftable,
+                        ),
+                    ],
                   ),
-                  onPageChanged: (i) =>
-                      setState(() => host.stage = Stage.values[i]),
-                  children: [
-                    for (final stage in Stage.values)
-                      _StagePage(
-                        stage,
-                        key: PageStorageKey(stage),
-                        rowOf: _liftable,
-                      ),
-                  ],
                 ),
               ),
             ],

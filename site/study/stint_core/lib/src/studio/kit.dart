@@ -491,6 +491,20 @@ abstract class StudioKit {
   /// Fields that belong together, under each other in a form: from when to when.
   Widget fields(BuildContext context, List<Widget> fields) => Lines(fields);
 
+  /// The parts of one form under each other, [gap] apart. A look whose forms are
+  /// lists sets them as rows.
+  Widget form(BuildContext context, List<Widget> parts, {double gap = 14}) =>
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: between(gap),
+        children: parts,
+      );
+
+  /// A [list] that scrolls under something that stays over it: a phone's tasks
+  /// under their stages.
+  Widget under(BuildContext context, Widget list) => list;
+
   /// Two parts of a wide page beside each other, their widths as [shares]. The
   /// first is heard, and gone through with Tab, before the second.
   Widget beside(Widget first, Widget second, {(int, int) shares = (1, 1)}) =>
@@ -521,6 +535,11 @@ abstract class StudioKit {
     required Widget body,
     required Widget? side,
   }) => page(side == null ? body : together(body, side));
+
+  /// Whether what belongs to a page stands beside it. The page has [room] for it
+  /// when it [fits]; a look may want more, or none of it on a tablet.
+  bool hasRoomBeside(BuildContext context, double room, {required bool fits}) =>
+      fits;
 
   /// Whether a phone has the button for what can be begun beside its bar, on every
   /// page. The head of a page then has none of its own.
@@ -720,6 +739,11 @@ abstract class StudioKit {
     required (String, VoidCallback) other,
     required (String, VoidCallback) main,
   });
+
+  /// The [ways] out of a form, which is [ready] once it has what it can't do
+  /// without. Pressed before, its button says what is missing, unless a look
+  /// lets it sleep until then.
+  Widget until(Widget ways, {required bool ready}) => ways;
 
   /// A quiet line that unfolds what is under it.
   Widget unfolds(
