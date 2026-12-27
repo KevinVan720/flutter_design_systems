@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:analyzer/dart/analysis/utilities.dart' show parseString;
-import 'package:analyzer/dart/ast/ast.dart'
-    show FunctionDeclaration, TopLevelVariableDeclaration;
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/token.dart' show Token, TokenType;
 import 'package:highlight/highlight.dart' show highlight;
 import 'package:markdown/markdown.dart' as markdown;
 
@@ -12,7 +12,9 @@ import 'version.dart';
 
 part 'pages.dart';
 part 'preset_samples.dart';
+part 'presets.dart';
 part 'texts.dart';
+part 'whole_preset.dart';
 
 typedef Json = Map<String, dynamic>;
 
@@ -142,9 +144,12 @@ final lookSetups = setSamples({
       look.key: ?lookSetup(look.value['package'] as String),
 });
 
-/// Each of [samples], set in lines of at most [sampleWidth] characters where
-/// Dart lets it.
-Map<String, String> setSamples(Map<String, String> samples) {
+/// Each of [samples], set in lines of at most [width] characters where Dart lets
+/// it.
+Map<String, String> setSamples(
+  Map<String, String> samples, {
+  int width = sampleWidth,
+}) {
   final folder = Directory.systemTemp.createTempSync('site-samples');
   try {
     final files = {
@@ -152,9 +157,7 @@ Map<String, String> setSamples(Map<String, String> samples) {
         id: File.fromUri(folder.uri.resolve('$index.dart')),
     };
     for (final MapEntry(key: id, value: file) in files.entries) {
-      file.writeAsStringSync(
-        '// dart format width=$sampleWidth\n${samples[id]}\n',
-      );
+      file.writeAsStringSync('// dart format width=$width\n${samples[id]}\n');
     }
     final result = Process.runSync(Platform.resolvedExecutable, [
       'format',
@@ -576,6 +579,15 @@ void generateRoutes([String build = 'all']) {
       '',
     ].join('\n'),
   );
+  // Every preset's whole code, for the analyzer to read as an app's.
+  if (build == 'all') {
+    for (final preset in presets.values.expand((l) => l).expand((l) => l)) {
+      write(
+        File.fromUri(libraries.uri.resolve('generated/presets/${preset.file}')),
+        preset.code,
+      );
+    }
+  }
   for (final MapEntry(key: id, value: look) in looks.entries) {
     if (!built(id)) continue;
     final exampleImports = <String>[];
@@ -659,6 +671,7 @@ String nav(String current, String root) {
   result.write(
     '<section class="nav-group"><h3>Start here</h3>'
     '<a data-follow-look href="$root"${selected('home')}>Overview</a>'
+    '<a href="${root}presets/"${selected('presets')}>Presets</a>'
     '<a data-follow-look href="${root}stint/"${selected('stint')}>Stint team planner</a>'
     '<a class="in-menu" href="$repository">GitHub <span aria-hidden="true">↗</span></a></section>',
   );
@@ -870,7 +883,7 @@ void renderComponent(String slug, String root, String relativeFile) {
       'pageText': pageText(root, textPath(slug, own ? id : null)),
       'lookPicker': lookPicker('look', selected: id),
       'styleRows':
-          chipRow('label-style', 'Style', 'preset') +
+          chipRow('label-style', 'Style', 'preset', link: presetLink(root)) +
           chipRow('label-palette', 'Palette', 'palette'),
       'firstLook': id,
       'firstLookName': escape(looks[id]!['name']),
@@ -915,12 +928,12 @@ void main(List<String> args) {
   generateRoutes();
   final assets = Directory.fromUri(output.uri.resolve('assets/'))
     ..createSync(recursive: true);
-  for (final file in Directory.fromUri(
-    site.uri.resolve('assets/'),
-  ).listSync().whereType<File>()) {
-    file.copySync(
-      File.fromUri(assets.uri.resolve(file.uri.pathSegments.last)).path,
-    );
+  final own = Directory.fromUri(site.uri.resolve('assets/'));
+  for (final file in own.listSync(recursive: true).whereType<File>()) {
+    final copy = File.fromUri(
+      assets.uri.resolve(file.uri.path.substring(own.uri.path.length)),
+    )..parent.createSync(recursive: true);
+    file.copySync(copy.path);
   }
   for (final asset in pageFiles) {
     write(
@@ -937,6 +950,7 @@ void main(List<String> args) {
     renderComponent(slug, '../', '$slug/index.html');
   }
   renderDirectories();
+  renderPresets();
   renderStint();
   renderNotFound();
   llmsText();
