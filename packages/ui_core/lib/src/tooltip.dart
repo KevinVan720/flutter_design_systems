@@ -188,12 +188,12 @@ class RawTooltipSemantics extends SingleChildRenderObjectWidget {
   /// card's other parts.
   ///
   /// A control that shows its own name as a tooltip asks here, and leaves the
-  /// place to one an app put round it, which often says more ("Save, Ctrl S").
+  /// place to one an app put round it, which often says more ("Save, Ctrl S"). Here
+  /// `tipped` is the button in the design system's own tooltip.
   ///
   /// ```dart
-  /// Widget build(BuildContext context) => RawTooltipSemantics.isRound(context)
-  ///     ? button
-  ///     : PlannerTooltip(message: name, child: button);
+  /// Widget build(BuildContext context) =>
+  ///     RawTooltipSemantics.isRound(context) ? button : tipped;
   /// ```
   static bool isRound(BuildContext context) {
     var found = false;
