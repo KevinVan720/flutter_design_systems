@@ -146,7 +146,7 @@ void main() {
         for (final t in themes) t.shapeScheme.corners.medium,
       }, containsAll([0.0, 4.0, 12.0]));
       expect({for (final t in themes) t.density.vertical}, {-2.0, 0.0, 2.0});
-      // A check's and a radio's box from 24 to 48, each a target of the tap
+      // A check's and a radio's box from 20 to 48, each a target of the tap
       // floor at least; controls 40 to 56 high.
       expect(
         {
@@ -154,7 +154,7 @@ void main() {
             for (final s in [t.checkboxStyle, t.radioStyle])
               s?.fixedSize?.resolve(const {})?.width ?? t.choiceBox,
         },
-        {24.0, 32.0, 36.0, 40.0, 48.0},
+        {20.0, 24.0, 32.0, 36.0, 48.0},
       );
       expect({for (final t in themes) t.controlHeight}, {40.0, 48.0, 56.0});
       expect({for (final t in themes) t.tabForm}, CivicTabForm.values.toSet());

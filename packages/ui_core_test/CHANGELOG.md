@@ -18,6 +18,10 @@
   included, as it comes and moves, words in the app's language, text of 200 % on a narrow phone, right to left, nothing
   moving under Reduce Motion, an app's own typeface kept by its name, a part that fills the width it is given, and a
   focus that shows and is brought into view. Asks for the ui_core that has these parts.
+- `avatar_group.dart` with `testAvatarGroup`: in a row of overlapping avatars no face covers a letter of its
+  neighbour, at several sizes and text sizes and in both directions, and the count at the end reads "+2" in both.
+- `status_bar.dart` with `testStatusBar`: over an app's pages the phone's status bar gets signs that read, in light
+  and dark, on iOS and Android, whatever mode the phone is in, and a page's own choice wins.
 
 ### Fixed
 

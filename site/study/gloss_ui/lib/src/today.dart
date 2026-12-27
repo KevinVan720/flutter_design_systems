@@ -120,27 +120,20 @@ extension _Today on _WorkspaceState {
             final people = GlossWell(
               key: const ValueKey('today-team'),
               header: w.teamActivity,
-              dividerIndent: GlossListTile.leadingExtent,
+              // Where the words beside the avatars start.
+              dividerIndent: GlossListTile.leadingExtent - 24 + avatarSize,
               children: [
                 for (final p in team)
                   GlossListTile(
+                    leadingSize: avatarSize,
                     leading: ExcludeSemantics(
-                      child: SizedBox.square(
-                        dimension: 24,
-                        child: OverflowBox(
-                          minWidth: avatarSize,
-                          maxWidth: avatarSize,
-                          minHeight: avatarSize,
-                          maxHeight: avatarSize,
-                          child: GlossAvatar(
-                            key: ValueKey('today-team-lead-${p.id}'),
-                            name: w.text(p.name),
-                            size: avatarSize,
-                            style: GlossStyle(
-                              foregroundColor: WidgetStatePropertyAll(
-                                theme.colors.text,
-                              ),
-                            ),
+                      child: GlossAvatar(
+                        key: ValueKey('today-team-lead-${p.id}'),
+                        name: w.text(p.name),
+                        size: avatarSize,
+                        style: GlossStyle(
+                          foregroundColor: WidgetStatePropertyAll(
+                            theme.colors.text,
                           ),
                         ),
                       ),
@@ -286,11 +279,9 @@ extension _Today on _WorkspaceState {
   bool get _desk =>
       MediaQuery.sizeOf(context).width >= GlossMetrics.sidebarBreakpoint;
 
-  /// Today's grid under the desktop title strip: the page's margins, starting
-  /// on the title's edge. The screen's 1080 px reading column would centre it
-  /// in the leftover width at 1440, 28 px in from the title and short of the
-  /// command; here it runs from the one to the other, up to 1136 px. Narrower
-  /// layouts keep the screen's own column, which their width already fills.
+  /// A page under the desktop title strip: from the strip's title to its
+  /// command, in the column the strip keeps to. Narrower layouts keep the
+  /// screen's own column, which their width already fills.
   Widget _underStrip(Widget body) {
     if (!_desk) return body;
     final media = MediaQuery.of(context);
@@ -299,7 +290,7 @@ extension _Today on _WorkspaceState {
       alignment: Alignment.topCenter,
       heightFactor: 1,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 1136 + 2 * margin),
+        constraints: BoxConstraints(maxWidth: _pageMeasure + 2 * margin),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             margin,
@@ -900,21 +891,7 @@ class _JadeWeek extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = GlossTheme.of(context);
     final colors = theme.colors, week = mondayOf(studyToday);
-    // The scale the week's own: whole steps over its longest day, not a
-    // fixed working day a light week sits low under.
-    final maximum = daily.fold(0, (a, b) => a > b ? a : b);
-    final scale = maximum <= 0
-        ? 60
-        : (RawLinearScale.nice(
-                    min: 0,
-                    max: maximum / 60,
-                    start: 0,
-                    end: 1,
-                    tickCount: 2,
-                    includeZero: true,
-                  ).max *
-                  60)
-              .round();
+    final scale = weekScale(daily);
     return GlossSurface(
       key: const ValueKey('today-chart'),
       decoration: GlossSurfaceDecoration.well(

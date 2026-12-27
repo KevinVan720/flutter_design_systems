@@ -103,9 +103,19 @@ class _WorkspaceState extends State<_Workspace> {
   /// Settings opens from Today.
   bool get onPhone => MediaQuery.sizeOf(context).width < 600;
 
-  Widget icon(IconData glyph, String label, VoidCallback? press) => _tip(
+  Widget icon(
+    IconData glyph,
+    String label,
+    VoidCallback? press, {
+    ComicStyle? style,
+  }) => _tip(
     label,
-    ComicIconButton(Icon(glyph), semanticLabel: label, onPressed: press),
+    ComicIconButton(
+      Icon(glyph),
+      semanticLabel: label,
+      style: style,
+      onPressed: press,
+    ),
   );
   Widget get commands => icon(
     ComicGlyphs.search,
@@ -578,7 +588,7 @@ class _Page extends StatelessWidget {
   const _Page({
     this.topBar,
     this.scroll = true,
-    this.maxWidth = ComicScaffold.readableWidth,
+    this.maxWidth = readableWidth,
     this.footer,
     required this.body,
   });
@@ -587,6 +597,10 @@ class _Page extends StatelessWidget {
   final double maxWidth;
   final Widget? footer;
   final Widget body;
+
+  /// The most a page of Stint's takes: its panels stand two and three beside
+  /// each other.
+  static const double readableWidth = 1200;
 
   @override
   Widget build(BuildContext context) => WidePage(

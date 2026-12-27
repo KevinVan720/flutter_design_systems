@@ -221,130 +221,110 @@ extension _ConsoleTime on _ConsoleState {
       w.languageLabel,
       w.density,
     ].fold(12, (cols, name) => math.max(cols, name.length));
-    // On the start line beside the side bar, as Today's, Tasks' and Time's
-    // headings stand (centred, it floated with its title mid-page).
-    final page = Align(
-      alignment: AlignmentDirectional.topStart,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: grid.cols(66)),
-        child: _Page(
+    final page = _Page(
+      children: [
+        Row(
+          spacing: grid.cellWidth,
           children: [
-            Row(
-              spacing: grid.cellWidth,
-              children: [
-                if (phone)
-                  act(w.arabic ? '→' : '←', w.back, () => go(Place.today)),
-                Expanded(child: _Heading(w.settings)),
-              ],
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: grid.cellWidth,
-              children: [
-                TermPane(
-                  title: Text(w.preferences),
-                  child: Column(
-                    spacing: 12,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      TermSelect.inline(
-                        labelCols: labels,
-                        labelText: w.appearance,
-                        value: p.appearance,
-                        items: [
-                          for (final a in Appearance.values)
-                            TermSelectItem(
-                              value: a,
-                              label: w.appearanceName(a),
-                            ),
-                        ],
-                        onChanged: (v) => p.update(() => p.appearance = v),
-                      ),
-                      TermSelect<double>.inline(
-                        labelCols: labels,
-                        labelText: w.textSize,
-                        value: p.scale ?? 0,
-                        items: [
-                          TermSelectItem(value: 0, label: w.system),
-                          for (final s in {
-                            1.0,
-                            1.5,
-                            2.0,
-                            ?p.scale,
-                          }.toList()..sort())
-                            TermSelectItem(value: s, label: w.percent(s)),
-                        ],
-                        onChanged: (v) =>
-                            p.update(() => p.scale = v == 0 ? null : v),
-                      ),
-                      TermSelect<StintLanguage>.inline(
-                        labelCols: labels,
-                        labelText: w.languageLabel,
-                        value: p.language,
-                        items: [
-                          for (final l in StintLanguage.values)
-                            TermSelectItem(value: l, label: l.nativeName),
-                        ],
-                        onChanged: (v) => p.update(() => p.language = v),
-                      ),
-                      TermSelect<bool>.inline(
-                        labelCols: labels,
-                        labelText: w.density,
-                        value: p.compact,
-                        items: [
-                          TermSelectItem(value: false, label: w.standard),
-                          TermSelectItem(value: true, label: w.compact),
-                        ],
-                        onChanged: (v) => p.update(() => p.compact = v),
-                      ),
-                    ],
-                  ),
-                ),
-                TermPane(
-                  title: Text(w.weekTarget),
-                  child: TermRulerPicker(
-                    value: p.weekTarget / 60,
-                    min: 5,
-                    max: 60,
-                    majorEvery: 5,
-                    valueFormat: w.hoursFormat,
-                    semanticLabel: w.weekTarget,
-                    onChanged: (hours) =>
-                        p.update(() => p.weekTarget = (hours * 60).round()),
-                  ),
-                ),
-                TermPane(
-                  title: Text(w.account),
-                  child: Column(
-                    spacing: 8,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(c.personName(team.first.id), style: ink.boldStyle),
-                      Text(w.teamName, style: ink.dimStyle),
-                      TermButton(
-                        label: Text(w.signOut),
-                        isDestructiveAction: true,
-                        onPressed: signOut,
-                      ),
-                    ],
-                  ),
-                ),
-                TermPane(
-                  title: Text(w.about),
-                  child: Column(
-                    spacing: 8,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(w.aboutDetail),
-                      TermButton(label: Text(w.takeTour), onPressed: takeTour),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            if (phone) act(w.arabic ? '→' : '←', w.back, () => go(Place.today)),
+            Expanded(child: _Heading(w.settings)),
           ],
         ),
-      ),
+        SettingsColumns(
+          spacing: grid.cellWidth,
+          measure: grid.cols(66),
+          preferences: TermPane(
+            title: Text(w.preferences),
+            child: Column(
+              spacing: 12,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TermSelect.inline(
+                  labelCols: labels,
+                  labelText: w.appearance,
+                  value: p.appearance,
+                  items: [
+                    for (final a in Appearance.values)
+                      TermSelectItem(value: a, label: w.appearanceName(a)),
+                  ],
+                  onChanged: (v) => p.update(() => p.appearance = v),
+                ),
+                TermSelect<double>.inline(
+                  labelCols: labels,
+                  labelText: w.textSize,
+                  value: p.scale ?? 0,
+                  items: [
+                    TermSelectItem(value: 0, label: w.system),
+                    for (final s in {1.0, 1.5, 2.0, ?p.scale}.toList()..sort())
+                      TermSelectItem(value: s, label: w.percent(s)),
+                  ],
+                  onChanged: (v) => p.update(() => p.scale = v == 0 ? null : v),
+                ),
+                TermSelect<StintLanguage>.inline(
+                  labelCols: labels,
+                  labelText: w.languageLabel,
+                  value: p.language,
+                  items: [
+                    for (final l in StintLanguage.values)
+                      TermSelectItem(value: l, label: l.nativeName),
+                  ],
+                  onChanged: (v) => p.update(() => p.language = v),
+                ),
+                TermSelect<bool>.inline(
+                  labelCols: labels,
+                  labelText: w.density,
+                  value: p.compact,
+                  items: [
+                    TermSelectItem(value: false, label: w.standard),
+                    TermSelectItem(value: true, label: w.compact),
+                  ],
+                  onChanged: (v) => p.update(() => p.compact = v),
+                ),
+              ],
+            ),
+          ),
+          target: TermPane(
+            title: Text(w.weekTarget),
+            child: TermRulerPicker(
+              value: p.weekTarget / 60,
+              min: 5,
+              max: 60,
+              majorEvery: 5,
+              valueFormat: w.hoursFormat,
+              semanticLabel: w.weekTarget,
+              onChanged: (hours) =>
+                  p.update(() => p.weekTarget = (hours * 60).round()),
+            ),
+          ),
+          account: TermPane(
+            title: Text(w.account),
+            child: Column(
+              spacing: 8,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(c.personName(team.first.id), style: ink.boldStyle),
+                Text(w.teamName, style: ink.dimStyle),
+                TermButton(
+                  label: Text(w.signOut),
+                  isDestructiveAction: true,
+                  onPressed: signOut,
+                ),
+              ],
+            ),
+          ),
+          about: TermPane(
+            title: Text(w.about),
+            child: Column(
+              spacing: 8,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(w.aboutDetail),
+                TermButton(label: Text(w.takeTour), onPressed: takeTour),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
     if (!phone) return page;
     return PopScope<Object?>(

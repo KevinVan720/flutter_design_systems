@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -468,7 +469,12 @@ class CarbonHost extends StatelessWidget {
         CarbonThemeData.of(wanted);
     final themed = AnimatedCarbonTheme(
       data: data,
-      child: CarbonToaster(child: child),
+      child: Builder(
+        builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: _statusBarOver(CarbonTheme.of(context).colors.background),
+          child: CarbonToaster(child: child),
+        ),
+      ),
     );
     // Under CarbonApp its scroll behaviour stands (Carbon's, or the app's
     // own); under another app (MaterialApp's builder) the host gives every
@@ -493,4 +499,15 @@ class CarbonHost extends StatelessWidget {
       ),
     );
   }
+}
+
+// The phone's status bar over [ground]: light signs over a dark page, dark
+// ones over a light page.
+SystemUiOverlayStyle _statusBarOver(Color ground) {
+  final light = ground.computeLuminance() > .18;
+  return SystemUiOverlayStyle(
+    statusBarColor: const Color(0x00000000),
+    statusBarBrightness: light ? Brightness.light : Brightness.dark,
+    statusBarIconBrightness: light ? Brightness.dark : Brightness.light,
+  );
 }

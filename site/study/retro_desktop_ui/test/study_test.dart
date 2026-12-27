@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_retro_desktop/stint_retro_desktop.dart';
+import 'package:ui_core/ui_core.dart'
+    show RawTapTargets, RawWidgetsLocalizations;
 
 void main() {
   void window(WidgetTester tester, double width) {
@@ -547,6 +549,36 @@ void main() {
       },
     );
   }
+
+  testWidgets('on a phone the box of the Settings window closes it to Today', (
+    tester,
+  ) async {
+    window(tester, 390);
+    for (final language in [StintLanguage.en, StintLanguage.ar]) {
+      final w = StintWords(language);
+      await launch(
+        tester,
+        StintLaunch.fromUri(
+          Uri.parse(
+            'https://stint.example/?page=settings&lang=${language.name}',
+          ),
+        ),
+      );
+      final named = RawWidgetsLocalizations.of(
+        tester.element(find.byType(RetroDesktopWindow).first),
+      ).closeButtonLabel;
+      final box = find.bySemanticsLabel(named);
+      expect(box, findsOneWidget, reason: 'the one way back, named');
+      final reach = RawTapTargets.of(tester.element(box)).touch;
+      final size = tester.getSize(box);
+      expect(size.width, greaterThanOrEqualTo(reach.width));
+      expect(size.height, greaterThanOrEqualTo(reach.height));
+      // A finger at the foot of its reach, off the drawn box.
+      await tester.tapAt(tester.getRect(box).bottomCenter - const Offset(0, 2));
+      await tester.pumpAndSettle();
+      expect(find.text(w.greeting), findsOneWidget);
+    }
+  });
 
   testWidgets('the dates are a field; its calendar sets them', (tester) async {
     final calendar = find.byType(RetroDesktopDateRangePicker);

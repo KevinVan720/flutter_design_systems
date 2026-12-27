@@ -1032,19 +1032,15 @@ void main() {
       ),
       const Size(64, 64),
     );
-    // `.stepper .inp--amt { width: 3ch }`: three zeros' own advance, the
-    // figure's tracking and tabular figures left out, as a ch is.
+    // The entry is as wide as its figure, which so stands in the middle.
     final figure = t.widget<RawTextField>(find.byType(RawTextField)).style!;
     final room = TextPainter(
-      text: TextSpan(
-        text: '000',
-        style: figure.copyWith(letterSpacing: 0, fontFeatures: const []),
-      ),
+      text: TextSpan(text: '250', style: figure),
       textDirection: TextDirection.ltr,
     )..layout();
     expect(
       t.getSize(find.byType(RawTextField)).width,
-      moreOrLessEquals(room.width, epsilon: 0.01),
+      inInclusiveRange(room.width, room.width + 4),
     );
     room.dispose();
     await t.tap(find.byIcon(FrostedGlyphs.add));

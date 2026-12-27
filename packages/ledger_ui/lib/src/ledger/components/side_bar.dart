@@ -51,6 +51,7 @@ class LedgerSideBar extends StatelessWidget {
     required this.items,
     required this.selectedIndex,
     required this.onDestinationSelected,
+    this.raised = true,
     this.action,
     this.brand,
     this.profileSelected = false,
@@ -77,6 +78,11 @@ class LedgerSideBar extends StatelessWidget {
   /// Called with the index of the destination pressed.
   final ValueChanged<int> onDestinationSelected;
 
+  /// Whether the middle one of five destinations stands as the green action, as
+  /// it is the disc of the phone's bar ([LedgerNavBar.raised]). False draws it
+  /// as the others.
+  final bool raised;
+
   /// The shell's action, standing as the green action.
   final LedgerShellAction? action;
 
@@ -100,6 +106,7 @@ class LedgerSideBar extends StatelessWidget {
       ..add(FlagProperty('extended', value: extended, ifTrue: 'extended'))
       ..add(IterableProperty<LedgerNavItem>('items', items))
       ..add(IntProperty('selectedIndex', selectedIndex, defaultValue: null))
+      ..add(FlagProperty('raised', value: raised, ifFalse: 'none raised'))
       ..add(
         ObjectFlagProperty<ValueChanged<int>>.has(
           'onDestinationSelected',
@@ -130,7 +137,11 @@ class LedgerSideBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final account = LedgerAccountScope.maybeOf(context);
     final act = action;
-    final disc = LedgerNavBar.discTab(items.length, action: act != null);
+    final disc = LedgerNavBar.discTab(
+      items.length,
+      action: act != null,
+      raised: raised,
+    );
     final current = profileSelected ? -1 : selectedIndex ?? -1;
     // Under [LedgerAppShell] ui_core's shell presses the
     // destinations (one tab stop, the arrows along them) and the bar paints

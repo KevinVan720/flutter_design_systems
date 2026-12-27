@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -70,9 +71,12 @@ class LacquerHost extends StatelessWidget {
       // bare Text under a MaterialApp) reads on it, not on the window's
       // black.
       child: Builder(
-        builder: (context) => ColoredBox(
-          color: LacquerTheme.of(context).colors.background,
-          child: LacquerToaster(child: child),
+        builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: _statusBarOver(LacquerTheme.of(context).colors.background),
+          child: ColoredBox(
+            color: LacquerTheme.of(context).colors.background,
+            child: LacquerToaster(child: child),
+          ),
         ),
       ),
     );
@@ -104,6 +108,17 @@ class LacquerHost extends StatelessWidget {
         ),
       );
   }
+}
+
+// The phone's status bar over [ground]: light signs over a dark page, dark
+// ones over a light page.
+SystemUiOverlayStyle _statusBarOver(Color ground) {
+  final light = ground.computeLuminance() > .18;
+  return SystemUiOverlayStyle(
+    statusBarColor: const Color(0x00000000),
+    statusBarBrightness: light ? Brightness.light : Brightness.dark,
+    statusBarIconBrightness: light ? Brightness.dark : Brightness.light,
+  );
 }
 
 /// A Lacquer app: Flutter's [WidgetsApp] with Lacquer over the whole of

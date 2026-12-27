@@ -17,10 +17,9 @@ extension _Today on _WorkspaceState {
     final scale = MediaQuery.textScalerOf(context).scale(1);
     return _Page(
       topBar: NeumorphicAppBar(
-        title: Text(w.greeting),
-        subtitle: Text(
-          '${w.weekday(studyToday)}${_dot(w)}${w.shortDate(studyToday)}',
-        ),
+        // The page's name, as on every page: the keys beside it keep their
+        // place from one to the next.
+        title: StintTitle(w.today),
         actions: [
           // A phone's bar has no place for Settings.
           if (onBar)
@@ -50,10 +49,25 @@ extension _Today on _WorkspaceState {
               spacing: _columnGap,
               children: children,
             );
+            // The greeting and the date share a line where both fit.
+            final hello = Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 16,
+              runSpacing: 4,
+              children: [
+                Text(w.greeting, style: plaster.textTheme.title),
+                Text(
+                  '${w.weekday(studyToday)}${_dot(w)}${w.shortDate(studyToday)}',
+                  style: plaster.textTheme.caption,
+                ),
+              ],
+            );
             if (width < 600) {
               // One column in the wide page's reading order: the plan and
               // the days ahead, then the day's blocks, the team and the feed.
               return stack([
+                hello,
                 timer,
                 KeyedSubtree(key: weekSpot, child: _weekCard()),
                 plan,
@@ -64,6 +78,7 @@ extension _Today on _WorkspaceState {
               ]);
             }
             return stack([
+              hello,
               // The timer beside the week, one slab's height: the reading's
               // well and the figures on one top line, the acts and the days on
               // one foot.

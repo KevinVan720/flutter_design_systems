@@ -1,9 +1,27 @@
 import 'dart:math' show max;
 
-import 'package:ui_core/ui_core.dart' show RawChartPoint, RawChartSeries;
+import 'package:ui_core/ui_core.dart'
+    show RawChartPoint, RawChartSeries, RawLinearScale;
 
 import 'controller.dart';
 import 'models.dart';
+
+/// The top of the scale for a small chart of [daily] minutes: whole steps over
+/// the longest day, so that a light week fills its chart too; an hour while
+/// nothing is logged.
+int weekScale(Iterable<int> daily) {
+  final longest = daily.fold(0, max);
+  if (longest == 0) return 60;
+  final hours = RawLinearScale.nice(
+    min: 0,
+    max: longest / 60,
+    start: 0,
+    end: 1,
+    tickCount: 2,
+    includeZero: true,
+  ).max;
+  return (hours * 60).round();
+}
 
 /// The open week as the Time page's parts read it: its figures, the values
 /// its charts draw, and what a screen reader hears for each chart.

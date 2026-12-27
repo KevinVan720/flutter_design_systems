@@ -480,22 +480,38 @@ class StintColumns extends StatelessWidget {
     super.key,
     required this.children,
     required this.minWidth,
+    this.pairWidth,
     this.spacing = 8,
   });
 
   final List<Widget> children;
   final double minWidth, spacing;
 
+  /// The least width of the first two beside each other, where there is no room
+  /// for all: the others stand under them. Null puts each on a line of its own.
+  final double? pairWidth;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final column =
           (box.maxWidth - spacing * (children.length - 1)) / children.length;
-      if (column < MediaQuery.textScalerOf(context).scale(minWidth)) {
+      final scaler = MediaQuery.textScalerOf(context);
+      if (column < scaler.scale(minWidth)) {
+        final pair = pairWidth;
+        final paired =
+            pair != null &&
+            children.length > 2 &&
+            (box.maxWidth - spacing) / 2 >= scaler.scale(pair);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: spacing,
-          children: children,
+          children: paired
+              ? [
+                  _LevelRow(spacing: spacing, children: children.sublist(0, 2)),
+                  ...children.skip(2),
+                ]
+              : children,
         );
       }
       return _LevelRow(spacing: spacing, children: children);

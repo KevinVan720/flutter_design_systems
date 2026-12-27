@@ -1,0 +1,6 @@
+{
+  "widget": "BacklitTimeline",
+  "parameters": {
+    "entries": "The entries."
+  }
+}

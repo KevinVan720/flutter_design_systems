@@ -266,6 +266,10 @@ extension _Projects on _BookState {
                     onPressed: () => c.openProject(null),
                   )
                 : null,
+            // Beside the list the title stands on the list's own line, under
+            // the client's name as that one under the studio's.
+            meta: pushed ? null : Text(c.clientName(plan.client)),
+            actions: [if (!pushed) _people(plan)],
           ),
           body: _measured(
             720,
@@ -277,18 +281,19 @@ extension _Projects on _BookState {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 16.0,
                   children: [
-                    Row(
-                      spacing: 16.0,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            c.clientName(plan.client),
-                            style: t.meta.colored(t.textSecondary),
+                    if (pushed)
+                      Row(
+                        spacing: 16.0,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              c.clientName(plan.client),
+                              style: t.meta.colored(t.textSecondary),
+                            ),
                           ),
-                        ),
-                        _people(plan),
-                      ],
-                    ),
+                          _people(plan),
+                        ],
+                      ),
                     LayoutBuilder(
                       builder: (ctx, strip) {
                         final names = [

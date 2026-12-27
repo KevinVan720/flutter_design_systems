@@ -3,18 +3,32 @@
 ### Added
 
 - Small parts for chats, agents and whatever else changes as it is read: `StreamlineSwap` (a word or an icon changes
-  where it stands and its width follows), `StreamlineAnimatedRows` (rows come, go and move over), `StreamlineCounter`
-  (a number that moves on digit by digit), `StreamlineArrivingText` (text that comes in pieces, what is there never
-  moving), `StreamlineFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
-  `StreamlineWorkMark` (waiting, working, needs you, paused, done, failed), `StreamlineCodeBlock` (lines with numbers,
-  additions, removals and copying) and `StreamlineSoundBars` (a recording drawn as bars, to move through or as it is
-  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
-  in the app's language and has a slot in the theme.
+  where it stands and its width follows), `StreamlineAnimatedRows` (rows come, go and move over), `StreamlineCounter` (a
+  number that moves on digit by digit), `StreamlineArrivingText` (text that arrives in pieces, without moving what is
+  already there), `StreamlineFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way
+  back), `StreamlineWorkMark` (waiting, working, needs you, paused, done, failed), `StreamlineCodeBlock` (lines with
+  numbers, additions, removals and copying) and `StreamlineSoundBars` (a recording drawn as bars, to move through or as
+  it is made). Each can be changed again midway without a jump, stays still under Reduce Motion, has its words in the
+  app's language and a slot in the theme.
 - A timeline's entry takes a `mark`, a `StreamlineWorkMark` for one, in place of its dot. The line makes room for it,
   at any text size.
-- The package brings Courier Prime along, a typeface with letters all as wide, for `StreamlineCodeBlock`: a browser
-  has none. An app's own still wins, in the theme and at the block.
+- The package includes Courier Prime, a fixed-width typeface, for `StreamlineCodeBlock`. On the web, Flutter has none of
+  its own. Your app's own still wins, in the theme or on the block.
 - `StreamlineIcons.pause`.
+
+### Changed
+
+- `StreamlineCheckbox` is 28 wide, as in a table's rows; it was 40. What you can press stays 44, and its words line up
+  with a radio's. A menu's check row follows.
+- A row's handle in a `StreamlineReorderableList` is its six dots at rest. Its key comes under the pointer, a finger
+  and the keyboard focus.
+
+### Fixed
+
+- The faces of a `StreamlineAvatarGroup` overlap less where one would cover its neighbour's initials, at any text
+  size.
+- The time and icons in the phone's status bar are light over a dark page and dark over a light one, whatever mode the
+  phone itself is in.
 
 ## 5.2.0
 

@@ -32,24 +32,29 @@
 
 ### Added
 
-- Eight small parts for chats, agents and whatever else changes as it is read: `FrostedSwap` (a word or an icon
-  changes where it stands and its width follows), `FrostedAnimatedRows` (rows come, go and move over),
-  `FrostedCounter.number` (a number rolls, as money does), `FrostedArrivingText` (text that comes in pieces, what is
-  there never moving), `FrostedFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a
-  way back), `FrostedWorkMark` (waiting, working, needs you, paused, done, failed), `FrostedCodeBlock` (lines with
-  numbers, additions, removals and copying) and `FrostedSoundBars` (a recording drawn as bars, to move through or as
-  it is made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own
-  words in the app's language and has a slot in the theme.
+- Eight small parts for chats, agents and whatever else changes as it is read: `FrostedSwap` (a word or an icon changes
+  where it stands and its width follows), `FrostedAnimatedRows` (rows come, go and move over), `FrostedCounter.number`
+  (a number rolls, as money does), `FrostedArrivingText` (text that arrives in pieces, without moving what is already
+  there), `FrostedFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+  `FrostedWorkMark` (waiting, working, needs you, paused, done, failed), `FrostedCodeBlock` (lines with numbers,
+  additions, removals and copying) and `FrostedSoundBars` (a recording drawn as bars, to move through or as it is made).
+  Each can be changed again midway without a jump, stays still under Reduce Motion, has its words in the app's language
+  and a slot in the theme.
 - `FrostedTimelineEntry.mark` puts a mark of your own, such as a `FrostedWorkMark`, on the line.
   `FrostedHoverCard.controller` opens the card from a press as well, where there is no pointer.
-- The package brings DM Mono along, a typeface with letters all as wide, for `FrostedCodeBlock`: a browser has none. An
-  app's own still wins, in the theme and at the block.
+- The package includes DM Mono, a fixed-width typeface, for `FrostedCodeBlock`. On the web, Flutter has none of its own.
+  Your app's own still wins, in the theme or on the block.
 
 ### Fixed
 
-- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
-  round it.
-- Glass that fades in or out as part of something larger is a tint until it is whole; it drew a grey plate.
+- A link in a sentence no longer makes its line taller: it took the height of its touch target. With larger text it
+  grows as much as the words around it, not twice as much.
+- Glass that fades in or out as part of something larger shows a tint until it is fully there. It showed a grey plate.
+- The faces of a `FrostedAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size.
+- The figure in a `FrostedNumberField` stands in the middle of its box, with its unit or alone. A short one stood to
+  the left.
+- A long figure in a narrow `FrostedNumberField` gets smaller until it is whole, with its unit. It was cut, so that
+  1,200 could read 1,20.
 
 ## 5.7.0
 

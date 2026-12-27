@@ -3,6 +3,37 @@
   "group": "Feedback",
   "title": "Work mark",
   "phonePreviewHeight": 270,
+  "lookPreviewHeights": {
+    "appliance": {
+      "phonePreviewHeight": 290
+    },
+    "backlit": {
+      "phonePreviewHeight": 290
+    },
+    "brutal": {
+      "phonePreviewHeight": 290
+    },
+    "carbon": {
+      "phonePreviewHeight": 290
+    },
+    "civic": {
+      "previewHeight": 304,
+      "phonePreviewHeight": 304
+    },
+    "cyberdeck": {
+      "phonePreviewHeight": 290
+    },
+    "lacquer": {
+      "phonePreviewHeight": 290
+    },
+    "polariscope": {
+      "phonePreviewHeight": 290
+    },
+    "streamline": {
+      "previewHeight": 304,
+      "phonePreviewHeight": 310
+    }
+  },
   "examples": {
     "watch-upload": "Watch an upload"
   }

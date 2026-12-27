@@ -7,6 +7,13 @@ extension _TodayService on _ServiceState {
         theme.choiceBox;
   }
 
+  /// One line of a row's title, at the reader's text size.
+  double get _titleLine {
+    final style = context.civicText.label;
+    return MediaQuery.textScalerOf(context).scale(style.fontSize!) *
+        (style.height ?? 1.25);
+  }
+
   // Shape an Arabic title and its spaces in the same bundled face.
   TextStyle _rowTitle([TextDecoration? decoration]) => TextStyle(
     fontFamily: w.arabic ? 'NotoSansArabic' : null,
@@ -43,18 +50,22 @@ extension _TodayService on _ServiceState {
                 final tasks = c.todayTasks,
                     blocks = c.todayBlocks,
                     later = c.laterThisWeek;
-                Widget rowLead(String group, Object id, Widget mark) =>
-                    SizedBox(
-                      width: _leadingWidth,
-                      child: Center(
-                        child: ExcludeSemantics(
-                          child: KeyedSubtree(
-                            key: ValueKey('today-$group-lead-$id'),
-                            child: mark,
-                          ),
-                        ),
+                Widget rowLead(
+                  String group,
+                  Object id,
+                  Widget mark, {
+                  double? width,
+                }) => SizedBox(
+                  width: width ?? _leadingWidth,
+                  child: Center(
+                    child: ExcludeSemantics(
+                      child: KeyedSubtree(
+                        key: ValueKey('today-$group-lead-$id'),
+                        child: mark,
                       ),
-                    );
+                    ),
+                  ),
+                );
                 // The row's disclosure arrow uses the reader's text scaler.
                 // Keep the arrow secondary at large type and give the words
                 // the full setting, so long task names keep their measure.
@@ -91,8 +102,7 @@ extension _TodayService on _ServiceState {
                     onTap: open,
                   ),
                 );
-                // The plan in Maya's order: each row moves by its grip, or by
-                // its Move up and Move down links.
+                // The plan in Maya's order: each row moves by its grip.
                 final plan = FocusTraversalGroup(
                   key: const ValueKey('today-plan'),
                   child: tasks.isEmpty
@@ -104,59 +114,18 @@ extension _TodayService on _ServiceState {
                             ),
                           ],
                         )
-                      : LayoutBuilder(
-                          builder: (ctx, room) {
-                            final list = CivicReorderableList<Task>(
-                              items: tasks,
-                              labelOf: (task) => w.text(task.title),
-                              onReorder: c.movePlan,
-                              itemBuilder: (_, task) => _planOption(task),
-                            );
-                            // From 480 wide Civic's list sets a row's Move
-                            // links beside its words, on one line at any
-                            // text size: where large text leaves them no
-                            // room there, the list keeps under 480 and sets
-                            // them under the words.
-                            final moves = WidgetsLocalizations.of(ctx);
-                            final style = ctx.civicText.body;
-                            final links =
-                                textWidth(ctx, moves.reorderItemUp, style) +
-                                textWidth(ctx, moves.reorderItemDown, style) +
-                                CivicSpacing.s16;
-                            final words =
-                                room.maxWidth -
-                                ctx.civicTheme.controlHeight -
-                                CivicSpacing.s16 * 2 -
-                                links;
-                            if (room.maxWidth < 480 || words >= 240) {
-                              return list;
-                            }
-                            return Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: SizedBox(width: 479, child: list),
-                            );
-                          },
+                      : CivicReorderableList<Task>(
+                          items: tasks,
+                          labelOf: (task) => w.text(task.title),
+                          onReorder: c.movePlan,
+                          itemBuilder: (_, task) => _planOption(task),
                         ),
                 );
-                final allTasks = CivicListGroup(
-                  children: [
-                    linkRow(
-                      rowLead(
-                        'plan',
-                        'all',
-                        const Icon(LucideIcons.listChecks),
-                      ),
-                      w.viewTasks,
-                      tasks.isEmpty
-                          ? null
-                          : w.progress(
-                              tasks.where((t) => t.done).length,
-                              tasks.length,
-                            ),
-                      () => enter(Place.tasks),
-                      textLink: !CivicLayout.isApp(width),
-                    ),
-                  ],
+                // The way to all tasks stands under the list as a line of its
+                // own, not as a card touching it.
+                final allTasks = CivicLink(
+                  onPressed: () => enter(Place.tasks),
+                  child: Text(w.viewTasks),
                 );
                 final people = <Widget>[
                   for (final person in team)
@@ -165,6 +134,7 @@ extension _TodayService on _ServiceState {
                         'team',
                         person.id,
                         CivicAvatar(name: w.text(person.name), size: 36),
+                        width: 36,
                       ),
                       title: Text(w.text(person.name), style: _rowTitle()),
                       subtitle: Text(switch (c.currentTask(person.id)) {
@@ -245,9 +215,26 @@ extension _TodayService on _ServiceState {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      CivicSectionHeader(title: Text(w.todaysPlan)),
+                      CivicSectionHeader(
+                        title: Text(w.todaysPlan),
+                        action: tasks.isEmpty
+                            ? null
+                            : Text(
+                                w.progress(
+                                  tasks.where((t) => t.done).length,
+                                  tasks.length,
+                                ),
+                                style: context.civicText.bodySmall.copyWith(
+                                  color: ctx.civicTheme.textSecondary,
+                                ),
+                              ),
+                      ),
                       plan,
-                      allTasks,
+                      const SizedBox(height: CivicSpacing.s12),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: allTasks,
+                      ),
                     ],
                   ),
                 );
@@ -344,6 +331,8 @@ extension _TodayService on _ServiceState {
         _rowTitle(task.done ? TextDecoration.lineThrough : TextDecoration.none),
       ),
     );
+    // The box and the title's first line share a middle, whichever is taller.
+    final lead = math.max(_leadingWidth, _titleLine);
     // The wording and the native checkbox activate the same option. The
     // checkbox owns keyboard focus and the whole row has one checked state.
     // The row says that state, the checkbox's focus and takes the tap itself:
@@ -373,10 +362,16 @@ extension _TodayService on _ServiceState {
                 children: [
                   SizedBox(
                     width: _leadingWidth,
-                    child: CivicCheckbox(
-                      key: ValueKey('today-plan-lead-${task.id}'),
-                      value: task.done,
-                      onChanged: (_) => toggle(),
+                    height: lead,
+                    // Its touch target reaches past the line; the row takes
+                    // every press anyway.
+                    child: OverflowBox(
+                      maxHeight: double.infinity,
+                      child: CivicCheckbox(
+                        key: ValueKey('today-plan-lead-${task.id}'),
+                        value: task.done,
+                        onChanged: (_) => toggle(),
+                      ),
                     ),
                   ),
                   Expanded(
@@ -384,21 +379,33 @@ extension _TodayService on _ServiceState {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: CivicSpacing.s4,
                       children: [
-                        title,
-                        // The task the timer runs on says so in words, as
-                        // Civic says a status: a tag, as a task list marks
-                        // the step in progress.
-                        if (c.data.timer?.taskId == task.id)
-                          CivicTag(
-                            key: const ValueKey('today-plan-running'),
-                            label: Text(w.runningTimer),
-                            tone: CivicTone.info,
+                        Padding(
+                          padding: EdgeInsets.only(
+                            top: (lead - _titleLine) / 2,
                           ),
-                        Text(
-                          c.projectName(task.project),
-                          style: context.civicText.bodySmall.copyWith(
-                            color: context.civicTheme.textSecondary,
-                          ),
+                          child: title,
+                        ),
+                        Wrap(
+                          spacing: CivicSpacing.s8,
+                          runSpacing: CivicSpacing.s4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              c.projectName(task.project),
+                              style: context.civicText.bodySmall.copyWith(
+                                color: context.civicTheme.textSecondary,
+                              ),
+                            ),
+                            // The task the timer runs on says so in words, as
+                            // Civic says a status: a tag, as a task list marks
+                            // the step in progress.
+                            if (c.data.timer?.taskId == task.id)
+                              CivicTag(
+                                key: const ValueKey('today-plan-running'),
+                                label: Text(w.runningTimer),
+                                tone: CivicTone.info,
+                              ),
+                          ],
                         ),
                       ],
                     ),

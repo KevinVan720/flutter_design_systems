@@ -24,6 +24,15 @@ double _faceSide(BuildContext context, double size, double? cap) =>
             : MediaQuery.textScalerOf(context).clamp(maxScaleFactor: cap))
         .scale(size);
 
+// Initials printed on a tile [side] wide.
+TextStyle _avatarLetters(
+  KeycapThemeData theme,
+  RawStyleOf layered,
+  double side,
+) => theme.textTheme.label
+    .copyWith(fontSize: side * 0.38, height: 1, fontWeight: FontWeight.w600)
+    .merge(layered.textStyle);
+
 String _initials(String name, Locale? locale) {
   final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
   return [
@@ -93,19 +102,12 @@ class KeycapAvatar extends StatelessWidget {
         maxLines: 1,
         // Printed on the tile at its side, which has grown with text.
         textScaler: TextScaler.noScaling,
-        style: theme.textTheme.label
-            .copyWith(
-              fontSize: side * 0.38,
-              height: 1,
-              fontWeight: FontWeight.w600,
-            )
-            .merge(layered.textStyle)
-            .copyWith(
-              color:
-                  layered.foregroundColor ??
-                  layered.textStyle?.color ??
-                  c.modifier.legend,
-            ),
+        style: _avatarLetters(theme, layered, side).copyWith(
+          color:
+              layered.foregroundColor ??
+              layered.textStyle?.color ??
+              c.modifier.legend,
+        ),
       ),
     );
     final picture = image;
@@ -214,9 +216,6 @@ class KeycapAvatarGroup extends StatelessWidget {
       Size.square(_faceSide(context, size, maxTextScale)),
     );
     final side = face.height;
-    // Overlapped by a fifth: enough to read as one group, little enough
-    // that each face's initials stay whole.
-    final step = face.width * 0.8;
     final count = shown.length + (rest > 0 ? 1 : 0);
     final ringInk = layered.sideColor ?? c.background;
     // The ring round each face: the style's padding, concentric with the
@@ -226,6 +225,22 @@ class KeycapAvatarGroup extends StatelessWidget {
             .padding(Directionality.of(context))
             ?.resolve(Directionality.of(context)) ??
         const EdgeInsets.all(ring);
+    // Overlapped by a fifth: enough to read as one group, less where the next
+    // face's ring would reach the initials, so that each name stays whole.
+    final step = avatarGroupStep(
+      context,
+      step: face.width * 0.8,
+      size: face.width,
+      ring: math.max(around.left, around.right),
+      initials: [
+        for (final (i, n) in shown.indexed)
+          if (i < count - 1)
+            (
+              _initials(n, Localizations.maybeLocaleOf(context)),
+              _avatarLetters(theme, layered, face.shortestSide),
+            ),
+      ],
+    );
     final outline = keycapStyledOutline(theme, layered, RawCorner.small);
     final ringShape = outline == null
         ? null
@@ -280,6 +295,8 @@ class KeycapAvatarGroup extends StatelessWidget {
                       child: Center(
                         child: Text(
                           '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
+                          // "+2" in either direction.
+                          textDirection: TextDirection.ltr,
                           // Printed on a face's size, as initials are.
                           textScaler: TextScaler.noScaling,
                           style: theme.textTheme.figure

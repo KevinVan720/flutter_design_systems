@@ -264,15 +264,9 @@ extension _Timesheet on _WorkspaceState {
 
   Widget settings() {
     final s = c.settings;
-    // The three selects share one measure (as Filters' fill their cells);
-    // each shrank to its value, three widths down one column.
-    Widget measured(Widget select) => Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 320),
-        child: SizedBox(width: double.infinity, child: select),
-      ),
-    );
+    // The three selects fill their card, as Filters' fill their cells.
+    Widget measured(Widget select) =>
+        SizedBox(width: double.infinity, child: select);
     final prefs = NeumorphicCard(
       title: Text(w.preferences),
       children: [
@@ -385,6 +379,12 @@ extension _Timesheet on _WorkspaceState {
         // Not in a phone's bar: it opens from Today, and goes back there.
         leading: onBar
             ? NeumorphicBackButton(onPressed: () => go(Place.today))
+            : null,
+        // The page's own edge is the bar's: no second one inside it.
+        style: onBar
+            ? const NeumorphicStyle(
+                padding: WidgetStatePropertyAll(EdgeInsets.zero),
+              )
             : null,
         actions: [command],
       ),

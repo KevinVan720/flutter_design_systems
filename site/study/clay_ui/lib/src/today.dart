@@ -119,14 +119,12 @@ extension _Today on _WorkspaceState {
               key: const ValueKey('today-team'),
               header: w.teamActivity,
               rows: [
-                for (final (i, p) in team.indexed)
+                for (final p in team)
                   ClayListTile(
                     leading: ExcludeSemantics(
-                      child: ClayAvatar(
+                      child: _avatar(
+                        p.id,
                         key: ValueKey('today-team-lead-${p.id}'),
-                        name: w.text(p.name),
-                        size: 36,
-                        tint: _tints[i % _tints.length],
                       ),
                     ),
                     title: Text(w.text(p.name)),
@@ -239,9 +237,8 @@ extension _Today on _WorkspaceState {
   bool get _desk =>
       MediaQuery.sizeOf(context).width >= ClayMetrics.sidebarBreakpoint;
 
-  /// A page under the desktop top bar: the page's margins, starting on the
-  /// bar title's edge and running to its last key, rather than the screen's
-  /// own 1080 px column centred in the leftover width.
+  /// A page under the desktop top bar: from the bar's title to its last key,
+  /// in the column the bar keeps to.
   Widget _underBar(Widget body) {
     if (!_desk) return body;
     final media = MediaQuery.of(context);
@@ -250,7 +247,7 @@ extension _Today on _WorkspaceState {
       alignment: Alignment.topCenter,
       heightFactor: 1,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 1136 + 2 * margin),
+        constraints: BoxConstraints(maxWidth: _pageMeasure + 2 * margin),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             margin,
@@ -857,21 +854,7 @@ class _ClayWeek extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.clayTheme;
     final colors = theme.colors, week = mondayOf(studyToday);
-    // The scale the week's own: whole steps over its longest day, not a
-    // fixed working day a light week sits low under.
-    final maximum = daily.fold(0, (a, b) => a > b ? a : b);
-    final scale = maximum <= 0
-        ? 60
-        : (RawLinearScale.nice(
-                    min: 0,
-                    max: maximum / 60,
-                    start: 0,
-                    end: 1,
-                    tickCount: 2,
-                    includeZero: true,
-                  ).max *
-                  60)
-              .round();
+    final scale = weekScale(daily);
     return ClaySurface(
       key: const ValueKey('today-chart'),
       decoration: ClaySurfaceDecoration.raised(

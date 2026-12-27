@@ -3,18 +3,32 @@
 ### Added
 
 - Small parts for chats, agents and whatever else changes as it is read: `PolariscopeSwap` (a word or an icon changes
-  where it stands and its width follows), `PolariscopeAnimatedRows` (rows come, go and move over),
-  `PolariscopeCounter` (a number that moves on digit by digit), `PolariscopeArrivingText` (text that comes in pieces,
-  what is there never moving), `PolariscopeFollowEnd` (a list that stays at its newest row until the reader scrolls
-  away, with a way back), `PolariscopeWorkMark` (waiting, working, needs you, paused, done, failed),
-  `PolariscopeCodeBlock` (lines with numbers, additions, removals and copying) and `PolariscopeSoundBars` (a recording
-  drawn as bars, to move through or as it is made). Each can change again before it is done without a jump, keeps
-  still under Reduce Motion, says its own words in the app's language and has a slot in the theme.
+  where it stands and its width follows), `PolariscopeAnimatedRows` (rows come, go and move over), `PolariscopeCounter`
+  (a number that moves on digit by digit), `PolariscopeArrivingText` (text that arrives in pieces, without moving what
+  is already there), `PolariscopeFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a
+  way back), `PolariscopeWorkMark` (waiting, working, needs you, paused, done, failed), `PolariscopeCodeBlock` (lines
+  with numbers, additions, removals and copying) and `PolariscopeSoundBars` (a recording drawn as bars, to move through
+  or as it is made). Each can be changed again midway without a jump, stays still under Reduce Motion, has its words in
+  the app's language and a slot in the theme.
 - A timeline's entry takes a `mark`, a `PolariscopeWorkMark` for one, in place of its dot. The line makes room for it,
   at any text size.
-- The package brings Azeret Mono along, a typeface with letters all as wide, for `PolariscopeCodeBlock`: a browser has
-  none. An app's own still wins, in the theme and at the block.
+- The package includes Azeret Mono, a fixed-width typeface, for `PolariscopeCodeBlock`. On the web, Flutter has none of
+  its own. Your app's own still wins, in the theme or on the block.
 - `PolariscopeIcons.pause`.
+- `PolariscopeHeatmap` shows its scale's key under the grid: the steps, with the least and the greatest value at their
+  ends. `showLegend: false` leaves it out.
+
+### Changed
+
+- A row's handle in a `PolariscopeReorderableList` is its six dots at rest. Its plate comes under the pointer, a
+  finger and the keyboard focus.
+
+### Fixed
+
+- The faces of a `PolariscopeAvatarGroup` overlap less where one would cover its neighbour's initials, at any text
+  size. The count at its end reads "+2" from right to left too; it read "2+".
+- The time and icons in the phone's status bar are light over a dark page and dark over a light one, whatever mode the
+  phone itself is in.
 
 ## 5.2.0
 

@@ -244,8 +244,13 @@ extension _TimeAndSettings on _WorkspaceState {
     final prefs = c.settings;
     // Not in a phone's bar: it opens from Today, and goes back there.
     final phone = MediaQuery.sizeOf(context).width < 600;
+    Widget section(String name, Widget part) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 18,
+      children: [_Heading(name), part],
+    );
     final settings = _Page(
-      narrower: 2 * _settingsColumn + 16 + 2 * ExpressiveChromeMetrics.margin,
       topBar: ExpressiveAppBar(
         title: Text(w.settings),
         leading: phone
@@ -253,130 +258,128 @@ extension _TimeAndSettings on _WorkspaceState {
             : null,
         actions: [commandKey],
       ),
-      body: Align(
-        alignment: AlignmentDirectional.topStart,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 2 * _settingsColumn + 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 18,
+      body: SettingsColumns(
+        spacing: 18,
+        measure: 2 * _settingsColumn + 16,
+        account: section(
+          w.account,
+          ExpressiveListSection(
             children: [
-              ExpressiveListSection(
-                children: [
-                  ExpressiveListTile(
-                    title: Text(c.personName('maya')),
-                    subtitle: Text(w.teamName),
-                    leading: ExpressiveAvatar(name: c.personName('maya')),
-                  ),
-                ],
-              ),
-              _Heading(w.preferences),
-              _Columns(
-                breakpoint: 2 * _settingsColumn + 16,
-                first: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 12,
-                  children: [
-                    ExpressiveSelect(
-                      labelText: w.appearance,
-                      value: prefs.appearance,
-                      options: [
-                        for (final a in Appearance.values)
-                          ExpressiveSelectOption(a, w.appearanceName(a)),
-                      ],
-                      onChanged: (v) =>
-                          prefs.update(() => prefs.appearance = v),
-                    ),
-                    ExpressiveSelect<double>(
-                      labelText: w.textSize,
-                      value: prefs.scale ?? 0,
-                      options: [
-                        ExpressiveSelectOption(0, w.system),
-                        for (final n in [1.0, 1.5, 2.0])
-                          ExpressiveSelectOption(n, w.percent(n)),
-                      ],
-                      onChanged: (v) =>
-                          prefs.update(() => prefs.scale = v == 0 ? null : v),
-                    ),
-                  ],
-                ),
-                second: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 12,
-                  children: [
-                    ExpressiveSelect(
-                      labelText: w.languageLabel,
-                      value: prefs.language,
-                      options: [
-                        for (final l in StintLanguage.values)
-                          ExpressiveSelectOption(l, l.nativeName),
-                      ],
-                      onChanged: (v) => prefs.update(() => prefs.language = v),
-                    ),
-                    ExpressiveSelect(
-                      labelText: w.density,
-                      value: prefs.compact,
-                      options: [
-                        ExpressiveSelectOption(false, w.standard),
-                        ExpressiveSelectOption(true, w.compact),
-                      ],
-                      onChanged: (v) => prefs.update(() => prefs.compact = v),
-                    ),
-                  ],
-                ),
-              ),
-              _Heading(w.weekTarget),
-              ExpressiveRulerPicker(
-                value: prefs.weekTarget / 60,
-                min: 5,
-                max: 60,
-                majorEvery: 5,
-                valueFormat: w.hoursFormat,
-                semanticLabel: w.weekTarget,
-                onChanged: (hours) =>
-                    prefs.update(() => prefs.weekTarget = (hours * 60).round()),
-              ),
-              ExpressiveListSection(
-                children: [
-                  ExpressiveListTile(
-                    title: Text(w.about),
-                    subtitle: Text(w.aboutDetail),
-                    leading: const ExpressiveIcon(ExpressiveSymbols.info),
-                  ),
-                  ExpressiveListTile(
-                    title: Text(w.takeTour),
-                    leading: const ExpressiveIcon(ExpressiveSymbols.help),
-                    onTap: takeTour,
-                  ),
-                ],
-              ),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: ExpressiveOutlinedButton(
-                  icon: Icon(ExpressiveSymbols.logout),
-                  onPressed: () async {
-                    final yes = await showExpressiveDialog<bool>(
-                      context: context,
-                      builder: (_) => ExpressiveDialog(
-                        icon: Icon(ExpressiveSymbols.logout),
-                        title: Text(w.signOut),
-                        text: Text(w.signOutMessage),
-                        actions: [
-                          ExpressiveDialogAction(Text(w.cancel), value: false),
-                          ExpressiveDialogAction(
-                            Text(w.signOut),
-                            value: true,
-                            filled: true,
-                          ),
-                        ],
-                      ),
-                    );
-                    if (yes == true && mounted) c.signIn(false);
-                  },
-                  child: Text(w.signOut),
-                ),
+              ExpressiveListTile(
+                title: Text(c.personName('maya')),
+                subtitle: Text(w.teamName),
+                leading: ExpressiveAvatar(name: c.personName('maya')),
               ),
             ],
+          ),
+        ),
+        preferences: section(
+          w.preferences,
+          _Columns(
+            breakpoint: 2 * _settingsColumn + 16,
+            first: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                ExpressiveSelect(
+                  labelText: w.appearance,
+                  value: prefs.appearance,
+                  options: [
+                    for (final a in Appearance.values)
+                      ExpressiveSelectOption(a, w.appearanceName(a)),
+                  ],
+                  onChanged: (v) => prefs.update(() => prefs.appearance = v),
+                ),
+                ExpressiveSelect<double>(
+                  labelText: w.textSize,
+                  value: prefs.scale ?? 0,
+                  options: [
+                    ExpressiveSelectOption(0, w.system),
+                    for (final n in [1.0, 1.5, 2.0])
+                      ExpressiveSelectOption(n, w.percent(n)),
+                  ],
+                  onChanged: (v) =>
+                      prefs.update(() => prefs.scale = v == 0 ? null : v),
+                ),
+              ],
+            ),
+            second: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                ExpressiveSelect(
+                  labelText: w.languageLabel,
+                  value: prefs.language,
+                  options: [
+                    for (final l in StintLanguage.values)
+                      ExpressiveSelectOption(l, l.nativeName),
+                  ],
+                  onChanged: (v) => prefs.update(() => prefs.language = v),
+                ),
+                ExpressiveSelect(
+                  labelText: w.density,
+                  value: prefs.compact,
+                  options: [
+                    ExpressiveSelectOption(false, w.standard),
+                    ExpressiveSelectOption(true, w.compact),
+                  ],
+                  onChanged: (v) => prefs.update(() => prefs.compact = v),
+                ),
+              ],
+            ),
+          ),
+        ),
+        target: section(
+          w.weekTarget,
+          ExpressiveRulerPicker(
+            value: prefs.weekTarget / 60,
+            min: 5,
+            max: 60,
+            majorEvery: 5,
+            valueFormat: w.hoursFormat,
+            semanticLabel: w.weekTarget,
+            onChanged: (hours) =>
+                prefs.update(() => prefs.weekTarget = (hours * 60).round()),
+          ),
+        ),
+        about: ExpressiveListSection(
+          children: [
+            ExpressiveListTile(
+              title: Text(w.about),
+              subtitle: Text(w.aboutDetail),
+              leading: const ExpressiveIcon(ExpressiveSymbols.info),
+            ),
+            ExpressiveListTile(
+              title: Text(w.takeTour),
+              leading: const ExpressiveIcon(ExpressiveSymbols.help),
+              onTap: takeTour,
+            ),
+          ],
+        ),
+        signOut: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ExpressiveOutlinedButton(
+            icon: Icon(ExpressiveSymbols.logout),
+            onPressed: () async {
+              final yes = await showExpressiveDialog<bool>(
+                context: context,
+                builder: (_) => ExpressiveDialog(
+                  icon: Icon(ExpressiveSymbols.logout),
+                  title: Text(w.signOut),
+                  text: Text(w.signOutMessage),
+                  actions: [
+                    ExpressiveDialogAction(Text(w.cancel), value: false),
+                    ExpressiveDialogAction(
+                      Text(w.signOut),
+                      value: true,
+                      filled: true,
+                    ),
+                  ],
+                ),
+              );
+              if (yes == true && mounted) c.signIn(false);
+            },
+            child: Text(w.signOut),
           ),
         ),
       ),

@@ -57,6 +57,8 @@ enum Without {
 /// place on a wide window, as an iPad pushes it: no other task shows beside
 /// it there.
 ///
+/// [tourPage] has the edition's key for the tour.
+///
 /// [loadFonts] loads the edition's own faces before a page is measured. The
 /// test font draws every letter an em wide: a figure and its Chinese unit that
 /// fit a phone's tile in the edition's face overflow it in the test font.
@@ -64,6 +66,7 @@ void checkParts({
   required Widget Function(StintLaunch launch, StintRepository repository) app,
   Set<Without> without = const {},
   bool detailReplacesList = false,
+  String tourPage = 'settings',
   Future<void> Function()? loadFonts,
 }) {
   const w = StintWords();
@@ -313,7 +316,7 @@ void checkParts({
           ('tasks', own.newTask),
           // The viewer, on a picture.
           ('detail', own.text(seedAttachments()[1].name)),
-          if (has(Without.tour)) ('settings', own.takeTour),
+          if (has(Without.tour)) (tourPage, own.takeTour),
         ]) {
           await open(tester, 'page=$page$options', width: width);
           // A key the bar has no room for is in its More menu, as iPadOS
@@ -388,7 +391,7 @@ void checkParts({
           ('tasks', own.select),
           ('tasks', own.newTask),
           ('detail', own.text(seedAttachments()[1].name)),
-          if (has(Without.tour)) ('settings', own.takeTour),
+          if (has(Without.tour)) (tourPage, own.takeTour),
         ]) {
           await open(tester, 'page=$page&lang=$language', width: width);
           await tap(tester, starting(label));
@@ -721,10 +724,14 @@ void checkParts({
       await open(tester, 'page=tasks');
       expect(control(w.settings), findsNothing);
       for (final back in [
-        // Ledger says where back goes.
+        // Ledger says where back goes; Retro Desktop's Settings is a window,
+        // which its box closes.
         () => tap(
           tester,
-          control(w.back).evaluate().isEmpty ? w.backTo(w.today) : w.back,
+          [w.back, w.backTo(w.today), w.close].firstWhere(
+            (name) => control(name).evaluate().isNotEmpty,
+            orElse: () => w.back,
+          ),
         ),
         () async {
           await tester.binding.handlePopRoute();
@@ -1228,9 +1235,9 @@ void checkParts({
   });
 
   if (has(Without.tour)) {
-    testWidgets('the tour starts from Settings or the command palette, and '
+    testWidgets('the tour starts from its key or the command palette, and '
         'Escape ends it', (tester) async {
-      await open(tester, 'page=settings');
+      await open(tester, 'page=$tourPage');
       await tap(tester, w.takeTour);
       expect(words(tester), contains(w.tour.first.$1));
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);

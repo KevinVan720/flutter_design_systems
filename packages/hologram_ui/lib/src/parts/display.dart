@@ -220,6 +220,10 @@ class HologramAvatar extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     letters!,
+                    // A count reads "+2" in either direction.
+                    textDirection: letters.startsWith('+')
+                        ? TextDirection.ltr
+                        : null,
                     maxLines: 1,
                     textScaler: TextScaler.noScaling,
                     style: theme.textTheme.bodyStrong.copyWith(

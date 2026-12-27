@@ -147,7 +147,7 @@ void main() {
       expect(t.typeface, CivicTextTheme.atkinson);
       expect(t.density, RawDensity.standard);
       expect(t.controlHeight, 48);
-      expect(t.choiceBox, 40);
+      expect(t.choiceBox, 24);
       expect(t.tabForm, CivicTabForm.underlined);
       expect(t.tagForm, CivicTagForm.tinted);
       expect(t.mapText((text) => text), t);
@@ -164,8 +164,13 @@ void main() {
       expect(roomy, isNot(t));
       expect(roomy.copyWith(), roomy);
       expect(roomy.controlHeight, 56);
-      expect(roomy.choiceBox, 48);
-      expect(t.copyWith(density: RawDensity.compact).controlHeight, 40);
+      expect(roomy.choiceBox, 32);
+      final compact = t.copyWith(density: RawDensity.compact);
+      expect(compact.controlHeight, 40);
+      expect(compact.choiceBox, 16);
+      // A box is never smaller, however dense.
+      final densest = t.copyWith(density: const RawDensity(vertical: -4));
+      expect(densest.choiceBox, 16);
       expect(CivicThemeData.lerp(t, roomy, .5).density.vertical, 1);
       expect(CivicThemeData.lerp(t, roomy, .6).tabForm, CivicTabForm.boxed);
       final big = t.mapText((text) => text.apply(fontSizeFactor: 1.5));

@@ -6,6 +6,7 @@ extension _Report on _WorkspaceState {
     final measured = c.measuredTasks.length;
     return StintColumns(
       minWidth: 150,
+      pairWidth: 140,
       spacing: 8,
       children: [
         RetroDesktopStat(

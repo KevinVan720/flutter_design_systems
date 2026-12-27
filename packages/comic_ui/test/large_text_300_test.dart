@@ -170,7 +170,7 @@ void main() {
               )
             : ComicCalendar(controller: calendar, onChanged: (_) {}),
       );
-      const days = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+      const days = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
       final drawn = [for (final d in days) _drawn(_words(tester, d))];
       for (var i = 1; i < days.length; i++) {
         expect(

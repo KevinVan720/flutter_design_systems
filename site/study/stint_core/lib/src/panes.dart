@@ -574,3 +574,65 @@ class ToastClearance extends StatelessWidget {
     return SizedBox(height: room > 0 ? room : 0);
   }
 }
+
+/// The parts of Settings: from [twoFrom] of width on in two equal columns, the
+/// preferences beside the rest; one under the other, at most [measure] wide,
+/// where there is less room.
+class SettingsColumns extends StatelessWidget {
+  /// Creates a [SettingsColumns].
+  const SettingsColumns({
+    super.key,
+    required this.account,
+    required this.preferences,
+    required this.target,
+    required this.about,
+    this.signOut,
+    required this.spacing,
+    this.measure = 680,
+  });
+
+  /// The width that holds two columns.
+  static const double twoFrom = 760;
+
+  /// Who is signed in, the preferences, the weekly target and About.
+  final Widget account, preferences, target, about;
+
+  /// The button that signs out, where the [account] does not hold it.
+  final Widget? signOut;
+
+  /// The room between the parts, across and down.
+  final double spacing;
+
+  /// The most one column takes.
+  final double measure;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (_, page) {
+      Widget column(List<Widget> parts) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: spacing,
+        children: parts,
+      );
+      if (page.maxWidth < twoFrom) {
+        return Align(
+          alignment: AlignmentDirectional.topStart,
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: measure),
+            child: column([account, preferences, target, about, ?signOut]),
+          ),
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: spacing,
+        children: [
+          Expanded(child: column([account, ?signOut, target, about])),
+          Expanded(child: preferences),
+        ],
+      );
+    },
+  );
+}

@@ -864,9 +864,7 @@ class _WeekMeters extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rack = StudioTheme.of(context);
-    // Full scale is the first eight hours, sixteen, and so on, that hold all.
-    final most = bars.fold<double>(8, (most, bar) => math.max(most, bar.value));
-    final scale = (most / 8).ceil() * 8;
+    final scale = weekScale([for (final bar in bars) (bar.value * 60).round()]);
     return StudioDisplay(
       key: const ValueKey('today-chart'),
       readout: true,
@@ -882,7 +880,7 @@ class _WeekMeters extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                words.duration(scale * 60),
+                words.duration(scale),
                 style: rack.textTheme.caption.copyWith(
                   color: rack.colors.onReadout,
                 ),
@@ -922,7 +920,7 @@ class _WeekMeters extends StatelessWidget {
                                     )
                                   : StudioMeter(
                                       key: ValueKey('today-day-slot-$i'),
-                                      level: bar.value / scale,
+                                      level: bar.value * 60 / scale,
                                       axis: Axis.vertical,
                                       thickness: 16,
                                       segments: 12,

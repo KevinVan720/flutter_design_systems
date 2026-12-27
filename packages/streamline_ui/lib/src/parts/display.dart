@@ -365,6 +365,19 @@ class _Trace extends CustomPainter {
       !listEquals(old.values, values) || old.ink != ink;
 }
 
+// Initials on a plate [size] across.
+TextStyle _avatarLetters(
+  StreamlineThemeData theme,
+  double size,
+  String letters,
+) => streamlineScriptStyle(
+  theme.textTheme.legend.copyWith(
+    fontSize: size * 0.34,
+    letterSpacing: size * 0.02,
+  ),
+  letters,
+);
+
 /// A person: their initials enamelled on a round cream plate in a chrome
 /// ring, or their portrait behind a round glass porthole in that ring. The
 /// plate grows with larger text, up to 1.6 times; a portrait keeps [size].
@@ -441,15 +454,12 @@ class StreamlineAvatar extends StatelessWidget {
             letters,
             maxLines: 1,
             textScaler: TextScaler.noScaling,
-            style: streamlineScriptStyle(
-              theme.textTheme.legend.copyWith(
-                fontSize: d * 0.34,
-                letterSpacing: d * 0.02,
-                // The plate is cream enamel in light and dark mode.
-                color: theme.colors.onNeutral,
-              ),
+            style: _avatarLetters(
+              theme,
+              d,
               letters,
-            ),
+              // The plate is cream enamel in light and dark mode.
+            ).copyWith(color: theme.colors.onNeutral),
           ),
         ),
       );
@@ -599,7 +609,24 @@ class StreamlineAvatarGroup extends StatelessWidget {
       // right).
       if (rest > 0) StreamlineAvatar(initials: '\u200E+$rest', size: size),
     ];
-    final step = size - overlap;
+    final theme = StreamlineTheme.of(context);
+    // The porthole on top ends short of the letters of the one under it.
+    final step = avatarGroupStep(
+      context,
+      step: size - overlap,
+      size: size,
+      ring: 0,
+      initials: [
+        for (final disc in discs.skip(1))
+          if (disc case StreamlineAvatar(child: null, :final initials?))
+            (
+              initials,
+              _avatarLetters(theme, disc.size, initials).merge(
+                RawStyleOf([disc.style, theme.avatarStyle], const {}).textStyle,
+              ),
+            ),
+      ],
+    );
     // Every porthole keeps [size], so they lie evenly over each other; the
     // group's label carries the names.
     return Semantics(

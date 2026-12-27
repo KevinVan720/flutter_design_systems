@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -55,9 +56,12 @@ class PixelHost extends StatelessWidget {
     return PixelTheme(
       data: data,
       child: Builder(
-        builder: (context) => PixelViewport(
-          color: PixelTheme.of(context).colors.background,
-          child: PixelMotionScope(child: PixelToaster(child: child)),
+        builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: _statusBarOver(PixelTheme.of(context).colors.background),
+          child: PixelViewport(
+            color: PixelTheme.of(context).colors.background,
+            child: PixelMotionScope(child: PixelToaster(child: child)),
+          ),
         ),
       ),
     );
@@ -72,6 +76,17 @@ class PixelHost extends StatelessWidget {
       )
       ..add(EnumProperty<PixelEffects>('effects', effects, defaultValue: null));
   }
+}
+
+// The phone's status bar over [ground]: light signs over a dark page, dark
+// ones over a light page.
+SystemUiOverlayStyle _statusBarOver(Color ground) {
+  final light = ground.computeLuminance() > .18;
+  return SystemUiOverlayStyle(
+    statusBarColor: const Color(0x00000000),
+    statusBarBrightness: light ? Brightness.light : Brightness.dark,
+    statusBarIconBrightness: light ? Brightness.dark : Brightness.light,
+  );
 }
 
 /// A Pixel app: Flutter's [WidgetsApp] with Pixel over the whole of it, as

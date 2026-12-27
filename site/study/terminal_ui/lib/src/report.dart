@@ -8,6 +8,7 @@ extension _Report on _ConsoleState {
     children: [
       StintColumns(
         minWidth: 160,
+        pairWidth: 160,
         spacing: context.termGrid.cellWidth,
         children: [..._weekStats(), ?_estimateStat()],
       ),

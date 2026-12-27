@@ -22,7 +22,8 @@ import 'parts/pop.dart';
 import 'parts/track.dart';
 import 'editing.dart';
 import 'localizations.dart';
-import 'pickers.dart' show ComicDatePicker, comicMonthDialogStyleOf;
+import 'pickers.dart'
+    show ComicDatePicker, ComicMonthsAbreast, comicRangeDialogOf;
 import 'press.dart';
 import 'raised.dart';
 import 'slider.dart' show ComicSlider;
@@ -1561,7 +1562,7 @@ class ComicCalendar extends StatelessWidget {
     required this.controller,
     this.onChanged,
     this.months = 1,
-    this.firstWeekday = DateTime.monday,
+    this.firstWeekday,
     this.autofocus = false,
   });
 
@@ -1583,34 +1584,61 @@ class ComicCalendar extends StatelessWidget {
   /// How many months show side by side (they wrap on a narrow screen).
   final int months;
 
-  /// The first column, Monday as 1 and Sunday as 7.
-  final int firstWeekday;
+  /// The first column, Monday as 1 and Sunday as 7; null: the language's.
+  final int? firstWeekday;
 
   /// Takes the keyboard's focus on first build.
   final bool autofocus;
+
+  // Whether [month] is the one [after] the first that shows.
+  bool _sameMonth(DateTime month, int after) {
+    final first = controller.month;
+    final at = DateTime(first.year, first.month + after);
+    return month.year == at.year && month.month == at.month;
+  }
+
+  // An arrow that another month has keeps its space alone: no press, no focus and no word for a screen reader.
+  Widget _monthArrow(Widget arrow, {required bool shown}) => shown
+      ? arrow
+      : ExcludeFocus(
+          child: Visibility(
+            visible: false,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainSize: true,
+            child: arrow,
+          ),
+        );
 
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.datePickerStyle], const {});
     final words = ComicLocalizations.of(context);
+    final firstDay =
+        firstWeekday ?? RawWidgetsLocalizations.of(context).firstDayOfWeek;
     final calendar = RawCalendarDatePicker(
       controller: controller,
       onChanged: onChanged,
       months: months,
-      firstWeekday: firstWeekday,
+      firstWeekday: firstDay,
       autofocus: autofocus,
       showOutsideDays: false,
       weekdayLabel: (weekday) => words.weekdaysShort[(weekday - 1) % 7],
+      // Of several months the first has the arrow back and the last the one on; the others keep their space, so every
+      // month's name stands on its middle.
       headerBuilder: (context, header) => Row(
         children: [
-          ComicIconButton(
-            const ComicGlyph(RawGlyph.chevronStart),
-            semanticLabel: RawWidgetsLocalizations.of(context)
-                .previousMonthTooltip,
-            // The arrows stand on the header's keylines, their targets growing inward.
-            targetAlignment: AlignmentDirectional.centerStart,
-            onPressed: header.previous,
+          _monthArrow(
+            shown: _sameMonth(header.month, 0),
+            ComicIconButton(
+              const ComicGlyph(RawGlyph.chevronStart),
+              semanticLabel: RawWidgetsLocalizations.of(context)
+                  .previousMonthTooltip,
+              // The arrows stand on the header's keylines, their targets growing inward.
+              targetAlignment: AlignmentDirectional.centerStart,
+              onPressed: header.previous,
+            ),
           ),
           // The month's name grows at most twice, as Material's calendar header: larger, it broke mid-word.
           Expanded(
@@ -1633,11 +1661,15 @@ class ComicCalendar extends StatelessWidget {
               ),
             ),
           ),
-          ComicIconButton(
-            const ComicGlyph(RawGlyph.chevronEnd),
-            semanticLabel: RawWidgetsLocalizations.of(context).nextMonthTooltip,
-            targetAlignment: AlignmentDirectional.centerEnd,
-            onPressed: header.next,
+          _monthArrow(
+            shown: _sameMonth(header.month, months - 1),
+            ComicIconButton(
+              const ComicGlyph(RawGlyph.chevronEnd),
+              semanticLabel: RawWidgetsLocalizations.of(context)
+                  .nextMonthTooltip,
+              targetAlignment: AlignmentDirectional.centerEnd,
+              onPressed: header.next,
+            ),
           ),
         ],
       ),
@@ -1661,26 +1693,32 @@ class ComicCalendar extends StatelessWidget {
           ),
         ),
       ),
-      monthsBuilder: (context, months) => Wrap(
-        spacing: ComicSpace.room,
-        runSpacing: ComicSpace.gap,
-        children: [
-          for (final month in months)
-            ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: ComicDatePicker.maxWidth,
-              ),
-              child: month,
+      monthsBuilder: (context, months) => ComicMonthsAbreast.of(context)
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: ComicSpace.room,
+              children: [for (final month in months) Expanded(child: month)],
+            )
+          : Wrap(
+              spacing: ComicSpace.room,
+              runSpacing: ComicSpace.gap,
+              children: [
+                for (final month in months)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: ComicDatePicker.maxWidth,
+                    ),
+                    child: month,
+                  ),
+              ],
             ),
-        ],
-      ),
       // A day's number grows at most twice, as Material's calendar on a phone: larger, it filled its cell to the rules.
       dayBuilder: (context, day, states) => MediaQuery.withClampedTextScaling(
         maxScaleFactor: comicCalendarScaleMost,
         child: _CalendarDay(
           day: day,
           states: states,
-          firstWeekday: firstWeekday,
+          firstWeekday: firstDay,
           look: look,
         ),
       ),
@@ -1708,13 +1746,7 @@ class ComicCalendar extends StatelessWidget {
         ObjectFlagProperty<ValueChanged<DateTime>>.has('onChanged', onChanged),
       )
       ..add(IntProperty('months', months, defaultValue: 1))
-      ..add(
-        IntProperty(
-          'firstWeekday',
-          firstWeekday,
-          defaultValue: DateTime.monday,
-        ),
-      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
       ..add(
         FlagProperty(
           'autofocus',
@@ -1936,7 +1968,7 @@ class ComicDateRangePicker extends StatefulWidget {
     this.errorText,
     this.months = 1,
     this.currentDate,
-    this.firstWeekday = DateTime.monday,
+    this.firstWeekday,
   });
 
   /// This date range picker's style, over [ComicComponentThemes.datePickerStyle]: handed to its [ComicCalendar], which reads it over its part theme.
@@ -1970,8 +2002,8 @@ class ComicDateRangePicker extends StatefulWidget {
   /// Overrides the device's today.
   final DateTime? currentDate;
 
-  /// The first column, Monday as 1.
-  final int firstWeekday;
+  /// The first column, Monday as 1 and Sunday as 7; null: the language's.
+  final int? firstWeekday;
 
   @override
   State<ComicDateRangePicker> createState() => _ComicDateRangePickerState();
@@ -2001,13 +2033,7 @@ class ComicDateRangePicker extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(
-        IntProperty(
-          'firstWeekday',
-          firstWeekday,
-          defaultValue: DateTime.monday,
-        ),
-      );
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null));
   }
 }
 
@@ -2103,7 +2129,8 @@ class _ComicDateRangePickerState extends State<ComicDateRangePicker> {
   }
 }
 
-/// Raises a [ComicDateRangePicker] in the dialog and returns the confirmed span, or null on dismissal.
+/// Raises a [ComicDateRangePicker] in the dialog and returns the confirmed span, or null on dismissal. Two months stand
+/// side by side where the window has the room for them, and the dialog is as wide as what it shows.
 ///
 /// ```dart
 /// final stay = await showComicDateRangePicker(context, firstDate: DateTime(2026), lastDate: DateTime(2027));
@@ -2122,35 +2149,41 @@ Future<RawDateRange?> showComicDateRangePicker(
   return showComicDialog<RawDateRange>(
     context,
     builder: (context) => StatefulBuilder(
-      builder: (context, setState) => ComicDialog(
-        style: comicMonthDialogStyleOf(context),
-        title: Text(title ?? ComicLocalizations.of(context).chooseDates),
-        content: [
-          ComicDateRangePicker(
-            firstDate: firstDate,
-            lastDate: lastDate,
-            value: picked,
-            currentDate: currentDate,
-            onChanged: (span) => setState(() => picked = span),
-          ),
-        ],
-        actions: [
-          ComicButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              cancelText ??
-                  RawWidgetsLocalizations.of(context).cancelButtonLabel,
+      builder: (context, setState) {
+        final (style, months) = comicRangeDialogOf(context);
+        return ComicDialog(
+          style: style,
+          title: Text(title ?? ComicLocalizations.of(context).chooseDates),
+          content: [
+            ComicMonthsAbreast(
+              child: ComicDateRangePicker(
+                firstDate: firstDate,
+                lastDate: lastDate,
+                value: picked,
+                currentDate: currentDate,
+                months: months,
+                onChanged: (span) => setState(() => picked = span),
+              ),
             ),
-          ),
-          ComicButton.filled(
-            size: ComicButtonSize.small,
-            onPressed: picked == null
-                ? null
-                : () => Navigator.pop(context, picked),
-            child: Text(confirmText ?? ComicLocalizations.of(context).choose),
-          ),
-        ],
-      ),
+          ],
+          actions: [
+            ComicButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                cancelText ??
+                    RawWidgetsLocalizations.of(context).cancelButtonLabel,
+              ),
+            ),
+            ComicButton.filled(
+              size: ComicButtonSize.small,
+              onPressed: picked == null
+                  ? null
+                  : () => Navigator.pop(context, picked),
+              child: Text(confirmText ?? ComicLocalizations.of(context).choose),
+            ),
+          ],
+        );
+      },
     ),
   );
 }

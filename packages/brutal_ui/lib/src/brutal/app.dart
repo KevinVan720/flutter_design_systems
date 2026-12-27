@@ -6,6 +6,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -78,9 +79,12 @@ class BrutalHost extends StatelessWidget {
       data: data,
       child: BrutalToaster(
         child: Builder(
-          builder: (context) => ColoredBox(
-            color: BrutalTheme.of(context).colors.paper,
-            child: child,
+          builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: _statusBarOver(BrutalTheme.of(context).colors.paper),
+            child: ColoredBox(
+              color: BrutalTheme.of(context).colors.paper,
+              child: child,
+            ),
           ),
         ),
       ),
@@ -127,6 +131,17 @@ class BrutalHost extends StatelessWidget {
         ),
       );
   }
+}
+
+// The phone's status bar over [ground]: light signs over a dark page, dark
+// ones over a light page.
+SystemUiOverlayStyle _statusBarOver(Color ground) {
+  final light = ground.computeLuminance() > .18;
+  return SystemUiOverlayStyle(
+    statusBarColor: const Color(0x00000000),
+    statusBarBrightness: light ? Brightness.light : Brightness.dark,
+    statusBarIconBrightness: light ? Brightness.dark : Brightness.light,
+  );
 }
 
 /// A Brutal app: Flutter's [WidgetsApp] with what Brutal asks of it, as

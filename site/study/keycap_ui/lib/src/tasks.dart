@@ -409,10 +409,18 @@ extension _Tasks on _WorkspaceState {
       ],
       builder: (_, anchor) => KeycapTooltip(
         message: name,
-        child: KeycapIconButton(
-          icon: const Icon(LucideIcons.ellipsis),
-          semanticLabel: name,
-          onPressed: anchor.toggle,
+        child: StintRowDots(
+          open: anchor.isOpen,
+          dots: Icon(
+            LucideIcons.ellipsis,
+            size: 20,
+            color: KeycapTheme.of(context).colors.text,
+          ),
+          child: KeycapIconButton(
+            icon: const Icon(LucideIcons.ellipsis),
+            semanticLabel: name,
+            onPressed: anchor.toggle,
+          ),
         ),
       ),
     );

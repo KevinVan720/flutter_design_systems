@@ -393,7 +393,6 @@ class _Page extends StatelessWidget {
     this.topBar,
     this.scroll = true,
     this.maxWidth = 1200,
-    this.narrower,
     this.footer,
     required this.body,
   });
@@ -401,8 +400,6 @@ class _Page extends StatelessWidget {
   final bool scroll;
   final double maxWidth;
 
-  /// The most its body takes in a wide window.
-  final double? narrower;
   final Widget? footer;
   final Widget body;
 
@@ -412,10 +409,6 @@ class _Page extends StatelessWidget {
         2 * ApplianceSpacing.pageMargin(MediaQuery.sizeOf(context).width);
     return WidePage(
       widest: maxWidth + margins,
-      narrower: switch (narrower) {
-        final width? => width + margins,
-        null => null,
-      },
       builder: (_, beside, width) => ApplianceScreen(
         topBar: topBar,
         scroll: scroll,

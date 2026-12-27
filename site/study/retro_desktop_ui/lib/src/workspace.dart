@@ -506,7 +506,13 @@ class _WorkspaceState extends State<_Workspace> {
 
 // The flat icon keys carry their name on hover and keyboard focus as well.
 class _ToolButton extends StatelessWidget {
-  const _ToolButton(this.icon, {required this.label, required this.onPressed});
+  const _ToolButton(
+    this.icon, {
+    required this.label,
+    required this.onPressed,
+    this.style,
+  });
+  final RetroDesktopStyle? style;
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
@@ -516,6 +522,7 @@ class _ToolButton extends StatelessWidget {
     child: RetroDesktopIconButton(
       Icon(icon),
       semanticLabel: label,
+      style: style,
       onPressed: onPressed,
     ),
   );

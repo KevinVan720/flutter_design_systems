@@ -30,7 +30,12 @@ extension _TaskDesk on _WorkspaceState {
                   onSelectedItemChanged: (id) {
                     if (id == null) c.openTask(null);
                   },
-                  listWidth: 456,
+                  // The open task takes its form's width, the list the rest,
+                  // up to the widest window a page fills.
+                  listWidth: math.max(
+                    456,
+                    panes.maxWidth - 2 * WideWindow.sideOf(context) - 588,
+                  ),
                   listBuilder: (_) => notices.list(
                     sideBySide: sideBySide,
                     child: taskList(wide: wide, table: table),
@@ -102,6 +107,8 @@ extension _TaskDesk on _WorkspaceState {
     final rows = c.visible,
         selected = c.selected,
         matches = c.filters.active && c.data.tasks.isNotEmpty;
+    bool chosen(Task task) =>
+        selected.contains(task.id) || c.draft?.task.id == task.id;
     return _Pane(
       active: c.draft == null,
       window: RetroDesktopWindow(
@@ -264,9 +271,7 @@ extension _TaskDesk on _WorkspaceState {
                         subtitle: Text(
                           '${c.projectName(task.project)}${w.dot}${w.shortDate(task.due).replaceAll(' ', '\u00a0')}',
                         ),
-                        selected:
-                            selected.contains(task.id) ||
-                            c.draft?.task.id == task.id,
+                        selected: chosen(task),
                         leading: Icon(
                           c.selecting
                               ? (selected.contains(task.id)
@@ -280,9 +285,11 @@ extension _TaskDesk on _WorkspaceState {
                         onPressed: () => c.selecting
                             ? c.toggleSelection(task.id)
                             : open(task),
-                        action: rowMenu({
-                          task.id,
-                        }, '${w.actions}${w.dot}${task.id}'),
+                        action: rowMenu(
+                          {task.id},
+                          '${w.actions}${w.dot}${task.id}',
+                          chosen: chosen(task),
+                        ),
                       ),
                     ],
                   ],
@@ -324,13 +331,19 @@ extension _TaskDesk on _WorkspaceState {
     RetroDesktopMenuItem(_TaskAction.delete, w.delete),
   ];
 
-  Widget rowMenu(Set<String> ids, String label) => Builder(
-    builder: (anchor) => _ToolButton(
-      LucideIcons.ellipsis,
-      label: label,
-      onPressed: ids.isEmpty ? null : () => taskActions(anchor, Set.of(ids)),
-    ),
-  );
+  Widget rowMenu(Set<String> ids, String label, {bool chosen = false}) =>
+      StintRowMenu(
+        open: (anchor) => taskActions(anchor, Set.of(ids)),
+        builder: (_, isOpen, open) => _ToolButton(
+          LucideIcons.ellipsis,
+          label: label,
+          style: rowMenuStyle(
+            open: isOpen,
+            ink: chosen ? desk.colors.onHighlight : null,
+          ),
+          onPressed: open,
+        ),
+      );
 
   Future<void> taskActions(BuildContext anchor, Set<String> ids) async {
     final box = anchor.findRenderObject() as RenderBox;
@@ -680,11 +693,28 @@ Widget _centred(Widget child) => LayoutBuilder(
 /// A page of windows on the desk: in a wide window in the middle of its room,
 /// the desk running on to the window's edges.
 class _Desk extends RetroDesktopDesktop {
-  const _Desk({required super.tiles, super.active, super.phoneOrder});
+  const _Desk({
+    required super.tiles,
+    super.active,
+    super.phoneOrder,
+    this.fits = false,
+  });
 
+  /// Whether the windows stay as high as what they hold, rather than reach the
+  /// screen's foot where they come near it.
+  final bool fits;
+
+  // One box in both cases: a page that turns from one to the other, as Time
+  // does, keeps its windows and the tab bar in them.
   @override
   Widget build(BuildContext context) => Padding(
     padding: WideWindow.padding(context, EdgeInsets.zero),
-    child: super.build(context),
+    child: ConstraintsTransformBox(
+      alignment: Alignment.topCenter,
+      constraintsTransform: fits
+          ? (room) => room.copyWith(minHeight: 0)
+          : ConstraintsTransformBox.unmodified,
+      child: super.build(context),
+    ),
   );
 }

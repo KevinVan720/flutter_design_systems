@@ -3,6 +3,12 @@
   "group": "Inputs",
   "title": "Dial picker",
   "phonePreviewHeight": 270,
+  "lookPreviewHeights": {
+    "backlit": {
+      "previewHeight": 330,
+      "phonePreviewHeight": 330
+    }
+  },
   "examples": {
     "set-temperature": "Set the thermostat"
   }

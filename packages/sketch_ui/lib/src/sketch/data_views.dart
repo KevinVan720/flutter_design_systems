@@ -120,6 +120,7 @@ class SketchGauge extends StatelessWidget {
     final ends = format == null
         ? (words.formatPercent(0), words.formatPercent(1))
         : (format.format(min, words), format.format(max, words));
+    final inner = ink.gaugeInner(size);
     return RawGauge(
       value: value,
       min: min,
@@ -131,26 +132,120 @@ class SketchGauge extends StatelessWidget {
       valueFormat: valueFormat,
       semanticLabel: semanticLabel ?? label,
       semanticValue: semanticValue,
-      builder: (context, gauge) => FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.topCenter,
-        child: SizedBox.square(
+      builder: (context, gauge) {
+        final reading = format == null
+            ? words.formatPercent(gauge.fraction)
+            : gauge.valueLabel;
+        final readingStyle = ink.readingOf(gauge);
+        // A label that would be cut inside the arc stands under the scale's
+        // ends, as wide as the gauge.
+        final room = inner.deflateSize(Size.square(size));
+        final caption = label == null
+            ? null
+            : _arcCaption(
+                context,
+                room,
+                reading: reading,
+                readingStyle: readingStyle,
+                label: label,
+                labelStyle: ink.caption,
+              );
+        final under = caption != null && caption.cut;
+        final dial = SizedBox.square(
           dimension: size,
           child: CustomPaint(
             painter: _SketchGaugePainter(gauge, ink, scaler, ends),
             child: Padding(
-              padding: ink.gaugeInner(size),
+              padding: inner,
               child: _SketchArcWords(
-                reading: format == null
-                    ? words.formatPercent(gauge.fraction)
-                    : gauge.valueLabel,
-                readingStyle: ink.readingOf(gauge),
-                label: label,
+                reading: reading,
+                readingStyle: readingStyle,
+                label: under ? null : label,
                 labelStyle: ink.caption,
+                // The reading stands as it does over a label of one line,
+                // where that line leaves it any size.
+                kept: under && room.height > caption.line * 1.5
+                    ? caption.line
+                    : 0,
               ),
             ),
           ),
-        ),
+        );
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.topCenter,
+          child: under ? _captioned(context, dial, gauge, ink, ends) : dial,
+        );
+      },
+    );
+  }
+
+  // The [dial] with its label under the scale's written ends.
+  Widget _captioned(
+    BuildContext context,
+    Widget dial,
+    RawGaugeDetails gauge,
+    _SketchDataInk ink,
+    (String, String) ends,
+  ) {
+    final label = this.label!;
+    final scaler = MediaQuery.textScalerOf(context);
+    // It grows with the reader's text as far as two lines hold it whole.
+    final ambient = DefaultTextStyle.of(context);
+    bool whole(TextScaler scaler) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: ambient.style.merge(ink.caption)),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+        maxLines: 2,
+      )..layout(maxWidth: size);
+      final fits =
+          !painter.didExceedMaxLines && painter.minIntrinsicWidth <= size;
+      painter.dispose();
+      return fits;
+    }
+
+    var most = 3.0;
+    var fit = scaler.clamp(maxScaleFactor: most);
+    while (most > 1 && !whole(fit)) {
+      most = math.max(1, most - .1);
+      fit = scaler.clamp(maxScaleFactor: most);
+    }
+    final height = _wordsSize(
+      context,
+      label,
+      ink.caption,
+      fit,
+      lines: 2,
+      width: size,
+    ).height;
+    final box = Size.square(size);
+    final figure = _wordsSize(context, ends.$2, ink.figure, scaler).height;
+    final foot =
+        box.center(Offset.zero).dy +
+        RawGaugeDetails.offsetOf(gauge.startAngle, ink.gaugeRadius(box)).dy +
+        ink.gap;
+    final top = math.min(foot, size - figure) + figure;
+    return SizedBox(
+      width: size,
+      height: math.max(size, top + height),
+      child: Stack(
+        children: [
+          dial,
+          Positioned(
+            top: top,
+            left: 0,
+            right: 0,
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              textScaler: fit,
+              style: ink.caption,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -184,12 +279,92 @@ class SketchGauge extends StatelessWidget {
 // shrinks to stay inside the arc, the label never under its own size: a long
 // one wraps onto a second line where there is room for it and ends in an
 // ellipsis.
+// How large a text is drawn.
+Size _wordsSize(
+  BuildContext context,
+  String text,
+  TextStyle style,
+  TextScaler scaler, {
+  int lines = 1,
+  double width = double.infinity,
+}) {
+  final ambient = DefaultTextStyle.of(context);
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: ambient.style.merge(style)),
+    textDirection: Directionality.of(context),
+    textScaler: scaler,
+    maxLines: lines,
+    textHeightBehavior:
+        DefaultTextHeightBehavior.maybeOf(context) ??
+        ambient.textHeightBehavior,
+  )..layout(maxWidth: width);
+  final size = painter.size;
+  painter.dispose();
+  return size;
+}
+
+// How a gauge's label stands under its reading in [room]: how large, on one
+// line or two, how tall, and whether even so it would be cut.
+({TextScaler scaler, int lines, double height, double line, bool cut})
+_arcCaption(
+  BuildContext context,
+  Size room, {
+  required String reading,
+  required TextStyle readingStyle,
+  required String label,
+  required TextStyle labelStyle,
+}) {
+  final scaler = MediaQuery.textScalerOf(context);
+  Size sizeOf(String text, TextScaler scaler) =>
+      _wordsSize(context, text, labelStyle, scaler);
+  // The label grows with the reader's text while its longest word fits
+  // and a line of it leaves the reading half the room.
+  final line = sizeOf(label, TextScaler.noScaling).height;
+  final word = label
+      .split(' ')
+      .map((w) => sizeOf(w, TextScaler.noScaling).width)
+      .reduce(math.max);
+  final grown = scaler.clamp(
+    maxScaleFactor: math.max(
+      1,
+      math.min(room.height / 2 / line, room.width / word),
+    ),
+  );
+  final one = sizeOf(label, grown);
+  final two = _wordsSize(
+    context,
+    label,
+    labelStyle,
+    grown,
+    lines: 2,
+    width: room.width,
+  ).height;
+  final figure = _wordsSize(context, reading, readingStyle, scaler);
+  final tall = figure.height * math.min(1, room.width / figure.width);
+  final wraps =
+      one.width > room.width && word <= room.width && room.height - two >= tall;
+  // What one line of any label leaves the reading, which so keeps its size
+  // from gauge to gauge.
+  final whole = math.min(
+    sizeOf(label, scaler).height,
+    math.max(line, room.height / 2),
+  );
+  return (
+    scaler: grown,
+    lines: wraps ? 2 : 1,
+    height: wraps ? two : one.height,
+    line: whole,
+    cut: !wraps && one.width > room.width || room.height - whole < line * 0.7,
+  );
+}
+
 class _SketchArcWords extends StatelessWidget {
   const _SketchArcWords({
     required this.reading,
     required this.readingStyle,
     required this.label,
     required this.labelStyle,
+    this.kept = 0,
   });
 
   // The value, written.
@@ -204,6 +379,9 @@ class _SketchArcWords extends StatelessWidget {
   // The label's style.
   final TextStyle labelStyle;
 
+  // The room left empty under the reading where no label stands.
+  final double kept;
+
   @override
   Widget build(BuildContext context) {
     final number = FittedBox(
@@ -211,79 +389,39 @@ class _SketchArcWords extends StatelessWidget {
       child: Text(reading, maxLines: 1, style: readingStyle),
     );
     final label = this.label;
-    if (label == null) return Center(child: number);
-    final ambient = DefaultTextStyle.of(context);
-    final scaler = MediaQuery.textScalerOf(context);
-    Size sizeOf(
-      String text,
-      TextStyle style,
-      TextScaler scaler, {
-      int lines = 1,
-      double width = double.infinity,
-    }) {
-      final painter = TextPainter(
-        text: TextSpan(text: text, style: ambient.style.merge(style)),
-        textDirection: Directionality.of(context),
-        textScaler: scaler,
-        maxLines: lines,
-        textHeightBehavior:
-            DefaultTextHeightBehavior.maybeOf(context) ??
-            ambient.textHeightBehavior,
-      )..layout(maxWidth: width);
-      final size = painter.size;
-      painter.dispose();
-      return size;
+    if (label == null) {
+      return Padding(
+        padding: EdgeInsets.only(bottom: kept),
+        child: Center(child: number),
+      );
     }
-
     return LayoutBuilder(
       builder: (context, box) {
         final room = box.biggest;
-        // The label grows with the reader's text while its longest word fits
-        // and a line of it leaves the reading half the room.
-        final line = sizeOf(label, labelStyle, TextScaler.noScaling).height;
-        final word = label
-            .split(' ')
-            .map((w) => sizeOf(w, labelStyle, TextScaler.noScaling).width)
-            .reduce(math.max);
-        final grown = scaler.clamp(
-          maxScaleFactor: math.max(
-            1,
-            math.min(room.height / 2 / line, room.width / word),
-          ),
+        final caption = _arcCaption(
+          context,
+          room,
+          reading: reading,
+          readingStyle: readingStyle,
+          label: label,
+          labelStyle: labelStyle,
         );
-        final one = sizeOf(label, labelStyle, grown);
-        final two = sizeOf(
-          label,
-          labelStyle,
-          grown,
-          lines: 2,
-          width: room.width,
-        ).height;
-        final figure = sizeOf(reading, readingStyle, scaler);
-        final tall = figure.height * math.min(1, room.width / figure.width);
-        final wraps =
-            one.width > room.width &&
-            word <= room.width &&
-            room.height - two >= math.min(tall, room.height * 0.4);
         return Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxHeight: math.max(
-                    0,
-                    room.height - (wraps ? two : one.height),
-                  ),
+                  maxHeight: math.max(0, room.height - caption.height),
                 ),
                 child: number,
               ),
               Text(
                 label,
-                maxLines: wraps ? 2 : 1,
+                maxLines: caption.lines,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                textScaler: grown,
+                textScaler: caption.scaler,
                 style: labelStyle,
               ),
             ],

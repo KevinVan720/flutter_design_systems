@@ -107,6 +107,14 @@ class _WorkspaceState extends State<_Workspace> {
     }
   }
 
+  /// [person]'s ball, the same pastel on every page.
+  ClayAvatar _avatar(String person, {double size = 36, Key? key}) => ClayAvatar(
+    key: key,
+    name: c.personName(person),
+    size: size,
+    tint: _tints[team.indexWhere((p) => p.id == person) % _tints.length],
+  );
+
   Future<void> takeTour() async {
     await go(Place.today);
     if (mounted && c.place == Place.today) c.startTour();
@@ -291,7 +299,7 @@ class _WorkspaceState extends State<_Workspace> {
           sideFooter: ClayGroup(
             children: [
               ClayListTile(
-                leading: ClayAvatar(name: c.personName('maya'), size: 36),
+                leading: _avatar('maya'),
                 title: Text(c.personName('maya')),
                 subtitle: Text(w.teamName),
                 showChevron: false,
