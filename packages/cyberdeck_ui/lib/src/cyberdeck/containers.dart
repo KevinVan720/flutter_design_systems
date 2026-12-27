@@ -719,6 +719,9 @@ class CyberdeckDataTable<R> extends StatelessWidget {
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: col.numeric
+                        ? MainAxisAlignment.end
+                        : MainAxisAlignment.start,
                     children: [
                       Flexible(
                         child: DefaultTextStyle(
@@ -752,7 +755,14 @@ class CyberdeckDataTable<R> extends StatelessWidget {
                 ),
               ),
             ),
-            cellBuilder: cellBuilder,
+            // Numbers stand at their column's end, under their heading.
+            cellBuilder: (context, row, column) => column.numeric
+                ? Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    heightFactor: 1,
+                    child: cellBuilder(context, row, column),
+                  )
+                : cellBuilder(context, row, column),
             rowBuilder: (context, row, cells) {
               final sel = row.selected;
               // Under the pointer or a press a row takes the text's ink, as
