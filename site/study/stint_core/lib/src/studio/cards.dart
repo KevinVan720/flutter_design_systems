@@ -34,7 +34,7 @@ class MessageCard extends StatelessWidget {
     };
     return bare || message.card == CardKind.plates
         ? card
-        : context.kit.card(context, card, padding: const EdgeInsets.all(16));
+        : context.kit.card(context, StudioCard.message, card);
   }
 
   // The hours a card shows are the project's whose room it is in.

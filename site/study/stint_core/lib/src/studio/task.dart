@@ -246,6 +246,7 @@ class _TaskPageState extends State<TaskPage> {
         _AgentOnIt(d.original.id),
       kit.card(
         context,
+        StudioCard.form,
         project: d.task.project,
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -293,6 +294,7 @@ class _TaskPageState extends State<TaskPage> {
     ];
     return kit.card(
       context,
+      StudioCard.form,
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: kit.down(12),
@@ -404,6 +406,7 @@ class _TaskPageState extends State<TaskPage> {
     return [
       kit.card(
         context,
+        StudioCard.form,
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: kit.down(16),
@@ -568,7 +571,7 @@ class _AgentOnIt extends StatelessWidget {
     final asks = need != null;
     return kit.card(
       context,
-      padding: const EdgeInsets.all(16),
+      StudioCard.agent,
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: kit.down(14),

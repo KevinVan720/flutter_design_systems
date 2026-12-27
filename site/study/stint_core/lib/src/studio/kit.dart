@@ -37,6 +37,27 @@ enum StudioSign {
   sheet,
 }
 
+/// What a card holds.
+enum StudioCard {
+  /// What an agent put under a message.
+  message,
+
+  /// What a project is about.
+  facts,
+
+  /// A task's words, its facts, its files.
+  form,
+
+  /// An agent at its task, with its question if it has one.
+  agent,
+
+  /// An agent, and what to ask it for.
+  offer,
+
+  /// The commands on the tasks that are picked.
+  picked,
+}
+
 /// How much a button weighs.
 enum StudioAct { main, plain, quiet, danger }
 
@@ -235,11 +256,11 @@ abstract class StudioKit {
 
   // What a page is made of.
 
-  /// A card. [project]'s has its colour.
+  /// A card. A [project]'s may have its colour.
   Widget card(
     BuildContext context,
+    StudioCard kind,
     Widget child, {
-    EdgeInsetsGeometry? padding,
     String? project,
   });
 

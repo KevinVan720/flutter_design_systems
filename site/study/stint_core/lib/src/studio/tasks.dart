@@ -512,7 +512,7 @@ class _Picked extends StatelessWidget {
     final kit = context.kit, w = host.w;
     return kit.card(
       context,
-      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+      StudioCard.picked,
       Wrap(
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,

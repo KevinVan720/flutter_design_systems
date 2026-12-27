@@ -243,16 +243,20 @@ class _FrostedKit extends StudioKit {
   @override
   Widget card(
     BuildContext context,
+    StudioCard kind,
     Widget child, {
-    EdgeInsetsGeometry? padding,
     String? project,
   }) => project == null
-      ? FrostedCard(padding: padding, child: child)
-      : FrostedCard.record(
-          hue: _signOf(context, project).$2,
-          padding: padding,
+      ? FrostedCard(
+          padding: switch (kind) {
+            StudioCard.facts => const EdgeInsets.all(18),
+            StudioCard.picked => const EdgeInsets.fromLTRB(16, 8, 8, 8),
+            StudioCard.form => null,
+            _ => const EdgeInsets.all(16),
+          },
           child: child,
-        );
+        )
+      : FrostedCard.record(hue: _signOf(context, project).$2, child: child);
 
   @override
   Widget section(

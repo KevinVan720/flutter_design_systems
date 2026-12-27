@@ -478,7 +478,7 @@ class _AgentOffer extends StatelessWidget {
     final kit = context.kit, text = kit.text(context), w = context.words;
     return kit.card(
       context,
-      padding: const EdgeInsets.all(16),
+      StudioCard.offer,
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: kit.along(14),

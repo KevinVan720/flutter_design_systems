@@ -56,7 +56,7 @@ void main() {
     }
   });
 
-  testWidgets('the tasks, their search and their filters share their edges', (
+  testWidgets('the tasks and the line over them share their edges', (
     tester,
   ) async {
     for (final words in [w, ar]) {
@@ -66,15 +66,17 @@ void main() {
         width: 1440,
       );
       final rtl = words.language == StintLanguage.ar;
-      final search = tester.getRect(find.byType(FrostedSearchField));
+      final views = tester.getRect(
+        find.byType(FrostedSegmentedButton<Arrangement>),
+      );
       final filters = tester.getRect(
         find.widgetWithText(FrostedButton, words.filters),
       );
       final list = tester.getRect(find.byType(FrostedListSection).first);
-      final both = search.expandToInclude(filters);
-      expect(both.left, moreOrLessEquals(list.left, epsilon: .5));
-      expect(both.right, moreOrLessEquals(list.right, epsilon: .5));
-      expect(rtl ? search.right : search.left, rtl ? both.right : both.left);
+      final line = views.expandToInclude(filters);
+      expect(line.left, moreOrLessEquals(list.left, epsilon: .5));
+      expect(line.right, moreOrLessEquals(list.right, epsilon: .5));
+      expect(rtl ? views.right : views.left, rtl ? line.right : line.left);
     }
   });
 

@@ -152,7 +152,7 @@ class RoomFacts extends StatelessWidget {
 
     return kit.card(
       context,
-      padding: const EdgeInsets.all(18),
+      StudioCard.facts,
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -480,6 +480,6 @@ class FileCard extends StatelessWidget {
         ),
       ],
     );
-    return bare ? content : kit.card(context, content);
+    return bare ? content : kit.card(context, StudioCard.form, content);
   }
 }
