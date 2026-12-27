@@ -281,8 +281,9 @@ void checkCrew({
       // Its question waits on Today.
       await press(tester, starting(w.nameOf(Place.today)));
       final model = StintController(kept)..data = kept.snapshot;
-      addTearDown(model.dispose);
-      await press(tester, w.text(model.crew.outcomeOf(given).button));
+      final accept = model.crew.outcomeOf(given).button;
+      model.dispose();
+      await press(tester, w.text(accept));
       expect(taskOf(kept, given.id).done, isTrue);
       await press(tester, w.undo);
       expect(taskOf(kept, given.id).done, isFalse);
@@ -324,10 +325,11 @@ void checkCrew({
     ) async {
       final kept = await studio.open(tester, 'page=time', width: width);
       final model = StintController(kept)..data = kept.snapshot;
-      addTearDown(model.dispose);
+      final days = [...model.crew.daysOf('maya')];
+      model.dispose();
       final monday = mondayOf(studyToday);
       final said = words(tester);
-      for (final (i, minutes) in model.crew.daysOf('maya').indexed) {
+      for (final (i, minutes) in days.indexed) {
         expect(
           said,
           contains(
