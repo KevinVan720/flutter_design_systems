@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- `LacquerSegmentedButton` keeps its segments on one line in a row. Where their words measured a fraction of a pixel, it
+  put them under each other.
 - A screen reader hears a control's name once where its `LacquerTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had

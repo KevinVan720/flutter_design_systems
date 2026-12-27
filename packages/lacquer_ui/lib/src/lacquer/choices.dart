@@ -2224,9 +2224,13 @@ class _RenderSegmentRuns extends RenderBox
   double computeMinIntrinsicWidth(double height) =>
       _kids.fold(0.0, (m, k) => math.max(m, k.getMinIntrinsicWidth(height)));
 
+  // Rounded up as [_runs] rounds each: a fraction less, and the last segment
+  // would go to a run of its own.
   @override
-  double computeMaxIntrinsicWidth(double height) =>
-      _kids.fold(0.0, (s, k) => s + k.getMaxIntrinsicWidth(height));
+  double computeMaxIntrinsicWidth(double height) => _kids.fold(
+    0.0,
+    (s, k) => s + k.getMaxIntrinsicWidth(height).ceilToDouble(),
+  );
 
   @override
   double computeMinIntrinsicHeight(double width) => _runs(width).height;
