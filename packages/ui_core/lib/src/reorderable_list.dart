@@ -700,7 +700,7 @@ class _RawReorderableListState<T extends Object>
     return LayoutBuilder(
       builder: (context, box) => box.hasBoundedHeight
           ? scrolling()
-          : ShrinkWrappingViewport(
+          : _ListInPage(
               offset: _still,
               slivers: [
                 SliverPadding(
@@ -717,5 +717,40 @@ class _RawReorderableListState<T extends Object>
               ],
             ),
     );
+  }
+}
+
+/// Slivers as tall as what they hold, in a page that scrolls. They scroll
+/// nothing, so the page shows what is to come into view inside them.
+class _ListInPage extends ShrinkWrappingViewport {
+  const _ListInPage({required super.offset, super.slivers});
+
+  @override
+  RenderShrinkWrappingViewport createRenderObject(BuildContext context) =>
+      _RenderListInPage(
+        crossAxisDirection: Viewport.getDefaultCrossAxisDirection(
+          context,
+          axisDirection,
+        ),
+        offset: offset,
+      );
+}
+
+class _RenderListInPage extends RenderShrinkWrappingViewport {
+  _RenderListInPage({required super.crossAxisDirection, required super.offset});
+
+  // Who shows something in a page asks the viewport nearest to it, this one,
+  // for the page's offset.
+  @override
+  RevealedOffset getOffsetToReveal(
+    RenderObject target,
+    double alignment, {
+    Rect? rect,
+    Axis? axis,
+  }) {
+    final page = RenderAbstractViewport.maybeOf(parent);
+    return page == null
+        ? super.getOffsetToReveal(target, alignment, rect: rect, axis: axis)
+        : page.getOffsetToReveal(target, alignment, rect: rect, axis: axis);
   }
 }
