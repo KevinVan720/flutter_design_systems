@@ -15,16 +15,12 @@ class WeFloating extends StatelessWidget {
   const WeFloating({
     super.key,
     this.animation,
-    this.clip = false,
     this.style,
     required this.child,
   });
 
   /// How open it is; always, when null.
   final Animation<double>? animation;
-
-  /// Whether [child] reaches its corners, and is cut there.
-  final bool clip;
 
   /// Its look over [WeThemeData.popoverStyle].
   final WeStyle? style;
@@ -53,13 +49,7 @@ class WeFloating extends StatelessWidget {
       face: face,
       child: DefaultTextStyle(
         style: part.text(part.type.body, part.ink(c.ink)),
-        child: clip
-            ? ClipRRect(
-                borderRadius:
-                    face.corners ?? BorderRadius.circular(part.corners.menu),
-                child: content,
-              )
-            : content,
+        child: content,
       ),
     );
   }

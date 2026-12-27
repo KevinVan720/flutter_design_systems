@@ -8,6 +8,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'ground.dart';
 import 'page.dart' show weIsPhone;
+import 'row_ground.dart';
 import 'row_place.dart';
 import 'section_header.dart';
 
@@ -148,7 +149,7 @@ class WeSliverListGroup extends StatelessWidget {
       WeTheme.of(context).listGroupStyle,
     ], const {});
     final find = findChildIndexCallback;
-    final look = _Look.of(context, part, inset);
+    final look = _lookOf(context, part, inset);
     return SliverList.builder(
       itemCount: itemCount,
       findChildIndexCallback: find == null
@@ -184,50 +185,39 @@ class WeSliverListGroup extends StatelessWidget {
 }
 
 // What the rows of a group stand on.
-@immutable
-class _Look {
-  const _Look({
-    required this.fill,
-    required this.line,
-    required this.corners,
-    required this.edge,
-  });
-
-  factory _Look.of(BuildContext context, WePart part, bool? inset) {
-    final c = part.colors;
-    // In a row of another group the outer one has the ground.
-    final nested = WeRowPlace.maybeOf(context) != null;
-    final card = WeGround.isCard(context);
-    final block = card || (inset ?? !weIsPhone(context));
-    return _Look(
-      fill:
-          part.look.backgroundColor ??
-          (nested
-              ? const Color(0x00000000)
-              : card
-              ? c.fill
-              : c.card),
-      line: part.look.sideColor ?? c.line,
-      corners: nested
-          ? BorderRadius.zero
-          : part.look.borderRadius?.resolve(part.direction) ??
-                BorderRadius.circular(block ? part.corners.card : 0),
-      edge: !nested && !block,
-    );
-  }
-
-  final Color fill;
-  final Color line;
-  final BorderRadius corners;
-  // From edge to edge, with a line over the first row and under the last.
-  final bool edge;
-
-  BorderRadius cornersOf({required bool first, required bool last}) =>
-      BorderRadius.vertical(
-        top: first ? corners.topLeft : Radius.zero,
-        bottom: last ? corners.bottomLeft : Radius.zero,
-      );
+WeRowsLook _lookOf(BuildContext context, WePart part, bool? inset) {
+  final c = part.colors;
+  // In a row of another group the outer one has the ground.
+  final nested = WeRowPlace.maybeOf(context) != null;
+  final card = WeGround.isCard(context);
+  final block = card || (inset ?? !weIsPhone(context));
+  return WeRowsLook(
+    fill:
+        part.look.backgroundColor ??
+        (nested
+            ? const Color(0x00000000)
+            : card
+            ? c.fill
+            : c.card),
+    line: part.look.sideColor ?? c.line,
+    corners: nested
+        ? BorderRadius.zero
+        : part.look.borderRadius?.resolve(part.direction) ??
+              BorderRadius.circular(block ? part.corners.card : 0),
+    edge: !nested && !block,
+    nested: nested,
+  );
 }
+
+// The corners of a row in a group.
+BorderRadius _cornersOf(
+  WeRowsLook look, {
+  required bool first,
+  required bool last,
+}) => BorderRadius.vertical(
+  top: first ? look.corners.topLeft : Radius.zero,
+  bottom: last ? look.corners.bottomLeft : Radius.zero,
+);
 
 /// [child] with a line over it and one under it, as a group has them that goes
 /// from edge to edge. Not exported.
@@ -267,9 +257,11 @@ class WePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = _Look.of(context, part, inset);
-    return WeSurface(
-      face: WeFace(fill: look.fill, corners: look.corners),
+    final look = _lookOf(context, part, inset);
+    final round = WeRowPlace.of(context);
+    return WeRowsGround(
+      look: look,
+      indent: indent,
       child: Padding(
         padding: part.padding(EdgeInsets.zero),
         child: WeGround.card(
@@ -278,15 +270,18 @@ class WePanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final (i, row) in children.indexed)
-                _Piece(
+                WeRowSpot(
                   key: row.key == null ? null : ValueKey(row.key),
-                  look: look,
-                  part: part,
-                  first: i == 0,
-                  last: i == children.length - 1,
-                  filled: false,
-                  indent: indent,
-                  child: row,
+                  child: WeRowPlace(
+                    corners: _cornersOf(
+                      look,
+                      first: i == 0,
+                      last: i == children.length - 1,
+                    ),
+                    apart: round?.apart ?? true,
+                    last: i == children.length - 1 && (round?.last ?? true),
+                    child: row,
+                  ),
                 ),
             ],
           ),
@@ -296,7 +291,7 @@ class WePanel extends StatelessWidget {
   }
 }
 
-// The place of one row of a group, with the lines at its edges.
+// One row of a long list, on its own part of the ground.
 class _Piece extends StatelessWidget {
   const _Piece({
     super.key,
@@ -304,38 +299,31 @@ class _Piece extends StatelessWidget {
     required this.part,
     required this.first,
     required this.last,
-    this.filled = true,
-    this.indent = weSide,
     required this.child,
   });
 
-  final _Look look;
+  final WeRowsLook look;
   final WePart part;
   final bool first;
   final bool last;
-  final bool filled;
-  final double indent;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final corners = look.cornersOf(first: first, last: last);
-    final row = CustomPaint(
-      foregroundPainter: _Lines(
-        color: look.line,
-        over: !first || look.edge,
-        under: last && look.edge,
-        inset: first ? 0 : indent,
-        direction: part.direction,
+    final corners = _cornersOf(look, first: first, last: last);
+    return WeSurface(
+      face: WeFace(fill: look.fill, corners: corners),
+      child: CustomPaint(
+        foregroundPainter: _Lines(
+          color: look.line,
+          over: !first || look.edge,
+          under: last && look.edge,
+          inset: first ? 0 : weSide,
+          direction: part.direction,
+        ),
+        child: WeRowPlace(corners: corners, child: child),
       ),
-      child: WeRowPlace(corners: corners, child: child),
     );
-    return filled
-        ? WeSurface(
-            face: WeFace(fill: look.fill, corners: corners),
-            child: row,
-          )
-        : row;
   }
 }
 

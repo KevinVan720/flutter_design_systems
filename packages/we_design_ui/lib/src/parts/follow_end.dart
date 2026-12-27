@@ -101,7 +101,7 @@ class WeFollowEnd extends StatelessWidget {
       motion:
           style?.motion ??
           WeTheme.of(context).followEndStyle?.motion ??
-          const RawMotion.timed(duration: weSlow, curve: weEase),
+          const RawMotion.timed(duration: weSlow, curve: weEase, exact: true),
       builder: (context, details, child) => Stack(
         fit: StackFit.passthrough,
         children: [

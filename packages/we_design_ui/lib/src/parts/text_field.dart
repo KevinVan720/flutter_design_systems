@@ -11,6 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'focus_line.dart';
 import 'ground.dart';
 import 'row_place.dart';
 import 'well.dart' show WeFieldButton;
@@ -419,7 +420,7 @@ class _WeTextFieldState extends State<WeTextField> {
         ],
         if (part.isError && widget.trailing == null) ...[
           const SizedBox(width: 8),
-          beside(WeIcon(WeIcons.info, size: 24, color: c.danger)),
+          beside(WeIcon(WeIcons.errorFilled, size: 24, color: c.danger)),
         ],
       ],
     );
@@ -459,20 +460,23 @@ class _WeTextFieldState extends State<WeTextField> {
       minWidth: least?.width ?? 0,
       minHeight: least?.height ?? part.rowHeight,
     );
-    return WeSurface(
-      face: weWellFace(context, part),
-      // Several lines begin at the top of a field an app makes taller; a first
-      // line alone stands in the middle, as in a field for one line.
-      child: oneLine
-          ? ConstrainedBox(constraints: size, child: row)
-          : Align(
-              alignment: AlignmentDirectional.topStart,
-              heightFactor: 1,
-              child: ConstrainedBox(
-                constraints: size,
-                child: Align(heightFactor: 1, child: row),
+    return WeFocusLine(
+      focused: part.isFocused,
+      builder: (context, line) => WeSurface(
+        face: weWellFace(context, part, line: line),
+        // Several lines begin at the top of a field an app makes taller; a first
+        // line alone stands in the middle, as in a field for one line.
+        child: oneLine
+            ? ConstrainedBox(constraints: size, child: row)
+            : Align(
+                alignment: AlignmentDirectional.topStart,
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: size,
+                  child: Align(heightFactor: 1, child: row),
+                ),
               ),
-            ),
+      ),
     );
   }
 }
@@ -578,8 +582,14 @@ Widget weEntry(
 String _apart(String words) => '${Unicode.FSI}$words${Unicode.PDI}';
 
 /// The ground of a field: a white block on the page and a grey one on a card;
-/// none in a row of a group, which has the ground. Not exported.
-WeFace weWellFace(BuildContext context, WePart part, {Color? veil}) {
+/// none in a row of a group, which has the ground. [line] is the one of focus.
+/// Not exported.
+WeFace weWellFace(
+  BuildContext context,
+  WePart part, {
+  Color? veil,
+  bool line = false,
+}) {
   final c = part.colors;
   final place = WeRowPlace.maybeOf(context)?.resolve(part.direction);
   return part
@@ -596,11 +606,5 @@ WeFace weWellFace(BuildContext context, WePart part, {Color? veil}) {
           focusGap: place != null ? -2 : 2,
         ),
       )
-      .copyWith(
-        // A finger's field shows its caret only.
-        focus:
-            part.isFocused &&
-            FocusManager.instance.highlightMode ==
-                FocusHighlightMode.traditional,
-      );
+      .copyWith(focus: line && !part.isDisabled);
 }

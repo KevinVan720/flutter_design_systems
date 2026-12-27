@@ -10,6 +10,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'focus_line.dart';
 import 'ground.dart';
 
 /// A field for a code that was sent: one block a character, with a green caret
@@ -130,8 +131,17 @@ class WeOtpField extends StatelessWidget {
                 spacing: gap,
                 children: slots,
               ),
-              slotBuilder: (context, slot) =>
-                  _slot(context, layers, slot, Size(wide, tall), wrong: wrong),
+              slotBuilder: (context, slot) => WeFocusLine(
+                focused: slot.focused,
+                builder: (context, line) => _slot(
+                  context,
+                  layers,
+                  slot,
+                  Size(wide, tall),
+                  wrong: wrong,
+                  line: line,
+                ),
+              ),
             ),
           );
         },
@@ -145,6 +155,7 @@ class WeOtpField extends StatelessWidget {
     RawOtpSlot slot,
     Size size, {
     required bool wrong,
+    required bool line,
   }) {
     final here = slot.active && slot.focused;
     final part = WePart(context, layers, {
@@ -161,12 +172,7 @@ class WeOtpField extends StatelessWidget {
               radius: part.corners.control,
             ),
           )
-          .copyWith(
-            focus:
-                here &&
-                FocusManager.instance.highlightMode ==
-                    FocusHighlightMode.traditional,
-          ),
+          .copyWith(focus: here && line),
       child: SizedBox.fromSize(
         size: size,
         child: Center(

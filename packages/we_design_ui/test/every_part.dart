@@ -179,6 +179,19 @@ final Map<String, Widget Function()> everyPart = {
   ),
   'one-time code': () =>
       const WeOtpField(labelText: 'Code', errorText: 'It is too old.'),
+  'a form with a fault': () => const WeListGroup(
+    header: Text('Payment'),
+    children: [
+      WeTextField(labelText: 'Name', hintText: 'As on the card'),
+      WeTextField(labelText: 'Amount', errorText: 'At most 8 figures'),
+      WeTextField(
+        labelText: 'Note',
+        hintText: 'What it is for',
+        helperText: 'Only you see it.',
+      ),
+      WeListTile(title: Text('Receipts'), onTap: none),
+    ],
+  ),
   'combobox': () => WeCombobox<String>(
     labelText: 'City',
     options: const ['Beirut', 'Berlin'],

@@ -6,11 +6,13 @@ import 'package:ui_core/ui_core.dart';
 import '../icons/icon_data.dart';
 import '../icons/icons.dart';
 import '../surface/face.dart';
+import '../surface/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'field.dart';
+import 'focus_line.dart';
 import 'ground.dart';
 import 'page.dart';
 import 'text_field.dart' show weEntry;
@@ -195,6 +197,7 @@ class WeSearchBox extends StatelessWidget {
     this.onChanged,
     this.onSubmitted,
     this.style,
+    this.outlined = true,
   });
 
   /// Its text.
@@ -221,6 +224,9 @@ class WeSearchBox extends StatelessWidget {
   /// Its look over [WeThemeData.textFieldStyle].
   final WeStyle? style;
 
+  /// Whether it can have a line of focus: not where it always has the focus.
+  final bool outlined;
+
   @override
   Widget build(BuildContext context) {
     final theme = WeTheme.of(context);
@@ -244,7 +250,11 @@ class WeSearchBox extends StatelessWidget {
       onSubmitted: onSubmitted,
       style: text,
       cursorColor: theme.colors.accent,
-      builder: (context, details) => _box(context, details, layers, text),
+      builder: (context, details) => WeFocusLine(
+        focused: details.states.contains(WidgetState.focused),
+        builder: (context, line) =>
+            _box(context, details, layers, text, line: line && outlined),
+      ),
     );
   }
 
@@ -252,8 +262,9 @@ class WeSearchBox extends StatelessWidget {
     BuildContext context,
     RawTextFieldDetails details,
     List<WeStyle?> layers,
-    TextStyle text,
-  ) {
+    TextStyle text, {
+    required bool line,
+  }) {
     final part = WePart(context, layers, {
       ...details.states,
       if (details.hovered) WidgetState.hovered,
@@ -269,12 +280,7 @@ class WeSearchBox extends StatelessWidget {
             radius: part.corners.small,
           ),
         )
-        .copyWith(
-          focus:
-              part.isFocused &&
-              FocusManager.instance.highlightMode ==
-                  FocusHighlightMode.traditional,
-        );
+        .copyWith(focus: line);
     final sign = ExcludeSemantics(
       child: WeIcon(
         WeIcons.search,
@@ -282,8 +288,8 @@ class WeSearchBox extends StatelessWidget {
         color: part.iconInk(c.inkFaint),
       ),
     );
-    final box = part.surface(
-      face,
+    final box = WeSurface(
+      face: face,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minHeight: part.look.minimumSize?.height ?? 36,

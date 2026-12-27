@@ -7,6 +7,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import 'opening.dart' show weOpeningMotion;
 import 'popover.dart' show WeFloating;
 
 /// One stop of a [WeTour]: a part of the page and words about it.
@@ -126,6 +127,7 @@ class WeTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: weOpeningMotion,
       barrierBuilder: (context, hole, radius) => WeTheme(
         data: theme,
         child: _Dim(hole: hole, radius: radius, style: style),
@@ -219,6 +221,7 @@ class _Card extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 320),
       child: WeFloating(
+        animation: details.animation,
         style: style,
         child: RawScrollingBody(
           // Each step begins at its top.

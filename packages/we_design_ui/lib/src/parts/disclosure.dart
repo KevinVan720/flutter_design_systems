@@ -98,7 +98,7 @@ class WeDisclosure extends StatelessWidget {
       maintainState: maintainState,
       motion: rawReduceMotionOf(context)
           ? RawMotion.none
-          : const RawMotion.timed(duration: weSlow, curve: weEase),
+          : const RawMotion.timed(duration: weSlow, curve: weEase, exact: true),
       layoutBuilder: (context, header, body) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

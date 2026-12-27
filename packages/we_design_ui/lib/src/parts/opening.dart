@@ -12,18 +12,21 @@ import 'common.dart';
 const RawMotion weOpeningMotion = RawMotion.timed(
   duration: weQuick,
   curve: weEase,
+  exact: true,
 );
 
 /// A dialog fades.
 const RawMotion weDialogMotion = RawMotion.timed(
   duration: weSlow,
   curve: weEase,
+  exact: true,
 );
 
 /// A sheet comes up from the edge and goes back there.
 const RawMotion weSheetMotion = RawMotion.timed(
   duration: weSlow,
   curve: weEase,
+  exact: true,
 );
 
 /// A piece that stands over the page and fades in with [animation]. Not

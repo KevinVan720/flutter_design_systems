@@ -64,7 +64,7 @@ class WeAnimatedRows<T> extends StatelessWidget {
     motion:
         style?.motion ??
         WeTheme.of(context).animatedRowsStyle?.motion ??
-        const RawMotion.timed(duration: weSlow, curve: weEase),
+        const RawMotion.timed(duration: weSlow, curve: weEase, exact: true),
     transitionBuilder: (context, details, child) =>
         WeRise(presence: details.presence, rise: 6, child: child),
   );

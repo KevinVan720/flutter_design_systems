@@ -164,6 +164,7 @@ class _WeCommandPaletteState extends State<WeCommandPalette> {
                       focusNode: field.focusNode,
                       hintText: widget.hintText ?? words.searchFieldLabel,
                       onSubmitted: (_) => field.submit(),
+                      outlined: false,
                     ),
                   ),
                   if (phone && open != null)

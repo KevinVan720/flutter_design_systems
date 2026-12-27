@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/theme.dart';
 import 'common.dart';
+import 'row_ground.dart';
 import 'row_place.dart';
 
 /// A control with its name over it in small grey words, and a line of help or
@@ -135,10 +136,7 @@ Widget _frame(
       : helper != null && !parts.isError
       ? weWords(Text(helper), style: quiet.copyWith(color: c.inkFaint))
       : null;
-  // In a row of a group the note belongs to the row.
-  final room = inside && WeRowPlace.maybeOf(context) != null
-      ? const EdgeInsets.fromLTRB(weSide, 0, weSide, weSide)
-      : const EdgeInsets.fromLTRB(weSide, 8, weSide, 0);
+  final row = inside ? WeRowPlace.of(context) : null;
   return Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -157,14 +155,29 @@ Widget _frame(
         )
       else
         parts.control,
-      if (note != null)
-        Padding(
-          padding: room,
-          child: ExcludeSemantics(child: note),
-        ),
+      if (note != null) _under(row, ExcludeSemantics(child: note)),
     ],
   );
 }
+
+// [note] under a field, on the page: a group has no ground there. A long list's
+// rows keep it on theirs.
+Widget _under(WeRowPlace? row, Widget note) => switch (row) {
+  null => Padding(
+    padding: const EdgeInsets.fromLTRB(weSide, 8, weSide, 0),
+    child: note,
+  ),
+  WeRowPlace(apart: true, :final last) => WeRowNote(
+    child: Padding(
+      padding: EdgeInsets.fromLTRB(weSide, 8, weSide, last ? 0 : 8),
+      child: note,
+    ),
+  ),
+  _ => Padding(
+    padding: const EdgeInsets.fromLTRB(weSide, 0, weSide, weSide),
+    child: note,
+  ),
+};
 
 // Hands a field's name to the ground it stands on.
 class _FieldName extends InheritedWidget {

@@ -11,6 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'focus_line.dart';
 import 'text_field.dart' show weEntry, weWellFace;
 
 /// A small button at the end of a field: clear, show, open a calendar.
@@ -240,16 +241,19 @@ class _WeWellState extends State<WeWell> {
             : SystemMouseCursors.text,
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
-        child: WeSurface(
-          face: weWellFace(context, part),
-          child: press == null
-              ? box
-              : GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  excludeFromSemantics: true,
-                  onTap: widget.enabled ? press : null,
-                  child: box,
-                ),
+        child: WeFocusLine(
+          focused: _focused,
+          builder: (context, line) => WeSurface(
+            face: weWellFace(context, part, line: line || widget.active),
+            child: press == null
+                ? box
+                : GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    excludeFromSemantics: true,
+                    onTap: widget.enabled ? press : null,
+                    child: box,
+                  ),
+          ),
         ),
       ),
     );

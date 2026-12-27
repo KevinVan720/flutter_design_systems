@@ -229,7 +229,11 @@ class _PartsMeter extends StatelessWidget {
       formatValue: meter.formatValue,
       onActivePartChanged: meter.onActivePartChanged,
       semanticLabel: meter.semanticLabel ?? '',
-      motion: const RawMotion.timed(duration: weSlow, curve: weEase),
+      motion: const RawMotion.timed(
+        duration: weSlow,
+        curve: weEase,
+        exact: true,
+      ),
       builder: (context, details) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

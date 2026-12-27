@@ -654,11 +654,7 @@ Widget weChoiceField(
   final ink = part.iconInk(part.isDisabled ? c.inkOff : c.inkFaint);
   return WePressable(
     child: WeSurface(
-      face: weWellFace(
-        context,
-        part,
-        veil: part.veil,
-      ).copyWith(focus: part.isFocused && !part.isDisabled),
+      face: weWellFace(context, part, veil: part.veil, line: part.isFocused),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: least?.width ?? 0,

@@ -8,6 +8,7 @@ import 'common.dart';
 const RawMotion weChangeMotion = RawMotion.timed(
   duration: weQuick,
   curve: weEase,
+  exact: true,
   reverseCurve: FlippedCurve(weEase),
 );
 
