@@ -5,6 +5,7 @@ const sharedPages = {
   'ant',
   'frosted',
   'ledger',
+  'material',
   'minimal',
   'spectrum',
   'studio',

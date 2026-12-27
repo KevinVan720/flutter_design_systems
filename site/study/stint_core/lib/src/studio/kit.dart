@@ -3,6 +3,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
 import 'faces.dart';
+import 'studio.dart';
 import 'talk.dart';
 
 /// A small picture, by what it means. Each look draws its own.
@@ -440,6 +441,10 @@ abstract class StudioKit {
     ],
   );
 
+  /// A list of what is done, for a look that tells it apart from what is still
+  /// to do.
+  Widget settled(Widget list) => list;
+
   /// A row of a list: a task, a chat, a file, a teammate.
   Widget row(
     BuildContext context, {
@@ -535,6 +540,65 @@ abstract class StudioKit {
         child: child,
       ),
     ],
+  );
+
+  /// What stands in a question that waits: [who] asks it, the [question] itself,
+  /// its [facts], the way [open] to its talk, and under them its [body] with the
+  /// answers. For a look whose teammates speak in their own way.
+  Widget asks(
+    BuildContext context, {
+    required String who,
+    required String question,
+    required List<String> facts,
+    required Widget open,
+    required Widget body,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: along(12),
+        children: [
+          face(context, who),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: down(1),
+              children: [
+                Text(question, style: text(context).name),
+                Facts(facts),
+              ],
+            ),
+          ),
+          open,
+        ],
+      ),
+      Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: context.isPhone ? 0 : along(48),
+          top: down(14),
+        ),
+        child: body,
+      ),
+    ],
+  );
+
+  /// A teammate at work right now, among the others: [who] is at the task
+  /// [title], for as long as [time] says.
+  Widget atWork(
+    BuildContext context, {
+    required String who,
+    required String title,
+    required String facts,
+    required Widget time,
+    required VoidCallback onPressed,
+  }) => row(
+    context,
+    leading: face(context, who),
+    title: title,
+    facts: facts,
+    trailing: time,
+    onPressed: onPressed,
   );
 
   /// Whether a column narrower than its page stands at the page's start rather
@@ -892,6 +956,20 @@ abstract class StudioKit {
     required bool isNew,
     required TextStyle style,
   });
+
+  /// The [words] of a message, for a look whose teammates speak in balloons. It
+  /// [follows] one of the same teammate, whose picture stands over both.
+  Widget says(
+    BuildContext context,
+    Message message,
+    Widget words, {
+    required bool follows,
+  }) => words;
+
+  /// What an agent does for its answer: the [line] that says so and its steps.
+  /// While it is [working] nothing is said yet.
+  Widget thinks(BuildContext context, Widget line, {required bool working}) =>
+      line;
 
   /// Comes in softly when it [isNew].
   Widget appear({required bool isNew, required Widget child});
