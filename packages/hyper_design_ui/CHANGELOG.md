@@ -6,6 +6,8 @@
   fetched a font for them.
 - A screen reader hears the count on a place in a `HyperScaffold`: "Today, 3". It heard the name alone.
   `HyperDestination.badgeLabel` says the count in words.
+- `HyperSlider.semanticFormatterCallback` says a slider's value in your words: "20 h". A screen reader heard its share
+  of the whole alone.
 
 ## 0.2.0
 
