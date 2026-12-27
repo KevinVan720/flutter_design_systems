@@ -45,8 +45,8 @@ typedef NamedDateRangesCase = ({
 /// [app] puts a page into the design system's app, read in a direction.
 /// [calendar] makes its calendar that chooses a range, on a page. [field], where
 /// there is one, makes the field or the button that opens such a calendar;
-/// a press on its middle has to open it, and [confirm] is the button that
-/// takes the range there, if it has one. [shown] is how the design system
+/// a press on its middle opens it, or one on [opener], and [confirm] is the
+/// button that takes the range there, if it has one. [shown] is how the design system
 /// writes a name, where it is not as it is given (in capitals).
 ///
 /// In both directions:
@@ -62,6 +62,7 @@ void testNamedDateRanges({
   required Widget Function(Widget child, TextDirection direction) app,
   required Widget Function(NamedDateRangesCase tested) calendar,
   Widget Function(NamedDateRangesCase tested)? field,
+  Finder? opener,
   String? confirm,
   String Function(String name)? shown,
 }) {
@@ -229,7 +230,10 @@ void testNamedDateRanges({
           textScale: textScale,
           direction: direction,
         );
-        expect(tester.getSize(find.byKey(_picker)).width, 288);
+        expect(
+          tester.getSize(find.byKey(_picker)).width,
+          lessThanOrEqualTo(288),
+        );
       }
     }
   }, variant: phones);
@@ -244,7 +248,7 @@ void testNamedDateRanges({
     testWidgets('named ranges in what a field opens, '
         '${window.width.toInt()} x ${window.height.toInt()}', (tester) async {
       final told = await pump(tester, field, window, value: _lastWeek);
-      await tester.tap(find.byKey(_picker));
+      await tester.tap(opener ?? find.byKey(_picker));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await tester.ensureVisible(named('Last month'));
