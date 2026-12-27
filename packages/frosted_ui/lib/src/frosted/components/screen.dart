@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -53,7 +53,8 @@ import 'top_bar.dart';
 /// (a phone's pushed page, a sheet, a shell-free page) stands on a band of
 /// the bar's glass along it; where the page doesn't, it floats on a slab of
 /// the tab bar's glass: 8 over [FrostedAppShell]'s tab bar on a root page,
-/// and at desktop width the column's width, 12 over the window's foot.
+/// and at desktop width the column's width, 12 over the window's foot. While a
+/// phone's keyboard is up the page and its footer stand over it.
 ///
 /// On a sheet's card the page is the sheet: no light, the card's space, the
 /// grabber on a phone, its bar as the head, the body 12 under it and the
@@ -233,8 +234,23 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
       0.0,
       double.infinity,
     );
+    // The page stands over a phone's keyboard, its foot with it, and the
+    // backdrop runs on behind the keys. Over a tab bar it is that much higher
+    // already.
+    final lift = math.max(
+      0.0,
+      mq.viewInsets.bottom -
+          (barUnder
+              ? FrostedSpacing.s8 +
+                    FrostedChromeMetrics.slabHeight +
+                    math.max(
+                      FrostedChromeMetrics.tabBarBottom,
+                      mq.padding.bottom,
+                    )
+              : 0),
+    );
     final slabFoot = barUnder
-        ? 0.0
+        ? math.min(lift, FrostedChromeMetrics.tabBarBottom)
         : math.max(FrostedChromeMetrics.tabBarBottom, safe);
     final side = FrostedSideInset.of(context);
     final top = mq.padding.top;
@@ -243,7 +259,7 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
     // its height is the reserve; until it is measured (a page's first frame),
     // the standard band's.
     final reserve = footer == null
-        ? math.max(mq.padding.bottom, shellAllowance)
+        ? math.max(mq.padding.bottom, shellAllowance - lift)
         : _foot ??
               (floats
                   ? FrostedChromeMetrics.slabHeight + slabFoot
@@ -317,30 +333,35 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: viewport.maxHeight),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  page(
-                    // A strip run on under the gutters (the chips, the
-                    // tabs) takes a tap there.
-                    FrostedBleedArea(
-                      // The page's content holds its cards to the page's
-                      // margins; ui_core_test's keyline check reads it.
-                      child: Padding(
-                        padding: room
-                            .copyWith(
-                              top: room.top + barRoom + (pinned ? barGap : 0),
-                              bottom: room.bottom + reserve,
-                            )
-                            .add(past),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [...head, widget.body],
+              child: _InSight(
+                view: viewport.maxHeight,
+                over: barRoom,
+                under: reserve,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    page(
+                      // A strip run on under the gutters (the chips, the
+                      // tabs) takes a tap there.
+                      FrostedBleedArea(
+                        // The page's content holds its cards to the page's
+                        // margins; ui_core_test's keyline check reads it.
+                        child: Padding(
+                          padding: room
+                              .copyWith(
+                                top: room.top + barRoom + (pinned ? barGap : 0),
+                                bottom: room.bottom + reserve,
+                              )
+                              .add(past),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [...head, widget.body],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -362,6 +383,7 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
                   child: MediaQuery(
                     data: mq.copyWith(
                       padding: mq.padding.copyWith(top: 0, bottom: reserve),
+                      viewInsets: mq.viewInsets.copyWith(bottom: 0),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -438,14 +460,28 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
       fit: StackFit.expand,
       children: [
         if (widget.lights) const FrostedBackdropView(),
-        // Words straight on the backdrop take the ink that reads on it.
-        BackdropGroup(
-          child: widget.lights
-              ? FrostedPageForeground(child: content)
-              : content,
+        Padding(
+          padding: EdgeInsets.only(bottom: lift),
+          child: MediaQuery.removeViewInsets(
+            context: context,
+            removeBottom: true,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Words straight on the backdrop take the ink that reads on
+                // it.
+                BackdropGroup(
+                  child: widget.lights
+                      ? FrostedPageForeground(child: content)
+                      : content,
+                ),
+                if (pinned) pinnedBar(),
+                if (footer != null)
+                  floats ? footSlab(footer) : footBand(footer),
+              ],
+            ),
+          ),
         ),
-        if (pinned) pinnedBar(),
-        if (footer != null) floats ? footSlab(footer) : footBand(footer),
       ],
     );
 
@@ -510,6 +546,55 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
             )
           : Padding(padding: pad, child: column),
     );
+  }
+}
+
+/// The page's scrolled content. What asks to be seen in it (the line typed on)
+/// comes clear of the bar and the footer the page passes under.
+class _InSight extends SingleChildRenderObjectWidget {
+  const _InSight({
+    required this.view,
+    required this.over,
+    required this.under,
+    required super.child,
+  });
+
+  /// The height the page is seen in, and what covers its head and its foot.
+  final double view, over, under;
+
+  @override
+  _RenderInSight createRenderObject(BuildContext context) =>
+      _RenderInSight(view, over, under);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderInSight renderObject) =>
+      renderObject
+        ..view = view
+        ..over = over
+        ..under = under;
+}
+
+class _RenderInSight extends RenderProxyBox {
+  _RenderInSight(this.view, this.over, this.under);
+
+  double view, over, under;
+
+  @override
+  void showOnScreen({
+    RenderObject? descendant,
+    Rect? rect,
+    Duration duration = Duration.zero,
+    Curve curve = Curves.ease,
+  }) {
+    var asked = rect ?? (descendant ?? this).paintBounds;
+    if (descendant != null && descendant != this) {
+      asked = MatrixUtils.transformRect(descendant.getTransformTo(this), asked);
+    }
+    // What is taller than the room between the two asks for itself alone.
+    if (asked.height <= view - over - under) {
+      asked = EdgeInsets.only(top: over, bottom: under).inflateRect(asked);
+    }
+    super.showOnScreen(rect: asked, duration: duration, curve: curve);
   }
 }
 

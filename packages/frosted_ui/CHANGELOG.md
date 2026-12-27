@@ -22,6 +22,8 @@
 
 - The chosen part of a `FrostedSegmentedButton`, a `FrostedToggleGroup`, filter chips and the navigation, and a
   `FrostedPressable` that is `selected`, keeps its face under the pointer; it turned grey as if it were not chosen.
+- `FrostedScaffold` stands over a phone's keyboard with its footer, so a field at the foot of the page stays in sight;
+  a line typed on comes clear of the bar and the footer. An app that made this room itself no longer needs to.
 - A `FrostedMenuItem` draws any widget given as its label; one that was no `Text` left the row empty.
 - `FrostedTheme.darkOf` and `lightOf` keep to their word where an app gives one theme for both modes.
 

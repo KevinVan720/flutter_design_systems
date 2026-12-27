@@ -1,7 +1,7 @@
 part of '../stint_frosted.dart';
 
 extension _Assistant on _WorkspaceState {
-  Widget assistant() => AboveKeyboard(
+  Widget assistant() => KeyboardInPage(
     child: _Page(
       scroll: false,
       topBar: FrostedAppBar(
