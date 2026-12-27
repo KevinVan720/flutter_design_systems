@@ -1438,7 +1438,7 @@ class ComicShares extends StatelessWidget {
   /// none is.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// {@macro comic.semanticLabel}
+  /// What a screen reader calls it; null: the chart's own words.
   final String? semanticLabel;
 
   /// A word stamped over the bar's first part.
