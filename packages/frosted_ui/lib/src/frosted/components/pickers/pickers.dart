@@ -23,7 +23,7 @@ import '../../parts/field_words.dart';
 import '../../parts/well.dart';
 import '../button/button.dart';
 import '../calendar/calendar.dart'
-    show FrostedDateRangePicker, frostedRangeHeight;
+    show FrostedDateRangePicker, frostedNamedRangesRoom, frostedRangeHeight;
 import '../forms/forms.dart';
 import '../pressable/pressable.dart';
 import '../raise/raise.dart';
@@ -1297,16 +1297,31 @@ Future<RawDateRange?> frostedShowDateRangeCard(
   required DateTime firstDate,
   required DateTime lastDate,
   DateTime? currentDate,
+  List<RawNamedDateRange> namedRanges = const [],
   String? title,
 }) {
   var chosen = value;
+  // The named ranges stand beside the month where the window has room for
+  // both, else over it.
+  const wide = _PickerCard._widest + frostedNamedRangesRoom;
+  bool beside(BuildContext context) =>
+      namedRanges.isNotEmpty &&
+      MediaQuery.sizeOf(context).width -
+              MediaQuery.paddingOf(context).horizontal >=
+          wide + 2 * FrostedChromeMetrics.dialogEdge;
+  ({double head, double body}) height(BuildContext context) =>
+      frostedRangeHeight(
+        context,
+        hasNamedRanges: namedRanges.isNotEmpty && !beside(context),
+      );
   return _raisePicker<RawDateRange>(
     context,
-    height: frostedRangeHeight,
+    height: height,
     builder: (dialogContext) => StatefulBuilder(
       builder: (context, setState) => _PickerCard(
         month: true,
-        height: frostedRangeHeight,
+        widest: beside(context) ? wide : _PickerCard._widest,
+        height: height,
         title:
             title ??
             RawWidgetsLocalizations.of(dialogContext).dateRangePickerHelpText,
@@ -1320,6 +1335,7 @@ Future<RawDateRange?> frostedShowDateRangeCard(
           firstDate: firstDate,
           lastDate: lastDate,
           currentDate: currentDate,
+          namedRanges: namedRanges,
           onChanged: (span) => setState(() => chosen = span),
         ),
       ),
@@ -1374,6 +1390,7 @@ class _PickerCard extends StatefulWidget {
     this.below,
     this.spare = 0,
     this.month = false,
+    this.widest = _widest,
   });
 
   final String? title;
@@ -1393,7 +1410,10 @@ class _PickerCard extends StatefulWidget {
   /// target before the card keeps the dialog's inset.
   final bool month;
 
-  /// The card's widest.
+  /// The upright card's widest.
+  final double widest;
+
+  /// The card's widest, for one picker alone.
   static const double _widest = 360;
 
   /// The start's width beside the days: its widest and its least.
@@ -1495,7 +1515,7 @@ class _PickerCardState extends State<_PickerCard> {
                           _PickerCard._start +
                           FrostedPickerSides.gap +
                           daysWidth
-                    : widest,
+                    : widget.widest,
               ),
               child: _face(
                 t,
@@ -1512,7 +1532,10 @@ class _PickerCardState extends State<_PickerCard> {
                         acts: _acts(context),
                         child: _keyed(_child, widget.child)!,
                       )
-                    : _upright(context, t),
+                    : FrostedPickerInset(
+                        inset: inset,
+                        child: _upright(context, t),
+                      ),
               ),
             ),
           ),

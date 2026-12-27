@@ -1,5 +1,11 @@
 ## 5.9.1
 
+### Added
+
+- `namedRanges` on `FrostedDateRangePicker` and `FrostedDateRangeField`: ranges to choose by their names, "Last 7 days"
+  or "This month". One press chooses both ends, and the one with the days chosen is marked. They stand beside the
+  months, and on a phone in a row over them.
+
 ### Changed
 
 - Needs ui_core 3.18.0, which has what `FrostedTooltip` did by itself: a tooltip that repeats its control's name is
