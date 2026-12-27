@@ -11,6 +11,7 @@ import 'package:ui_core_test/guidelines.dart';
 import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/status_bar.dart';
+import 'package:ui_core_test/swipe_back.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -499,7 +500,9 @@ class PlannerApp extends StatelessWidget {
     super.key,
     this.brightness = Brightness.light,
     this.locale = const Locale('en'),
-    required this.home,
+    this.navigatorKey,
+    this.builder,
+    this.home,
   });
 
   /// Light or dark.
@@ -508,11 +511,17 @@ class PlannerApp extends StatelessWidget {
   /// Its language.
   final Locale locale;
 
+  /// Its navigator's key.
+  final GlobalKey<NavigatorState>? navigatorKey;
+
+  /// What stands round its navigator.
+  final TransitionBuilder? builder;
+
   /// Its screen.
-  final Widget home;
+  final Widget? home;
 
   @override
-  Widget build(BuildContext context) => home;
+  Widget build(BuildContext context) => home!;
 }
 
 /// The mark the small parts' example hands over.
@@ -688,6 +697,21 @@ void _sheetKeyboard() {
   );
 }
 
+/// A page route of the design system.
+class PlannerPageRoute<T> extends PageRouteBuilder<T> {
+  /// A page of [builder].
+  PlannerPageRoute({required WidgetBuilder builder})
+    : super(pageBuilder: (context, _, _) => builder(context));
+}
+
+/// The swipe back library's example.
+void _swipeBack() {
+  testSwipeBack(
+    app: PlannerApp.new,
+    route: (builder) => PlannerPageRoute<void>(builder: builder),
+  );
+}
+
 /// The guidelines library's example.
 Future<void> _guideline(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(checkableRoleGuideline));
@@ -727,6 +751,7 @@ void main() {
     expect(_statusBar, isNotNull);
     expect(_pageKeyboard, isNotNull);
     expect(_sheetKeyboard, isNotNull);
+    expect(_swipeBack, isNotNull);
     expect(_testerChecks, isNotNull);
   });
 

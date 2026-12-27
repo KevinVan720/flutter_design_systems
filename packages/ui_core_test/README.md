@@ -113,6 +113,9 @@ field at the foot of the page, and the page's footer, stand over it, with a tab 
 the field keeps the focus and the text. `testSheetKeyboard` holds that a bottom sheet with a long form keeps clear of the
 status bar, at rest and over the keyboard.
 
+`package:ui_core_test/swipe_back.dart` tests a design system's page route: `testSwipeBack` holds that an iPhone's swipe
+from the screen's start edge takes a page back, from either side, and that a page that may not be left stays.
+
 ## The checks
 
 What a control says and does, from the semantics tree, layout boxes and hit testing, each run from a screen's root

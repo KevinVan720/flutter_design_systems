@@ -6,6 +6,8 @@
   phone's keyboard, with a tab bar under the page and without, and the field keeps the focus and the text as the
   keyboard comes and goes. `testSheetKeyboard`: a bottom sheet with a long form keeps clear of the status bar, at rest
   and over the keyboard.
+- `swipe_back.dart` with `testSwipeBack`: an iPhone's swipe from the screen's start edge takes a page back, the page
+  under the finger, on the device and where `RawPlatformScope` says the app stands on one.
 
 ## 2.6.0
 
