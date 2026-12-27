@@ -4,6 +4,8 @@
 
 - `ComicScaffold` stands over a phone's keyboard with its footer, so a field at the foot of the page stays in sight. An
   app that padded the page for the keyboard itself has the room twice until it takes that out.
+- A `ComicPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in a
+  preview. It asked the device alone.
 
 ## 5.7.0
 

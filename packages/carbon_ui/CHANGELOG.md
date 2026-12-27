@@ -6,6 +6,8 @@
   the clock.
 - The keys along a dialog's or a sheet's foot stand one under the other, the confirming one on top, where a share of its
   width would break a word: three keys on a phone, or large text.
+- A `CarbonPage` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in a
+  preview. It asked the device alone.
 
 ## 5.5.0
 

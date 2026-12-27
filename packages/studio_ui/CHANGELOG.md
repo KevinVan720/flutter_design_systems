@@ -1,3 +1,10 @@
+## 5.5.0
+
+### Fixed
+
+- A `StudioPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in
+  a preview. It asked the device alone.
+
 ## 5.4.0
 
 ### Added

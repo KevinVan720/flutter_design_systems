@@ -6,6 +6,8 @@
   sight. An app that padded the page for the keyboard itself has the room twice until it takes that out.
 - `TermTopBar` keeps clear of a phone's status bar, its background behind it, and a page under one hears that the room
   is taken. An app that padded the bar for it takes that out; one in a `SafeArea` stays as it is.
+- A `TermPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in a
+  preview. It asked the device alone.
 
 ## 5.6.0
 

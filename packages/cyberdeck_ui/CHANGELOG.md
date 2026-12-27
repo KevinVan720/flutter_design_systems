@@ -1,3 +1,10 @@
+## 5.8.0
+
+### Fixed
+
+- A `CyberdeckPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as
+  in a preview. It asked the device alone.
+
 ## 5.7.0
 
 ### Added

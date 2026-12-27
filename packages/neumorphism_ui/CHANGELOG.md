@@ -6,6 +6,8 @@
   sight. An app that padded the page for the keyboard itself has the room twice until it takes that out.
 - A page of `NeumorphicScaffold` with no bar above it (a place's first page with its title, a page with none) keeps
   clear of a phone's status bar and goes out under it as it scrolls. Its title stood behind the clock.
+- A `NeumorphicPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as
+  in a preview. It asked the device alone.
 
 ## 5.7.0
 

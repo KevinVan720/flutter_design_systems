@@ -5,7 +5,6 @@
 /// plain fade.
 library;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -86,12 +85,15 @@ Map<TargetPlatform, PageTransitionsBuilder> cyberdeckPageTransitionsOf(
   };
 }
 
-// The page change of the theme above the route's navigator.
-PageTransitionsBuilder _builderAt(NavigatorState? navigator) {
+// The page change of the theme above the route's navigator, on [platform] (for its timing alone, none).
+PageTransitionsBuilder _builderAt(
+  NavigatorState? navigator, [
+  TargetPlatform? platform,
+]) {
   final travel = navigator == null
       ? _travel
       : CyberdeckTheme.of(navigator.context).motion.travel;
-  return cyberdeckPageTransitionsOf(travel)[defaultTargetPlatform] ??
+  return cyberdeckPageTransitionsOf(travel)[platform] ??
       CyberdeckPageTransitionsBuilder(motion: travel);
 }
 
@@ -308,13 +310,10 @@ class CyberdeckPageRoute<T> extends PageRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => _builder.buildTransitions<T>(
-    this,
-    context,
-    animation,
-    secondaryAnimation,
-    child,
-  );
+  ) => _builderAt(
+    navigator,
+    RawPlatformScope.of(context),
+  ).buildTransitions<T>(this, context, animation, secondaryAnimation, child);
 
   @override
   String get debugLabel => '${super.debugLabel}(${settings.name})';
@@ -358,11 +357,8 @@ class _CyberdeckPageRoute<T> extends PageRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => _builder.buildTransitions<T>(
-    this,
-    context,
-    animation,
-    secondaryAnimation,
-    child,
-  );
+  ) => _builderAt(
+    navigator,
+    RawPlatformScope.of(context),
+  ).buildTransitions<T>(this, context, animation, secondaryAnimation, child);
 }

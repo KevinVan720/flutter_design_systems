@@ -4,6 +4,8 @@
 
 - A bottom sheet with a long content, or over the keyboard, keeps clear of a phone's status bar. Its title went behind
   the clock.
+- A `LacquerPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in
+  a preview. It asked the device alone.
 
 ## 5.6.0
 
