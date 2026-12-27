@@ -50,6 +50,7 @@ class SpectrumHeatmap extends StatelessWidget {
     this.cellHeight = 28,
     this.valueFormat,
     this.highlighted,
+    this.showLegend = true,
     this.semanticSummary,
     this.interaction = SpectrumChartInteraction.tapAndDrag,
     this.onActiveCellChanged,
@@ -86,6 +87,9 @@ class SpectrumHeatmap extends StatelessWidget {
 
   /// The cell that has the ring while none is picked: this hour, today.
   final SpectrumHeatmapCell? highlighted;
+
+  /// Whether a line under it says what faint and strong stand for.
+  final bool showLegend;
 
   /// What a screen reader hears of the data; null, a sentence made from it.
   final String? semanticSummary;
@@ -128,7 +132,7 @@ class SpectrumHeatmap extends StatelessWidget {
       textScaler: scaler,
       textDirection: rest.direction,
     );
-    return SizedBox(
+    final cells = SizedBox(
       height: values.length * row + line + 8,
       child: LayoutBuilder(
         builder: (context, box) {
@@ -161,6 +165,54 @@ class SpectrumHeatmap extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+    if (!showLegend) return cells;
+    var least = min ?? double.infinity, most = max ?? double.negativeInfinity;
+    for (final value in values.expand((row) => row).nonNulls) {
+      if (min == null) least = math.min(least, value);
+      if (max == null) most = math.max(most, value);
+    }
+    if (least > most) return cells;
+    Widget end(double value) =>
+        Text(valueFormat?.format(value, l) ?? l.formatDecimal(value));
+    return RawChartBounds(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          cells,
+          ExcludeSemantics(
+            child: DefaultTextStyle(
+              style: labels,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: _gap,
+                  children: [
+                    end(least),
+                    const SizedBox(width: 4),
+                    for (var i = 0; i < 5; i++)
+                      SizedBox.square(
+                        dimension: 14,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: _colorOf(rest.colors, i / 4),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                      ),
+                    const SizedBox(width: 4),
+                    end(most),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -240,6 +292,7 @@ class SpectrumHeatmap extends StatelessWidget {
       ..add(DoubleProperty('min', min, defaultValue: null))
       ..add(DoubleProperty('max', max, defaultValue: null))
       ..add(DoubleProperty('cellHeight', cellHeight, defaultValue: 28.0))
+      ..add(FlagProperty('showLegend', value: showLegend, ifFalse: 'no legend'))
       ..add(
         DiagnosticsProperty<SpectrumHeatmapCell>(
           'highlighted',

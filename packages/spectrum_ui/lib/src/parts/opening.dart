@@ -172,7 +172,11 @@ class SpectrumFloating extends StatelessWidget {
               : SpectrumElevation.elevated,
         ),
       ),
-      child: clip ? ClipRRect(borderRadius: corners, child: inner) : inner,
+      // A press beside its rows is not one outside it.
+      child: MetaData(
+        behavior: HitTestBehavior.opaque,
+        child: clip ? ClipRRect(borderRadius: corners, child: inner) : inner,
+      ),
     );
     final words = DefaultTextStyle(
       style: part.text(part.words, part.ink(c.body)),

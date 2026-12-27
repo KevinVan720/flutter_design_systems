@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -201,6 +202,7 @@ class _SpectrumTagInputState<T extends Object>
             size: own,
             hintText: widget.values.isEmpty ? widget.hintText : null,
             enabled: enabled,
+            isHigh: false,
             onSubmitted: (_) => field.submit(),
           ),
           tagBuilder: (context, value, tag) => _tag(
@@ -243,8 +245,13 @@ class _SpectrumTagInputState<T extends Object>
                     ConstrainedBox(
                       constraints: const BoxConstraints(minWidth: 72),
                       child: SizedBox(
-                        height: MediaQuery.textScalerOf(context)
-                            .scale(part.px(24)),
+                        height: math.max(
+                          MediaQuery.textScalerOf(context).scale(part.px(24)),
+                          math.min(
+                            32,
+                            RawTapTargets.of(context).sizeOn().height,
+                          ),
+                        ),
                         child: IntrinsicWidth(child: field),
                       ),
                     ),

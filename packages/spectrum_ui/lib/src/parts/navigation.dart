@@ -339,6 +339,9 @@ class _Column extends StatelessWidget {
       0,
       1,
     );
+    final name = part.type.heading.xl;
+    final line =
+        MediaQuery.textScalerOf(context).scale(name.fontSize!) * name.height!;
     final places = LayoutBuilder(
       builder: (context, box) => SingleChildScrollView(
         child: ConstrainedBox(
@@ -367,8 +370,16 @@ class _Column extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (header case final top? when isWide) ...[
-              top,
-              const SizedBox(height: 16),
+              // On the line of the page's name beside it.
+              ConstrainedBox(
+                constraints: BoxConstraints(minHeight: 16 + line),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  heightFactor: 1,
+                  child: top,
+                ),
+              ),
+              const SizedBox(height: 8),
             ],
             Expanded(child: places),
           ],

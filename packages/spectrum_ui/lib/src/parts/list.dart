@@ -10,6 +10,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'choices.dart';
 import 'common.dart';
+import 'row_layout.dart';
 
 /// Rows under one another in a box with a thin edge and a line between them.
 ///
@@ -285,48 +286,54 @@ class SpectrumListTile extends StatelessWidget {
         style: part.text(part.words, ink),
         icon: part.iconInk(ink),
         iconSize: part.look.iconSize ?? part.line,
-        child: Row(
-          children: [
-            if (choose != null) ...[
-              if (onPressed == null)
-                spectrumCheckFace(
-                  SpectrumPart(context, const [], {
-                    ...part.states.difference(const {
-                      WidgetState.focused,
-                      WidgetState.pressed,
-                    }),
-                  }),
-                  value: isSelected,
-                  emphasized: false,
-                )
-              else
-                SpectrumCheckbox(
-                  value: isSelected,
-                  onChanged: enabled ? (value) => choose(value ?? false) : null,
-                ),
-              const SizedBox(width: 8),
-            ],
-            if (leading case final sign?) ...[sign, SizedBox(width: part.gap)],
-            Expanded(
-              child: more == null
-                  ? title
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 1,
-                      children: [
-                        title,
-                        DefaultTextStyle(
-                          style: part.type.ui.s.copyWith(
-                            color: part.isDisabled ? c.disabled : c.subdued,
-                          ),
-                          child: more,
+        child: SpectrumRowLayout(
+          lead: choose == null && leading == null
+              ? null
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (choose != null) ...[
+                      if (onPressed == null)
+                        spectrumCheckFace(
+                          SpectrumPart(context, const [], {
+                            ...part.states.difference(const {
+                              WidgetState.focused,
+                              WidgetState.pressed,
+                            }),
+                          }),
+                          value: isSelected,
+                          emphasized: false,
+                        )
+                      else
+                        SpectrumCheckbox(
+                          value: isSelected,
+                          onChanged: enabled
+                              ? (value) => choose(value ?? false)
+                              : null,
                         ),
-                      ],
+                      if (leading != null) const SizedBox(width: 8),
+                    ],
+                    ?leading,
+                  ],
+                ),
+          words: more == null
+              ? title
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 1,
+                  children: [
+                    title,
+                    DefaultTextStyle(
+                      style: part.type.ui.s.copyWith(
+                        color: part.isDisabled ? c.disabled : c.subdued,
+                      ),
+                      child: more,
                     ),
-            ),
-            if (end != null) ...[const SizedBox(width: 8), end],
-          ],
+                  ],
+                ),
+          end: end,
+          gap: 8,
         ),
       ),
     );

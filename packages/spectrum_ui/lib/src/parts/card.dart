@@ -179,7 +179,10 @@ class SpectrumCard extends StatelessWidget {
         semanticLabel: semanticLabel,
         // What can be pressed on it is reached apart from it.
         mergeSemantics:
-            menu == null && footer == null && (choose == null || chooses),
+            child == null &&
+            menu == null &&
+            footer == null &&
+            (choose == null || chooses),
         focusNode: focusNode,
         statesController: statesController,
         mouseCursor: SpectrumPart.cursor(layers),

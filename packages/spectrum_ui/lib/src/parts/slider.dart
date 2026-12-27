@@ -428,13 +428,16 @@ class _Look {
     final over = thumbOf(context).width;
     final ink = part.isDisabled ? part.colors.disabled : part.colors.subdued;
     final words = part.words.copyWith(color: ink);
-    final line = SizedBox(
-      height: part.height,
-      child: LayoutBuilder(
-        builder: (context, room) => OverflowBox(
-          minWidth: 0,
-          maxWidth: room.maxWidth + over,
-          child: slider,
+    final line = LimitedBox(
+      maxWidth: part.px(192),
+      child: SizedBox(
+        height: part.height,
+        child: LayoutBuilder(
+          builder: (context, room) => OverflowBox(
+            minWidth: 0,
+            maxWidth: room.maxWidth + over,
+            child: slider,
+          ),
         ),
       ),
     );

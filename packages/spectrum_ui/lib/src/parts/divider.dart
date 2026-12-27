@@ -53,15 +53,19 @@ class SpectrumDivider extends StatelessWidget {
     final strong = size == SpectrumDividerSize.l;
     final step = strong ? 800 : 200;
     final across = direction == Axis.horizontal;
-    return SizedBox(
-      width: across ? null : size.width,
-      height: across ? size.width : null,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          shape: const StadiumBorder(),
-          color: color ?? staticColor?[step] ?? c.gray[step],
-        ),
+    final line = DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: const StadiumBorder(),
+        color: color ?? staticColor?[step] ?? c.gray[step],
       ),
+    );
+    if (across) {
+      return SizedBox(width: double.infinity, height: size.width, child: line);
+    }
+    // As high as there is room for, and gone where that has no end.
+    return LimitedBox(
+      maxHeight: 0,
+      child: SizedBox(width: size.width, height: double.infinity, child: line),
     );
   }
 }

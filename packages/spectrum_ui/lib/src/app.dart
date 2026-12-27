@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'first_use.dart';
 import 'page_route.dart';
 import 'parts/page_order.dart';
 import 'parts/scroll_behavior.dart';
@@ -381,13 +383,31 @@ class _SpectrumHostState extends State<SpectrumHost> {
       behavior: widget.scrollBehavior,
       child: SpectrumTheme(
         data: data,
-        child: ColoredBox(
-          color: data.colors.base,
-          child: SpectrumToaster(
-            child: FocusTraversalGroup(policy: _order, child: widget.child),
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: _statusBarOver(data.colors.base),
+          child: ColoredBox(
+            color: data.colors.base,
+            child: RawDrawAhead(
+              pieces: spectrumDrawnAhead,
+              windowPieces: spectrumDrawnAheadOnWindow,
+              child: SpectrumToaster(
+                child: FocusTraversalGroup(policy: _order, child: widget.child),
+              ),
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+// The phone's status bar over [ground]: light signs over a dark page, dark
+// ones over a light page.
+SystemUiOverlayStyle _statusBarOver(Color ground) {
+  final light = ground.computeLuminance() > .18;
+  return SystemUiOverlayStyle(
+    statusBarColor: const Color(0x00000000),
+    statusBarBrightness: light ? Brightness.light : Brightness.dark,
+    statusBarIconBrightness: light ? Brightness.dark : Brightness.light,
+  );
 }

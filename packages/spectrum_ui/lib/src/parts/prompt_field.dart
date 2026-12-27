@@ -220,6 +220,11 @@ class _SpectrumPromptFieldState extends State<SpectrumPromptField> {
         final line =
             MediaQuery.textScalerOf(context).scale(words.fontSize!) *
             words.height!;
+        // A finger finds one line as well.
+        final under = (RawTapTargets.of(context).sizeOn().height - line).clamp(
+          0.0,
+          20.0,
+        );
         return MouseRegion(
           onEnter: (_) => setState(() => _isHovered = true),
           onExit: (_) => setState(() => _isHovered = false),
@@ -273,11 +278,11 @@ class _SpectrumPromptFieldState extends State<SpectrumPromptField> {
                             ),
                             SizedBox(width: compact ? 8 : 12),
                           ],
-                          Expanded(child: _entry(part, words, enabled)),
+                          Expanded(child: _entry(part, words, enabled, under)),
                         ],
                       ),
                     ),
-                    SizedBox(height: compact ? 31 : 30),
+                    SizedBox(height: (compact ? 31 : 30) - under),
                     _foot(part, enabled),
                   ],
                 ),
@@ -289,18 +294,23 @@ class _SpectrumPromptFieldState extends State<SpectrumPromptField> {
     );
   }
 
-  Widget _entry(SpectrumPart part, TextStyle words, bool enabled) => Focus(
+  Widget _entry(
+    SpectrumPart part,
+    TextStyle words,
+    bool enabled,
+    double under,
+  ) => Focus(
     onKeyEvent: _key,
     canRequestFocus: false,
     skipTraversal: true,
     child: Semantics(
-      label: widget.semanticLabel ?? widget.hintText,
+      label: widget.semanticLabel,
       child: RawTextField(
         controller: _text,
         focusNode: _focus,
         enabled: enabled,
         autofocus: widget.autofocus,
-        hintText: widget.hintText,
+        hintText: widget.semanticLabel == null ? widget.hintText : null,
         minLines: 1,
         maxLines: widget.maxLines,
         textInputAction: TextInputAction.newline,
@@ -308,15 +318,18 @@ class _SpectrumPromptFieldState extends State<SpectrumPromptField> {
         style: words,
         cursorColor: part.ink(part.colors.body),
         cursorWidth: 1,
-        builder: (context, details) => spectrumEntry(
-          details,
-          part,
-          words,
-          hintText: widget.hintText,
-          hintColor: MediaQuery.highContrastOf(context) || !enabled
-              ? null
-              : _over(part.colors, _focus.hasFocus ? 0.8 : 0.56),
-          oneLine: true,
+        builder: (context, details) => Padding(
+          padding: EdgeInsets.only(bottom: under),
+          child: spectrumEntry(
+            details,
+            part,
+            words,
+            hintText: widget.hintText,
+            hintColor: MediaQuery.highContrastOf(context) || !enabled
+                ? null
+                : _over(part.colors, _focus.hasFocus ? 0.8 : 0.56),
+            oneLine: true,
+          ),
         ),
       ),
     ),

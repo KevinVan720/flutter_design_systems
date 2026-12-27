@@ -628,6 +628,9 @@ class SpectrumEntry extends StatelessWidget {
     this.enabled = true,
     this.autofocus = false,
     this.semanticLabel,
+    this.leading,
+    this.trailing,
+    this.isHigh = true,
   });
 
   /// The field's styles, the first wins.
@@ -666,6 +669,12 @@ class SpectrumEntry extends StatelessWidget {
   /// Its name for a screen reader.
   final String? semanticLabel;
 
+  /// What stands before and after the words; a press on it writes as well.
+  final Widget? leading, trailing;
+
+  /// Whether it is as high as the field, so that a press anywhere in it writes.
+  final bool isHigh;
+
   @override
   Widget build(BuildContext context) {
     final part = SpectrumPart(context, layers, {
@@ -688,14 +697,23 @@ class SpectrumEntry extends StatelessWidget {
       cursorColor: part.ink(part.colors.body),
       cursorWidth: 1,
       builder: (context, details) => Padding(
-        // As high as the field, so that a press anywhere in it writes.
-        padding: EdgeInsets.symmetric(vertical: (part.height - part.line) / 2),
-        child: spectrumEntry(
-          details,
-          part,
-          words,
-          hintText: hintText,
-          oneLine: true,
+        padding: EdgeInsets.symmetric(
+          vertical: isHigh ? (part.height - part.line) / 2 : 0,
+        ),
+        child: Row(
+          children: [
+            ?leading,
+            Expanded(
+              child: spectrumEntry(
+                details,
+                part,
+                words,
+                hintText: hintText,
+                oneLine: true,
+              ),
+            ),
+            ?trailing,
+          ],
         ),
       ),
     );

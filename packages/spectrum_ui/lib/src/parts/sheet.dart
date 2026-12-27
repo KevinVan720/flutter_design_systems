@@ -252,6 +252,7 @@ Future<T?> showSpectrumBottomSheet<T>({
     RawBottomSheetRoute<T>(
       motion: _motion,
       closeMotion: _motion,
+      coversNavigationBar: true,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,

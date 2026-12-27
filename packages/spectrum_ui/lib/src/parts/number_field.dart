@@ -170,6 +170,22 @@ class SpectrumNumberField extends StatelessWidget {
           onEditingComplete: field.onEditingComplete,
           hintText: hintText,
           enabled: enabled,
+          leading: Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: part.edge,
+              end: prefix == null ? 0 : part.gap,
+            ),
+            child: prefix == null ? null : beside(prefix!),
+          ),
+          trailing: suffix == null
+              ? null
+              : Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: part.gap,
+                    end: showsStepper ? part.gap : 0,
+                  ),
+                  child: beside(suffix!),
+                ),
         ),
         buttonBuilder: (context, button) => SpectrumFieldKey(
           sign: SpectrumStepMark(isPlus: button.isIncrement, size: own),
@@ -182,33 +198,16 @@ class SpectrumNumberField extends StatelessWidget {
           enabled: enabled,
           isError: errorText != null,
           padding: EdgeInsetsDirectional.only(
-            start: part.edge,
             end: showsStepper ? spectrumFieldKeysEnd(part) : part.edge,
           ),
-          leading: prefix == null
-              ? null
-              : Padding(
-                  padding: EdgeInsetsDirectional.only(end: part.gap),
-                  child: beside(prefix!),
-                ),
-          trailing: suffix == null && !showsStepper
+          trailing: !showsStepper
               ? null
               : Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (suffix case final unit?)
-                      Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: part.gap,
-                          end: showsStepper ? part.gap : 0,
-                        ),
-                        child: beside(unit),
-                      ),
-                    if (showsStepper) ...[
-                      less,
-                      SizedBox(width: math.max(0, gap - end * 2)),
-                      more,
-                    ],
+                    less,
+                    SizedBox(width: math.max(0, gap - end * 2)),
+                    more,
                   ],
                 ),
           child: field,

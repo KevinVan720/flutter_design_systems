@@ -110,6 +110,9 @@ class SpectrumInlineAlert extends StatelessWidget {
     );
     final ink = part.ink(bold ? tone.onFill : c.heading);
     final body = part.type.body.s.copyWith(color: bold ? tone.onFill : c.body);
+    final room = part.padding(const EdgeInsets.all(26));
+    // The cross stands on the first line, a little out of the words' room.
+    final cross = part.height;
     return Semantics(
       container: true,
       liveRegion: tone == SpectrumTone.negative,
@@ -124,58 +127,64 @@ class SpectrumInlineAlert extends StatelessWidget {
           lineWidth: 2,
           radius: part.corners.card,
         ),
-        child: Padding(
-          padding: part.padding(const EdgeInsets.all(26)),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (title case final words?) ...[
-                      DefaultTextStyle(
-                        style: part.text(part.type.title.s, ink),
-                        child: words,
+        child: Stack(
+          children: [
+            Padding(
+              padding: room,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 12,
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (title case final words?) ...[
+                          DefaultTextStyle(
+                            style: part.text(part.type.title.s, ink),
+                            child: words,
+                          ),
+                          const SizedBox(height: 14),
+                        ],
+                        DefaultTextStyle(style: body, child: message),
+                        if (actions.isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          Wrap(spacing: 12, runSpacing: 12, children: actions),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (sign != null)
+                    IconTheme.merge(
+                      data: IconThemeData(
+                        color: signInk,
+                        size: part.look.iconSize ?? part.px(20),
                       ),
-                      const SizedBox(height: 14),
-                    ],
-                    DefaultTextStyle(style: body, child: message),
-                    if (actions.isNotEmpty) ...[
-                      const SizedBox(height: 16),
-                      Wrap(spacing: 12, runSpacing: 12, children: actions),
-                    ],
-                  ],
+                      child: sign,
+                    ),
+                  if (onDismiss != null) SizedBox(width: cross - 8),
+                ],
+              ),
+            ),
+            if (onDismiss != null)
+              PositionedDirectional(
+                end:
+                    (part.direction == TextDirection.ltr
+                        ? room.right
+                        : room.left) -
+                    8,
+                top: room.top - 7,
+                child: SpectrumCloseButton(
+                  onPressed: onDismiss,
+                  style: bold
+                      ? SpectrumStyle(
+                          iconColor: WidgetStatePropertyAll(tone.onFill),
+                        )
+                      : null,
                 ),
               ),
-              if (sign != null)
-                IconTheme.merge(
-                  data: IconThemeData(
-                    color: signInk,
-                    size: part.look.iconSize ?? part.px(20),
-                  ),
-                  child: sign,
-                ),
-              if (onDismiss != null)
-                // The cross stands on the first line.
-                Transform.translate(
-                  offset: Offset(
-                    part.direction == TextDirection.ltr ? 8 : -8,
-                    -7,
-                  ),
-                  child: SpectrumCloseButton(
-                    onPressed: onDismiss,
-                    style: bold
-                        ? SpectrumStyle(
-                            iconColor: WidgetStatePropertyAll(tone.onFill),
-                          )
-                        : null,
-                  ),
-                ),
-            ],
-          ),
+          ],
         ),
       ),
     );

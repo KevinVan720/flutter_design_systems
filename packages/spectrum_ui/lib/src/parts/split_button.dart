@@ -97,18 +97,16 @@ class SpectrumSplitButton extends StatelessWidget {
         matchAnchorWidth: false,
         maxWidth: spectrumMenuWidth,
       ),
-      layoutBuilder: (context, main, arrow) => SpectrumPressable(
-        child: IntrinsicHeight(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            // The page shows between the two halves.
-            spacing: _isOutline ? 0 : 1,
-            children: [
-              Flexible(child: main),
-              arrow,
-            ],
-          ),
+      layoutBuilder: (context, main, arrow) => IntrinsicHeight(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          // The page shows between the two halves.
+          spacing: _isOutline ? 0 : 1,
+          children: [
+            Flexible(child: _target(context, main)),
+            _target(context, arrow),
+          ],
         ),
       ),
       buttonBuilder: (context, details) => _half(
@@ -144,6 +142,12 @@ class SpectrumSplitButton extends StatelessWidget {
       ),
     );
   }
+
+  // Each half is as high as a finger needs.
+  Widget _target(BuildContext context, Widget half) => SpectrumPressable(
+    minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
+    child: half,
+  );
 
   bool get _isOutline => fillStyle == SpectrumFillStyle.outline;
 

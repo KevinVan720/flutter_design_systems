@@ -325,7 +325,7 @@ class SpectrumPageDots extends StatelessWidget {
     return SpectrumSurface(
       face: part.face(
         SpectrumFace(
-          fill: open ? c.body : c.gray[part.isActive ? 500 : 400],
+          fill: open ? c.body : c.gray[part.isActive ? 600 : 500],
           radius: _size / 2,
         ),
       ),

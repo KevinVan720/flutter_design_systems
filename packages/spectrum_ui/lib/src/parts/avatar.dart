@@ -91,14 +91,28 @@ class SpectrumAvatar extends StatelessWidget {
                           applyTextScaling: false,
                         )
                       : MediaQuery.withNoTextScaling(
-                          child: Text(
-                            letters,
-                            maxLines: 1,
-                            overflow: TextOverflow.clip,
-                            softWrap: false,
-                            style: part
-                                .text(spectrumWeight(part.words, 700), ink)
-                                .copyWith(fontSize: size * 0.4, height: 1),
+                          child: ConstrainedBox(
+                            // In a group the next one covers a quarter.
+                            constraints: BoxConstraints(
+                              maxWidth: _Grouped.of(context)
+                                  ? size / 2 - 2
+                                  : size,
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                letters,
+                                // A plus stands before its number everywhere.
+                                textDirection: letters.startsWith('+')
+                                    ? TextDirection.ltr
+                                    : null,
+                                maxLines: 1,
+                                softWrap: false,
+                                style: part
+                                    .text(spectrumWeight(part.words, 700), ink)
+                                    .copyWith(fontSize: size * 0.4, height: 1),
+                              ),
+                            ),
                           ),
                         ),
                 ),
@@ -199,7 +213,7 @@ class SpectrumAvatarGroup extends StatelessWidget {
                     strokeAlign: BorderSide.strokeAlignOutside,
                   ),
                 ),
-                child: avatar,
+                child: _Grouped(child: avatar),
               ),
             ),
         ],
@@ -252,4 +266,15 @@ class SpectrumAvatarGroup extends StatelessWidget {
         DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
       );
   }
+}
+
+// Marks the avatars of a group, which lie over one another.
+class _Grouped extends InheritedWidget {
+  const _Grouped({required super.child});
+
+  static bool of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_Grouped>() != null;
+
+  @override
+  bool updateShouldNotify(_Grouped old) => false;
 }

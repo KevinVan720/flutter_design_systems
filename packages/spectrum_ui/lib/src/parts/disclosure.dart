@@ -12,6 +12,7 @@ import '../theme/scale.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'row_layout.dart';
 
 /// How much room the rows of a [SpectrumDisclosure] have.
 ///
@@ -148,35 +149,31 @@ class SpectrumDisclosure extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [header, ?body],
+            children: [
+              // What stands at its end is reached apart from it.
+              if (trailing case final end?)
+                SpectrumRowLayout(words: header, end: end, gap: 4)
+              else
+                header,
+              ?body,
+            ],
           ),
         ),
       ),
-      headerBuilder: (context, details) {
-        final title = RawButton(
-          onPressed: details.toggle,
-          mouseCursor: SpectrumPart.cursor(
-            layers,
-            enabled: details.toggle != null,
-          ),
-          builder: (context, states, _) => _title(
-            SpectrumPart(context, layers, states, size: own),
-            details,
-            bare: bare,
-            density:
-                density ?? group?.density ?? SpectrumDisclosureDensity.regular,
-          ),
-        );
-        final end = trailing;
-        if (end == null) return title;
-        return Row(
-          spacing: 4,
-          children: [
-            Expanded(child: title),
-            end,
-          ],
-        );
-      },
+      headerBuilder: (context, details) => RawButton(
+        onPressed: details.toggle,
+        mouseCursor: SpectrumPart.cursor(
+          layers,
+          enabled: details.toggle != null,
+        ),
+        builder: (context, states, _) => _title(
+          SpectrumPart(context, layers, states, size: own),
+          details,
+          bare: bare,
+          density:
+              density ?? group?.density ?? SpectrumDisclosureDensity.regular,
+        ),
+      ),
       bodyBuilder: (context, details) => AnimatedBuilder(
         animation: details.animation,
         builder: (context, body) => ClipRect(

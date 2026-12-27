@@ -95,3 +95,51 @@ void buildsEverywhere(Map<String, Widget Function()> parts) {
     });
   }
 }
+
+/// The most colour of any pixel of what [show] shows, and how far to the
+/// right the middle of all of it is, from 0 to 1.
+Future<({int most, double at})> colour(WidgetTester tester) async {
+  final box =
+      _shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  final (width, data) = (await tester.runAsync(() async {
+    final image = await box.toImage();
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    final width = image.width;
+    image.dispose();
+    return (width, bytes!);
+  }))!;
+  var most = 0;
+  var sum = 0.0, moment = 0.0;
+  for (var i = 0; i < data.lengthInBytes; i += 4) {
+    final r = data.getUint8(i);
+    final g = data.getUint8(i + 1);
+    final b = data.getUint8(i + 2);
+    final top = r > g ? (r > b ? r : b) : (g > b ? g : b);
+    final low = r < g ? (r < b ? r : b) : (g < b ? g : b);
+    final chroma = top - low;
+    if (chroma > most) most = chroma;
+    sum += chroma;
+    moment += chroma * (i ~/ 4 % width);
+  }
+  return (most: most, at: sum == 0 ? 0.0 : moment / sum / width);
+}
+
+/// How far to the right the middle of the lightest pixels of what [show] shows
+/// is, from 0 to 1.
+Future<double> lightestAt(WidgetTester tester) async {
+  final box =
+      _shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  return (await tester.runAsync(() async {
+    final image = await box.toImage();
+    final bytes = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+    final width = image.width;
+    image.dispose();
+    var many = 0, sum = 0;
+    for (var i = 0; i < bytes.lengthInBytes; i += 4) {
+      if (bytes.getUint8(i) < 200) continue;
+      many++;
+      sum += i ~/ 4 % width;
+    }
+    return many == 0 ? 0.0 : sum / many / width;
+  }))!;
+}

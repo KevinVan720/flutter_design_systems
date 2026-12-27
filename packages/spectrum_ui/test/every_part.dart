@@ -320,7 +320,10 @@ final Map<String, Widget Function()> everyPart = {
     value: 'Lyon',
     onSelected: any,
   ),
-  'password field': () => const SpectrumPasswordField(labelText: 'Password'),
+  'password field': () => const SpectrumPasswordField(
+    labelText: 'Password',
+    helperText: 'At least twelve letters.',
+  ),
   'inline alerts': () => Column(
     spacing: 12,
     children: [

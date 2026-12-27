@@ -308,12 +308,14 @@ class SpectrumBar extends StatelessWidget {
     );
     final name = labelText;
     final value = valueText;
-    final thick = part.px(switch (part.size) {
-      SpectrumSize.xs || SpectrumSize.s => 4,
-      SpectrumSize.m => 6,
-      SpectrumSize.l => 8,
-      SpectrumSize.xl => 10,
-    });
+    final thick =
+        part.look.minimumSize?.height ??
+        part.px(switch (part.size) {
+          SpectrumSize.xs || SpectrumSize.s => 4,
+          SpectrumSize.m => 6,
+          SpectrumSize.l => 8,
+          SpectrumSize.xl => 10,
+        });
     final track = DecoratedBox(
       decoration: ShapeDecoration(
         shape: const StadiumBorder(),

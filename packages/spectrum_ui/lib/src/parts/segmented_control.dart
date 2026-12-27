@@ -70,7 +70,7 @@ class SpectrumSegmentedControl<T> extends StatelessWidget {
   final List<SpectrumSegment<T>> segments;
 
   /// The one in use.
-  final T value;
+  final T? value;
 
   /// Called with the choice made; null turns it off.
   final ValueChanged<T>? onChanged;
@@ -100,7 +100,7 @@ class SpectrumSegmentedControl<T> extends StatelessWidget {
     final byValue = {for (final segment in segments) segment.value: segment};
     return RawSegmentedButton<T>(
       options: [for (final segment in segments) segment.value],
-      selected: {if (index >= 0) value},
+      selected: {if (index >= 0) segments[index].value},
       onSelectionChanged: change == null
           ? null
           : (next) {
@@ -122,6 +122,7 @@ class SpectrumSegmentedControl<T> extends StatelessWidget {
         child: SpectrumGlideRow(
           index: index,
           expand: expand,
+          stacks: true,
           gap: 4,
           piece: SpectrumSurface(
             face: SpectrumFace(
@@ -143,7 +144,7 @@ class SpectrumSegmentedControl<T> extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('segments', segments.length))
-      ..add(DiagnosticsProperty<T>('value', value))
+      ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))
       ..add(FlagProperty('expand', value: expand, ifTrue: 'expand'))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onChanged', onChanged))
       ..add(

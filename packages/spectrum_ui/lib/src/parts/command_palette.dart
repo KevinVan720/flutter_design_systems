@@ -118,18 +118,15 @@ class SpectrumCommandPalette extends StatelessWidget {
             onSelected: chosen == null
                 ? null
                 : (raw) => chosen(commands[raws.indexOf(raw)]),
-            fieldBuilder: (context, field) => Padding(
-              padding: const EdgeInsets.all(8),
-              child: SpectrumTextField(
-                size: SpectrumSize.l,
-                controller: field.controller,
-                focusNode: field.focusNode,
-                hintText:
-                    hintText ??
-                    RawWidgetsLocalizations.of(context).searchFieldLabel,
-                prefix: const SpectrumIcon(SpectrumIcons.search),
-                onSubmitted: (_) => field.submit(),
-              ),
+            fieldBuilder: (context, field) => SpectrumTextField(
+              size: SpectrumSize.l,
+              controller: field.controller,
+              focusNode: field.focusNode,
+              hintText:
+                  hintText ??
+                  RawWidgetsLocalizations.of(context).searchFieldLabel,
+              prefix: const SpectrumIcon(SpectrumIcons.search),
+              onSubmitted: (_) => field.submit(),
             ),
             groupBuilder: (context, group) => Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 4),

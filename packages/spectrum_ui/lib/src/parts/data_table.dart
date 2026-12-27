@@ -371,7 +371,9 @@ class SpectrumDataTable<R> extends StatelessWidget {
         focus: part.isFocused,
         focusGap: -2,
       ),
-      child: Padding(
+      child: Container(
+        // As high as the row, so that a press anywhere in it sorts.
+        constraints: BoxConstraints(minHeight: part.px(32)),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         child: Align(
           alignment: column.numeric
