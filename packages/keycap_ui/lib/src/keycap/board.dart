@@ -285,7 +285,8 @@ class _Column extends StatelessWidget {
                     ),
                     if (column.labelWidget == null)
                       Text(
-                        '${details.count}',
+                        RawWidgetsLocalizations.of(context)
+                            .formatDecimal(details.count),
                         style: theme.textTheme.figure.copyWith(
                           color: c.textMuted,
                         ),

@@ -274,7 +274,8 @@ class _Heading extends StatelessWidget {
                   if (column.labelWidget == null) ...[
                     const SizedBox(width: ClaySpacing.small),
                     Text(
-                      '${details.count}',
+                      RawWidgetsLocalizations.of(context)
+                          .formatDecimal(details.count),
                       style: theme.textTheme.secondary.copyWith(
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),

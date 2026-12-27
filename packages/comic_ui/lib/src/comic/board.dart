@@ -325,7 +325,11 @@ class _Column extends StatelessWidget {
                         ),
                       ),
                       if (column.labelWidget == null)
-                        Text('${details.count}', style: t.type.title.tabular),
+                        Text(
+                          RawWidgetsLocalizations.of(context)
+                              .formatDecimal(details.count),
+                          style: t.type.title.tabular,
+                        ),
                       ?column.trailing,
                     ],
                   ),
