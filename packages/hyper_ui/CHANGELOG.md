@@ -3,14 +3,17 @@
 - `HyperSlideToConfirm` and `HyperHoldToConfirm`, for a step that should not happen by accident. The slide's knob grows
   as high as its track while it is held. `onConfirm` may take its time and may fail: the part shows both.
 - `HyperMentions` round a text field: people after @, commands after /, each one piece of the text on a pale tint.
-- `HyperThumbnail` and `showHyperImageViewer`: a picture opens out of its small one, to turn, zoom and pull away. A tap
-  takes the bars away.
+- `HyperThumbnail` and `showHyperImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or pull
+  it away to close it. A tap hides the bars.
 - `HyperBoard`: columns of cards that move with a mouse, a finger or the keyboard. The card in the hand is glass.
+- `HyperThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `suggestion` on `HyperTextField`: how the text could go on, fainter than what is typed.
-- `HyperDataTable.detailBuilder`: rows that open.
+- `HyperDataTable.detailBuilder`: rows that open to show more under them.
 - `HyperMeter.parts`: a meter of several parts, each in its own colour.
-- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
-  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
 
 ## 0.1.0
 

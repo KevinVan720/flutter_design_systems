@@ -5,17 +5,22 @@
 - `ComicSlideToConfirm` and `ComicHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
   its time and may fail: the part shows both.
 - `ComicMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `ComicThumbnail` and `showComicImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `ComicThumbnail` and `showComicImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or pull
+  it away to close it.
 - `ComicBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `ComicComponentThemes` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `suggestion` on `ComicTextField`: how the text could go on, quieter than what is typed.
-- `ComicDataTable.detailBuilder`: rows that open.
-- `ComicShares` as a meter: `total` and `freeLabel` for what is left, `formatValue` for its amounts, and a part picked
-  by a pointer, a tap or the arrow keys comes off the strip (`onActivePartChanged`). A fifth fill, `primary`.
+- `ComicDataTable.detailBuilder`: rows that open to show more under them.
+- `ComicShares` as a meter: `total` and `freeLabel` for what is left, `formatValue` for its amounts, `semanticLabel` for
+  its name, and a part picked by a pointer, a tap or the arrow keys comes off the strip (`onActivePartChanged`). A fifth
+  fill, `primary`.
 
 ### Fixed
 
-- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
-  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
 
 ## 5.7.0
 

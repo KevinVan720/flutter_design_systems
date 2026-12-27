@@ -2,23 +2,27 @@
 
 ### Added
 
-- `StreamlineSlideToConfirm` and `StreamlineHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
-  take its time and may fail: the part shows both.
+- `StreamlineSlideToConfirm` and `StreamlineHoldToConfirm`, for a step that should not happen by accident. `onConfirm`
+  may take its time and may fail: the part shows both.
 - `StreamlineMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `StreamlineThumbnail` and `showStreamlineImageViewer`: a picture opens out of its small one, to turn, zoom and pull
-  away.
+- `StreamlineThumbnail` and `showStreamlineImageViewer`: a picture opens out of its small one. Page to the next, zoom
+  in, or pull it away to close it.
 - `StreamlineBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `StreamlineThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `suggestion` on `StreamlineTextField`: how the text could go on, quieter than what is typed.
-- `StreamlineDataTable.detailBuilder`: rows that open.
+- `StreamlineDataTable.detailBuilder`: rows that open to show more under them.
 - `StreamlineMeter.parts`: a meter of several parts, each its own pane of glass, picked by a pointer, a tap or the arrow
   keys.
-- `StreamlineMenuEntry.labelWidget`: an entry's words as a widget, such as a `StreamlineSwap` that changes while the menu
-  is open.
+- `StreamlineMenuEntry.labelWidget`: an entry's words as a widget, such as a `StreamlineSwap` that changes while the
+  menu is open.
 
 ### Fixed
 
-- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
-  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
+- The chosen key of a `StreamlineSegmentedButton` keeps its look under the pointer.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
 
 ## 5.3.0
 

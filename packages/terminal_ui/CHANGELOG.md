@@ -5,19 +5,21 @@
 - `TermSlideToConfirm` and `TermHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take its
   time and may fail: the part shows both.
 - `TermMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `TermThumbnail` and `showTermImageViewer`: a picture opens out of its small one, to turn, zoom and pull away, over a
-  status line.
+- `TermThumbnail` and `showTermImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or pull it
+  away to close it. A status line stands under it.
 - `TermBoard`: columns of cards that move with a mouse, a finger or the keyboard, from cell to cell.
+- `TermComponentThemes` takes a style for each of these four: `confirm`, `mentions`, `imageViewer` and `board`.
 - `TermTextField.suggestion`: how the text could go on, dim after the cursor as in a shell.
-- `TermDataTable.detailBuilder`: rows that open.
+- `TermDataTable.detailBuilder`: rows that open to show more under them.
 - `TermMeter.parts`: a meter of several parts, each in a fill and a colour of its own, picked by a pointer, a tap or the
   arrow keys.
-- `TermMenuItem.leading`: a sign before the words.
+- `TermMenuItem.leading`: something before the words, such as an icon.
 
 ### Fixed
 
-- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
-  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
 
 ## 5.6.0
 

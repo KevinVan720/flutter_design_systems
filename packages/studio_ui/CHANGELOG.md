@@ -5,13 +5,16 @@
 - `StudioSlideToConfirm` and `StudioHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
   its time and may fail: the part shows both.
 - `StudioMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `StudioThumbnail` and `showStudioImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `StudioThumbnail` and `showStudioImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or
+  pull it away to close it.
 - `StudioBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `StudioComponentThemes` takes a style for each of these four: `confirm`, `mentions`, `imageViewer` and `board`.
 - `suggestion` on `StudioTextField`: how the text could go on, quieter than what is typed.
-- `StudioDataTable.detailBuilder`: rows that open.
+- `StudioDataTable.detailBuilder`: rows that open to show more under them.
 - `StudioMeter.parts`: a meter of several parts, each in a colour of its own, picked by a pointer, a tap or the arrow
   keys.
-- `semanticLabel` on `StudioMenuItem`, `StudioMenuEntry` and `StudioMenuBarMenu`: the name of one whose label is no text.
+- `semanticLabel` on `StudioMenuItem`, `StudioMenuEntry` and `StudioMenuBarMenu`: the name of one whose label isn't
+  text.
 
 ### Changed
 
@@ -19,9 +22,10 @@
 
 ### Fixed
 
-- A `StudioMenuBar` draws any widget given as an item's label; one that was no `Text` left the row empty.
-- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
-  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
+- A `StudioMenuBar` draws any widget given as an item's label; one that wasn't a `Text` left the row empty.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
 - A chart whose points have no labels counts them from 1, not from 0.
 
 ## 5.4.0

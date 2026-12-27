@@ -3,14 +3,17 @@
 - `OneSlideToConfirm` and `OneHoldToConfirm`, for a step that should not happen by accident. A blue disc goes into the
   ring at the track's end. `onConfirm` may take its time and may fail: the part shows both.
 - `OneMentions` round a text field: people after @, commands after /, each one piece of the text on a pale tint.
-- `OneThumbnail` and `showOneImageViewer`: a picture opens out of its small one, to turn, zoom and pull away, with round
-  buttons and a floating bar over it. A tap takes them away.
+- `OneThumbnail` and `showOneImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or pull it
+  away to close it. Round buttons and a floating bar stand over it; a tap hides them.
 - `OneBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `OneThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `suggestion` on `OneTextField`: how the text could go on, fainter than what is typed.
-- `OneDataTable.detailBuilder`: rows that open.
+- `OneDataTable.detailBuilder`: rows that open to show more under them.
 - `OneMeter.parts`: a meter of several parts, each in its own colour.
-- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
-  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
 
 ## 0.1.0
 
