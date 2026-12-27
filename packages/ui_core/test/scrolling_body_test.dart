@@ -597,6 +597,61 @@ void main() {
     expect(_inner(tester).maxScrollExtent, 10 * 50 - 200);
   });
 
+  testWidgets('a child whose fixed boxes change with the height', (
+    tester,
+  ) async {
+    // A box of a fixed size is laid out by itself, after the body: its new
+    // text is not measured, its new row has no size, as the body lays out.
+    Widget app(double height, {required bool changed}) => _bounded(
+      height,
+      RawScrollingBody(
+        minChildHeight: _least,
+        childMayScroll: true,
+        top: const SizedBox(key: _title, height: 30),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox.square(
+              dimension: 40,
+              child: Center(child: Text(changed ? '24' : '2')),
+            ),
+            SizedBox(
+              width: 80,
+              height: 60,
+              child: Column(
+                children: [const Text('Mon'), if (changed) const Text('Tue')],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpWidget(app(300, changed: false));
+    await tester.pumpWidget(app(120, changed: true));
+    expect(tester.takeException(), isNull);
+    expect(find.text('24'), findsOneWidget);
+    await tester.pumpWidget(app(300, changed: false));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('words cut at the height left scroll', (tester) async {
+    final words = List.filled(60, 'word').join(' ');
+    await tester.pumpWidget(
+      _bounded(
+        200,
+        RawScrollingBody(
+          minChildHeight: _least,
+          childMayScroll: true,
+          child: SizedBox(width: 120, child: Text(words)),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final whole = tester.getSize(find.text(words)).height;
+    expect(whole, greaterThan(200));
+    expect(_inner(tester).maxScrollExtent, whole - 200);
+  });
+
   testWidgets('rows of the child are shown whole', (tester) async {
     Widget app(double height) => _bounded(
       height,
