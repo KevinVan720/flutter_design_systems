@@ -31,3 +31,9 @@ dev_dependencies:
     sdk: flutter
   leak_tracker_flutter_testing: any
   ui_core_test: ^2.8.0
+
+flutter:
+  fonts:
+    - family: DejaVu Sans Mono
+      fonts:
+        - asset: assets/fonts/DejaVuSansMono.ttf

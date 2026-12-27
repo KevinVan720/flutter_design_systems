@@ -397,6 +397,7 @@ class _AntHostState extends State<AntHost> {
             color: data.colors.layout,
             child: RawDrawAhead(
               pieces: antDrawnAhead,
+              windowPieces: antDrawnOnWindow,
               child: AntMessenger(
                 child: AntPressPlace(
                   child: FocusTraversalGroup(

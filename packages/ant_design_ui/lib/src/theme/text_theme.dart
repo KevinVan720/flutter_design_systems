@@ -7,11 +7,41 @@ import 'package:ui_core/ui_core.dart';
 import 'colors.dart';
 import 'metrics.dart';
 
+const RawTypeface _dejaVu = RawTypeface(
+  family: 'DejaVu Sans Mono',
+  package: 'ant_design_ui',
+  capHeight: 0.729,
+);
+
+/// Loads the typeface of code that comes with Ant Design into a widget test.
+///
+/// An app needs no call: Flutter registers a package's fonts as it starts.
+/// `flutter_test` doesn't, and draws text in its test font until a test loads
+/// them:
+///
+/// ```dart
+/// setUpAll(antLoadFonts);
+/// ```
+///
+/// {@category Theme}
+Future<void> antLoadFonts() => rawLoadFonts({
+  // In a test it stands in for the systems' own too.
+  for (final family in [
+    _dejaVu.fontFamily!,
+    'monospace',
+    'Menlo',
+    'Consolas',
+    'Liberation Mono',
+  ])
+    family: const ['packages/ant_design_ui/assets/fonts/DejaVuSansMono.ttf'],
+});
+
 /// Ant Design's type: [base] for words, [small] and [large] beside it, five
 /// headings and [code].
 ///
 /// It uses the reader's own system typeface, as Ant Design does, unless the
-/// theme is given another.
+/// theme is given another. For code in a browser, which has none to give, it
+/// brings DejaVu Sans Mono.
 ///
 /// ```dart
 /// Text('Harbour film', style: AntTheme.of(context).textTheme.heading4)
@@ -230,21 +260,28 @@ class AntTextTheme with Diagnosticable {
     _ => const RawTypeface(family: 'Roboto', capHeight: 0.711),
   };
 
+  // A browser gives Flutter none of the system's typefaces.
   static RawTypeface _codeFace(TargetPlatform platform) => switch (platform) {
+    _ when kIsWeb => _dejaVu,
     TargetPlatform.iOS || TargetPlatform.macOS => const RawTypeface(
       family: 'Menlo',
-      fallback: ['Courier'],
+      fallback: ['Courier', _own],
     ),
     TargetPlatform.windows => const RawTypeface(
       family: 'Consolas',
-      fallback: ['Courier New'],
+      fallback: ['Courier New', _own],
     ),
     TargetPlatform.linux => const RawTypeface(
       family: 'Liberation Mono',
-      fallback: ['DejaVu Sans Mono', 'monospace'],
+      fallback: ['DejaVu Sans Mono', _own],
     ),
-    _ => const RawTypeface(family: 'monospace', fallback: ['Roboto Mono']),
+    _ => const RawTypeface(
+      family: 'monospace',
+      fallback: ['Roboto Mono', _own],
+    ),
   };
+
+  static const String _own = 'packages/ant_design_ui/DejaVu Sans Mono';
 
   /// A copy with the styles given changed.
   AntTextTheme copyWith({

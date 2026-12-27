@@ -113,6 +113,10 @@ void main() {
       },
       textField: () => AntInput(labelText: 'Name', onChanged: (_) {}),
     ),
+    loadFonts: () async {
+      await loadFonts();
+      await antLoadFonts();
+    },
   );
 
   buildsEverywhere({
