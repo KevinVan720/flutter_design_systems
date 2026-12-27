@@ -154,7 +154,8 @@ class FrostedBoard<T extends Object> extends StatelessWidget {
                               FrostedSwap<int>(
                                 value: column.count,
                                 builder: (context, count) => Text(
-                                  '$count',
+                                  RawWidgetsLocalizations.of(context)
+                                      .formatDecimal(count),
                                   style: TextStyle(
                                     color: t.colorScheme.textSecondary,
                                   ).medium.tabular,
