@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawShellInsets;
 
@@ -111,19 +110,11 @@ class CivicScreen extends StatelessWidget {
             ),
             child: column(body),
           );
-    final page = CivicScaffold(
+    return CivicScaffold(
       topBar: bar,
       skipLinkLabel: skipLinkLabel,
       body: content,
     );
-    // The bar's band is ink in light and dark mode: the status bar over it
-    // takes light glyphs.
-    return bar == null
-        ? page
-        : AnnotatedRegion<SystemUiOverlayStyle>(
-            value: SystemUiOverlayStyle.light,
-            child: page,
-          );
   }
 
   @override

@@ -1,3 +1,12 @@
+## 5.6.0
+
+### Fixed
+
+- `CivicScaffold` keeps its page as a phone's keyboard comes and goes. The page was built anew, so a field in it lost
+  the focus and nobody could type.
+- `CivicScaffold` asks for light status bar signs over its top bar, whose band is dark in both modes. Only `CivicScreen`
+  did.
+
 ## 5.5.0
 
 ### Added
