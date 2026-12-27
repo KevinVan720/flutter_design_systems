@@ -135,7 +135,14 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
           // Its notices stand over what floats at the page's foot: the places, or a talk's field.
           child: GlassToaster(
             key: toaster,
-            padding: EdgeInsets.fromLTRB(16, 16, 16, !context.isPhone ? 24 : opened ? 110 : _Foot.roomOf(context) - MediaQuery.paddingOf(context).bottom + 8),
+            padding: EdgeInsets.fromLTRB(16, 16, 16, !context.isPhone
+                  ? 24
+                  : !opened
+                  ? _Foot.roomOf(context) - MediaQuery.paddingOf(context).bottom + 8
+                  // A task has no field at its foot, a talk has.
+                  : c.draft != null
+                  ? 16
+                  : 110),
             child: KeyedSubtree(
               key: _pane,
               child: Semantics(
