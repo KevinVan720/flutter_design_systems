@@ -191,7 +191,9 @@ class _ChartState extends State<RetroDesktopChart> {
       builder: (context, _) => _build(context),
     );
     final labels = widget.labels;
-    String name(int i) => i < labels.length ? labels[i] : '${i + 1}';
+    String name(int i) => i < labels.length
+        ? labels[i]
+        : RawWidgetsLocalizations.of(context).formatDecimal(i + 1);
     final donut = widget.kind == RetroDesktopChartType.donut;
     return RawChartBounds(
       plotHeight: widget.height,
@@ -334,7 +336,9 @@ class _ChartState extends State<RetroDesktopChart> {
     String reading(int i) {
       if (donut) {
         final v = series.first.values[i];
-        final name = i < labels.length ? labels[i] : '${i + 1}';
+        final name = i < labels.length
+            ? labels[i]
+            : RawWidgetsLocalizations.of(context).formatDecimal(i + 1);
         return '$name: ${v == null ? '–' : fmt(v)}';
       }
       final head = i < labels.length ? labels[i] : null;
@@ -515,7 +519,9 @@ class _ChartState extends State<RetroDesktopChart> {
         slices: [
           for (final (i, v) in series.first.values.indexed)
             RawPieSlice(
-              label: i < labels.length ? labels[i] : '${i + 1}',
+              label: i < labels.length
+                  ? labels[i]
+                  : RawWidgetsLocalizations.of(context).formatDecimal(i + 1),
               value: v != null && v.isFinite && v > 0 ? v : 0,
             ),
         ],
@@ -542,7 +548,9 @@ class _ChartState extends State<RetroDesktopChart> {
         xAxis: RawChartXAxis.band,
         categories: [
           for (var i = 0; i < _count; i++)
-            i < labels.length ? labels[i] : '${i + 1}',
+            i < labels.length
+                ? labels[i]
+                : RawWidgetsLocalizations.of(context).formatDecimal(i + 1),
         ],
         // Its scale is the picking's and the speech's only (the plate draws
         // its own); from zero, an all-zero line names no value below it.
@@ -564,7 +572,10 @@ class _ChartState extends State<RetroDesktopChart> {
             in (donut
                     ? [
                         for (var i = 0; i < _count; i++)
-                          i < labels.length ? labels[i] : '${i + 1}',
+                          i < labels.length
+                              ? labels[i]
+                              : RawWidgetsLocalizations.of(context)
+                                    .formatDecimal(i + 1),
                       ]
                     : [for (final s in series) s.label])
                 .indexed)
