@@ -62,14 +62,24 @@ class _ProjectCards extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final crew = context.crew, c = crew.c, w = c.words;
+    final plans = [
+      for (final project in c.everyProject) ?c.data.plans[project.id],
+    ];
     final under = [
-      for (final project in c.everyProject)
-        if (!c.planOf(project.id).delivered) c.planOf(project.id),
+      for (final plan in plans)
+        if (!plan.delivered) plan,
     ];
     final delivered = [
-      for (final project in c.everyProject)
-        if (c.planOf(project.id).delivered) c.planOf(project.id),
+      for (final plan in plans)
+        if (plan.delivered) plan,
     ];
+    if (plans.isEmpty) {
+      return FrostedEmptyState(
+        title: Text(w.nothingHere),
+        actionLabel: Text(w.newProject),
+        onAction: context.host.newProject,
+      );
+    }
     return LayoutBuilder(
       builder: (context, box) {
         final width = box.maxWidth / MediaQuery.textScalerOf(context).scale(1);

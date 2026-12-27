@@ -153,25 +153,27 @@ extension _TaskPages on _WorkspaceState {
         ],
       );
     }
-    if (c.filters.chosen == 0) return controls;
+    // One place in the tree with and without the chips, so the first filter
+    // leaves the open panel open.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
         controls,
         // The filters that are on, each a chip that turns it off.
-        RawChipGroup(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final a in c.chosenFilters)
-              FrostedChip(
-                Text(a.label),
-                onDeleted: a.clear,
-                deleteLabel: w.remove(a.label),
-              ),
-          ],
-        ),
+        if (c.filters.chosen > 0)
+          RawChipGroup(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final a in c.chosenFilters)
+                FrostedChip(
+                  Text(a.label),
+                  onDeleted: a.clear,
+                  deleteLabel: w.remove(a.label),
+                ),
+            ],
+          ),
       ],
     );
   }

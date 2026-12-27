@@ -349,9 +349,9 @@ void main() {
       await tap(find.text('Proof the studio map'));
       expect(find.text('2 selected'), findsOneWidget);
       await tap(find.bySemanticsLabel(w.delete));
-      expect(repo.snapshot.tasks, hasLength(98));
+      expect(repo.snapshot.tasks, hasLength(seedTasks().length - 2));
       await tap(find.text(w.undo));
-      expect(repo.snapshot.tasks, hasLength(100));
+      expect(repo.snapshot.tasks, hasLength(seedTasks().length));
       expect(find.text('Proof the studio map'), findsOneWidget);
       expect(find.text('Label the display shelves'), findsOneWidget);
     },

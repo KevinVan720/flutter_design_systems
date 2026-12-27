@@ -113,6 +113,7 @@ extension _Settings on _WorkspaceState {
         padding: const EdgeInsets.only(top: 4),
         child: FrostedSlider(
           semanticLabel: w.weekTarget,
+          semanticFormatterCallback: (hours) => w.duration(hours.round() * 60),
           value: s.weekTarget / 60,
           min: 5,
           max: 45,
