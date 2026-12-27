@@ -110,7 +110,8 @@ the signs up there read over the page, in light and dark, on iOS and Android, wh
 
 `package:ui_core_test/page_keyboard.dart` tests a page while a phone's keyboard is up: `testPageKeyboard` holds that a
 field at the foot of the page, and the page's footer, stand over it, with a tab bar under the page and without, and that
-the field keeps the focus and the text.
+the field keeps the focus and the text. `testSheetKeyboard` holds that a bottom sheet with a long form keeps clear of the
+status bar, at rest and over the keyboard.
 
 ## The checks
 

@@ -1,5 +1,6 @@
 /// Tests a design system runs on its page: what stands at the foot of a page
-/// stands over a phone's keyboard, with a tab bar under the page and without.
+/// stands over a phone's keyboard, with a tab bar under the page and without,
+/// and a sheet keeps clear of the status bar.
 ///
 /// ```dart
 /// testPageKeyboard(
@@ -145,7 +146,94 @@ void testPageKeyboard({
   });
 }
 
+/// Tests that the design system's bottom sheet keeps clear of a phone's status
+/// bar, however long what it holds, at rest and over the keyboard.
+///
+/// [app] makes the design system's app with a home. [open] opens its bottom
+/// sheet round what the builder builds: a long form with [field], one of the
+/// design system's text fields, in it. A tap over the sheet, in the status
+/// bar's band, falls on the page behind and closes it.
+///
+/// ```dart
+/// testSheetKeyboard(
+///   app: (home) => PlannerApp(home: home),
+///   open: (context, builder) => showPlannerSheet<void>(
+///     context: context,
+///     title: const Text('New task'),
+///     builder: builder,
+///   ),
+///   field: const PlannerField(labelText: 'Title'),
+/// );
+/// ```
+void testSheetKeyboard({
+  required Widget Function(Widget home) app,
+  required void Function(BuildContext context, WidgetBuilder builder) open,
+  required Widget field,
+}) {
+  testWidgets('a sheet with a long form keeps clear of the status bar, and its '
+      'field of the keyboard', (tester) async {
+    await _show(tester, app(const SizedBox.expand(key: _page)));
+    open(
+      tester.element(find.byKey(_page)),
+      (_) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          KeyedSubtree(key: _field, child: field),
+          for (var i = 0; i < 40; i++) SizedBox(height: 40, child: Text('$i')),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    void keepsClear() {
+      for (final element in find.byType(RichText).evaluate()) {
+        final box = element.renderObject! as RenderBox;
+        final hit = find
+            .byElementPredicate((other) => other == element)
+            .hitTestable();
+        if (hit.evaluate().isEmpty) continue;
+        expect(
+          box.localToGlobal(Offset.zero).dy,
+          greaterThanOrEqualTo(_top - _slack),
+          reason:
+              '"${(element.widget as RichText).text.toPlainText()}" stands '
+              'under the status bar.',
+        );
+      }
+    }
+
+    keepsClear();
+    final line = find.descendant(
+      of: find.byKey(_field),
+      matching: find.byType(EditableText),
+    );
+    await tester.showKeyboard(line);
+    for (final height in _rise) {
+      await _raise(tester, height);
+    }
+    await tester.pumpAndSettle();
+    keepsClear();
+    expect(
+      tester.getRect(line).bottom,
+      lessThanOrEqualTo(_window.height - _keyboard + _slack),
+      reason: 'The keyboard covers the field.',
+    );
+
+    await _raise(tester, 0);
+    await tester.pumpAndSettle();
+    await tester.tapAt(Offset(_window.width / 2, _top - 6));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(_field),
+      findsNothing,
+      reason: 'The sheet stands in the status bar.',
+    );
+  });
+}
+
 const _field = ValueKey<String>('ui_core_test field');
+const _page = ValueKey<String>('ui_core_test page');
 const _footer = ValueKey<String>('ui_core_test footer');
 const _window = Size(402, 874);
 const double _home = 34;

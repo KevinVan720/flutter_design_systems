@@ -1,5 +1,6 @@
 // testPageKeyboard on a page and a shell drawn as plainly as they can be: a
-// design system that adds nothing passes.
+// design system that adds nothing passes. testSheetKeyboard on ui_core's bare
+// sheet.
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/page_keyboard.dart';
@@ -94,6 +95,30 @@ void main() {
     app: _app,
     page: (body) => _Page(body: body),
     overTabBar: (body) => _shell(body, resize: true),
+    field: const _Field(),
+  );
+
+  testSheetKeyboard(
+    app: (home) => WidgetsApp(
+      color: const Color(0xFFFFFFFF),
+      pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+        settings: settings,
+        pageBuilder: (context, _, _) => builder(context),
+      ),
+      home: home,
+    ),
+    open: (context, builder) => Navigator.of(context).push(
+      RawBottomSheetRoute<void>(
+        useSafeArea: true,
+        builder: (context, details) => ColoredBox(
+          color: const Color(0xFFFFFFFF),
+          child: SingleChildScrollView(
+            controller: details.scrollController,
+            child: builder(context),
+          ),
+        ),
+      ),
+    ),
     field: const _Field(),
   );
 }

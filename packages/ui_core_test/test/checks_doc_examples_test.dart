@@ -668,6 +668,26 @@ void _pageKeyboard() {
   );
 }
 
+/// A sheet of the design system.
+Future<T?> showPlannerSheet<T>({
+  required BuildContext context,
+  required Widget title,
+  required WidgetBuilder builder,
+}) async => null;
+
+/// testSheetKeyboard's example.
+void _sheetKeyboard() {
+  testSheetKeyboard(
+    app: (home) => PlannerApp(home: home),
+    open: (context, builder) => showPlannerSheet<void>(
+      context: context,
+      title: const Text('New task'),
+      builder: builder,
+    ),
+    field: const PlannerField(labelText: 'Title'),
+  );
+}
+
 /// The guidelines library's example.
 Future<void> _guideline(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(checkableRoleGuideline));
@@ -706,6 +726,7 @@ void main() {
     expect(_avatarGroup, isNotNull);
     expect(_statusBar, isNotNull);
     expect(_pageKeyboard, isNotNull);
+    expect(_sheetKeyboard, isNotNull);
     expect(_testerChecks, isNotNull);
   });
 

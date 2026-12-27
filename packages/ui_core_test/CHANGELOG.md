@@ -4,7 +4,8 @@
 
 - `page_keyboard.dart` with `testPageKeyboard`: a field at the foot of a page, and the page's footer, stand over a
   phone's keyboard, with a tab bar under the page and without, and the field keeps the focus and the text as the
-  keyboard comes and goes.
+  keyboard comes and goes. `testSheetKeyboard`: a bottom sheet with a long form keeps clear of the status bar, at rest
+  and over the keyboard.
 
 ## 2.6.0
 
