@@ -1505,7 +1505,7 @@ class GlossAvatarGroup extends StatelessWidget {
     final step = avatarGroupStep(
       context,
       step: size * 0.875,
-      face: size,
+      size: size,
       ring: GlossMetrics.borderPadding,
       initials: [
         for (final (i, a) in shown.indexed)

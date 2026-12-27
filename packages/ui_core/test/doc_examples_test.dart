@@ -45,7 +45,7 @@ final Map<String, DocExample> _examples = {
     final step = avatarGroupStep(
       context,
       step: size * 0.75,
-      face: size,
+      size: size,
       ring: 2,
       initials: [
         for (final person in people.take(people.length - 1))

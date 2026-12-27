@@ -320,7 +320,7 @@ class MinimalAvatarGroup extends StatelessWidget {
     final step = avatarGroupStep(
       context,
       step: size * (1 - _overlapRatio),
-      face: side,
+      size: side,
       ring: ring,
       initials: [
         for (final (i, name) in shown.indexed)

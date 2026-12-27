@@ -811,7 +811,7 @@ class Fluent2AvatarGroup extends StatelessWidget {
         ? avatarGroupStep(
             context,
             step: size - overlapOf(size),
-            face: size,
+            size: size,
             ring: ring,
             initials: [
               for (final (i, p) in shown.indexed)

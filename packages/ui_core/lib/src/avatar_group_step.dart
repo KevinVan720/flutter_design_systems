@@ -12,7 +12,7 @@ import 'package:flutter/widgets.dart';
 /// whole row, and the widest initials decide it, so the avatars stay evenly
 /// apart.
 ///
-/// [face] is an avatar's diameter (or side) without its ring, and [ring] how
+/// [size] is an avatar's diameter (or side) without its ring, and [ring] how
 /// wide the ring is round it, 0 for none. [initials] are the letters of every
 /// avatar that another one covers, each with the style its [Text] is given, its
 /// font size as drawn: an avatar with a picture has none, and neither has the
@@ -26,7 +26,7 @@ import 'package:flutter/widgets.dart';
 /// final step = avatarGroupStep(
 ///   context,
 ///   step: size * 0.75,
-///   face: size,
+///   size: size,
 ///   ring: 2,
 ///   initials: [
 ///     for (final person in people.take(people.length - 1))
@@ -39,7 +39,7 @@ import 'package:flutter/widgets.dart';
 double avatarGroupStep(
   BuildContext context, {
   required double step,
-  required double face,
+  required double size,
   required double ring,
   required Iterable<(String, TextStyle)> initials,
   double Function(double width)? drawnWidth,
@@ -60,7 +60,7 @@ double avatarGroupStep(
     )..layout();
     final width = drawnWidth?.call(painter.width) ?? painter.width;
     painter.dispose();
-    distance = math.max(distance, ring + (face + width) / 2 + clearance);
+    distance = math.max(distance, ring + (size + width) / 2 + clearance);
   }
   return distance;
 }

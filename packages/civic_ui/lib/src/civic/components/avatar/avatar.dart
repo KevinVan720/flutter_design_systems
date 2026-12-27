@@ -221,7 +221,7 @@ class CivicAvatarGroup extends StatelessWidget {
     final step = avatarGroupStep(
       context,
       step: size * 0.875,
-      face: size,
+      size: size,
       ring: ring,
       initials: [
         for (final (i, n) in shown.indexed)

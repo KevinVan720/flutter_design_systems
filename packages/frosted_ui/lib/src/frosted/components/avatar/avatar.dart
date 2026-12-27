@@ -510,7 +510,7 @@ class FrostedAvatarGroup extends StatelessWidget {
     final step = avatarGroupStep(
       context,
       step: size * (1 - FrostedChromeMetrics.avatarStackOverlap),
-      face: inner,
+      size: inner,
       ring: gap,
       initials: [
         for (final (i, name) in shown.indexed)

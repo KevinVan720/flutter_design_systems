@@ -1157,7 +1157,7 @@ class BrutalAvatarGroup extends StatelessWidget {
     final step = avatarGroupStep(
       context,
       step: side * 0.75,
-      face: side,
+      size: side,
       ring: 0,
       // A black letter so near a black rule would touch it to the eye.
       clearance: 2,

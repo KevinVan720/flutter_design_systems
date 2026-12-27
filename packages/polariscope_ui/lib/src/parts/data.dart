@@ -709,7 +709,7 @@ class PolariscopeAvatarGroup extends StatelessWidget {
     final step = avatarGroupStep(
       context,
       step: size - overlap,
-      face: size,
+      size: size,
       ring: 0,
       initials: [
         for (final disc in discs.skip(1))

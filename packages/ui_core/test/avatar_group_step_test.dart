@@ -8,7 +8,7 @@ const _style = TextStyle(fontSize: 10);
 Future<double> _step(
   WidgetTester tester, {
   double step = 24,
-  double face = 32,
+  double size = 32,
   double ring = 2,
   List<(String, TextStyle)> initials = const [('AB', _style)],
   double Function(double width)? drawnWidth,
@@ -26,7 +26,7 @@ Future<double> _step(
             result = avatarGroupStep(
               context,
               step: step,
-              face: face,
+              size: size,
               ring: ring,
               initials: initials,
               drawnWidth: drawnWidth,

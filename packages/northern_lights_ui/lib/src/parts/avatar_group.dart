@@ -79,7 +79,7 @@ class AuroraAvatarGroup extends StatelessWidget {
     final step = avatarGroupStep(
       context,
       step: size - (overlap ?? size / 7),
-      face: size,
+      size: size,
       ring: 0,
       initials: [
         for (final avatar in all.skip(1))

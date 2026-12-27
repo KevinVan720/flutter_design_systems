@@ -230,7 +230,7 @@ class KeycapAvatarGroup extends StatelessWidget {
     final step = avatarGroupStep(
       context,
       step: face.width * 0.8,
-      face: face.width,
+      size: face.width,
       ring: math.max(around.left, around.right),
       initials: [
         for (final (i, n) in shown.indexed)

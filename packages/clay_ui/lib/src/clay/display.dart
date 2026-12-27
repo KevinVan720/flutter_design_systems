@@ -1162,7 +1162,7 @@ class ClayAvatarGroup extends StatelessWidget {
     final step = avatarGroupStep(
       context,
       step: size * 0.84,
-      face: size,
+      size: size,
       ring: 2,
       initials: [
         for (final (i, a) in shown.indexed)

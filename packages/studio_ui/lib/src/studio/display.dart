@@ -951,7 +951,7 @@ class StudioAvatarGroup extends StatelessWidget {
     final step = avatarGroupStep(
       context,
       step: size * 0.68,
-      face: size,
+      size: size,
       ring: 0,
       initials: [
         for (final name in shown.skip(1))

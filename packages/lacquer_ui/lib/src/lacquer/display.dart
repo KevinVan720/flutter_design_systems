@@ -1161,7 +1161,7 @@ class LacquerAvatarGroup extends StatelessWidget {
     final step = avatarGroupStep(
       context,
       step: face.width * 0.7,
-      face: face.width,
+      size: face.width,
       ring: dir == TextDirection.ltr ? gap.left : gap.right,
       initials: [
         for (final (i, a) in shown.indexed)
