@@ -672,24 +672,25 @@ class _SpectrumFieldShellState extends State<SpectrumFieldShell> {
   Widget build(BuildContext context) => MouseRegion(
     onEnter: (_) => setState(() => _over = true),
     onExit: (_) => setState(() => _over = false),
-    child: Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      onFocusChange: (on) => setState(() => _in = on),
-      child: SpectrumFieldBox(
-        layers: widget.layers,
-        size: widget.size,
-        isMultiline: widget.isMultiline,
-        states: {
-          if (!widget.enabled) WidgetState.disabled,
-          if (_over && widget.enabled) WidgetState.hovered,
-          if (_in) WidgetState.focused,
-          if (widget.isError || RawInputDecorator.isErrorOf(context))
-            WidgetState.error,
-        },
-        padding: widget.padding,
-        leading: widget.leading,
-        trailing: widget.trailing,
+    child: SpectrumFieldBox(
+      layers: widget.layers,
+      size: widget.size,
+      isMultiline: widget.isMultiline,
+      states: {
+        if (!widget.enabled) WidgetState.disabled,
+        if (_over && widget.enabled) WidgetState.hovered,
+        if (_in) WidgetState.focused,
+        if (widget.isError || RawInputDecorator.isErrorOf(context))
+          WidgetState.error,
+      },
+      padding: widget.padding,
+      leading: widget.leading,
+      trailing: widget.trailing,
+      // The entries', not a key's at its end.
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (on) => setState(() => _in = on),
         child: widget.child,
       ),
     ),

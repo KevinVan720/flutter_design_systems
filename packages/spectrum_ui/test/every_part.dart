@@ -388,6 +388,92 @@ final Map<String, Widget Function()> everyPart = {
       SpectrumMedia(aspectRatio: 2, caption: Text('The harbour at six')),
     ],
   ),
+  'date field': () => SpectrumDateField(
+    labelText: 'Born',
+    value: DateTime(2026, 6, 18),
+    onChanged: any,
+  ),
+  'time field': () => const SpectrumTimeField(
+    labelText: 'Starts at',
+    value: null,
+    onChanged: any,
+  ),
+  'date picker': () => SpectrumDatePicker(
+    labelText: 'Due',
+    value: DateTime(2026, 6, 18, 9, 15),
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2030),
+    showsTime: true,
+    onChanged: any,
+  ),
+  'date range picker': () => SpectrumDateRangePicker(
+    labelText: 'Leave',
+    value: SpectrumDateRange(
+      start: DateTime(2026, 6, 15),
+      end: DateTime(2026, 6, 19),
+    ),
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2030),
+    onChanged: any,
+  ),
+  'calendar': () => SpectrumCalendar(
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2030),
+    currentDate: DateTime(2026, 6, 10),
+    selectedDate: DateTime(2026, 6, 18),
+    selectableDayPredicate: (day) => day.weekday < 6,
+    onDateChanged: any,
+  ),
+  'range calendar': () => SpectrumCalendar.range(
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2030),
+    currentDate: DateTime(2026, 6, 10),
+    selectedRange: SpectrumDateRange(
+      start: DateTime(2026, 6, 10),
+      end: DateTime(2026, 6, 19),
+    ),
+    onRangeChanged: any,
+  ),
+  'sliders': () => const Column(
+    children: [
+      SpectrumSlider(
+        labelText: 'Volume',
+        valueText: '40 %',
+        value: 0.4,
+        onChanged: any,
+      ),
+      SpectrumSlider(
+        labelText: 'Zoom',
+        valueText: '60 %',
+        value: 0.6,
+        isThick: true,
+        isPrecise: true,
+        emphasized: true,
+        onChanged: any,
+      ),
+    ],
+  ),
+  'range slider': () => const SpectrumRangeSlider(
+    labelText: 'Price',
+    valueText: '40 to 120',
+    max: 200,
+    values: SpectrumRangeValues(40, 120),
+    onChanged: any,
+  ),
+  'color picker': () => const SpectrumColorPicker(
+    value: Color(0x803F8F8A),
+    showAlpha: true,
+    hueLabel: 'Hue',
+    alphaLabel: 'Clear',
+    numberLabel: 'Number',
+    onChanged: any,
+  ),
+  'color swatches': () => const SpectrumColorSwatches(
+    semanticLabel: 'Colour of the project',
+    colors: {'Blue': Color(0xFF3B63FB), 'Red': Color(0xFFD73220)},
+    value: Color(0xFF3B63FB),
+    onChanged: any,
+  ),
 };
 
 /// Each part that opens over the page, by its name.

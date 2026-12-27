@@ -8,8 +8,10 @@ import '../parts/action_group.dart';
 import '../parts/avatar.dart';
 import '../parts/badge.dart';
 import '../parts/button.dart';
+import '../parts/calendar.dart';
 import '../parts/card.dart';
 import '../parts/choices.dart';
+import '../parts/color_picker.dart';
 import '../parts/counter.dart';
 import '../parts/dialog.dart';
 import '../parts/disclosure.dart';
@@ -27,6 +29,7 @@ import '../parts/progress.dart';
 import '../parts/segmented_control.dart';
 import '../parts/select_boxes.dart';
 import '../parts/skeleton.dart';
+import '../parts/slider.dart';
 import '../parts/status_light.dart';
 import '../parts/tabs.dart';
 import '../parts/tag.dart';
@@ -98,6 +101,9 @@ class SpectrumThemeData with Diagnosticable {
     this.counterStyle,
     this.mediaStyle,
     this.selectBoxStyle,
+    this.calendarStyle,
+    this.sliderStyle,
+    this.colorPickerStyle,
   }) : glyphs = glyphs ?? spectrumGlyphs;
 
   /// The light look. [accent] is one of Spectrum's hues, or
@@ -145,6 +151,9 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? counterStyle,
     SpectrumStyle? mediaStyle,
     SpectrumStyle? selectBoxStyle,
+    SpectrumStyle? calendarStyle,
+    SpectrumStyle? sliderStyle,
+    SpectrumStyle? colorPickerStyle,
   }) {
     assert(
       accent == null || accentColor == null,
@@ -200,6 +209,9 @@ class SpectrumThemeData with Diagnosticable {
       counterStyle: counterStyle,
       mediaStyle: mediaStyle,
       selectBoxStyle: selectBoxStyle,
+      calendarStyle: calendarStyle,
+      sliderStyle: sliderStyle,
+      colorPickerStyle: colorPickerStyle,
     );
   }
 
@@ -245,6 +257,9 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? counterStyle,
     SpectrumStyle? mediaStyle,
     SpectrumStyle? selectBoxStyle,
+    SpectrumStyle? calendarStyle,
+    SpectrumStyle? sliderStyle,
+    SpectrumStyle? colorPickerStyle,
   }) {
     assert(
       accent == null || accentColor == null,
@@ -300,6 +315,9 @@ class SpectrumThemeData with Diagnosticable {
       counterStyle: counterStyle,
       mediaStyle: mediaStyle,
       selectBoxStyle: selectBoxStyle,
+      calendarStyle: calendarStyle,
+      sliderStyle: sliderStyle,
+      colorPickerStyle: colorPickerStyle,
     );
   }
 
@@ -417,6 +435,15 @@ class SpectrumThemeData with Diagnosticable {
   /// Every box's of a [SpectrumSelectBoxes] look.
   final SpectrumStyle? selectBoxStyle;
 
+  /// Every [SpectrumCalendar]'s, and the calendar's a date field opens look.
+  final SpectrumStyle? calendarStyle;
+
+  /// Every [SpectrumSlider]'s and [SpectrumRangeSlider]'s look.
+  final SpectrumStyle? sliderStyle;
+
+  /// Every [SpectrumColorPicker]'s look.
+  final SpectrumStyle? colorPickerStyle;
+
   /// Whether this is the dark look.
   bool get isDark => colors.isDark;
 
@@ -460,6 +487,9 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? counterStyle,
     SpectrumStyle? mediaStyle,
     SpectrumStyle? selectBoxStyle,
+    SpectrumStyle? calendarStyle,
+    SpectrumStyle? sliderStyle,
+    SpectrumStyle? colorPickerStyle,
   }) => SpectrumThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -500,6 +530,9 @@ class SpectrumThemeData with Diagnosticable {
     counterStyle: counterStyle ?? this.counterStyle,
     mediaStyle: mediaStyle ?? this.mediaStyle,
     selectBoxStyle: selectBoxStyle ?? this.selectBoxStyle,
+    calendarStyle: calendarStyle ?? this.calendarStyle,
+    sliderStyle: sliderStyle ?? this.sliderStyle,
+    colorPickerStyle: colorPickerStyle ?? this.colorPickerStyle,
   );
 
   /// Between [a] and [b], for a change of theme that takes a while.
@@ -554,6 +587,9 @@ class SpectrumThemeData with Diagnosticable {
     counterStyle,
     mediaStyle,
     selectBoxStyle,
+    calendarStyle,
+    sliderStyle,
+    colorPickerStyle,
   ];
 
   @override
