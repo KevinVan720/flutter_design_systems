@@ -1,4 +1,4 @@
-// Appliance's four style presets (example/lib/presets): each builds, by day
+// Appliance's five style presets (example/lib/presets): each builds, by day
 // and by night, differs from Appliance's own, shows its chosen row, chip, tab
 // and segment apart from their neighbours, and is drawn on the same screens
 // at a phone's width and a desk's (goldens/presets), the presets sheet; each
@@ -122,9 +122,23 @@ void main() {
     }
   });
 
+  test("a preset's palettes begin with its own colours, each its own", () {
+    for (final preset in appliancePresets) {
+      if (preset.palettes.isEmpty) continue;
+      for (final b in Brightness.values) {
+        final colors = [
+          for (final palette in preset.palettes)
+            appliancePresetPalette(palette.id, b),
+        ];
+        expect(colors.first, preset.colors(b), reason: preset.name);
+        expect(colors.toSet(), hasLength(colors.length), reason: preset.name);
+      }
+    }
+  });
+
   test('every preset builds by day and by night, each its own', () {
-    expect(appliancePresets, hasLength(5));
-    expect(appliancePresets.map((p) => p.id).toSet(), hasLength(5));
+    expect(appliancePresets, hasLength(6));
+    expect(appliancePresets.map((p) => p.id).toSet(), hasLength(6));
     for (final b in Brightness.values) {
       final own = appliancePresets.first.theme(b);
       expect(

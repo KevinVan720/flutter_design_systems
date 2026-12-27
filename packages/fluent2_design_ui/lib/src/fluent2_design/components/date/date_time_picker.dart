@@ -253,11 +253,15 @@ class _Fluent2DateTimePickerState extends State<Fluent2DateTimePicker> {
     // figures are never cut, so unlike a select's its own width is not held
     // to a control's widest, and at large text the time moves under the day.
     final figures = _figures(t);
+    final digits = RawWidgetsLocalizations.of(context);
+    final two = digits.formatDecimal(0) * 2;
     final content =
         2 +
         m.combined +
-        fluent2TextWidth(context, const ['00/00/0000'], figures) +
-        fluent2TextWidth(context, const ['00:00 AM'], figures) +
+        fluent2TextWidth(context, ['$two/$two/$two$two'], figures) +
+        fluent2TextWidth(context, [
+          '$two:$two ${digits.anteMeridiemAbbreviation}',
+        ], figures) +
         12 * _segmentRoom +
         t.spacing.m +
         m.height +

@@ -292,7 +292,11 @@ class _SeriesChartState extends State<_SeriesChart> {
     final axisStyle = words.text(
       theme.textTheme.legend.copyWith(color: _faint(c, 0.6)),
     );
-    final line = applianceLabelSize(context, '0', axisStyle).height;
+    final line = applianceLabelSize(
+      context,
+      RawWidgetsLocalizations.of(context).formatDecimal(0),
+      axisStyle,
+    ).height;
     final factor = scale.scale(axisStyle.fontSize!) / axisStyle.fontSize!;
     final foot = math.max(18.0, line + 2);
     final labelWidths = [

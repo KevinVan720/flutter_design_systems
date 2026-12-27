@@ -380,6 +380,12 @@ void main() {
     ).getSemanticsData();
     expect(data.value, l.ratingValueLabel(3, 5));
     expect(data.value, contains('٣'));
+    // Its number keys, too.
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.digit2, character: '٢');
+    await tester.pump();
+    expect(_host.value, 2);
   });
 
   testWidgets('a layout, a formatter and a cursor of the caller\'s', (

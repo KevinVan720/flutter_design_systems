@@ -319,7 +319,7 @@ class _FileLine extends StatelessWidget {
         ? file.errorText!
         : p == null
         ? _size(context, file.bytes)
-        : '${(p * 100).round()}% · ${_size(context, file.bytes)}';
+        : '${RawWidgetsLocalizations.of(context).formatPercent(p)} · ${_size(context, file.bytes)}';
     return Semantics(
       container: true,
       label: '${file.name}, $state',

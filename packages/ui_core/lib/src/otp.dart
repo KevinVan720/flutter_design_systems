@@ -15,6 +15,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'form_field.dart' show RawInputDecorator;
+import 'internal/decimal.dart' show digitValue;
 import 'localizations.dart';
 
 /// Holds a code: its text, its length, whether it is whole.
@@ -62,7 +63,8 @@ class RawOtpController extends ChangeNotifier {
   /// How many characters the code has.
   final int length;
 
-  /// One character the code takes (a digit, by default).
+  /// One character the code takes (a digit, by default). Where it takes 0 to
+  /// 9, digits of another script (Arabic's ٠ to ٩) are taken as those.
   final RegExp allowed;
 
   /// The input under the boxes; [RawOtpField] attaches it.
@@ -70,7 +72,7 @@ class RawOtpController extends ChangeNotifier {
 
   String _last = '';
 
-  /// The code so far.
+  /// The code so far, its digits 0 to 9 however they were typed.
   String get value => text.text;
 
   /// Whether every box is filled.
@@ -105,8 +107,17 @@ class RawOtpController extends ChangeNotifier {
     if (raw != null) fill(raw);
   }
 
+  // [character] as the code holds it: a digit of any script as 0 to 9 where
+  // the code takes that; null for one it does not take.
+  String? _held(String character) {
+    if (allowed.hasMatch(character)) return character;
+    final digit = digitValue(character);
+    return digit != null && allowed.hasMatch('$digit') ? '$digit' : null;
+  }
+
   String _clean(String raw) {
-    final kept = raw.split('').where(allowed.hasMatch).join();
+    final kept = [for (final character in raw.split('')) ?_held(character)]
+        .join();
     return kept.length > length ? kept.substring(0, length) : kept;
   }
 
@@ -158,7 +169,8 @@ class RawOtpSlot {
   /// Its place, from 0.
   final int index;
 
-  /// Its character, or '' while empty (show a dot instead when [obscured]).
+  /// Its character, or '' while empty (show a dot instead when [obscured]). In
+  /// a code of digits it is in the reader's ([RawWidgetsLocalizations]).
   final String character;
 
   /// Whether the next character goes here (draw the caret, ring it while
@@ -578,13 +590,21 @@ class _RawOtpFieldState extends State<RawOtpField> {
     final focused = _focus.hasFocus;
     // Its own error, or that of a field round it.
     final wrong = widget.isError || RawInputDecorator.isErrorOf(context);
+    // A code of digits alone stands in the reader's; one with letters as typed.
+    final words = RawWidgetsLocalizations.of(context);
+    final digits = !c.allowed.hasMatch('A') && !c.allowed.hasMatch('a');
+    String shown(String character) {
+      final digit = digits ? int.tryParse(character) : null;
+      return digit == null ? character : words.formatDecimal(digit);
+    }
+
     final slots = [
       for (var i = 0; i < c.length; i++)
         widget.slotBuilder(
           context,
           RawOtpSlot(
             index: i,
-            character: c.charAt(i),
+            character: shown(c.charAt(i)),
             active: i == c.activeIndex && widget.enabled,
             focused: focused,
             enabled: widget.enabled,
@@ -629,6 +649,13 @@ class _RawOtpFieldState extends State<RawOtpField> {
       textAlign: TextAlign.center,
       inputFormatters: [
         ...widget.inputFormatters,
+        // First the digits of other scripts, one for one, then what is left over
+        // goes.
+        TextInputFormatter.withFunction(
+          (_, next) => next.copyWith(
+            text: next.text.split('').map((at) => c._held(at) ?? at).join(),
+          ),
+        ),
         FilteringTextInputFormatter.allow(c.allowed),
         LengthLimitingTextInputFormatter(c.length),
       ],
@@ -643,9 +670,7 @@ class _RawOtpFieldState extends State<RawOtpField> {
     // double tap focuses the code and brings the keyboard back.
     return MergeSemantics(
       child: Semantics(
-        label:
-            widget.semanticLabel ??
-            RawWidgetsLocalizations.of(context).oneTimeCodeLabel,
+        label: widget.semanticLabel ?? words.oneTimeCodeLabel,
         onTap: widget.enabled ? _tapped : null,
         onFocus: widget.enabled ? _focusedFromNode : null,
         maxValueLength: c.length,

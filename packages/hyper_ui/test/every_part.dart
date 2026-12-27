@@ -20,8 +20,33 @@ const _view = [
 final _first = DateTime(2020), _last = DateTime(2032);
 final _today = DateTime(2026, 6, 16);
 
+/// A part with a controller made for it and disposed with it.
+class _Owned<C extends ChangeNotifier> extends StatefulWidget {
+  const _Owned({required this.create, required this.builder});
+
+  final C Function() create;
+  final Widget Function(C controller) builder;
+
+  @override
+  State<_Owned<C>> createState() => _OwnedState<C>();
+}
+
+class _OwnedState<C extends ChangeNotifier> extends State<_Owned<C>> {
+  late final C _controller = widget.create();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_controller);
+}
+
 /// One of every part, by its name.
 final Map<String, Widget Function()> everyPart = {
+  ..._largeParts,
   'button': () =>
       const HyperButton(onPressed: _none, child: Text('Move the date')),
   'main button': () => const HyperButton.primary(
@@ -746,5 +771,99 @@ final Map<String, void Function(BuildContext context)> everyOpened = {
       HyperSheetAction('Open', onPressed: _none),
       HyperSheetAction('Delete', onPressed: _none, isDestructiveAction: true),
     ],
+  ),
+};
+
+Widget _picture(BuildContext context) =>
+    const ColoredBox(color: Color(0xFFB05A3C));
+
+const _pictures = [
+  RawViewerImage.builder(
+    _picture,
+    size: Size(1200, 800),
+    title: 'The old studio',
+  ),
+  RawViewerImage.builder(
+    _picture,
+    size: Size(1200, 800),
+    title: 'The new studio',
+  ),
+];
+
+// The parts that hold a piece of work: the large ones.
+final Map<String, Widget Function()> _largeParts = {
+  'slide to confirm': () =>
+      const HyperSlideToConfirm(label: 'Slide to pay', onConfirm: _none),
+  'hold to confirm': () => const HyperHoldToConfirm(
+    label: 'Hold to delete',
+    isDestructiveAction: true,
+    onConfirm: _none,
+  ),
+  'mentions': () => _Owned<RawMentionsController>(
+    create: () => RawMentionsController(
+      text: '@Ana Lee can look at it',
+      mentions: const [RawMention(start: 0, text: '@Ana Lee')],
+    ),
+    builder: (note) => HyperMentions(
+      triggers: const [
+        RawMentionTrigger(
+          '@',
+          label: 'People',
+          options: [RawMentionOption('@Ana Lee')],
+        ),
+      ],
+      child: HyperTextField(labelText: 'Comment', controller: note),
+    ),
+  ),
+  'suggested text': () => _Owned<TextEditingController>(
+    create: () => TextEditingController(text: 'Thank you'),
+    builder: (reply) => HyperTextField(
+      labelText: 'Reply',
+      controller: reply,
+      suggestion: ' for the photos.',
+    ),
+  ),
+  'small picture': () => const SizedBox(
+    width: 160,
+    height: 110,
+    child: HyperThumbnail(images: _pictures, index: 0),
+  ),
+  'board': () => SizedBox(
+    height: 420,
+    child: HyperBoard<String>(
+      columns: const [
+        RawBoardColumn(
+          id: 'todo',
+          label: 'To do',
+          items: ['Write the text', 'Book a room'],
+        ),
+        RawBoardColumn(id: 'done', label: 'Done', items: ['Order paper']),
+      ],
+      labelOf: (item) => item,
+      onMove: (move) {},
+      itemBuilder: (context, item) => Text(item),
+    ),
+  ),
+  'data table with more': () => _Owned<HyperDataTableController<String>>(
+    create: () => HyperDataTableController(
+      rows: const ['Ink', 'Paper'],
+      rowKey: (item) => item,
+      columns: const [HyperDataColumn(id: 'item', label: 'Item')],
+    )..toggleExpanded('Ink'),
+    builder: (stock) => HyperDataTable(
+      controller: stock,
+      cellBuilder: (context, item, column) => Text(item),
+      detailBuilder: (context, item) => Text('$item is on its way.'),
+    ),
+  ),
+  'meter of parts': () => const HyperMeter.parts(
+    [
+      RawMeterPart('Photos', 84),
+      RawMeterPart('Videos', 61),
+      RawMeterPart('Other', 9),
+    ],
+    total: 256,
+    freeLabel: 'Free',
+    semanticLabel: 'Storage',
   ),
 };

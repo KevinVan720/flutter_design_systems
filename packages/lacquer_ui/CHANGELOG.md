@@ -2,23 +2,29 @@
 
 ### Added
 
-- `LacquerSlideToConfirm` and `LacquerHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
-  its time and may fail: the part shows both.
+- `LacquerSlideToConfirm` and `LacquerHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
+  take its time and may fail: the part shows both.
 - `LacquerMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `LacquerThumbnail` and `showLacquerImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `LacquerThumbnail` and `showLacquerImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or
+  pull it away to close it.
 - `LacquerBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `LacquerThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `suggestion` on `LacquerTextField` and `LacquerTextArea`: how the text could go on, quieter than what is typed.
-- `LacquerDataTable.detailBuilder`: rows that open.
+- `LacquerDataTable.detailBuilder`: rows that open to show more under them.
 - `LacquerMeter.parts`: a meter of several parts, each a lacquer of its own, picked by a pointer, a tap or the arrow
   keys.
 
 ### Changed
 
-- The design system is called Art Deco. The package, its classes and its themes keep their names.
+- The documentation calls this design system Art Deco now. The package and its classes keep their names.
 
 ### Fixed
 
-- The chosen part of a `LacquerSegmentedButton` or a `LacquerToggleGroup` keeps its face under the pointer.
+- The chosen part of a `LacquerSegmentedButton` or a `LacquerToggleGroup` keeps its look under the pointer.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
 
 ## 5.6.0
 

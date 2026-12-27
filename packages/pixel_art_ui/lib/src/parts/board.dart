@@ -162,7 +162,13 @@ class PixelBoard<T extends Object> extends StatelessWidget {
               ),
               child: _Heading(column),
             ),
-            Expanded(child: cards),
+            // A card that scrolls out ends above the column's lower edge.
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(bottom: grid.art(1)),
+                child: cards,
+              ),
+            ),
           ],
         ),
       ),

@@ -2,13 +2,20 @@
 
 ### Changed
 
-- `RawSlideToConfirm`: a press on the track beside the knob is answered. The knob shows where to take hold, pressed for
-  a moment and a step out of its place; it confirms nothing and offers nothing. A mouse shows the click cursor there.
+- `RawSlideToConfirm`: a press on the track beside the knob is answered. The knob looks pressed for a moment and moves a
+  little along the track and back, to show where to take hold. Nothing is confirmed. A mouse shows the click cursor
+  there.
+- Counts of 1,000 or more are grouped: a `RawCounter` with no `format` shows 1284 as 1,284, and as ١٬٢٨٤ in Arabic
+  (`RawWidgetsLocalizations.formatDecimal`). Give it a `format` for a number that isn't a count: a year, a code, an ID.
 
 ### Fixed
 
-- `RawSlideToConfirm`: the mouse's hand is closed from the press on, not from the middle of the drag, and stays closed
-  where it runs ahead of the knob.
+- `RawSlideToConfirm`: the mouse cursor is a closed hand from the press to the release, also where the mouse runs ahead
+  of the knob. It closed only in the middle of the drag.
+- `RawOtpField` takes a code typed or pasted in another script's digits (٤٢٧٥); they were dropped. The app gets the code
+  as 0 to 9, and the boxes show the reader's digits.
+- `RawRating`: the number keys work in another script's digits too (٢ sets two).
+- `RawPicker`: a typed digit finds its row in whichever script the row and the digit are.
 
 ## 3.16.0
 

@@ -5,6 +5,24 @@ import 'package:ui_core/src/internal/decimal.dart';
 import 'package:ui_core/src/internal/localizations_data.dart';
 
 void main() {
+  test('a digit of any script has its value', () {
+    expect(
+      [for (final c in '09٠٩۰۹০৯'.split('')) digitValue(c)],
+      [
+        0, 9, 0, 9, 0, 9, 0, 9, //
+      ],
+    );
+    expect(
+      [
+        for (final c in ['a', '.', '٫', '', '12']) digitValue(c),
+      ],
+      [
+        null, null, null, null, null, //
+      ],
+    );
+    expect(asciiDigits('١٢:۳4 م'), '12:34 م');
+  });
+
   group('stepDecimal', () {
     test('steps exactly in decimals', () {
       expect(stepDecimal(0.2, step: 0.1, count: 1), 0.3);

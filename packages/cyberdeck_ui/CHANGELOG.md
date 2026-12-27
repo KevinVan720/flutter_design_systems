@@ -2,23 +2,29 @@
 
 ### Added
 
-- `CyberdeckSlideToConfirm` and `CyberdeckHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
-  its time and may fail: the part shows both.
+- `CyberdeckSlideToConfirm` and `CyberdeckHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
+  take its time and may fail: the part shows both.
 - `CyberdeckMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `CyberdeckThumbnail` and `showCyberdeckImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `CyberdeckThumbnail` and `showCyberdeckImageViewer`: a picture opens out of its small one. Page to the next, zoom in,
+  or pull it away to close it.
 - `CyberdeckBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `CyberdeckThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `CyberdeckTextField.suggestion`: how the text could go on, quieter than what is typed.
-- `CyberdeckDataTable.detailBuilder`: rows that open.
+- `CyberdeckDataTable.detailBuilder`: rows that open to show more under them.
 - `CyberdeckMeter.parts`: a meter of several parts, each in a colour of its own, picked by a pointer, a tap or the arrow
   keys.
 
 ### Changed
 
-- Its name in the documentation is Cyberpunk now. The package and its classes keep their names.
+- The documentation calls this design system Cyberpunk now. The package and its classes keep their names.
 
 ### Fixed
 
 - `CyberdeckDataTable`: the heading and the numbers of a numeric column stand at its end.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
 
 ## 5.7.0
 

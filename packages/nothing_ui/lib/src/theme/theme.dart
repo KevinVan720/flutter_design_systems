@@ -120,6 +120,10 @@ class NothingThemeData with Diagnosticable {
     this.workMarkStyle,
     this.codeBlockStyle,
     this.soundBarsStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.imageViewerStyle,
+    this.boardStyle,
   }) : glyphs = glyphs ?? nothingGlyphs;
 
   /// The dark look. [accent] is the colour of the one thing that matters,
@@ -200,6 +204,10 @@ class NothingThemeData with Diagnosticable {
     NothingStyle? workMarkStyle,
     NothingStyle? codeBlockStyle,
     NothingStyle? soundBarsStyle,
+    NothingStyle? confirmStyle,
+    NothingStyle? mentionsStyle,
+    NothingStyle? imageViewerStyle,
+    NothingStyle? boardStyle,
   }) => NothingThemeData(
     colors: accent == null
         ? NothingColors.dark
@@ -280,6 +288,10 @@ class NothingThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle,
     codeBlockStyle: codeBlockStyle,
     soundBarsStyle: soundBarsStyle,
+    confirmStyle: confirmStyle,
+    mentionsStyle: mentionsStyle,
+    imageViewerStyle: imageViewerStyle,
+    boardStyle: boardStyle,
   );
 
   /// The light look, with the same values to give as [NothingThemeData.dark].
@@ -358,6 +370,10 @@ class NothingThemeData with Diagnosticable {
     NothingStyle? workMarkStyle,
     NothingStyle? codeBlockStyle,
     NothingStyle? soundBarsStyle,
+    NothingStyle? confirmStyle,
+    NothingStyle? mentionsStyle,
+    NothingStyle? imageViewerStyle,
+    NothingStyle? boardStyle,
   }) => NothingThemeData(
     colors: accent == null
         ? NothingColors.light
@@ -438,6 +454,10 @@ class NothingThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle,
     codeBlockStyle: codeBlockStyle,
     soundBarsStyle: soundBarsStyle,
+    confirmStyle: confirmStyle,
+    mentionsStyle: mentionsStyle,
+    imageViewerStyle: imageViewerStyle,
+    boardStyle: boardStyle,
   );
 
   /// The colours.
@@ -535,6 +555,18 @@ class NothingThemeData with Diagnosticable {
 
   /// Every [NothingSoundBars]' look.
   final NothingStyle? soundBarsStyle;
+
+  /// Every [NothingSlideToConfirm]'s and [NothingHoldToConfirm]'s look.
+  final NothingStyle? confirmStyle;
+
+  /// The list of every [NothingMentions], over [menuStyle].
+  final NothingStyle? mentionsStyle;
+
+  /// The buttons of every image viewer ([showNothingImageViewer]).
+  final NothingStyle? imageViewerStyle;
+
+  /// The cards of every [NothingBoard].
+  final NothingStyle? boardStyle;
 
   /// Every [NothingDisclosure]'s and [NothingAccordion]'s look.
   final NothingStyle? disclosureStyle;
@@ -737,6 +769,10 @@ class NothingThemeData with Diagnosticable {
     NothingStyle? workMarkStyle,
     NothingStyle? codeBlockStyle,
     NothingStyle? soundBarsStyle,
+    NothingStyle? confirmStyle,
+    NothingStyle? mentionsStyle,
+    NothingStyle? imageViewerStyle,
+    NothingStyle? boardStyle,
   }) => NothingThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -793,6 +829,10 @@ class NothingThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
     codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
     floatingActionButtonStyle:
         floatingActionButtonStyle ?? this.floatingActionButtonStyle,
     linkStyle: linkStyle ?? this.linkStyle,
@@ -886,6 +926,10 @@ class NothingThemeData with Diagnosticable {
     workMarkStyle,
     codeBlockStyle,
     soundBarsStyle,
+    confirmStyle,
+    mentionsStyle,
+    imageViewerStyle,
+    boardStyle,
   ];
 
   @override

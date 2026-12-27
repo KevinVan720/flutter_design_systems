@@ -123,7 +123,7 @@ class Fluent2Heatmap extends StatelessWidget {
       p.dispose();
       return math.max(w, width);
     });
-    final lineHeight = _label('0', labels, direction, scaler);
+    final lineHeight = _label(l.formatDecimal(0), labels, direction, scaler);
     final line = lineHeight.height;
     lineHeight.dispose();
     final given = [for (final row in values) ...row.nonNulls];

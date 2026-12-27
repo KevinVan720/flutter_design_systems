@@ -959,7 +959,11 @@ class StudioAvatarGroup extends StatelessWidget {
             _initials(name, Localizations.maybeLocaleOf(context)),
             _avatarLetters(theme, size),
           ),
-        if (more > 0) ('+$more', countStyle),
+        if (more > 0)
+          (
+            '+${RawWidgetsLocalizations.of(context).formatDecimal(more)}',
+            countStyle,
+          ),
       ],
     );
     final count = shown.length + (more > 0 ? 1 : 0);
@@ -988,7 +992,7 @@ class StudioAvatarGroup extends StatelessWidget {
                           color: c.readout,
                           child: Center(
                             child: Text(
-                              '+$more',
+                              '+${RawWidgetsLocalizations.of(context).formatDecimal(more)}',
                               // "+2" in either direction.
                               textDirection: TextDirection.ltr,
                               textScaler: TextScaler.noScaling,

@@ -295,7 +295,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
     final lead = (_month.weekday - _firstWeekday + 7) % 7;
     final heading = widget.monthNames == null
         ? dates.formatMonthYear(_month)
-        : '${widget.monthNames![_month.month - 1]} ${_month.year}';
+        : '${widget.monthNames![_month.month - 1]} ${dates.formatYear(_month)}';
     final canBack =
         widget.firstDate == null ||
         _month.isAfter(
@@ -1455,9 +1455,10 @@ TextScaler _monthScaler(
         maxScaleFactor: comicCalendarScaleMost,
       ),
     );
+    final figures = RawWidgetsLocalizations.of(context);
     for (var day = 1; day <= 31; day++) {
       painter.text = TextSpan(
-        text: '$day',
+        text: figures.formatDecimal(day),
         style: _dayFigure(
           t,
           look.textStyle,

@@ -90,7 +90,10 @@ class MinimalSegmentBar extends StatelessWidget {
   /// text scale.
   static double _percentSlot(BuildContext context, TextStyle style) {
     final painter = TextPainter(
-      text: TextSpan(text: '100%', style: style),
+      text: TextSpan(
+        text: RawWidgetsLocalizations.of(context).formatPercent(1),
+        style: style,
+      ),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
@@ -103,8 +106,9 @@ class MinimalSegmentBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final digits = RawWidgetsLocalizations.of(context);
     final filled = value.clamp(0, total);
-    final percent = total == 0 ? '—' : '${(filled * 100 / total).round()}%';
+    final percent = total == 0 ? '—' : digits.formatPercent(filled / total);
     final noun = label;
     final duration = MinimalMotion.of(context).fast;
     final so = RawStyleOf([style, t.components.segmentBar], const {});
@@ -134,7 +138,7 @@ class MinimalSegmentBar extends StatelessWidget {
             TextSpan(
               children: [
                 TextSpan(
-                  text: '$filled',
+                  text: digits.formatDecimal(filled),
                   style: so.textStyle == null && so.foregroundColor == null
                       ? t.bodySmall.semibold.copyWith(
                           fontFeatures: t.mono.fontFeatures,
@@ -149,7 +153,7 @@ class MinimalSegmentBar extends StatelessWidget {
                         ),
                 ),
                 TextSpan(
-                  text: '/$total $noun',
+                  text: '/${digits.formatDecimal(total)} $noun',
                   style: t.bodySmall.c(t.mutedForeground),
                 ),
               ],

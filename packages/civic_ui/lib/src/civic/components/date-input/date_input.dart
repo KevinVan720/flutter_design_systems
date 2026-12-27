@@ -171,6 +171,7 @@ class CivicDateInput extends StatelessWidget {
         : errorParts.isEmpty
         ? CivicDatePart.values.toSet()
         : errorParts;
+    final numbers = RawWidgetsLocalizations.of(context);
     final scaler = MediaQuery.textScalerOf(context);
     final text = context.civicText;
     final words = text.body.copyWith(
@@ -207,12 +208,21 @@ class CivicDateInput extends StatelessWidget {
         enabled: enabled,
         keyboardType: TextInputType.number,
         inputFormatters: [
+          // A digit of the reader's own (٢٧) is written as 0 to 9, which is
+          // what the page reads.
+          TextInputFormatter.withFunction(
+            (_, next) => next.copyWith(
+              text: next.text
+                  .split('')
+                  .map((c) => '${numbers.parseDecimal(c)?.toInt() ?? c}')
+                  .join(),
+            ),
+          ),
           FilteringTextInputFormatter.digitsOnly,
           LengthLimitingTextInputFormatter(width),
         ],
         autofillHints: autofill,
-        textInputAction:
-            part == partsOf(RawWidgetsLocalizations.of(context)).last
+        textInputAction: part == partsOf(numbers).last
             ? TextInputAction.done
             : TextInputAction.next,
         onChanged: onChanged == null ? null : (v) => onChanged!(part, v),
@@ -229,7 +239,7 @@ class CivicDateInput extends StatelessWidget {
       isPageHeading: isPageHeading,
       direction: Axis.horizontal,
       children: [
-        for (final part in partsOf(RawWidgetsLocalizations.of(context)))
+        for (final part in partsOf(numbers))
           switch (part) {
             CivicDatePart.day => box(
               part,

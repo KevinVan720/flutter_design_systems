@@ -215,9 +215,27 @@ class ExpressiveLocalizations {
          (l) =>
              (label) => [l.tagInputDeleteLabel, label].join(l.listSeparator),
        ),
-       rated = own.rated,
-       rate = own.rate,
-       codeInput = own.codeInput,
+       rated = _MaterialWords.pick(
+         material,
+         own.rated,
+         (l) =>
+             (value, max) => l.ratingValueLabel(
+               l.parseDecimal(value)?.toDouble() ?? 0,
+               max,
+             ),
+       ),
+       rate = _MaterialWords.pick(
+         material,
+         own.rate,
+         (l) =>
+             (index, max) => l.ratingValueLabel(index.toDouble(), max),
+       ),
+       codeInput = _MaterialWords.pick(
+         material,
+         own.codeInput,
+         (l) =>
+             (length) => 'Code, ${l.formatDecimal(length)} characters',
+       ),
        decrease = own.decrease,
        increase = own.increase,
        stepOf = _MaterialWords.pick(
@@ -225,7 +243,12 @@ class ExpressiveLocalizations {
          own.stepOf,
          (l) => l.tourStepLabel,
        ),
-       allStepsDone = own.allStepsDone,
+       allStepsDone = _MaterialWords.pick(
+         material,
+         own.allStepsDone,
+         (l) =>
+             (count) => 'All ${l.formatDecimal(count)} steps done',
+       ),
        selectDate = _MaterialWords.say(
          material,
          (l) => l.datePickerHelpText,
@@ -283,8 +306,20 @@ class ExpressiveLocalizations {
          (l) => l.invalidDateRangeLabel,
          own.endBeforeStart,
        ),
-       outOfYears = own.outOfYears,
-       goToYear = own.goToYear,
+       outOfYears = _MaterialWords.pick(
+         material,
+         own.outOfYears,
+         (l) =>
+             (first, last) =>
+                 'Pick a year from ${l.formatYear(DateTime(first))} '
+                 'to ${l.formatYear(DateTime(last))}',
+       ),
+       goToYear = _MaterialWords.pick(
+         material,
+         own.goToYear,
+         (l) =>
+             (year) => 'Go to ${l.formatYear(DateTime(year))}',
+       ),
        selectTime = _MaterialWords.say(
          material,
          (l) => l.timePickerDialHelpText,
@@ -323,13 +358,33 @@ class ExpressiveLocalizations {
        toScroll = own.toScroll,
        badHour = own.badHour,
        badMinute = own.badMinute,
-       hours = own.hours,
-       oClock = own.oClock,
-       minutes = own.minutes,
+       hours = _MaterialWords.pick(
+         material,
+         own.hours,
+         (l) =>
+             (n) => '${l.timePickerHourLabel} ${l.formatDecimal(n)}',
+       ),
+       oClock = _MaterialWords.pick(
+         material,
+         own.oClock,
+         (l) =>
+             (n) => '${l.timePickerHourLabel} ${l.formatDecimal(n)}',
+       ),
+       minutes = _MaterialWords.pick(
+         material,
+         own.minutes,
+         (l) =>
+             (n) => '${l.timePickerMinuteLabel} ${l.formatDecimal(n)}',
+       ),
        breadcrumbs = own.breadcrumbs,
        moreBreadcrumbs = own.moreBreadcrumbs,
        pagination = own.pagination,
-       goToPage = own.goToPage,
+       goToPage = _MaterialWords.pick(
+         material,
+         own.goToPage,
+         (l) =>
+             (page) => 'Go to page ${l.formatDecimal(page)}',
+       ),
        pageOf = _MaterialWords.pick(
          material,
          own.pageOf,
@@ -361,7 +416,15 @@ class ExpressiveLocalizations {
                (l) => '$band: ${l.chartRangeLabel(low, high)}',
                own.chartBand(band, low, high),
              )),
-       chartSeries = own.chartSeries,
+       chartSeries = _MaterialWords.pick(
+         material,
+         own.chartSeries,
+         (l) =>
+             (series, count, low, high) => [
+               '$series: ${l.chartPointCountLabel(count)}',
+               l.chartRangeLabel(low, high),
+             ].join(l.listSeparator),
+       ),
        chartSeriesEmpty = own.chartSeriesEmpty,
        amountWas = own.amountWas;
 

@@ -5,22 +5,30 @@
 - `ClaySlideToConfirm` and `ClayHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take its
   time and may fail: the part shows both.
 - `ClayMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `ClayThumbnail` and `showClayImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `ClayThumbnail` and `showClayImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or pull it
+  away to close it.
 - `ClayBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `ClayThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `suggestion` on `ClayTextField` and `ClayTextArea`: how the text could go on, quieter than what is typed.
-- `ClayDataTable.detailBuilder`: rows that open.
+- `ClayDataTable.detailBuilder`: rows that open to show more under them.
 - `ClayMeter.parts`: a meter of several parts, each a piece of clay of its own, picked by a pointer, a tap or the arrow
   keys.
+- `ClayRelief.edgeSoftness`: how soft the light and the shade inside a part's edges are, apart from its shadow. 0 draws
+  them as crisp bands, like the seam of a cushion; left out, they follow `softness` as before.
 
 ### Changed
 
-- Its name in the documentation is Claymorphism now. The package and its classes keep their names.
+- The documentation calls this design system Claymorphism now. The package and its classes keep their names.
 
 ### Fixed
 
-- What a clay surface holds keeps its state when the surface is pressed or comes up under the pointer. A card with a menu
-  in it closed the menu as the mouse moved.
-- A number in `ClayDataTable` ends under its heading: it stood 4 to the side of it.
+- What a clay surface holds keeps its state when the surface is pressed or comes up under the pointer. A card with a
+  menu in it closed the menu as the mouse moved.
+- A number in `ClayDataTable` ends under its heading: it stood 4 to one side.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
 
 ## 5.5.0
 

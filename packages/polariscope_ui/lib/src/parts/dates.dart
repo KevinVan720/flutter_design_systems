@@ -398,7 +398,7 @@ class _Day extends StatelessWidget {
               // ink when chosen), readable over the rings.
               child: Center(
                 child: relieved(
-                  Text('${day.date.day}'),
+                  Text(day.label),
                   theme.textTheme.body.copyWith(
                     color: ink,
                     fontFeatures: const [FontFeature.tabularFigures()],

@@ -7,7 +7,8 @@ import 'parts/style_guard.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show upperCaseFor;
+import 'package:ui_core/ui_core.dart'
+    show RawWidgetsLocalizations, upperCaseFor;
 
 import 'parts/picture.dart';
 
@@ -307,7 +308,7 @@ class ComicPeople extends StatelessWidget {
                 start: ComicSpace.tight,
               ),
               child: Text(
-                '+$more',
+                '+${RawWidgetsLocalizations.of(context).formatDecimal(more)}',
                 style: comicTextStyle(
                   t.type.text(12, 1, weight: FontWeight.w800, tracking: .04),
                   look,

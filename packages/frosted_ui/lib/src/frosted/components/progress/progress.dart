@@ -158,7 +158,9 @@ class _FrostedLinearProgressIndicatorState
       label: widget.label,
       value:
           widget.valueLabel ??
-          (value == null ? null : '${(value * 100).round()}%'),
+          (value == null
+              ? null
+              : RawWidgetsLocalizations.of(context).formatPercent(value)),
       child: SizedBox(
         height: h,
         child: FrostedGlass(
@@ -338,7 +340,9 @@ class _FrostedCircularProgressIndicatorState
       label: widget.label ?? RawWidgetsLocalizations.of(context).loadingLabel,
       value:
           widget.valueLabel ??
-          (value == null ? null : '${(value * 100).round()}%'),
+          (value == null
+              ? null
+              : RawWidgetsLocalizations.of(context).formatPercent(value)),
       child: SizedBox.square(dimension: widget.size, child: face),
     );
   }

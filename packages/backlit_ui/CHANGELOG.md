@@ -1,15 +1,22 @@
 ## 0.2.0
 
-- `BacklitSlideToConfirm` and `BacklitHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
-  its time and may fail: the part shows both.
-- `BacklitMentions` round a text field: people after @, commands after /, each one piece of the text with light at its rim.
-- `BacklitThumbnail` and `showBacklitImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `BacklitSlideToConfirm` and `BacklitHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
+  take its time and may fail: the part shows both.
+- `BacklitMentions` round a text field: people after @, commands after /, each one piece of the text with light at its
+  rim.
+- `BacklitThumbnail` and `showBacklitImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or
+  pull it away to close it.
 - `BacklitBoard`: columns of cards that move with a mouse, a finger or the keyboard. The card in the hand has a lamp
   behind it.
+- `BacklitThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `suggestion` on `BacklitTextField`: how the text could go on, quieter than what is typed.
-- `BacklitDataTable.detailBuilder`: rows that open.
+- `BacklitDataTable.detailBuilder`: rows that open to show more under them.
 - `BacklitMeter.parts`: a meter of several parts, each in its own colour, the one picked full of light.
 - The chosen part of a segmented button keeps its light where it is under a pointer.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
 
 ## 0.1.0
 

@@ -5,15 +5,17 @@
 - `LedgerSlideToConfirm` and `LedgerHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
   its time and may fail: the part shows both.
 - `LedgerMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `LedgerThumbnail` and `showLedgerImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `LedgerThumbnail` and `showLedgerImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or
+  pull it away to close it.
 - `LedgerBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `LedgerComponentThemes` takes a style for each of these four: `confirm`, `mentions`, `imageViewer` and `board`.
 - `suggestion` on `LedgerTextField`, `LedgerTextArea` and `LedgerComposer`: how the text could go on, quieter than what
   is typed.
-- `LedgerDataTable.detailBuilder`: rows that open.
-- `LedgerStackPart.named`: parts of a `LedgerStackBar` with a name each, and a key under the bar. Each has a hatch of
-  its own as well as a colour, and a pointer, a tap or the arrow keys pick it. `total` and `freeLabel` show what is
-  left.
-- `LedgerMenuItem.leading`: a sign before the words.
+- `LedgerDataTable.detailBuilder`: rows that open to show more under them.
+- `LedgerStackPart.named`: parts of a `LedgerStackBar` with a name each, and a key under the bar (`legend`). Each has a
+  hatch of its own as well as a colour, and a pointer, a tap or the arrow keys pick it (`onActivePartChanged`). `total`
+  and `freeLabel` show what is left, `formatValue` writes the amounts.
+- `LedgerMenuItem.leading`: something before the words, such as an icon.
 
 ### Changed
 
@@ -25,6 +27,9 @@
 - `LedgerSegmentedControl`: the tint under the pointer follows the round of the part; it was a square over it.
 - `LedgerField`: the space round the typed line takes a tap, down to its rule. Only the letters' own line did.
 - `LedgerField`: a screen reader hears the name and the text as one field, and what is typed stays when an error comes.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
 
 ## 5.5.0
 

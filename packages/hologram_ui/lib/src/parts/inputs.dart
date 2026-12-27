@@ -505,12 +505,14 @@ class _OtpCell extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                const Visibility(
+                Visibility(
                   visible: false,
                   maintainSize: true,
                   maintainAnimation: true,
                   maintainState: true,
-                  child: Text('0'),
+                  child: Text(
+                    RawWidgetsLocalizations.of(context).formatDecimal(0),
+                  ),
                 ),
                 if (shown.isNotEmpty && slot.obscured)
                   Container(

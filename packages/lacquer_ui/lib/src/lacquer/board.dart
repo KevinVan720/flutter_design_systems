@@ -144,14 +144,20 @@ class LacquerBoard<T extends Object> extends StatelessWidget {
           ),
         ),
         child: Padding(
-          // The cards that scroll stay inside the line.
+          // The cards that scroll stay inside the line, round its corners.
           padding: EdgeInsets.all(theme.stroke),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Heading(details: column),
-              Expanded(child: cards),
-            ],
+          child: ClipPath(
+            clipper: ShapeBorderClipper(
+              shape: lacquerShape(theme, RawCorner.medium),
+              textDirection: Directionality.of(context),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Heading(details: column),
+                Expanded(child: cards),
+              ],
+            ),
           ),
         ),
       ),

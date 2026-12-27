@@ -2,14 +2,17 @@
 
 ### Added
 
-- `FrostedSlideToConfirm` and `FrostedHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
-  its time and may fail: the part shows both.
+- `FrostedSlideToConfirm` and `FrostedHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
+  take its time and may fail: the part shows both.
 - `FrostedMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `FrostedThumbnail` and `showFrostedImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `FrostedThumbnail` and `showFrostedImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or
+  pull it away to close it.
 - `FrostedBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `FrostedComponentThemes` takes a style for each of these four: `confirm`, `mentions`, `imageViewer` and `board`.
 - `suggestion` on `FrostedTextField`, `FrostedTextArea` and `FrostedComposer`: how the text could go on, in grey.
-- `FrostedDataTable.detailBuilder`: rows that open.
-- `FrostedMenuItem.leading`: a sign before the words. Its `semanticLabel` names an item whose label is no text.
+- `FrostedDataTable.detailBuilder`: rows that open to show more under them.
+- `FrostedMenuItem.leading`: something before the words, such as an icon. `FrostedMenuItem.semanticLabel`: the name of
+  an item whose label isn't text.
 - `FrostedTrack.legend`, `formatValue` and `onActiveBandChanged`: the track as a meter with several colours, its names
   and values below it, each picked by a pointer, a tap or the arrow keys.
 
@@ -17,19 +20,24 @@
 
 - `FrostedComposer`: Enter on a computer's keyboard sends and Shift+Enter starts a line, as in a messenger; it started a
   line. `sendOnEnter: false` keeps it so for long texts.
-- Its name in the documentation is Frosted Glass now. The package and its classes keep their names.
+- The documentation calls this design system Frosted Glass now. The package and its classes keep their names.
 
 ### Fixed
 
 - The chosen part of a `FrostedSegmentedButton`, a `FrostedToggleGroup`, filter chips and the navigation, and a
-  `FrostedPressable` that is `selected`, keeps its face under the pointer; it turned grey as if it were not chosen.
-- `FrostedScaffold` stands over a phone's keyboard with its footer, so a field at the foot of the page stays in sight;
-  a line typed on comes clear of the bar and the footer. An app that made this room itself no longer needs to.
-- A `FrostedMenuItem` draws any widget given as its label; one that was no `Text` left the row empty.
-- `FrostedTheme.darkOf` and `lightOf` keep to their word where an app gives one theme for both modes.
-- A `FrostedMeter` over its budget stands in an `IntrinsicHeight`, as one within it does.
-- In dark mode a `FrostedButton` takes the width of its words again when their font comes after them, as a browser's
-  font for Chinese does.
+  `FrostedPressable` that is `selected`, keeps its look under the pointer; it turned grey as if it were not chosen.
+- `FrostedScaffold` stands over a phone's keyboard with its footer, so a field at the foot of the page stays in sight; a
+  line typed on comes clear of the bar and the footer. An app that made this room itself no longer needs to.
+- A `FrostedMenuItem` draws any widget given as its label; one that wasn't a `Text` left the row empty.
+- `FrostedTheme.darkOf` is dark and `lightOf` light where an app gives one theme for both modes, too; both gave that one
+  theme.
+- A `FrostedMeter` over its budget works inside an `IntrinsicHeight`, as one within its budget does.
+- In dark mode a `FrostedButton` fits its words also when their font loads later, as a browser's font for Chinese does.
+- The figures a part writes by itself, on screen and for a screen reader (amounts, counts, percentages, scales, page
+  numbers), are in the reader's digits and marks in Arabic, Persian and Bengali; some were in Latin ones. A count of
+  1,000 or more is grouped: 1,284. A one-time code can be typed in the reader's digits.
+- `FrostedAmountField` takes the reader's own digits and decimal sign (٤٢٫٥ or 42,5) and writes them as 0 to 9 and a
+  point. They were dropped.
 
 ## 5.8.0
 

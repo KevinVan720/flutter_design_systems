@@ -650,6 +650,7 @@ const tapNotes = {
   nothing: ['Larger tap targets: 40 by 40 under a finger, raised from 40 × 36. A pointer reaches the controls here: green meets the 24 × 24 pointer minimum',
     'Larger tap targets: 40 by 40 under a finger, raised from 40 × 36. Green meets it'],
   hyper: ['the 24 × 24 pointer minimum (44 × 44 on touch)', 'the 44 × 44 touch minimum'],
+  one_ui: ['the 24 × 24 pointer minimum (44 × 44 on touch)', 'the 44 × 44 touch minimum'],
   material_expressive: ['the 48 × 48 pointer minimum (48 × 48 on touch, Compose’s minimum)', 'the 48 × 48 touch minimum (Compose’s minimum)'],
 };
 
@@ -819,6 +820,10 @@ async function checkPage(browser) {
       await listed(page);
       const app = page.frameLocator('#study iframe');
       const place = ['tab', 'button', 'link'].map(role => app.getByRole(role, {name: /^Settings/})).reduce((a, b) => a.or(b));
+      // A side list folded to its icons keeps Settings for when it is open.
+      const folded = app.getByRole('button', {name: 'Show menu', exact: true});
+      await place.or(folded).first().waitFor({state: 'attached', timeout: LOAD_MS});
+      if (!await place.count()) await folded.click({timeout: LOAD_MS});
       await place.first().click({timeout: LOAD_MS});
       const named = () => page.waitForFunction(() => new URL(location.href).searchParams.get('page') === 'settings',
         null, {timeout: LOAD_MS}).then(() => true, () => false);

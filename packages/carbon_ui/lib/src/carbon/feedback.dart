@@ -531,7 +531,7 @@ class CarbonProgressBar extends StatelessWidget {
     );
     return Semantics(
       label: semanticLabel ?? label,
-      value: '${(v * 100).round()}%',
+      value: RawWidgetsLocalizations.of(context).formatPercent(v),
       child: label == null && helperText == null
           ? track
           : Column(

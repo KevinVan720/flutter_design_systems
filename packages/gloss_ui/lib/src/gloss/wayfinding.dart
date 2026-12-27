@@ -411,7 +411,7 @@ class GlossPagination extends StatelessWidget {
         builder: (context) => RawCapCenter(
           capHeightFactor: glossCapHeightFactor,
           child: Text(
-            '${p + 1}',
+            words.formatDecimal(p + 1),
             style: theme.textTheme.label.copyWith(
               color: DefaultTextStyle.of(context).style.color,
               fontFeatures: const [FontFeature.tabularFigures()],

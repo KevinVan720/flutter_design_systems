@@ -232,7 +232,8 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
 
   String _say(double v) =>
       widget.valueLabel?.call(v) ??
-      (v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1));
+      RawWidgetsLocalizations.of(context)
+          .formatDecimal((v * 10).roundToDouble() / 10);
 
   void _end() {
     if (_down) setState(() => _down = false);

@@ -2,20 +2,28 @@
 
 ### Added
 
-- `PolariscopeSlideToConfirm` and `PolariscopeHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
-  its time and may fail: the part shows both.
+- `PolariscopeSlideToConfirm` and `PolariscopeHoldToConfirm`, for a step that should not happen by accident. `onConfirm`
+  may take its time and may fail: the part shows both.
 - `PolariscopeMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `PolariscopeThumbnail` and `showPolariscopeImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `PolariscopeThumbnail` and `showPolariscopeImageViewer`: a picture opens out of its small one. Page to the next, zoom
+  in, or pull it away to close it.
 - `PolariscopeBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `PolariscopeThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `suggestion` on `PolariscopeTextField`: how the text could go on, quieter than what is typed.
-- `PolariscopeDataTable.detailBuilder`: rows that open.
-- `PolariscopeMeter.parts`: a meter of several parts, each a dyed piece of the plastic, picked by a pointer, a tap or the arrow
-  keys.
+- `PolariscopeDataTable.detailBuilder`: rows that open to show more under them.
+- `PolariscopeMeter.parts`: a meter of several parts, each a dyed piece of the plastic, picked by a pointer, a tap or
+  the arrow keys.
+- `PolariscopeMenuEntry.labelWidget`: an entry's words as a widget, such as a `PolariscopeSwap` that changes while the
+  menu is open.
 
 ### Fixed
 
 - Keyboard focus tints a part where the plastic is clear too. There only its edge was lit, and a wide part was tinted in
   one half and not in the other.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
 
 ## 5.3.0
 

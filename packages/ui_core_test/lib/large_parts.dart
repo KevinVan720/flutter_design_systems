@@ -888,6 +888,101 @@ class _Tests {
       semantics.dispose();
     });
 
+    for (final brightness in Brightness.values) {
+      testWidgets('board: a card that scrolls out stays inside its column, '
+          '${brightness.name}', (tester) async {
+        sized(tester, const Size(700, 500));
+        const frame = Key('frame');
+        // The page alone, an empty column on it, and one with more cards than
+        // it shows: past the column's corners the page stays as it was.
+        Future<void> show(Widget child) async {
+          await tester.pumpWidget(
+            RepaintBoundary(
+              key: frame,
+              child: page(child, brightness: brightness),
+            ),
+          );
+          await tester.pumpAndSettle();
+        }
+
+        Future<DrawnPixels> read() => DrawnPixels.read(
+          tester.renderObject(find.byKey(frame)),
+          2,
+          tester.runAsync,
+        );
+        await show(const SizedBox.expand());
+        final bare = await read();
+        await show(live({'To do': []}));
+        final empty = await read();
+        await show(
+          live({
+            'To do': [for (var i = 0; i < 24; i++) 'Order paper $i'],
+          }),
+        );
+        final list = find.byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              axisDirectionToAxis(widget.axisDirection) == Axis.vertical,
+        );
+        final column = tester.getRect(list);
+        // From the column's two lower corners, inwards and up.
+        final corners = [(column.bottomLeft, 1), (column.bottomRight, -1)];
+        int at(DrawnPixels image, (Offset, int) corner, Offset point) =>
+            image.pixelAt(
+              corner.$1.dx + corner.$2 * point.dx,
+              corner.$1.dy - point.dy,
+            );
+        bool isPage(Offset point) => corners.every(
+          (corner) => DrawnPixels.alike(
+            at(empty, corner, point),
+            at(bare, corner, point),
+            by: 3,
+          ),
+        );
+        // Where the page shows past both corners, line by line from the outside;
+        // nowhere where a column has no face of its own. The pixels along the
+        // edge are part column.
+        final outside = [
+          if (!isPage(const Offset(30.25, 30.25)))
+            for (var y = .25; y < 30; y += .5)
+              for (
+                var x = .25;
+                x < 30 &&
+                    [
+                      Offset(x, y),
+                      Offset(x + .5, y),
+                      Offset(x, y + .5),
+                      Offset(x + .5, y + .5),
+                    ].every(isPage);
+                x += .5
+              )
+                Offset(x, y),
+        ];
+        final past = <Offset>{};
+        for (var i = 0; i < 4; i++) {
+          tester.state<ScrollableState>(list).position.jumpTo(200 + 17.0 * i);
+          await tester.pumpAndSettle();
+          final full = await read();
+          for (final corner in corners) {
+            for (final point in outside) {
+              if (!DrawnPixels.alike(
+                at(full, corner, point),
+                at(empty, corner, point),
+                by: 24,
+              )) {
+                past.add(point);
+              }
+            }
+          }
+        }
+        expect(
+          past,
+          isEmpty,
+          reason: "cards stand past the column's round corners",
+        );
+      });
+    }
+
     testWidgets('board: on a phone a column takes most of the width', (
       tester,
     ) async {

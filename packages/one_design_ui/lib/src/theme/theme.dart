@@ -128,6 +128,10 @@ class OneThemeData with Diagnosticable {
     this.workMarkStyle,
     this.codeBlockStyle,
     this.soundBarsStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.imageViewerStyle,
+    this.boardStyle,
   }) : glyphs = glyphs ?? oneGlyphs;
 
   /// The dark look: dark grey groups on a black page.
@@ -205,6 +209,10 @@ class OneThemeData with Diagnosticable {
     OneStyle? workMarkStyle,
     OneStyle? codeBlockStyle,
     OneStyle? soundBarsStyle,
+    OneStyle? confirmStyle,
+    OneStyle? mentionsStyle,
+    OneStyle? imageViewerStyle,
+    OneStyle? boardStyle,
   }) => OneThemeData(
     colors: colors,
     textTheme: OneTextTheme.from(colors, typeface: typeface),
@@ -279,6 +287,10 @@ class OneThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle,
     codeBlockStyle: codeBlockStyle,
     soundBarsStyle: soundBarsStyle,
+    confirmStyle: confirmStyle,
+    mentionsStyle: mentionsStyle,
+    imageViewerStyle: imageViewerStyle,
+    boardStyle: boardStyle,
   );
 
   /// The light look: white groups on a pale grey page.
@@ -356,6 +368,10 @@ class OneThemeData with Diagnosticable {
     OneStyle? workMarkStyle,
     OneStyle? codeBlockStyle,
     OneStyle? soundBarsStyle,
+    OneStyle? confirmStyle,
+    OneStyle? mentionsStyle,
+    OneStyle? imageViewerStyle,
+    OneStyle? boardStyle,
   }) => OneThemeData(
     colors: colors,
     textTheme: OneTextTheme.from(colors, typeface: typeface),
@@ -430,6 +446,10 @@ class OneThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle,
     codeBlockStyle: codeBlockStyle,
     soundBarsStyle: soundBarsStyle,
+    confirmStyle: confirmStyle,
+    mentionsStyle: mentionsStyle,
+    imageViewerStyle: imageViewerStyle,
+    boardStyle: boardStyle,
   );
 
   /// The colours.
@@ -530,6 +550,19 @@ class OneThemeData with Diagnosticable {
 
   /// Every [OneSoundBars]' look.
   final OneStyle? soundBarsStyle;
+
+  /// Every [OneSlideToConfirm]'s and [OneHoldToConfirm]'s look.
+  final OneStyle? confirmStyle;
+
+  /// The list of every [OneMentions], over [menuStyle], and its pieces'
+  /// accent.
+  final OneStyle? mentionsStyle;
+
+  /// The buttons of every image viewer ([showOneImageViewer]).
+  final OneStyle? imageViewerStyle;
+
+  /// The cards of every [OneBoard].
+  final OneStyle? boardStyle;
 
   /// Every [OneDisclosure]'s and [OneAccordion]'s look.
   final OneStyle? disclosureStyle;
@@ -733,6 +766,10 @@ class OneThemeData with Diagnosticable {
     OneStyle? workMarkStyle,
     OneStyle? codeBlockStyle,
     OneStyle? soundBarsStyle,
+    OneStyle? confirmStyle,
+    OneStyle? mentionsStyle,
+    OneStyle? imageViewerStyle,
+    OneStyle? boardStyle,
   }) => OneThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -790,6 +827,10 @@ class OneThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
     codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
     floatingActionButtonStyle:
         floatingActionButtonStyle ?? this.floatingActionButtonStyle,
     linkStyle: linkStyle ?? this.linkStyle,
@@ -884,6 +925,10 @@ class OneThemeData with Diagnosticable {
     workMarkStyle,
     codeBlockStyle,
     soundBarsStyle,
+    confirmStyle,
+    mentionsStyle,
+    imageViewerStyle,
+    boardStyle,
   ];
 
   @override

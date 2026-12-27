@@ -25,7 +25,10 @@ double _grown(BuildContext context) =>
 // The height of a line of [style].
 double _lineOf(BuildContext context, TextStyle style) {
   final line = TextPainter(
-    text: TextSpan(text: '0', style: style),
+    text: TextSpan(
+      text: RawWidgetsLocalizations.of(context).formatDecimal(0),
+      style: style,
+    ),
     textDirection: TextDirection.ltr,
     textScaler: MediaQuery.textScalerOf(context),
     maxLines: 1,

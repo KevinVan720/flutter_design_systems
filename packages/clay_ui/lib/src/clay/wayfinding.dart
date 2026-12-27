@@ -520,7 +520,9 @@ class ClayStepProgress extends StatelessWidget {
                                             child: FittedBox(
                                               fit: BoxFit.scaleDown,
                                               child: Text(
-                                                '${i + 1}',
+                                                RawWidgetsLocalizations.of(
+                                                  context,
+                                                ).formatDecimal(i + 1),
                                                 maxLines: 1,
                                                 softWrap: false,
                                                 style: theme.textTheme.secondary

@@ -21,6 +21,7 @@ export 'src/parts/arriving_text.dart';
 export 'src/parts/avatar_group.dart';
 export 'src/parts/badge.dart';
 export 'src/parts/banner.dart';
+export 'src/parts/board.dart';
 export 'src/parts/breadcrumb.dart';
 export 'src/parts/button.dart'
     show OneButton, OneButtonSize, OneFootButtons, OneIconButton;
@@ -37,6 +38,7 @@ export 'src/parts/code_block.dart';
 export 'src/parts/color_picker.dart';
 export 'src/parts/combobox.dart';
 export 'src/parts/command_palette.dart';
+export 'src/parts/confirm.dart';
 export 'src/parts/counter.dart';
 export 'src/parts/data_table.dart';
 export 'src/parts/date_field.dart'
@@ -54,12 +56,14 @@ export 'src/parts/gauge.dart' show OneGauge;
 export 'src/parts/groups.dart'
     show OneButtonGroup, OneButtonGroupItem, OneToggleGroup;
 export 'src/parts/heatmap.dart';
+export 'src/parts/image_viewer.dart';
 export 'src/parts/kbd.dart';
 export 'src/parts/kit.dart' hide oneAvatarLetters, oneAvatarsOf;
 export 'src/parts/link.dart' show OneLink;
 export 'src/parts/list_group.dart' show OneListGroup, OneSliverListGroup;
 export 'src/parts/list_tile.dart' show OneListTile;
 export 'src/parts/media.dart';
+export 'src/parts/mentions.dart';
 export 'src/parts/menu_bar.dart';
 export 'src/parts/meter.dart';
 export 'src/parts/navigation.dart' hide OneSideScope;
