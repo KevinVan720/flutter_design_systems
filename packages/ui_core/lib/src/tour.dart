@@ -230,7 +230,8 @@ class RawTour extends StatefulWidget {
   /// builder's to move, by [RawTourDetails.animation]; [RawMotion.none]: both
   /// are there, and gone, at once.
   ///
-  /// Null: the card fades with the barrier, in 150 ms.
+  /// Null: the card fades with the barrier, in 150 ms. Under reduced motion
+  /// the tour comes and goes within that time, whatever the motion.
   final RawMotion? motion;
 
   /// The screen the tour walks over.
@@ -368,7 +369,8 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
       from: _seen.value,
       to: target,
       velocity: _seen.velocity,
-      effects: motion == null,
+      // Under reduced motion a short fade, whatever the look's own.
+      effects: motion == null || policy.reduceMotion,
     );
     target == 0
         ? _seen.animateBackWith(simulation)
