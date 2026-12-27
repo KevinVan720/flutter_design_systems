@@ -3,12 +3,12 @@
 ### Added
 
 - Small parts for chats, agents and whatever else changes as it is read: `LedgerSwap` (a word or an icon changes where
-  it stands and its width follows), `LedgerAnimatedRows` (rows come, go and move over), `LedgerArrivingText` (text
-  that comes in pieces, what is there never moving), `LedgerFollowEnd` (a list that stays at its newest row until the
-  reader scrolls away, with a way back), `LedgerWorkMark` (waiting, working, needs you, paused, done, failed),
+  it stands and its width follows), `LedgerAnimatedRows` (rows come, go and move over), `LedgerArrivingText` (text that
+  arrives in pieces, without moving what is already there), `LedgerFollowEnd` (a list that stays at its newest row until
+  the reader scrolls away, with a way back), `LedgerWorkMark` (waiting, working, needs you, paused, done, failed),
   `LedgerCodeBlock` (lines with numbers, additions, removals and copying) and `LedgerSoundBars` (a recording drawn as
-  bars, to move through or as it is made). Each can change again before it is done without a jump, keeps still under
-  Reduce Motion, says its own words in the app's language and has a slot in the theme.
+  bars, to move through or as it is made). Each can be changed again midway without a jump, stays still under Reduce
+  Motion, has its words in the app's language and a slot in the theme.
 - `LedgerTimelineEntry.mark` puts a mark of your own on the rule, such as a `LedgerWorkMark`.
 - `LedgerNavBar`, `LedgerSideBar` and `LedgerAppShell` take `raised: false` for a bar without the raised disc round
   the chosen place, all places on one line. The default stays as it was.

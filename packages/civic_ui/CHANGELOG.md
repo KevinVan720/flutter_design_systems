@@ -2,14 +2,13 @@
 
 ### Added
 
-- Small parts for chats, agents and whatever else changes as it is read: `CivicSwap` (a word or an icon changes where
-  it stands and its width follows), `CivicAnimatedRows` (rows come, go and move over), `CivicCounter` (a number rolls
-  digit by digit), `CivicArrivingText` (text that comes in pieces, what is there never moving), `CivicFollowEnd` (a
-  list that stays at its newest row until the reader scrolls away, with a way back), `CivicWorkMark` (waiting,
-  working, needs you, paused, done, failed), `CivicCodeBlock` (lines with numbers, additions, removals and copying)
-  and `CivicSoundBars` (a recording drawn as bars, to move through or as it is made). Each can change again before it
-  is done without a jump, keeps still under Reduce Motion, says its own words in the app's language and has a slot in
-  the theme.
+- Small parts for chats, agents and whatever else changes as it is read: `CivicSwap` (a word or an icon changes where it
+  stands and its width follows), `CivicAnimatedRows` (rows come, go and move over), `CivicCounter` (a number rolls digit
+  by digit), `CivicArrivingText` (text that arrives in pieces, without moving what is already there), `CivicFollowEnd`
+  (a list that stays at its newest row until the reader scrolls away, with a way back), `CivicWorkMark` (waiting,
+  working, needs you, paused, done, failed), `CivicCodeBlock` (lines with numbers, additions, removals and copying) and
+  `CivicSoundBars` (a recording drawn as bars, to move through or as it is made). Each can be changed again midway
+  without a jump, stays still under Reduce Motion, has its words in the app's language and a slot in the theme.
 - `CivicTimelineEntry.mark` puts a mark of your own on the line, such as a `CivicWorkMark`.
 
 ### Changed

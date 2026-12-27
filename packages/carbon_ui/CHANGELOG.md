@@ -3,13 +3,13 @@
 ### Added
 
 - Small parts for chats, agents and whatever else changes as it is read: `CarbonSwap` (a word or an icon changes where
-  it stands and its width follows), `CarbonAnimatedRows` (rows come, go and move over), `CarbonCounter` (a number
-  rolls digit by digit), `CarbonArrivingText` (text that comes in pieces, what is there never moving),
+  it stands and its width follows), `CarbonAnimatedRows` (rows come, go and move over), `CarbonCounter` (a number rolls
+  digit by digit), `CarbonArrivingText` (text that arrives in pieces, without moving what is already there),
   `CarbonFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
   `CarbonWorkMark` (waiting, working, needs you, paused, done, failed), `CarbonCodeBlock` (lines with numbers,
-  additions, removals and copying) and `CarbonSoundBars` (a recording drawn as bars, to move through or as it is
-  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
-  in the app's language and has a slot in the theme.
+  additions, removals and copying) and `CarbonSoundBars` (a recording drawn as bars, to move through or as it is made).
+  Each can be changed again midway without a jump, stays still under Reduce Motion, has its words in the app's language
+  and a slot in the theme.
 - `CarbonTimelineEntry.mark` puts a mark of your own on the line, such as a `CarbonWorkMark`.
 - `CarbonSegment.badge` puts a small count after the text of a segment or a tab, such as a `CarbonBadge`. Say what it
   counts in `semanticLabel`.
@@ -18,8 +18,8 @@
 
 - The tiles of a `CarbonAvatarGroup` stand side by side, two pixels apart; they covered the end of a neighbour's
   initials. The count at its end reads "+2" from right to left too; it read "2+".
-- The phone's status bar has light signs over a dark page and dark ones over a light page, whatever the system's own
-  mode.
+- The time and icons in the phone's status bar are light over a dark page and dark over a light one, whatever mode the
+  phone itself is in.
 
 ## 5.4.2
 

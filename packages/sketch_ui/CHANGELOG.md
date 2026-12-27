@@ -4,16 +4,16 @@
 
 - Small parts for chats, agents and whatever else changes as it is read: `SketchSwap` (a word or an icon changes where
   it stands and its width follows), `SketchAnimatedRows` (rows come, go and move over), `SketchCounter` (a number that
-  moves on digit by digit), `SketchArrivingText` (text that comes in pieces, what is there never moving),
+  moves on digit by digit), `SketchArrivingText` (text that arrives in pieces, without moving what is already there),
   `SketchFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
   `SketchWorkMark` (waiting, working, needs you, paused, done, failed), `SketchCodeBlock` (lines with numbers,
-  additions, removals and copying) and `SketchSoundBars` (a recording drawn as bars, to move through or as it is
-  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
-  in the app's language and has a slot in the theme.
+  additions, removals and copying) and `SketchSoundBars` (a recording drawn as bars, to move through or as it is made).
+  Each can be changed again midway without a jump, stays still under Reduce Motion, has its words in the app's language
+  and a slot in the theme.
 - A timeline's entry takes a `mark`, a `SketchWorkMark` for one, in place of its dot. The line makes room for it, at
   any text size.
-- The package brings Fantasque Sans Mono along, a typeface with letters all as wide, for `SketchCodeBlock`: a browser
-  has none. An app's own still wins, in the theme and at the block.
+- The package includes Fantasque Sans Mono, a fixed-width typeface, for `SketchCodeBlock`. On the web, Flutter has none
+  of its own. Your app's own still wins, in the theme or on the block.
 - `SketchSegment.badge` puts a small count after the text of a segment or a tab, such as a `SketchBadge`. Say what it
   counts in `semanticLabel`.
 
@@ -22,8 +22,8 @@
 - A disclosure's title keeps clear of its chevron where it fills the row, as in large text on a phone. One that is no
   plain text (a mark and words) says its own words to a screen reader; it was a button without a name.
 - The count at the end of a `SketchAvatarGroup` reads "+2" from right to left too; it read "2+".
-- The phone's status bar has light signs over a dark page and dark ones over a light page, whatever the system's own
-  mode.
+- The time and icons in the phone's status bar are light over a dark page and dark over a light one, whatever mode the
+  phone itself is in.
 - The words in a `SketchSegmentedButton` keep more room to the lines beside them, as far as the row has it.
 - The label of a `SketchGauge` that has no room inside the scale stands under it, whole, over the gauge's width and on
   two lines if it needs them. It was cut there.

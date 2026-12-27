@@ -4,27 +4,26 @@
 
 - Eight small parts for chats, agents and whatever else changes as it is read: `ClaySwap` (a word or an icon changes
   where it stands and its width follows), `ClayAnimatedRows` (rows come, go and move over), `ClayCounter` (a number
-  rolls digit by digit), `ClayArrivingText` (text that comes in pieces, what is there never moving), `ClayFollowEnd`
-  (a list that stays at its newest row until the reader scrolls away, with a way back), `ClayWorkMark` (waiting,
-  working, needs you, paused, done, failed), `ClayCodeBlock` (lines with numbers, additions, removals and copying) and
-  `ClaySoundBars` (a recording drawn as bars, to move through or as it is made). Each can change again before it is
-  done without a jump, keeps still under Reduce Motion, says its own words in the app's language and has a slot in the
-  theme.
+  rolls digit by digit), `ClayArrivingText` (text that arrives in pieces, without moving what is already there),
+  `ClayFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back), `ClayWorkMark`
+  (waiting, working, needs you, paused, done, failed), `ClayCodeBlock` (lines with numbers, additions, removals and
+  copying) and `ClaySoundBars` (a recording drawn as bars, to move through or as it is made). Each can be changed again
+  midway without a jump, stays still under Reduce Motion, has its words in the app's language and a slot in the theme.
 - `ClayTimelineEntry.mark` puts a mark of your own, such as a `ClayWorkMark`, on the line. `ClayHoverCard.controller`
   opens the card from a press as well, where there is no pointer.
-- The package brings Sono along, a typeface with letters all as wide, for `ClayCodeBlock`: a browser has none. An app's
-  own still wins, in the theme and at the block.
+- The package includes Sono, a fixed-width typeface, for `ClayCodeBlock`. On the web, Flutter has none of its own. Your
+  app's own still wins, in the theme or on the block.
 
 ### Fixed
 
-- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
-  round it.
+- A link in a sentence no longer makes its line taller: it took the height of its touch target. With larger text it
+  grows as much as the words around it, not twice as much.
 - The faces of a `ClayAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size. The
   count at its end reads "+2" from right to left too; it read "2+".
 - `ClayDateRangePicker` writes a range outside this year in the language's own order, as the date field does: "Sep 7 –
   Dec 18, 2027", "2027年9月7日" in Chinese. It put the year after the day in every language.
-- The phone's status bar has light signs over a dark page and dark ones over a light page, whatever the system's own
-  mode.
+- The time and icons in the phone's status bar are light over a dark page and dark over a light one, whatever mode the
+  phone itself is in.
 
 ## 5.4.4
 

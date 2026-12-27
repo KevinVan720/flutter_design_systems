@@ -3,19 +3,19 @@
 ### Added
 
 - Small parts for chats, agents and whatever else changes as it is read: `NeumorphicSwap` (a word or an icon changes
-  where it stands and its width follows), `NeumorphicAnimatedRows` (rows come, go and move over), `NeumorphicCounter`
-  (a number that moves on digit by digit), `NeumorphicArrivingText` (text that comes in pieces, what is there never
-  moving), `NeumorphicFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
-  `NeumorphicWorkMark` (waiting, working, needs you, paused, done, failed), `NeumorphicCodeBlock` (lines with numbers,
-  additions, removals and copying) and `NeumorphicSoundBars` (a recording drawn as bars, to move through or as it is
-  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
-  in the app's language and has a slot in the theme.
+  where it stands and its width follows), `NeumorphicAnimatedRows` (rows come, go and move over), `NeumorphicCounter` (a
+  number that moves on digit by digit), `NeumorphicArrivingText` (text that arrives in pieces, without moving what is
+  already there), `NeumorphicFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way
+  back), `NeumorphicWorkMark` (waiting, working, needs you, paused, done, failed), `NeumorphicCodeBlock` (lines with
+  numbers, additions, removals and copying) and `NeumorphicSoundBars` (a recording drawn as bars, to move through or as
+  it is made). Each can be changed again midway without a jump, stays still under Reduce Motion, has its words in the
+  app's language and a slot in the theme.
 - A timeline's entry takes a `mark`, a `NeumorphicWorkMark` for one, in place of its dot. The line makes room for it,
   at any text size.
 - `NeumorphicTextField.minLines`: a field of several lines starts at as many and grows to `maxLines` as it is written,
   as a chat's does.
-- The package brings Red Hat Mono along, a typeface with letters all as wide, for `NeumorphicCodeBlock`: a browser has
-  none. An app's own still wins, in the theme and at the block.
+- The package includes Red Hat Mono, a fixed-width typeface, for `NeumorphicCodeBlock`. On the web, Flutter has none of
+  its own. Your app's own still wins, in the theme or on the block.
 
 ### Fixed
 
@@ -27,8 +27,8 @@
 - A `NeumorphicDisclosure` whose title is a row or another widget that is no plain text is heard by it. It was a button
   without a name.
 - The initials in a small `NeumorphicAvatarGroup` keep clear of the neck between two faces at 200 % text.
-- The phone's status bar has light signs over a dark page and dark ones over a light page, whatever the system's own
-  mode.
+- The time and icons in the phone's status bar are light over a dark page and dark over a light one, whatever mode the
+  phone itself is in.
 - The names in a `NeumorphicTabBar` keep more room to the ends of their tabs where the row has it.
 
 ## 5.6.0
