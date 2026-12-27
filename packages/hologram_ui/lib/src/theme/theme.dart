@@ -232,6 +232,10 @@ class HologramThemeData with Diagnosticable {
     this.workMarkStyle,
     this.codeBlockStyle,
     this.soundBarsStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.imageViewerStyle,
+    this.boardStyle,
     this.reorderableListStyle,
     this.swipeActionsStyle,
   });
@@ -680,6 +684,18 @@ class HologramThemeData with Diagnosticable {
   /// [HologramSoundBars].
   final RawStyle? soundBarsStyle;
 
+  /// `HologramSlideToConfirm` and `HologramHoldToConfirm`.
+  final RawStyle? confirmStyle;
+
+  /// The list of `HologramMentions`, over [menuStyle].
+  final RawStyle? mentionsStyle;
+
+  /// The image viewer (`showHologramImageViewer`): its keys' light.
+  final RawStyle? imageViewerStyle;
+
+  /// A card of `HologramBoard`.
+  final RawStyle? boardStyle;
+
   /// A reorderable list's overrides (HologramReorderableList.style).
   final RawStyle? reorderableListStyle;
 
@@ -801,6 +817,10 @@ class HologramThemeData with Diagnosticable {
     RawStyle? workMarkStyle,
     RawStyle? codeBlockStyle,
     RawStyle? soundBarsStyle,
+    RawStyle? confirmStyle,
+    RawStyle? mentionsStyle,
+    RawStyle? imageViewerStyle,
+    RawStyle? boardStyle,
     RawStyle? reorderableListStyle,
     RawStyle? swipeActionsStyle,
   }) => HologramThemeData(
@@ -910,6 +930,10 @@ class HologramThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
     codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
     reorderableListStyle: reorderableListStyle ?? this.reorderableListStyle,
     swipeActionsStyle: swipeActionsStyle ?? this.swipeActionsStyle,
   );
@@ -1032,6 +1056,10 @@ class HologramThemeData with Diagnosticable {
       workMarkStyle: s(a.workMarkStyle, b.workMarkStyle),
       codeBlockStyle: s(a.codeBlockStyle, b.codeBlockStyle),
       soundBarsStyle: s(a.soundBarsStyle, b.soundBarsStyle),
+      confirmStyle: s(a.confirmStyle, b.confirmStyle),
+      mentionsStyle: s(a.mentionsStyle, b.mentionsStyle),
+      imageViewerStyle: s(a.imageViewerStyle, b.imageViewerStyle),
+      boardStyle: s(a.boardStyle, b.boardStyle),
       reorderableListStyle: s(a.reorderableListStyle, b.reorderableListStyle),
       swipeActionsStyle: s(a.swipeActionsStyle, b.swipeActionsStyle),
     );
@@ -1146,6 +1174,10 @@ class HologramThemeData with Diagnosticable {
       other.workMarkStyle == workMarkStyle &&
       other.codeBlockStyle == codeBlockStyle &&
       other.soundBarsStyle == soundBarsStyle &&
+      other.confirmStyle == confirmStyle &&
+      other.mentionsStyle == mentionsStyle &&
+      other.imageViewerStyle == imageViewerStyle &&
+      other.boardStyle == boardStyle &&
       other.reorderableListStyle == reorderableListStyle &&
       other.swipeActionsStyle == swipeActionsStyle;
 
@@ -1257,6 +1289,10 @@ class HologramThemeData with Diagnosticable {
     workMarkStyle,
     codeBlockStyle,
     soundBarsStyle,
+    confirmStyle,
+    mentionsStyle,
+    imageViewerStyle,
+    boardStyle,
     reorderableListStyle,
     swipeActionsStyle,
   ]);

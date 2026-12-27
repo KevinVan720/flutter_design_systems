@@ -1,3 +1,17 @@
+## 5.4.0
+
+### Added
+
+- `HologramSlideToConfirm` and `HologramHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
+  its time and may fail: the part shows both.
+- `HologramMentions` round a text field: people after @, commands after /, each one piece of the text.
+- `HologramThumbnail` and `showHologramImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `HologramBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `suggestion` on `HologramTextField`: how the text could go on, quieter than what is typed.
+- `HologramDataTable.detailBuilder`: rows that open.
+- `HologramMeter.parts`: a meter of several parts, each in light of its own colour, picked by a pointer, a tap or the arrow
+  keys.
+
 ## 5.3.0
 
 ### Added

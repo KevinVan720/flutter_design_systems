@@ -7,7 +7,7 @@ import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/effects.dart';
 import '../theme/theme.dart';
-import 'common.dart' show hologramGlyphSize;
+import 'common.dart' show HologramPointed, hologramGlyphSize;
 import 'editing.dart';
 
 /// A form field's frame: the label over the control, the help or the error
@@ -190,6 +190,7 @@ class HologramTextField extends StatefulWidget {
     this.maxLines = 1,
     this.minLines,
     this.maxLength,
+    this.suggestion,
     this.onChanged,
     this.onSubmitted,
     this.onEditingComplete,
@@ -262,6 +263,13 @@ class HologramTextField extends StatefulWidget {
   /// The most characters it takes.
   final int? maxLength;
 
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small key beside it takes it.
+  /// Null: none.
+  final String? suggestion;
+
   /// Called on every change.
   final ValueChanged<String>? onChanged;
 
@@ -304,6 +312,7 @@ class HologramTextField extends StatefulWidget {
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }
 }
@@ -378,6 +387,9 @@ class _HologramTextFieldState extends State<HologramTextField> {
       maxLines: widget.maxLines,
       minLines: widget.minLines,
       maxLength: widget.maxLength,
+      suggestion: widget.suggestion,
+      suggestionStyle: TextStyle(color: c.inkFaint),
+      suggestionButtonBuilder: (context, take) => _TakeKey(take: take),
       contextMenuBuilder: widget.contextMenuBuilder,
       onChanged: onChanged,
       onSubmitted: widget.onSubmitted,
@@ -395,7 +407,8 @@ class _HologramTextFieldState extends State<HologramTextField> {
         final body = Stack(
           alignment: AlignmentDirectional.centerStart,
           children: [
-            if (details.isEmpty && hint != null)
+            // Suggested words stand where the hint would.
+            if (details.isEmpty && details.suggested == null && hint != null)
               Positioned.fill(
                 child: IgnorePointer(
                   child: Align(
@@ -523,6 +536,72 @@ class _HologramTextFieldState extends State<HologramTextField> {
       child: widget.labelText == null && name != null
           ? Semantics(container: true, label: name, child: raw)
           : raw,
+    );
+  }
+}
+
+// What takes the suggested words, behind them: the Tab key's cap, or on a phone
+// a small key with an arrow.
+class _TakeKey extends StatelessWidget {
+  const _TakeKey({required this.take});
+
+  final VoidCallback take;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = HologramTheme.of(context);
+    final c = theme.colors;
+    final touch = switch (RawPlatformScope.of(context)) {
+      TargetPlatform.iOS || TargetPlatform.android => true,
+      _ => false,
+    };
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: take,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 8),
+          child: HologramPointed(
+            builder: (context, pointed) => HologramSurface(
+              kind: HologramSurfaceKind.control,
+              states: {if (pointed) WidgetState.hovered},
+              radius: 5,
+              child: SizedBox(
+                // No taller than a line of the text.
+                height: 20,
+                width: touch ? 36 : null,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: touch ? 0 : 7),
+                  child: Center(
+                    widthFactor: touch ? null : 1,
+                    child: touch
+                        ? IconTheme.merge(
+                            data: IconThemeData(
+                              color: c.ink,
+                              size: 16,
+                              applyTextScaling: false,
+                            ),
+                            child: HologramTheme.glyph(
+                              context,
+                              RawGlyph.forward,
+                            ),
+                          )
+                        : MediaQuery.withNoTextScaling(
+                            child: Text(
+                              'Tab',
+                              style: theme.textTheme.caption.copyWith(
+                                color: c.inkMuted,
+                              ),
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

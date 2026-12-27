@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -13,6 +14,8 @@ import 'button.dart';
 import 'common.dart';
 import 'light_paint.dart';
 import 'localizations.dart';
+
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
 /// A range's two ends.
 ///
@@ -439,7 +442,61 @@ class HologramMeter extends StatelessWidget {
     this.semanticLabel,
     this.semanticValue,
     this.style,
-  }) : assert(min < max);
+  }) : assert(min < max),
+       parts = null,
+       total = null,
+       freeLabel = null,
+       formatValue = null,
+       legend = true,
+       onActivePartChanged = null;
+
+  /// A meter of several [parts] of one whole, like what fills a disk: each a
+  /// plane of light in a colour of its own, side by side, and under them a line
+  /// for each with its name and its value. A pointer, a tap or the arrow keys
+  /// pick one, and the others dim.
+  ///
+  /// ```dart
+  /// HologramMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], semanticLabel: 'Storage', total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB')
+  /// ```
+  const HologramMeter.parts(
+    List<RawMeterPart> this.parts, {
+    super.key,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.height = 16,
+    this.semanticLabel,
+    this.style,
+  }) : value = 0,
+       min = 0,
+       max = 1,
+       low = null,
+       high = null,
+       optimum = null,
+       semanticValue = null;
+
+  /// The parts, in order ([HologramMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their
+  /// sum.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick
+  /// as the others; null: only the unlit plane.
+  final String? freeLabel;
+
+  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  final String Function(double value)? formatValue;
+
+  /// Whether each part has a line under the bar with its name and its value.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what
+  /// is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
 
   /// The reading.
   final double value;
@@ -495,6 +552,7 @@ class HologramMeter extends StatelessWidget {
     final theme = HologramTheme.of(context);
     final own = hologramOwnEffects(theme, [style, theme.meterStyle], build);
     if (own != null) return own;
+    if (parts != null) return _PartsMeter(this);
     final c = theme.colors;
     final look = RawStyleOf([style, theme.meterStyle], const {});
     final ink = look.sideColor ?? c.toneLight(tone);
@@ -571,7 +629,233 @@ class HologramMeter extends StatelessWidget {
     properties
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('low', low, defaultValue: null))
-      ..add(DoubleProperty('high', high, defaultValue: null));
+      ..add(DoubleProperty('high', high, defaultValue: null))
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(ObjectFlagProperty.has('formatValue', formatValue))
+      ..add(FlagProperty('legend', value: legend, ifFalse: 'no legend'))
+      ..add(ObjectFlagProperty.has('onActivePartChanged', onActivePartChanged))
+      ..add(DoubleProperty('min', min))
+      ..add(DoubleProperty('max', max))
+      ..add(DoubleProperty('optimum', optimum))
+      ..add(DoubleProperty('height', height))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(StringProperty('semanticValue', semanticValue, defaultValue: null))
+      ..add(DiagnosticsProperty<RawStyle>('style', style, defaultValue: null));
+  }
+}
+
+class _PartsMeter extends StatelessWidget {
+  const _PartsMeter(this.meter);
+
+  final HologramMeter meter;
+
+  static const double _gap = 3;
+
+  @override
+  Widget build(BuildContext context) => RawPartsMeter(
+    parts: meter.parts!,
+    total: meter.total,
+    freeLabel: meter.freeLabel,
+    formatValue: meter.formatValue,
+    onActivePartChanged: meter.onActivePartChanged,
+    semanticLabel: meter.semanticLabel ?? '',
+    motion: HologramTheme.of(context).motion.travel,
+    builder: (context, details) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        RawPartsMeterBar(
+          child: Padding(
+            // A little more to point at than the bar itself.
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: SizedBox(
+              height: meter.height,
+              child: _bar(context, details),
+            ),
+          ),
+        ),
+        if (meter.legend) ...[
+          const SizedBox(height: 4),
+          _legend(context, details),
+        ],
+      ],
+    ),
+  );
+
+  List<Color> _lights(BuildContext context, RawPartsMeterDetails details) {
+    final lights = hologramSeriesColors(HologramTheme.of(context).colors);
+    return [
+      for (final (i, part) in details.parts.indexed)
+        part.color ?? lights[i % lights.length],
+    ];
+  }
+
+  // One cell of the meter: lit in [light], or the unlit plane.
+  static void _cell(
+    Canvas canvas,
+    HologramPen pen,
+    Rect cell, {
+    Color? light,
+    double strength = 1,
+  }) {
+    if (cell.width <= 0) return;
+    final dark = pen.theme.isDark;
+    final on = light != null;
+    pen.plane(
+      canvas,
+      Path()..addRRect(RRect.fromRectAndRadius(cell, const Radius.circular(2))),
+      light ?? pen.theme.colors.light,
+      emitterY: cell.bottom,
+      farY: cell.top,
+      fill: on ? (dark ? 0.45 : 0.6) * strength : (dark ? 0.06 : 0.35),
+      body: on ? 0.9 * strength : 0,
+      edge: on ? strength : 0.4,
+      bloom: on ? 0.8 * strength : 0,
+    );
+  }
+
+  Widget _bar(BuildContext context, RawPartsMeterDetails details) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final lights = _lights(context, details);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: details.active == null ? 0 : 1),
+      duration: RawMotion.durationOf(
+        HologramTheme.of(context).motion.state,
+        mode: RawMotionScope.of(context),
+      ),
+      builder: (context, picked, _) => HologramLightPaint(
+        painter: (canvas, rect, pen) {
+          Rect run(double from, double to) => rtl
+              ? Rect.fromLTRB(
+                  rect.right - to,
+                  rect.top,
+                  rect.right - from,
+                  rect.bottom,
+                )
+              : Rect.fromLTRB(
+                  rect.left + from,
+                  rect.top,
+                  rect.left + to,
+                  rect.bottom,
+                );
+          var from = 0.0;
+          for (final (i, part) in details.parts.indexed) {
+            if (part.share <= 0) continue;
+            // The least still shows its colour.
+            final end = math.min(
+              rect.width,
+              math.max(from + 6, (part.start + part.share) * rect.width),
+            );
+            final last = end >= rect.width - 1;
+            _cell(
+              canvas,
+              pen,
+              run(from, last ? rect.width : end - _gap),
+              light: lights[i],
+              strength: details.active == i ? 1 : 1 - 0.62 * picked,
+            );
+            from = end;
+          }
+          if (rect.width - from > 1) _cell(canvas, pen, run(from, rect.width));
+        },
+      ),
+    );
+  }
+
+  Widget _legend(BuildContext context, RawPartsMeterDetails details) {
+    final theme = HologramTheme.of(context);
+    final c = theme.colors;
+    final scaler = MediaQuery.textScalerOf(context);
+    final lights = _lights(context, details);
+    final all = [...details.parts, ?details.free];
+    final mark = hologramGlyphSize(context, 11);
+    Widget row(int i) {
+      final picked = details.active == i;
+      return RawPartsMeterItem(
+        index: i,
+        child: HologramSurface(
+          kind: HologramSurfaceKind.quiet,
+          states: {
+            if (picked) WidgetState.hovered,
+            if (picked && details.states.contains(WidgetState.focused))
+              WidgetState.focused,
+          },
+          radius: 8,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: math.max(
+                36,
+                RawTapTargets.of(context).sizeOn().height,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Row(
+                children: [
+                  SizedBox.square(
+                    dimension: mark,
+                    child: HologramLightPaint(
+                      painter: (canvas, rect, pen) => _cell(
+                        canvas,
+                        pen,
+                        rect,
+                        // What is free is unlit, as on the bar.
+                        light: i == details.parts.length ? null : lights[i],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  // The value goes under its name where both have no room.
+                  Expanded(
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 8,
+                      children: [
+                        Text(
+                          all[i].label,
+                          style: theme.textTheme.body.copyWith(color: c.ink),
+                        ),
+                        Text(
+                          all[i].valueText,
+                          style: theme.textTheme.body.copyWith(
+                            color: c.inkMuted,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        // The rows reach past the bar at both sides, so that their marks and
+        // values stand in line with its ends.
+        const gap = 4.0, past = 10.0;
+        final wide = box.maxWidth + 2 * past;
+        final two = wide >= scaler.scale(202) * 2 + gap;
+        final across = two ? (wide - gap) / 2 : wide;
+        return OverflowBox(
+          maxWidth: wide,
+          fit: OverflowBoxFit.deferToChild,
+          child: Wrap(
+            spacing: gap,
+            children: [
+              for (var i = 0; i < all.length; i++)
+                SizedBox(width: across, child: row(i)),
+            ],
+          ),
+        );
+      },
+    );
   }
 }
 
