@@ -15,6 +15,11 @@
   left.
 - `LedgerMenuItem.leading`: a sign before the words.
 
+### Changed
+
+- `LedgerComposer`: Enter on a computer's keyboard sends and Shift+Enter starts a line, in both kinds; on a phone Enter
+  starts a line. `sendOnEnter: false` has Enter start a line for long texts.
+
 ### Fixed
 
 - `LedgerSegmentedControl`: the tint under the pointer follows the round of the part; it was a square over it.

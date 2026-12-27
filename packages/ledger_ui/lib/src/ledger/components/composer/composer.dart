@@ -33,7 +33,7 @@ enum LedgerComposerKind {
 /// of the raised paper holding the field, [onAttachPressed] before it, and at
 /// its end the green send once there are text to send, [onVoicePressed] while
 /// there are none, and the text colour stop while [sending] runs ([onStopPressed] ends
-/// it). Enter sends from a hardware keyboard on a single line field; the field
+/// it). Enter on a computer's keyboard sends ([sendOnEnter]); the field
 /// grows with its text. Stand it as a `LedgerScreen(footer:)` or in a sheet's
 /// foot, where the band owns the space round it. [LedgerComposerKind.assistant]
 /// is the larger slip for an ask to an assistant, with a [toolbar] under the
@@ -51,6 +51,7 @@ class LedgerComposer extends StatefulWidget {
     this.suggestion,
     this.kind = LedgerComposerKind.messages,
     this.onSubmitted,
+    this.sendOnEnter = true,
     this.onStopPressed,
     this.onAttachPressed,
     this.onVoicePressed,
@@ -83,6 +84,12 @@ class LedgerComposer extends StatefulWidget {
 
   /// Sends the text; null leaves the send inert.
   final VoidCallback? onSubmitted;
+
+  /// Whether Enter on a computer's keyboard sends, as in a messenger, and
+  /// Shift+Enter starts a line. False, for long texts: Enter starts a line.
+  /// Cmd or Ctrl+Enter sends either way, and a phone's own keyboard always
+  /// starts a line.
+  final bool sendOnEnter;
 
   /// Ends the send in flight (shown while [sending]).
   final VoidCallback? onStopPressed;
@@ -137,6 +144,13 @@ class LedgerComposer extends StatefulWidget {
       ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(EnumProperty<LedgerComposerKind>('kind', kind))
       ..add(ObjectFlagProperty<VoidCallback>.has('onSubmitted', onSubmitted))
+      ..add(
+        FlagProperty(
+          'sendOnEnter',
+          value: sendOnEnter,
+          ifFalse: 'sendOnEnter: false',
+        ),
+      )
       ..add(
         ObjectFlagProperty<VoidCallback>.has('onStopPressed', onStopPressed),
       )
@@ -277,7 +291,13 @@ class _LedgerComposerState extends State<LedgerComposer> {
                     least: LedgerChromeMetrics.minimumControlHeight,
                   ),
                 );
-          final field = LedgerTextInput(
+          // A box pinned to one line's height has no line to start.
+          final oneLine = inner != null;
+          void sendWords() {
+            if (words && !widget.sending) widget.onSubmitted?.call();
+          }
+
+          final input = LedgerTextInput(
             controller: _controller,
             hintText:
                 (widget.hintText ??
@@ -289,22 +309,24 @@ class _LedgerComposerState extends State<LedgerComposer> {
             autofocus: widget.autofocus,
             maxLines: assistant
                 ? _assistantLines
-                : inner == null
-                ? _messageLines
-                : 1,
-            textInputAction: assistant
-                ? TextInputAction.newline
-                : TextInputAction.send,
+                : oneLine
+                ? 1
+                : _messageLines,
+            textInputAction: oneLine
+                ? TextInputAction.send
+                : TextInputAction.newline,
             keyboardType: TextInputType.multiline,
-            // The send key sends and the field keeps the focus for the next
-            // message (an empty one sends nothing): in onEditingComplete,
+            // A phone's send key sends and the field keeps the focus for the next
+            // message: in onEditingComplete,
             // never onSubmitted, whose submit restarts the text input of a
             // field that keeps the focus (a browser's then takes no typing).
-            onEditingComplete: assistant
-                ? null
-                : () {
-                    if (words) widget.onSubmitted?.call();
-                  },
+            onEditingComplete: oneLine ? sendWords : null,
+          );
+          final field = RawEnterToSend(
+            controller: _controller,
+            onSend: sendWords,
+            sendOnEnter: oneLine || widget.sendOnEnter,
+            child: input,
           );
           final ring = within(round, _padEnd);
           final end = _End(

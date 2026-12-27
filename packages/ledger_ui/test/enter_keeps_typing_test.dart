@@ -3,9 +3,10 @@
 // restarted input takes no typing: the field looks focused, the arrows work, letters and Backspace do nothing. A field
 // with neither onSubmitted nor onEditingComplete loses the focus on Enter instead (a tag per click). Ledger's fields
 // that keep the focus after Enter (the combobox's, the tag field's, the command palette's search and the composer's)
-// take Enter in onEditingComplete with no onSubmitted. Each here: focus, type, the done action (the composer's send),
+// take Enter in onEditingComplete with no onSubmitted, or as a key (the composer's). Each here: focus, type, Enter,
 // then the focus is still the field's, no TextInput.clearClient or setClient went to the platform after it, and typing
 // edits the field again.
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -34,18 +35,23 @@ Future<void> _pump(WidgetTester t, Widget field) async {
 EditableText _field(WidgetTester t) =>
     t.widget<EditableText>(find.byType(EditableText));
 
-/// Focuses the field, types [words], and sends [action] as the platform's
-/// text input does on Enter, recording what goes to the platform after it.
+/// Focuses the field, types [words], and presses Enter: as a key where
+/// [byKey], as the platform's text input reports it otherwise. Records what
+/// goes to the platform after it.
 Future<void> _typeAndEnter(
   WidgetTester t,
   String words, {
-  TextInputAction action = TextInputAction.done,
+  bool byKey = false,
 }) async {
   await t.showKeyboard(find.byType(EditableText));
   await t.enterText(find.byType(EditableText), words);
   await t.pumpAndSettle();
   t.testTextInput.log.clear();
-  await t.testTextInput.receiveAction(action);
+  if (byKey) {
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+  } else {
+    await t.testTextInput.receiveAction(TextInputAction.done);
+  }
   await t.pumpAndSettle();
 }
 
@@ -146,10 +152,30 @@ void main() {
         },
       ),
     );
-    await _typeAndEnter(t, 'Lunch at noon', action: TextInputAction.send);
+    await _typeAndEnter(t, 'Lunch at noon', byKey: true);
     expect(sent, ['Lunch at noon']);
     await _keepsTyping(t, 'And');
   });
+
+  for (final kind in LedgerComposerKind.values) {
+    testWidgets('for long texts Enter starts a line: ${kind.name}', (t) async {
+      var sent = 0;
+      await _pump(
+        t,
+        LedgerComposer(
+          kind: kind,
+          sendOnEnter: false,
+          onSubmitted: () => sent++,
+        ),
+      );
+      await _typeAndEnter(t, 'Lunch at noon', byKey: true);
+      expect(sent, 0);
+      await t.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+      expect(sent, 1);
+    });
+  }
 
   testWidgets('an empty composer keeps the focus on Enter and sends nothing', (
     t,
@@ -162,7 +188,7 @@ void main() {
         onSubmitted: () => sent.add(''),
       ),
     );
-    await _typeAndEnter(t, '', action: TextInputAction.send);
+    await _typeAndEnter(t, '', byKey: true);
     expect(sent, isEmpty);
     await _keepsTyping(t, 'Hi');
   });
