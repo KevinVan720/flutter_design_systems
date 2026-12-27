@@ -13,7 +13,7 @@ void main() {
       ..viewPadding = const FakeViewPadding(top: 62, bottom: 34);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      HyperApp(home: const SizedBox.expand(key: ValueKey('page'))),
+      const HyperApp(home: SizedBox.expand(key: ValueKey('page'))),
     );
     unawaited(
       showHyperActionSheet(
