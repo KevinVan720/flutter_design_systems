@@ -1,0 +1,62 @@
+name: hyper_ui
+description: >-
+  Flutter controls in white groups on pale grey, with one blue, large quiet titles and cards that give way under a
+  finger.
+version: 0.1.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/hyper/
+documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper/
+repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/hyper_ui
+issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
+topics:
+  - design-system
+  - widgets
+  - ui
+  - theme
+  - mobile
+
+screenshots:
+  - description: "Hyper in light mode on a 1024 × 768 tablet: a large clock on a blue sky over clear cards with the day’s plan and the week’s hours."
+    path: screenshots/tablet_light.webp
+  - description: "Hyper in light mode on a 375 × 812 phone: the running task as a large clock on a blue sky, over clear cards and a floating bar."
+    path: screenshots/phone_light.webp
+  - description: "Hyper in dark mode on a 1024 × 768 tablet: the same page on a night sky."
+    path: screenshots/tablet_dark.webp
+  - description: "Hyper in dark mode on a 375 × 812 phone: the running task on a night sky, over clear cards and a floating bar."
+    path: screenshots/phone_dark.webp
+  - description: "Settings in light mode: white groups on pale grey under a large title, with one blue for what is chosen."
+    path: screenshots/settings_light.webp
+  - description: "A menu in light mode, open in the place of the button it grew out of."
+    path: screenshots/menu_light.webp
+  - description: "Settings in dark mode: dark grey groups on black."
+    path: screenshots/settings_dark.webp
+  - description: "A menu in dark mode, open in the place of the button it grew out of."
+    path: screenshots/menu_dark.webp
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ui_core: ^3.16.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  leak_tracker_flutter_testing: any
+  ui_core_test: ^2.5.0
+
+flutter:
+  shaders:
+    - shaders/bend.frag
+  fonts:
+    - family: Reddit Sans
+      fonts:
+        - asset: assets/fonts/RedditSans.ttf
+    - family: Geist Mono
+      fonts:
+        - asset: assets/fonts/GeistMono.ttf

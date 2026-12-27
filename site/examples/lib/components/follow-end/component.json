@@ -3,6 +3,11 @@
   "group": "Containers",
   "title": "Followed list",
   "phonePreviewHeight": 280,
+  "lookPreviewHeights": {
+    "hyper": {
+      "phonePreviewHeight": 300
+    }
+  },
   "examples": {
     "read-messages": "Read messages as they come"
   }

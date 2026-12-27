@@ -1292,6 +1292,116 @@
       "plain": "hologram_presets.dart"
     }
   },
+  "hyper": {
+    "name": "Hyper",
+    "group": "general",
+    "package": "hyper_ui",
+    "swatch": "#3482ff",
+    "fontLoader": "hyperLoadFonts",
+    "theme": "HyperThemeData",
+    "sheetOnBar": true,
+    "note": "An independent Flutter look after HyperOS 4, not affiliated with or endorsed by Xiaomi.",
+    "version": "0.1.0",
+    "presetPage": "tasks",
+    "styles": {
+      "default": "Default",
+      "compact": "Compact",
+      "square": "Square",
+      "tint": "Tint"
+    },
+    "paletteOptions": [
+      {
+        "id": "blue",
+        "name": "Blue",
+        "day": [
+          "#3482ff",
+          "#ffffff",
+          "#f3f3f3"
+        ],
+        "night": [
+          "#4788ff",
+          "#242424",
+          "#000000"
+        ]
+      },
+      {
+        "id": "orange",
+        "name": "Orange",
+        "day": [
+          "#f2660a",
+          "#ffffff",
+          "#f3f3f3"
+        ],
+        "night": [
+          "#ff7a1f",
+          "#242424",
+          "#000000"
+        ]
+      },
+      {
+        "id": "green",
+        "name": "Green",
+        "day": [
+          "#12a05f",
+          "#ffffff",
+          "#f3f3f3"
+        ],
+        "night": [
+          "#1fb871",
+          "#242424",
+          "#000000"
+        ]
+      },
+      {
+        "id": "violet",
+        "name": "Violet",
+        "day": [
+          "#6a5ae8",
+          "#ffffff",
+          "#f3f3f3"
+        ],
+        "night": [
+          "#8577f5",
+          "#242424",
+          "#000000"
+        ]
+      },
+      {
+        "id": "rose",
+        "name": "Rose",
+        "day": [
+          "#e5407a",
+          "#ffffff",
+          "#f3f3f3"
+        ],
+        "night": [
+          "#f05a8e",
+          "#242424",
+          "#000000"
+        ]
+      },
+      {
+        "id": "graphite",
+        "name": "Graphite",
+        "day": [
+          "#3c4048",
+          "#ffffff",
+          "#f3f3f3"
+        ],
+        "night": [
+          "#d5d8de",
+          "#242424",
+          "#000000"
+        ]
+      }
+    ],
+    "parts": {},
+    "recipeSources": {
+      "compact": "hyper_presets.dart#compactTheme",
+      "square": "hyper_presets.dart#squareTheme",
+      "tint": "hyper_presets.dart#tintTheme"
+    }
+  },
   "keycap": {
     "name": "Keycap",
     "group": "themed",

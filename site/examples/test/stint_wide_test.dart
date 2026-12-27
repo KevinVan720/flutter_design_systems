@@ -33,10 +33,11 @@ const pages = {
 
 /// Pages a look lays out in a column of its own. Liquid Glass sets a list and its
 /// detail in panes without a name here; Fluent 2 keeps the team in its column of
-/// 1120, which begins at the list's edge.
+/// 1120, which begins at the list's edge, and Hyper in one of 1200.
 const own = {
   'liquid_glass': {'projects', 'a project', 'the team'},
   'fluent2': {'the team'},
+  'hyper': {'the team'},
 };
 
 /// The part of the page [element] is in. A list with no detail beside it, as a

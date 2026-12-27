@@ -2,9 +2,24 @@
 
 ### Added
 
+- `RawPopover.closeMotion`: a menu, a popover or a select's list can close on a motion of its own, as a dialog and a
+  sheet do. `RawSelectPopover` and `RawContextMenu` take it too. Null, as before, closes on `motion`.
+- `RawContextMenu.consumeOutsideTaps`: the tap that closes the menu goes no further, neither to what is beside it nor
+  to the region it belongs to. Off unless given.
+- `RawBottomSheetRoute.coversNavigationBar` and the same on `RawBottomSheetPage`: the sheet stands on the screen's
+  foot, over the shell's navigation bar. Off unless given: it stands on the bar.
 - `RawDrawAhead`: draws the pieces a design system gives it once, too faint to be seen, soon after the app's first
   picture stands. On the web a blur or a shadow costs a pause when it is first drawn; with this it doesn't fall into
   the first swipe.
+- `RawChart.yLabelsAtEnd`: the room for the figures (`yLabelGutter`) is at the reading end of the plot. Off unless
+  given: at the reading start.
+- `RawWidgetsLocalizations.showSidebarTooltip` and `hideSidebarTooltip`: the names of the button that brings in the
+  list at the side of a wide window and puts it away, in the 30 languages.
+
+### Fixed
+
+- `RawListDetail`: where the app clears the choice, a narrow layout's page closes by its route's own movement, still
+  showing its item. It was gone at once, with an empty frame before the list.
 
 ## 3.15.0
 

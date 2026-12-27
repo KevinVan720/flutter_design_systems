@@ -17,3 +17,10 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   highlight: ^0.7.0
   markdown: ^7.3.0
+
+# Until hyper_ui and the ui_core it needs are on pub.dev.
+dependency_overrides:
+  hyper_ui:
+    path: ../packages/hyper_ui
+  ui_core:
+    path: ../packages/ui_core

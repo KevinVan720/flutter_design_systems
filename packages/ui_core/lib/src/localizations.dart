@@ -835,6 +835,13 @@ abstract class RawWidgetsLocalizations {
   /// newest").
   String get followEndLabel => 'Go to the newest';
 
+  /// The button that brings in the list of places at the side of a wide window
+  /// ("Show the side list").
+  String get showSidebarTooltip => 'Show the side list';
+
+  /// The button that puts that list away ("Hide the side list").
+  String get hideSidebarTooltip => 'Hide the side list';
+
   /// How many of something are new ("3 new"): the rows that came to a followed
   /// list while its reader was elsewhere in it, a badge's count.
   String newCountLabel(int count) => '${formatDecimal(count)} new';
@@ -1175,6 +1182,12 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get followEndLabel => 'Go to the newest';
+
+  @override
+  String get showSidebarTooltip => 'Show the side list';
+
+  @override
+  String get hideSidebarTooltip => 'Hide the side list';
 
   @override
   String newCountLabel(int count) => '${formatDecimal(count)} new';
@@ -2693,6 +2706,14 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String get followEndLabel => _word('followEndLabel', super.followEndLabel);
+
+  @override
+  String get showSidebarTooltip =>
+      _word('showSidebarTooltip', super.showSidebarTooltip);
+
+  @override
+  String get hideSidebarTooltip =>
+      _word('hideSidebarTooltip', super.hideSidebarTooltip);
 
   @override
   String newCountLabel(int count) =>

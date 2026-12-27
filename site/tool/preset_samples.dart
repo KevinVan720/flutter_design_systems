@@ -22,6 +22,7 @@ String presetSample(String id, Json look, String style, String palette) {
   }
   if (id == 'northern_lights') return northernLightsSample(style, palette);
   if (id == 'nothing') return nothingSample(look, style, palette);
+  if (id == 'hyper') return hyperSample(style, palette);
   if (id == 'pixel_art') return pixelArtSample(look, style, palette);
   if (id == 'hologram') return hologramSample(look, style, palette);
   if (id == 'polariscope') return polariscopeSample(look, style, palette);
@@ -469,6 +470,48 @@ void main() => runApp(
   NothingApp(
     theme: NothingThemeData.light$settings,
     darkTheme: NothingThemeData.dark$settings,
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+// Hyper: a style is a set of levers, a site palette an accent for the light
+// look and a brighter one for the dark.
+String hyperSample(String style, String palette) {
+  const accents = {
+    'orange': ('0xFFF2660A', '0xFFFF7A1F'),
+    'green': ('0xFF12A05F', '0xFF1FB871'),
+    'violet': ('0xFF6A5AE8', '0xFF8577F5'),
+    'rose': ('0xFFE5407A', '0xFFF05A8E'),
+    'graphite': ('0xFF3C4048', '0xFFD5D8DE'),
+  };
+  final isPreset = style != 'default';
+  // Square is black and white by itself: there Blue is an accent to give.
+  final accent = style == 'square' && palette == 'blue'
+      ? ('0xFF3482FF', '0xFF4788FF')
+      : accents[palette];
+  String theme(String brightness, String? colour) {
+    final call = isPreset
+        ? 'preset.${style}Theme'
+        : 'HyperThemeData.$brightness';
+    final given = [
+      if (isPreset) 'Brightness.$brightness',
+      if (colour != null)
+        isPreset
+            ? 'accent: const Color($colour)'
+            : 'feel: const HyperFeel(accent: Color($colour))',
+    ];
+    return colour == null
+        ? '$call(${given.join()})'
+        : '$call(\n      ${given.map((line) => '$line,').join('\n      ')}\n    )';
+  }
+
+  return '''import 'package:hyper_ui/hyper_ui.dart';
+${isPreset ? "\nimport 'presets/hyper_presets.dart' as preset;\n" : ''}
+void main() => runApp(
+  HyperApp(
+    theme: ${theme('light', accent?.$1)},
+    darkTheme: ${theme('dark', accent?.$2)},
     home: const Center(child: Text('Hello')),
   ),
 );''';
