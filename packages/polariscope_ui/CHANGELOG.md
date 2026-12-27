@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- `PolariscopeDestination.semanticLabel`: what a screen reader says for a place whose icon has a badge.
+  The badge was not heard.
 - A screen reader hears a control's name once where its `PolariscopeTooltip` says the same. On the web it heard it
   twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
