@@ -277,6 +277,10 @@ extension CrewWords on StintWords {
         : _w('$hours over', 'بزيادة $hours', '超出 $hours', '$hours de más');
   }
 
+  /// The entries of a day before the one that runs.
+  String get earlierToday =>
+      _w('Earlier today', 'في وقت سابق اليوم', '今天早些时候', 'Hoy, antes');
+
   /// The part of a budget nobody has used.
   String get leftOver => _w('Left', 'المتبقي', '剩余', 'Restante');
   String get thisWeekSoFar => _w(
