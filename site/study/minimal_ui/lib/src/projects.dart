@@ -90,23 +90,28 @@ extension _Projects on _WorkspaceState {
         _projectTabs,
         dataBody(
           () => tree
-              ? MinimalTreeView<String>(
-                  roots: [for (final client in c.clientsWithWork) client.id],
-                  childrenOf: (node) => [
-                    for (final plan in c.projectsFor(node)) plan.project,
-                  ],
-                  labelOf: c.nodeName,
-                  initiallyExpanded: [for (final client in clients) client.id],
-                  selected: c.openedProject,
-                  // A client's row opens and closes itself.
-                  onActivate: (node) {
-                    if (c.projectsFor(node).isEmpty) c.openProject(node);
-                  },
-                  semanticLabel: w.projectsByClient,
-                  iconBuilder: (_, node, _) => Icon(
-                    c.projectsFor(node).isEmpty
-                        ? LucideIcons.folder
-                        : LucideIcons.building2,
+              ? _Group(
+                  inset: MinimalSpacing.s4,
+                  child: MinimalTreeView<String>(
+                    roots: [for (final client in c.clientsWithWork) client.id],
+                    childrenOf: (node) => [
+                      for (final plan in c.projectsFor(node)) plan.project,
+                    ],
+                    labelOf: c.nodeName,
+                    initiallyExpanded: [
+                      for (final client in clients) client.id,
+                    ],
+                    selected: c.openedProject,
+                    // A client's row opens and closes itself.
+                    onActivate: (node) {
+                      if (c.projectsFor(node).isEmpty) c.openProject(node);
+                    },
+                    semanticLabel: w.projectsByClient,
+                    iconBuilder: (_, node, _) => Icon(
+                      c.projectsFor(node).isEmpty
+                          ? LucideIcons.folder
+                          : LucideIcons.building2,
+                    ),
                   ),
                 )
               : Column(
@@ -424,24 +429,26 @@ extension _Projects on _WorkspaceState {
       measure: 1080,
       tabs: _projectTabs,
       body: dataBody(
-        () => MinimalListSection(
-          gutter: false,
-          children: [
-            for (final person in team)
-              MinimalListTile(
-                leading: ExcludeSemantics(
-                  child: MinimalAvatar(c.personName(person.id), size: 36),
+        () => _Group(
+          child: MinimalListSection(
+            gutter: false,
+            children: [
+              for (final person in team)
+                MinimalListTile(
+                  leading: ExcludeSemantics(
+                    child: MinimalAvatar(c.personName(person.id), size: 36),
+                  ),
+                  title: Text(c.personName(person.id)),
+                  subtitle: Text(
+                    w.metaLine([
+                      c.roleOf(person.id),
+                      w.weekHours(c.weekMinutesOf(person.id)),
+                    ]),
+                  ),
+                  below: Text(_nowOf(person.id)),
                 ),
-                title: Text(c.personName(person.id)),
-                subtitle: Text(
-                  w.metaLine([
-                    c.roleOf(person.id),
-                    w.weekHours(c.weekMinutesOf(person.id)),
-                  ]),
-                ),
-                below: Text(_nowOf(person.id)),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     ),

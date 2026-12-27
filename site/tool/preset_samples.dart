@@ -4,13 +4,19 @@ part of 'generate.dart';
 final presetSamples = setSamples({
   for (final MapEntry(key: id, value: look) in looks.entries)
     if (look['reference'] == null)
-      for (final style in (look['styles'] as Map).keys)
-        for (final palette in [
-          'preset',
-          for (final p in look['paletteOptions'] as List) (p as Map)['id'],
-        ])
-          '$id/$style/$palette': presetSample(id, look, '$style', '$palette'),
+      for (final style in (look['styles'] as Map).keys.cast<String>())
+        for (final palette in ['preset', ...palettesOf(look, style)])
+          '$id/$style/$palette': presetSample(id, look, style, palette),
 });
+
+// The ids of the palettes [style] offers: those drawn for it alone, else the
+// look's.
+List<String> palettesOf(Json look, String style) => [
+  for (final palette
+      in (look['stylePalettes'] as Map?)?[style] as List? ??
+          look['paletteOptions'] as List)
+    (palette as Map)['id'] as String,
+];
 
 // Each sample imports the same public recipe as the live preview. A recipe
 // may take a colour set, a complete theme, or just a brightness.
@@ -30,10 +36,13 @@ String presetSample(String id, Json look, String style, String palette) {
   final app = theme.replaceAll('ThemeData', 'App');
   final package = look['package'] as String;
   final first = ((look['paletteOptions'] as List).first as Map)['id'];
-  final custom = palette != 'preset' && palette != first;
+  final own = (look['stylePalettes'] as Map?)?.containsKey(style) ?? false;
+  final custom = palette != 'preset' && palette != first && !own;
   final source = (look['recipeSources'] as Map)[style] as String?;
   final named = palette != 'preset';
-  final base = custom
+  final base = named && own
+      ? stylePaletteSample(id, palette)
+      : custom
       ? paletteSample(id, palette)
       : defaultThemeSample(id, theme);
   var expression = base;
@@ -119,6 +128,12 @@ String paletteSample(String id, String palette) {
     _ => throw StateError('Missing palette sample for $id'),
   };
 }
+
+// A palette drawn for one style comes from the style's own file.
+String stylePaletteSample(String id, String palette) => switch (id) {
+  'minimal' => "preset.minimalPresetPalette('$palette', brightness)",
+  _ => throw StateError('Missing style palette sample for $id'),
+};
 
 String styleSample(String id, String style, String symbol, String? base) {
   final recipe = 'preset.$symbol';

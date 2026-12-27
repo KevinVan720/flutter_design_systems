@@ -355,6 +355,7 @@ h2.look-group { margin-top: 32px; font-size: 19px; }
 .look-facts details { margin: .8rem 0; }
 .look-facts details summary { cursor: pointer; }
 .preset-pair + p { margin-block-start: 1rem; }
+.style-credits { margin: 1rem 0; padding: 0; list-style: none; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .preset-pair { display: grid; grid-template-columns: repeat(2,minmax(0,390px)); gap: clamp(.45rem,2vw,1.35rem); }
 .preset-pair:has(> :only-child) { grid-template-columns: minmax(0,390px); }
 .preset-pair figure { margin: 0; }

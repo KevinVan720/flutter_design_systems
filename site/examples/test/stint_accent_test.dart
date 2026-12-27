@@ -111,6 +111,19 @@ final paletteIds = <String, List<String>>{
   'cupertino': ['look', for (final a in StintAccent.values) a.name],
 };
 
+/// The palettes drawn for one style alone, by look and style.
+final stylePalettes = <String, Map<String, List<RawNamedPalette>>>{
+  'minimal': minimal.siteStylePalettes,
+};
+
+/// The palette ids [look] offers in [style], after the style's own colours.
+List<String> offeredIn(String look, String style) => [
+  if (stylePalettes[look]?[style] case final palettes?)
+    for (final palette in palettes) palette.id
+  else
+    ...paletteIds[look]!,
+];
+
 /// Every edition offers the Stint page's accent menu its look's named
 /// palettes, the look's own first, and nothing else; and opens in each of
 /// them, by day and by night, at phone and desktop width, with nothing
@@ -129,18 +142,23 @@ void main() {
           jsonDecode(File('../looks.json').readAsStringSync()) as Map;
       String hex(Color color) =>
           '#${(color.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0')}';
+      List<Object> options(List<RawNamedPalette> palettes) => [
+        for (final palette in palettes)
+          {
+            'id': palette.id,
+            'name': palette.label,
+            'day': palette.swatches.map(hex).toList(),
+            'night': palette.darkSwatches.map(hex).toList(),
+          },
+      ];
       for (final MapEntry(:key, :value) in editionDesigns.entries) {
         final page = listed[key] as Map;
         expect(page['styles'], value.styles, reason: key);
-        expect(page['paletteOptions'], [
-          for (final palette in value.palettes)
-            {
-              'id': palette.id,
-              'name': palette.label,
-              'day': palette.swatches.map(hex).toList(),
-              'night': palette.darkSwatches.map(hex).toList(),
-            },
-        ], reason: key);
+        expect(page['paletteOptions'], options(value.palettes), reason: key);
+        expect(page['stylePalettes'], switch (stylePalettes[key]) {
+          null => null,
+          final own => own.map((id, some) => MapEntry(id, options(some))),
+        }, reason: key);
       }
     },
   );
@@ -195,7 +213,7 @@ void main() {
         // Flutter's own libraries have no style presets of ours.
         final styles = (entry['styles'] as Map?) ?? const {'default': ''};
         for (final style in styles.keys.cast<String>()) {
-          for (final palette in [null, ...paletteIds[look]!]) {
+          for (final palette in [null, ...offeredIn(look, style)]) {
             for (final mode in [Appearance.light, Appearance.dark]) {
               final original = FlutterError.onError;
               final route = '$look / $style / $palette / $mode';

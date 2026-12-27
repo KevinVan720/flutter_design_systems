@@ -1841,16 +1841,51 @@
     "group": "general",
     "package": "minimal_ui",
     "swatch": "#4f5c57",
-    "fontLoader": "minimalLoadFonts",
+    "fontLoader": "loadMinimalSiteFonts",
     "theme": "MinimalThemeData",
     "sheetOnBar": true,
     "styles": {
       "default": "Default",
       "console": "Console",
       "paper": "Paper",
-      "studio": "Studio",
-      "print": "Print",
-      "folio": "Folio"
+      "bento": "Bento",
+      "magazine": "Magazine",
+      "flip_phone": "Flip phone",
+      "dairy": "Dairy"
+    },
+    "styleCredits": {
+      "bento": {
+        "after": "HeroUI",
+        "url": "https://heroui.com",
+        "licence": "Apache-2.0"
+      },
+      "magazine": {
+        "after": "shadcn/ui’s Sera",
+        "url": "https://ui.shadcn.com",
+        "licence": "MIT"
+      },
+      "flip_phone": {
+        "after": "Astryx’s Y2K theme",
+        "url": "https://astryx.atmeta.com",
+        "licence": "MIT"
+      },
+      "dairy": {
+        "after": "Astryx’s Butter theme",
+        "url": "https://astryx.atmeta.com",
+        "licence": "MIT"
+      }
+    },
+    "styleFonts": {
+      "magazine": {
+        "family": "Bodoni Moda",
+        "file": "BodoniModa.ttf",
+        "licence": "BodoniModa-OFL.txt"
+      },
+      "dairy": {
+        "family": "Outfit",
+        "file": "Outfit.ttf",
+        "licence": "Outfit-OFL.txt"
+      }
     },
     "paletteOptions": [
       {
@@ -1926,6 +1961,138 @@
         ]
       }
     ],
+    "stylePalettes": {
+      "paper": [
+        {
+          "id": "paper_ink",
+          "name": "Blue ink",
+          "day": [
+            "#2b4a8f",
+            "#f6efe3"
+          ],
+          "night": [
+            "#8faae8",
+            "#1c1713"
+          ]
+        },
+        {
+          "id": "paper_moss",
+          "name": "Moss",
+          "day": [
+            "#46632f",
+            "#f6efe3"
+          ],
+          "night": [
+            "#a5c182",
+            "#1c1713"
+          ]
+        }
+      ],
+      "bento": [
+        {
+          "id": "bento_tomato",
+          "name": "Tomato",
+          "day": [
+            "#b8341a",
+            "#f1f1f3"
+          ],
+          "night": [
+            "#ff7a5c",
+            "#09090b"
+          ]
+        },
+        {
+          "id": "bento_nori",
+          "name": "Nori",
+          "day": [
+            "#1f6b4a",
+            "#f1f1f3"
+          ],
+          "night": [
+            "#5cc795",
+            "#09090b"
+          ]
+        }
+      ],
+      "magazine": [
+        {
+          "id": "magazine_oxblood",
+          "name": "Oxblood",
+          "day": [
+            "#7a1e2b",
+            "#ffffff"
+          ],
+          "night": [
+            "#e8939f",
+            "#100f0e"
+          ]
+        },
+        {
+          "id": "magazine_navy",
+          "name": "Navy",
+          "day": [
+            "#1f3470",
+            "#ffffff"
+          ],
+          "night": [
+            "#a3b6f0",
+            "#100f0e"
+          ]
+        }
+      ],
+      "flip_phone": [
+        {
+          "id": "flip_phone_pink",
+          "name": "Pink",
+          "day": [
+            "#2d241b",
+            "#fbc9db"
+          ],
+          "night": [
+            "#fcedf3",
+            "#1a0e14"
+          ]
+        },
+        {
+          "id": "flip_phone_ice",
+          "name": "Ice",
+          "day": [
+            "#2d241b",
+            "#bfe6f2"
+          ],
+          "night": [
+            "#eaf7fc",
+            "#0b1419"
+          ]
+        }
+      ],
+      "dairy": [
+        {
+          "id": "dairy_strawberry",
+          "name": "Strawberry",
+          "day": [
+            "#b81f48",
+            "#fdebee"
+          ],
+          "night": [
+            "#ffb3c3",
+            "#2a151b"
+          ]
+        },
+        {
+          "id": "dairy_mint",
+          "name": "Mint chocolate",
+          "day": [
+            "#0e6b50",
+            "#e3f5ea"
+          ],
+          "night": [
+            "#a9e9cb",
+            "#231a14"
+          ]
+        }
+      ]
+    },
     "parts": {
       "MinimalKitPanel": "minimal_parts/MinimalKitPanel-class.html",
       "MinimalCodeBlock": "minimal_ui/MinimalCodeBlock-class.html"
@@ -1933,9 +2100,10 @@
     "recipeSources": {
       "console": "minimal_presets.dart#consoleStyle",
       "paper": "minimal_presets.dart#paperStyle",
-      "studio": "minimal_presets.dart#studioStyle",
-      "print": "minimal_presets.dart#printStyle",
-      "folio": "minimal_presets.dart#folioStyle"
+      "bento": "minimal_presets.dart#bentoStyle",
+      "magazine": "minimal_presets.dart#magazineStyle",
+      "flip_phone": "minimal_presets.dart#flipPhoneStyle",
+      "dairy": "minimal_presets.dart#dairyStyle"
     }
   },
   "neumorphism": {
