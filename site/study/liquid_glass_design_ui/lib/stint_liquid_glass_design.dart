@@ -119,7 +119,6 @@ class _AppState extends State<StintLiquidGlassDesign> {
         locale: s.language.locale,
         pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) => GlassPageRoute<T>(settings: settings, builder: builder),
         builder: (context, child) {
-          final dark = (asked ?? MediaQuery.platformBrightnessOf(context)) == Brightness.dark;
           // Stint is an iPhone and iPad app wherever it runs: in a browser on a Mac or a PC, phone or wide, it keeps iOS's rules (its touch
           // menus, a press's lens, its scrolling and indicator), and nothing marks a part before a press. Its sizes, and with them its menus,
           // are a Mac's in a desktop's wide window ([_Sizes]).
@@ -137,12 +136,12 @@ class _AppState extends State<StintLiquidGlassDesign> {
                 ),
                 child: _Sizes(
                   platform: platform,
-                  child: GlassHost(
+                  child: Builder(builder: (context) => GlassHost(
                     brightness: asked,
                     accent: siteAccent(s.accent),
                     style: glassStyles[glassStyle.value],
                     tintAmount: glassAmount.value,
-                    color: _Ink.ground.of(dark),
+                    color: _Ink.ground.at(context),
                     textStyle: const TextStyle(fontFamily: 'Roboto', fontFamilyFallback: ['NotoSansArabic']),
                     child: StintTapTargets(
                       settings: s,
@@ -156,7 +155,7 @@ class _AppState extends State<StintLiquidGlassDesign> {
                         child: StudioScope(crew: c.crew, host: workspace, child: child!),
                       ),
                     ),
-                  ),
+                  )),
                 ),
               ),
             ),
@@ -230,27 +229,32 @@ extension _OwnWords on StintWords {
 
   /// What is said of the questions put off.
   String putOff(int count) => _say('For later: ${number(count)}', 'لوقت لاحق: ${number(count)}', '稍后处理：${number(count)}', 'Para más tarde: ${number(count)}');
+  String get role => _say('Role', 'الدور', '职责', 'Función');
   String get bringBack => _say('Show', 'إظهار', '显示', 'Mostrar');
 }
 
-/// A colour in light and dark mode.
+/// A colour in light and dark mode, and a Mac's where that is another.
 @immutable
 class _Pair {
-  const _Pair(this.light, this.dark);
+  const _Pair(this.light, this.dark, {this.mac});
   final Color light, dark;
-  Color of(bool dark) => dark ? this.dark : light;
-  Color at(BuildContext context) => of(_dark(context));
+  final _Pair? mac;
+  Color at(BuildContext context) => switch (mac) {
+    final mac? when GlassSizes.isDesktopOf(context) => mac.at(context),
+    _ => _dark(context) ? dark : light,
+  };
 }
 
 bool _dark(BuildContext context) => MediaQuery.platformBrightnessOf(context) == Brightness.dark;
 
 /// The colours of the page and of what lies on it, from Apple's published system colours.
 abstract final class _Ink {
-  static const ground = _Pair(Color(0xFFF2F2F7), Color(0xFF000000));
+  static const _window = _Pair(Color(0xFFFFFFFF), Color(0xFF1E1E1E));
+  static const ground = _Pair(Color(0xFFF2F2F7), Color(0xFF000000), mac: _window);
 
   /// The page of a talk, and a card on it.
-  static const talk = _Pair(Color(0xFFFFFFFF), Color(0xFF000000));
-  static const onTalk = _Pair(Color(0xFFF2F2F7), Color(0xFF1C1C1E));
+  static const talk = _Pair(Color(0xFFFFFFFF), Color(0xFF000000), mac: _window);
+  static const onTalk = _Pair(Color(0xFFF2F2F7), Color(0xFF1C1C1E), mac: _Pair(Color(0xFFF7F7F7), Color(0xFF252525)));
 
   static const label = _Pair(Color(0xFF000000), Color(0xFFFFFFFF));
   static const secondary = _Pair(Color(0x993C3C43), Color(0x99EBEBF5));

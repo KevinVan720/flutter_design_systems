@@ -1,12 +1,12 @@
 part of '../stint_liquid_glass_design.dart';
 
 extension _Projects on _WorkspaceState {
-  /// The projects as Reminders lists its lists, or the team.
+  /// The projects as Reminders lists its lists, or the team; on a Mac each with its facts in columns.
   Widget overview() {
-    final team = c.projectView == ProjectView.team;
+    final team = c.projectView == ProjectView.team, table = GlassSizes.isDesktopOf(context) && !largeText(context);
     return _Page(
       title: w.projects,
-      most: 760,
+      most: table ? 1200 : 760,
       acts: [_SignKey(StudioSign.add, label: w.newProject, onPressed: newProject), ?searchAct],
       body: WhenReady(
         this,
@@ -23,7 +23,12 @@ extension _Projects on _WorkspaceState {
               ),
               wide: context.isPhone,
             ),
-            if (team) const TeamList() else const _ProjectList(),
+            switch ((team, table)) {
+              (true, true) => const _TeamTable(),
+              (true, false) => const TeamList(),
+              (false, true) => const _ProjectTable(),
+              (false, false) => const _ProjectList(),
+            },
           ],
         ),
       ),
@@ -97,6 +102,146 @@ class _ProjectLine extends StatelessWidget {
       ].join(w.listSeparator),
     );
   }
+}
+
+/// The projects of a Mac's window: which stage each is in, until when it runs, who is on it, and its hours against its budget.
+class _ProjectTable extends StatelessWidget {
+  const _ProjectTable();
+
+  @override
+  Widget build(BuildContext context) {
+    final crew = context.crew, c = crew.c, w = c.words;
+    final plans = [for (final project in c.everyProject) ?c.data.plans[project.id]];
+    if (plans.isEmpty) return const _ProjectList();
+    return _InColumns(
+      titles: [w.name, w.stage, w.due, w.people, w.budget],
+      rows: [
+        // What is delivered comes last.
+        for (final plan in [...plans.where((plan) => !plan.delivered), ...plans.where((plan) => plan.delivered)])
+          GlassTableRow(key: ValueKey(plan.project), onSelectChanged: (_) => context.host.openRoom(plan.project), cells: _cells(context, plan)),
+      ],
+    );
+  }
+
+  static List<Widget> _cells(BuildContext context, ProjectPlan plan) {
+    final crew = context.crew, c = crew.c, w = c.words, id = plan.project;
+    final (sign, hue) = _projectSign(context, id);
+    final used = c.minutesOn(id), needs = crew.needsIn(id), over = used > plan.budget;
+    return [
+      _Named(_Disc(sign, hue.at(context), size: 22), c.projectName(id), end: needs > 0 ? _Count(needs, label: w.waitingForYou(needs)) : null),
+      Text(w.stageName(plan.stage)),
+      Text(w.dueDate(plan.end)),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: GlassAvatarGroup(
+          size: 22,
+          semanticLabel: [for (final who in plan.members) c.personName(who)].join(w.listSeparator),
+          children: [for (final who in plan.members) _Face(who, size: 22)],
+        ),
+      ),
+      Row(
+        spacing: 10,
+        children: [
+          ExcludeSemantics(
+            child: CustomPaint(
+              size: const Size(64, 4),
+              painter: _Share(plan.budget == 0 ? 0 : used / plan.budget, _Ink.fill.at(context), (over ? _Ink.red : hue).at(context), Directionality.of(context)),
+            ),
+          ),
+          Flexible(child: Text(w.usedOfBudget(used, plan.budget), overflow: TextOverflow.ellipsis)),
+        ],
+      ),
+    ];
+  }
+}
+
+/// The team of a Mac's window: what each does, is at, and has done this week. A press writes to them.
+class _TeamTable extends StatelessWidget {
+  const _TeamTable();
+
+  @override
+  Widget build(BuildContext context) {
+    final crew = context.crew, c = crew.c, w = c.words, host = context.host;
+    GlassTableRow row(String who, String now) => GlassTableRow(
+      key: ValueKey(who),
+      onSelectChanged: who == 'maya' ? null : (_) => host.message(who),
+      cells: [
+        _Named(_Face(who, size: 22), c.personName(who)),
+        Text(c.roleOf(who)),
+        Text(now, overflow: TextOverflow.ellipsis),
+        Text(w.duration(crew.weekOf(who))),
+      ],
+    );
+    final titles = [w.name, w.role, w.now, w.thisWeek];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _InColumns(
+          title: w.people,
+          titles: titles,
+          rows: [
+            for (final person in team)
+              row(person.id, switch (c.currentTask(person.id)) {
+                final task? => w.text(task.title),
+                null => w.noTimerRunning,
+              }),
+          ],
+        ),
+        _InColumns(
+          title: w.agentsTitle,
+          titles: titles,
+          rows: [
+            for (final agent in agents)
+              row(agent.id, switch (crew.atWork.where((run) => run.who == agent.id).firstOrNull) {
+                final run? => w.text(c.data.tasks.firstWhere((task) => task.id == run.task).title),
+                null => w.agentState(crew.stateOf(agent.id)),
+              }),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// A table on a card, as the hours of the report are.
+class _InColumns extends StatelessWidget {
+  const _InColumns({this.title, required this.titles, required this.rows});
+
+  final String? title;
+  final List<String> titles;
+  final List<GlassTableRow> rows;
+
+  @override
+  Widget build(BuildContext context) => GlassListSection(
+    margin: EdgeInsets.zero,
+    header: stintText(title),
+    children: [
+      Padding(
+        // Its rows keep a card's room beside their words themselves.
+        padding: EdgeInsets.symmetric(vertical: _inset(context).top),
+        child: GlassTable(background: false, columns: [for (final title in titles) GlassTableColumn(label: Text(title))], rows: rows),
+      ),
+    ],
+  );
+}
+
+/// A sign and a name, the first of a table's row.
+class _Named extends StatelessWidget {
+  const _Named(this.sign, this.name, {this.end});
+
+  final Widget sign;
+  final String name;
+  final Widget? end;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 8,
+    children: [
+      ExcludeSemantics(child: sign),
+      Flexible(child: Text(name, overflow: TextOverflow.ellipsis)),
+      ?end,
+    ],
+  );
 }
 
 /// How much of something is used, as a thin line.

@@ -137,6 +137,7 @@ class _Strip extends StatelessWidget {
       semanticLabel: w.workspace,
       index: math.max(0, Place.tabs.indexOf(host.shown.inBar)),
       onChanged: (i) => host.go(Place.tabs[i]),
+      onChosenAgain: () => host.go(host.shown.inBar),
       onShowSidebar: MediaQuery.sizeOf(context).width >= 1024 ? () => host.showSidebar(true) : null,
       showSidebarLabel: w.showSidebar,
       tabs: [for (final place in Place.tabs) GlassTab(label: w.nameOf(place))],

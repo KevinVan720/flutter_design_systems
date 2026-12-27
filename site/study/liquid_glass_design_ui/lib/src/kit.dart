@@ -772,7 +772,7 @@ class _GlassKit extends StudioKit {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [_Ink.talk.at(context).withValues(alpha: 0), _Ink.talk.at(context)],
+                  colors: [_Ink.ground.at(context).withValues(alpha: 0), _Ink.ground.at(context)],
                 ),
               ),
             ),
@@ -932,19 +932,30 @@ class _Search extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: controller,
-    builder: (context, _) => GlassSettings(
-      glass: false,
-      child: GlassSearchField(
-        controller: controller,
-        hintText: hint,
-        clearLabel: clear,
-        onChanged: onChanged,
-        onClose: () {
-          controller.clear();
-          onChanged('');
-        },
-      ),
-    ),
+    builder: (context, _) {
+      void close() {
+        controller.clear();
+        onChanged('');
+      }
+
+      // In a Mac's window a field as those of its forms.
+      if (GlassSizes.isDesktopOf(context)) {
+        return GlassTextField(
+          fieldStyle: GlassTextFieldStyle.bordered,
+          controller: controller,
+          hintText: hint,
+          semanticLabel: hint,
+          textInputAction: TextInputAction.search,
+          leading: Icon(CupertinoIcons.search, size: 14, color: _Ink.secondary.at(context)),
+          trailing: controller.text.isEmpty ? null : _PlainKey(CupertinoIcons.xmark_circle_fill, label: clear, side: 20, quiet: true, onPressed: close),
+          onChanged: onChanged,
+        );
+      }
+      return GlassSettings(
+        glass: false,
+        child: GlassSearchField(controller: controller, hintText: hint, clearLabel: clear, onChanged: onChanged, onClose: close),
+      );
+    },
   );
 }
 

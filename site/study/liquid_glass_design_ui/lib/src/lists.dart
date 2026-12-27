@@ -277,6 +277,8 @@ class _Section extends StatelessWidget {
       children: switch (part) {
         _HasRows() => (part as _HasRows).rowsIn(context),
         Lines(:final lines) => [for (final line in lines) _inCard(context, line)],
+        // A table's rows keep that room beside their words themselves.
+        _HoursTable() => [Padding(padding: EdgeInsets.symmetric(vertical: _inset(context).top), child: part)],
         _ => [Padding(padding: _inset(context), child: part)],
       },
     );

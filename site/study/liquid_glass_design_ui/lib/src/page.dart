@@ -127,12 +127,7 @@ class _PageState extends State<_Page> {
   double _footerHigh = 0;
   _Told? _toTop;
 
-  /// A talk is on white, and so are the columns of the board, whose cards are grey as Reminders' are.
-  _Pair get _ground {
-    final host = context.workspace, w = context.words;
-    final board = !context.isPhone && widget.title == w.tasks && host.c.arrangement == Arrangement.board && !widget.talk;
-    return board || widget.talk && !widget.scroll ? _Ink.talk : _Ink.ground;
-  }
+  _Pair get _ground => widget.talk && !widget.scroll ? _Ink.talk : _Ink.ground;
 
   @override
   void didChangeDependencies() {
@@ -141,9 +136,19 @@ class _PageState extends State<_Page> {
     _toTop = context.workspace.toTop..addListener(_up);
   }
 
+  // The page, or the lists on it where it doesn't scroll itself, as the stages of Tasks don't.
   void _up() {
-    if (!_scroll.hasClients || ModalRoute.isCurrentOf(context) == false) return;
-    unawaited(_scroll.animateTo(0, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic));
+    if (ModalRoute.isCurrentOf(context) == false) return;
+    void visit(Element element) {
+      if (element.widget is EditableText) return;
+      if (element case StatefulElement(state: final ScrollableState list) when list.position.axis == Axis.vertical) {
+        if (list.position.pixels > 0) unawaited(list.position.animateTo(0, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic));
+        return;
+      }
+      element.visitChildren(visit);
+    }
+
+    context.visitChildElements(visit);
   }
 
   @override
@@ -396,6 +401,7 @@ class _Foot extends StatelessWidget {
         semanticLabel: w.workspace,
         index: math.max(0, places.indexOf(host.shown.inBar)),
         onChanged: (i) => host.go(places[i]),
+        onChosenAgain: () => host.go(host.shown.inBar),
         controller: scroll,
         shrinksOnScroll: scroll != null,
         accessory: _Playing(key: host.timerSpot),
