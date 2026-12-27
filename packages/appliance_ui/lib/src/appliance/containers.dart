@@ -672,7 +672,9 @@ class ApplianceDataTable<R> extends StatelessWidget {
               ),
               child: Padding(
                 padding: const EdgeInsetsDirectional.only(
-                  start: _opener - ApplianceSpacing.tight,
+                  // In line with the first cell's words.
+                  start:
+                      _opener - ApplianceSpacing.tight + ApplianceSpacing.small,
                   end: ApplianceSpacing.regular,
                   top: ApplianceSpacing.medium,
                   bottom: ApplianceSpacing.medium,

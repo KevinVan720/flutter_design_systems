@@ -717,7 +717,8 @@ class KeycapDataTable<R> extends StatelessWidget {
                 child: KeycapWell(
                   radius: BorderRadius.circular(theme.radius(RawCorner.small)),
                   padding: const EdgeInsetsDirectional.only(
-                    start: _opener - KeycapSpacing.tight,
+                    // In line with the first cell's words.
+                    start: _opener - KeycapSpacing.tight + KeycapSpacing.small,
                     end: KeycapSpacing.regular,
                     top: KeycapSpacing.medium,
                     bottom: KeycapSpacing.medium,
