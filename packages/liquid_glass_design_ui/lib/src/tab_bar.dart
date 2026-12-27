@@ -1978,12 +1978,14 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
       brightness: bar.brightness,
       tint: bar.tint,
       touch: const GlassTouch.bar(),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(_Places.bar / 2),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            FadeTransition(
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          // The tabs go within the glass as it folds; the circle's sign is whole, a badge that stands over its edge with it.
+          ClipRRect(
+            borderRadius: BorderRadius.circular(_Places.bar / 2),
+            child: FadeTransition(
               opacity: _tabsSeen,
               child: _reached(
                 _onTabs,
@@ -2002,39 +2004,39 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
                 ),
               ),
             ),
-            FadeTransition(
-              opacity: _circleSeen,
-              child: _reached(
-                _onCircle,
-                when: !whole,
-                child: RawButton(
-                  onPressed: choose == null
-                      ? null
-                      : _searching
-                      ? () => choose(_last)
-                      : _grow,
-                  semanticLabel: bar.tabs[shown].label,
-                  builder: (context, states, _) => Ring(
-                    shown: states.contains(WidgetState.focused),
-                    shape: const GlassShape.capsule(),
-                    child: Center(
-                      child: icon == null
-                          ? const SizedBox.shrink()
-                          // With search chosen, the tab chosen before keeps its place uncoloured.
-                          : bar._chosenIcon(
-                              context,
-                              widget.dark,
-                              icon,
-                              chosen: !_searchChosen,
-                              held: !_searchChosen && _heldIn(context, states),
-                            ),
-                    ),
+          ),
+          FadeTransition(
+            opacity: _circleSeen,
+            child: _reached(
+              _onCircle,
+              when: !whole,
+              child: RawButton(
+                onPressed: choose == null
+                    ? null
+                    : _searching
+                    ? () => choose(_last)
+                    : _grow,
+                semanticLabel: bar.tabs[shown].label,
+                builder: (context, states, _) => Ring(
+                  shown: states.contains(WidgetState.focused),
+                  shape: const GlassShape.capsule(),
+                  child: Center(
+                    child: icon == null
+                        ? const SizedBox.shrink()
+                        // With search chosen, the tab chosen before keeps its place uncoloured.
+                        : bar._chosenIcon(
+                            context,
+                            widget.dark,
+                            icon,
+                            chosen: !_searchChosen,
+                            held: !_searchChosen && _heldIn(context, states),
+                          ),
                   ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -4,6 +4,9 @@ It needs ui_core 3.18.
 
 - **A screen reader hears a control's name once** where its `GlassTooltip` says the same: in a browser it heard it twice. While a tooltip shows,
   its words are no longer on the page a second time.
+- **A screen reader reaches a menu that opens on a sheet or in a popover**: a `GlassMenu` or `GlassMenuPicker` there opened, but its rows
+  weren't heard and couldn't be chosen. And once a menu closes, the page is heard again at once, not only after the glass has gone back.
+- **A badge on the chosen tab stays whole when the tab bar shrinks to a circle.** The circle's edge cut it off.
 - **In a browser ⌘, ⇧, ⌥ and ⌃ show from the start**, in your own typeface and in a code block too. They were empty boxes until the browser had
   fetched a font for them.
 

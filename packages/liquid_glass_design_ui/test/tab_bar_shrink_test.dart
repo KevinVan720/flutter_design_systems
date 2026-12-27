@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart' show RenderClipRRect;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,6 +31,7 @@ void main() {
     bool backOnScrollUp = false,
     int rows = 80,
     double tall = 68,
+    int? waiting,
   }) => stage(
     SizedBox.fromSize(
       size: size,
@@ -61,10 +63,20 @@ void main() {
                   return const SizedBox(height: 48, child: Text('Now playing'));
                 },
               ),
-              tabs: const [
-                GlassTab(label: 'Listen', icon: SizedBox.square(dimension: 24)),
-                GlassTab(label: 'Browse', icon: SizedBox.square(dimension: 24)),
+              tabs: [
                 GlassTab(
+                  label: 'Listen',
+                  icon: GlassBadge(
+                    count: waiting ?? 0,
+                    place: GlassBadgePlace.icon,
+                    child: const SizedBox.square(dimension: 24),
+                  ),
+                ),
+                const GlassTab(
+                  label: 'Browse',
+                  icon: SizedBox.square(dimension: 24),
+                ),
+                const GlassTab(
                   label: 'Library',
                   icon: SizedBox.square(dimension: 24),
                 ),
@@ -109,6 +121,24 @@ void main() {
     );
     expect(bar, throwsAssertionError);
     bar(of: page);
+  });
+
+  testWidgets('a badge on the chosen tab is whole on its circle', (t) async {
+    await t.pumpWidget(app(waiting: 3));
+    await drag(t, -200, 300);
+    await t.pumpAndSettle();
+    expect(place, GlassAccessoryPlace.inline);
+    final count = t.renderObject<RenderBox>(find.text('3').last);
+    final words = count.localToGlobal(Offset.zero) & count.size;
+    for (var o = count.parent; o != null; o = o.parent) {
+      if (o is! RenderClipRRect) continue;
+      final clip = (o.borderRadius as BorderRadius).toRRect(
+        o.localToGlobal(Offset.zero) & o.size,
+      );
+      for (final corner in [words.topRight, words.bottomRight]) {
+        expect(clip.contains(corner), isTrue, reason: '$corner in $clip');
+      }
+    }
   });
 
   testWidgets('unless it is asked to, it never shrinks', (t) async {
