@@ -1028,9 +1028,12 @@ class PageRecorder implements ui.SceneBuilder {
     _glass--;
   }
 
+  // [oldLayer] is the layer's of the frame before. [f] is given it and must not hold it: it is kept with the new layer, to be drawn again, and
+  // would keep that frame with it, and so every frame before.
   T _push<T extends ui.EngineLayer>(
     List<Object?> key,
-    T Function(ui.SceneBuilder b, {bool real}) f, {
+    T? oldLayer,
+    T Function(ui.SceneBuilder b, {bool real, T? old}) f, {
     Matrix4? move,
     bool spreads = false,
     bool mixes = false,
@@ -1054,7 +1057,7 @@ class PageRecorder implements ui.SceneBuilder {
       ),
     );
     _glass > 0 ? _glassDepth++ : _depth++;
-    final from = _ops.length - 1, layer = f(_real, real: true);
+    final from = _ops.length - 1, layer = f(_real, real: true, old: oldLayer);
     _spaces.add(
       _Space(
         move == null ? around.matrix : around.matrix.multiplied(move),
@@ -1213,8 +1216,8 @@ class PageRecorder implements ui.SceneBuilder {
     final m = Float64List.fromList(matrix4);
     return _push(
       ['transform', ...m],
-      (b, {real = false}) =>
-          b.pushTransform(m, oldLayer: real ? oldLayer : null),
+      oldLayer,
+      (b, {real = false, old}) => b.pushTransform(m, oldLayer: old),
       move: Matrix4.fromFloat64List(m),
     );
   }
@@ -1226,8 +1229,8 @@ class PageRecorder implements ui.SceneBuilder {
     ui.OffsetEngineLayer? oldLayer,
   }) => _push(
     ['offset', dx, dy],
-    (b, {real = false}) =>
-        b.pushOffset(dx, dy, oldLayer: real ? oldLayer : null),
+    oldLayer,
+    (b, {real = false, old}) => b.pushOffset(dx, dy, oldLayer: old),
     move: Matrix4.translationValues(dx, dy, 0),
   );
 
@@ -1238,11 +1241,9 @@ class PageRecorder implements ui.SceneBuilder {
     ui.ClipRectEngineLayer? oldLayer,
   }) => _push(
     ['rect', rect, clipBehavior],
-    (b, {real = false}) => b.pushClipRect(
-      rect,
-      clipBehavior: clipBehavior,
-      oldLayer: real ? oldLayer : null,
-    ),
+    oldLayer,
+    (b, {real = false, old}) =>
+        b.pushClipRect(rect, clipBehavior: clipBehavior, oldLayer: old),
     clip: rect,
   );
 
@@ -1253,11 +1254,9 @@ class PageRecorder implements ui.SceneBuilder {
     ui.ClipRRectEngineLayer? oldLayer,
   }) => _push(
     ['rrect', rrect, clipBehavior],
-    (b, {real = false}) => b.pushClipRRect(
-      rrect,
-      clipBehavior: clipBehavior,
-      oldLayer: real ? oldLayer : null,
-    ),
+    oldLayer,
+    (b, {real = false, old}) =>
+        b.pushClipRRect(rrect, clipBehavior: clipBehavior, oldLayer: old),
     clip: rrect.outerRect,
   );
 
@@ -1268,10 +1267,11 @@ class PageRecorder implements ui.SceneBuilder {
     ui.ClipRSuperellipseEngineLayer? oldLayer,
   }) => _push(
     ['superellipse', rsuperellipse, clipBehavior],
-    (b, {real = false}) => b.pushClipRSuperellipse(
+    oldLayer,
+    (b, {real = false, old}) => b.pushClipRSuperellipse(
       rsuperellipse,
       clipBehavior: clipBehavior,
-      oldLayer: real ? oldLayer : null,
+      oldLayer: old,
     ),
     clip: rsuperellipse.outerRect,
   );
@@ -1283,11 +1283,9 @@ class PageRecorder implements ui.SceneBuilder {
     ui.ClipPathEngineLayer? oldLayer,
   }) => _push(
     ['path', path, clipBehavior],
-    (b, {real = false}) => b.pushClipPath(
-      path,
-      clipBehavior: clipBehavior,
-      oldLayer: real ? oldLayer : null,
-    ),
+    oldLayer,
+    (b, {real = false, old}) =>
+        b.pushClipPath(path, clipBehavior: clipBehavior, oldLayer: old),
     clip: path.getBounds(),
   );
 
@@ -1298,11 +1296,9 @@ class PageRecorder implements ui.SceneBuilder {
     ui.OpacityEngineLayer? oldLayer,
   }) => _push(
     ['opacity', alpha, offset],
-    (b, {real = false}) => b.pushOpacity(
-      alpha,
-      offset: offset ?? ui.Offset.zero,
-      oldLayer: real ? oldLayer : null,
-    ),
+    oldLayer,
+    (b, {real = false, old}) =>
+        b.pushOpacity(alpha, offset: offset ?? ui.Offset.zero, oldLayer: old),
     move: Matrix4.translationValues(offset?.dx ?? 0, offset?.dy ?? 0, 0),
     mixes: alpha < 255,
   );
@@ -1313,8 +1309,8 @@ class PageRecorder implements ui.SceneBuilder {
     ui.ColorFilterEngineLayer? oldLayer,
   }) => _push(
     ['color', filter],
-    (b, {real = false}) =>
-        b.pushColorFilter(filter, oldLayer: real ? oldLayer : null),
+    oldLayer,
+    (b, {real = false, old}) => b.pushColorFilter(filter, oldLayer: old),
     mixes: true,
   );
 
@@ -1325,11 +1321,9 @@ class PageRecorder implements ui.SceneBuilder {
     ui.ImageFilterEngineLayer? oldLayer,
   }) => _push(
     ['image', filter, offset],
-    (b, {real = false}) => b.pushImageFilter(
-      filter,
-      offset: offset,
-      oldLayer: real ? oldLayer : null,
-    ),
+    oldLayer,
+    (b, {real = false, old}) =>
+        b.pushImageFilter(filter, offset: offset, oldLayer: old),
     move: Matrix4.translationValues(offset.dx, offset.dy, 0),
     spreads: true,
   );
@@ -1342,10 +1336,11 @@ class PageRecorder implements ui.SceneBuilder {
     int? backdropId,
   }) => _push(
     ['backdrop', filter, blendMode],
-    (b, {real = false}) => b.pushBackdropFilter(
+    oldLayer,
+    (b, {real = false, old}) => b.pushBackdropFilter(
       filter,
       blendMode: blendMode,
-      oldLayer: real ? oldLayer : null,
+      oldLayer: old,
       backdropId: real ? backdropId : null,
     ),
     filters: true,
@@ -1360,11 +1355,12 @@ class PageRecorder implements ui.SceneBuilder {
     ui.FilterQuality filterQuality = ui.FilterQuality.low,
   }) => _push(
     ['mask', shader, maskRect, blendMode],
-    (b, {real = false}) => b.pushShaderMask(
+    oldLayer,
+    (b, {real = false, old}) => b.pushShaderMask(
       shader,
       maskRect,
       blendMode,
-      oldLayer: real ? oldLayer : null,
+      oldLayer: old,
       filterQuality: filterQuality,
     ),
     mixes: true,
