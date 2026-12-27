@@ -108,19 +108,6 @@ String _capitals(BuildContext context, String text) =>
 /// [minutes] in whole hours, as a project's hours are counted.
 int _whole(int minutes) => (minutes / 60).round() * 60;
 
-/// [parts] of a sum in whole hours that come to the sum's own whole hours: the
-/// hours left after rounding down go to the parts that lost most.
-List<int> _wholeParts(List<int> parts) {
-  final whole = [for (final part in parts) part ~/ 60];
-  final all = _whole(parts.fold(0, (sum, part) => sum + part)) ~/ 60;
-  final lost = [for (final (i, _) in parts.indexed) i]
-    ..sort((a, b) => (parts[b] % 60).compareTo(parts[a] % 60));
-  for (final i in lost.take(all - whole.fold(0, (sum, part) => sum + part))) {
-    whole[i]++;
-  }
-  return [for (final part in whole) part * 60];
-}
-
 /// A teammate's picture. People are round with their initials in ink, agents a
 /// square stamp in their own ink.
 class _Face extends StatelessWidget {

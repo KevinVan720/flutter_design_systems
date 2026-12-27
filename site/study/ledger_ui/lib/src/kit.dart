@@ -297,9 +297,6 @@ class _LedgerKit extends StudioKit {
   }
 
   @override
-  List<int> partsOf(List<int> minutes) => _wholeParts(minutes);
-
-  @override
   Widget list(
     BuildContext context, {
     String? title,
