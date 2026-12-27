@@ -33,6 +33,8 @@
 - The figures a part writes and says by itself (amounts, counts, percentages, scales, pages) stand in the reader's
   digits with their marks, in Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is
   grouped: 1,284.
+- `FrostedAmountField` takes the reader's own digits and decimal sign (٤٢٫٥ or 42,5) and writes them as 0 to 9 and a
+  point. They were dropped.
 
 ## 5.8.0
 

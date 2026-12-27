@@ -18,6 +18,7 @@ void main() {
     ),
     loadFonts: frostedLoadFonts,
     parts: {
+      'one-time code': () => const FrostedInputOtp(labelText: 'Code'),
       'avatar group': () => const FrostedAvatarGroup([
         'Ana Diaz',
         'Ben Lund',
