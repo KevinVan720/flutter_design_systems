@@ -611,8 +611,9 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
 /// the list moves, not the scrollables around it (a command palette on a
 /// page).
 class RawRowReveal {
-  /// The controller the list scrolls by.
-  final ScrollController controller = ScrollController();
+  /// The controller the list scrolls by. It opens at its highlighted row, never
+  /// at the place a page's list round the field remembers.
+  final ScrollController controller = ScrollController(keepScrollOffset: false);
 
   /// The list's padding, which shows round the row that is revealed: a row's
   /// ring may be drawn there.
