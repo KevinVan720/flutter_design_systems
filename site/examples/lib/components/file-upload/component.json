@@ -4,6 +4,7 @@
   "title": "File upload",
   "lookPreviewHeights": {
     "spectrum": {
+      "previewHeight": 300,
       "phonePreviewHeight": 300
     }
   },

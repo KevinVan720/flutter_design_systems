@@ -5,7 +5,8 @@
   "previewHeight": 330,
   "lookPreviewHeights": {
     "spectrum": {
-      "phonePreviewHeight": 370
+      "previewHeight": 372,
+      "phonePreviewHeight": 372
     }
   },
   "examples": {
