@@ -154,6 +154,15 @@ final Map<String, DocExample> _examples = {
       child: RawTextField(controller: comment),
     );
   },
+  'RawEnterToSend': (context) {
+    final draft = _own(TextEditingController());
+    void send() => draft.clear();
+    return RawEnterToSend(
+      controller: draft,
+      onSend: send,
+      child: RawTextField(controller: draft, maxLines: null),
+    );
+  },
   'RawBoard': (context) => RawBoard<String>(
     columns: const [
       RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']),
