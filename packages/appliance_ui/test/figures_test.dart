@@ -14,6 +14,7 @@ void main() {
     ),
     loadFonts: applianceLoadFonts,
     parts: {
+      'one-time code': () => const ApplianceOtpField(semanticLabel: 'Code'),
       'line chart': () => const ApplianceLineChart(
         labels: ['Mon', 'Tue', 'Wed'],
         series: [
