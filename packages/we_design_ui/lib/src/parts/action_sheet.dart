@@ -1,0 +1,416 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../surface/face.dart';
+import '../surface/surface.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'common.dart';
+import 'opening.dart';
+import 'page.dart';
+import 'select.dart';
+
+/// One choice of a [WeActionSheet].
+///
+/// {@category Overlays}
+@immutable
+class WeSheetAction {
+  /// A choice that reads [label] and does [onPressed].
+  const WeSheetAction(
+    this.label, {
+    required this.onPressed,
+    this.icon,
+    this.isDestructiveAction = false,
+  });
+
+  /// Its words.
+  final String label;
+
+  /// What it does, once the sheet has closed; null turns it off.
+  final VoidCallback? onPressed;
+
+  /// An icon before its words.
+  final Widget? icon;
+
+  /// Whether it destroys something: its words are red.
+  final bool isDestructiveAction;
+}
+
+/// A short list of things to do with one thing: rows from edge to edge at the
+/// window's foot, words in the middle, with Cancel under a grey band.
+/// [showWeActionSheet] shows one.
+///
+/// It is a phone's: in a wide window [showWeActionSheet] shows a menu in its
+/// place, at the pointer or at what was pressed.
+///
+/// {@category Overlays}
+class WeActionSheet extends StatelessWidget {
+  /// A sheet of [actions].
+  const WeActionSheet({
+    super.key,
+    required this.actions,
+    required this.onCancel,
+    this.title,
+    this.message,
+    this.cancelLabel,
+    this.style,
+  });
+
+  /// The choices.
+  final List<WeSheetAction> actions;
+
+  /// Closes it without a choice.
+  final VoidCallback onCancel;
+
+  /// What the choices are about.
+  final Widget? title;
+
+  /// More about it.
+  final Widget? message;
+
+  /// The words on Cancel; the reader's language's when null.
+  final Widget? cancelLabel;
+
+  /// Its look over [WeThemeData.sheetStyle]: the ground, the words and the
+  /// corner.
+  final WeStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, WeTheme.of(context).sheetStyle];
+    final part = WePart(context, layers, const {});
+    final c = part.colors;
+    final head = title != null || message != null;
+    final foot = MediaQuery.paddingOf(context).bottom;
+    final face = part.face(
+      WeFace(
+        fill: c.card,
+        corners: BorderRadius.vertical(
+          top: Radius.circular(part.corners.sheet),
+        ),
+      ),
+    );
+    return WeSurface(
+      face: face,
+      overhang: const EdgeInsets.only(bottom: 24),
+      child: ClipRRect(
+        borderRadius: face.corners!,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (head)
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 56),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 8,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (title case final words?)
+                        Semantics(
+                          header: true,
+                          child: weWords(
+                            words,
+                            style: part.type.caption,
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      if (message case final words?)
+                        weWords(
+                          words,
+                          style: part.type.caption,
+                          textAlign: TextAlign.center,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, action) in actions.indexed)
+                      _Row(
+                        label: Text(action.label),
+                        icon: action.icon,
+                        lined: i > 0 || head,
+                        isDestructiveAction: action.isDestructiveAction,
+                        onPressed: action.onPressed,
+                        layers: layers,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            SizedBox(height: 8, child: ColoredBox(color: c.bar)),
+            _Row(
+              label:
+                  cancelLabel ??
+                  Text(RawWidgetsLocalizations.of(context).cancelButtonLabel),
+              onPressed: onCancel,
+              layers: layers,
+            ),
+            SizedBox(height: foot),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('actions', actions.length))
+      ..add(DiagnosticsProperty<WeStyle>('style', style, defaultValue: null));
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.label,
+    required this.onPressed,
+    required this.layers,
+    this.icon,
+    this.lined = false,
+    this.isDestructiveAction = false,
+  });
+
+  final Widget label;
+  final Widget? icon;
+  final VoidCallback? onPressed;
+  final List<WeStyle?> layers;
+  // Whether a line parts it from what is over it.
+  final bool lined;
+  final bool isDestructiveAction;
+
+  @override
+  Widget build(BuildContext context) => RawButton(
+    onPressed: onPressed,
+    builder: (context, states, _) {
+      final part = WePart(context, [
+        for (final layer in layers) weItemStyle(layer),
+      ], states);
+      final c = part.colors;
+      final ink = part.ink(isDestructiveAction ? c.danger : c.ink);
+      return WePressable(
+        child: Stack(
+          children: [
+            part.surface(
+              WeFace(veil: part.veil, radius: 0, focusGap: -4),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: part.rowHeight),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: weWords(
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (icon case final glyph?) ...[
+                          glyph,
+                          const SizedBox(width: 8),
+                        ],
+                        Flexible(child: label),
+                      ],
+                    ),
+                    style: part.text(part.type.body, ink),
+                    iconSize: 24,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            ),
+            if (lined)
+              const Positioned(top: 0, left: 0, right: 0, child: WeHairline()),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+/// Shows a [WeActionSheet] of [actions] at the window's foot, and in a wide
+/// window a menu where the reader pressed. The one chosen is done once it has
+/// closed.
+///
+/// ```dart
+/// showWeActionSheet(
+///   context: context,
+///   title: const Text('Proof the studio map'),
+///   actions: [
+///     WeSheetAction('Duplicate', onPressed: duplicate),
+///     WeSheetAction(
+///       'Delete',
+///       isDestructiveAction: true,
+///       onPressed: delete,
+///     ),
+///   ],
+/// );
+/// ```
+///
+/// {@category Overlays}
+Future<void> showWeActionSheet({
+  required BuildContext context,
+  required List<WeSheetAction> actions,
+  Widget? title,
+  Widget? message,
+  Widget? cancelLabel,
+  String? semanticLabel,
+  WeStyle? style,
+}) async {
+  final theme = WeOverPage.themeOf(context);
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final chosen = await navigator.push<WeSheetAction>(
+    weIsPhone(context)
+        ? RawBottomSheetRoute<WeSheetAction>(
+            motion: weSheetMotion,
+            closeMotion: weSheetMotion,
+            useSafeArea: true,
+            coversNavigationBar: true,
+            barrierColor: theme.colors.scrim,
+            semanticLabel: semanticLabel,
+            builder: (context, details) => WeTheme(
+              data: theme,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                heightFactor: 1,
+                child: WeActionSheet(
+                  title: title,
+                  message: message,
+                  cancelLabel: cancelLabel,
+                  onCancel: details.close,
+                  style: style,
+                  actions: [
+                    for (final action in actions)
+                      WeSheetAction(
+                        action.label,
+                        icon: action.icon,
+                        isDestructiveAction: action.isDestructiveAction,
+                        onPressed: action.onPressed == null
+                            ? null
+                            : () => Navigator.of(context).pop(action),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          )
+        : PageRouteBuilder<WeSheetAction>(
+            opaque: false,
+            transitionDuration: Duration.zero,
+            reverseTransitionDuration: Duration.zero,
+            pageBuilder: (context, _, _) => WeTheme(
+              data: theme,
+              child: _ActionMenu(
+                actions: actions,
+                place: WePressPlace.of(context),
+                title: title,
+                message: message,
+                semanticLabel: semanticLabel,
+                style: style,
+              ),
+            ),
+          ),
+  );
+  chosen?.onPressed?.call();
+}
+
+// The actions as a menu at [place].
+class _ActionMenu extends StatefulWidget {
+  const _ActionMenu({
+    required this.actions,
+    required this.place,
+    required this.title,
+    required this.message,
+    required this.semanticLabel,
+    required this.style,
+  });
+
+  final List<WeSheetAction> actions;
+  final Offset place;
+  final Widget? title, message;
+  final String? semanticLabel;
+  final WeStyle? style;
+
+  @override
+  State<_ActionMenu> createState() => _ActionMenuState();
+}
+
+class _ActionMenuState extends State<_ActionMenu> {
+  final MenuController _menu = MenuController();
+  late final Offset _place = widget.place;
+  WeSheetAction? _chosen;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _menu.open(position: _place);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final type = WeTheme.of(context).textTheme;
+    final head = [?widget.title, ?widget.message];
+    final entries = [
+      for (final action in widget.actions)
+        WeMenuEntry(
+          label: action.label,
+          leading: action.icon,
+          isDestructiveAction: action.isDestructiveAction,
+          onPressed: action.onPressed == null ? null : () => _chosen = action,
+        ),
+    ];
+    final lined = weLinedEntries(entries);
+    return RawContextMenu(
+      controller: _menu,
+      menuChildren: entries,
+      semanticLabel: widget.semanticLabel,
+      motion: weOpeningMotion,
+      consumeOutsideTaps: true,
+      onOpenChanged: (open) {
+        if (!open && mounted) Navigator.of(context).pop(_chosen);
+      },
+      itemBuilder: (context, entry, level, states) => weMenuEntryRow(
+        entry,
+        states,
+        lined: lined.contains(entry),
+        style: widget.style,
+      ),
+      surfaceBuilder: (context, info, items) => weMenuList(
+        info,
+        [
+          if (head.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: weSide,
+                vertical: 12,
+              ),
+              child: DefaultTextStyle(
+                style: type.caption,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: head,
+                ),
+              ),
+            ),
+            const WeHairline(),
+          ],
+          ...items,
+        ],
+        style: widget.style,
+        width: 274,
+      ),
+      child: const SizedBox.expand(),
+    );
+  }
+}

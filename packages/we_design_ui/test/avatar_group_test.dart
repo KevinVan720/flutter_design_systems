@@ -1,0 +1,19 @@
+// No letter of a name lies under the next face of a group, at any size and any text size.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:we_design_ui/we_design_ui.dart';
+import 'package:ui_core_test/avatar_group.dart';
+
+void main() {
+  setUpAll(weLoadFonts);
+  testAvatarGroup(
+    app: (child) => WeApp(home: child),
+    group: (people, size) => WeAvatarGroup(
+      max: people.length - 2,
+      size: size,
+      children: [
+        for (final person in people)
+          WeAvatar(initials: person.initials, size: size),
+      ],
+    ),
+  );
+}
