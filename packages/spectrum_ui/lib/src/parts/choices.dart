@@ -502,15 +502,24 @@ class SpectrumRadioGroup<T> extends StatelessWidget {
           spacing: direction == Axis.vertical ? part.height - part.line : 16,
           children: [
             for (final option in options)
-              _GroupRadio<T>(
-                option: option,
-                chosen: option == groupValue,
+              SpectrumGroupChoice<T>(
+                value: option,
+                isChosen: option == groupValue,
                 enabled: change != null && (isEnabled?.call(option) ?? true),
-                label:
-                    itemBuilder?.call(context, option) ?? Text(labelOf(option)),
+                layers: [style, SpectrumTheme.of(context).radioStyle],
                 size: own,
-                emphasized: SpectrumFormScope.emphasizedOf(context, emphasized),
-                style: style,
+                builder: (context, part) => spectrumLabelled(
+                  part,
+                  itemBuilder?.call(context, option) ?? Text(labelOf(option)),
+                  spectrumRadioFace(
+                    part,
+                    on: part.isSelected,
+                    emphasized: SpectrumFormScope.emphasizedOf(
+                      context,
+                      emphasized,
+                    ),
+                  ),
+                ),
               ),
           ],
         ),
@@ -544,32 +553,40 @@ class SpectrumRadioGroup<T> extends StatelessWidget {
   }
 }
 
-// One radio of the RadioGroup above it: the group moves the focus and the
-// choice with the arrow keys.
-class _GroupRadio<T> extends StatefulWidget {
-  const _GroupRadio({
-    required this.option,
-    required this.chosen,
+/// One choice of the [RadioGroup] above it: the group moves the focus and the
+/// choice with the arrow keys. Not exported.
+class SpectrumGroupChoice<T> extends StatefulWidget {
+  /// The choice of [value], drawn by [builder].
+  const SpectrumGroupChoice({
+    super.key,
+    required this.value,
+    required this.isChosen,
     required this.enabled,
-    required this.label,
+    required this.layers,
     required this.size,
-    required this.emphasized,
-    required this.style,
+    required this.builder,
   });
 
-  final T option;
-  final bool chosen;
-  final bool enabled;
-  final Widget label;
+  /// What it chooses.
+  final T value;
+
+  /// Whether it is the one chosen, and whether it can be.
+  final bool isChosen, enabled;
+
+  /// Its styles, the first wins.
+  final List<SpectrumStyle?> layers;
+
+  /// How large it is.
   final SpectrumSize size;
-  final bool emphasized;
-  final SpectrumStyle? style;
+
+  /// Draws it at its states.
+  final Widget Function(BuildContext context, SpectrumPart part) builder;
 
   @override
-  State<_GroupRadio<T>> createState() => _GroupRadioState<T>();
+  State<SpectrumGroupChoice<T>> createState() => _SpectrumGroupChoiceState<T>();
 }
 
-class _GroupRadioState<T> extends State<_GroupRadio<T>> {
+class _SpectrumGroupChoiceState<T> extends State<SpectrumGroupChoice<T>> {
   final FocusNode _node = FocusNode();
   late final RawFocusShown _ring;
   bool _over = false;
@@ -595,55 +612,46 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final layers = [widget.style, SpectrumTheme.of(context).radioStyle];
     final group = RadioGroup.maybeOf<T>(context);
     final wrong = RawInputDecorator.isErrorOf(context);
     return MergeSemantics(
       child: RawRadio<T>(
-        value: widget.option,
+        value: widget.value,
         mouseCursor: WidgetStateMouseCursor.resolveWith(
-          (_) => SpectrumPart.cursor(layers, enabled: widget.enabled),
+          (_) => SpectrumPart.cursor(widget.layers, enabled: widget.enabled),
         ),
         toggleable: false,
         focusNode: _node,
         autofocus: false,
         groupRegistry: group,
         enabled: widget.enabled && group != null,
-        builder: (context, radio) {
-          final part = SpectrumPart(context, layers, {
-            // A ring for the keyboard alone, and a pointer's look at once, also
-            // before the first click.
-            ...radio.states.difference(const {
-              WidgetState.hovered,
-              WidgetState.focused,
-            }),
-            if (_over && widget.enabled) WidgetState.hovered,
-            if (_ring.value) WidgetState.focused,
-            if (radio.downPosition != null) WidgetState.pressed,
-            if (widget.chosen) WidgetState.selected,
-            if (wrong) WidgetState.error,
-          }, size: widget.size);
-          return Semantics(
-            validationResult: wrong
-                ? SemanticsValidationResult.invalid
-                : SemanticsValidationResult.none,
-            // The ring, its words and the room between them take the press.
-            child: MouseRegion(
-              onEnter: (_) => setState(() => _over = true),
-              onExit: (_) => setState(() => _over = false),
-              hitTestBehavior: HitTestBehavior.opaque,
-              child: spectrumLabelled(
-                part,
-                widget.label,
-                spectrumRadioFace(
-                  part,
-                  on: widget.chosen,
-                  emphasized: widget.emphasized,
-                ),
-              ),
+        builder: (context, radio) => Semantics(
+          validationResult: wrong
+              ? SemanticsValidationResult.invalid
+              : SemanticsValidationResult.none,
+          // All of it takes the press, the room between its pieces too.
+          child: MouseRegion(
+            onEnter: (_) => setState(() => _over = true),
+            onExit: (_) => setState(() => _over = false),
+            hitTestBehavior: HitTestBehavior.opaque,
+            child: widget.builder(
+              context,
+              SpectrumPart(context, widget.layers, {
+                // A ring for the keyboard alone, and a pointer's look at once,
+                // also before the first click.
+                ...radio.states.difference(const {
+                  WidgetState.hovered,
+                  WidgetState.focused,
+                }),
+                if (_over && widget.enabled) WidgetState.hovered,
+                if (_ring.value) WidgetState.focused,
+                if (radio.downPosition != null) WidgetState.pressed,
+                if (widget.isChosen) WidgetState.selected,
+                if (wrong) WidgetState.error,
+              }, size: widget.size),
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }

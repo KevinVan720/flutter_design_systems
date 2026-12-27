@@ -293,6 +293,101 @@ final Map<String, Widget Function()> everyPart = {
       SpectrumDivider(size: SpectrumDividerSize.l),
     ],
   ),
+  'accordion': () => const SpectrumAccordion<int>(
+    initiallyExpanded: {1},
+    children: [
+      SpectrumDisclosure(
+        value: 1,
+        title: Text('Hours'),
+        trailing: SpectrumActionButton(
+          onPressed: none,
+          size: SpectrumSize.s,
+          child: Text('Edit'),
+        ),
+        child: Text('They are counted by the quarter.'),
+      ),
+      SpectrumDisclosure(
+        value: 2,
+        title: Text('Invoices'),
+        child: Text('They go out on the first of the month.'),
+      ),
+    ],
+  ),
+  'breadcrumbs': () => const SpectrumBreadcrumbs(
+    crumbs: [
+      SpectrumCrumb(label: 'Projects', onPressed: none),
+      SpectrumCrumb(label: 'City museum', onPressed: none),
+      SpectrumCrumb(label: 'Harbour film', onPressed: none),
+      SpectrumCrumb(label: 'Second cut'),
+    ],
+  ),
+  'select boxes': () => const SpectrumSelectBoxes<int>(
+    semanticLabel: 'What for',
+    boxes: [
+      SpectrumSelectBox(
+        value: 1,
+        label: 'Travel',
+        illustration: SpectrumIllustration(SpectrumIllustrations.paperairplane),
+      ),
+      SpectrumSelectBox(value: 2, label: 'Office'),
+    ],
+    value: 1,
+    onChanged: any,
+  ),
+  'several select boxes': () => const SpectrumSelectBoxes<int>.multiple(
+    semanticLabel: 'What for',
+    direction: Axis.horizontal,
+    boxes: [
+      SpectrumSelectBox(
+        value: 1,
+        label: 'Travel',
+        description: 'Trains, hotels and meals on the way',
+        illustration: SpectrumIllustration(SpectrumIllustrations.paperairplane),
+      ),
+      SpectrumSelectBox(value: 2, label: 'Office'),
+    ],
+    selected: {1},
+    onSelectionChanged: any,
+  ),
+  'illustrated message': () => const SpectrumIllustratedMessage(
+    illustration: SpectrumIllustration(SpectrumIllustrations.noSearchResults),
+    title: Text('Nothing found'),
+    message: Text('Try another word.'),
+    actions: [SpectrumButton(onPressed: none, child: Text('Show all'))],
+  ),
+  'drop zone': () => const SpectrumDropZone(
+    child: SpectrumIllustratedMessage(
+      illustration: SpectrumIllustration(SpectrumIllustrations.cloudUpload),
+      title: Text('Drop your receipts'),
+      actions: [SpectrumButton(onPressed: none, child: Text('Choose files'))],
+    ),
+  ),
+  'skeleton': () => const Column(
+    spacing: 8,
+    children: [
+      SpectrumSkeleton(semanticLabel: 'Loading'),
+      SpectrumSkeleton.text(),
+      SpectrumSkeleton.circle(),
+    ],
+  ),
+  'contextual help': () => const SpectrumContextualHelp(
+    title: Text('How hours are counted'),
+    message: Text('By the quarter, from the first note of the day.'),
+  ),
+  'popover': () => SpectrumPopover(
+    semanticLabel: 'Filter',
+    builder: (context, anchor) => SpectrumActionButton(
+      onPressed: anchor.toggle,
+      child: const Text('Filter'),
+    ),
+    content: (context, close) => const Text('Only open tasks'),
+  ),
+  'counter and media': () => const Column(
+    children: [
+      SpectrumCounter(value: 1204),
+      SpectrumMedia(aspectRatio: 2, caption: Text('The harbour at six')),
+    ],
+  ),
 };
 
 /// Each part that opens over the page, by its name.

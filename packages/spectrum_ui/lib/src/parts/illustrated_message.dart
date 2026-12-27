@@ -1,0 +1,179 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
+import '../theme/scale.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'common.dart';
+
+/// A picture, a title and a line: a page with nothing on it yet, a search that
+/// found nothing, something that did not load.
+///
+/// ```dart
+/// SpectrumIllustratedMessage(
+///   illustration: const SpectrumIllustration(SpectrumIllustrations.document),
+///   title: const Text('No invoices yet'),
+///   message: const Text('They come here once the first hours are sent.'),
+///   actions: [
+///     SpectrumButton(onPressed: create, child: const Text('New invoice')),
+///   ],
+/// )
+/// ```
+///
+/// {@category Feedback}
+class SpectrumIllustratedMessage extends StatelessWidget {
+  /// A message that starts with [title].
+  const SpectrumIllustratedMessage({
+    super.key,
+    required this.title,
+    this.message,
+    this.illustration,
+    this.actions = const [],
+    this.size = SpectrumSize.m,
+    this.direction = Axis.vertical,
+    this.style,
+  });
+
+  /// The title.
+  final Widget title;
+
+  /// A line or two under it.
+  final Widget? message;
+
+  /// The picture, a `SpectrumIllustration`: 96 wide, 48 in a small message.
+  final Widget? illustration;
+
+  /// Buttons under the words.
+  final List<Widget> actions;
+
+  /// How large it is.
+  final SpectrumSize size;
+
+  /// The picture over the words, or before them.
+  final Axis direction;
+
+  /// Its look over [SpectrumThemeData.illustratedMessageStyle]: the title, the
+  /// picture ([SpectrumStyle.iconColor]) and the padding.
+  final SpectrumStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = SpectrumPart(
+      context,
+      [style, SpectrumTheme.of(context).illustratedMessageStyle],
+      const {},
+      size: size,
+    );
+    final c = part.colors;
+    final small = size.index <= SpectrumSize.s.index;
+    final large = size.index >= SpectrumSize.l.index;
+    final down = direction == Axis.vertical;
+    final align = down ? TextAlign.center : TextAlign.start;
+    final words = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: down
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: DefaultTextStyle(
+            style: part.text(
+              small
+                  ? part.type.title.m
+                  : large
+                  ? part.type.title.xxl
+                  : part.type.title.xl,
+              part.ink(c.heading),
+            ),
+            textAlign: align,
+            child: title,
+          ),
+        ),
+        if (message case final more?) ...[
+          const SizedBox(height: 4),
+          DefaultTextStyle(
+            style: (small ? part.type.body.xs : part.type.body.s).copyWith(
+              color: c.body,
+            ),
+            textAlign: align,
+            child: more,
+          ),
+        ],
+        if (actions.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Wrap(
+            alignment: down ? WrapAlignment.center : WrapAlignment.start,
+            spacing: 12,
+            runSpacing: 12,
+            children: actions,
+          ),
+        ],
+      ],
+    );
+    final picture = switch (illustration) {
+      final own? => IconTheme.merge(
+        data: IconThemeData(
+          size:
+              part.look.iconSize ??
+              (small
+                  ? 48
+                  : large
+                  ? 160
+                  : 96),
+          color: part.iconInk(c.body),
+        ),
+        child: own,
+      ),
+      null => null,
+    };
+    // A node of its own: heard with what is round it, its words would change
+    // the group that holds them, and on the web a search field in that group
+    // would lose the keyboard as they come.
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: down ? 380 : 528),
+          child: Padding(
+            padding: part.padding(EdgeInsets.zero),
+            child: down
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (picture != null) ...[
+                        picture,
+                        SizedBox(height: large ? 8 : 12),
+                      ],
+                      words,
+                    ],
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (picture != null) ...[
+                        picture,
+                        const SizedBox(width: 12),
+                      ],
+                      Flexible(child: words),
+                    ],
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('actions', actions.length))
+      ..add(EnumProperty<SpectrumSize>('size', size, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
+      );
+  }
+}

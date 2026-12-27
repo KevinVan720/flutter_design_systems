@@ -7,11 +7,18 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
 
-const RawPopoverPlacement _placement = RawPopoverPlacement(
-  gap: 8,
+RawPopoverPlacement _placementOf({
+  required bool arrow,
+  required double width,
+  required RawPopoverAlign align,
+  RawPopoverSide side = RawPopoverSide.below,
+}) => RawPopoverPlacement(
+  side: side,
+  align: align,
+  gap: arrow ? 16 : 8,
   margin: 12,
   matchAnchorWidth: false,
-  maxWidth: 360,
+  maxWidth: width,
   preferredExtent: 240,
 );
 
@@ -42,7 +49,10 @@ class SpectrumPopover extends StatelessWidget {
     required this.builder,
     required this.content,
     this.semanticLabel,
-    this.width = 320,
+    this.placement = SpectrumPlacement.bottom,
+    this.width = 336,
+    this.showsArrow = true,
+    this.padding = const EdgeInsets.all(8),
     this.style,
   });
 
@@ -55,8 +65,18 @@ class SpectrumPopover extends StatelessWidget {
   /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// How wide it is at most.
+  /// Where it stands; across the button where there is no room.
+  final SpectrumPlacement placement;
+
+  /// How wide it is at most: 336, 416 or 576 in Spectrum.
   final double width;
+
+  /// Whether an arrow points at the button; without one it stands nearer, at the
+  /// button's start.
+  final bool showsArrow;
+
+  /// The room round what is on it.
+  final EdgeInsetsGeometry padding;
 
   /// Its look over [SpectrumThemeData.popoverStyle]: the piece, the
   /// words, the corner and the padding.
@@ -66,7 +86,12 @@ class SpectrumPopover extends StatelessWidget {
   Widget build(BuildContext context) => RawPopover(
     motion: spectrumOpeningMotion,
     semanticLabel: semanticLabel,
-    placement: _placement,
+    placement: _placementOf(
+      arrow: showsArrow,
+      width: width,
+      side: spectrumSideOf(placement),
+      align: showsArrow ? RawPopoverAlign.center : RawPopoverAlign.start,
+    ),
     anchorBuilder: (context, anchor) =>
         SpectrumOpener(isOpen: anchor.isOpen, child: builder(context, anchor)),
     overlayBuilder: (context, info) => ConstrainedBox(
@@ -76,8 +101,9 @@ class SpectrumPopover extends StatelessWidget {
       ),
       child: SpectrumFloating(
         info: info,
+        showsArrow: showsArrow,
         layers: [style, SpectrumTheme.of(context).popoverStyle],
-        padding: const EdgeInsets.all(8),
+        padding: padding,
         child: RawScrollingBody(
           minChildHeight: MediaQuery.textScalerOf(context).scale(40) + 40,
           childMayScroll: true,
@@ -92,7 +118,8 @@ class SpectrumPopover extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(DoubleProperty('width', width, defaultValue: 320.0))
+      ..add(DoubleProperty('width', width, defaultValue: 336.0))
+      ..add(FlagProperty('showsArrow', value: showsArrow, ifFalse: 'no arrow'))
       ..add(
         DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
       );
@@ -140,7 +167,11 @@ class SpectrumHoverCard extends StatelessWidget {
     motion: spectrumOpeningMotion,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
-    placement: _placement,
+    placement: _placementOf(
+      arrow: false,
+      width: width,
+      align: RawPopoverAlign.start,
+    ),
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => ConstrainedBox(
       constraints: BoxConstraints(

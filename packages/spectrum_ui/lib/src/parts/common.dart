@@ -43,6 +43,17 @@ class SpectrumPart {
   /// The reading direction.
   final TextDirection direction;
 
+  SpectrumPart._still(SpectrumPart of)
+    : states = of.states.difference(const {WidgetState.focused}),
+      size = of.size,
+      theme = of.theme,
+      look = const RawStyleOf([], {}),
+      direction = of.direction;
+
+  /// It without its style and its ring: for a box or a mark on it that is drawn
+  /// as itself.
+  SpectrumPart get still => SpectrumPart._still(this);
+
   /// The colours.
   SpectrumColors get colors => theme.colors;
 

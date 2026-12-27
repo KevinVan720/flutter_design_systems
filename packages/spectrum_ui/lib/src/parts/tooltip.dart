@@ -33,7 +33,7 @@ class SpectrumTooltip extends StatelessWidget {
     super.key,
     this.message,
     this.richMessage,
-    this.side = RawPopoverSide.above,
+    this.placement = SpectrumPlacement.top,
     this.wait = const Duration(milliseconds: 1500),
     this.style,
     required this.child,
@@ -49,7 +49,7 @@ class SpectrumTooltip extends StatelessWidget {
   final Widget? richMessage;
 
   /// Where it stands; across the control where there is no room.
-  final RawPopoverSide side;
+  final SpectrumPlacement placement;
 
   /// How long a pointer has to rest on the control.
   final Duration wait;
@@ -65,7 +65,7 @@ class SpectrumTooltip extends StatelessWidget {
   Widget build(BuildContext context) => MergeSemantics(
     child: RawTooltipPlacement(
       placement: RawPopoverPlacement(
-        side: side,
+        side: spectrumSideOf(placement),
         align: RawPopoverAlign.center,
         gap: 4,
         margin: 12,
@@ -92,7 +92,7 @@ class SpectrumTooltip extends StatelessWidget {
     );
     final c = part.colors;
     final fill = part.look.backgroundColor ?? c.body;
-    final at = RawTooltipPlacement.sideOf(context) ?? side;
+    final at = RawTooltipPlacement.sideOf(context) ?? spectrumSideOf(placement);
     final ltr = part.direction == TextDirection.ltr;
     // How far the tip of the arrow stands out of the box.
     const tip = 5.0;

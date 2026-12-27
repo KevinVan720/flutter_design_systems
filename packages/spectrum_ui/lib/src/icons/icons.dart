@@ -2,9 +2,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'icon_data.dart';
+import 'illustration_data.dart';
 import 'marks.dart';
 
 export 'icon_data.dart';
+export 'illustration_data.dart';
 
 /// The glyphs ui_core's parts draw in Spectrum.
 final RawGlyphs spectrumGlyphs = RawGlyphs({
@@ -95,6 +97,59 @@ class SpectrumIcon extends StatelessWidget {
       applyTextScaling: applyTextScaling,
     ),
   );
+}
+
+/// Draws a [SpectrumIllustrationData] in the [IconTheme]'s colour: over the
+/// words of an empty page, in a box to drop files on.
+///
+/// ```dart
+/// const SpectrumIllustration(SpectrumIllustrations.noSearchResults)
+/// ```
+///
+/// {@category Icons}
+class SpectrumIllustration extends StatelessWidget {
+  /// Draws [illustration] [size] wide.
+  const SpectrumIllustration(
+    this.illustration, {
+    super.key,
+    this.size,
+    this.color,
+    this.semanticLabel,
+  });
+
+  /// The picture.
+  final SpectrumIllustrationData illustration;
+
+  /// How wide it is; the [IconTheme]'s size when null. Under 72 it takes the
+  /// drawing for a small place.
+  final double? size;
+
+  /// Its colour; the [IconTheme]'s when null.
+  final Color? color;
+
+  /// What a screen reader hears; nothing when null.
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final width = size ?? IconTheme.of(context).size ?? 96;
+    final isSmall = width < 72;
+    return Semantics(
+      label: semanticLabel,
+      image: semanticLabel != null,
+      excludeSemantics: semanticLabel == null,
+      child: _Shape(
+        path: spectrumIconPath(
+          isSmall ? illustration.small : illustration.medium,
+        )..fillType = PathFillType.evenOdd,
+        box: isSmall ? 48 : 96,
+        size: width,
+        color: color,
+        directional: false,
+        applyTextScaling: false,
+      ),
+    );
+  }
 }
 
 /// Draws one of the small [mark]s of a control, a quarter larger at a finger's

@@ -10,16 +10,23 @@ import '../parts/badge.dart';
 import '../parts/button.dart';
 import '../parts/card.dart';
 import '../parts/choices.dart';
+import '../parts/counter.dart';
 import '../parts/dialog.dart';
+import '../parts/disclosure.dart';
+import '../parts/drop_zone.dart';
+import '../parts/illustrated_message.dart';
 import '../parts/inline_alert.dart';
 import '../parts/link.dart';
 import '../parts/list.dart';
+import '../parts/media.dart';
 import '../parts/menu.dart';
 import '../parts/meter.dart';
 import '../parts/picker.dart';
 import '../parts/popover.dart';
 import '../parts/progress.dart';
 import '../parts/segmented_control.dart';
+import '../parts/select_boxes.dart';
+import '../parts/skeleton.dart';
 import '../parts/status_light.dart';
 import '../parts/tabs.dart';
 import '../parts/tag.dart';
@@ -84,6 +91,13 @@ class SpectrumThemeData with Diagnosticable {
     this.tagStyle,
     this.tooltipStyle,
     this.inlineAlertStyle,
+    this.disclosureStyle,
+    this.illustratedMessageStyle,
+    this.dropZoneStyle,
+    this.skeletonStyle,
+    this.counterStyle,
+    this.mediaStyle,
+    this.selectBoxStyle,
   }) : glyphs = glyphs ?? spectrumGlyphs;
 
   /// The light look. [accent] is one of Spectrum's hues, or
@@ -124,6 +138,13 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? tagStyle,
     SpectrumStyle? tooltipStyle,
     SpectrumStyle? inlineAlertStyle,
+    SpectrumStyle? disclosureStyle,
+    SpectrumStyle? illustratedMessageStyle,
+    SpectrumStyle? dropZoneStyle,
+    SpectrumStyle? skeletonStyle,
+    SpectrumStyle? counterStyle,
+    SpectrumStyle? mediaStyle,
+    SpectrumStyle? selectBoxStyle,
   }) {
     assert(
       accent == null || accentColor == null,
@@ -172,6 +193,13 @@ class SpectrumThemeData with Diagnosticable {
       tagStyle: tagStyle,
       tooltipStyle: tooltipStyle,
       inlineAlertStyle: inlineAlertStyle,
+      disclosureStyle: disclosureStyle,
+      illustratedMessageStyle: illustratedMessageStyle,
+      dropZoneStyle: dropZoneStyle,
+      skeletonStyle: skeletonStyle,
+      counterStyle: counterStyle,
+      mediaStyle: mediaStyle,
+      selectBoxStyle: selectBoxStyle,
     );
   }
 
@@ -210,6 +238,13 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? tagStyle,
     SpectrumStyle? tooltipStyle,
     SpectrumStyle? inlineAlertStyle,
+    SpectrumStyle? disclosureStyle,
+    SpectrumStyle? illustratedMessageStyle,
+    SpectrumStyle? dropZoneStyle,
+    SpectrumStyle? skeletonStyle,
+    SpectrumStyle? counterStyle,
+    SpectrumStyle? mediaStyle,
+    SpectrumStyle? selectBoxStyle,
   }) {
     assert(
       accent == null || accentColor == null,
@@ -258,6 +293,13 @@ class SpectrumThemeData with Diagnosticable {
       tagStyle: tagStyle,
       tooltipStyle: tooltipStyle,
       inlineAlertStyle: inlineAlertStyle,
+      disclosureStyle: disclosureStyle,
+      illustratedMessageStyle: illustratedMessageStyle,
+      dropZoneStyle: dropZoneStyle,
+      skeletonStyle: skeletonStyle,
+      counterStyle: counterStyle,
+      mediaStyle: mediaStyle,
+      selectBoxStyle: selectBoxStyle,
     );
   }
 
@@ -354,6 +396,27 @@ class SpectrumThemeData with Diagnosticable {
   /// Every [SpectrumInlineAlert]'s look.
   final SpectrumStyle? inlineAlertStyle;
 
+  /// Every [SpectrumDisclosure]'s title's look.
+  final SpectrumStyle? disclosureStyle;
+
+  /// Every [SpectrumIllustratedMessage]'s look.
+  final SpectrumStyle? illustratedMessageStyle;
+
+  /// Every [SpectrumDropZone]'s look.
+  final SpectrumStyle? dropZoneStyle;
+
+  /// Every [SpectrumSkeleton]'s look.
+  final SpectrumStyle? skeletonStyle;
+
+  /// How every [SpectrumCounter] moves look.
+  final SpectrumStyle? counterStyle;
+
+  /// Every [SpectrumMedia]'s look.
+  final SpectrumStyle? mediaStyle;
+
+  /// Every box's of a [SpectrumSelectBoxes] look.
+  final SpectrumStyle? selectBoxStyle;
+
   /// Whether this is the dark look.
   bool get isDark => colors.isDark;
 
@@ -390,6 +453,13 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? tagStyle,
     SpectrumStyle? tooltipStyle,
     SpectrumStyle? inlineAlertStyle,
+    SpectrumStyle? disclosureStyle,
+    SpectrumStyle? illustratedMessageStyle,
+    SpectrumStyle? dropZoneStyle,
+    SpectrumStyle? skeletonStyle,
+    SpectrumStyle? counterStyle,
+    SpectrumStyle? mediaStyle,
+    SpectrumStyle? selectBoxStyle,
   }) => SpectrumThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -422,6 +492,14 @@ class SpectrumThemeData with Diagnosticable {
     tagStyle: tagStyle ?? this.tagStyle,
     tooltipStyle: tooltipStyle ?? this.tooltipStyle,
     inlineAlertStyle: inlineAlertStyle ?? this.inlineAlertStyle,
+    disclosureStyle: disclosureStyle ?? this.disclosureStyle,
+    illustratedMessageStyle:
+        illustratedMessageStyle ?? this.illustratedMessageStyle,
+    dropZoneStyle: dropZoneStyle ?? this.dropZoneStyle,
+    skeletonStyle: skeletonStyle ?? this.skeletonStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    mediaStyle: mediaStyle ?? this.mediaStyle,
+    selectBoxStyle: selectBoxStyle ?? this.selectBoxStyle,
   );
 
   /// Between [a] and [b], for a change of theme that takes a while.
@@ -469,6 +547,13 @@ class SpectrumThemeData with Diagnosticable {
     tagStyle,
     tooltipStyle,
     inlineAlertStyle,
+    disclosureStyle,
+    illustratedMessageStyle,
+    dropZoneStyle,
+    skeletonStyle,
+    counterStyle,
+    mediaStyle,
+    selectBoxStyle,
   ];
 
   @override

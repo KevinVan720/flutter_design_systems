@@ -9,29 +9,43 @@ export 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 export 'src/app.dart';
 export 'src/icons/icons.dart'
-    show SpectrumIcon, SpectrumIconData, SpectrumIcons;
+    show
+        SpectrumIcon,
+        SpectrumIconData,
+        SpectrumIcons,
+        SpectrumIllustration,
+        SpectrumIllustrationData,
+        SpectrumIllustrations;
 export 'src/page_route.dart';
 export 'src/parts/action_button.dart' hide spectrumToolBox;
 export 'src/parts/action_group.dart' hide SpectrumToolSpot;
 export 'src/parts/avatar.dart';
 export 'src/parts/badge.dart';
+export 'src/parts/breadcrumbs.dart';
 export 'src/parts/button.dart' hide SpectrumPending, spectrumLabel;
 export 'src/parts/card.dart';
 export 'src/parts/checkbox_group.dart';
 export 'src/parts/choices.dart'
     show SpectrumCheckbox, SpectrumRadio, SpectrumRadioGroup, SpectrumSwitch;
 export 'src/parts/combo_box.dart';
+export 'src/parts/contextual_help.dart';
+export 'src/parts/counter.dart';
 export 'src/parts/dialog.dart';
+export 'src/parts/disclosure.dart';
 export 'src/parts/divider.dart';
+export 'src/parts/drop_zone.dart';
 export 'src/parts/field.dart'
     show SpectrumField, SpectrumForm, SpectrumLabelPosition;
+export 'src/parts/illustrated_message.dart';
 export 'src/parts/inline_alert.dart';
 export 'src/parts/kbd.dart';
 export 'src/parts/link.dart';
 export 'src/parts/list.dart' hide SpectrumRowPlace;
+export 'src/parts/media.dart';
 export 'src/parts/menu.dart' show SpectrumMenu, SpectrumMenuEntry;
 export 'src/parts/meter.dart';
 export 'src/parts/number_field.dart';
+export 'src/parts/opening.dart' show SpectrumPlacement;
 export 'src/parts/page_order.dart' show SpectrumTraversalPolicy;
 export 'src/parts/password_field.dart';
 export 'src/parts/picker.dart' show SpectrumPicker, SpectrumPickerItem;
@@ -40,6 +54,8 @@ export 'src/parts/progress.dart' hide SpectrumBar;
 export 'src/parts/scroll_behavior.dart';
 export 'src/parts/search_field.dart';
 export 'src/parts/segmented_control.dart';
+export 'src/parts/select_boxes.dart';
+export 'src/parts/skeleton.dart';
 export 'src/parts/status_light.dart';
 export 'src/parts/tabs.dart' hide SpectrumSurfaceRing;
 export 'src/parts/tag.dart';
