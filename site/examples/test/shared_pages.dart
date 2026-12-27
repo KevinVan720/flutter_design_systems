@@ -4,6 +4,7 @@
 const sharedPages = {
   'ant',
   'cupertino',
+  'cyberdeck',
   'frosted',
   'hyper',
   'material',

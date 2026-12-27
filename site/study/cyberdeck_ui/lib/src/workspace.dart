@@ -1,446 +1,216 @@
 part of '../stint_cyberdeck.dart';
 
-const _places = [
-  LucideIcons.sun,
-  LucideIcons.listChecks,
-  LucideIcons.folderKanban,
-  LucideIcons.clock3,
-  LucideIcons.sparkles,
-  LucideIcons.settings2,
-];
+extension _Look on BuildContext {
+  /// The app round the page, as Cyberpunk has it.
+  _WorkspaceState get workspace => host as _WorkspaceState;
+  CyberdeckThemeData get look => CyberdeckTheme.of(this);
+  CyberdeckColors get colors => look.colors;
+  bool get isDark => colors.brightness == Brightness.dark;
 
-class _WorkspaceState extends State<_Workspace> {
-  // The list's and the open task's notices, each in its pane side by side.
-  late final notices = PaneNotices((pane) => CyberdeckToaster(child: pane));
+  /// What is lit: the fill's colour, on a pale page its darker edge.
+  Color get lit => isDark ? colors.fill : colors.fillEdge;
+
+  /// [words] as the look's labels are lettered.
+  String capitals(String words) => look.textTheme.lettering.capitals
+      ? upperCaseFor(words, Localizations.maybeLocaleOf(this))
+      : words;
+}
+
+/// The studio is a net, and Stint is Maya's deck into it: Today draws who is
+/// wired to which project at this moment, her timer is her own wire, and what
+/// needs her breaks in as an alert.
+class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
+  @override
   StintController get c => widget.model;
-  StintWords get w => c.words;
-  CyberdeckThemeData get theme => CyberdeckTheme.of(context);
-  final search = TextEditingController();
-  final taskNavigator = GlobalKey<NavigatorState>();
-  final projectNavigator = GlobalKey<NavigatorState>();
+  @override
+  StudioKit get kit => const _CyberKit();
 
-  /// Projects and Team are two pages with one control over them: under this key
-  /// it goes from one to the other, so its mark moves rather than starts anew.
-  final projectTabs = GlobalKey();
-  late final projectTree = ProjectTree(c, RawTreeController<String>.new);
-  late final budget = BudgetText(c);
-  bool deciding = false;
+  final _page = GlobalKey();
 
   // What the tour points at on Today.
-  final timerSpot = GlobalKey(),
+  final needsSpot = GlobalKey(),
+      timerSpot = GlobalKey(),
       planSpot = GlobalKey(),
-      weekSpot = GlobalKey(),
       commandSpot = GlobalKey();
 
-  /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
-  /// "Ctrl+S" elsewhere.
-  String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
+  double get _width => MediaQuery.sizeOf(context).width;
 
+  /// Whether the window is a phone's: one page, the places at its foot.
+  bool get phone => _width < 600;
+
+  /// Whether the places stand at the window's side in words, and the projects
+  /// and the chats under them.
+  bool get wide => _width >= _wideWidth;
   @override
-  void dispose() {
-    search.dispose();
-    projectTree.dispose();
-    budget.dispose();
-    super.dispose();
-  }
+  bool get beside => wide;
 
-  Future<bool> mayLeave() async {
-    if (c.draft?.dirty != true) return true;
-    if (deciding) return false;
-    deciding = true;
-    try {
-      final choice = await showCyberdeckDialog<bool>(
-        context: context,
-        builder: (ctx) => CyberdeckDialog(
-          title: Text(w.dirty),
-          content: Text(w.leaveMessage),
-          actions: [
-            CyberdeckButton.text(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(w.cancel),
-            ),
-            // Discard throws the edits away: an outlined key in the danger
-            // ink, never the fill.
-            CyberdeckButton(
-              isDestructiveAction: true,
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(w.discard),
-            ),
-            CyberdeckButton.primary(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(w.save),
-            ),
-          ],
-        ),
-      );
-      return mounted && choice != null && (!choice || c.saveTask());
-    } finally {
-      deciding = false;
-    }
-  }
-
-  Future<void> go(Place place) async {
-    if (!await mayLeave() || !mounted) return;
-    if (c.draft != null) {
-      c.openTask(null);
-      await WidgetsBinding.instance.endOfFrame;
-    }
-    if (mounted) c.navigate(place);
-  }
-
-  Future<void> open(Task task) async {
-    if (c.draft?.task.id != task.id && await mayLeave() && mounted) {
-      c.openTask(task);
-    }
-  }
-
-  void save() {
-    if (c.signedIn &&
-        !deciding &&
-        c.place == Place.tasks &&
-        c.draft?.dirty == true &&
-        c.saveTask()) {
-      releaseSaveFocus();
-      showCyberdeckToast(notices.forDetail(context), Text(w.saved));
-    }
-  }
-
-  Future<void> takeTour() async {
-    await go(Place.today);
-    if (mounted && c.place == Place.today) c.startTour();
-  }
-
-  void palette() {
-    if (!c.signedIn || deciding || c.tourStep != null) return;
+  /// Search, over any page.
+  void openSearch() {
+    if (!maySearch) return;
     showCyberdeckCommandPalette(
       context: context,
-      hintText: w.findCommand,
+      hintText: w.searchOrAsk,
       commands: [
-        for (final p in Place.values)
-          RawCommand(label: w.place(p), onPressed: () => go(p)),
-        RawCommand(label: w.addEntry, onPressed: addTime),
-        RawCommand(label: w.takeTour, onPressed: takeTour),
-        if (c.draft != null)
+        for (final command in commands)
           RawCommand(
-            label: w.save,
-            shortcut: shortcut(LogicalKeyboardKey.keyS),
-            onPressed: save,
+            label: command.label,
+            group: command.group,
+            keywords: command.keywords,
+            shortcut: command.label == w.save
+                ? stintShortcut(context, LogicalKeyboardKey.keyS)
+                : null,
+            leading: command.leading,
+            onPressed: command.run,
           ),
       ],
     );
   }
 
-  /// Whether the places stand along the window's foot: five fill it, and
-  /// Settings opens from Today.
-  bool get onPhone => MediaQuery.sizeOf(context).width < 600;
+  @override
+  Widget? get searchAct => wide ? null : _search;
 
-  /// A square key with [glyph] on it, named by [label].
-  Widget glyphKey(IconData glyph, String label, VoidCallback? action) =>
-      CyberdeckTooltip(
-        message: label,
-        child: CyberdeckIconButton(
-          icon: Icon(glyph),
-          semanticLabel: label,
-          onPressed: action,
-        ),
-      );
+  Widget get _search =>
+      _Tool(LucideIcons.search, label: w.searchOrAsk, onPressed: openSearch);
 
-  // A phone has no keyboard to press K on: there the key shows the search
-  // glyph, as the palette searches the app's commands.
-  Widget get command => MediaQuery.sizeOf(context).width < 600
-      ? glyphKey(LucideIcons.search, w.commands, palette)
-      : glyphKey(
-          LucideIcons.command,
-          '${w.commands}  ${shortcut(LogicalKeyboardKey.keyK)}',
-          palette,
-        );
+  /// The button that begins what a place is made of: in words where there is
+  /// room.
+  Widget _begins(String label, VoidCallback act) => Builder(
+    builder: (context) => context.isPhone
+        ? _Tool(LucideIcons.plus, label: label, onPressed: act)
+        : kit.button(context, label, act, sign: kit.sign(StudioSign.add)),
+  );
 
-  Widget dataBody(Widget Function() ready) => switch (c.state) {
-    DataState.ready => ready(),
-    DataState.error => CyberdeckStatusView(
-      kind: CyberdeckStatusKind.error,
-      title: Text(w.loadError),
-      message: Text(w.retryHelp),
-      action: CyberdeckButton(
-        icon: const Icon(LucideIcons.refreshCw),
-        onPressed: c.refresh,
-        child: Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
-      ),
-    ),
-    // Each coming row a flat block its height, cut as the row will be.
-    DataState.loading => Semantics(
-      label: w.loading,
-      liveRegion: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: CyberdeckSpacing.small,
-        children: [
-          for (var i = 0; i < 4; i++)
-            const CyberdeckSkeleton(height: CyberdeckMetrics.rowHeight),
-        ],
-      ),
-    ),
+  Widget _place() => switch (c.place) {
+    Place.today => today(),
+    Place.tasks => TasksPlace(host: this),
+    Place.time => time(),
+    Place.settings => SettingsPage(told: told),
+    Place.projects => roomsPlace(this, overview: overview),
+    _ => chatsPlace(this),
   };
+
+  /// A place's name: in a bar or a rail all are as large as the longest can be.
+  Widget _named(Place place) {
+    String shown(Place place) => context.capitals(w.nameOf(place));
+    return StintFit(
+      names: [for (final place in Place.tabs) shown(place)],
+      letters: wide ? 12 : 6,
+      child: StintTitle(shown(place)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: c,
-    builder: (ctx, _) {
-      if (!c.signedIn) {
-        return CyberdeckScreen(
-          body: CyberdeckStatusView(
-            kind: CyberdeckStatusKind.success,
-            title: Text(w.signedOut),
-            action: CyberdeckButton.primary(
-              onPressed: () => c.signIn(true),
-              child: Text(w.returnToStudio),
-            ),
-          ),
-        );
-      }
-      final places = onPhone ? Place.bar : Place.values;
+    listenable: crew,
+    builder: (context, _) {
+      if (!c.signedIn) return _signedOut();
+      const places = Place.tabs;
+      // Under one key, it keeps what is open as the window changes.
+      final body = KeyedSubtree(
+        key: _page,
+        child: Semantics(
+          container: true,
+          child: StintPane.body(centred: true, child: _place()),
+        ),
+      );
+      // Among the projects and chats at the side the open one is marked itself.
+      final within = switch (c.place) {
+        Place.projects => c.openedProject != null,
+        Place.chats => c.openedChat != null,
+        _ => false,
+      };
       return CyberdeckTour(
         steps: [
           for (final (i, (spot, side)) in [
-            (timerSpot, RawPopoverSide.below),
+            (needsSpot, RawPopoverSide.below),
+            (timerSpot, RawPopoverSide.above),
             (planSpot, RawPopoverSide.above),
-            (weekSpot, RawPopoverSide.above),
             (commandSpot, RawPopoverSide.below),
           ].indexed)
             CyberdeckTourStep(
               target: spot,
               side: side,
-              title: w.tour[i].$1,
-              body: w.tour[i].$2,
+              title: w.tourSteps[i].$1,
+              body: w.tourSteps[i].$2,
             ),
         ],
         step: c.tourStep,
         onStepChanged: c.showTourStep,
         child: CyberdeckScaffold(
+          // A tablet's Settings has no way back of its own.
+          showNavigation:
+              wide || !opened || (!phone && c.place == Place.settings),
           destinations: [
-            for (final p in places)
+            for (final place in places)
               CyberdeckDestination(
-                icon: Icon(_places[p.index]),
-                // In capitals as the look sets a plain text's, and all
-                // names of one size: in a bar or a rail the longest decides.
-                label: StintFit(
-                  names: [for (final p in places) w.place(p)],
-                  letters:
-                      MediaQuery.sizeOf(ctx).width <
-                          CyberdeckMetrics.desktopWidth
-                      ? 6
-                      : 12,
-                  child: StintTitle(
-                    CyberdeckTheme.of(ctx).textTheme.lettering.capitals
-                        ? upperCaseFor(
-                            w.place(p),
-                            Localizations.maybeLocaleOf(ctx),
-                          )
-                        : w.place(p),
+                icon: switch (waitingIn(place)) {
+                  0 => Icon(_placeIcons[place]),
+                  final count => _Counted(
+                    w.number(count),
+                    out: 9,
+                    child: Icon(_placeIcons[place]),
                   ),
-                ),
-                semanticLabel: w.place(p),
+                },
+                label: _named(place),
+                semanticLabel: [
+                  w.nameOf(place),
+                  if (waitingIn(place) > 0) waitingWords(place),
+                ].join(w.listSeparator),
               ),
           ],
-          selectedIndex: places.indexOf(onPhone ? c.place.inBar : c.place),
+          selectedIndex: wide && within ? -1 : places.indexOf(c.place),
           onDestinationSelected: (i) => go(places[i]),
-          showNavigation: c.draft == null && c.openedProject == null,
           header: const _StintMark(),
-          // Cyberdeck's one main action is its fill key: a new time entry,
-          // from any place. Over the rail a square key, in the side column a
-          // key with words.
           action: LayoutBuilder(
-            builder: (_, box) => box.maxWidth < 120
-                ? CyberdeckTooltip(
-                    message: w.addEntry,
-                    child: CyberdeckIconButton(
-                      outlined: true,
-                      icon: const Icon(LucideIcons.plus),
-                      semanticLabel: w.addEntry,
-                      onPressed: addTime,
-                    ),
-                  )
-                : StintFit(
-                    names: [w.addEntry],
-                    letters: 10,
-                    child: CyberdeckButton.primary(
-                      icon: const Icon(LucideIcons.plus),
-                      onPressed: addTime,
-                      child: Text(w.addEntry),
+            builder: (context, box) {
+              final begin = Builder(
+                builder: (anchor) => _Tool(
+                  LucideIcons.plus,
+                  label: w.startNew,
+                  outlined: true,
+                  onPressed: () => startNew(anchor),
+                ),
+              );
+              if (box.maxWidth < 120) return begin;
+              return Row(
+                spacing: 8,
+                children: [
+                  Expanded(
+                    child: KeyedSubtree(
+                      key: wide ? commandSpot : null,
+                      child: _SearchKey(onPressed: openSearch),
                     ),
                   ),
-          ),
-          // The side column's foot: the account.
-          sideFooter: StintRowSemantics(
-            label: '${w.account}, ${c.personName('maya')}',
-            onTap: () => go(Place.settings),
-            // The avatar where the places' glyphs start (36, the tile sets
-            // its leading at 32) and the name where their words do (68, the
-            // tile keeps 12 before its words).
-            child: CyberdeckListTile(
-              leading: StintSideAvatar(
-                start: 4,
-                width: 20,
-                child: _Avatar(
-                  id: 'maya',
-                  name: c.personName('maya'),
-                  size: 24,
-                ),
-              ),
-              title: Text(c.personName('maya')),
-              subtitle: Text(w.teamName),
-              showRule: false,
-              onTap: () => go(Place.settings),
-            ),
-          ),
-          body: StintPane.body(
-            child: switch (c.place) {
-              Place.today => today(),
-              Place.tasks => tasks(),
-              Place.projects => projectsPlace(),
-              Place.time => time(),
-              Place.assistant => assistant(),
-              Place.settings => settings(),
+                  begin,
+                ],
+              );
             },
           ),
+          sideFooter: _Links(this),
+          body: body,
         ),
       );
     },
   );
-}
 
-/// Stint's mark: a block of the fill ink cut at its corners with a timer
-/// on it, the name in condensed capitals beside it.
-class _StintMark extends StatelessWidget {
-  const _StintMark();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = CyberdeckTheme.of(context);
-    final colors = theme.colors;
-    return Semantics(
-      label: 'Stint',
-      header: true,
-      excludeSemantics: true,
-      // The mark where the places' glyphs start, the name where their words
-      // do: the mark's room 20 past the head's start, 32 to the words.
-      child: Padding(
-        padding: const EdgeInsetsDirectional.only(start: 20),
-        child: Row(
-          children: [
-            SizedBox.square(
-              dimension: 24,
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: colors.fill,
-                  shape: const BeveledRectangleBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(6)),
-                  ),
-                ),
-                child: Center(
-                  child: Icon(
-                    LucideIcons.timer,
-                    size: 14,
-                    color: colors.onFill,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Flexible(child: Text('STINT', style: theme.textTheme.title)),
-          ],
-        ),
+  Widget _signedOut() => CyberdeckScreen(
+    showBus: false,
+    body: CyberdeckStatusView(
+      kind: CyberdeckStatusKind.success,
+      title: Text(w.signedOut),
+      message: Text(w.teamName),
+      action: CyberdeckButton.primary(
+        onPressed: () => c.signIn(true),
+        child: Text(w.returnToStudio),
       ),
-    );
-  }
-}
-
-/// A teammate's avatar: a cut tile with their initials.
-class _Avatar extends StatelessWidget {
-  const _Avatar({
-    super.key,
-    required this.id,
-    required this.name,
-    this.size = 36,
-  });
-  final String id, name;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: CyberdeckAvatar(initials: _initials(name), size: size),
+    ),
   );
 }
 
-/// The first letter of a name's first and last words.
-String _initials(String name) {
-  final words = name.trim().split(RegExp(r'\s+'));
-  if (words.isEmpty || words.first.isEmpty) return '';
-  final first = String.fromCharCode(words.first.runes.first);
-  if (words.length == 1) return first;
-  return first + String.fromCharCode(words.last.runes.first);
-}
-
-/// One of Stint's pages on Cyberdeck's screen: in a wide window in the middle of its
-/// room, with the foot under it.
-class _Page extends StatelessWidget {
-  const _Page({
-    this.topBar,
-    this.scroll = true,
-    this.maxWidth = CyberdeckScreen.pageWidth,
-    this.footer,
-    required this.body,
-  });
-  final CyberdeckAppBar? topBar;
-  final bool scroll;
-  final double maxWidth;
-  final Widget? footer;
-  final Widget body;
-
-  @override
-  Widget build(BuildContext context) {
-    final margin = CyberdeckSpacing.pageMargin(
-      MediaQuery.sizeOf(context).width,
-    );
-    final margins = 2 * margin;
-    final theme = CyberdeckTheme.of(context);
-    return WidePage(
-      widest: maxWidth + margins,
-      builder: (context, beside, width) {
-        final sides = beside.start == 0 ? EdgeInsetsDirectional.zero : beside;
-        return CyberdeckScreen(
-          topBar: switch (topBar) {
-            // One bar over the window, its trim at the window's start: what
-            // stands on it keeps to the page.
-            final bar? when beside.start > 0 => CyberdeckTheme(
-              data: theme.copyWith(
-                appBarStyle: CyberdeckStyle(
-                  padding: WidgetStatePropertyAll(
-                    EdgeInsetsDirectional.fromSTEB(
-                      beside.start + margin - (bar.onBack == null ? 0 : 8),
-                      14,
-                      max(0, 2 * WideWindow.beside(context) - beside.start) +
-                          margin -
-                          (bar.actions.isEmpty ? 0 : 8),
-                      14,
-                    ),
-                  ),
-                ),
-              ),
-              child: bar,
-            ),
-            final bar => bar,
-          },
-          scroll: scroll,
-          // In a wide window the grid runs on at both sides of the page.
-          maxWidth: beside.start == 0 ? maxWidth : double.infinity,
-          footer: switch (footer) {
-            final foot? => Padding(padding: sides, child: foot),
-            null => null,
-          },
-          body: Padding(padding: sides, child: body),
-        );
-      },
-    );
-  }
-}
+const _placeIcons = {
+  Place.today: LucideIcons.waypoints,
+  Place.tasks: LucideIcons.listChecks,
+  Place.projects: LucideIcons.folder,
+  Place.time: LucideIcons.clock3,
+  Place.chats: LucideIcons.messageSquare,
+};

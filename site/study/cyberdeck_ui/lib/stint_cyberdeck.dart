@@ -1,31 +1,46 @@
-import 'dart:math' show max, min;
+import 'dart:async';
+import 'dart:math' as math;
 
-import 'package:cyberdeck_ui/cyberdeck_parts.dart'
-    show CyberdeckCheckIndicator, cyberdeckBorder, cyberdeckEdged;
-import 'package:cyberdeck_ui/cyberdeck_ui.dart';
+import 'package:flutter/foundation.dart' show listEquals, mapEquals;
+import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:flutter/services.dart';
+import 'package:cyberdeck_ui/cyberdeck_parts.dart'
+    show
+        CyberdeckCheckIndicator,
+        CyberdeckOnFill,
+        cyberdeckBorder,
+        cyberdeckCut,
+        cyberdeckLabelStyle;
+import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'design/theme.dart';
 
-part 'src/assistant.dart';
 part 'src/workspace.dart';
+part 'src/side.dart';
+part 'src/page.dart';
+part 'src/kit.dart';
+part 'src/marks.dart';
+part 'src/field.dart';
+part 'src/files.dart';
 part 'src/today.dart';
-part 'src/tasks.dart';
+part 'src/net.dart';
 part 'src/projects.dart';
-part 'src/detail.dart';
-part 'src/time_settings.dart';
-part 'src/report.dart';
+part 'src/time.dart';
 
-/// Opens the standalone app and the documentation site's embed with the same
-/// bundled faces.
+const double _wideWidth = 1024, _pageWidth = 1200;
+
+/// Loads Cyberpunk's typeface before a host app mounts its study.
 Future<Widget> openStintCyberdeck(StintLaunch launch) async {
   await cyberdeckLoadFonts();
   return StintCyberdeck(launch: launch);
 }
 
+/// Stint in Cyberpunk. A host app can load this library deferred and mount this
+/// widget.
 class StintCyberdeck extends StatefulWidget {
   const StintCyberdeck({
     super.key,
@@ -58,55 +73,52 @@ class _StintCyberdeckState extends State<StintCyberdeck> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: model.settings,
     builder: (context, _) {
-      final settings = model.settings;
-      Widget page(BuildContext _) => _Workspace(key: workspace, model: model);
-      CyberdeckThemeData themed(Brightness brightness) {
-        final theme = siteTheme(settings.preset, settings.accent, brightness);
-        if (settings.compact) {
-          return theme.copyWith(density: RawDensity.compact);
-        }
-        return theme;
-      }
-
+      final prefs = model.settings;
+      CyberdeckThemeData themed(Brightness brightness) =>
+          siteTheme(prefs.preset, prefs.accent, brightness);
       return CyberdeckApp(
         theme: themed(Brightness.light),
         darkTheme: themed(Brightness.dark),
-        brightness: switch (settings.appearance) {
+        brightness: switch (prefs.appearance) {
           Appearance.system => null,
           Appearance.light => Brightness.light,
           Appearance.dark => Brightness.dark,
         },
         title: 'Stint',
         debugShowCheckedModeBanner: false,
-        locale: settings.language.locale,
+        locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
-        // A pushed page (a task on a phone) is cut in from the reading end,
-        // as Cyberdeck lays its pages.
-
-        onGenerateInitialRoutes: (_) => [_root(page)],
-        onGenerateRoute: (_) => _root(page),
-        builder: (ctx, child) => StintTapTargets(
-          settings: settings,
+        home: _Workspace(key: workspace, model: model),
+        builder: (context, child) => StintTapTargets(
+          settings: prefs,
           child: MediaQuery(
-            data: MediaQuery.of(ctx).copyWith(
+            data: MediaQuery.of(context).copyWith(
               // Stint writes its times on the 24-hour clock.
               alwaysUse24HourFormat: true,
-              textScaler: settings.scale == null
-                  ? MediaQuery.textScalerOf(ctx)
-                  : TextScaler.linear(settings.scale!),
+              textScaler: prefs.scale == null
+                  ? MediaQuery.textScalerOf(context)
+                  : TextScaler.linear(prefs.scale!),
             ),
-            child: RawCommandShortcut(
-              onOpen: () => workspace.currentState?.palette(),
-              child: CallbackShortcuts(
-                bindings: {
-                  for (final meta in [false, true])
-                    SingleActivator(
-                      LogicalKeyboardKey.keyS,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        workspace.currentState?.save(),
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true]) ...{
+                  SingleActivator(
+                    LogicalKeyboardKey.keyK,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.openSearch(),
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.save(),
                 },
+              },
+              child: StudioScope(
+                crew: model.crew,
+                host: workspace,
                 child: child!,
               ),
             ),
@@ -116,12 +128,6 @@ class _StintCyberdeckState extends State<StintCyberdeck> {
     },
   );
 }
-
-Route<void> _root(WidgetBuilder builder) => PageRouteBuilder<void>(
-  transitionDuration: Duration.zero,
-  reverseTransitionDuration: Duration.zero,
-  pageBuilder: (ctx, _, _) => builder(ctx),
-);
 
 class _Workspace extends StatefulWidget {
   const _Workspace({super.key, required this.model});
