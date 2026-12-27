@@ -20,7 +20,14 @@ final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
 
 // The name stands across the window's top, over the panes, not beside them, or
 // beside the app's own header (Ant Design).
-const across = {'ant', 'civic', 'retro_desktop', 'spectrum', 'terminal'};
+const across = {
+  'ant',
+  'civic',
+  'retro_desktop',
+  'spectrum',
+  'studio',
+  'terminal',
+};
 
 typedef _Line = ({String text, Rect rect, double base, double size});
 

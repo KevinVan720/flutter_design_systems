@@ -7,5 +7,6 @@ const sharedPages = {
   'ledger',
   'minimal',
   'spectrum',
+  'studio',
   'terminal',
 };
