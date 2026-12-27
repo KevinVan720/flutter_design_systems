@@ -64,6 +64,159 @@ void main() {
       expect(_CountedState.made, made);
     }
   });
+
+  group('RawReorderableList', () {
+    late List<int> items;
+    Widget list({ScrollController? controller}) => StatefulBuilder(
+      builder: (context, setState) => RawReorderableList<int>(
+        items: items,
+        shrinkWrap: true,
+        controller: controller,
+        labelOf: (item) => '$item',
+        onReorder: (from, to) =>
+            setState(() => items.insert(to, items.removeAt(from))),
+        itemBuilder: (_, item, _) =>
+            SizedBox(height: 40, child: Text('item $item')),
+      ),
+    );
+    setUp(() => items = [for (var i = 0; i < 40; i++) i]);
+
+    Future<TestGesture> hold(WidgetTester tester, String item) async {
+      final finger = await tester.startGesture(
+        tester.getCenter(find.text(item)),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      return finger;
+    }
+
+    testWidgets('an item held at the edge scrolls the page', (tester) async {
+      final page = ScrollController();
+      addTearDown(page.dispose);
+      await tester.pumpWidget(
+        harness(
+          SingleChildScrollView(
+            controller: page,
+            child: Column(children: [const SizedBox(height: 100), list()]),
+          ),
+        ),
+      );
+      final finger = await hold(tester, 'item 1');
+      for (var i = 0; i < 10; i++) {
+        await finger.moveBy(const Offset(0, 44));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      for (var i = 0; i < 60; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(page.offset, greaterThan(100));
+      final at = tester.getTopLeft(find.text('item 1')).dy;
+      await finger.up();
+      await tester.pumpAndSettle();
+      // It drops where it was held, among those that came by.
+      expect(items.indexOf(1), greaterThan(15));
+      expect(
+        tester.getTopLeft(find.text('item 1')).dy,
+        // The list takes the row's new place a row or two behind the page.
+        moreOrLessEquals(at, epsilon: 90),
+      );
+    });
+
+    // A browser has no menu for a node's custom actions.
+    testWidgets('in a browser a screen reader finds a button for each move', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      RawBrowserMenu.onWeb = true;
+      addTearDown(() => RawBrowserMenu.onWeb = kIsWeb);
+      items = [0, 1, 2];
+      await tester.pumpWidget(harness(list()));
+      List<SemanticsNode> buttons() =>
+          find.semantics.byFlag(SemanticsFlag.isButton).evaluate().toList();
+      expect(
+        [for (final button in buttons()) button.label],
+        [
+          'Move down',
+          'Move to the end',
+          'Move to the start',
+          'Move up',
+          'Move down',
+          'Move to the end',
+          'Move to the start',
+          'Move up',
+        ],
+      );
+      Future<void> press(int button) async {
+        final node = buttons()[button];
+        node.owner!.performAction(node.id, SemanticsAction.tap);
+        await tester.pumpAndSettle();
+      }
+
+      await press(0);
+      expect(items, [1, 0, 2]);
+      await press(6);
+      expect(items, [2, 1, 0]);
+      await press(1);
+      expect(items, [1, 0, 2]);
+      await press(3);
+      expect(items, [0, 1, 2]);
+      handle.dispose();
+    });
+
+    testWidgets('in less height than its items it scrolls itself', (
+      tester,
+    ) async {
+      final page = ScrollController();
+      addTearDown(page.dispose);
+      await tester.pumpWidget(
+        harness(
+          SingleChildScrollView(
+            controller: page,
+            child: Column(
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 200),
+                  child: list(),
+                ),
+                const SizedBox(height: 900),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.drag(find.text('item 3'), const Offset(0, -120));
+      await tester.pumpAndSettle();
+      expect(page.offset, 0);
+      expect(find.text('item 0').hitTestable(), findsNothing);
+    });
+
+    testWidgets('in a page that turns sideways it scrolls no page', (
+      tester,
+    ) async {
+      items = [0, 1, 2];
+      final pages = PageController();
+      addTearDown(pages.dispose);
+      await tester.pumpWidget(
+        harness(
+          PageView(
+            controller: pages,
+            children: [
+              Column(children: [list()]),
+              const Text('Next'),
+            ],
+          ),
+        ),
+      );
+      final finger = await hold(tester, 'item 0');
+      await finger.moveBy(const Offset(0, 30));
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(pages.offset, 0);
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(items, [1, 0, 2]);
+    });
+  });
 }
 
 class _Item extends StatefulWidget {
