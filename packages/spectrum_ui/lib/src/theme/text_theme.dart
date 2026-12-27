@@ -188,7 +188,7 @@ class SpectrumTextTheme with Diagnosticable {
         // The registered name and no package, which a style laid over this one
         // would take for its own family too.
         fontFamily: own.fontFamily,
-        fontFamilyFallback: own.fallback,
+        fontFamilyFallback: rawWithKeySigns(own.fallback),
         fontSize: size,
         height: height ?? _lineHeight(size) / size,
         fontWeight: FontWeight.values[weight ~/ 100 - 1],
