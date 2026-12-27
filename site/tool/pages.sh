@@ -7,7 +7,8 @@
 # A build's scripts lie in folders of its own, docs/examples/<id>/ and docs/examples-wasm/<id>/. A browser keeps a page
 # for ten minutes, and a tab stays open for longer, so the live build's folders stay beside the new ones: without them,
 # a reader who came before the push finds empty previews. The folders of the build before the live one go.
-# Nothing outside docs/ changes.
+# Outside docs/ nothing changes but <look>/, the address a package gives as its home page: a look that has none yet gets a
+# page there that leads to its page in the docs.
 set -euo pipefail
 
 message=${1:-}
@@ -29,6 +30,32 @@ export GIT_INDEX_FILE="$stage/index"
 git read-tree "$live"
 git ls-files -z docs | git update-index -z --force-remove --stdin
 git --git-dir="$repository" --work-tree="$site" add -f docs
+
+for page in "$site"/docs/looks/*/; do
+  look=$(basename "$page")
+  [[ "$look" != material && "$look" != cupertino && -z "$(git ls-files "$look/index.html")" ]] || continue
+  page=$(
+    cat <<EOF | git hash-object -w --stdin
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flutter Design Systems</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/$look/">
+<meta http-equiv="refresh" content="0; url=../docs/looks/$look/">
+<script>location.replace("../docs/looks/$look/");</script>
+</head>
+<body>
+<p><a href="../docs/looks/$look/">Go to this look’s page</a></p>
+</body>
+</html>
+EOF
+  )
+  git update-index --add --cacheinfo "100644,$page,$look/index.html"
+  echo "$look/ leads to docs/looks/$look/"
+done
 
 # The folder the index.html on standard input loads its scripts from.
 folder() { sed -nE 's/.*src="([0-9a-f]{12})\/.*/\1/p' | sed -n 1p; }

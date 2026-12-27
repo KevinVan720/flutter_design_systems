@@ -4,8 +4,9 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_liquid_glass_design/stint_liquid_glass_design.dart';
 
-// A segmented control is as wide as its words want on every page, never stretched over a wide window, and a page's own views lie in the
-// middle under its title; the team's in the middle of the 340 points where the list stands on Projects.
+// A segmented control is as wide as its words want, never stretched over a wide window, and a page's own views lie in the middle under its
+// title; the team's in the middle of the 340 points where the list stands on Projects. On a phone what changes a page's views, and the
+// status on the Filters sheet, goes from side to side; a choice inside a row keeps to its words.
 void main() {
   final w = StintWords(StintLanguage.en);
   final segments = find.byWidgetPredicate((widget) => widget is GlassSegmentedControl);
@@ -28,14 +29,20 @@ void main() {
   }
 
   void asWideAsItsWords(WidgetTester tester, String where) {
+    final phone = tester.view.physicalSize.width < 600;
     for (final element in segments.evaluate()) {
       final box = element.renderObject! as RenderBox;
+      if (phone && element.widget is! GlassSegmentedControl<Priority>) {
+        expect(box.localToGlobal(Offset.zero).dx, closeTo(tester.view.physicalSize.width - box.localToGlobal(Offset(box.size.width, 0)).dx, .1), reason: where);
+        expect(box.size.width, greaterThanOrEqualTo(tester.view.physicalSize.width - 48), reason: where);
+        continue;
+      }
       expect(box.size.width, lessThanOrEqualTo(box.getMaxIntrinsicWidth(double.infinity) + .1), reason: where);
     }
   }
 
   for (final width in const [402.0, 780.0, 1100.0, 1440.0]) {
-    testWidgets('no segmented control is wider than its words want, ${width.round()} wide', (tester) async {
+    testWidgets('a segmented control is as wide as its place asks, ${width.round()} wide', (tester) async {
       // How many each page has: the task its views and its priority.
       for (final (page, count) in const [
         ('today', 0),

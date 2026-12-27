@@ -172,7 +172,8 @@ void main() {
       final page = tester.widget<SingleChildScrollView>(find.ancestor(of: card, matching: find.byType(SingleChildScrollView)).last);
       expect(tester.widget<GlassNavigationBar>(find.byType(GlassNavigationBar).last).controller, same(page.controller), reason: 'the bar goes with the page that shows');
       expect(tester.widget<GlassSegmentedControl<ProjectView>>(control).value, ProjectView.team, reason: 'a tap finds it where it has gone');
-      await tester.sendEventToBinding(PointerScrollEvent(position: tester.getCenter(control), scrollDelta: const Offset(0, -400)));
+      // At its start: its middle has gone under the bar's small title.
+      await tester.sendEventToBinding(PointerScrollEvent(position: tester.getRect(control).centerLeft + const Offset(24, 0), scrollDelta: const Offset(0, -400)));
       await tester.pumpAndSettle();
       expect(gone(), Offset.zero, reason: 'a wheel on it scrolls the page');
       expect(tester.getTopLeft(card) - at, under, reason: 'the team came as far down as the control was');
