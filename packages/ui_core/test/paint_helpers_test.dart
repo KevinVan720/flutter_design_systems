@@ -487,21 +487,31 @@ void main() {
     testWidgets('lights the edge facing the light, from the start', (
       tester,
     ) async {
-      Future<List<String>> draw(TextDirection d) => pixelMap(
-        tester,
-        const Size(14, 14),
-        (c) => lit.paint(
-          c,
-          const Rect.fromLTWH(1, 1, 12, 12),
-          const RoundedRectangleBorder(),
-          textDirection: d,
-        ),
-        {'h': _hi, 's': _sh},
-      );
+      Future<List<String>> draw(TextDirection d) async {
+        final map = await pixelMap(
+          tester,
+          const Size(14, 14),
+          (c) => lit.paint(
+            c,
+            const Rect.fromLTWH(1, 1, 12, 12),
+            const RoundedRectangleBorder(),
+            textDirection: d,
+          ),
+          {'h': _hi, 's': _sh},
+        );
+        // A pixel on the very line where the two meet is either's: macOS and
+        // Linux draw it differently.
+        for (final row in const [1, 2, 11, 12]) {
+          final at = d == TextDirection.ltr ? 13 - row : row;
+          map[row] = map[row].replaceRange(at, at + 1, '/');
+        }
+        return map;
+      }
+
       expect(await draw(TextDirection.ltr), [
         '..............',
-        '.hhhhhhhhhhhs.',
-        '.hhhhhhhhhhss.',
+        '.hhhhhhhhhhh/.',
+        '.hhhhhhhhhh/s.',
         '.hh........ss.',
         '.hh........ss.',
         '.hh........ss.',
@@ -510,14 +520,14 @@ void main() {
         '.hh........ss.',
         '.hh........ss.',
         '.hh........ss.',
-        '.hsssssssssss.',
-        '.ssssssssssss.',
+        '.h/ssssssssss.',
+        './sssssssssss.',
         '..............',
       ]);
       expect(await draw(TextDirection.rtl), [
         '..............',
-        '.shhhhhhhhhhh.',
-        '.sshhhhhhhhhh.',
+        './hhhhhhhhhhh.',
+        '.s/hhhhhhhhhh.',
         '.ss........hh.',
         '.ss........hh.',
         '.ss........hh.',
@@ -526,8 +536,8 @@ void main() {
         '.ss........hh.',
         '.ss........hh.',
         '.ss........hh.',
-        '.sssssssssssh.',
-        '.sssssssssssh.',
+        '.ssssssssss/h.',
+        '.sssssssssss/.',
         '..............',
       ]);
     });
