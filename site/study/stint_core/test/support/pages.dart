@@ -1,4 +1,5 @@
 import 'dart:ui' show Tristate;
+import 'dart:ui' show CheckedState;
 
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/rendering.dart';
@@ -157,9 +158,18 @@ void checkPages({
       await settle(tester);
       expect(plan().take(3).map((t) => t.id), [second.id, first.id, third.id]);
       expect(plan()[1].done, first.done, reason: 'a drag is not a press');
-      await press(tester, starting(w.text(second.title)));
+      // Its row in the plan: who is at work on it may be named on the page too.
+      final box = find.semantics.byPredicate((node) {
+        if (node.isMergedIntoParent) return false;
+        final data = node.getSemanticsData();
+        return data.flagsCollection.isChecked != CheckedState.none &&
+            data.label.startsWith(w.text(second.title));
+      }, describeMatch: (_) => 'the plan\'s ${w.text(second.title)}');
+      tester.semantics.tap(box);
+      await settle(tester);
       expect(plan().first.done, isTrue);
-      await press(tester, starting(w.text(second.title)));
+      tester.semantics.tap(box);
+      await settle(tester);
       expect(plan().first.done, isFalse);
     });
 
