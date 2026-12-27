@@ -210,7 +210,9 @@ class DrawnPage {
             box,
             face,
             own,
-            choice: data.flagsCollection.isSelected != Tristate.none,
+            choice:
+                data.flagsCollection.isSelected != Tristate.none ||
+                data.flagsCollection.isInMutuallyExclusiveGroup,
           ),
         );
       } else if (!field &&
