@@ -66,66 +66,64 @@ class _Page extends StatelessWidget {
   Widget build(BuildContext context) {
     final phone = context.isPhone, side = sideOf(context);
     final measure = _HasSide.of(context) ? 800.0 : 1200.0;
-    return KeyboardInPage(
-      child: _Sheet(
-        child: Builder(
-          builder: (context) => Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.viewInsetsOf(context).bottom,
-            ),
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final margins = EdgeInsets.symmetric(
-                  horizontal: math.max(
-                    side,
-                    ((box.maxWidth - measure) / 2).floorToDouble(),
-                  ),
-                );
-                final stays = headStays || !scroll, over = phone ? 16.0 : 32.0;
-                final foot = footer == null
-                    ? MediaQuery.paddingOf(context).bottom
-                    : 0.0;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (phone) ?bar,
-                    if (head case final head? when stays)
-                      Padding(
-                        padding: margins.copyWith(top: phone ? 0 : over),
-                        child: head,
-                      ),
-                    Expanded(
-                      child: !scroll
-                          ? Padding(
-                              padding: margins.copyWith(
-                                top: head == null ? over : 16,
-                              ),
-                              child: body,
-                            )
-                          : SingleChildScrollView(
-                              padding: margins.copyWith(
-                                top: head != null && stays ? 20 : over,
-                                bottom: 32 + foot,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                spacing: phone ? 20 : 24,
-                                children: [if (!stays) ?head, body],
-                              ),
-                            ),
+    return _Sheet(
+      child: Builder(
+        builder: (context) => Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final margins = EdgeInsets.symmetric(
+                horizontal: math.max(
+                  side,
+                  ((box.maxWidth - measure) / 2).floorToDouble(),
+                ),
+              );
+              final stays = headStays || !scroll, over = phone ? 16.0 : 32.0;
+              final foot = footer == null
+                  ? MediaQuery.paddingOf(context).bottom
+                  : 0.0;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (phone) ?bar,
+                  if (head case final head? when stays)
+                    Padding(
+                      padding: margins.copyWith(top: phone ? 0 : over),
+                      child: head,
                     ),
-                    if (footer case final footer?)
-                      Padding(
-                        padding: margins.copyWith(
-                          top: 12,
-                          bottom: 16 + MediaQuery.paddingOf(context).bottom,
-                        ),
-                        child: footer,
+                  Expanded(
+                    child: !scroll
+                        ? Padding(
+                            padding: margins.copyWith(
+                              top: head == null ? over : 16,
+                            ),
+                            child: body,
+                          )
+                        : SingleChildScrollView(
+                            padding: margins.copyWith(
+                              top: head != null && stays ? 20 : over,
+                              bottom: 32 + foot,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              spacing: phone ? 20 : 24,
+                              children: [if (!stays) ?head, body],
+                            ),
+                          ),
+                  ),
+                  if (footer case final footer?)
+                    Padding(
+                      padding: margins.copyWith(
+                        top: 12,
+                        bottom: 16 + MediaQuery.paddingOf(context).bottom,
                       ),
-                  ],
-                );
-              },
-            ),
+                      child: footer,
+                    ),
+                ],
+              );
+            },
           ),
         ),
       ),

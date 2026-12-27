@@ -69,47 +69,32 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
           ),
       ];
       // Under one key, it keeps what is open as the window changes.
-      final page = Expanded(
-        child: KeyedSubtree(
-          key: _page,
-          child: Semantics(
-            container: true,
-            child: StintPane.body(
-              centred: true,
-              child: switch (c.place) {
-                Place.today => today(),
-                Place.tasks => TasksPlace(host: this),
-                Place.projects => roomsPlace(this, overview: overview),
-                Place.time => time(),
-                Place.settings => SettingsPage(told: told),
-                _ => chatsPlace(this),
-              },
-            ),
+      final body = KeyedSubtree(
+        key: _page,
+        child: Semantics(
+          container: true,
+          child: StintPane.body(
+            centred: true,
+            child: switch (c.place) {
+              Place.today => today(),
+              Place.tasks => TasksPlace(host: this),
+              Place.projects => roomsPlace(this, overview: overview),
+              Place.time => time(),
+              Place.settings => SettingsPage(told: told),
+              _ => chatsPlace(this),
+            },
           ),
         ),
       );
       final Widget app;
       if (context.isPhone) {
-        final shown = !opened;
-        app = Column(
-          children: [
-            if (shown)
-              Expanded(
-                child: MediaQuery.removePadding(
-                  context: context,
-                  removeBottom: true,
-                  child: Column(children: [page]),
-                ),
-              )
-            else
-              page,
-            if (shown)
-              SpectrumNavigationBar(
-                destinations: destinations,
-                selectedIndex: math.max(0, places.indexOf(c.place.inBar)),
-                onDestinationSelected: (i) => go(places[i]),
-              ),
-          ],
+        app = SpectrumScaffold(
+          modeForWidth: (_) => RawNavigationMode.bar,
+          showNavigation: !opened,
+          destinations: destinations,
+          selectedIndex: math.max(0, places.indexOf(c.place.inBar)),
+          onDestinationSelected: (i) => go(places[i]),
+          body: body,
         );
       } else {
         app = Column(
@@ -129,7 +114,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                         const _SideList()
                       else
                         _Rail(destinations, open: places.indexOf(c.place)),
-                      page,
+                      Expanded(child: body),
                     ],
                   ),
                 ),
