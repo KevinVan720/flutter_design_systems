@@ -78,7 +78,7 @@ class OneStatusView extends StatelessWidget {
     return Center(
       heightFactor: 1,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 360),
+        constraints: const BoxConstraints(maxWidth: 400),
         child: Padding(
           padding: part.padding(EdgeInsets.all(compact ? 16 : 28)),
           child: Column(
