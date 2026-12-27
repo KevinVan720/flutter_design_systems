@@ -561,7 +561,7 @@ class _HyperMonthsState extends State<HyperMonths> {
                 face,
                 child: Center(
                   child: Text(
-                    '${day.date.day}',
+                    day.label,
                     style: part.text(
                       part.theme.textTheme.body.copyWith(
                         fontFeatures: const [FontFeature.tabularFigures()],

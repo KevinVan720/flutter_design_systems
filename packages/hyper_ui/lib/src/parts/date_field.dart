@@ -313,7 +313,10 @@ Widget hyperSegmentWell(
   // part has round it.
   final painter = TextPainter(
     text: TextSpan(
-      text: first,
+      text: first.replaceAll(
+        '0',
+        RawWidgetsLocalizations.of(context).formatDecimal(0),
+      ),
       style: DefaultTextStyle.of(context).style
           .merge(_segmentText(part, part.colors.ink)),
     ),
