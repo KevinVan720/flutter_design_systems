@@ -16,6 +16,18 @@ import 'package:flutter/widgets.dart';
 
 import 'quiet_focus.dart';
 
+/// Tells [navigator] that a user gesture is over whose route went under the
+/// finger, so nothing else will. It goes as the tree is torn down, when
+/// nothing may rebuild: told after the frame.
+void stopGestureLater(NavigatorState? navigator) {
+  if (navigator == null) return;
+  WidgetsBinding.instance
+    ..addPostFrameCallback((_) {
+      if (navigator.mounted) navigator.didStopUserGesture();
+    }, debugLabel: 'stopGestureLater')
+    ..ensureVisualUpdate();
+}
+
 /// Holds the focus through the user gestures on a route: once they are
 /// over, the navigator's current route has it back (the route itself when
 /// it stays, the one under it when it went), on the child that held it

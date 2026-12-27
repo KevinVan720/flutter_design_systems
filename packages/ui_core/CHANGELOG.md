@@ -1,3 +1,11 @@
+## 3.17.1
+
+### Fixed
+
+- `RawSideSheetRoute` and `RawBottomSheetRoute`: a sheet that Back or the app closes while a finger holds it goes. It
+  came back and covered the page, with no way to close it, or a fast finger closed the page below as well. A route that
+  opens over a held sheet or a pulled picture (`RawImageViewerRoute`) stays; the finger closed it.
+
 ## 3.17.0
 
 ### Added
