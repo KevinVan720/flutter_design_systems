@@ -146,8 +146,8 @@ class _Pressed extends StatelessWidget {
 
 /// The switch between a page's views, in an opening as every switch here. The view
 /// that is open is a panel; no lamp burns behind it.
-class _Switch extends StatelessWidget {
-  const _Switch({
+class _Tabs extends StatelessWidget {
+  const _Tabs({
     required this.label,
     required this.open,
     required this.onChanged,
