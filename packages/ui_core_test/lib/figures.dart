@@ -35,6 +35,9 @@ import 'package:ui_core/ui_core.dart';
 /// one figure is there. Text a part draws itself, on a canvas, is read too. So
 /// give the parts words without a digit and no format of their own.
 ///
+/// Into a part that is typed in (a number field, a one-time code), 42 is typed
+/// in Arabic digits: it is taken, and stands in them.
+///
 /// A progress bar's value for the platform ([SemanticsRole.progressBar]) is a
 /// plain number in every language, and is left out.
 ///
@@ -77,7 +80,21 @@ void testFigures({
         for (var i = 0; i < 8; i++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
-        found.addAll(drawn.all(tester).where(_figure.hasMatch));
+        // What an unseen input holds is shown by the part over it, as a code's
+        // boxes do.
+        final unseen = {
+          for (final input in tester.widgetList<EditableText>(
+            find.byType(EditableText),
+          ))
+            if (input.style.color?.a == 0) input.controller.text,
+        };
+        found.addAll(
+          drawn
+              .all(tester)
+              .where(
+                (text) => _figure.hasMatch(text) && !unseen.contains(text),
+              ),
+        );
       }
 
       await read();
@@ -93,6 +110,23 @@ void testFigures({
       await hand.up();
       await read();
       await hand.removePointer();
+      final entry = find.descendant(
+        of: find.byKey(part),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is EditableText && !widget.readOnly,
+        ),
+      );
+      if (entry.evaluate().isNotEmpty) {
+        final words = RawWidgetsLocalizations.forLocale(const Locale('ar'));
+        await tester.enterText(entry.first, words.formatDecimal(42));
+        final typed = tester.widget<EditableText>(entry.first).controller.text;
+        expect(
+          words.parseDecimal(typed),
+          42,
+          reason: "a part typed in takes the reader's digits",
+        );
+        await read();
+      }
       await tester.pumpWidget(const SizedBox());
       semantics.dispose();
       expect(found, isNotEmpty, reason: 'the part writes no figure');
