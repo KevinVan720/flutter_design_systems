@@ -104,8 +104,14 @@ extension _Projects on _WorkspaceState {
                           CyberdeckListTile(
                             title: Text(c.projectName(plan.project)),
                             subtitle: Text(_projectLine(plan)),
-                            // Its one line: the row is as high as its words.
+                            // Their one line, as wide as they are with the
+                            // gaps between them: the row is as high as its
+                            // words beside them.
                             trailing: SizedBox(
+                              width: switch (min(plan.members.length, 4)) {
+                                final n =>
+                                  n * 32 + (n - 1) * CyberdeckSpacing.tight,
+                              },
                               height: 32,
                               child: _people(plan, most: 3),
                             ),
