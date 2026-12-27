@@ -341,7 +341,9 @@ class _Span extends StatelessWidget {
     // reads the app's words for the nights.
     String span(int nights) =>
         label?.call(nights) ??
-        (unit == 'nights' ? words.nightsLabel(nights) : '$nights $unit');
+        (unit == 'nights'
+            ? words.nightsLabel(nights)
+            : '${RawWidgetsLocalizations.of(context).formatDecimal(nights)} $unit');
     return MergeSemantics(
       child: Container(
         padding: const EdgeInsets.only(bottom: LedgerSpacing.s12),

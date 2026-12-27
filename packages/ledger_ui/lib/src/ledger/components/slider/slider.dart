@@ -241,10 +241,12 @@ class _LedgerSliderState extends State<LedgerSlider> {
   String _figure(double v) {
     final format = widget.format;
     if (format != null) return format(v);
-    if (widget.min == 0 && widget.max == 1) return '${(v * 100).round()}%';
-    return v == v.roundToDouble() || _range >= 10
-        ? '${v.round()}'
-        : v.toStringAsFixed(1);
+    if (widget.min == 0 && widget.max == 1) {
+      return RawWidgetsLocalizations.of(context).formatPercent(v);
+    }
+    return RawWidgetsLocalizations.of(
+      context,
+    ).formatDecimal(_range >= 10 ? v.round() : (v * 10).roundToDouble() / 10);
   }
 
   String _spoken(double v) =>

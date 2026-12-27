@@ -67,6 +67,7 @@ class LedgerStepProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(steps.length > 1 && currentStep < steps.length);
     final t = context.ledgerTheme;
+    final digits = RawWidgetsLocalizations.of(context);
     final so = LedgerStyleOf([style, t.components.progress], const {});
     final tall = so
         .sized(const BoxConstraints.tightFor(height: _mark))
@@ -158,11 +159,11 @@ class LedgerStepProgress extends StatelessWidget {
               else
                 Text(
                   upperCaseFor(
-                    '${LedgerFormat.isolated('${currentStep + 1} / ${steps.length}')} · ${ledgerTextOf(steps[currentStep]) ?? ''}',
+                    '${LedgerFormat.isolated('${digits.formatDecimal(currentStep + 1)} / ${digits.formatDecimal(steps.length)}')} · ${ledgerTextOf(steps[currentStep]) ?? ''}',
                     Localizations.maybeLocaleOf(context),
                   ),
                   semanticsLabel:
-                      '${LedgerFormat.isolated('${currentStep + 1} / ${steps.length}')} · ${ledgerTextOf(steps[currentStep]) ?? ''}',
+                      '${LedgerFormat.isolated('${digits.formatDecimal(currentStep + 1)} / ${digits.formatDecimal(steps.length)}')} · ${ledgerTextOf(steps[currentStep]) ?? ''}',
                   textAlign: TextAlign.center,
                   style: so.textStyleOver(t.meta.medium.colored(t.textPrimary)),
                 ),
@@ -232,7 +233,7 @@ class _Mark extends StatelessWidget {
                 color: s.foregroundColor,
               )
             : Text(
-                '$n',
+                RawWidgetsLocalizations.of(context).formatDecimal(n),
                 textScaler: TextScaler.noScaling,
                 style: so.textStyleIn(t.meta.medium, s.foregroundColor),
               ),

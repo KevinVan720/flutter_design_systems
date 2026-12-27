@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 import '../../format.dart';
 import '../../localizations.dart';
@@ -112,7 +113,7 @@ class LedgerAvatarStack extends StatelessWidget {
               padding: EdgeInsetsDirectional.only(start: gap),
               // A count reads left to right in either direction: "+5".
               child: Text(
-                '+$more',
+                '+${RawWidgetsLocalizations.of(context).formatDecimal(more)}',
                 maxLines: 1,
                 softWrap: false,
                 textDirection: TextDirection.ltr,

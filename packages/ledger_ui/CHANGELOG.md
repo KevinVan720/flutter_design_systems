@@ -25,6 +25,8 @@
 - `LedgerSegmentedControl`: the tint under the pointer follows the round of the part; it was a square over it.
 - `LedgerField`: the space round the typed line takes a tap, down to its rule. Only the letters' own line did.
 - `LedgerField`: a screen reader hears the name and the text as one field, and what is typed stays when an error comes.
+- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
+  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
 
 ## 5.5.0
 

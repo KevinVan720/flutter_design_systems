@@ -96,7 +96,9 @@ class _LedgerProgressBarState extends State<LedgerProgressBar>
     final ink = so.foregroundColor ?? t.textPrimary;
     return Semantics(
       label: ledgerTextOf(widget.label),
-      value: v == null ? null : '${(v * 100).round()}%',
+      value: v == null
+          ? null
+          : RawWidgetsLocalizations.of(context).formatPercent(v),
       excludeSemantics: true,
       child: ConstrainedBox(
         constraints: so.sized(
@@ -288,7 +290,9 @@ class _LedgerProgressRingState extends State<LedgerProgressRing>
     );
     return Semantics(
       label: ledgerTextOf(widget.label),
-      value: v == null ? null : '${(v * 100).round()}%',
+      value: v == null
+          ? null
+          : RawWidgetsLocalizations.of(context).formatPercent(v),
       excludeSemantics: true,
       child: ConstrainedBox(
         constraints: so.sized(BoxConstraints.tight(Size.square(widget.size))),
@@ -310,7 +314,8 @@ class _LedgerProgressRingState extends State<LedgerProgressRing>
             ),
             if (widget.showValue && v != null)
               Text(
-                '${(v * 100).round()}',
+                RawWidgetsLocalizations.of(context)
+                    .formatDecimal((v * 100).round()),
                 textScaler: TextScaler.noScaling,
                 style: so.textStyleIn(
                   t.meta.medium,
