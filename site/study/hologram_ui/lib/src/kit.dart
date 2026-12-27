@@ -365,17 +365,21 @@ class _ProjectorKit extends StudioKit {
   Widget folds(
     BuildContext context,
     List<({String title, String facts, Widget child})> folds,
-  ) => HologramAccordion<int>(
-    framed: false,
-    children: [
-      for (final (i, fold) in folds.indexed)
-        HologramDisclosure(
-          value: i,
-          title: Text(fold.title),
-          trailing: Text(fold.facts, style: text(context).quiet),
-          child: fold.child,
-        ),
-    ],
+  ) => StintRow(
+    // Its names begin where the page's do.
+    reach: const EdgeInsets.symmetric(horizontal: 12),
+    row: HologramAccordion<int>(
+      framed: false,
+      children: [
+        for (final (i, fold) in folds.indexed)
+          HologramDisclosure(
+            value: i,
+            title: Text(fold.title),
+            trailing: Text(fold.facts, style: text(context).quiet),
+            child: fold.child,
+          ),
+      ],
+    ),
   );
 
   @override

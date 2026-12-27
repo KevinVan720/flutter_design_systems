@@ -164,52 +164,56 @@ class _EntryDays extends StatelessWidget {
     if (entries.isEmpty) {
       return kit.empty(context, title: w.noEntries, sign: StudioSign.time);
     }
-    return HologramAccordion<DateTime>(
-      framed: false,
-      expanded: c.openDays(week, all: !context.isPhone),
-      onExpansionChanged: (days) => c.unfoldDays(week, days),
-      children: [
-        for (final day in c.daysWorked(week))
-          HologramDisclosure(
-            value: day,
-            title: Text(w.dayHeading(day)),
-            trailing: Text(
-              w.duration(daily[day.weekday - 1]),
-              style: text.quiet,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 20,
-              children: [
-                for (final entry in entries.where((e) => e.date == day))
-                  MergeSemantics(
-                    child: Row(
-                      spacing: 12,
-                      children: [
-                        kit.projectMark(context, entry.project, small: true),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(w.text(entry.note), style: text.row),
-                              Facts([
-                                c.projectName(entry.project),
-                                w.timeRange(entry),
-                              ]),
-                            ],
+    return StintRow(
+      // Its names begin where the page's do.
+      reach: const EdgeInsets.symmetric(horizontal: 12),
+      row: HologramAccordion<DateTime>(
+        framed: false,
+        expanded: c.openDays(week, all: !context.isPhone),
+        onExpansionChanged: (days) => c.unfoldDays(week, days),
+        children: [
+          for (final day in c.daysWorked(week))
+            HologramDisclosure(
+              value: day,
+              title: Text(w.dayHeading(day)),
+              trailing: Text(
+                w.duration(daily[day.weekday - 1]),
+                style: text.quiet,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 20,
+                children: [
+                  for (final entry in entries.where((e) => e.date == day))
+                    MergeSemantics(
+                      child: Row(
+                        spacing: 12,
+                        children: [
+                          kit.projectMark(context, entry.project, small: true),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(w.text(entry.note), style: text.row),
+                                Facts([
+                                  c.projectName(entry.project),
+                                  w.timeRange(entry),
+                                ]),
+                              ],
+                            ),
                           ),
-                        ),
-                        Text(
-                          w.duration(entry.end - entry.start),
-                          style: text.small,
-                        ),
-                      ],
+                          Text(
+                            w.duration(entry.end - entry.start),
+                            style: text.small,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
