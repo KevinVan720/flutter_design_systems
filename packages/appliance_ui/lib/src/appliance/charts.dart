@@ -43,22 +43,6 @@ class ApplianceChartSeries {
 // Whether the display is a pale LCD (in light mode) rather than smoked glass.
 bool _lcd(ApplianceColors c) => c.display.computeLuminance() > 0.4;
 
-/// The display's inks, in order: its own ink ([ApplianceColors.onDisplay])
-/// first, the ready lamp's colour ([ApplianceColors.ready]) second, then the
-/// ink and the lamp a step softer. The signal ([ApplianceColors.displaySignal])
-/// is no series' colour: it lights only the reading picked (and an app's
-/// today), as a monitor lights the one figure it shows.
-List<Color> _traces(ApplianceColors c) {
-  final soft = _lcd(c) ? 0.34 : 0.3;
-  // A softer ink still reads 3:1 on the glass, as a chart's marks must.
-  Color softer(Color ink) => RawPalette.readableTone(
-    Color.lerp(ink, c.display, soft)!,
-    on: [c.display],
-    ratio: 3,
-  );
-  return [c.onDisplay, c.ready, softer(c.onDisplay), softer(c.ready)];
-}
-
 // The display's faint words (the scale, a caption): [strength] on
 // the glass, stronger on the LCD, where dark ink fades faster.
 Color _faint(ApplianceColors c, double strength) => c.onDisplay.withValues(
@@ -273,7 +257,7 @@ class _SeriesChartState extends State<_SeriesChart> {
   Widget _chart(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
-    final traces = _traces(c);
+    final traces = applianceTraces(c);
     final colours = [
       for (final (i, s) in widget.series.indexed)
         s.color ?? traces[i % traces.length],
@@ -1281,7 +1265,7 @@ class _ApplianceDonutChartState extends State<ApplianceDonutChart> {
     final c = theme.colors;
     final t = theme.textTheme;
     final look = RawStyleOf([widget.style, theme.chartStyle], const {});
-    final traces = _traces(c);
+    final traces = applianceTraces(c);
     final empty = widget.slices.isEmpty || _total <= 0;
     final at = empty ? null : _at;
     final colours = [

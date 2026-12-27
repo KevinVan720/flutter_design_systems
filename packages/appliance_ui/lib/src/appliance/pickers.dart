@@ -11,7 +11,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'feedback.dart';
 import 'localizations.dart';
 import 'material.dart';
 import 'menus.dart';
@@ -22,6 +21,7 @@ import 'shared/corners.dart';
 import 'shared/field_frame.dart';
 import 'shared/glyphs.dart';
 import 'shared/slot.dart';
+import 'shared/search_lines.dart';
 import 'text_field.dart' show ApplianceFieldMessage;
 import 'theme.dart';
 
@@ -48,86 +48,6 @@ ApplianceSurfaceDecoration _wellFace(
 /// The plate an open list of suggestions stands on.
 Widget _plate(BuildContext context, Widget list) =>
     ApplianceMenuPlate(scroll: false, child: list);
-
-/// A suggestion's row with its text on the field's: the plate's inset and
-/// the row's padding come to the well's ([ApplianceSpacing.medium]).
-const ApplianceStyle _onTheWords = ApplianceStyle(
-  padding: WidgetStatePropertyAll(
-    EdgeInsets.symmetric(
-      horizontal: ApplianceSpacing.medium - ApplianceSpacing.tight,
-    ),
-  ),
-);
-
-/// Says, in the list's own plate, that nothing fits the text typed.
-Widget _nothing(BuildContext context, String words) {
-  final theme = ApplianceTheme.of(context);
-  return SizedBox(
-    height: theme.controlHeight,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: ApplianceSpacing.medium),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: Text(
-          words,
-          style: theme.textTheme.body.copyWith(color: theme.colors.textMuted),
-        ),
-      ),
-    ),
-  );
-}
-
-/// Says, in the list's plate, that a search is looking: a small ring
-/// turning beside the text. ui_core reads it as the loading word.
-Widget _looking(BuildContext context) {
-  final theme = ApplianceTheme.of(context);
-  return SizedBox(
-    height: theme.controlHeight,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: ApplianceSpacing.medium),
-      child: Row(
-        children: [
-          const ApplianceProgressRing(
-            size: ApplianceSpacing.regular,
-            stroke: ApplianceSpacing.nudge,
-          ),
-          const SizedBox(width: ApplianceSpacing.small),
-          Text(
-            RawWidgetsLocalizations.of(context).loadingLabel,
-            style: theme.textTheme.body.copyWith(color: theme.colors.textMuted),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-/// Says, in the list's plate, that a search failed, over a row to try
-/// again: the list's one row, lit while the keys are on it.
-Widget _failed(BuildContext context, RawSearchError error) {
-  final words = RawWidgetsLocalizations.of(context);
-  return Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      // ui_core's node already says the failure.
-      ExcludeSemantics(child: _nothing(context, words.searchFailedMessage)),
-      // The keys reach it from the field (Down), never by Tab.
-      ExcludeFocus(
-        child: RawButton(
-          onPressed: error.retry,
-          semanticLabel: words.retryButtonLabel,
-          excludeSemantics: true,
-          builder: (context, states, _) => ApplianceMenuRow(
-            style: _onTheWords,
-            label: Text(words.retryButtonLabel),
-            states: {...states, if (error.focused) WidgetState.focused},
-          ),
-        ),
-      ),
-    ],
-  );
-}
 
 /// A combobox: a well that suggests as you type, the select's up-and-down
 /// legend at its end. The suggestions open on a plate under it, the one
@@ -312,8 +232,8 @@ class _ApplianceComboboxState<T extends Object>
         options: widget.options,
         search: widget.search,
         debounceDuration: widget.debounceDuration,
-        loadingBuilder: _looking,
-        errorBuilder: _failed,
+        loadingBuilder: applianceSearching,
+        errorBuilder: applianceSearchFailed,
         value: widget.value,
         onSelected: widget.onSelected,
         displayStringForOption: _words,
@@ -326,13 +246,13 @@ class _ApplianceComboboxState<T extends Object>
             widget.labelText ??
             applianceTextOf(widget.label),
         surfaceBuilder: _plate,
-        emptyBuilder: (context) => _nothing(
+        emptyBuilder: (context) => applianceNothing(
           context,
           widget.emptyLabel ??
               RawWidgetsLocalizations.of(context).noResultsLabel,
         ),
         optionBuilder: (context, option, states) => ApplianceMenuRow(
-          style: _onTheWords,
+          style: applianceOnTheWords,
           label: Text(_words(option)),
           states: states,
           selected: option == widget.value,
@@ -618,8 +538,8 @@ class _ApplianceTagInputState<T extends Object>
           options: widget.options,
           search: widget.search,
           debounceDuration: widget.debounceDuration,
-          loadingBuilder: _looking,
-          errorBuilder: _failed,
+          loadingBuilder: applianceSearching,
+          errorBuilder: applianceSearchFailed,
           onCreate: widget.onCreate,
           displayStringForOption: _words,
           highlightFollowsPointer: true,
@@ -632,7 +552,7 @@ class _ApplianceTagInputState<T extends Object>
           deleteLabel: widget.deleteLabel,
           surfaceBuilder: _plate,
           optionBuilder: (context, option, states) => ApplianceMenuRow(
-            style: _onTheWords,
+            style: applianceOnTheWords,
             label: Text(_words(option)),
             states: states,
             selected: widget.values.contains(option),

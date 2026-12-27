@@ -11,11 +11,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
+
 import 'finish.dart';
 import 'material.dart';
 import 'shared/corners.dart';
 import 'shared/slot.dart';
 import 'shared/spring_value.dart';
+import 'shared/window.dart';
 import 'theme.dart';
 
 /// Whether the platform asks for less motion.
@@ -650,8 +653,60 @@ class ApplianceMeter extends StatelessWidget {
     this.width = 160,
     this.direction = Axis.vertical,
     this.style,
-  }) : assert(value >= 0 && value <= 1),
+  }) : parts = null,
+       total = null,
+       freeLabel = null,
+       formatValue = null,
+       legend = false,
+       onActivePartChanged = null,
+       assert(value >= 0 && value <= 1),
        assert(high > 0 && high <= 1);
+
+  /// A meter of several [parts]: a display with a bar for each in the charts'
+  /// colours, as long as its share, and under it each one's name and amount.
+  ///
+  /// The pointer, a tap or the arrow keys pick a part: an arrow in the display points
+  /// at it, and the others are dimmed.
+  ///
+  /// ```dart
+  /// ApplianceMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256)
+  /// ```
+  const ApplianceMeter.parts(
+    List<RawMeterPart> this.parts, {
+    super.key,
+    required this.label,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.valueText,
+    this.style,
+  }) : value = 0,
+       high = .85,
+       width = double.infinity,
+       direction = Axis.vertical;
+
+  /// The parts, in order ([ApplianceMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their
+  /// sum.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick
+  /// as the others; null: only the empty display.
+  final String? freeLabel;
+
+  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  final String Function(double value)? formatValue;
+
+  /// Whether each part's name and value stand under the display.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what
+  /// is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
 
   /// The reading, 0 to 1.
   final double value;
@@ -684,7 +739,66 @@ class ApplianceMeter extends StatelessWidget {
   final ApplianceStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      parts == null ? _gauge(context) : _several(context, parts!);
+
+  Widget _several(BuildContext context, List<RawMeterPart> parts) {
+    final theme = ApplianceTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([style, theme.displayStyle], const {});
+    return RawPartsMeter(
+      parts: parts,
+      total: total,
+      freeLabel: freeLabel,
+      formatValue: formatValue,
+      onActivePartChanged: onActivePartChanged,
+      semanticLabel: applianceTextOf(label) ?? '',
+      motion: theme.motion.lamp,
+      builder: (context, details) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: ApplianceSpacing.medium,
+            runSpacing: ApplianceSpacing.tight,
+            children: [
+              applianceSlot(
+                label,
+                theme.textTheme.label.copyWith(color: c.text),
+                (words, style) => Text(words, style: style),
+              ),
+              if (valueText case final words?)
+                Text(
+                  words,
+                  style: layered.text(
+                    theme.textTheme.figure.copyWith(color: c.textMuted),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: ApplianceSpacing.small),
+          RawPartsMeterBar(
+            child: applianceGlass(
+              theme,
+              padding: const EdgeInsets.all(ApplianceSpacing.small),
+              child: SizedBox(
+                height: layered.minimumSize?.height ?? 44,
+                child: _PartBars(details: details),
+              ),
+            ),
+          ),
+          if (legend) ...[
+            const SizedBox(height: ApplianceSpacing.small),
+            _PartsLegend(details: details),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _gauge(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
@@ -780,6 +894,22 @@ class ApplianceMeter extends StatelessWidget {
       ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(
         EnumProperty<Axis>('direction', direction, defaultValue: Axis.vertical),
+      )
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<String Function(double value)>.has(
+          'formatValue',
+          formatValue,
+        ),
+      )
+      ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int?>>.has(
+          'onActivePartChanged',
+          onActivePartChanged,
+        ),
       );
   }
 }
@@ -866,4 +996,264 @@ class _GaugePainter extends CustomPainter {
       old.high != high ||
       old.print != print ||
       old.needle != needle;
+}
+
+// How a part's bar is cut, so that no two look alike once the colours come round
+// again: whole, in strokes, in two rows.
+enum _Cut { whole, strokes, rows }
+
+_Cut _cutOf(int index) => _Cut.values[(index ~/ 4) % _Cut.values.length];
+
+Color _inkOf(ApplianceColors c, int index, RawMeterPartDetails part) =>
+    part.color ?? applianceTraces(c)[index % 4];
+
+// A meter's parts as bars in the display, an arrow over the one picked and a scale
+// under them.
+class _PartBars extends StatelessWidget {
+  const _PartBars({required this.details});
+
+  final RawPartsMeterDetails details;
+
+  static const double _arrow = 8;
+  static const double _scale = 8;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ApplianceTheme.of(context).colors;
+    final active = details.active;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final wide = box.maxWidth;
+        final bars = <Widget>[];
+        var from = 0.0;
+        double? middle;
+        for (final (i, part) in details.parts.indexed) {
+          if (part.share <= 0) continue;
+          // The gap after a bar is taken from it; the smallest stays a bar.
+          final to = math.min(
+            math.max(from + 4, (part.start + part.share) * wide - 2),
+            wide,
+          );
+          if (to <= from) break;
+          if (active == i) middle = (from + to) / 2;
+          bars.add(
+            PositionedDirectional(
+              start: from,
+              width: to - from,
+              top: _arrow + 2,
+              bottom: _scale + 2,
+              child: AnimatedOpacity(
+                opacity: active == null || active == i ? 1 : .4,
+                duration: const Duration(milliseconds: 120),
+                child: CustomPaint(
+                  painter: _BarPainter(_inkOf(c, i, part), _cutOf(i)),
+                ),
+              ),
+            ),
+          );
+          from = to + 2;
+        }
+        if (active == details.parts.length) middle = (from + wide) / 2;
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            if (from < wide)
+              PositionedDirectional(
+                start: from,
+                end: 0,
+                top: _arrow + 2,
+                bottom: _scale + 2,
+                child: ColoredBox(color: applianceDisplaySlot(c)),
+              ),
+            ...bars,
+            PositionedDirectional(
+              start: 0,
+              end: 0,
+              bottom: 0,
+              height: _scale - 2,
+              child: CustomPaint(
+                painter: _ScalePainter(applianceDisplayFaint(c, .5)),
+              ),
+            ),
+            if (middle case final middle?)
+              PositionedDirectional(
+                start: middle - _arrow,
+                width: 2 * _arrow,
+                top: 0,
+                height: _arrow,
+                child: CustomPaint(painter: _ArrowPainter(c.onDisplay)),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _BarPainter extends CustomPainter {
+  const _BarPainter(this.color, this.cut);
+
+  final Color color;
+  final _Cut cut;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    switch (cut) {
+      case _Cut.whole:
+        canvas.drawRect(Offset.zero & size, paint);
+      case _Cut.strokes:
+        for (var x = 0.0; x < size.width; x += 4) {
+          canvas.drawRect(
+            Rect.fromLTWH(x, 0, math.min(2, size.width - x), size.height),
+            paint,
+          );
+        }
+      case _Cut.rows:
+        final tall = (size.height - 3) / 2;
+        canvas
+          ..drawRect(Rect.fromLTWH(0, 0, size.width, tall), paint)
+          ..drawRect(
+            Rect.fromLTWH(0, size.height - tall, size.width, tall),
+            paint,
+          );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BarPainter old) => old.color != color || old.cut != cut;
+}
+
+// Ticks every tenth, longer at the ends and in the middle.
+class _ScalePainter extends CustomPainter {
+  const _ScalePainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    for (var i = 0; i <= 10; i++) {
+      final tall = i % 5 == 0 ? size.height : size.height * .5;
+      canvas.drawRect(
+        Rect.fromLTWH((size.width - 1) * i / 10, 0, 1, tall),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ScalePainter old) => old.color != color;
+}
+
+class _ArrowPainter extends CustomPainter {
+  const _ArrowPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawPath(
+    Path()
+      ..moveTo(size.width * .2, 0)
+      ..lineTo(size.width * .8, 0)
+      ..lineTo(size.width / 2, size.height)
+      ..close(),
+    Paint()..color = color,
+  );
+
+  @override
+  bool shouldRepaint(_ArrowPainter old) => old.color != color;
+}
+
+// A meter's parts in words: a small window with its bar, its name and its amount.
+class _PartsLegend extends StatelessWidget {
+  const _PartsLegend({required this.details});
+
+  final RawPartsMeterDetails details;
+
+  @override
+  Widget build(BuildContext context) {
+    final all = [...details.parts, ?details.free];
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Two to a line where a name and its amount have the room.
+        final two = box.maxWidth >= MediaQuery.textScalerOf(context).scale(380);
+        final width = two
+            ? (box.maxWidth - ApplianceSpacing.regular) / 2
+            : box.maxWidth;
+        return Wrap(
+          spacing: ApplianceSpacing.regular,
+          children: [
+            for (final (i, part) in all.indexed)
+              SizedBox(width: width, child: _row(context, i, part)),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _row(BuildContext context, int i, RawMeterPartDetails part) {
+    final theme = ApplianceTheme.of(context);
+    final c = theme.colors;
+    final active = details.active == i;
+    return RawPartsMeterItem(
+      index: i,
+      child: AnimatedApplianceSurface(
+        // Backlit as a menu's row is.
+        decoration: ApplianceSurfaceDecoration(
+          top: c.signal.withValues(alpha: active ? .16 : 0),
+          bottom: c.signal.withValues(alpha: active ? .16 : 0),
+          radius: BorderRadius.circular(theme.radiusSmallKey),
+          foreground: c.text,
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: math.max(36, RawTapTargets.of(context).sizeOn().height),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(ApplianceSpacing.small),
+            child: Row(
+              spacing: ApplianceSpacing.small,
+              children: [
+                SizedBox.square(
+                  dimension: MediaQuery.textScalerOf(context).scale(18),
+                  child: applianceGlass(
+                    theme,
+                    padding: const EdgeInsets.all(ApplianceSpacing.tight),
+                    child: i == details.parts.length
+                        ? ColoredBox(color: applianceDisplaySlot(c))
+                        : CustomPaint(
+                            painter: _BarPainter(_inkOf(c, i, part), _cutOf(i)),
+                            child: const SizedBox.expand(),
+                          ),
+                  ),
+                ),
+                // The amount goes under its name where both have no room.
+                Expanded(
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: ApplianceSpacing.small,
+                    children: [
+                      Text(
+                        part.label,
+                        style: theme.textTheme.secondary.copyWith(
+                          color: c.text,
+                        ),
+                      ),
+                      Text(
+                        part.valueText,
+                        style: theme.textTheme.figure.copyWith(
+                          color: active ? c.text : c.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

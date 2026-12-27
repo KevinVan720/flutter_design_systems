@@ -92,6 +92,7 @@ class ApplianceTextFormField extends StatefulWidget {
     this.autovalidateMode = AutovalidateMode.disabled,
     this.labelText,
     this.hintText,
+    this.suggestion,
     this.helperText,
     this.label,
     this.hint,
@@ -147,6 +148,13 @@ class ApplianceTextFormField extends StatefulWidget {
 
   /// What the well says while it is empty: a format, never the label.
   final String? hintText;
+
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small button beside it takes it.
+  /// Null: none.
+  final String? suggestion;
 
   /// Help under the well; the error replaces it.
   final String? helperText;
@@ -258,6 +266,7 @@ class ApplianceTextFormField extends StatefulWidget {
       )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('leading', leading, defaultValue: null))
       ..add(
@@ -382,6 +391,7 @@ class _ApplianceTextFormFieldState extends State<ApplianceTextFormField> {
         labelText: widget.labelText,
         label: widget.label,
         hintText: widget.hintText,
+        suggestion: widget.suggestion,
         hint: widget.hint,
         helperText: widget.helperText,
         helper: widget.helper,

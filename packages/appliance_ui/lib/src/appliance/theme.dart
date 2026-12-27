@@ -904,6 +904,10 @@ class ApplianceThemeData with Diagnosticable {
     this.soundBarsStyle,
     this.swapStyle,
     this.workMarkStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.imageViewerStyle,
+    this.boardStyle,
   }) : textTheme =
            textTheme ?? ApplianceTextTheme.from(colors, typeface: typeface),
        density = density ?? RawDensity.adaptivePlatformDensity,
@@ -1330,6 +1334,19 @@ class ApplianceThemeData with Diagnosticable {
   /// `ApplianceWorkMark`'s.
   final ApplianceStyle? workMarkStyle;
 
+  /// The style app-wide of `ApplianceSlideToConfirm` and `ApplianceHoldToConfirm`.
+  final ApplianceStyle? confirmStyle;
+
+  /// The style app-wide of `ApplianceMentions`' list, over [menuStyle].
+  final ApplianceStyle? mentionsStyle;
+
+  /// The style app-wide of the image viewer: `fill` behind the picture,
+  /// `foreground` and `textStyle` the title.
+  final ApplianceStyle? imageViewerStyle;
+
+  /// The style app-wide of `ApplianceBoard`'s drawer fronts.
+  final ApplianceStyle? boardStyle;
+
   /// Light or dark.
   Brightness get brightness => colors.brightness;
 
@@ -1404,6 +1421,10 @@ class ApplianceThemeData with Diagnosticable {
     ApplianceStyle? soundBarsStyle,
     ApplianceStyle? swapStyle,
     ApplianceStyle? workMarkStyle,
+    ApplianceStyle? confirmStyle,
+    ApplianceStyle? mentionsStyle,
+    ApplianceStyle? imageViewerStyle,
+    ApplianceStyle? boardStyle,
   }) => ApplianceThemeData(
     colors: colors ?? this.colors,
     textTheme:
@@ -1474,6 +1495,10 @@ class ApplianceThemeData with Diagnosticable {
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     swapStyle: swapStyle ?? this.swapStyle,
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
   );
 
   List<ApplianceStyle?> get _styles => [
@@ -1525,6 +1550,10 @@ class ApplianceThemeData with Diagnosticable {
     soundBarsStyle,
     swapStyle,
     workMarkStyle,
+    confirmStyle,
+    mentionsStyle,
+    imageViewerStyle,
+    boardStyle,
   ];
 
   /// Between [a] and [b] by [t], as `ThemeData.lerp`.
@@ -1601,6 +1630,10 @@ class ApplianceThemeData with Diagnosticable {
       soundBarsStyle: at(45),
       swapStyle: at(46),
       workMarkStyle: at(47),
+      confirmStyle: at(48),
+      mentionsStyle: at(49),
+      imageViewerStyle: at(50),
+      boardStyle: at(51),
     );
   }
 

@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../finish.dart';
 import '../material.dart';
@@ -72,3 +73,19 @@ Color applianceDisplayFaint(ApplianceColors c, double strength) =>
 /// A recessed slot on the display's glass, that a lit segment fills.
 Color applianceDisplaySlot(ApplianceColors c) =>
     Color.lerp(c.display, c.onDisplay, 0.08)!;
+
+/// The display's inks, in order: its own ink ([ApplianceColors.onDisplay])
+/// first, the ready lamp's colour ([ApplianceColors.ready]) second, then the
+/// ink and the lamp a step softer. The signal ([ApplianceColors.displaySignal])
+/// is no series' colour: it lights only the reading picked (and an app's
+/// today), as a monitor lights the one figure it shows.
+List<Color> applianceTraces(ApplianceColors c) {
+  final soft = c.display.computeLuminance() > 0.4 ? 0.34 : 0.3;
+  // A softer ink still reads 3:1 on the glass, as a chart's marks must.
+  Color softer(Color ink) => RawPalette.readableTone(
+    Color.lerp(ink, c.display, soft)!,
+    on: [c.display],
+    ratio: 3,
+  );
+  return [c.onDisplay, c.ready, softer(c.onDisplay), softer(c.ready)];
+}
