@@ -216,7 +216,8 @@ void checkPhone({
         for (final t in repository.snapshot.tasks) w.text(t.title),
       ];
       await tester.enterText(typed('Proof the studio map'), 'Proof the map');
-      await tester.pumpAndSettle();
+      // At once, before the task has kept it by itself.
+      await tester.pump();
       await swipe(tester);
       expect(typed('Proof the map'), findsNothing);
       expect(repository.snapshot.tasks.map((task) => w.text(task.title)), [
