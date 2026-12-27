@@ -9,6 +9,8 @@
 - `suggestion` on `NothingTextField`: how the text could go on, fainter than what is typed.
 - `NothingDataTable.detailBuilder`: rows that open.
 - `NothingMeter.parts`: a meter of several parts in greys. The one picked takes the accent.
+- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
+  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
 
 ## 0.1.0
 
