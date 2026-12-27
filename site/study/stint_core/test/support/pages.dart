@@ -9,8 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
 import 'dates.dart';
+import 'field_edges.dart';
 import 'rows.dart';
 import 'screen.dart';
+import 'sizes.dart';
 
 /// Walks the pages by themselves: the timer and the plan, the timesheet and
 /// the report, a task with its files and comments, the filters, a project's
@@ -23,12 +25,21 @@ void checkPages({
   /// Whether a form's button sleeps until the form has what it can't do
   /// without ([StudioKit.until]).
   bool sleeps = false,
+
+  /// The widths at which a talk's field stands further in than the talk, by
+  /// how much, and why ([checkFieldEdges]).
+  Map<int, (double by, String why)> fieldInset = const {},
+
+  /// What a look sizes or places otherwise on purpose, and why ([checkSizes]).
+  Map<String, String> sizesUnless = const {},
 }) {
   const w = StintWords();
   final studio = StudioTester(app, loadFonts: loadFonts);
   const phone = 402.0, desktop = 1440.0;
   checkDateOrder(app: app);
   checkRows(app: app, menus: false, loadFonts: loadFonts);
+  checkFieldEdges(studio, inset: fieldInset);
+  checkSizes(studio, unless: sizesUnless);
 
   // What the studio holds now, as the app reads it.
   T read<T>(StintRepository kept, T Function(StintController c) of) {
@@ -551,7 +562,10 @@ void checkPages({
       expect(words(tester), contains(ar.signedOut));
       await press(tester, ar.returnToStudio);
       expect(words(tester), contains(ar.needsYou));
-      final page = tester.element(drawn(ar.needsYou).first);
+      // A look may draw a sign or a line beside the words.
+      final page = tester.element(
+        find.textContaining(ar.needsYou, findRichText: true).first,
+      );
       expect(Directionality.of(page), TextDirection.rtl);
     });
 
