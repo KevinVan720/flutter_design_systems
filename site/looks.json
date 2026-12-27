@@ -133,7 +133,6 @@
     "fontLoader": "loadBacklit",
     "theme": "BacklitThemeData",
     "sheetOnBar": true,
-    "version": "0.1.0",
     "shipsPalettes": true,
     "styles": {
       "default": "Default",
@@ -1404,7 +1403,6 @@
     "theme": "HyperThemeData",
     "sheetOnBar": true,
     "note": "An independent Flutter look after HyperOS 4, not affiliated with or endorsed by Xiaomi.",
-    "version": "0.1.0",
     "presetPage": "tasks",
     "styles": {
       "default": "Default",
@@ -2469,7 +2467,6 @@
     "theme": "AuroraThemeData",
     "sheetOnBar": true,
     "shipsPalettes": true,
-    "version": "0.1.0",
     "styles": {
       "default": "Default",
       "quiet": "Quiet",
@@ -2586,7 +2583,6 @@
     "theme": "NothingThemeData",
     "sheetOnBar": true,
     "note": "An independent Flutter look after Nothing OS 5, not affiliated with or endorsed by Nothing Technology.",
-    "version": "0.1.0",
     "styles": {
       "default": "Dots and slab",
       "plain": "Plain",
@@ -2717,7 +2713,6 @@
     "theme": "OneThemeData",
     "sheetOnBar": true,
     "note": "An independent Flutter look after One UI 9, not affiliated with or endorsed by Samsung.",
-    "version": "0.1.0",
     "styles": {
       "default": "Default",
       "compact": "Compact"
