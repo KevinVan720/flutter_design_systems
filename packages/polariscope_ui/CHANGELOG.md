@@ -2,6 +2,7 @@
 
 ### Fixed
 
+- A `PolariscopeCarousel` too narrow for a dot a slide no longer overflows: its dots then only show the page.
 - `PolariscopeDisclosure`: a `trailing` too long to stand beside the title goes under it. In a narrow row or with large text
   it ran over the edge.
 - `PolariscopeDestination.semanticLabel`: what a screen reader says for a place whose icon has a badge.
