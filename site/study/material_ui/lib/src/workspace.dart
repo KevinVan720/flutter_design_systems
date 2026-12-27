@@ -137,7 +137,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         );
       }
       final phone = context.isPhone;
-      final places = phone ? Place.bar : const [...Place.tabs, Place.settings];
+      final places = phone ? Place.tabs : const [...Place.tabs, Place.settings];
       final page = Semantics(
         container: true,
         child: StintPane.body(
@@ -646,11 +646,16 @@ class _Page extends StatelessWidget {
   /// Where the list of tasks begins: in the middle of the window, and closer to
   /// the rail while a task is open.
   static double _listStart(BuildContext context, double margin) {
-    final room =
-        math.min(MediaQuery.sizeOf(context).width, WideWindow.widest) -
-        _WorkspaceState.railWidth;
-    return WideWindow.beside(context) +
-        math.max(margin, ((room - widest) / 2).floorToDouble());
+    double startIn(double window) => math.max(
+      margin,
+      ((window - _WorkspaceState.railWidth - widest) / 2).floorToDouble(),
+    );
+    final window = MediaQuery.sizeOf(context).width;
+    final near = startIn(math.min(window, WideWindow.widest));
+    // What is left of the room beside the pages, as the task comes.
+    final side = WideWindow.sideOf(context);
+    final share = side == 0 ? 0.0 : WideWindow.beside(context) / side;
+    return near + (startIn(window) - near) * share;
   }
 
   Widget _title(BuildContext context) {
