@@ -1,3 +1,11 @@
+## 2.7.0
+
+### Added
+
+- `page_keyboard.dart` with `testPageKeyboard`: a field at the foot of a page, and the page's footer, stand over a
+  phone's keyboard, with a tab bar under the page and without, and the field keeps the focus and the text as the
+  keyboard comes and goes.
+
 ## 2.6.0
 
 ### Added

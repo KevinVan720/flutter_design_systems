@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/avatar_group.dart';
 import 'package:ui_core_test/guidelines.dart';
+import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/status_bar.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -591,10 +592,10 @@ void _avatarGroup() {
 /// A page with a bar over it.
 class PlannerPage extends StatelessWidget {
   /// A page.
-  const PlannerPage({super.key, required this.topBar, required this.body});
+  const PlannerPage({super.key, this.topBar, required this.body});
 
   /// The bar.
-  final Widget topBar;
+  final Widget? topBar;
 
   /// What stands under it.
   final Widget body;
@@ -602,7 +603,7 @@ class PlannerPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      topBar,
+      ?topBar,
       Expanded(child: body),
     ],
   );
@@ -630,6 +631,40 @@ void _statusBar() {
         body: SizedBox.expand(),
       ),
     },
+  );
+}
+
+/// A page over the app's tab bar.
+class PlannerShell extends StatelessWidget {
+  /// A shell.
+  const PlannerShell({super.key, required this.body});
+
+  /// The page.
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) => body;
+}
+
+/// A text field.
+class PlannerField extends StatelessWidget {
+  /// A field.
+  const PlannerField({super.key, required this.labelText});
+
+  /// Its name.
+  final String labelText;
+
+  @override
+  Widget build(BuildContext context) => Text(labelText);
+}
+
+/// The page keyboard library's example.
+void _pageKeyboard() {
+  testPageKeyboard(
+    app: (home) => PlannerApp(home: home),
+    page: (body) => PlannerPage(body: body),
+    overTabBar: (body) => PlannerShell(body: PlannerPage(body: body)),
+    field: const PlannerField(labelText: 'Comment'),
   );
 }
 
@@ -670,6 +705,7 @@ void main() {
     expect(_smallParts, isNotNull);
     expect(_avatarGroup, isNotNull);
     expect(_statusBar, isNotNull);
+    expect(_pageKeyboard, isNotNull);
     expect(_testerChecks, isNotNull);
   });
 

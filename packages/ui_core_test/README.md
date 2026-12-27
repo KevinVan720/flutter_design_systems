@@ -108,6 +108,10 @@ covers a letter of its neighbour, whatever the letters, the size, the text size 
 `package:ui_core_test/status_bar.dart` tests what an app tells the phone about its status bar: `testStatusBar` holds that
 the signs up there read over the page, in light and dark, on iOS and Android, whatever mode the phone is in.
 
+`package:ui_core_test/page_keyboard.dart` tests a page while a phone's keyboard is up: `testPageKeyboard` holds that a
+field at the foot of the page, and the page's footer, stand over it, with a tab bar under the page and without, and that
+the field keeps the focus and the text.
+
 ## The checks
 
 What a control says and does, from the semantics tree, layout boxes and hit testing, each run from a screen's root
