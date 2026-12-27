@@ -1,463 +1,233 @@
 part of '../stint_clay.dart';
 
 extension _Projects on _WorkspaceState {
-  /// Projects: the projects by client and, side by side on a wide window,
-  /// the one open; or the team.
-  Widget projectsPlace() => NavigatorPopHandler<void>(
-    onPopWithResult: (_) => projectNavigator.currentState?.maybePop(),
-    child: Semantics(
-      explicitChildNodes: true,
-      child: Navigator(
-        key: projectNavigator,
-        onGenerateRoute: (_) => PageRouteBuilder<void>(
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-          pageBuilder: (ctx, _, _) => ListenableBuilder(
-            listenable: c,
-            builder: (ctx, _) => LayoutBuilder(
-              builder: (_, panes) {
-                if (c.projectView == ProjectView.team) {
-                  return _teamPage(panes.maxWidth);
-                }
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
-                return RawListDetail<String>(
-                  sideBySide: sideBySide,
-                  selectedItem: c.openedProject,
-                  onSelectedItemChanged: (id) {
-                    if (id == null) c.openProject(null);
-                  },
-                  listWidth: 400,
-                  listBuilder: (_) => _listPane(
-                    sideBySide,
-                    sideBySide
-                        ? StintPane.list(child: _projectList(tree: true))
-                        : _projectList(tree: false),
-                  ),
-                  detailRouteBuilder: (builder) =>
-                      ClayPageRoute<void>(builder: builder),
-                  detailBuilder: (_, id) => sideBySide
-                      ? StintPane.detail(child: _projectPage(id, pushed: false))
-                      : _projectPage(id, pushed: true),
-                  emptyDetailBuilder: (_) => _Page(
-                    topBar: ClayTopBar(title: Text(w.projectDetail)),
-                    scroll: false,
-                    body: _centred(
-                      Visibility(
-                        visible: c.state == DataState.ready,
-                        child: ClayStateView(
-                          state: ClayState.empty,
-                          icon: const Icon(LucideIcons.folderOpen),
-                          title: Text(w.chooseProject),
-                          message: Text(w.chooseProjectHelp),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
+  /// The projects, a lump of its own clay for each, or the team.
+  Widget overview() => _Page(
+    topBar: _barOf(
+      context,
+      title: w.projects,
+      acts: [
+        ?searchAct,
+        if (context.isPhone)
+          kit.signButton(context, StudioSign.add, w.newProject, newProject)
+        else
+          kit.button(
+            context,
+            w.newProject,
+            newProject,
+            sign: kit.sign(StudioSign.add),
           ),
+      ],
+      under: Align(
+        alignment: AlignmentDirectional.centerStart,
+        heightFactor: 1,
+        child: ClayTabBar(
+          key: projectTabs,
+          selectedIndex: c.projectView.index,
+          onTap: (i) => c.showProjects(ProjectView.values[i]),
+          tabs: [Text(w.projects), Text(w.team)],
         ),
       ),
     ),
+    body: WhenReady(
+      this,
+      builder: (_) => c.projectView == ProjectView.team
+          ? const TeamList()
+          : const _ProjectPieces(),
+    ),
   );
+}
 
-  /// The place's two views, under its bar.
-  Widget get _projectTabs => ClayTabBar(
-    key: projectTabs,
-    selectedIndex: c.projectView.index,
-    onTap: (i) => c.showProjects(ProjectView.values[i]),
-    tabs: [Text(w.projects), Text(w.team)],
-  );
+/// The projects under way, a piece for each; the ones delivered under them,
+/// pressed flat.
+class _ProjectPieces extends StatelessWidget {
+  const _ProjectPieces();
 
-  /// The place's bar.
-  Widget get _projectsBar =>
-      ClayTopBar(title: Text(w.projects), actions: [command]);
-
-  /// The list pane, as the task list's stands.
-  Widget _listPane(bool sideBySide, Widget child) => child;
-
-  /// The projects under their clients: a tree on a wide window, a group of
-  /// rows for each client on a phone.
-  Widget _projectList({required bool tree}) => _Page(
-    topBar: _projectsBar,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: ClaySpacing.regular,
-      children: [
-        _projectTabs,
-        dataBody(
-          () => tree
-              ? ClayTree<String>(
-                  controller: projectTree.controller,
-                  labelOf: projectTree.labelOf,
-                  onActivate: projectTree.activate,
-                  semanticLabel: w.projectsByClient,
-                  iconOf: (node) => Icon(
-                    projectTree.controller.hasChildren(node)
-                        ? LucideIcons.building2
-                        : LucideIcons.folder,
-                  ),
-                )
-              : Column(
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, kit = context.kit;
+    final plans = [
+      for (final project in c.everyProject) ?c.data.plans[project.id],
+    ];
+    if (plans.isEmpty) {
+      return kit.empty(
+        context,
+        title: w.nothingHere,
+        act: w.newProject,
+        sign: StudioSign.project,
+        onAct: context.host.newProject,
+      );
+    }
+    final under = plans.where((plan) => !plan.delivered).toList();
+    final delivered = plans.where((plan) => plan.delivered).toList();
+    return LayoutBuilder(
+      builder: (context, box) {
+        final scale = MediaQuery.textScalerOf(context).scale(1);
+        final across = (box.maxWidth ~/ (300 * scale)).clamp(1, 3);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: ClaySpacing.regular,
+          children: [
+            for (var from = 0; from < under.length; from += across)
+              IntrinsicHeight(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: ClaySpacing.large,
+                  spacing: ClaySpacing.regular,
                   children: [
-                    for (final client in c.clientsWithWork)
-                      _clientGroup(client.id, [
-                        for (final plan in c.projectsFor(client.id))
-                          ClayListTile(
-                            title: Text(c.projectName(plan.project)),
-                            subtitle: Text(_projectLine(plan)),
-                            trailing: _people(plan, most: 3),
-                            onTap: () => c.openProject(plan.project),
-                          ),
-                      ]),
+                    for (var i = from; i < from + across; i++)
+                      Expanded(
+                        child: i < under.length
+                            ? _ProjectPiece(under[i])
+                            : const SizedBox.shrink(),
+                      ),
                   ],
                 ),
-        ),
-      ],
-    ),
-  );
-
-  /// A client's projects under its name.
-  Widget _clientGroup(String client, List<Widget> rows) =>
-      ClayGroup(header: Text(c.clientName(client)), children: rows);
-
-  /// The line under a project's name: its stage and its hours of the budget.
-  String _projectLine(ProjectPlan plan) => w.metaLine([
-    w.stageName(plan.stage),
-    w.usedOfBudget(c.minutesOn(plan.project), plan.budget),
-  ]);
-
-  /// The people on [plan], their avatars overlapping, the lead first.
-  Widget _people(ProjectPlan plan, {int most = 4}) => Semantics(
-    label: w.peopleOn(c.peopleOn(plan.project)),
-    child: ExcludeSemantics(
-      child: ClayAvatarGroup(
-        max: most,
-        avatars: [for (final person in plan.members) _avatar(person, size: 32)],
-      ),
-    ),
-  );
-
-  /// [child], with [person]'s facts in a card as a pointer rests on it.
-  Widget _personCard(String person, Widget child) => KeyedSubtree(
-    key: ValueKey('person-$person'),
-    child: ClayHoverCard(content: (_) => _personFacts(person), child: child),
-  );
-
-  /// Who [person] is, what they are on now and their week so far.
-  Widget _personFacts(String person) {
-    final theme = ClayTheme.of(context);
-    final type = theme.textTheme, colors = theme.colors;
-    final task = c.currentTask(person);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      spacing: ClaySpacing.tight,
-      children: [
-        Text(c.personName(person), style: type.label),
-        Text(
-          c.roleOf(person),
-          style: type.secondary.copyWith(color: colors.textSecondary),
-        ),
-        Text(
-          task == null ? w.noTimerRunning : w.nowOn(w.text(task.title)),
-          style: type.body,
-        ),
-        Text(
-          w.weekHours(c.weekMinutesOf(person)),
-          style: type.secondary.copyWith(color: colors.textSecondary),
-        ),
-      ],
+              ),
+            if (delivered.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: ClaySpacing.regular),
+                child: kit.settled(
+                  kit.list(
+                    context,
+                    title: w.stageName(ProjectStage.delivered),
+                    rows: [for (final plan in delivered) ProjectRow(plan)],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
+}
 
-  /// A section's name on a project's page.
-  Widget _heading(String text) => Semantics(
-    header: true,
-    child: Text(text, style: ClayTheme.of(context).textTheme.title),
-  );
+/// A project at a glance, in its own clay: whose it is, how far, its hours, who
+/// is on it, and how much in it waits for Maya.
+class _ProjectPiece extends StatelessWidget {
+  const _ProjectPiece(this.plan);
 
-  /// A project's page: its client and stage, its budget against the hours
-  /// used, its dates, its hours week by week, its people and its tasks.
-  /// [pushed]: a page over the list, with a key back to it.
-  Widget _projectPage(String id, {required bool pushed}) => ListenableBuilder(
-    listenable: budget,
-    builder: (ctx, _) {
-      if (c.data.plans[id] == null) return const SizedBox.shrink();
-      final plan = c.planOf(id), used = c.minutesOn(id);
-      final theme = ClayTheme.of(ctx);
-      final type = theme.textTheme, colors = theme.colors;
-      final next = plan.stage.next;
-      final chart = c.chartOf(id);
-      final wide = MediaQuery.sizeOf(ctx).width >= 600;
-      List<RawChartPoint> points(List<double> ys) => [
-        for (final (i, y) in ys.indexed) RawChartPoint(i.toDouble(), y),
-      ];
-      final budgetField = ClayInputGroup(
-        controller: budget.showing(id),
-        labelText: w.budget,
-        suffixText: w.hoursUnit,
-        keyboardType: TextInputType.number,
-        errorText: budget.error,
-        onChanged: budget.changed,
-      );
-      final meter = ClayMeter(
-        label: Text(
-          w.hoursUsed,
-          style: type.label.copyWith(
-            fontSize: 14,
-            height: 20 / 14,
-            color: colors.text,
-          ),
-        ),
-        value: used / 60,
-        max: plan.budget / 60,
-        high: plan.budget / 60,
-        valueText: w.usedOfBudget(used, plan.budget),
-      );
-      final dates = ClayDateRangePicker(
-        labelText: w.dates,
-        value: ClayDateRange(start: plan.start, end: plan.end),
-        firstDate: DateTime(2026),
-        lastDate: DateTime(2027, 12, 31),
-        currentDate: studyToday,
-        onChanged: (range) => c.setDates(id, range.start, range.end),
-      );
-      return StintBack(
-        onBack: () => c.openProject(null),
-        child: _Page(
-          topBar: ClayTopBar(
-            title: Text(c.projectName(id)),
-            onBack: pushed ? () => c.openProject(null) : null,
-            actions: [if (pushed) command],
-          ),
-          maxWidth: 720,
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: ClaySpacing.large,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: ClaySpacing.regular,
-                children: [
-                  Row(
-                    spacing: ClaySpacing.regular,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          c.clientName(plan.client),
-                          style: type.caption.copyWith(
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                      ),
-                      _people(plan),
-                    ],
-                  ),
-                  ClayStepProgress(
-                    steps: [
-                      for (final stage in ProjectStage.values)
-                        w.stageName(stage),
-                    ],
-                    currentStep: plan.stage.index,
-                  ),
-                  if (next != null)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: ClayButton(
-                        icon: const Icon(LucideIcons.arrowRightDir),
-                        onPressed: () => c.advanceStage(id),
-                        child: Text(w.moveTo(next)),
-                      ),
-                    ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: ClaySpacing.small,
-                children: [
-                  _heading(w.brief),
-                  Text(c.briefOf(id), style: type.body),
-                ],
-              ),
-              if (wide)
-                // Budget and Dates side by side, level, and the hours used under
-                // them across the whole width: nothing stands alone in a half.
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: ClaySpacing.regular,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: ClaySpacing.large,
-                      children: [
-                        Expanded(child: budgetField),
-                        Expanded(child: dates),
-                      ],
-                    ),
-                    meter,
-                  ],
-                )
-              else
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: ClaySpacing.regular,
-                  children: [budgetField, dates, meter],
-                ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: ClaySpacing.regular,
-                children: [
-                  _heading(w.hoursToDate),
-                  ClayAreaChart(
-                    height: 220,
-                    xAxis: RawChartXAxis.band,
-                    categories: chart.labels,
-                    formatY: (hours) => w.wholeHours((hours * 60).round()),
-                    semanticLabel: w.hoursToDate,
-                    semanticSummary: w.hoursChartSummary(
-                      used,
-                      plan.budget,
-                      chart.labels.length,
-                    ),
-                    // The budget behind in the clay's own grey, the hours to date in
-                    // front of it.
-                    style: ClayStyle(
-                      backgroundColor: WidgetStatePropertyAll(
-                        colors.textDisabled,
-                      ),
-                    ),
-                    series: [
-                      RawChartSeries(
-                        label: w.budget,
-                        points: points(chart.budget),
-                      ),
-                      RawChartSeries(
-                        label: w.hoursSeries,
-                        points: points(chart.hours),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: ClaySpacing.regular,
-                children: [
-                  _heading(w.team),
-                  Wrap(
-                    spacing: ClaySpacing.large,
-                    runSpacing: ClaySpacing.small,
-                    children: [
-                      for (final (i, person) in plan.members.indexed)
-                        _personCard(
-                          person,
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            spacing: ClaySpacing.small,
-                            children: [
-                              ExcludeSemantics(
-                                child: _avatar(person, size: 32),
-                              ),
-                              Flexible(
-                                child: Text(
-                                  i == 0
-                                      ? w.metaLine([
-                                          c.personName(person),
-                                          w.lead,
-                                        ])
-                                      : c.personName(person),
-                                  style: type.body,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: ClaySpacing.regular,
-                children: [
-                  _heading(w.tasks),
-                  Text(w.openTaskCount(c.openTasksIn(id)), style: type.body),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: ClayButton(
-                      icon: const Icon(LucideIcons.listChecks),
-                      onPressed: () => c.showProjectTasks(id),
-                      child: Text(w.showTasks),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      );
-    },
-  );
+  final ProjectPlan plan;
 
-  /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage(double place) {
-    final page = TabbedPage(
-      place: place,
-      spacing: ClaySpacing.regular,
-      measure: _pageMeasure,
-      tabs: _projectTabs,
-      body: dataBody(
-        () => ClayGroup(
+  @override
+  Widget build(BuildContext context) {
+    final kit = context.kit, text = kit.text(context);
+    final colors = context.clayTheme.colors;
+    final crew = context.crew, c = crew.c, w = c.words, id = plan.project;
+    final used = c.minutesOn(id), needs = crew.needsIn(id);
+    final (icon, tint) = _markOf(context, id);
+    final fill = colors.tint(tint), ink = colors.onColor(fill);
+    final quiet = text.quiet.copyWith(color: ink);
+    return ClayCard(
+      color: fill,
+      semanticLabel: [
+        c.projectName(id),
+        w.stageName(plan.stage),
+        w.usedOfBudget(used, plan.budget),
+        if (needs > 0) w.waitingForYou(needs),
+      ].join(w.listSeparator),
+      onTap: () => context.host.openRoom(id),
+      child: ExcludeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final person in team)
-              ClayListTile(
-                leading: ExcludeSemantics(child: _avatar(person.id)),
-                title: Text(c.personName(person.id)),
-                subtitle: Text(
-                  [
-                    w.metaLine([
-                      c.roleOf(person.id),
-                      w.weekHours(c.weekMinutesOf(person.id)),
-                    ]),
-                    _nowOf(person.id),
-                  ].join('\n'),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: ClaySpacing.medium,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Icon(icon, size: 22, color: ink),
                 ),
-              ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        c.projectName(id),
+                        style: text.title.copyWith(color: ink),
+                      ),
+                      Text(c.clientName(plan.client), style: quiet),
+                    ],
+                  ),
+                ),
+                if (needs > 0) kit.badge(needs, w.waitingForYou(needs)),
+              ],
+            ),
+            const SizedBox(height: ClaySpacing.roomy),
+            Text(
+              w.usedOfBudget(used, plan.budget),
+              style: text.row.copyWith(color: ink),
+            ),
+            const SizedBox(height: ClaySpacing.small),
+            ClayProgressBar(
+              value: plan.budget == 0
+                  ? 0
+                  : (used / plan.budget).clamp(0.0, 1.0),
+              color: used > plan.budget ? colors.danger : null,
+            ),
+            const SizedBox(height: ClaySpacing.roomy),
+            const Spacer(),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: ClaySpacing.medium,
+              children: [
+                Expanded(
+                  child: Text(
+                    '${w.stageName(plan.stage)}\n'
+                    '${w.due} ${w.shortDate(plan.end)}',
+                    style: quiet,
+                  ),
+                ),
+                _Hands(['maya', ...crew.roomOf(id).members]),
+              ],
+            ),
           ],
         ),
       ),
     );
-    if (!PaneNotices.sideBySideAt(place)) {
-      return ClayScreen(topBar: _projectsBar, body: page);
-    }
-    // From the list's edge: the page's own column stands in the middle.
-    final margin = ClaySpacing.pageMargin(MediaQuery.sizeOf(context).width);
-    return ClayScreen(
-      topBar: Align(
-        alignment: AlignmentDirectional.topStart,
-        heightFactor: 1,
-        child: SizedBox(width: _pageMeasure + 2 * margin, child: _projectsBar),
-      ),
-      fullBleed: true,
-      body: Padding(
-        padding: EdgeInsets.fromLTRB(
-          margin,
-          ClaySpacing.small,
-          margin,
-          ClaySpacing.extraLarge,
+  }
+}
+
+/// The people and agents on something, one after the other; of many, the first
+/// few and how many more.
+class _Hands extends StatelessWidget {
+  const _Hands(this.who);
+
+  final List<String> who;
+
+  static const _size = 28.0, _step = 24.0, _most = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = who.length > _most ? who.take(_most - 1).toList() : who;
+    final more = who.length - shown.length;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        SizedBox(
+          width: _size + _step * (shown.length - 1),
+          height: _size,
+          child: Stack(
+            children: [
+              // The first lies over the next.
+              for (final (i, one) in shown.indexed.toList().reversed)
+                PositionedDirectional(
+                  start: i * _step,
+                  child: _Face(one, size: _size),
+                ),
+            ],
+          ),
         ),
-        child: page,
-      ),
+        if (more > 0)
+          Text(
+            '+${context.words.number(more)}',
+            style: context.kit
+                .text(context)
+                .small
+                .copyWith(color: DefaultTextStyle.of(context).style.color),
+          ),
+      ],
     );
   }
-
-  /// What [person] is on now.
-  String _nowOf(String person) => switch (c.currentTask(person)) {
-    final task? => w.nowOn(w.text(task.title)),
-    null => w.noTimerRunning,
-  };
 }
