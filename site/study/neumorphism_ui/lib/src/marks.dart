@@ -515,10 +515,10 @@ class _ViewsState extends State<_Views> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final views = widget.views, theme = context.plaster, c = theme.colors;
+    // As the switch between the board and the list; a phone holds four of them.
     final style = theme.textTheme.body.copyWith(
-      fontSize: 15,
-      height: 20 / 15,
-      fontWeight: FontWeight.w600,
+      fontSize: context.isPhone ? 15 : null,
+      fontWeight: FontWeight.w700,
     );
     final n = views.names.length;
     return LayoutBuilder(
@@ -534,12 +534,12 @@ class _ViewsState extends State<_Views> with TickerProviderStateMixin {
             ? counted
             : views.names;
         final height =
-            42 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6);
+            40 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6);
         final strip = SizedBox(
           height: height.toDouble(),
           child: NeumorphicSurface(
             cast: NeumorphicSurfaceLevel.part,
-            radius: theme.shapes.control,
+            radius: height / 2,
             child: RawTabBar(
               controller: tabs,
               semanticLabel: views.label,
@@ -555,7 +555,7 @@ class _ViewsState extends State<_Views> with TickerProviderStateMixin {
               ],
               indicatorBuilder: (context, _) => NeumorphicSurface(
                 cast: NeumorphicSurfaceLevel.groove,
-                radius: theme.shapes.control,
+                radius: height / 2,
                 live: true,
                 child: const SizedBox.expand(),
               ),
@@ -574,7 +574,8 @@ class _ViewsState extends State<_Views> with TickerProviderStateMixin {
                             shown[i],
                             maxLines: 1,
                             style: style.copyWith(
-                              color: open || focused ? c.accentText : null,
+                              color: open || focused ? c.text : c.textTertiary,
+                              fontWeight: open ? null : FontWeight.w500,
                               decoration: focused
                                   ? TextDecoration.underline
                                   : null,
@@ -683,7 +684,10 @@ class _Bar extends StatelessWidget {
         ),
         if (under case final under?)
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            // On the line of the switch between the board and the list.
+            padding: phone
+                ? const EdgeInsets.only(bottom: 6)
+                : const EdgeInsets.only(top: 22),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               heightFactor: 1,
