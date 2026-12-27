@@ -178,7 +178,7 @@ class _SpectrumPromptFieldState extends State<SpectrumPromptField> {
     final send = widget.onSubmitted;
     if (send == null || _isEmpty) return;
     final words = _text.text;
-    if (widget.controller == null) _text.clear();
+    _text.clear();
     send(words);
     _focus.requestFocus();
   }

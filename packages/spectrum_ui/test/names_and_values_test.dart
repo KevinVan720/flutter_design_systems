@@ -1,4 +1,5 @@
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectrum_ui/spectrum_ui.dart';
 
@@ -88,5 +89,33 @@ void main() {
         node.getSemanticsData().label,
     ];
     expect(said, ['Order paper', 'Give it to somebody']);
+  });
+
+  testWidgets('a prompt field empties as it sends, its own words and an '
+      "app's", (tester) async {
+    final words = TextEditingController();
+    addTearDown(words.dispose);
+    for (final controller in [null, words]) {
+      final sent = <String>[];
+      await show(
+        tester,
+        SpectrumPromptField(
+          key: ValueKey(controller),
+          controller: controller,
+          semanticLabel: 'Ask',
+          sendLabel: 'Send',
+          onSubmitted: sent.add,
+        ),
+      );
+      await tester.enterText(find.byType(EditableText), 'Shorten it');
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(sent, ['Shorten it']);
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        isEmpty,
+      );
+    }
   });
 }
