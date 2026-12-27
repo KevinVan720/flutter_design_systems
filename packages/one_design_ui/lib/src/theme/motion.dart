@@ -38,12 +38,13 @@ abstract final class OneMotion {
   /// A button let go, getting its size back.
   static const comesBack = RawMotion.spring(dampingRatio: 1, stiffness: 1200);
 
-  /// A menu, a popover or a tip.
+  /// A menu, a popover or a command list.
   static const pop = RawMotion.timed(
     duration: Duration(milliseconds: 230),
     reverseDuration: Duration(milliseconds: 140),
     curve: _out,
     reverseCurve: Curves.linear,
+    exact: true,
   );
 
   /// A dialog, and the dark behind it, which comes and goes evenly.
