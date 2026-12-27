@@ -19,6 +19,7 @@ import 'combobox.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'internal/field_words.dart';
 import 'internal/focus_visible.dart';
+import 'internal/key_owner.dart';
 import 'internal/list_side.dart';
 import 'internal/option_list.dart';
 import 'localizations.dart';
@@ -503,6 +504,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (isShortcutHeld) return KeyEventResult.ignored;
     final selection = _controller.selection;
     final atStart =
         selection.isCollapsed && selection.baseOffset <= 0 ||
@@ -525,6 +527,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (isShortcutHeld) return KeyEventResult.ignored;
     final key = event.logicalKey;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final before = rtl

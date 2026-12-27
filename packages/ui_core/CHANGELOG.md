@@ -17,6 +17,11 @@
   slide. So did a scrolling `RawTabBar`, a `RawTabBarView`, a `RawCodeBlock` and a `RawBoard`. Each starts at its own
   place now. A `RawCarousel` with such a key of its own comes back to its slide, and its details and its controller say
   so.
+- Alt, Control or Cmd with an arrow or a letter goes on to the app and the browser: Alt and the left arrow go back while
+  `RawSlider`, `RawRangeSlider`, `RawRating`, `RawDialPicker`, `RawRulerPicker`, `RawSplitView`, `RawPicker`,
+  `RawNumberField`, `RawCalendarDatePicker`, a part of a color picker, a chart, `RawPartsMeter`, `RawTree`, `RawCarousel`,
+  `RawSwipeActions`, `RawTagInput`, `RawDataTable`, `RawSlideToConfirm` or an open list of `RawSelect` has the focus. They
+  took the arrow, and a wheel Cmd+K for the letter K.
 
 ## 3.17.0
 

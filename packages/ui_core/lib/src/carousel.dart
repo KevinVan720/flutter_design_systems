@@ -17,6 +17,7 @@ import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
 import 'internal/announce.dart';
+import 'internal/key_owner.dart';
 import 'internal/own_place.dart';
 import 'localizations.dart';
 import 'motion.dart';
@@ -482,8 +483,7 @@ class _RawCarouselState extends State<RawCarousel> {
   )..addListener(_moved);
   // The slide shown: the one its PageStorageKey remembers, the controller's,
   // or initialPage, to start.
-  late int _page =
-      _remembered ?? widget.controller?.page ?? widget.initialPage;
+  late int _page = _remembered ?? widget.controller?.page ?? widget.initialPage;
   late final ValueNotifier<double> _position = ValueNotifier(_page.toDouble());
   FocusNode? _ownSlides;
   FocusNode get _slides =>
@@ -710,6 +710,7 @@ class _RawCarouselState extends State<RawCarousel> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (isShortcutHeld) return KeyEventResult.ignored;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.arrowRight) {

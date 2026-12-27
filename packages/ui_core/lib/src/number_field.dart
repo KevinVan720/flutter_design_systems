@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'internal/decimal.dart' as decimal;
 import 'internal/field_words.dart';
+import 'internal/key_owner.dart';
 import 'localizations.dart';
 import 'tap_target.dart' show RawTapTargetPadding;
 
@@ -516,6 +517,7 @@ class _RawNumberFieldState extends State<RawNumberField> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (isShortcutHeld) return KeyEventResult.ignored;
     if (!_enabled) return KeyEventResult.ignored;
     final key = event.logicalKey;
     final page = widget.pageStep ?? widget.step * 10;

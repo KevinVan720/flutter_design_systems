@@ -18,6 +18,7 @@ import 'chart_scale.dart';
 import 'date_field.dart' show RawTimeOfDay;
 import 'focus_shown.dart';
 import 'internal/announce.dart';
+import 'internal/key_owner.dart';
 import 'internal/range_cursor.dart';
 import 'localizations.dart';
 import 'motion.dart';
@@ -761,6 +762,7 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
     required VoidCallback? onShowTable,
     required RawChartInteraction interaction,
     Axis dragAxis = Axis.horizontal,
+    bool controlHome = false,
   }) {
     final l = RawWidgetsLocalizations.of(context);
     final taps =
@@ -803,10 +805,18 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
         child: Focus(
           focusNode: _node,
           autofocus: autofocus,
-          onKeyEvent: (_, event) =>
-              event is KeyDownEvent || event is KeyRepeatEvent
-              ? onKey(event.logicalKey)
-              : KeyEventResult.ignored,
+          onKeyEvent: (_, event) {
+            final key = event.logicalKey;
+            // Control+Home, where the chart has a use for it.
+            final ends =
+                controlHome &&
+                (key == LogicalKeyboardKey.home ||
+                    key == LogicalKeyboardKey.end);
+            if (event is KeyUpEvent || (isShortcutHeld && !ends)) {
+              return KeyEventResult.ignored;
+            }
+            return onKey(key);
+          },
           child: TapRegion(
             onTapOutside: (_) {
               if (!_held) return;
@@ -2897,6 +2907,7 @@ class _RawHeatmapState extends State<RawHeatmap> with _Picking<RawHeatmap> {
       previousValue: previous == null ? null : _cellLabel(previous, l),
       onShowTable: widget.onShowTable,
       interaction: widget.interaction,
+      controlHome: true,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth.isFinite

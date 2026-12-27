@@ -145,11 +145,8 @@ void main() {
             controller: tabs,
             isScrollable: true,
             tabs: [for (var i = 0; i < 12; i++) RawTab(label: 'Tab $i')],
-            tabBuilder: (_, tab, _) => SizedBox(
-              width: 200,
-              height: 48,
-              child: Text(tab.label),
-            ),
+            tabBuilder: (_, tab, _) =>
+                SizedBox(width: 200, height: 48, child: Text(tab.label)),
           ),
           SizedBox(
             height: 100,
@@ -179,10 +176,7 @@ void main() {
         ),
       ),
     );
-    expect(
-      _place(tester, find.byType(RawCodeBlock), axis: Axis.horizontal),
-      0,
-    );
+    expect(_place(tester, find.byType(RawCodeBlock), axis: Axis.horizontal), 0);
   });
 
   testWidgets('a RawBoard and its columns start at their first cards', (

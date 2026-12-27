@@ -19,6 +19,7 @@ import 'form_field.dart' show RawInputDecorator;
 import 'internal/announce.dart';
 import 'internal/dates.dart';
 import 'internal/joined_segments.dart';
+import 'internal/key_owner.dart';
 import 'internal/range_cursor.dart';
 import 'internal/segments.dart';
 import 'localizations.dart';
@@ -1163,7 +1164,7 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
-    if (!enabled || _isShortcut) return KeyEventResult.ignored;
+    if (!enabled || isShortcutHeld) return KeyEventResult.ignored;
     if (_at != type) _reach(type);
     final part = _part(type);
     final key = event.logicalKey;
@@ -1206,21 +1207,6 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
       _type(character);
     }
     return KeyEventResult.handled;
-  }
-
-  // A key pressed with Control, Meta or Alt held is a shortcut (Control-S,
-  // Command-K, Control-Z), not typing, and goes on to the shortcuts above
-  // the field. AltGr, which types characters on many layouts, is not one:
-  // AltGraph itself, or right Alt with Control as Windows reports it.
-  static bool get _isShortcut {
-    final keys = HardwareKeyboard.instance;
-    final altGr =
-        keys.isLogicalKeyPressed(LogicalKeyboardKey.altGraph) ||
-        (defaultTargetPlatform == TargetPlatform.windows &&
-            keys.isLogicalKeyPressed(LogicalKeyboardKey.altRight) &&
-            keys.isControlPressed);
-    if (altGr) return false;
-    return keys.isControlPressed || keys.isMetaPressed || keys.isAltPressed;
   }
 
   void _step(PatternPart part, int delta) {

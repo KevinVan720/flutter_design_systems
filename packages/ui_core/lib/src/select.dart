@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'anchored_overlay.dart';
 import 'combobox.dart' show RawOptionBuilder;
 import 'form_field.dart' show RawForm, RawFormField;
+import 'internal/key_owner.dart';
 import 'internal/menu_items.dart';
 import 'internal/route_requests.dart';
 import 'internal/surface_focus.dart';
@@ -1004,6 +1005,7 @@ class _RawSelectListState<T extends Object> extends State<_RawSelectList<T>> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (isShortcutHeld) return KeyEventResult.ignored;
     final options = widget.options;
     final n = options.length;
     if (n == 0) return KeyEventResult.ignored;

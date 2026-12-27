@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/key_owner.dart';
 import 'localizations.dart';
 import 'pressable.dart';
 
@@ -345,6 +346,7 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (isShortcutHeld) return KeyEventResult.ignored;
     final c = widget.controller;
     final rows = c.rows;
     final rtl = Directionality.of(context) == TextDirection.rtl;

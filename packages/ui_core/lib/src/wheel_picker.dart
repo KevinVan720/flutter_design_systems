@@ -24,6 +24,7 @@ import 'focus_shown.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'haptics.dart';
 import 'internal/decimal.dart' show asciiDigits;
+import 'internal/key_owner.dart';
 import 'internal/range_cursor.dart';
 import 'motion.dart';
 
@@ -717,6 +718,7 @@ class _RawWheelPickerState extends State<RawPicker> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (isShortcutHeld) return KeyEventResult.ignored;
     if (!_enabled) return KeyEventResult.ignored;
     final column = _columns[c];
     final row = widget.selection[c];
