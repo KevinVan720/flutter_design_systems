@@ -6,6 +6,7 @@ const sharedPages = {
   'clay',
   'frosted',
   'minimal',
+  'neumorphism',
   'spectrum',
   'terminal',
 };
