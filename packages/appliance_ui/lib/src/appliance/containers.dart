@@ -661,23 +661,26 @@ class ApplianceDataTable<R> extends StatelessWidget {
       detailRowBuilder: (context, row, detail, animation) => SizeTransition(
         sizeFactor: animation,
         alignment: Alignment.topCenter,
-        child: Padding(
-          padding: const EdgeInsets.all(ApplianceSpacing.tight),
-          child: ApplianceSurface(
-            decoration: ApplianceSurfaceDecoration.well(
-              c,
-              radius: theme.radiusWell,
-            ),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: _opener - ApplianceSpacing.tight,
-                end: ApplianceSpacing.regular,
-                top: ApplianceSpacing.medium,
-                bottom: ApplianceSpacing.medium,
+        child: SizedBox(
+          width: double.infinity,
+          child: Padding(
+            padding: const EdgeInsets.all(ApplianceSpacing.tight),
+            child: ApplianceSurface(
+              decoration: ApplianceSurfaceDecoration.well(
+                c,
+                radius: theme.radiusWell,
               ),
-              child: DefaultTextStyle.merge(
-                style: theme.textTheme.secondary.copyWith(color: c.text),
-                child: detail,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: _opener - ApplianceSpacing.tight,
+                  end: ApplianceSpacing.regular,
+                  top: ApplianceSpacing.medium,
+                  bottom: ApplianceSpacing.medium,
+                ),
+                child: DefaultTextStyle.merge(
+                  style: theme.textTheme.secondary.copyWith(color: c.text),
+                  child: detail,
+                ),
               ),
             ),
           ),

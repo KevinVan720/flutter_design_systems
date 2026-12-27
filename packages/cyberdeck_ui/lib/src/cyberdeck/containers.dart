@@ -644,31 +644,34 @@ class CyberdeckDataTable<R> extends StatelessWidget {
                 SizeTransition(
                   sizeFactor: animation,
                   alignment: Alignment.topCenter,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: c.well,
-                      border: BorderDirectional(
-                        start: BorderSide(
-                          color: c.brightness == Brightness.dark
-                              ? c.fill
-                              : c.fillEdge,
-                          width: 3,
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: c.well,
+                        border: BorderDirectional(
+                          start: BorderSide(
+                            color: c.brightness == Brightness.dark
+                                ? c.fill
+                                : c.fillEdge,
+                            width: 3,
+                          ),
+                          bottom: BorderSide(color: c.rule),
                         ),
-                        bottom: BorderSide(color: c.rule),
                       ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: CyberdeckSpacing.regular + _opener,
-                        end: CyberdeckSpacing.regular,
-                        top: CyberdeckSpacing.medium,
-                        bottom: CyberdeckSpacing.regular,
-                      ),
-                      child: DefaultTextStyle.merge(
-                        style: theme.textTheme.secondary.copyWith(
-                          color: c.text,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: CyberdeckSpacing.regular + _opener,
+                          end: CyberdeckSpacing.regular,
+                          top: CyberdeckSpacing.medium,
+                          bottom: CyberdeckSpacing.regular,
                         ),
-                        child: detail,
+                        child: DefaultTextStyle.merge(
+                          style: theme.textTheme.secondary.copyWith(
+                            color: c.text,
+                          ),
+                          child: detail,
+                        ),
                       ),
                     ),
                   ),
