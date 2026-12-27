@@ -3,40 +3,38 @@ part of '../stint_northern_lights.dart';
 extension _Assistant on _WorkspaceState {
   /// The talk with the assistant, between a title and a field that stand
   /// still.
-  Widget assistant() => AboveKeyboard(
-    child: LayoutBuilder(
-      builder: (context, box) {
-        final side =
-            (box.maxWidth - math.min(box.maxWidth - 2 * margin, _measure)) / 2;
-        final top = MediaQuery.paddingOf(context).top + (phone ? 20 : 26);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(side, top, side, 0),
-              child: ListenableBuilder(
-                listenable: c.assistant,
-                builder: (context, _) => _Head(
-                  title: w.assistant,
-                  actions: [
-                    if (c.assistant.entries.isNotEmpty) _newChat,
-                    command,
-                  ],
-                ),
+  Widget assistant() => LayoutBuilder(
+    builder: (context, box) {
+      final side =
+          (box.maxWidth - math.min(box.maxWidth - 2 * margin, _measure)) / 2;
+      final top = MediaQuery.paddingOf(context).top + (phone ? 20 : 26);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(side, top, side, 0),
+            child: ListenableBuilder(
+              listenable: c.assistant,
+              builder: (context, _) => _Head(
+                title: w.assistant,
+                actions: [
+                  if (c.assistant.entries.isNotEmpty) _newChat,
+                  command,
+                ],
               ),
             ),
-            Expanded(
-              child: dataBody(
-                () => AssistantPage(
-                  model: c,
-                  kit: _AuroraAssistant(margin: margin),
-                ),
+          ),
+          Expanded(
+            child: dataBody(
+              () => AssistantPage(
+                model: c,
+                kit: _AuroraAssistant(margin: margin),
               ),
             ),
-          ],
-        );
-      },
-    ),
+          ),
+        ],
+      );
+    },
   );
 
   Widget get _newChat => AuroraTooltip(
@@ -498,9 +496,8 @@ class _AuroraAssistant extends AssistantKit {
     required Widget talk,
     required Widget field,
   }) {
-    final media = MediaQuery.of(context);
-    // Over a phone's bar, or over its keyboard, which covers the bar.
-    final foot = math.max(0.0, media.padding.bottom - media.viewInsets.bottom);
+    // Over a phone's bar; over its keyboard, which covers the bar, none.
+    final foot = MediaQuery.paddingOf(context).bottom;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
