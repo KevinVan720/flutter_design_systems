@@ -22,16 +22,9 @@ extension _Assistant on _WorkspaceState {
                       : c.assistant.newChat,
                 ),
               ),
-        // The page ends above the keyboard, so the window needn't.
-        child: Builder(
-          builder: (context) => MediaQuery.removeViewInsets(
-            context: context,
-            removeBottom: true,
-            child: c.state == DataState.ready
-                ? AssistantPage(model: c, kit: const _RetroDesktopAssistant())
-                : data(SizedBox.shrink),
-          ),
-        ),
+        child: c.state == DataState.ready
+            ? AssistantPage(model: c, kit: const _RetroDesktopAssistant())
+            : data(SizedBox.shrink),
       ),
     ),
   );

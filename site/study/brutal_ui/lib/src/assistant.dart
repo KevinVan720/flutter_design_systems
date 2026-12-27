@@ -1,39 +1,32 @@
 part of '../stint_brutal.dart';
 
 extension _Assistant on _StudioState {
-  // The page ends above the keyboard, so the screen needn't.
-  Widget assistant() => AboveKeyboard(
-    child: MediaQuery.removeViewInsets(
-      context: context,
-      removeBottom: true,
-      child: BrutalScreen(
-        topBar: WideBar(
-          strip: const BrutalAppBar(title: SizedBox.shrink()),
-          child: ListenableBuilder(
-            listenable: c.assistant,
-            builder: (_, _) => bar(
-              w.assistant,
-              actions: [
-                if (c.assistant.entries.isNotEmpty)
-                  BrutalAppBarAction(
-                    icon: const Icon(LucideIcons.squarePen),
-                    semanticLabel: w.newChat,
-                    onPressed: c.assistant.newChat,
-                  ),
-              ],
-            ),
-          ),
-        ),
-        scroll: false,
-        fullBleed: true,
-        body: c.state == DataState.ready
-            ? AssistantPage(model: c, kit: const _BrutalAssistant())
-            : Padding(
-                padding: EdgeInsets.all(_BrutalAssistant.margin(context)),
-                child: loaded(SizedBox.shrink),
+  Widget assistant() => BrutalScreen(
+    topBar: WideBar(
+      strip: const BrutalAppBar(title: SizedBox.shrink()),
+      child: ListenableBuilder(
+        listenable: c.assistant,
+        builder: (_, _) => bar(
+          w.assistant,
+          actions: [
+            if (c.assistant.entries.isNotEmpty)
+              BrutalAppBarAction(
+                icon: const Icon(LucideIcons.squarePen),
+                semanticLabel: w.newChat,
+                onPressed: c.assistant.newChat,
               ),
+          ],
+        ),
       ),
     ),
+    scroll: false,
+    fullBleed: true,
+    body: c.state == DataState.ready
+        ? AssistantPage(model: c, kit: const _BrutalAssistant())
+        : Padding(
+            padding: EdgeInsets.all(_BrutalAssistant.margin(context)),
+            child: loaded(SizedBox.shrink),
+          ),
   );
 }
 
