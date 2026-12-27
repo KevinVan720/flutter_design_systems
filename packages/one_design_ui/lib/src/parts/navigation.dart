@@ -1,0 +1,944 @@
+import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../face/face.dart';
+import '../face/glow.dart';
+import '../face/surface.dart';
+import '../icons/icons.dart';
+import '../theme/colors.dart';
+import '../theme/motion.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'app_bar.dart' show OneFloatingPiece, oneWideWidth;
+import 'button.dart';
+import 'common.dart';
+import 'kit.dart';
+import 'pill_row.dart';
+
+/// One place of a [OneScaffold].
+///
+/// {@category Navigation}
+@immutable
+class OneDestination {
+  /// A place shown as [icon] and [label].
+  const OneDestination({
+    required this.icon,
+    required this.label,
+    this.selectedIcon,
+    this.badge,
+  });
+
+  /// Its icon, one in outline.
+  final Widget icon;
+
+  /// Its name.
+  final String label;
+
+  /// Its icon in the bar while the place is open, a filled one; [icon] when
+  /// null.
+  final Widget? selectedIcon;
+
+  /// A short count: on the icon in the bar, after the name in the list.
+  final String? badge;
+}
+
+/// An app's places round its pages: a floating bar on a phone, a list at the
+/// side of a wide window.
+///
+/// The list can hide its names, and does so by itself in a window under 1100
+/// wide: a narrow row of icons is left.
+///
+/// ```dart
+/// OneScaffold(
+///   destinations: const [
+///     OneDestination(
+///       icon: OneIcon(OneIcons.homeOutline),
+///       selectedIcon: OneIcon(OneIcons.home),
+///       label: 'Today',
+///     ),
+///     OneDestination(icon: OneIcon(OneIcons.checklist), label: 'Tasks'),
+///   ],
+///   selectedIndex: place,
+///   onDestinationSelected: (index) => setState(() => place = index),
+///   floatingAction: OneFloatingActionButton(
+///     icon: const OneIcon(OneIcons.add),
+///     semanticLabel: 'New task',
+///     onPressed: add,
+///   ),
+///   body: pages[place],
+/// )
+/// ```
+///
+/// {@category Navigation}
+class OneScaffold extends StatefulWidget {
+  /// The [destinations] round [body].
+  const OneScaffold({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    required this.body,
+    this.floatingAction,
+    this.sideActions = const [],
+    this.sideChildren = const [],
+    this.showNavigation = true,
+    this.bar,
+    this.glow,
+    this.style,
+  });
+
+  /// The places, in order.
+  final List<OneDestination> destinations;
+
+  /// Which is open.
+  final int selectedIndex;
+
+  /// Called with the place chosen.
+  final ValueChanged<int> onDestinationSelected;
+
+  /// The open page. Under a phone's bar it runs on, with the bar's height in
+  /// its [MediaQueryData.padding].
+  final Widget body;
+
+  /// The app's main action, beside a phone's bar: a
+  /// `OneFloatingActionButton`. A wide window has room for it on the page.
+  final Widget? floatingAction;
+
+  /// Buttons at the top of the list at the side, while it shows its names.
+  final List<Widget> sideActions;
+
+  /// What stands under the places in the list at the side: an app's projects,
+  /// its folders.
+  final List<Widget> sideChildren;
+
+  /// Whether the bar shows on a phone; it goes away where a page is open over
+  /// the place.
+  final bool showNavigation;
+
+  /// Whether a phone's bar floats or stands at the foot;
+  /// [OneThemeData.bar] when null.
+  final OneBarPlace? bar;
+
+  /// The soft colour of the open place, for a place whose page has one
+  /// ([OnePage.glow]): in a wide window it lies behind the list at the side too.
+  final OneGlow? glow;
+
+  /// The places' look over [OneThemeData.navigationStyle]: the levers, the
+  /// words, the icons and the cursor; [OneStyle.backgroundColor] in
+  /// [WidgetState.selected] is what lies under the open place.
+  final OneStyle? style;
+
+  @override
+  State<OneScaffold> createState() => _OneScaffoldState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('selectedIndex', selectedIndex))
+      ..add(IntProperty('destinations', destinations.length))
+      ..add(EnumProperty<OneBarPlace>('bar', bar, defaultValue: null))
+      ..add(DiagnosticsProperty<OneGlow>('glow', glow, defaultValue: null))
+      ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
+  }
+}
+
+// How much wider an icon among the places gets with the size of the text.
+double _larger(BuildContext context) =>
+    math.max(0, MediaQuery.textScalerOf(context).scale(21) - 21);
+
+class _OneScaffoldState extends State<OneScaffold> {
+  // Whether the list at the side shows its names: null until someone said.
+  bool? _named;
+
+  // From here on it does so by itself.
+  static const double _roomy = 1100;
+  static const double _wide = 296, _narrow = 76;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [widget.style, OneTheme.of(context).navigationStyle];
+    final place = widget.bar ?? OneTheme.of(context).bar;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final wide = box.maxWidth >= oneWideWidth;
+        final named = _named ?? box.maxWidth >= _roomy;
+        return ColoredBox(
+          color: OneTheme.of(context).colors.page,
+          child: OneGlowGround(
+            // On a phone the page brings it along, and moves with it.
+            glow: wide ? widget.glow : null,
+            child: RawAdaptiveShell(
+              mode: wide ? RawNavigationMode.sidebar : RawNavigationMode.bar,
+              showNavigation: widget.showNavigation,
+              navigationMotion: OneMotion.fold,
+              extendBody: !wide,
+              destinations: [
+                for (final d in widget.destinations)
+                  RawNavigationDestination(label: d.label, icon: d.icon),
+              ],
+              selectedIndex: widget.selectedIndex,
+              onDestinationSelected: widget.onDestinationSelected,
+              mouseCursor: OnePart.cursor(layers),
+              destinationBuilder: (context, _, details) => _Place(
+                destination: widget.destinations[details.index],
+                names: widget.destinations.map((d) => d.label),
+                open: details.index == widget.selectedIndex,
+                wide: wide,
+                states: details.states,
+                layers: layers,
+              ),
+              navigationBuilder: (context, details) => wide
+                  ? _list(context, details, named: named)
+                  : _dock(context, layers, details, place),
+              body: widget.body,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // The list at the side, on the page itself; without its names a row of icons.
+  Widget _list(
+    BuildContext context,
+    RawNavigationDetails details, {
+    required bool named,
+  }) => OneSprung(
+    value: named ? 1 : 0,
+    motion: OneMotion.fold,
+    builder: (context, t, _) {
+      final names = t.clamp(0.0, 1.0);
+      final side = 12.0 + 8 * names;
+      return SafeArea(
+        child: SizedBox(
+          width: lerpDouble(_narrow + _larger(context), _wide, names),
+          child: OneSideScope(
+            names: names,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    6 + 8 * names,
+                    14,
+                    6 + 8 * names,
+                    8,
+                  ),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 64 - 14 * names,
+                        child: Center(
+                          child: OneIconButton.plain(
+                            icon: const OneIcon(OneIcons.menu),
+                            semanticLabel: RawWidgetsLocalizations.of(context)
+                                .showMenuTooltip,
+                            onPressed: () => setState(() => _named = !named),
+                          ),
+                        ),
+                      ),
+                      if (names > 0.6) ...[
+                        const Spacer(),
+                        ...widget.sideActions,
+                      ],
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      side,
+                      0,
+                      12 + 4 * names,
+                      16,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        details.group(
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: details.destinations,
+                          ),
+                        ),
+                        if (widget.sideChildren.isNotEmpty) ...[
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: OneDivider.dotted(indent: 6 + 10 * names),
+                          ),
+                          ...widget.sideChildren,
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  // A phone's bar with the main action beside it; the page goes out under it.
+  Widget _dock(
+    BuildContext context,
+    List<OneStyle?> layers,
+    RawNavigationDetails details,
+    OneBarPlace place,
+  ) {
+    final c = OneTheme.of(context).colors;
+    final ground =
+        OneGroundLook.of(context, widget.glow) ?? OneGroundLook.plain(c.page);
+    final foot = MediaQuery.paddingOf(context).bottom;
+    final action = widget.floatingAction;
+    final bar = _BarPiece(
+      layers: layers,
+      places: details.destinations,
+      selected: widget.selectedIndex,
+      fixed: place == OneBarPlace.fixed,
+      onSelected: widget.onDestinationSelected,
+      group: details.group,
+    );
+    if (place == OneBarPlace.fixed) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (action != null)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(end: 16, bottom: 16),
+                child: action,
+              ),
+            ),
+          ColoredBox(
+            color: c.bar.withValues(alpha: 1),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const OneDivider(),
+                Padding(
+                  padding: EdgeInsets.only(bottom: foot),
+                  child: bar,
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          top: -64,
+          child: IgnorePointer(
+            child: DecoratedBox(decoration: OneFootFade(ground)),
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(12, 26, 12, math.max(22, foot)),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(child: bar),
+              if (action != null) ...[const SizedBox(width: 8), action],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// What lies under the open place.
+Color _chosen(List<OneStyle?> layers, OneColors c) =>
+    RawStyleOf(layers, const {WidgetState.selected}).backgroundColor ??
+    c.chosen;
+
+// The bar at a phone's foot, with its places in a row.
+class _BarPiece extends StatelessWidget {
+  const _BarPiece({
+    required this.layers,
+    required this.places,
+    required this.selected,
+    required this.onSelected,
+    this.fixed = false,
+    this.group,
+  });
+
+  final List<OneStyle?> layers;
+  final List<Widget> places;
+  final int selected;
+  final ValueChanged<int>? onSelected;
+  final bool fixed;
+  final Widget Function(Widget child)? group;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = OnePart(context, layers, const {});
+    final row = OnePillRow(
+      index: selected,
+      expand: true,
+      spread: fixed
+          ? const EdgeInsets.symmetric(horizontal: -6, vertical: -4)
+          : const EdgeInsets.symmetric(horizontal: 4, vertical: -4),
+      pill: (context, held) => OneSurface(
+        feel: part.feel,
+        face: OneFace(
+          fill: _chosen(layers, part.colors),
+          radius: part.feel.corners == 0 ? 0 : 100,
+        ),
+      ),
+      children: places,
+    );
+    final whole = group == null ? row : group!(row);
+    if (fixed) return SizedBox(width: double.infinity, child: whole);
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: 76.0 * places.length + 16),
+      child: OneFloatingPiece(
+        part: part,
+        through: OneFace.barThrough,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: whole,
+        ),
+      ),
+    );
+  }
+}
+
+/// How much of their names the places at a window's side show, from 0 to 1.
+/// Not exported.
+class OneSideScope extends InheritedWidget {
+  /// [names] for the places in [child].
+  const OneSideScope({super.key, required this.names, required super.child});
+
+  /// From 0, icons alone, to 1.
+  final double names;
+
+  @override
+  bool updateShouldNotify(OneSideScope old) => names != old.names;
+}
+
+/// An app's places in a row, for a phone's foot: a floating bar as wide as they
+/// need, with a grey pill under the open one.
+///
+/// [OneScaffold] brings one by itself on a narrow window. Use this where an
+/// app lays out its own frame.
+///
+/// ```dart
+/// OneNavigationBar(
+///   destinations: const [
+///     OneDestination(icon: OneIcon(OneIcons.home), label: 'Today'),
+///     OneDestination(icon: OneIcon(OneIcons.time), label: 'Time'),
+///   ],
+///   selectedIndex: place,
+///   onDestinationSelected: (index) => setState(() => place = index),
+/// )
+/// ```
+///
+/// {@category Navigation}
+class OneNavigationBar extends StatelessWidget {
+  /// The [destinations], at [selectedIndex].
+  const OneNavigationBar({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    this.semanticLabel,
+    this.style,
+  });
+
+  /// The places, in order.
+  final List<OneDestination> destinations;
+
+  /// Which is open.
+  final int selectedIndex;
+
+  /// Called with the place chosen; null turns them off.
+  final ValueChanged<int>? onDestinationSelected;
+
+  /// Its name for a screen reader.
+  final String? semanticLabel;
+
+  /// Its look over [OneThemeData.navigationStyle], as [OneScaffold.style].
+  final OneStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, OneTheme.of(context).navigationStyle];
+    final choose = onDestinationSelected;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: semanticLabel,
+      child: Center(
+        heightFactor: 1,
+        child: _BarPiece(
+          layers: layers,
+          selected: selectedIndex,
+          onSelected: choose,
+          places: [
+            for (final (index, destination) in destinations.indexed)
+              RawButton(
+                onPressed: choose == null ? null : () => choose(index),
+                selected: index == selectedIndex,
+                semanticSelected: index == selectedIndex,
+                semanticLabel: destination.badge == null
+                    ? destination.label
+                    : '${destination.label}, ${destination.badge}',
+                excludeSemantics: true,
+                mouseCursor: OnePart.cursor(layers, enabled: choose != null),
+                builder: (context, states, _) => _Place(
+                  destination: destination,
+                  names: destinations.map((d) => d.label),
+                  open: index == selectedIndex,
+                  wide: false,
+                  states: states,
+                  layers: layers,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('destinations', destinations.length))
+      ..add(IntProperty('selectedIndex', selectedIndex))
+      ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
+  }
+}
+
+/// An app's places under each other, for the side of a tablet or a desktop
+/// window: the open one lies on grey.
+///
+/// [OneScaffold] brings a list at the side by itself on a wide window. Use
+/// this where an app lays out its own frame, or in a [OneSideSheet].
+///
+/// {@category Navigation}
+class OneNavigationRail extends StatelessWidget {
+  /// A rail of [destinations] with the one at [selectedIndex] open.
+  const OneNavigationRail({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    this.extended = false,
+    this.header,
+    this.footer,
+    this.semanticLabel,
+    this.style,
+  });
+
+  /// The places, in order.
+  final List<OneDestination> destinations;
+
+  /// Which is open.
+  final int selectedIndex;
+
+  /// Called with the place chosen; null turns them off.
+  final ValueChanged<int>? onDestinationSelected;
+
+  /// Whether the names stand beside the icons, as in a list, rather than
+  /// under them.
+  final bool extended;
+
+  /// What stands over the places.
+  final Widget? header;
+
+  /// What stands at the rail's foot.
+  final Widget? footer;
+
+  /// Its name for a screen reader.
+  final String? semanticLabel;
+
+  /// Its look over [OneThemeData.navigationStyle], as [OneScaffold.style].
+  final OneStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, OneTheme.of(context).navigationStyle];
+    final choose = onDestinationSelected;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: semanticLabel,
+      child: SizedBox(
+        width: extended ? null : 76 + _larger(context),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (header case final top?) ...[top, const SizedBox(height: 12)],
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: extended ? 0 : 8,
+                  children: [
+                    for (final (index, destination) in destinations.indexed)
+                      RawButton(
+                        onPressed: choose == null ? null : () => choose(index),
+                        selected: index == selectedIndex,
+                        semanticSelected: index == selectedIndex,
+                        semanticLabel: destination.badge == null
+                            ? destination.label
+                            : '${destination.label}, ${destination.badge}',
+                        excludeSemantics: true,
+                        mouseCursor: OnePart.cursor(
+                          layers,
+                          enabled: choose != null,
+                        ),
+                        builder: (context, states, _) => _Place(
+                          destination: destination,
+                          names: destinations.map((d) => d.label),
+                          open: index == selectedIndex,
+                          wide: extended,
+                          fills: true,
+                          states: states,
+                          layers: layers,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            ?footer,
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('destinations', destinations.length))
+      ..add(IntProperty('selectedIndex', selectedIndex))
+      ..add(FlagProperty('extended', value: extended, ifTrue: 'extended'))
+      ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
+  }
+}
+
+/// A row of the list at a wide window's side, under the app's places: a
+/// project, a folder.
+///
+/// {@category Navigation}
+class OneSideItem extends StatelessWidget {
+  /// A row that reads [label].
+  const OneSideItem({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.badge,
+    this.selected = false,
+    this.style,
+  });
+
+  /// Its words.
+  final String label;
+
+  /// Called on a press; null turns it off.
+  final VoidCallback? onPressed;
+
+  /// An icon or a [OneTile] before them.
+  final Widget? icon;
+
+  /// A short count after them.
+  final String? badge;
+
+  /// Whether it is what is open.
+  final bool selected;
+
+  /// Its look over [OneThemeData.navigationStyle].
+  final OneStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, OneTheme.of(context).navigationStyle];
+    return RawButton(
+      onPressed: onPressed,
+      selected: selected,
+      semanticSelected: selected,
+      semanticLabel: badge == null ? label : '$label, $badge',
+      excludeSemantics: true,
+      mouseCursor: OnePart.cursor(layers, enabled: onPressed != null),
+      builder: (context, states, _) => _Place(
+        destination: OneDestination(
+          icon: icon ?? const SizedBox.shrink(),
+          label: label,
+          badge: badge,
+        ),
+        names: const [],
+        open: selected,
+        wide: true,
+        states: states,
+        layers: layers,
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('label', label))
+      ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'));
+  }
+}
+
+class _Place extends StatelessWidget {
+  const _Place({
+    required this.destination,
+    required this.names,
+    required this.open,
+    required this.wide,
+    required this.states,
+    required this.layers,
+    this.fills = false,
+  });
+
+  final OneDestination destination;
+
+  /// Every place's name, which under the icons are all in one size.
+  final Iterable<String> names;
+
+  final bool open, wide;
+
+  /// Whether one with its name under the icon brings its own face when it is
+  /// open; in the bar a pill lies under it.
+  final bool fills;
+
+  final Set<WidgetState> states;
+  final List<OneStyle?> layers;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = OnePart(context, layers, {
+      ...states,
+      if (open) WidgetState.selected,
+    });
+    final c = part.colors;
+    final own = _chosen(layers, c);
+    final beside = wide
+        ? context.dependOnInheritedWidgetOfExactType<OneSideScope>()?.names
+        : null;
+    final place = OnePressable(
+      child: OneSurface(
+        states: part.states,
+        feel: part.feel,
+        // The pill under the open place answers for it.
+        washes: wide || fills || !open,
+        face: OneFace(
+          fill: open && (wide || fills) ? own : own.withValues(alpha: 0),
+          radius:
+              (wide
+                  ? beside == null
+                        ? 9
+                        : 8
+                  : fills
+                  ? 16
+                  : 100) *
+              part.feel.corners!.clamp(0, wide ? 2.5 : 1),
+          line: part.isFocused ? 1 : 0,
+          lineGap: wide ? -1 : 0,
+        ),
+        child: wide
+            ? _row(part, beside)
+            : _stack(
+                context,
+                part,
+                part.text(
+                  oneWeight(
+                    part.theme.textTheme.caption,
+                    open ? 700 : 500,
+                  ).copyWith(fontSize: 10.3, height: 12 / 10.3),
+                  part.ink(open ? c.ink : c.inkSoft),
+                ),
+              ),
+      ),
+    );
+    // In a wide window's list they stand apart.
+    return beside == null
+        ? place
+        : Padding(padding: const EdgeInsets.only(bottom: 12), child: place);
+  }
+
+  Widget _row(OnePart part, double? names) {
+    final type = part.theme.textTheme;
+    final ink = part.ink(part.colors.ink);
+    final shown = names ?? 1;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: part.height(names == null ? 53 : 40),
+      ),
+      child: Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          names == null ? 13 : 15,
+          names == null ? 8 : 4,
+          names == null ? 22 : 15 * shown,
+          names == null ? 8 : 4,
+        ),
+        child: OneWords(
+          style: part.text(open ? type.bodyStrong : type.body, ink),
+
+          iconSize: part.look.iconSize ?? 21,
+          child: Row(
+            children: [
+              IconTheme.merge(
+                data: IconThemeData(
+                  color: part.iconInk(
+                    ink.withValues(alpha: open ? 0.85 : 0.75),
+                  ),
+                ),
+                child: destination.icon,
+              ),
+              Expanded(
+                child: shown < 0.05
+                    ? const SizedBox.shrink()
+                    : Opacity(
+                        opacity: shown,
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            start: names == null ? 22 : 18,
+                          ),
+                          child: Text(
+                            destination.label,
+                            maxLines: shown < 1 ? 1 : null,
+                            softWrap: shown == 1,
+                            overflow: shown < 1 ? TextOverflow.clip : null,
+                          ),
+                        ),
+                      ),
+              ),
+              if (destination.badge case final badge? when shown > 0.95)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 12),
+                  child: Text(
+                    badge,
+                    style: type.secondary.copyWith(
+                      fontSize: 14,
+                      height: 17 / 14,
+                      color: part.colors.hint,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  double _widest(BuildContext context, TextStyle style) {
+    final bold = oneWeight(style, 700);
+    var most = 0.0;
+    for (final name in names) {
+      final text = TextPainter(
+        text: TextSpan(text: name, style: bold),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      most = math.max(most, text.width);
+      text.dispose();
+    }
+    return most.ceilToDouble();
+  }
+
+  Widget _stack(BuildContext context, OnePart part, TextStyle style) {
+    final glyph = open
+        ? destination.selectedIcon ?? destination.icon
+        : destination.icon;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+        child: OneWords(
+          style: style,
+          textAlign: TextAlign.center,
+          iconSize: part.look.iconSize ?? 20.5,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (destination.badge case final badge?)
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    glyph,
+                    PositionedDirectional(
+                      start: 14,
+                      top: -5,
+                      child: _Count(badge, part.colors),
+                    ),
+                  ],
+                )
+              else
+                glyph,
+              const SizedBox(height: 3),
+              // One line: where a long name has no room, all of them step down
+              // together, each being as wide as the longest.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: SizedBox(
+                  width: _widest(context, style),
+                  child: Text(destination.label, maxLines: 1, softWrap: false),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// The red count on a place's icon.
+class _Count extends StatelessWidget {
+  const _Count(this.words, this.colors);
+
+  final String words;
+  final OneColors colors;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: colors.badge,
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Text(
+            words,
+            style: OneTheme.of(context).textTheme.caption.copyWith(
+              fontSize: 11,
+              height: 1.2,
+              color: const Color(0xFFFFFFFF),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}

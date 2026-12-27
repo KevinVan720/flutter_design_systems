@@ -22,6 +22,7 @@ For apps that follow an established design language.
 | [`material_expressive_ui`](packages/material_expressive_ui) | Unofficial Material 3 Expressive for Flutter, ported from Compose: shapes that morph on springs, a 35-shape library, tonal colour and motion that overshoots. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/) · [pub.dev](https://pub.dev/packages/material_expressive_ui) |
 | [`minimal_ui`](packages/minimal_ui) | A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, in light and dark mode, in its own palette or yours. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/) · [pub.dev](https://pub.dev/packages/minimal_ui) |
 | [`nothing_ui`](packages/nothing_ui) | Flutter controls in black, white and grey: slab titles, figures made of dots, thin lines and one accent colour, on phones and desktops. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing/) · [pub.dev](https://pub.dev/packages/nothing_ui) |
+| [`one_design_ui`](packages/one_design_ui) | Flutter controls for one hand: a page rests with its name in an empty upper third, white groups on pale grey stand below, and round buttons float over them. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui/) · [pub.dev](https://pub.dev/packages/one_design_ui) |
 
 ### Distinctive
 
@@ -57,12 +58,12 @@ For apps with a creative or fun theme.
 | [`studio_ui`](packages/studio_ui) | Flutter controls for audio and media apps, with brushed studio panels, dimmable readouts, faders, transport keys, and coordinated light and dark themes. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/) · [pub.dev](https://pub.dev/packages/studio_ui) |
 | [`terminal_ui`](packages/terminal_ui) | Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/) · [pub.dev](https://pub.dev/packages/terminal_ui) |
 
-Twenty-nine looks are built on `ui_core`. The [demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/) shows each one's components side by side, with the Dart code
+Thirty looks are built on `ui_core`. The [demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/) shows each one's components side by side, with the Dart code
 behind them, and runs [Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/), a team planner, in every look.
 
 Liquid Glass, Material Expressive and Fluent 2 are independent Flutter implementations, not affiliated with or endorsed
-by Apple, Google or Microsoft. Hyper is an independent look after HyperOS 4 and Nothing one after Nothing OS 5, not
-affiliated with or endorsed by Xiaomi or Nothing Technology.
+by Apple, Google or Microsoft. Hyper, Nothing and One UI are independent looks after HyperOS 4, Nothing OS 5 and One UI
+9, not affiliated with or endorsed by Xiaomi, Nothing Technology or Samsung.
 
 ## For design-system authors
 

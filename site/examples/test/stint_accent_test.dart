@@ -28,6 +28,7 @@ import 'package:stint_minimal/design/theme.dart' as minimal;
 import 'package:stint_neumorphism/design/theme.dart' as neumorphism;
 import 'package:stint_northern_lights/design/theme.dart' as northern_lights;
 import 'package:stint_nothing/design/theme.dart' as nothing;
+import 'package:stint_one_design/design/theme.dart' as one_ui;
 import 'package:stint_pixel_art/design/theme.dart' as pixel_art;
 import 'package:stint_polariscope/design/theme.dart' as polariscope;
 import 'package:stint_retro_desktop/design/theme.dart' as retro_desktop;
@@ -59,6 +60,7 @@ final editionDesigns =
         styles: northern_lights.siteStyles,
       ),
       'nothing': (palettes: nothing.sitePalettes, styles: nothing.siteStyles),
+      'one_ui': (palettes: one_ui.sitePalettes, styles: one_ui.siteStyles),
       'polariscope': (
         palettes: polariscope.sitePalettes,
         styles: polariscope.siteStyles,

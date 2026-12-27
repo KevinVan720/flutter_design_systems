@@ -2400,6 +2400,109 @@
     },
     "recipeSources": {}
   },
+  "one_ui": {
+    "name": "One UI",
+    "group": "general",
+    "package": "one_design_ui",
+    "swatch": "#387aff",
+    "fontLoader": "oneLoadFonts",
+    "theme": "OneThemeData",
+    "sheetOnBar": true,
+    "note": "An independent Flutter look after One UI 9, not affiliated with or endorsed by Samsung.",
+    "version": "0.1.0",
+    "styles": {
+      "default": "Default",
+      "compact": "Compact"
+    },
+    "paletteOptions": [
+      {
+        "id": "blue",
+        "name": "Blue",
+        "day": [
+          "#387aff",
+          "#fcfcfe",
+          "#f3f3f5"
+        ],
+        "night": [
+          "#387aff",
+          "#171719",
+          "#000000"
+        ]
+      },
+      {
+        "id": "meadow",
+        "name": "Meadow",
+        "day": [
+          "#3d8b58",
+          "#f9fafc",
+          "#eaeeed"
+        ],
+        "night": [
+          "#459d64",
+          "#191e1d",
+          "#000000"
+        ]
+      },
+      {
+        "id": "clay",
+        "name": "Clay",
+        "day": [
+          "#bc633c",
+          "#fbfafb",
+          "#f0ecec"
+        ],
+        "night": [
+          "#c87752",
+          "#201c1c",
+          "#000000"
+        ]
+      },
+      {
+        "id": "plum",
+        "name": "Plum",
+        "day": [
+          "#9468be",
+          "#fafafd",
+          "#eeecf2"
+        ],
+        "night": [
+          "#a17cc6",
+          "#1e1c22",
+          "#000000"
+        ]
+      },
+      {
+        "id": "rose",
+        "name": "Rose",
+        "day": [
+          "#ca527a",
+          "#fbf9fc",
+          "#f1ebef"
+        ],
+        "night": [
+          "#d16b8d",
+          "#201b1f",
+          "#000000"
+        ]
+      },
+      {
+        "id": "slate",
+        "name": "Slate",
+        "day": [
+          "#677e99",
+          "#fafafc",
+          "#ecedf0"
+        ],
+        "night": [
+          "#7a8ea6",
+          "#1c1d20",
+          "#000000"
+        ]
+      }
+    ],
+    "parts": {},
+    "recipeSources": {}
+  },
   "pixel_art": {
     "name": "Pixel",
     "group": "themed",
