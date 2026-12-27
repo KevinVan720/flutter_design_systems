@@ -8,6 +8,8 @@
   avatar went to a second line.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- The heads and the rows of a `RetroDesktopDataTable` without boxes are 40 high under a finger, as those with boxes
+  are. They were 36 and 38.
 
 ## 5.7.0
 
