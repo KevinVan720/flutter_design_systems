@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
-import 'screen.dart' show beginTask, letWork, settle;
+import 'screen.dart' show begin, letWork, settle;
 
 /// Holds an edition's Stint against an iPhone: 402 by 874, 62 of it under the
 /// status bar and 34 under the home bar, with a keyboard of 328.
@@ -164,7 +164,7 @@ void checkPhone({
     tester,
   ) async {
     await open(tester, 'time');
-    tester.semantics.tap(control(w.addEntry).first);
+    await begin(tester, w, w.addEntry, w.anEntry);
     await tester.pumpAndSettle();
     final field = find.byType(EditableText).last;
     await tester.ensureVisible(field);
@@ -299,7 +299,7 @@ void checkPhone({
   testWidgets('a swipe asks first where changes would be lost', (tester) async {
     if (keepsChanges) {
       await open(tester, 'tasks');
-      await beginTask(tester, w);
+      await begin(tester, w, w.newTask, w.aTask);
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(EditableText).first, 'Proof the map');
     } else {
