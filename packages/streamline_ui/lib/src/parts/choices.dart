@@ -176,8 +176,12 @@ class _BankPainter extends CustomPainter {
 const double _bankHeight = 60;
 
 // The bank grows with its legends at large text.
-double _bankHeightOf(BuildContext context, double size) =>
-    StreamlineTheme.of(context).density.height(_bankHeight, least: 24) +
+double _bankHeightOf(
+  BuildContext context,
+  List<StreamlineStyle?> layers,
+  double size,
+) =>
+    heightOf(context, RawStyleOf(layers, const {}), _bankHeight) +
     math.max(0, MediaQuery.textScalerOf(context).scale(size) - 12.5) * 1.3;
 
 /// The size of a bank's legends: its style's, else Streamline's.
@@ -240,7 +244,8 @@ class StreamlineSegmentedButton<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.segmentedStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light
+  /// `textStyle` (its words), `minimumSize` (the bank's height), and its own
+  /// light
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -253,10 +258,8 @@ class StreamlineSegmentedButton<T> extends StatelessWidget {
   );
 
   Widget _build(BuildContext context) {
-    final size = _legendSize([
-      style,
-      StreamlineTheme.of(context).segmentedStyle,
-    ]);
+    final layers = [style, StreamlineTheme.of(context).segmentedStyle];
+    final size = _legendSize(layers);
     final m = Metal.of(context);
     final theme = m.theme;
     final locale = Localizations.maybeLocaleOf(context);
@@ -281,7 +284,7 @@ class StreamlineSegmentedButton<T> extends StatelessWidget {
             : math.min(key * n + 4 * (n - 1) + 12, constraints.maxWidth);
         return SizedBox(
           width: w,
-          height: _bankHeightOf(context, size),
+          height: _bankHeightOf(context, layers, size),
           child: _Bank(
             kind: StreamlineSegmentedButton,
             child: RawSegmentedButton<T>(
@@ -392,10 +395,8 @@ class StreamlineToggleGroup<T> extends StatelessWidget {
   );
 
   Widget _build(BuildContext context) {
-    final size = _legendSize([
-      style,
-      StreamlineTheme.of(context).toggleGroupStyle,
-    ]);
+    final layers = [style, StreamlineTheme.of(context).toggleGroupStyle];
+    final size = _legendSize(layers);
     final m = Metal.of(context);
     final theme = m.theme;
     final locale = Localizations.maybeLocaleOf(context);
@@ -424,7 +425,7 @@ class StreamlineToggleGroup<T> extends StatelessWidget {
             : math.min(natural, constraints.maxWidth);
         return SizedBox(
           width: w,
-          height: _bankHeightOf(context, size),
+          height: _bankHeightOf(context, layers, size),
           child: _Bank(
             kind: StreamlineToggleGroup,
             child: RawSegmentedButton<T>(
@@ -588,13 +589,11 @@ class _TabBarState extends State<StreamlineTabBar>
   );
 
   Widget _build(BuildContext context) {
-    final size = _legendSize([
-      widget.style,
-      StreamlineTheme.of(context).tabsStyle,
-    ]);
+    final layers = [widget.style, StreamlineTheme.of(context).tabsStyle];
+    final size = _legendSize(layers);
     final n = widget.tabs.length;
     return SizedBox(
-      height: _bankHeightOf(context, size),
+      height: _bankHeightOf(context, layers, size),
       child: _Bank(
         kind: StreamlineTabBar,
         child: RawTabBar(
