@@ -9,6 +9,8 @@
 
 ### Fixed
 
+- Months side by side share one pair of arrows, back over the first and on over the last. Each had its own, the second
+  always dead.
 - A screen reader hears the name of any control once where its `Fluent2Tooltip` says the same, not only an icon
   button's.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had

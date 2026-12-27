@@ -952,42 +952,51 @@ class Fluent2DateRangePicker extends StatelessWidget {
               ),
             ),
           ),
-          headerBuilder: (context, h) => Padding(
-            padding: EdgeInsets.only(bottom: t.spacing.s),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.only(start: t.spacing.xs),
-                    child: Text(
-                      h.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.body1Strong,
+          headerBuilder: (context, h) {
+            final start = controller.month;
+            final place =
+                (h.month.year - start.year) * 12 + h.month.month - start.month;
+            return Padding(
+              padding: EdgeInsets.only(bottom: t.spacing.s),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.only(start: t.spacing.xs),
+                      child: Text(
+                        h.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.body1Strong,
+                      ),
                     ),
                   ),
-                ),
-                first(
-                  Fluent2IconButton(
-                    const Fluent2Icon(Fluent2Icons.chevronLeft),
-                    semanticLabel: RawWidgetsLocalizations.of(context)
-                        .previousMonthTooltip,
-                    size: Fluent2ButtonSize.small,
-                    onPressed: h.previous,
-                  ),
-                ),
-                first(
-                  Fluent2IconButton(
-                    const Fluent2Icon(Fluent2Icons.chevronRight),
-                    semanticLabel: RawWidgetsLocalizations.of(context)
-                        .nextMonthTooltip,
-                    size: Fluent2ButtonSize.small,
-                    onPressed: h.next,
-                  ),
-                ),
-              ],
-            ),
-          ),
+                  // Months side by side share a pair of arrows: back over the
+                  // first, on over the last.
+                  if (place == 0)
+                    first(
+                      Fluent2IconButton(
+                        const Fluent2Icon(Fluent2Icons.chevronLeft),
+                        semanticLabel: RawWidgetsLocalizations.of(context)
+                            .previousMonthTooltip,
+                        size: Fluent2ButtonSize.small,
+                        onPressed: h.previous,
+                      ),
+                    ),
+                  if (place == count - 1)
+                    first(
+                      Fluent2IconButton(
+                        const Fluent2Icon(Fluent2Icons.chevronRight),
+                        semanticLabel: RawWidgetsLocalizations.of(context)
+                            .nextMonthTooltip,
+                        size: Fluent2ButtonSize.small,
+                        onPressed: h.next,
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
           // The band runs from the start to the end, or to the day the
           // pointer or the keyboard rests on after the first press
           // (isPreviewEnd), which stands as the end it would be. A start
@@ -1048,7 +1057,9 @@ class Fluent2DateRangePicker extends StatelessWidget {
         );
         return beside
             ? Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                // The first name on the line of the month's.
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
                 spacing: t.spacing.xxl,
                 children: [
                   // Long names, or large ones, take some of the months' room.

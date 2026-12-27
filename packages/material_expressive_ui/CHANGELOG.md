@@ -8,6 +8,8 @@
 
 ### Fixed
 
+- Months side by side share one pair of arrows, back over the first and on over the last. Each had its own, the second
+  always dead.
 - `ExpressiveCalendar` with two months shows them side by side where there is room. They stood one under the other
   however wide it was.
 - A screen reader hears a control's name once where its tooltip says the same. On the web it heard it twice.

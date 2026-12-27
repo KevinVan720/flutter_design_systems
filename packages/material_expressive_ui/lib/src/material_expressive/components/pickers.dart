@@ -1676,11 +1676,16 @@ class _MonthsNavigation extends StatelessWidget {
 class _MonthArrows extends StatelessWidget {
   const _MonthArrows({
     required this.column,
+    this.back = true,
+    this.on = true,
     required this.previous,
     required this.next,
   });
 
   final double column;
+  // Which of the two it has: months side by side share a pair.
+  final bool back;
+  final bool on;
   final VoidCallback? previous;
   final VoidCallback? next;
 
@@ -1691,28 +1696,30 @@ class _MonthArrows extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        SizedBox(
-          width: slot,
-          child: Center(
-            child: ExpressiveIconButton(
-              Icon(_monthBack(context)),
-              onPressed: previous,
-              semanticLabel: strings.previousMonth,
-              tooltip: strings.previousMonth,
+        if (back)
+          SizedBox(
+            width: slot,
+            child: Center(
+              child: ExpressiveIconButton(
+                Icon(_monthBack(context)),
+                onPressed: previous,
+                semanticLabel: strings.previousMonth,
+                tooltip: strings.previousMonth,
+              ),
             ),
           ),
-        ),
-        SizedBox(
-          width: slot,
-          child: Center(
-            child: ExpressiveIconButton(
-              Icon(_monthOn(context)),
-              onPressed: next,
-              semanticLabel: strings.nextMonth,
-              tooltip: strings.nextMonth,
+        if (on)
+          SizedBox(
+            width: slot,
+            child: Center(
+              child: ExpressiveIconButton(
+                Icon(_monthOn(context)),
+                onPressed: next,
+                semanticLabel: strings.nextMonth,
+                tooltip: strings.nextMonth,
+              ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -8141,6 +8148,14 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
     super.dispose();
   }
 
+  // The place of [month] among those that show.
+  int _placeOf(DateTime month) {
+    final first = _controller.month;
+    return (month.year - first.year) * DateTime.monthsPerYear +
+        month.month -
+        first.month;
+  }
+
   void _changed(DateTime day) {
     if (widget._range) {
       widget._onRange?.call(
@@ -8175,7 +8190,9 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
     return beside
         ? Row(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            // The first name on the line of the month's.
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             spacing: gap,
             children: <Widget>[
               SizedBox(width: _NamedRanges.width, child: list),
@@ -8249,6 +8266,9 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
                 data: IconThemeData(color: colors.navigation),
                 child: _MonthArrows(
                   column: constraints.maxWidth / DateTime.daysPerWeek,
+                  // Back over the first month, on over the last.
+                  back: _placeOf(header.month) == 0,
+                  on: _placeOf(header.month) == widget.months - 1,
                   previous: header.previous,
                   next: header.next,
                 ),

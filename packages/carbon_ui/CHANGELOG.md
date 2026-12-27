@@ -9,6 +9,9 @@
 
 ### Fixed
 
+- On a phone `CarbonCalendar` is as wide as the page. It left room at one side.
+- Months side by side share one pair of arrows, back over the first and on over the last. Each had its own, the second
+  always dead.
 - A screen reader hears the name of any control once where its `CarbonTooltip` says the same, not only an icon button's.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.

@@ -58,7 +58,9 @@ class CarbonNamedRanges extends StatelessWidget {
       return beside
           ? Row(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+              // The first name on the line of the month's.
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
               spacing: _gap,
               children: [
                 ConstrainedBox(

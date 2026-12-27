@@ -257,8 +257,11 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
     final layers = [widget.style, theme.calendarStyle];
     final rest = RawStyleOf(layers, const {});
     final room = rest.padding(Directionality.of(context));
-    final width =
-        widget.months * 360.0 + (widget.months - 1) * CarbonSpacing.spacing06;
+    // On a phone it is as wide as the page.
+    final window = MediaQuery.sizeOf(context).width;
+    final width = window < 480
+        ? window
+        : widget.months * 360.0 + (widget.months - 1) * CarbonSpacing.spacing06;
     final calendar = ConstrainedBox(
       constraints: carbonConstraints(rest, maxWidth: width),
       child: RawCalendarDatePicker(
@@ -267,46 +270,57 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
         autofocus: widget.autofocus,
         onChanged: _changed,
         minDayWidth: 40,
-        headerBuilder: (context, header) => Padding(
-          padding: const EdgeInsets.only(bottom: CarbonSpacing.spacing03),
-          child: Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: CarbonSpacing.spacing03,
-                  ),
-                  child: Text(
-                    header.label,
-                    style: theme.textTheme.bodyCompact01.copyWith(
-                      color: c.textPrimary,
+        headerBuilder: (context, header) {
+          final first = _controller.month;
+          final place =
+              (header.month.year - first.year) * 12 +
+              header.month.month -
+              first.month;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: CarbonSpacing.spacing03),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: CarbonSpacing.spacing03,
+                    ),
+                    child: Text(
+                      header.label,
+                      style: theme.textTheme.bodyCompact01.copyWith(
+                        color: c.textPrimary,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              CarbonIconButton(
-                onPressed: header.previous,
-                semanticLabel: words.previousMonthTooltip,
-                icon: carbonGlyph(
-                  context,
-                  RawGlyph.chevronStart,
-                  size: rest.iconSize,
-                  color: rest.iconColor,
-                ),
-              ),
-              CarbonIconButton(
-                onPressed: header.next,
-                semanticLabel: words.nextMonthTooltip,
-                icon: carbonGlyph(
-                  context,
-                  RawGlyph.chevronEnd,
-                  size: rest.iconSize,
-                  color: rest.iconColor,
-                ),
-              ),
-            ],
-          ),
-        ),
+                // Months side by side share a pair of arrows: back over the first,
+                // on over the last.
+                if (place == 0)
+                  CarbonIconButton(
+                    onPressed: header.previous,
+                    semanticLabel: words.previousMonthTooltip,
+                    icon: carbonGlyph(
+                      context,
+                      RawGlyph.chevronStart,
+                      size: rest.iconSize,
+                      color: rest.iconColor,
+                    ),
+                  ),
+                if (place == widget.months - 1)
+                  CarbonIconButton(
+                    onPressed: header.next,
+                    semanticLabel: words.nextMonthTooltip,
+                    icon: carbonGlyph(
+                      context,
+                      RawGlyph.chevronEnd,
+                      size: rest.iconSize,
+                      color: rest.iconColor,
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
         weekdayBuilder: (context, weekday, label) => ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 28),
           child: Center(
