@@ -7,8 +7,5 @@
     "endLabel": "Names the upper price.",
     "semanticFormatterCallback": "Announces each price in dollars.",
     "onChanged": "Receives the updated bounds."
-  },
-  "without": {
-    "show-prices": "It comes with the next version."
   }
 }

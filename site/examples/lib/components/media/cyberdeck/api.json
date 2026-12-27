@@ -6,8 +6,5 @@
     "aspectRatio": "Frame aspect ratio.",
     "fit": "Image fit inside the cut frame.",
     "style": "Overrides, over `CyberdeckThemeData.cardStyle`."
-  },
-  "without": {
-    "compare-edit": "It comes with the next version."
   }
 }

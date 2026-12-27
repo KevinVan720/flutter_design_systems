@@ -5,7 +5,16 @@
     "max": "The maximum value.",
     "label": "Names the measured quantity."
   },
-  "without": {
-    "split-storage": "It comes with the next version."
-  }
+  "also": [
+    {
+      "widget": "ComicShares",
+      "parameters": {
+        "parts": "The parts of a meter with several colours: a name and an amount each.",
+        "total": "The whole the parts belong to.",
+        "freeLabel": "Names what is left of the whole.",
+        "formatValue": "Writes an amount in words.",
+        "onActivePartChanged": "Receives the part people point at, tap or reach with the arrow keys."
+      }
+    }
+  ]
 }

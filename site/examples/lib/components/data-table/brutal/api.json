@@ -6,9 +6,7 @@
     "selectable": "Whether a press and Space select rows.",
     "onActivate": "A row's Enter, or its press when the table does not select.",
     "emptyText": "What it says when no row matches.",
-    "style": "Its style, over BrutalThemeData.dataTableStyle."
-  },
-  "without": {
-    "open-order": "It comes with the next version."
+    "style": "Its style, over BrutalThemeData.dataTableStyle.",
+    "detailBuilder": "Builds what opens below a row."
   }
 }
