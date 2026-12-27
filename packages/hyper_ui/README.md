@@ -1,15 +1,15 @@
 # hyper_ui
 
-Hyper is a design system for Flutter with white groups on pale grey, one blue for what is on, and large, quiet titles
-that shrink into the bar. A button grows into its menu, and over a picture cards and bars turn to clear glass.
+A HyperOS look for Flutter: white groups on pale grey, one blue for what is on, and large, quiet titles that shrink into
+the bar. A button grows into its menu, and over a picture cards and bars turn to clear glass.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/tablet_light.webp" width="72.7%" alt="Hyper in light mode on a 1024 × 768 tablet: a large clock on a blue sky over clear cards with the day’s plan and the week’s hours.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/phone_light.webp" width="25.2%" alt="Hyper in light mode on a 375 × 812 phone: the running task as a large clock on a blue sky, over clear cards and a floating bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/tablet_light.webp" width="72.7%" alt="The HyperOS look in light mode on a 1024 × 768 tablet: a large clock on a blue sky over clear cards with the day’s plan and the week’s hours.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/phone_light.webp" width="25.2%" alt="The HyperOS look in light mode on a 375 × 812 phone: the running task as a large clock on a blue sky, over clear cards and a floating bar.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/tablet_dark.webp" width="72.7%" alt="Hyper in dark mode on a 1024 × 768 tablet: the same page on a night sky.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/phone_dark.webp" width="25.2%" alt="Hyper in dark mode on a 375 × 812 phone: the running task on a night sky, over clear cards and a floating bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/tablet_dark.webp" width="72.7%" alt="The HyperOS look in dark mode on a 1024 × 768 tablet: the same page on a night sky.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/phone_dark.webp" width="25.2%" alt="The HyperOS look in dark mode on a 375 × 812 phone: the running task on a night sky, over clear cards and a floating bar.">
 </p>
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/settings_light.webp" width="24.3%" alt="Settings in light mode: white groups on pale grey under a large title, with one blue for what is chosen.">
@@ -95,7 +95,7 @@ a list at the side, which can be put away for a small bar at the top.
 
 ## Documentation
 
-- [Hyper's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper/): when to use it, glass over a picture and everything that can be changed.
+- [The look's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper/): when to use it, glass over a picture and everything that can be changed.
 - [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
 - [API reference](https://pub.dev/documentation/hyper_ui/latest/)
 

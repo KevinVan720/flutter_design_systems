@@ -1,6 +1,6 @@
 ## 0.1.0
 
-The first release of Hyper: controls in white groups on pale grey, with one blue and large, quiet titles.
+The first release of the HyperOS look: controls in white groups on pale grey, with one blue and large, quiet titles.
 
 - `HyperApp` and `HyperThemeData`, light and dark, with Reddit Sans for every word and Geist Mono for code.
 - `HyperFeel` changes the accent, the corners, how a card gives way, the press, the shadows and the glass: for the app,

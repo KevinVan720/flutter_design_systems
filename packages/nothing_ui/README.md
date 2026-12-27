@@ -6,7 +6,7 @@ into the bar. One accent marks the one thing that matters.
 An independent Flutter look after Nothing OS 5, not affiliated with or endorsed by Nothing Technology.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Stint's Today in Nothing on a dark desktop: the running timer as a dial of fine strokes with a yellow hand, and the day's figures made of dots.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Stint's Today in the Nothing OS look on a dark desktop: the running timer as a dial of fine strokes with a yellow hand, and the day's figures made of dots.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/phone_dark.webp" width="25.2%" alt="The same page on a dark phone: the greeting in a slab serif, the dial of the running timer and a floating bar of icons at the foot.">
 </p>
 <p>

@@ -1,6 +1,6 @@
 ## 0.1.0
 
-The first release of One UI: white groups on pale grey, one blue, and pages that begin in the middle of the screen.
+The first release of the One UI look: white groups on pale grey, one blue, and pages that begin in the middle of the screen.
 
 - `OneApp` and `OneThemeData`, light and dark, with Figtree for every word and Geist Mono for code.
 - `OneFeel` changes the accent, the corners, the lines between rows, the empty part over a page, the floating bars, a

@@ -1,7 +1,7 @@
 ## 0.1.0
 
-The first release of Nothing: controls in black, white and grey, with round shapes, figures made of dots and page names in
-a slab serif.
+The first release of the Nothing OS look: controls in black, white and grey, with round shapes, figures made of dots and
+page names in a slab serif.
 
 - `NothingApp` and `NothingThemeData`, light and dark, with Geist, Geist Mono and the two faces for figures and names.
 - `NothingApp.router` for a router, `NothingScaffold.branches` with a navigator for each place, and `NothingHost` for an
