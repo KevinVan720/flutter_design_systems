@@ -161,7 +161,10 @@ class AntBadge extends StatelessWidget {
   Widget _figure(AntPart part) {
     final phone = part.isMobile;
     final small = part.type.small;
-    final words = count! > overflowCount ? '$overflowCount+' : '$count';
+    final l = RawWidgetsLocalizations.of(part.context);
+    final words = count! > overflowCount
+        ? '${l.formatDecimal(overflowCount)}+'
+        : l.formatDecimal(count!);
     final high = phone
         ? 14.0
         : size == AntSize.small

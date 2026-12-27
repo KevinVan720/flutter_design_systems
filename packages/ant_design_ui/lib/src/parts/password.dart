@@ -160,38 +160,40 @@ class _AntPasswordState extends State<AntPassword> {
     ),
   );
 
-  Widget _eye(RawPasswordDetails password) => RawButton(
-    onPressed: widget.enabled ? password.toggle : null,
-    semanticLabel: password.toggleLabel,
-    semanticSelected: !password.obscured,
-    mouseCursor: AntPart.cursor(const [], enabled: widget.enabled),
-    builder: (context, states, _) {
-      final part = AntPart(context, const [], states);
-      final c = part.colors;
-      final phone = part.isMobile;
-      return AntPressable(
-        // It is as high as the field's line, which keeps its height.
-        minSize: Size.zero,
-        child: part.surface(
-          AntFace(radius: part.corners.xs, focusGap: phone ? 0 : 2),
-          child: Padding(
-            padding: EdgeInsets.all(phone ? 4 : 0),
-            child: AntIcon(
-              phone
-                  ? (password.obscured ? AntMarks.eyeInvisible : AntMarks.eye)
-                  : (password.obscured
-                        ? AntIcons.eyeInvisibleOutlined
-                        : AntIcons.eyeOutlined),
-              size: phone ? 15 : null,
-              color: part.isDisabled
-                  ? c.textQuaternary
-                  : part.isHovered || part.isPressed || phone
-                  ? c.text
-                  : c.textTertiary,
+  Widget _eye(RawPasswordDetails password) => AntReach(
+    child: RawButton(
+      onPressed: widget.enabled ? password.toggle : null,
+      semanticLabel: password.toggleLabel,
+      semanticSelected: !password.obscured,
+      mouseCursor: AntPart.cursor(const [], enabled: widget.enabled),
+      builder: (context, states, _) {
+        final part = AntPart(context, const [], states);
+        final c = part.colors;
+        final phone = part.isMobile;
+        return AntPressable(
+          // It is as high as the field's line, which keeps its height.
+          minSize: Size.zero,
+          child: part.surface(
+            AntFace(radius: part.corners.xs, focusGap: phone ? 0 : 2),
+            child: Padding(
+              padding: EdgeInsets.all(phone ? 4 : 0),
+              child: AntIcon(
+                phone
+                    ? (password.obscured ? AntMarks.eyeInvisible : AntMarks.eye)
+                    : (password.obscured
+                          ? AntIcons.eyeInvisibleOutlined
+                          : AntIcons.eyeOutlined),
+                size: phone ? 15 : null,
+                color: part.isDisabled
+                    ? c.textQuaternary
+                    : part.isHovered || part.isPressed || phone
+                    ? c.text
+                    : c.textTertiary,
+              ),
             ),
           ),
-        ),
-      );
-    },
+        );
+      },
+    ),
   );
 }

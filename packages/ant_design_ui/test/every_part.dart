@@ -830,6 +830,108 @@ final Map<String, Widget Function()> everyPart = {
       filled: filled,
       semanticLabel: 'Visits, rising',
     ),
+  for (final side in AntChatSide.values)
+    '${side.name} chat bubble': () => AntChatBubble(
+      side: side,
+      text: 'I will bring the prints on Tuesday.',
+      sender: 'Ada',
+      time: DateTime(2026, 12, 15, 14, 5),
+      status: side == AntChatSide.outgoing ? AntChatStatus.failed : null,
+      onRetry: side == AntChatSide.outgoing ? none : null,
+    ),
+  for (final generating in const [false, true])
+    generating ? 'sender that waits' : 'sender': () => AntSender(
+      hintText: 'Ask about the film',
+      sendLabel: 'Send',
+      stopLabel: 'Stop',
+      onSubmitted: any,
+      onStop: none,
+      isGenerating: generating,
+    ),
+  'sender with buttons': () => const AntSender(
+    hintText: 'Ask about the film',
+    sendLabel: 'Send',
+    onSubmitted: any,
+    attachments: Text('Script.pdf'),
+    actions: [
+      AntButton.icon(
+        icon: AntIcon(AntIcons.paperClipOutlined),
+        semanticLabel: 'Add a file',
+        onPressed: none,
+      ),
+    ],
+  ),
+  'arriving text': () => AntArrivingText('The first train leaves', done: true),
+  'follow end': () {
+    final scroll = ScrollController();
+    return SizedBox(
+      height: 160,
+      child: AntFollowEnd(
+        controller: scroll,
+        newCount: 3,
+        child: ListView(
+          controller: scroll,
+          children: const [SizedBox(height: 600, child: Text('Harbour film'))],
+        ),
+      ),
+    );
+  },
+  for (final state in AntWorkState.values)
+    '${state.name} work mark': () => AntWorkMark(state: state),
+  'code block': () =>
+      AntCodeBlock('flutter pub add ant_design_ui', label: 'Terminal'),
+  'change': () => const AntCodeBlock.lines([
+    AntCodeLine('final a = 1;', change: AntLineChange.removed),
+    AntCodeLine('final a = 2;', change: AntLineChange.added),
+  ], lineNumbers: true),
+  'sound bars': () => const SizedBox(
+    height: 32,
+    child: AntSoundBars(
+      levels: [0.2, 0.7, 0.4],
+      position: Duration(seconds: 4),
+      duration: Duration(seconds: 21),
+      onSeek: any,
+    ),
+  ),
+  'action bar': () => SizedBox(
+    height: 200,
+    child: AntActionBar(
+      count: 2,
+      label: (count) => '$count chosen',
+      onClear: none,
+      actions: const [AntButton(onPressed: none, child: Text('Move'))],
+      child: const SizedBox.expand(),
+    ),
+  ),
+  for (final danger in const [false, true]) ...{
+    danger ? 'red slide to confirm' : 'slide to confirm': () =>
+        AntSlideToConfirm(
+          label: 'Slide to pay',
+          isDestructiveAction: danger,
+          onConfirm: () async {},
+        ),
+    danger ? 'red hold to confirm' : 'hold to confirm': () => AntHoldToConfirm(
+      label: 'Hold to delete',
+      isDestructiveAction: danger,
+      icon: const AntIcon(AntIcons.deleteOutlined),
+      onConfirm: () async {},
+    ),
+  },
+  'ruler picker': () => const AntRulerPicker(
+    value: 62.5,
+    min: 40,
+    max: 140,
+    step: 0.5,
+    semanticLabel: 'Weight',
+    onChanged: any,
+  ),
+  'dial picker': () => const AntDialPicker(
+    value: 21,
+    min: 16,
+    max: 28,
+    semanticLabel: 'Warmth',
+    onChanged: any,
+  ),
 };
 
 /// Each part that opens over the page, by its name.

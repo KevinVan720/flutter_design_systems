@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -299,6 +302,58 @@ AntStyle? antItemStyle(AntStyle? style) => style?.copyWith(
   padding: const WidgetStatePropertyAll(null),
   minimumSize: const WidgetStatePropertyAll(null),
 );
+
+/// Lets a small sign take presses round it, as far as there is room beside it,
+/// and takes no more of the layout for that. Not exported.
+class AntReach extends SingleChildRenderObjectWidget {
+  /// A wider reach for [child].
+  const AntReach({super.key, required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderReach(RawTapTargets.of(context).sizeOn());
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderReach).least = RawTapTargets.of(context).sizeOn();
+}
+
+class _RenderReach extends RenderProxyBox {
+  _RenderReach(this.least);
+
+  Size least;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (super.hitTest(result, position: position)) return true;
+    final middle = size.center(Offset.zero);
+    final reach = Rect.fromCenter(
+      center: middle,
+      width: math.max(size.width, least.width),
+      height: math.max(size.height, least.height),
+    );
+    if (!reach.contains(position)) return false;
+    // The nearest place in it, or its middle where that is only its edge.
+    final nearest = Offset(
+      position.dx.clamp(0, math.max(0, size.width - 0.1)),
+      position.dy.clamp(0, math.max(0, size.height - 0.1)),
+    );
+    return antHit(result, child!, nearest) || antHit(result, child!, middle);
+  }
+}
+
+/// Tests [box] at [place], wherever the pointer is. Not exported.
+bool antHit(BoxHitTestResult result, RenderBox box, Offset place) =>
+    result.addWithRawTransform(
+      transform: MatrixUtils.forceToPoint(place),
+      position: place,
+      hitTest: (result, _) => box.hitTest(result, position: place),
+    );
+
+/// The line round a piece that floats over a dark phone's page, whose colour is
+/// the page's own there. Not exported.
+Color? antEdge(AntPart part) =>
+    part.isMobile && part.colors.isDark ? part.colors.border : null;
 
 /// A line of the width of a device's thinnest that still shows.
 class AntHairline extends StatelessWidget {

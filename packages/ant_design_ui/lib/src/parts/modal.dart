@@ -267,35 +267,39 @@ class AntModalCross extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => RawButton(
-    onPressed: onPressed,
-    semanticLabel: RawWidgetsLocalizations.of(context).closeButtonLabel,
-    mouseCursor: SystemMouseCursors.click,
-    builder: (context, states, _) {
-      final part = AntPart(context, const [], states);
-      final c = part.colors;
-      final ink = part.isHovered || part.isPressed ? c.text : c.textTertiary;
-      return AntPressable(
-        minSize: Size.zero,
-        child: part.surface(
-          AntFace(
-            fill: part.isPressed
-                ? c.fill
-                : c.fillSecondary.withValues(alpha: part.isHovered ? null : 0),
-            radius: part.corners.sm,
-          ),
-          child: SizedBox.square(
-            dimension: size ?? part.metrics.controlHeight,
-            child: Center(
-              child: AntWords(
-                style: part.type.large.copyWith(color: ink),
-                child: const AntIcon(AntIcons.closeOutlined),
+  Widget build(BuildContext context) => AntReach(
+    child: RawButton(
+      onPressed: onPressed,
+      semanticLabel: RawWidgetsLocalizations.of(context).closeButtonLabel,
+      mouseCursor: SystemMouseCursors.click,
+      builder: (context, states, _) {
+        final part = AntPart(context, const [], states);
+        final c = part.colors;
+        final ink = part.isHovered || part.isPressed ? c.text : c.textTertiary;
+        return AntPressable(
+          minSize: Size.zero,
+          child: part.surface(
+            AntFace(
+              fill: part.isPressed
+                  ? c.fill
+                  : c.fillSecondary.withValues(
+                      alpha: part.isHovered ? null : 0,
+                    ),
+              radius: part.corners.sm,
+            ),
+            child: SizedBox.square(
+              dimension: size ?? part.metrics.controlHeight,
+              child: Center(
+                child: AntWords(
+                  style: part.type.large.copyWith(color: ink),
+                  child: const AntIcon(AntIcons.closeOutlined),
+                ),
               ),
             ),
           ),
-        ),
-      );
-    },
+        );
+      },
+    ),
   );
 }
 

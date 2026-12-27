@@ -1108,30 +1108,32 @@ class _OpensState extends State<_Opens> {
     AntPart part,
     bool isOpen,
     void Function({required bool byKeyboard}) open,
-  ) => RawButton(
-    // The field takes the pointer's press; this is the keyboard's.
-    onPressed: !widget.entry.enabled
-        ? null
-        : () {
-            if (FocusManager.instance.highlightMode ==
-                FocusHighlightMode.traditional) {
-              open(byKeyboard: true);
-            }
-          },
-    expanded: isOpen,
-    semanticLabel: widget.label,
-    mouseCursor: MouseCursor.defer,
-    builder: (context, states, _) => IgnorePointer(
-      child: part.surface(
-        AntFace(
-          radius: part.corners.xs,
-          focus: states.contains(WidgetState.focused),
-        ),
-        ring: false,
-        child: AntIcon(
-          widget.icon,
-          size: part.look.iconSize ?? part.em,
-          color: part.iconInk(part.colors.textQuaternary),
+  ) => AntReach(
+    child: RawButton(
+      // The field takes the pointer's press; this is the keyboard's.
+      onPressed: !widget.entry.enabled
+          ? null
+          : () {
+              if (FocusManager.instance.highlightMode ==
+                  FocusHighlightMode.traditional) {
+                open(byKeyboard: true);
+              }
+            },
+      expanded: isOpen,
+      semanticLabel: widget.label,
+      mouseCursor: MouseCursor.defer,
+      builder: (context, states, _) => IgnorePointer(
+        child: part.surface(
+          AntFace(
+            radius: part.corners.xs,
+            focus: states.contains(WidgetState.focused),
+          ),
+          ring: false,
+          child: AntIcon(
+            widget.icon,
+            size: part.look.iconSize ?? part.em,
+            color: part.iconInk(part.colors.textQuaternary),
+          ),
         ),
       ),
     ),

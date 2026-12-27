@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -222,7 +223,8 @@ class _AntCalendarState extends State<AntCalendar> {
     final words = RawWidgetsLocalizations.of(context);
     final phone = day == null;
     final side = phone ? 8.0 : _side(part);
-    return Padding(
+    return _Margin(
+      head: phone ? 38 : 41,
       padding: phone
           ? const EdgeInsets.fromLTRB(8, 0, 8, 4)
           : EdgeInsets.fromLTRB(side, 0, side, part.metrics.xs),
@@ -478,6 +480,56 @@ class _Band extends CustomPainter {
       old.fromStart != fromStart ||
       old.toEnd != toEnd ||
       old.leftToRight != leftToRight;
+}
+
+// The room round the days. The arrows over them stand out into it, and take
+// presses there too.
+class _Margin extends Padding {
+  const _Margin({
+    required this.head,
+    required super.padding,
+    required Widget super.child,
+  });
+
+  // How high the row of the arrows is.
+  final double head;
+
+  @override
+  RenderPadding createRenderObject(BuildContext context) => _RenderMargin(
+    head: head,
+    padding: padding,
+    textDirection: Directionality.of(context),
+  );
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    super.updateRenderObject(context, renderObject as RenderPadding);
+    (renderObject as _RenderMargin).head = head;
+  }
+}
+
+class _RenderMargin extends RenderPadding {
+  _RenderMargin({
+    required this.head,
+    required super.padding,
+    super.textDirection,
+  });
+
+  double head;
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    final box = child;
+    if (box == null || position.dy >= head) {
+      return super.hitTestChildren(result, position: position);
+    }
+    final at = position - (box.parentData! as BoxParentData).offset;
+    return antHit(
+      result,
+      box,
+      Offset(at.dx.clamp(0, box.size.width - 0.1), at.dy),
+    );
+  }
 }
 
 // The month's name between the arrows, which go by a year and by a month.

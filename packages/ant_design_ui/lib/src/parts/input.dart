@@ -519,9 +519,11 @@ class _AntEntryBoxState extends State<AntEntryBox> {
                 ),
               Expanded(child: entry),
               if (cross != null)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 4),
-                  child: cross,
+                AntReach(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    child: cross,
+                  ),
                 ),
               if (count != null)
                 Padding(
@@ -531,9 +533,11 @@ class _AntEntryBoxState extends State<AntEntryBox> {
                   ),
                 ),
               if (widget.suffix case final own?)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 4),
-                  child: _aside(part, style, own),
+                AntReach(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    child: _aside(part, style, own),
+                  ),
                 ),
             ],
           ),
@@ -670,27 +674,31 @@ class AntClearCross extends StatelessWidget {
   // The field keeps the keyboard: Tab goes on to the next field, and Escape or
   // the backspace key empty this one.
   Widget build(BuildContext context) => ExcludeFocus(
-    child: RawButton(
-      onPressed: onPressed,
-      semanticLabel: RawWidgetsLocalizations.of(context).clearButtonTooltip,
-      builder: (context, states, _) {
-        final part = AntPart(context, const [], states);
-        final c = part.colors;
-        return AntWords(
-          style: part.type.base.copyWith(
-            color: part.isMobile
-                ? (part.isPressed ? c.textTertiary : color)
-                : part.pick(color, c.textTertiary, c.text),
-          ),
-          iconSize: size,
-          child: Padding(
-            padding: EdgeInsets.all(part.isMobile ? 4 : 0),
-            child: AntIcon(
-              part.isMobile ? AntMarks.closeCircle : AntIcons.closeCircleFilled,
+    child: AntReach(
+      child: RawButton(
+        onPressed: onPressed,
+        semanticLabel: RawWidgetsLocalizations.of(context).clearButtonTooltip,
+        builder: (context, states, _) {
+          final part = AntPart(context, const [], states);
+          final c = part.colors;
+          return AntWords(
+            style: part.type.base.copyWith(
+              color: part.isMobile
+                  ? (part.isPressed ? c.textTertiary : color)
+                  : part.pick(color, c.textTertiary, c.text),
             ),
-          ),
-        );
-      },
+            iconSize: size,
+            child: Padding(
+              padding: EdgeInsets.all(part.isMobile ? 4 : 0),
+              child: AntIcon(
+                part.isMobile
+                    ? AntMarks.closeCircle
+                    : AntIcons.closeCircleFilled,
+              ),
+            ),
+          );
+        },
+      ),
     ),
   );
 }

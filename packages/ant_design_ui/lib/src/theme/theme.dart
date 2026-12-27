@@ -3,9 +3,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
+import '../parts/action_bar.dart';
 import '../parts/action_sheet.dart';
 import '../parts/alert.dart';
 import '../parts/animated_rows.dart';
+import '../parts/arriving_text.dart';
 import '../parts/avatar.dart';
 import '../parts/badge.dart';
 import '../parts/board.dart';
@@ -15,9 +17,12 @@ import '../parts/calendar.dart';
 import '../parts/card.dart';
 import '../parts/carousel.dart';
 import '../parts/charts.dart';
+import '../parts/chat_bubble.dart';
 import '../parts/choices.dart';
+import '../parts/code_block.dart';
 import '../parts/collapse.dart';
 import '../parts/color_picker.dart';
+import '../parts/confirm.dart';
 import '../parts/counter.dart';
 import '../parts/descriptions.dart';
 import '../parts/divider.dart';
@@ -25,6 +30,7 @@ import '../parts/drawer.dart';
 import '../parts/dropdown.dart';
 import '../parts/empty.dart';
 import '../parts/float_button.dart';
+import '../parts/follow_end.dart';
 import '../parts/image.dart';
 import '../parts/input.dart';
 import '../parts/layout.dart';
@@ -46,8 +52,10 @@ import '../parts/result.dart';
 import '../parts/scroll_area.dart';
 import '../parts/segmented.dart';
 import '../parts/select.dart';
+import '../parts/sender.dart';
 import '../parts/skeleton.dart';
 import '../parts/slider.dart';
+import '../parts/sound_bars.dart';
 import '../parts/sparkline.dart';
 import '../parts/spin.dart';
 import '../parts/splitter.dart';
@@ -64,6 +72,8 @@ import '../parts/toolbar.dart';
 import '../parts/tooltip.dart';
 import '../parts/tree.dart';
 import '../parts/upload.dart';
+import '../parts/value_pickers.dart';
+import '../parts/work_mark.dart';
 import 'colors.dart';
 import 'metrics.dart';
 import 'resolve.dart';
@@ -163,6 +173,16 @@ class AntThemeData with Diagnosticable {
     this.colorPickerStyle,
     this.chartStyle,
     this.sparklineStyle,
+    this.chatBubbleStyle,
+    this.senderStyle,
+    this.arrivingTextStyle,
+    this.followEndStyle,
+    this.workMarkStyle,
+    this.codeBlockStyle,
+    this.soundBarsStyle,
+    this.actionBarStyle,
+    this.confirmStyle,
+    this.valuePickerStyle,
   }) : glyphs = glyphs ?? antGlyphs;
 
   /// The light look.
@@ -254,6 +274,16 @@ class AntThemeData with Diagnosticable {
     AntStyle? colorPickerStyle,
     AntStyle? chartStyle,
     AntStyle? sparklineStyle,
+    AntStyle? chatBubbleStyle,
+    AntStyle? senderStyle,
+    AntStyle? arrivingTextStyle,
+    AntStyle? followEndStyle,
+    AntStyle? workMarkStyle,
+    AntStyle? codeBlockStyle,
+    AntStyle? soundBarsStyle,
+    AntStyle? actionBarStyle,
+    AntStyle? confirmStyle,
+    AntStyle? valuePickerStyle,
   }) => AntThemeData(
     desktop: _desktop(
       dark: false,
@@ -347,6 +377,16 @@ class AntThemeData with Diagnosticable {
     colorPickerStyle: colorPickerStyle,
     chartStyle: chartStyle,
     sparklineStyle: sparklineStyle,
+    chatBubbleStyle: chatBubbleStyle,
+    senderStyle: senderStyle,
+    arrivingTextStyle: arrivingTextStyle,
+    followEndStyle: followEndStyle,
+    workMarkStyle: workMarkStyle,
+    codeBlockStyle: codeBlockStyle,
+    soundBarsStyle: soundBarsStyle,
+    actionBarStyle: actionBarStyle,
+    confirmStyle: confirmStyle,
+    valuePickerStyle: valuePickerStyle,
   );
 
   /// The dark look, with the same values to give as [AntThemeData.light].
@@ -429,6 +469,16 @@ class AntThemeData with Diagnosticable {
     AntStyle? colorPickerStyle,
     AntStyle? chartStyle,
     AntStyle? sparklineStyle,
+    AntStyle? chatBubbleStyle,
+    AntStyle? senderStyle,
+    AntStyle? arrivingTextStyle,
+    AntStyle? followEndStyle,
+    AntStyle? workMarkStyle,
+    AntStyle? codeBlockStyle,
+    AntStyle? soundBarsStyle,
+    AntStyle? actionBarStyle,
+    AntStyle? confirmStyle,
+    AntStyle? valuePickerStyle,
   }) => AntThemeData(
     desktop: _desktop(
       dark: true,
@@ -522,6 +572,16 @@ class AntThemeData with Diagnosticable {
     colorPickerStyle: colorPickerStyle,
     chartStyle: chartStyle,
     sparklineStyle: sparklineStyle,
+    chatBubbleStyle: chatBubbleStyle,
+    senderStyle: senderStyle,
+    arrivingTextStyle: arrivingTextStyle,
+    followEndStyle: followEndStyle,
+    workMarkStyle: workMarkStyle,
+    codeBlockStyle: codeBlockStyle,
+    soundBarsStyle: soundBarsStyle,
+    actionBarStyle: actionBarStyle,
+    confirmStyle: confirmStyle,
+    valuePickerStyle: valuePickerStyle,
   );
 
   static AntTokens _desktop({
@@ -803,6 +863,36 @@ class AntThemeData with Diagnosticable {
   /// Every [AntSparkline]'s look.
   final AntStyle? sparklineStyle;
 
+  /// Every [AntChatBubble]'s look.
+  final AntStyle? chatBubbleStyle;
+
+  /// Every [AntSender]'s look.
+  final AntStyle? senderStyle;
+
+  /// Every [AntArrivingText]'s look.
+  final AntStyle? arrivingTextStyle;
+
+  /// Every [AntFollowEnd]'s look.
+  final AntStyle? followEndStyle;
+
+  /// Every [AntWorkMark]'s look.
+  final AntStyle? workMarkStyle;
+
+  /// Every [AntCodeBlock]'s look.
+  final AntStyle? codeBlockStyle;
+
+  /// Every [AntSoundBars]'s look.
+  final AntStyle? soundBarsStyle;
+
+  /// Every [AntActionBar]'s look.
+  final AntStyle? actionBarStyle;
+
+  /// Every [AntSlideToConfirm]'s and [AntHoldToConfirm]'s look.
+  final AntStyle? confirmStyle;
+
+  /// Every [AntDialPicker]'s and [AntRulerPicker]'s look.
+  final AntStyle? valuePickerStyle;
+
   /// Whether the phone's parts show. [AntTheme.of] always knows.
   bool get isMobile => formFactor == AntFormFactor.mobile;
 
@@ -900,6 +990,16 @@ class AntThemeData with Diagnosticable {
     AntStyle? colorPickerStyle,
     AntStyle? chartStyle,
     AntStyle? sparklineStyle,
+    AntStyle? chatBubbleStyle,
+    AntStyle? senderStyle,
+    AntStyle? arrivingTextStyle,
+    AntStyle? followEndStyle,
+    AntStyle? workMarkStyle,
+    AntStyle? codeBlockStyle,
+    AntStyle? soundBarsStyle,
+    AntStyle? actionBarStyle,
+    AntStyle? confirmStyle,
+    AntStyle? valuePickerStyle,
   }) => AntThemeData(
     desktop: desktop ?? this.desktop,
     mobile: mobile ?? this.mobile,
@@ -971,6 +1071,16 @@ class AntThemeData with Diagnosticable {
     colorPickerStyle: colorPickerStyle ?? this.colorPickerStyle,
     chartStyle: chartStyle ?? this.chartStyle,
     sparklineStyle: sparklineStyle ?? this.sparklineStyle,
+    chatBubbleStyle: chatBubbleStyle ?? this.chatBubbleStyle,
+    senderStyle: senderStyle ?? this.senderStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    actionBarStyle: actionBarStyle ?? this.actionBarStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    valuePickerStyle: valuePickerStyle ?? this.valuePickerStyle,
   );
 
   /// Between [a] and [b], for a change of theme that takes a while.
@@ -1053,6 +1163,16 @@ class AntThemeData with Diagnosticable {
     colorPickerStyle,
     chartStyle,
     sparklineStyle,
+    chatBubbleStyle,
+    senderStyle,
+    arrivingTextStyle,
+    followEndStyle,
+    workMarkStyle,
+    codeBlockStyle,
+    soundBarsStyle,
+    actionBarStyle,
+    confirmStyle,
+    valuePickerStyle,
   ];
 
   @override

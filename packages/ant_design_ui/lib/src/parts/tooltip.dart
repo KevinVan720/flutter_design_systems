@@ -77,7 +77,7 @@ class AntTooltip extends StatelessWidget {
         preferredExtent: 48,
       ),
       builder: (context, position) => RawTooltip(
-        semanticsTooltip: message ?? '',
+        semanticsTooltip: message,
         hoverDelay: wait,
         animationStyle: const AnimationStyle(
           duration: antFast,

@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -121,18 +124,19 @@ class AntTag extends StatelessWidget {
         : part.type.small;
     final close = onClose;
     final seen = part.ink(ink);
-    return part.surface(
+    final room = part.padding(
+      part.isMobile
+          ? const EdgeInsets.symmetric(horizontal: 5, vertical: 3)
+          : const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+    );
+    final tag = part.surface(
       AntFace(
         fill: fill,
         line: line,
         radius: part.isMobile ? part.corners.xs : part.corners.sm,
       ),
       child: Padding(
-        padding: part.padding(
-          part.isMobile
-              ? const EdgeInsets.symmetric(horizontal: 5, vertical: 3)
-              : const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
-        ),
+        padding: room,
         child: DefaultTextStyle(
           style: part.text(words, seen),
           maxLines: 1,
@@ -171,6 +175,16 @@ class AntTag extends StatelessWidget {
         ),
       ),
     );
+    if (close == null) return tag;
+    final after = room.resolve(part.direction);
+    return _CrossReach(
+      least: RawTapTargets.of(context).sizeOn(),
+      middle:
+          (part.direction == TextDirection.ltr ? after.right : after.left) +
+          (part.type.small.fontSize! - 2) / 2,
+      atRight: part.direction == TextDirection.ltr,
+      child: tag,
+    );
   }
 
   @override
@@ -181,6 +195,52 @@ class AntTag extends StatelessWidget {
       ..add(EnumProperty<AntStatus>('status', status))
       ..add(EnumProperty<AntTagVariant>('variant', variant))
       ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
+  }
+}
+
+// Gives the cross at a tag's end the end of the tag, and a little round it.
+class _CrossReach extends SingleChildRenderObjectWidget {
+  const _CrossReach({
+    required this.least,
+    required this.middle,
+    required this.atRight,
+    required Widget super.child,
+  });
+
+  final Size least;
+  // How far from the tag's end the middle of the cross is.
+  final double middle;
+  final bool atRight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderCrossReach()..aim(this);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderCrossReach).aim(this);
+}
+
+class _RenderCrossReach extends RenderProxyBox {
+  late _CrossReach _of;
+
+  // It changes nothing that is drawn or laid out.
+  void aim(_CrossReach of) => _of = of;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final cross = Offset(
+      _of.atRight ? size.width - _of.middle : _of.middle,
+      size.height / 2,
+    );
+    final reach = Rect.fromCenter(
+      center: cross,
+      width: _of.least.width,
+      height: math.max(size.height, _of.least.height),
+    );
+    return reach.contains(position)
+        ? antHit(result, child!, cross)
+        : super.hitTest(result, position: position);
   }
 }
 
@@ -197,25 +257,27 @@ class _Cross extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => RawButton(
-    onPressed: onPressed,
-    semanticLabel: label,
-    mouseCursor: SystemMouseCursors.click,
-    builder: (context, states, _) {
-      final part = AntPart(context, const [], states);
-      final small = part.type.small.fontSize!;
-      return AntPressable(
-        minSize: Size.zero,
-        child: part.surface(
-          AntFace(radius: part.corners.xs, focusGap: 0),
-          child: AntIcon(
-            AntIcons.closeOutlined,
-            size: small - 2,
-            color: part.isHovered || part.isPressed ? over : ink,
+  Widget build(BuildContext context) => AntReach(
+    child: RawButton(
+      onPressed: onPressed,
+      semanticLabel: label,
+      mouseCursor: SystemMouseCursors.click,
+      builder: (context, states, _) {
+        final part = AntPart(context, const [], states);
+        final small = part.type.small.fontSize!;
+        return AntPressable(
+          minSize: Size.zero,
+          child: part.surface(
+            AntFace(radius: part.corners.xs, focusGap: 0),
+            child: AntIcon(
+              AntIcons.closeOutlined,
+              size: small - 2,
+              color: part.isHovered || part.isPressed ? over : ink,
+            ),
           ),
-        ),
-      );
-    },
+        );
+      },
+    ),
   );
 }
 

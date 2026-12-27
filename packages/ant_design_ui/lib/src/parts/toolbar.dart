@@ -105,6 +105,7 @@ class AntToolbar extends StatelessWidget {
           ? part.surface(
               AntFace(
                 fill: part.colors.elevated,
+                line: antEdge(part),
                 radius: part.corners.lg,
                 shadows: AntElevation.floating.shadows(
                   isDark: part.colors.isDark,

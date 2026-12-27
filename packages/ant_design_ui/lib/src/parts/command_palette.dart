@@ -124,22 +124,24 @@ class AntCommandPalette extends StatelessWidget {
                 decoration: BoxDecoration(
                   border: Border(bottom: BorderSide(color: c.split)),
                 ),
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    phone ? 12 : 4,
-                    phone ? 12 : 4,
-                    phone ? 12 : 4,
-                    phone ? 13 : 5,
-                  ),
-                  child: RawTextField(
-                    controller: field.controller,
-                    focusNode: field.focusNode,
-                    hintText: hintText,
-                    onSubmitted: (_) => field.submit(),
-                    style: part.type.large.copyWith(color: c.text),
-                    cursorColor: phone ? c.primary.base : c.text,
-                    cursorWidth: phone ? 2 : 1,
-                    builder: (context, details) => AntEntryBox(
+                child: RawTextField(
+                  controller: field.controller,
+                  focusNode: field.focusNode,
+                  hintText:
+                      hintText ??
+                      RawWidgetsLocalizations.of(context).searchFieldLabel,
+                  onSubmitted: (_) => field.submit(),
+                  style: part.type.large.copyWith(color: c.text),
+                  cursorColor: phone ? c.primary.base : c.text,
+                  cursorWidth: phone ? 2 : 1,
+                  builder: (context, details) => Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      phone ? 12 : 4,
+                      phone ? 12 : 4,
+                      phone ? 12 : 4,
+                      phone ? 13 : 5,
+                    ),
+                    child: AntEntryBox(
                       details: details,
                       layers: const [],
                       size: AntSize.large,

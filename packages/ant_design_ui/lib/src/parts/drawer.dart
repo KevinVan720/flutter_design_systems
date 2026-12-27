@@ -165,39 +165,41 @@ class _DrawerCross extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => RawButton(
-    onPressed: onPressed,
-    semanticLabel: RawWidgetsLocalizations.of(context).closeButtonLabel,
-    mouseCursor: SystemMouseCursors.click,
-    builder: (context, states, _) {
-      final part = AntPart(context, const [], states);
-      final c = part.colors;
-      return AntPressable(
-        minSize: Size.zero,
-        child: part.surface(
-          AntFace(
-            fill: part.pick(
-              c.fillSecondary.withValues(alpha: 0),
-              c.fillSecondary,
-              c.fill,
+  Widget build(BuildContext context) => AntReach(
+    child: RawButton(
+      onPressed: onPressed,
+      semanticLabel: RawWidgetsLocalizations.of(context).closeButtonLabel,
+      mouseCursor: SystemMouseCursors.click,
+      builder: (context, states, _) {
+        final part = AntPart(context, const [], states);
+        final c = part.colors;
+        return AntPressable(
+          minSize: Size.zero,
+          child: part.surface(
+            AntFace(
+              fill: part.pick(
+                c.fillSecondary.withValues(alpha: 0),
+                c.fillSecondary,
+                c.fill,
+              ),
+              radius: part.corners.xs,
             ),
-            radius: part.corners.xs,
-          ),
-          child: SizedBox.square(
-            dimension: 24,
-            child: Center(
-              child: AntIcon(
-                AntIcons.closeOutlined,
-                size: 16,
-                color: part.isHovered || part.isPressed
-                    ? c.text
-                    : c.textTertiary,
+            child: SizedBox.square(
+              dimension: 24,
+              child: Center(
+                child: AntIcon(
+                  AntIcons.closeOutlined,
+                  size: 16,
+                  color: part.isHovered || part.isPressed
+                      ? c.text
+                      : c.textTertiary,
+                ),
               ),
             ),
           ),
-        ),
-      );
-    },
+        );
+      },
+    ),
   );
 }
 

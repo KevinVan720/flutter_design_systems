@@ -10,6 +10,7 @@ import '../theme/metrics.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'compact.dart';
 import 'field.dart';
 import 'input.dart';
 
@@ -263,25 +264,17 @@ class _AntInputNumberState extends State<AntInputNumber> {
           oneLine: true,
         );
         if (phone) return entry;
-        final wide = sides ? part.em + 22.0 : 0.0;
         Widget? aside(Widget? own, {required bool atEnd}) => own == null
             ? null
             : !atEnd
-            ? Padding(
-                padding: EdgeInsetsDirectional.only(start: wide),
-                child: own,
-              )
+            ? own
             : ListenableBuilder(
                 listenable: _focus,
                 // The unit makes room for the arrows.
                 builder: (context, child) => AnimatedPadding(
                   duration: rawReduceMotionOf(context) ? Duration.zero : antMid,
                   padding: EdgeInsetsDirectional.only(
-                    end: sides
-                        ? wide
-                        : _showsArrows
-                        ? 22
-                        : 0,
+                    end: _showsArrows ? 22 : 0,
                   ),
                   child: child,
                 ),
@@ -291,14 +284,10 @@ class _AntInputNumberState extends State<AntInputNumber> {
           details: details,
           layers: layers,
           size: size,
-          variant: variant,
+          variant: sides && _enabled ? AntFieldVariant.borderless : variant,
           hintText: widget.hintText,
-          prefix:
-              aside(widget.prefix, atEnd: false) ??
-              (sides ? SizedBox(width: wide - 4) : null),
-          suffix:
-              aside(widget.suffix, atEnd: true) ??
-              (sides ? SizedBox(width: wide - 4) : null),
+          prefix: aside(widget.prefix, atEnd: false),
+          suffix: aside(widget.suffix, atEnd: true),
           textAlign: sides ? TextAlign.center : TextAlign.start,
         );
       },
@@ -329,22 +318,62 @@ class _AntInputNumberState extends State<AntInputNumber> {
           child: child,
         );
     if (widget.controls == AntNumberControls.sides) {
-      return Stack(
-        children: [
-          field,
-          PositionedDirectional(
-            start: edge,
-            top: edge,
-            bottom: edge,
-            child: clipped(less, start: true, end: false),
-          ),
-          PositionedDirectional(
-            end: edge,
-            top: edge,
-            bottom: edge,
-            child: clipped(more, start: false, end: true),
-          ),
-        ],
+      return MouseRegion(
+        onEnter: (_) => setState(() => _over = true),
+        onExit: (_) => setState(() => _over = false),
+        child: ListenableBuilder(
+          listenable: _focus,
+          builder: (context, _) {
+            final active = _focus.hasFocus;
+            final own = AntPart(
+              context,
+              [widget.style, AntTheme.of(context).inputStyle],
+              {
+                ...part.states,
+                if (_over) WidgetState.hovered,
+                if (RawInputDecorator.isErrorOf(context)) WidgetState.error,
+              },
+              size: part.size,
+            );
+            return antUnderline(
+              own,
+              variant: variant,
+              active: active,
+              child: AntSurface(
+                face: AntJoint.faceOf(
+                  own,
+                  antFieldFace(own, variant: variant, active: active),
+                ),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          edge,
+                          edge,
+                          0,
+                          edge,
+                        ),
+                        child: clipped(less, start: true, end: false),
+                      ),
+                      Expanded(child: field),
+                      Padding(
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          0,
+                          edge,
+                          edge,
+                          edge,
+                        ),
+                        child: clipped(more, start: false, end: true),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
       );
     }
     final c = part.colors;

@@ -482,6 +482,7 @@ class AntButton extends StatelessWidget {
     Widget body = only
         ? SizedBox(
             height: em * 1.4,
+            width: shape == AntButtonShape.circle ? em * 1.4 : null,
             child: Center(widthFactor: 1, child: icon),
           )
         : icon == null
@@ -496,13 +497,25 @@ class AntButton extends StatelessWidget {
             ],
           );
     if (loading) {
-      // Three dots in place of the words.
-      body = SizedBox(
-        height: em * 1.4,
-        child: Center(
-          widthFactor: 1,
-          child: AntJumpingDots(size: em, color: ink),
-        ),
+      // Three dots in place of the words, which a screen reader still says.
+      body = Stack(
+        children: [
+          if (child case final words?)
+            Positioned.fill(
+              child: Opacity(
+                opacity: 0,
+                alwaysIncludeSemantics: true,
+                child: FittedBox(child: words),
+              ),
+            ),
+          SizedBox(
+            height: em * 1.4,
+            child: Center(
+              widthFactor: 1,
+              child: AntJumpingDots(size: em, color: ink),
+            ),
+          ),
+        ],
       );
     }
     final least = part.look.minimumSize;

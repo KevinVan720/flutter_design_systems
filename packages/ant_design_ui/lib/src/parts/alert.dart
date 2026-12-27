@@ -167,8 +167,7 @@ class AntAlert extends StatelessWidget {
             ),
             if (action case final action?) ...[SizedBox(width: m.xs), action],
             if (onClose case final close?) ...[
-              SizedBox(width: m.xs),
-              first(AntCross(onPressed: close), head),
+              first(AntCross(gap: m.xs, onPressed: close), head),
             ],
           ],
         ),
@@ -258,8 +257,7 @@ class AntAlert extends StatelessWidget {
                 action,
               ],
               if (onClose case final close?) ...[
-                const SizedBox(width: 12),
-                AntCross(size: 18, color: ink, onPressed: close),
+                AntCross(size: 18, gap: 12, color: ink, onPressed: close),
               ],
             ],
           ),

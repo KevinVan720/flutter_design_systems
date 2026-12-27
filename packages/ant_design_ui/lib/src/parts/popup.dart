@@ -79,32 +79,36 @@ class AntPopupCross extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => RawButton(
-    onPressed: onPressed,
-    semanticLabel: RawWidgetsLocalizations.of(context).closeButtonLabel,
-    mouseCursor: SystemMouseCursors.click,
-    builder: (context, states, _) {
-      final part = AntPart(context, const [], states);
-      final c = part.colors;
-      return AntPressable(
-        minSize: Size.zero,
-        child: part.surface(
-          AntFace(
-            fill: c.fill.withValues(alpha: 0),
-            radius: part.corners.sm,
-            focusGap: -2,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: AntIcon(
-              AntMarks.close,
-              size: 18,
-              color: part.isPressed || part.isHovered ? c.text : c.textTertiary,
+  Widget build(BuildContext context) => AntReach(
+    child: RawButton(
+      onPressed: onPressed,
+      semanticLabel: RawWidgetsLocalizations.of(context).closeButtonLabel,
+      mouseCursor: SystemMouseCursors.click,
+      builder: (context, states, _) {
+        final part = AntPart(context, const [], states);
+        final c = part.colors;
+        return AntPressable(
+          minSize: Size.zero,
+          child: part.surface(
+            AntFace(
+              fill: c.fill.withValues(alpha: 0),
+              radius: part.corners.sm,
+              focusGap: -2,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: AntIcon(
+                AntMarks.close,
+                size: 18,
+                color: part.isPressed || part.isHovered
+                    ? c.text
+                    : c.textTertiary,
+              ),
             ),
           ),
-        ),
-      );
-    },
+        );
+      },
+    ),
   );
 }
 
