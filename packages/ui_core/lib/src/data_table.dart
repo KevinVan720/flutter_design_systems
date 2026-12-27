@@ -96,8 +96,9 @@ enum RawDataTableSelection {
 /// {@category Data display}
 class RawDataTableController<R> extends ChangeNotifier {
   /// A table of [rows] in [columns]. [rowKey] tells rows apart across
-  /// replacements of the data (the row itself by default); [pageSize] null
-  /// shows every row.
+  /// replacements of the data (the row itself by default), so an edited copy
+  /// of a row keeps its place, its selection and the state of its cells;
+  /// [pageSize] null shows every row.
   RawDataTableController({
     required List<R> rows,
     required this.columns,
@@ -432,6 +433,9 @@ typedef RawDataTableDetailRowBuilder<R> = Widget Function(
 /// The rows of a [RawDataTableController]'s page under a header row, with one
 /// tab stop for the rows. The design system paints the header cells, the cells,
 /// and each row around its cells.
+///
+/// It is as tall as its rows, as Flutter's `DataTable`: in less height, put it
+/// in a scroll view.
 ///
 /// ## Rows that open
 ///
@@ -796,7 +800,7 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
           toggleExpanded: detail == null ? null : toggleExpanded,
         );
     final button = RawButton(
-      key: ValueKey<Object?>(row),
+      key: ValueKey<Object>(c._key(row)),
       focusNode: _nodes[i],
       onPressed: () => _press(row, i, opens: opens),
       mouseCursor: widget.mouseCursor,
@@ -827,7 +831,7 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
     if (detail == null) return button;
     final words = RawWidgetsLocalizations.of(context);
     return RawDisclosure(
-      key: ValueKey<Object?>(row),
+      key: ValueKey<Object>(c._key(row)),
       expanded: c.isExpanded(row),
       // A press that opens it says so; else it has an action of its own.
       enabled: opens,
