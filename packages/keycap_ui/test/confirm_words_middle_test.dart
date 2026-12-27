@@ -1,7 +1,6 @@
 // The words of the slide and of the button that is held stand where a button's
 // do: with their capitals on the middle.
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RawCapCenter;
 

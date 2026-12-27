@@ -1,7 +1,6 @@
 // A slider says its value in the app's own words, not only as a share of the
 // whole.
 import 'package:backlit_ui/backlit_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
