@@ -26,7 +26,7 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 ///   semanticLabel: 'Storage',
 ///   total: 256,
 ///   freeLabel: 'Free',
-///   formatValue: (value) => '$value GB',
+///   formatValue: (value) => '${value.round()} GB',
 /// )
 /// ```
 ///

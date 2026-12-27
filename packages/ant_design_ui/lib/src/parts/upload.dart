@@ -666,31 +666,35 @@ class _SquareState extends State<_Square> {
                               ],
                             )
                           : picture ??
-                                Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  spacing: phone ? 4 : 15,
-                                  children: [
-                                    AntIcon(
-                                      AntIcons.pictureOutlined,
-                                      size: phone ? 24 : 30,
-                                      color: bad
-                                          ? c.error.base
-                                          : c.textQuaternary,
-                                    ),
-                                    Flexible(
-                                      child: Text(
-                                        file.name,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: part.type.base.copyWith(
-                                          color: bad
-                                              ? c.error.base
-                                              : c.textTertiary,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                (busy
+                                    // The veil over it would hide the words.
+                                    ? const SizedBox.expand()
+                                    : Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        spacing: phone ? 4 : 15,
+                                        children: [
+                                          AntIcon(
+                                            AntIcons.pictureOutlined,
+                                            size: phone ? 24 : 30,
+                                            color: bad
+                                                ? c.error.base
+                                                : c.textQuaternary,
+                                          ),
+                                          Flexible(
+                                            child: Text(
+                                              file.name,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: part.type.base.copyWith(
+                                                color: bad
+                                                    ? c.error.base
+                                                    : c.textTertiary,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      )),
                     ),
                   ),
                 ),

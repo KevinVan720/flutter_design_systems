@@ -267,6 +267,10 @@ class _DrawerRoute<T> extends RawSideSheetRoute<T> {
     required super.motion,
   });
 
+  // The dark behind it goes at the same pace.
+  @override
+  Curve get barrierCurve => Curves.linear;
+
   @override
   Simulation createSimulation({required bool forward}) {
     final spring = super.createSimulation(forward: forward);
