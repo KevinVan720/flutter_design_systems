@@ -908,7 +908,25 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
   @override
   void performLayout() {
     super.performLayout();
-    if (_shape != null && _read() != _shape) markNeedsSemanticsUpdate();
+    final last = _shape;
+    if (last == null) return;
+    final shape = _read();
+    if (shape == last) return;
+    if (shape.single != last.single && _holdsList(this)) {
+      // The nodes below were merged into the field's, or are now. A scroll
+      // view keeps a node beside its own that Flutter leaves as it was, merged
+      // or not: it makes them all anew.
+      visitChildren((child) => child.clearSemantics());
+    }
+    markNeedsSemanticsUpdate();
+  }
+
+  static bool _holdsList(RenderObject box) {
+    var holds = false;
+    box.visitChildren((child) {
+      holds = holds || child is RenderAbstractViewport || _holdsList(child);
+    });
+    return holds;
   }
 
   @override

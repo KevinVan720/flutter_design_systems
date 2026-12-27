@@ -343,4 +343,57 @@ void main() {
       handle.dispose();
     });
   });
-}
+
+  testWidgets('RawInputDecorator: controls can come in beside a list while a '
+      'screen reader is on', (tester) async {
+    final handle = tester.ensureSemantics();
+    late StateSetter update;
+    var hasButtons = false;
+    await tester.pumpWidget(
+      harness(
+        Center(
+          child: SizedBox(
+            width: 300,
+            child: RawInputDecorator(
+              labelText: 'Photos',
+              builder: (_, parts) => parts.control,
+              child: StatefulBuilder(
+                builder: (context, setState) {
+                  update = setState;
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        height: 40,
+                        child: ListView(
+                          scrollDirection: Axis.horizontal,
+                          children: [
+                            for (var i = 0; i < 12; i++)
+                              SizedBox(width: 60, child: Text('Photo $i')),
+                          ],
+                        ),
+                      ),
+                      if (hasButtons)
+                        for (final name in ['Undo', 'Send'])
+                          RawButton(
+                            onPressed: () {},
+                            builder: (_, _, child) => child!,
+                            child: Text(name),
+                          ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    for (final on in [true, false, true]) {
+      update(() => hasButtons = on);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+    expect(find.bySemanticsLabel('Undo'), findsOne);
+    handle.dispose();
+  });}
