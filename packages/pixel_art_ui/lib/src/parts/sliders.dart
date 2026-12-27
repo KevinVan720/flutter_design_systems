@@ -1,15 +1,23 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../grid/canvas.dart';
+import '../grid/device_box.dart';
 import '../grid/grid.dart';
 import '../grid/shape.dart';
 import '../theme/colors.dart';
 import '../theme/materials.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'charts.dart' show pixelSeriesRamps;
+import 'common.dart';
 import 'focus.dart';
+
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
 /// A range's two ends.
 ///
@@ -429,7 +437,66 @@ class PixelMeter extends StatelessWidget {
     this.semanticLabel,
     this.semanticValue,
     this.style,
-  }) : assert(min < max);
+  }) : assert(min < max),
+       parts = null,
+       total = null,
+       freeLabel = null,
+       formatValue = null,
+       legend = true,
+       onActivePartChanged = null;
+
+  /// A meter of several [parts] of one whole, like what fills a disk: the track's
+  /// blocks lit in each part's colour, and under it a line for each with its name
+  /// and its value. A pointer, a tap or the arrow keys pick one, and the other
+  /// blocks go out.
+  ///
+  /// ```dart
+  /// PixelMeter.parts(
+  ///   const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)],
+  ///   semanticLabel: 'Storage',
+  ///   total: 256,
+  ///   freeLabel: 'Free',
+  ///   formatValue: (value) => '$value GB',
+  /// )
+  /// ```
+  const PixelMeter.parts(
+    List<RawMeterPart> this.parts, {
+    super.key,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.semanticLabel,
+    this.style,
+  }) : value = 0,
+       min = 0,
+       max = 1,
+       low = null,
+       high = null,
+       optimum = null,
+       semanticValue = null;
+
+  /// The parts, in order ([PixelMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their
+  /// sum.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick
+  /// as the others; null: only the dark blocks.
+  final String? freeLabel;
+
+  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  final String Function(double value)? formatValue;
+
+  /// Whether each part has a line under the track with its name and its value.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what
+  /// is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
 
   /// The reading.
   final double value;
@@ -458,7 +525,8 @@ class PixelMeter extends StatelessWidget {
   /// Overrides, over [PixelThemeData.meterStyle]: the lit blocks
   /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`, over the
   /// colour of how good the value is) and the least size (`minimumSize`,
-  /// 30 by 9 art pixels of its own).
+  /// 30 by 9 art pixels of its own). A meter of [parts] takes each part's own
+  /// colour.
   ///
   /// Reads only `backgroundColor`, `minimumSize` and `slots`.
   final PixelStyle? style;
@@ -483,6 +551,7 @@ class PixelMeter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (parts != null) return _PartsMeter(this);
     final theme = PixelTheme.of(context);
     final c = theme.colors;
     final grid = PixelGrid.of(context);
@@ -516,13 +585,7 @@ class PixelMeter extends StatelessWidget {
                 canvas.startRect(x, 2, 3, 1, ramp.light);
               }
             } else {
-              canvas.startRect(
-                x,
-                2,
-                3,
-                canvas.height - 4,
-                Color.lerp(c.well.face, c.textMuted, 0.28)!,
-              );
+              canvas.startRect(x, 2, 3, canvas.height - 4, _unlit(c));
             }
           }
         },
@@ -536,6 +599,200 @@ class PixelMeter extends StatelessWidget {
     properties
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('low', low, defaultValue: null))
-      ..add(DoubleProperty('high', high, defaultValue: null));
+      ..add(DoubleProperty('high', high, defaultValue: null))
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null));
+  }
+}
+
+// A block that is out.
+Color _unlit(PixelColors c) => Color.lerp(c.well.face, c.textMuted, 0.28)!;
+
+// A part's ramp: shaded from its own colour, else its place's as a chart's.
+PixelRamp _rampOf(PixelColors c, RawPartsMeterDetails details, int i) {
+  final ramps = pixelSeriesRamps(c);
+  final usual = ramps[i % ramps.length];
+  final own = details.parts[i].color;
+  return own == null
+      ? usual
+      : PixelRamp.shaded(own, onFace: usual.onFace, edge: usual.edge);
+}
+
+class _PartsMeter extends StatelessWidget {
+  const _PartsMeter(this.meter);
+
+  final PixelMeter meter;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PixelTheme.of(context);
+    final c = theme.colors;
+    final grid = PixelGrid.of(context);
+    final look = PixelStyleOf([meter.style, theme.meterStyle], const {});
+    final relief = look.relief(theme.relief);
+    return RawPartsMeter(
+      parts: meter.parts!,
+      total: meter.total,
+      freeLabel: meter.freeLabel,
+      formatValue: meter.formatValue,
+      onActivePartChanged: meter.onActivePartChanged,
+      semanticLabel: meter.semanticLabel ?? '',
+      motion: theme.motion.travel(3),
+      builder: (context, details) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          RawPartsMeterBar(
+            child: PixelFocusMark(
+              shown: details.states.contains(WidgetState.focused),
+              child: PixelPaint(
+                minSize: look.artMinimumSize(grid) ?? (30, 13),
+                painter: (canvas) => _paint(canvas, c, relief, details),
+              ),
+            ),
+          ),
+          if (meter.legend) ...[const PixelGapY(3), _legend(context, details)],
+        ],
+      ),
+    );
+  }
+
+  // Blocks three wide, a pixel apart, as a meter's; the least part has one.
+  void _paint(
+    PixelCanvas canvas,
+    PixelColors c,
+    PixelRelief relief,
+    RawPartsMeterDetails details,
+  ) {
+    canvas.well(colors: c, effects: relief, corner: PixelCorners.small);
+    final room = canvas.width - 4;
+    final blocks = (room + 1) ~/ 4;
+    final x0 = 2 + (room - (blocks * 4 - 1)) ~/ 2;
+    final active = details.active;
+    // The part of each block; what no part has is free.
+    final of = List<int>.filled(blocks, details.parts.length);
+    var from = 0;
+    for (final (i, part) in details.parts.indexed) {
+      if (part.share <= 0) continue;
+      final to = math.min(
+        blocks,
+        math.max(from + 1, ((part.start + part.share) * blocks).round()),
+      );
+      of.fillRange(from, to, i);
+      from = to;
+    }
+    for (final (block, i) in of.indexed) {
+      final x = x0 + block * 4;
+      final free = i == details.parts.length;
+      final lit = free ? active == i : active == null || active == i;
+      final ramp = free ? null : _rampOf(c, details, i);
+      canvas.startRect(
+        x,
+        2,
+        3,
+        canvas.height - 4,
+        !lit ? _unlit(c) : (ramp?.face ?? c.textMuted),
+      );
+      if (lit && ramp != null && relief.bevels) {
+        canvas
+          ..startRect(x, 2, 3, 1, ramp.light)
+          ..startRect(x, canvas.height - 3, 3, 1, ramp.shade);
+      }
+      // A part that is out keeps a line of its colour at its foot.
+      if (!lit && ramp != null) {
+        canvas.startRect(x, canvas.height - 4, 3, 2, ramp.face);
+      }
+    }
+  }
+
+  Widget _legend(BuildContext context, RawPartsMeterDetails details) {
+    final theme = PixelTheme.of(context);
+    final c = theme.colors;
+    final grid = PixelGrid.of(context);
+    final all = [...details.parts, ?details.free];
+    Widget row(int i) {
+      final free = i == details.parts.length;
+      final picked = details.active == i;
+      final ink = free ? _unlit(c) : _rampOf(c, details, i).face;
+      return RawPartsMeterItem(
+        index: i,
+        child: PixelPaint(
+          minSize: (0, 16),
+          painter: (canvas) {
+            if (!picked) return;
+            canvas.shape(
+              PixelShape.box(canvas.width, canvas.height, PixelCorners.small),
+              c.isDark
+                  ? Color.lerp(c.surface.face, c.surface.light, .5)!
+                  : c.well.shade,
+            );
+          },
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: RawTapTargets.of(context).sizeOn().height,
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: grid.art(4),
+                vertical: grid.art(2),
+              ),
+              child: Row(
+                children: [
+                  PixelPaint(
+                    size: (7, 7),
+                    painter: (canvas) => canvas
+                      ..rect(0, 0, 7, 7, c.edge)
+                      ..rect(1, 1, 5, 5, ink),
+                  ),
+                  const PixelGapX(4),
+                  // The value goes under its name where both have no room.
+                  Expanded(
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: grid.art(4),
+                      children: [
+                        PixelText(
+                          all[i].label,
+                          style: theme.textTheme.body.copyWith(color: c.text),
+                        ),
+                        PixelText(
+                          all[i].valueText,
+                          style: theme.textTheme.body.copyWith(
+                            color: picked ? c.text : c.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        // The rows reach past the track at both sides, so that their marks and
+        // values stand in line with its ends.
+        const gap = 4, past = 4;
+        final wide = grid.floor(box.maxWidth) + 2 * past;
+        final two =
+            wide >= (100 * PixelTheme.textScaleOf(context)).round() * 2 + gap;
+        final across = two ? (wide - gap) ~/ 2 : wide;
+        return OverflowBox(
+          maxWidth: grid.art(wide),
+          fit: OverflowBoxFit.deferToChild,
+          child: Wrap(
+            spacing: grid.art(gap),
+            children: [
+              for (var i = 0; i < all.length; i++)
+                SizedBox(width: grid.art(across), child: row(i)),
+            ],
+          ),
+        );
+      },
+    );
   }
 }

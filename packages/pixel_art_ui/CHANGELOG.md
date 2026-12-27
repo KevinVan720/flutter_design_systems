@@ -1,3 +1,26 @@
+## 5.5.0
+
+### Added
+
+- `PixelSlideToConfirm` and `PixelHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
+  its time and may fail: the part shows both.
+- `PixelMentions` round a text field: people after @, commands after /, each one piece of the text.
+- `PixelThumbnail` and `showPixelImageViewer`: a picture opens out of its small one, to turn, zoom and pull away. The
+  pictures stay sharp; only what stands round them is drawn in pixels.
+- `PixelBoard`: columns of cards that move with a mouse, a finger or the keyboard, a few whole pixels at a time.
+- `suggestion` on `PixelTextField`: how the text could go on, quieter than what is typed.
+- `PixelDataTable.detailBuilder`: rows that open.
+- `PixelMeter.parts`: a meter of several parts, its blocks lit in each part's colour, picked by a pointer, a tap or the
+  arrow keys.
+
+### Fixed
+
+- The chosen key of a `PixelSegmentedButton` keeps its face under a pointer.
+- A `PixelDataTable` in large text or on a narrow screen gives a column of numbers what its heading needs and the words
+  the rest, in place of equal columns that break a word. Where that is wider than its place it scrolls sideways.
+- An arrow that ui_core draws from the theme's glyphs points the right way in a right-to-left layout: it was mirrored
+  twice.
+
 ## 5.4.0
 
 ### Added
