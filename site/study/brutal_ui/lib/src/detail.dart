@@ -251,11 +251,9 @@ class _EditorState extends State<_Editor> {
           final wide = MediaQuery.sizeOf(context).width >= 600;
           final t = d.task,
               errors = d.submitted ? d.errors(w) : const <String, String>{};
-          return PopScope<Object?>(
-            canPop: false,
-            onPopInvokedWithResult: (popped, _) {
-              if (!popped) close();
-            },
+          return StintBack(
+            asks: d.dirty,
+            onBack: close,
             child: _Page(
               topBar: BrutalAppBar(
                 title: Text(d.isNew ? w.newTask : w.taskDetail),

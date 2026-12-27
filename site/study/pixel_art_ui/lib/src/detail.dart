@@ -416,11 +416,9 @@ class _EditorState extends State<_Editor> {
               _facts(d.original),
             ],
           ];
-          return PopScope<Object?>(
-            canPop: false,
-            onPopInvokedWithResult: (didPop, _) {
-              if (!didPop) close();
-            },
+          return StintBack(
+            asks: d.dirty,
+            onBack: close,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

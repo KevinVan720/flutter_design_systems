@@ -242,11 +242,9 @@ class _EditorState extends State<_Editor> {
           final commenting = !d.isNew && c.taskView == TaskView.comments;
           final t = d.task,
               errors = d.submitted ? d.errors(w) : const <String, String>{};
-          return PopScope<Object?>(
-            canPop: false,
-            onPopInvokedWithResult: (didPop, _) {
-              if (!didPop) close();
-            },
+          return StintBack(
+            asks: d.dirty,
+            onBack: close,
             child: _Page(
               topBar: KeycapAppBar(
                 title: Text(d.isNew ? w.newTask : w.taskDetail),

@@ -288,11 +288,9 @@ class _EditorState extends State<_Editor> {
                   if (error != null) CyberdeckFieldMessage(errorText: error),
                 ],
               );
-          return PopScope<Object?>(
-            canPop: false,
-            onPopInvokedWithResult: (didPop, _) {
-              if (!didPop) close();
-            },
+          return StintBack(
+            asks: d.dirty,
+            onBack: close,
             child: _Page(
               topBar: CyberdeckAppBar(
                 title: Text(d.isNew ? w.newTask : w.taskDetail),

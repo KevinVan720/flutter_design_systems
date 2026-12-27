@@ -270,11 +270,8 @@ extension _Projects on _WorkspaceState {
           if (span.end case final end?) c.setDates(id, span.start, end);
         },
       );
-      return PopScope<Object?>(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) c.openProject(null);
-        },
+      return StintBack(
+        onBack: () => c.openProject(null),
         child: _Page(
           topBar: FrostedAppBar(
             title: Text(c.projectName(id)),

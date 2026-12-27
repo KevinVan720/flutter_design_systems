@@ -276,11 +276,9 @@ class _TaskFormState extends State<_TaskForm> {
               errors = d.submitted ? d.errors(w) : const <String, String>{};
           final phone = MediaQuery.sizeOf(ctx).width < 600;
           final unread = c.unread(d.task.id);
-          return PopScope<Object?>(
-            canPop: false,
-            onPopInvokedWithResult: (popped, _) {
-              if (!popped) close();
-            },
+          return StintBack(
+            asks: d.dirty,
+            onBack: close,
             child: CivicPageBody(
               // Wide, the trail up to the task's project stands in for the
               // way back: a page has one or the other.

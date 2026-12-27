@@ -225,11 +225,9 @@ class _EditorState extends State<_Editor> {
           // A control under its handwritten label, its error under it.
           Widget labelled(String label, Widget control, {String? error}) =>
               SketchField(labelText: label, errorText: error, child: control);
-          return PopScope<Object?>(
-            canPop: false,
-            onPopInvokedWithResult: (didPop, _) {
-              if (!didPop) close();
-            },
+          return StintBack(
+            asks: d.dirty,
+            onBack: close,
             child: _Page(
               topBar: SketchAppBar(
                 title: Text(d.isNew ? w.newTask : w.taskDetail),

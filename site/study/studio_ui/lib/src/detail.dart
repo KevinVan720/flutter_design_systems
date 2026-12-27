@@ -254,11 +254,9 @@ class _TaskEditorState extends State<_TaskEditor> {
           final wide = MediaQuery.sizeOf(context).width >= 600;
           final t = d.task,
               err = d.submitted ? d.errors(w) : const <String, String>{};
-          return PopScope<Object?>(
-            canPop: false,
-            onPopInvokedWithResult: (popped, _) {
-              if (!popped) close();
-            },
+          return StintBack(
+            asks: d.dirty,
+            onBack: close,
             child: _Page(
               topBar: StudioAppBar(
                 automaticallyImplyLeading: false,
