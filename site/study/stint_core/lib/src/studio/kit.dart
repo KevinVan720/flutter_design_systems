@@ -261,6 +261,10 @@ abstract class StudioKit {
   /// none.
   double between(double gap) => down(gap);
 
+  /// The room between two parts of a page, each in a card or a list of its own,
+  /// and under a board. A look whose parts share an edge gives none.
+  double apart(double gap) => between(gap);
+
   /// The room between two things side by side.
   double along(double gap) => gap;
 

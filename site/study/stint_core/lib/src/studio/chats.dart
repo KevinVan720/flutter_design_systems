@@ -583,7 +583,7 @@ class TeamList extends StatelessWidget {
     if (!kit.halves(context)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: kit.between(24),
+        spacing: kit.apart(24),
         children: [people, helpers],
       );
     }

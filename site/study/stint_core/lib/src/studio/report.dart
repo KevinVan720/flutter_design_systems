@@ -35,7 +35,7 @@ class WeekReport extends StatelessWidget {
     final measured = c.measuredTasks;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: kit.between(16),
+      spacing: kit.apart(16),
       children: [
         kit.figures(context, [
           total(w.people, [for (final person in team) person.id]),
