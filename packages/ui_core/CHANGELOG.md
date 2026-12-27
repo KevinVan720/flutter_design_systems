@@ -33,6 +33,8 @@
   - Page Down and iOS's tap on the status bar work while a list is open in it on a phone. They threw.
   - Its `animation` says `reverse` as it closes, and so does a toast's.
   - After Escape the focus is on the control a finger pressed, in an anchor with several.
+  - A screen reader comes to a menu that opens in a popover also where a tooltip, a hover card or another popover is
+    round its button. It never got there.
 - Enter or Space held a moment longer than it takes to open a menu, a popover, a dialog, a sheet or the command palette
   presses nothing in it.
 - `RawSplitButton`: a press on the main half closes the open menu.

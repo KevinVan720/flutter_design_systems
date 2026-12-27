@@ -1280,6 +1280,26 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     return found;
   }
 
+  // Whether the anchor has a semantics node of its own, for that identifier. A
+  // node keeps one alone, the outermost: with a tooltip or another popover
+  // round this one, a screen reader never came to its surface. Where the
+  // surface hides the page, the stand-in keeps it.
+  bool _apart = false;
+
+  // Whether something round this one hangs its surface from the same node.
+  bool _sharesNode() {
+    var shares = false;
+    context.visitAncestorElements((element) {
+      final widget = element.widget;
+      if (widget is Semantics) {
+        shares = widget.properties.traversalParentIdentifier != null;
+        return !shares && !widget.container;
+      }
+      return widget is! Overlay;
+    });
+    return shares;
+  }
+
   void _anchorReleased() {
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
@@ -1512,6 +1532,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     }
     _held.reset();
     _holdBack(true);
+    if (!_blocks && !_apart && _sharesNode()) setState(() => _apart = true);
     showOverlay();
     _run(1, widget._token);
   }
@@ -2050,111 +2071,115 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     // a list round it heard no arrow. What is in the anchor passes its keys on
     // to what is round the anchor instead.
     final around = Focus.maybeOf(context, scopeOk: true);
-    return RawMenuAnchor(
-      controller: _controller,
-      consumeOutsideTaps: _consumesTaps,
-      useRootOverlay: widget.useRootOverlay,
-      onOpenRequested: _onOpenRequested,
-      onCloseRequested: _onCloseRequested,
-      onOpen: _onOpen,
-      onClose: _onClose,
-      overlayBuilder: _surface,
-      builder: (context, controller, _) {
-        _inSurface =
-            context.getInheritedWidgetOfExactType<_InSurface>() != null;
-        _traversalParent = _traversalParentOf(context);
-        void toggle() => _open
-            ? _closeFor(RawOpenChangeReason.anchor)
-            : _openFor(RawOpenChangeReason.anchor);
-        Widget anchor = widget.anchorBuilder(
-          context,
-          RawOverlayAnchor(
-            controller: controller,
-            isOpen: _open,
-            open: () => _openFor(RawOpenChangeReason.anchor),
-            close: () => _closeFor(RawOpenChangeReason.anchor),
-            toggle: toggle,
-          ),
-        );
-        final hover = _intent;
-        if (hover != null && !RowActionsScope.isIn(context)) {
-          // A screen reader has no pointer to rest there, and no long press on
-          // iOS: an action on the anchor's own node opens it.
-          final words = RawWidgetsLocalizations.of(context);
-          anchor = RowActions(
-            actions: {
-              CustomSemanticsAction(label: words.showMoreLabel): hover.openNow,
-            },
-            child: RowActionsScope(child: anchor),
-          );
-        }
-        anchor = Listener(
-          onPointerDown: (event) {
-            _anchorPressed = true;
-            _pressedAt = event.position;
-          },
-          onPointerUp: (_) => _anchorReleased(),
-          onPointerCancel: (_) => _anchorReleased(),
-          child: MouseRegion(
-            onEnter: (_) => _anchorHovered = true,
-            onExit: (_) => _anchorHovered = false,
-            child: Focus(
-              focusNode: _anchorArea,
-              includeSemantics: false,
-              child: anchor,
+    return Semantics(
+      container: _apart,
+      child: RawMenuAnchor(
+        controller: _controller,
+        consumeOutsideTaps: _consumesTaps,
+        useRootOverlay: widget.useRootOverlay,
+        onOpenRequested: _onOpenRequested,
+        onCloseRequested: _onCloseRequested,
+        onOpen: _onOpen,
+        onClose: _onClose,
+        overlayBuilder: _surface,
+        builder: (context, controller, _) {
+          _inSurface =
+              context.getInheritedWidgetOfExactType<_InSurface>() != null;
+          _traversalParent = _traversalParentOf(context);
+          void toggle() => _open
+              ? _closeFor(RawOpenChangeReason.anchor)
+              : _openFor(RawOpenChangeReason.anchor);
+          Widget anchor = widget.anchorBuilder(
+            context,
+            RawOverlayAnchor(
+              controller: controller,
+              isOpen: _open,
+              open: () => _openFor(RawOpenChangeReason.anchor),
+              close: () => _closeFor(RawOpenChangeReason.anchor),
+              toggle: toggle,
             ),
-          ),
-        );
-        if (widget.arrowKeyNavigation) {
-          anchor = Actions(
-            actions: {DirectionalFocusIntent: _LeaveArrows()},
-            child: anchor,
           );
-        }
-        anchor = AnchorOpen(
-          open: _open || AnchorOpen.of(context),
-          child: anchor,
-        );
-        final intent = _intent;
-        if (intent != null) {
-          anchor = MouseRegion(
-            onEnter: (_) => intent.enter(),
-            onExit: (_) => intent.exit(),
-            child: Focus(
-              canRequestFocus: false,
-              skipTraversal: true,
-              includeSemantics: false,
-              onFocusChange: (focused) {
-                // A keyboard's focus shows the card; a tap's or a click's
-                // does not, as for :focus-visible, nor focus given back.
-                final keyboard = RawFocusVisible.keyboardArrival;
-                if (focused && keyboard) {
-                  intent.enter();
-                } else if (!focused && !intent.isKept) {
-                  intent.closeNow();
-                }
+          final hover = _intent;
+          if (hover != null && !RowActionsScope.isIn(context)) {
+            // A screen reader has no pointer to rest there, and no long press on
+            // iOS: an action on the anchor's own node opens it.
+            final words = RawWidgetsLocalizations.of(context);
+            anchor = RowActions(
+              actions: {
+                CustomSemanticsAction(label: words.showMoreLabel):
+                    hover.openNow,
               },
-              child: GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                excludeFromSemantics: true,
-                onLongPress: intent.openNow,
+              child: RowActionsScope(child: anchor),
+            );
+          }
+          anchor = Listener(
+            onPointerDown: (event) {
+              _anchorPressed = true;
+              _pressedAt = event.position;
+            },
+            onPointerUp: (_) => _anchorReleased(),
+            onPointerCancel: (_) => _anchorReleased(),
+            child: MouseRegion(
+              onEnter: (_) => _anchorHovered = true,
+              onExit: (_) => _anchorHovered = false,
+              child: Focus(
+                focusNode: _anchorArea,
+                includeSemantics: false,
                 child: anchor,
               ),
             ),
           );
-        }
-        return Focus(
-          parentNode: around,
-          canRequestFocus: false,
-          skipTraversal: true,
-          includeSemantics: false,
-          child: Shortcuts(
-            shortcuts: _open ? _anchorKeys : const {},
-            includeSemantics: false,
+          if (widget.arrowKeyNavigation) {
+            anchor = Actions(
+              actions: {DirectionalFocusIntent: _LeaveArrows()},
+              child: anchor,
+            );
+          }
+          anchor = AnchorOpen(
+            open: _open || AnchorOpen.of(context),
             child: anchor,
-          ),
-        );
-      },
+          );
+          final intent = _intent;
+          if (intent != null) {
+            anchor = MouseRegion(
+              onEnter: (_) => intent.enter(),
+              onExit: (_) => intent.exit(),
+              child: Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                includeSemantics: false,
+                onFocusChange: (focused) {
+                  // A keyboard's focus shows the card; a tap's or a click's
+                  // does not, as for :focus-visible, nor focus given back.
+                  final keyboard = RawFocusVisible.keyboardArrival;
+                  if (focused && keyboard) {
+                    intent.enter();
+                  } else if (!focused && !intent.isKept) {
+                    intent.closeNow();
+                  }
+                },
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  excludeFromSemantics: true,
+                  onLongPress: intent.openNow,
+                  child: anchor,
+                ),
+              ),
+            );
+          }
+          return Focus(
+            parentNode: around,
+            canRequestFocus: false,
+            skipTraversal: true,
+            includeSemantics: false,
+            child: Shortcuts(
+              shortcuts: _open ? _anchorKeys : const {},
+              includeSemantics: false,
+              child: anchor,
+            ),
+          );
+        },
+      ),
     );
   }
 }
