@@ -314,8 +314,25 @@ class _Page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (scroll) return ClayScreen(topBar: topBar, footer: footer, body: body);
     final margin = marginOf(context);
+    if (scroll) {
+      return LayoutBuilder(
+        builder: (context, box) => ClayScreen(
+          topBar: topBar,
+          // As wide as the page: a button there, or the field for a comment.
+          footer: footer == null
+              ? null
+              : SizedBox(
+                  width: math.min(
+                    box.maxWidth - 2 * margin,
+                    ClayMetrics.pageWidth,
+                  ),
+                  child: footer,
+                ),
+          body: body,
+        ),
+      );
+    }
     return ClayScreen(
       topBar: topBar,
       scroll: false,
