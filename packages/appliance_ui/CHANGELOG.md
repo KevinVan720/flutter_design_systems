@@ -3,6 +3,9 @@
 ### Fixed
 
 - An empty `ApplianceTagInput` shows its whole hint. It was cut after a few letters.
+- `ApplianceBoard`: the grip at a card's foot is a quiet groove in the card's own material, dark only under a pointer or
+  while the card is held. In light mode the empty place of a carried card is a shallow well in the board's material. Both
+  were nearly black.
 - A screen reader hears a control's name once where its `ApplianceTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
