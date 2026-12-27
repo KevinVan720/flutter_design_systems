@@ -704,26 +704,28 @@ class LacquerTooltip extends StatelessWidget {
                   : const Duration(milliseconds: 300),
             ),
             positionDelegate: positionDelegate,
-            tooltipBuilder: (context, shown) => hidden
-                ? const SizedBox.shrink()
-                : _TipPresence(
-                    shown: shown,
-                    builder: (context, presence) => _TipReveal(
-                      presence: presence,
-                      above:
-                          (RawTooltipPlacement.sideOf(context) ??
-                              RawPopoverSide.above) ==
-                          RawPopoverSide.above,
-                      child: _Tip(
-                        message: message,
-                        rich: richMessage,
-                        style: lacquerStyleOver(
-                          style,
-                          LacquerTheme.of(context).tooltipStyle,
+            tooltipBuilder: (context, shown) => ExcludeSemantics(
+              child: hidden
+                  ? const SizedBox.shrink()
+                  : _TipPresence(
+                      shown: shown,
+                      builder: (context, presence) => _TipReveal(
+                        presence: presence,
+                        above:
+                            (RawTooltipPlacement.sideOf(context) ??
+                                RawPopoverSide.above) ==
+                            RawPopoverSide.above,
+                        child: _Tip(
+                          message: message,
+                          rich: richMessage,
+                          style: lacquerStyleOver(
+                            style,
+                            LacquerTheme.of(context).tooltipStyle,
+                          ),
                         ),
                       ),
                     ),
-                  ),
+            ),
             child: RawTooltipFocusTrigger(child: child),
           ),
         ),

@@ -5,6 +5,10 @@
 - Needs ui_core 3.18.0, which has what `FrostedTooltip` did by itself: a tooltip that repeats its control's name is
   heard once.
 
+### Fixed
+
+- A screen reader no longer finds the words of a `FrostedTooltip` a second time while it shows. The control says them.
+
 ## 5.9.0
 
 ### Added

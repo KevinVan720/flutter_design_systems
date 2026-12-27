@@ -312,30 +312,37 @@ class PixelTooltip extends StatelessWidget {
           semanticsTooltip: message,
           hoverDelay: const Duration(milliseconds: 500),
           positionDelegate: positionDelegate,
-          tooltipBuilder: (context, animation) => AnimatedBuilder(
-            animation: animation,
-            builder: (context, child) => PixelReveal(
-              fraction: const PixelSteps(2)
-                  .transform(animation.value.clamp(0.0, 1.0)),
-              child: child,
-            ),
-            child: PixelPaint(
-              painter: (canvas) => canvas.shape(
-                PixelShape.box(canvas.width, canvas.height, PixelCorners.small),
-                plate,
+          tooltipBuilder: (context, animation) => ExcludeSemantics(
+            excluding: message != null,
+            child: AnimatedBuilder(
+              animation: animation,
+              builder: (context, child) => PixelReveal(
+                fraction: const PixelSteps(2)
+                    .transform(animation.value.clamp(0.0, 1.0)),
+                child: child,
               ),
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  room.left * u,
-                  room.top * u,
-                  room.right * u,
-                  room.bottom * u,
+              child: PixelPaint(
+                painter: (canvas) => canvas.shape(
+                  PixelShape.box(
+                    canvas.width,
+                    canvas.height,
+                    PixelCorners.small,
+                  ),
+                  plate,
                 ),
-                child: pixelLabel(
-                  shown,
-                  style: look.text(theme.textTheme.caption),
-                  color: words,
-                  maxLines: null,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    room.left * u,
+                    room.top * u,
+                    room.right * u,
+                    room.bottom * u,
+                  ),
+                  child: pixelLabel(
+                    shown,
+                    style: look.text(theme.textTheme.caption),
+                    color: words,
+                    maxLines: null,
+                  ),
                 ),
               ),
             ),

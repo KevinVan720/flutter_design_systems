@@ -988,6 +988,9 @@ final Map<String, DocExample> _examples = {
       child: const Text('Save'),
     ),
   ),
+  'RawWrap': (context) => const IntrinsicWidth(
+    child: RawWrap(spacing: 8, children: [Text('Ada'), Text('Kit')]),
+  ),
   'RawTooltipSemantics': (context) => RawTooltipSemantics(
     child: RawTooltip(
       semanticsTooltip: 'Save',

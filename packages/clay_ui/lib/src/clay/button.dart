@@ -644,13 +644,16 @@ class ClayIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
+    // A tooltip an app put round the ball stands in its own one's place, and the
+    // ball then says its name itself.
+    final named = tooltip.isEmpty || RawTooltipSemantics.isRound(context);
     final ball = RawButton(
       onPressed: onPressed,
       focusNode: focusNode,
       autofocus: autofocus,
       selected: isSelected ?? false,
       semanticSelected: isSelected,
-      semanticLabel: tooltip,
+      semanticLabel: named ? tooltip : null,
       excludeSemantics: true,
       mouseCursor: clayCursor([style, theme.iconButtonStyle]),
       builder: (context, states, _) {
@@ -757,10 +760,7 @@ class ClayIconButton extends StatelessWidget {
         );
       },
     );
-    // A tooltip an app put round the ball stands in its own one's place.
-    return tooltip.isEmpty || RawTooltipSemantics.isRound(context)
-        ? ball
-        : ClayTooltip(message: tooltip, child: ball);
+    return named ? ball : ClayTooltip(message: tooltip, child: ball);
   }
 
   @override

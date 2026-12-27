@@ -477,4 +477,5 @@ const List<Type> rawTypes = [
   RawWorkMarkBuilder,
   RawWorkMarkDetails,
   RawWorkState,
+  RawWrap,
 ];

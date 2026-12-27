@@ -72,7 +72,10 @@ class BacklitTooltip extends StatelessWidget {
         semanticsTooltip: message,
         hoverDelay: const Duration(milliseconds: 500),
         positionDelegate: position,
-        tooltipBuilder: _build,
+        tooltipBuilder: (context, animation) => ExcludeSemantics(
+          excluding: message != null,
+          child: _build(context, animation),
+        ),
         child: RawTooltipFocusTrigger(child: child),
       ),
     ),

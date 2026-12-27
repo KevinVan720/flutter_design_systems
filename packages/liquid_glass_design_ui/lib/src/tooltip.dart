@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawTooltipFocusTrigger, RawTooltipSemantics;
+import 'package:ui_core/ui_core.dart'
+    show RawTooltipFocusTrigger, RawTooltipSemantics;
 
 import 'hover.dart' show presentsAsPhone;
 import 'tones.dart';
@@ -126,9 +127,14 @@ class _GlassTooltipState extends State<GlassTooltip> {
           reverseDuration: Duration(milliseconds: 100),
         ),
         positionDelegate: _place,
-        tooltipBuilder: (context, animation) => FadeTransition(
-          opacity: animation,
-          child: _Plate(message: widget.message, brightness: widget.brightness),
+        tooltipBuilder: (context, animation) => ExcludeSemantics(
+          child: FadeTransition(
+            opacity: animation,
+            child: _Plate(
+              message: widget.message,
+              brightness: widget.brightness,
+            ),
+          ),
         ),
         child: RawTooltipFocusTrigger(
           child: MouseRegion(

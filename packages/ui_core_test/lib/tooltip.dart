@@ -137,6 +137,12 @@ void testTooltip({
       expect(_heard(tester), [
         _words,
       ], reason: 'A screen reader hears a name and then its tooltip.');
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await _wait(tester);
+      expect(_heard(tester), [
+        _words,
+      ], reason: 'A screen reader hears the tooltip that shows as well.');
       semantics.dispose();
     });
   }

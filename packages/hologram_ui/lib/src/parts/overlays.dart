@@ -68,19 +68,25 @@ class HologramTooltip extends StatelessWidget {
           semanticsTooltip: message,
           hoverDelay: const Duration(milliseconds: 500),
           positionDelegate: positionDelegate,
-          tooltipBuilder: (context, animation) => HologramSurface(
-            kind: HologramSurfaceKind.float,
-            color: look.sideColor,
-            effects: look.effects,
-            radius: 8,
-            build: animation,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              child: DefaultTextStyle(
-                style: theme.textTheme.caption
-                    .copyWith(color: look.foregroundColor ?? c.ink)
-                    .merge(look.textStyle),
-                child: shown,
+          tooltipBuilder: (context, animation) => ExcludeSemantics(
+            excluding: message != null,
+            child: HologramSurface(
+              kind: HologramSurfaceKind.float,
+              color: look.sideColor,
+              effects: look.effects,
+              radius: 8,
+              build: animation,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                child: DefaultTextStyle(
+                  style: theme.textTheme.caption
+                      .copyWith(color: look.foregroundColor ?? c.ink)
+                      .merge(look.textStyle),
+                  child: shown,
+                ),
               ),
             ),
           ),

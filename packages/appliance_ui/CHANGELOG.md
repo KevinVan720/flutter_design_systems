@@ -3,6 +3,7 @@
 ### Fixed
 
 - A screen reader hears a control's name once where its `ApplianceTooltip` says the same. On the web it heard it twice.
+- The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 
 ## 5.7.0
 

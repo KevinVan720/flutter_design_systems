@@ -3,6 +3,10 @@
 ### Fixed
 
 - A screen reader hears a control's name once where its `CyberdeckTooltip` says the same. On the web it heard it twice.
+- A `CyberdeckAvatarGroup` stays on one line in an `IntrinsicWidth` or a column as wide as its content. The last avatar
+  went to a second line.
+- The count at the end of a `CyberdeckAvatarGroup` reads "+3" right to left too. It read "3+".
+- A `CyberdeckAvatar`'s initials stay inside a small tile in large text. They were cut.
 
 ## 5.8.0
 

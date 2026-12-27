@@ -6,6 +6,8 @@
   `MergeSemantics`, and a tooltip that repeats the control's name isn't heard. On the web "Save" on a Save button was
   "Save Save". `RawTooltipSemantics.isRound` tells a control that shows its own name whether an app has put a tooltip
   round it.
+- `RawWrap`, a `Wrap` whose gaps count in the width it asks for. Flutter's leaves them out, so in an `IntrinsicWidth`
+  its last child goes to a second line.
 
 ### Fixed
 

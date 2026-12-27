@@ -533,19 +533,21 @@ class ClayTooltip extends StatelessWidget {
         // Down while the menu or popover its control opened is open: a
         // click on the web with its semantics on reaches the control as the
         // tree's tap, and the tip hears no pointer go down to hide it.
-        tooltipBuilder: (context, shown) => _Opened.isOpen(context)
-            ? const SizedBox.shrink()
-            : _TipPresence(
-                shown: shown,
-                builder: (context, presence) => _TipReveal(
-                  presence: presence,
-                  above:
-                      (RawTooltipPlacement.sideOf(context) ??
-                          RawPopoverSide.above) ==
-                      RawPopoverSide.above,
-                  child: _Tip(message: message, style: style),
+        tooltipBuilder: (context, shown) => ExcludeSemantics(
+          child: _Opened.isOpen(context)
+              ? const SizedBox.shrink()
+              : _TipPresence(
+                  shown: shown,
+                  builder: (context, presence) => _TipReveal(
+                    presence: presence,
+                    above:
+                        (RawTooltipPlacement.sideOf(context) ??
+                            RawPopoverSide.above) ==
+                        RawPopoverSide.above,
+                    child: _Tip(message: message, style: style),
+                  ),
                 ),
-              ),
+        ),
         child: RawTooltipFocusTrigger(child: child),
       ),
     ),

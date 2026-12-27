@@ -1554,7 +1554,15 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
   Widget _bubble(BuildContext context, ExpressiveTooltipCaret? caret) {
     final message = widget.message;
     if (message != null) {
-      return ExpressivePlainTooltip(message, caret: caret, style: widget.style);
+      // The control says a message that is text.
+      return ExcludeSemantics(
+        excluding: expressiveChildText(message) != null,
+        child: ExpressivePlainTooltip(
+          message,
+          caret: caret,
+          style: widget.style,
+        ),
+      );
     }
     return ExpressiveRichTooltip(
       style: widget.style,

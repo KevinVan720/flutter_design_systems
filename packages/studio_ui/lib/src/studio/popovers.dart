@@ -295,43 +295,47 @@ class StudioTooltip extends StatelessWidget {
           semanticsTooltip: message,
           hoverDelay: const Duration(milliseconds: 500),
           positionDelegate: positionDelegate,
-          tooltipBuilder: (context, animation) => FadeTransition(
-            opacity: animation,
-            child: ConstrainedBox(
-              constraints: layered.within(const BoxConstraints(maxWidth: 240)),
-              child: DecoratedBox(
-                decoration: studioShadowed(
-                  color: layered.backgroundColor ?? c.readout,
-                  radii: outer,
-                  own: BorderRadius.circular(theme.radiusSmall),
-                  side: layered.side,
-                  shadows:
-                      layered.shadows ??
-                      [
-                        BoxShadow(
-                          color: c.shadow.withValues(alpha: 0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
+          tooltipBuilder: (context, animation) => ExcludeSemantics(
+            child: FadeTransition(
+              opacity: animation,
+              child: ConstrainedBox(
+                constraints: layered.within(
+                  const BoxConstraints(maxWidth: 240),
                 ),
-                child: Padding(
-                  padding:
-                      layered.padding(Directionality.of(context)) ??
-                      const EdgeInsets.symmetric(
-                        horizontal: StudioSpacing.small,
-                        vertical: 6,
+                child: DecoratedBox(
+                  decoration: studioShadowed(
+                    color: layered.backgroundColor ?? c.readout,
+                    radii: outer,
+                    own: BorderRadius.circular(theme.radiusSmall),
+                    side: layered.side,
+                    shadows:
+                        layered.shadows ??
+                        [
+                          BoxShadow(
+                            color: c.shadow.withValues(alpha: 0.3),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                  ),
+                  child: Padding(
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          horizontal: StudioSpacing.small,
+                          vertical: 6,
+                        ),
+                    child: IconTheme.merge(
+                      data: IconThemeData(
+                        color: layered.foregroundColor ?? c.onReadout,
+                        size: layered.iconSize ?? StudioIconSizes.small,
                       ),
-                  child: IconTheme.merge(
-                    data: IconThemeData(
-                      color: layered.foregroundColor ?? c.onReadout,
-                      size: layered.iconSize ?? StudioIconSizes.small,
-                    ),
-                    child: StudioSlotText(
-                      content ?? Text(message),
-                      style: layered.text(
-                        theme.textTheme.caption.copyWith(
-                          color: layered.foregroundColor ?? c.onReadout,
+                      child: StudioSlotText(
+                        content ?? Text(message),
+                        style: layered.text(
+                          theme.textTheme.caption.copyWith(
+                            color: layered.foregroundColor ?? c.onReadout,
+                          ),
                         ),
                       ),
                     ),

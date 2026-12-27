@@ -4,6 +4,8 @@
 
 - A screen reader hears a control's name once where its `RetroDesktopTooltip` says the same. On the web it heard it
   twice.
+- A `RetroDesktopAvatarGroup` stays on one line in an `IntrinsicWidth` or a column as wide as its content. The last
+  avatar went to a second line.
 
 ## 5.7.0
 

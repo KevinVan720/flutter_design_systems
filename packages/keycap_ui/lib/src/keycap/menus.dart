@@ -1033,46 +1033,50 @@ class _KeycapTooltipState extends State<_KeycapTooltipBody> {
           semanticsTooltip: message,
           hoverDelay: const Duration(milliseconds: 500),
           positionDelegate: positionDelegate,
-          tooltipBuilder: (context, animation) => FadeTransition(
-            opacity: animation,
-            child: Container(
-              constraints: sized ? keycapConstraints(layered) : null,
-              padding:
-                  layered.padding(Directionality.of(context)) ??
-                  const EdgeInsets.symmetric(
-                    horizontal: KeycapSpacing.small + 2,
-                    vertical: KeycapSpacing.tight + 2,
-                  ),
-              decoration: outline == null && layered.side == null
-                  ? BoxDecoration(
-                      color: layered.backgroundColor ?? c.toast,
-                      borderRadius: BorderRadius.circular(
-                        theme.radius(RawCorner.extraSmall),
+          tooltipBuilder: (context, animation) => ExcludeSemantics(
+            child: FadeTransition(
+              opacity: animation,
+              child: Container(
+                constraints: sized ? keycapConstraints(layered) : null,
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(
+                      horizontal: KeycapSpacing.small + 2,
+                      vertical: KeycapSpacing.tight + 2,
+                    ),
+                decoration: outline == null && layered.side == null
+                    ? BoxDecoration(
+                        color: layered.backgroundColor ?? c.toast,
+                        borderRadius: BorderRadius.circular(
+                          theme.radius(RawCorner.extraSmall),
+                        ),
+                        boxShadow: cast,
+                      )
+                    : ShapeDecoration(
+                        color: layered.backgroundColor ?? c.toast,
+                        shape:
+                            (outline ??
+                                    RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        theme.radius(RawCorner.extraSmall),
+                                      ),
+                                    ))
+                                .copyWith(
+                                  side: layered.side ?? BorderSide.none,
+                                ),
+                        shadows: cast,
                       ),
-                      boxShadow: cast,
-                    )
-                  : ShapeDecoration(
-                      color: layered.backgroundColor ?? c.toast,
-                      shape:
-                          (outline ??
-                                  RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      theme.radius(RawCorner.extraSmall),
-                                    ),
-                                  ))
-                              .copyWith(side: layered.side ?? BorderSide.none),
-                      shadows: cast,
-                    ),
-              child: keycapText(
-                widget.shown,
-                style: theme.textTheme.secondary
-                    .merge(layered.textStyle)
-                    .copyWith(
-                      color:
-                          layered.foregroundColor ??
-                          layered.textStyle?.color ??
-                          c.onToast,
-                    ),
+                child: keycapText(
+                  widget.shown,
+                  style: theme.textTheme.secondary
+                      .merge(layered.textStyle)
+                      .copyWith(
+                        color:
+                            layered.foregroundColor ??
+                            layered.textStyle?.color ??
+                            c.onToast,
+                      ),
+                ),
               ),
             ),
           ),
