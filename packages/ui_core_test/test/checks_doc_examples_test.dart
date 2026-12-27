@@ -6,6 +6,7 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core_test/action_sheet.dart';
 import 'package:ui_core_test/avatar_group.dart';
 import 'package:ui_core_test/guidelines.dart';
 import 'package:ui_core_test/large_parts.dart';
@@ -729,6 +730,66 @@ void _sheetKeyboard() {
   );
 }
 
+/// An action of the design system's action sheet.
+class PlannerSheetAction {
+  /// An action.
+  const PlannerSheetAction(this.label, {required this.onPressed});
+
+  /// Its words.
+  final String label;
+
+  /// What it does.
+  final VoidCallback onPressed;
+}
+
+/// An action sheet of the design system.
+Future<void> showPlannerActionSheet({
+  required BuildContext context,
+  required Widget title,
+  required List<PlannerSheetAction> actions,
+}) async {}
+
+/// The action sheet library's example.
+void _actionSheet() {
+  testActionSheet(
+    app: (home) => PlannerApp(home: home),
+    open: (context, rows) => showPlannerActionSheet(
+      context: context,
+      title: const Text('Move to'),
+      actions: [
+        for (final row in rows) PlannerSheetAction(row, onPressed: () {}),
+      ],
+    ),
+  );
+}
+
+/// A select whose choices come up as a sheet.
+class PlannerSelect extends StatelessWidget {
+  /// A select.
+  const PlannerSelect({
+    super.key,
+    required this.options,
+    required this.onChanged,
+  });
+
+  /// Its choices.
+  final List<String> options;
+
+  /// Told of the one chosen.
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Text(options.first);
+}
+
+/// testMenuSheet's example.
+void _menuSheet() {
+  testMenuSheet(
+    app: (home) => PlannerApp(home: home),
+    control: (rows) => PlannerSelect(options: rows, onChanged: (_) {}),
+  );
+}
+
 /// A page route of the design system.
 class PlannerPageRoute<T> extends PageRouteBuilder<T> {
   /// A page of [builder].
@@ -785,6 +846,8 @@ void main() {
     expect(_pageKeyboard, isNotNull);
     expect(_sheetKeyboard, isNotNull);
     expect(_swipeBack, isNotNull);
+    expect(_actionSheet, isNotNull);
+    expect(_menuSheet, isNotNull);
     expect(_testerChecks, isNotNull);
   });
 

@@ -116,6 +116,11 @@ status bar, at rest and over the keyboard.
 `package:ui_core_test/swipe_back.dart` tests a design system's page route: `testSwipeBack` holds that an iPhone's swipe
 from the screen's start edge takes a page back, from either side, and that a page that may not be left stays.
 
+`package:ui_core_test/action_sheet.dart` tests an action sheet with more actions than a phone has room for:
+`testActionSheet` holds that it ends under the status bar and scrolls, and that its last row and its Cancel keep clear
+of the home bar, in text of 100 % and 200 %. `testMenuSheet` holds the same for a select whose choices come up as a
+sheet.
+
 ## A design system's large parts
 
 `package:ui_core_test/large_parts.dart` does the same for confirming by a slide or a hold, mentions, the image viewer,
