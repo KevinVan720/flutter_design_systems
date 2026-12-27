@@ -203,36 +203,33 @@ class _StagesState extends State<_Stages> {
 
   Widget _liftable(Task task) {
     final c = host.c;
-    final row = host._record(task, c.selected);
-    if (c.selecting) return row;
+    if (c.selecting) return host._record(task, c.selected);
     return Builder(
       builder: (anchor) {
         void menu() =>
             host._openRowMenu(anchor, {task.id}, host.w.text(task.title));
-        return Semantics(
-          onLongPress: menu,
-          child: LongPressDraggable<Task>(
-            data: task,
-            delay: const Duration(milliseconds: 380),
-            hapticFeedbackOnStart: true,
-            // It hangs under the finger: the stages over it stay in sight.
-            dragAnchorStrategy: (_, _, _) => const Offset(130, -14),
-            onDragStarted: () => setState(() {
-              lifted = task;
-              gone = 0;
-            }),
-            onDragUpdate: (d) => gone += d.delta.distance,
-            onDragEnd: (d) {
-              setState(() => lifted = over = null);
-              if (!d.wasAccepted && gone < 12) menu();
-            },
-            feedback: SizedBox(
-              width: 260,
-              child: Transform.rotate(angle: -.02, child: _LiftedCard(task)),
-            ),
-            childWhenDragging: Opacity(opacity: .3, child: row),
-            child: row,
+        final row = host._record(task, c.selected, onHold: menu);
+        return LongPressDraggable<Task>(
+          data: task,
+          delay: const Duration(milliseconds: 380),
+          hapticFeedbackOnStart: true,
+          // It hangs under the finger: the stages over it stay in sight.
+          dragAnchorStrategy: (_, _, _) => const Offset(130, -14),
+          onDragStarted: () => setState(() {
+            lifted = task;
+            gone = 0;
+          }),
+          onDragUpdate: (d) => gone += d.delta.distance,
+          onDragEnd: (d) {
+            setState(() => lifted = over = null);
+            if (!d.wasAccepted && gone < 12) menu();
+          },
+          feedback: SizedBox(
+            width: 260,
+            child: Transform.rotate(angle: -.02, child: _LiftedCard(task)),
           ),
+          childWhenDragging: Opacity(opacity: .3, child: row),
+          child: row,
         );
       },
     );

@@ -565,28 +565,32 @@ class _NewChatState extends State<_NewChat> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: SingleChildScrollView(
-                clipBehavior: Clip.none,
-                child: _TalkColumn(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 20,
-                    children: [
-                      FrostedMultiSelect<String>(
-                        labelText: w.to,
-                        hintText: w.toHint,
-                        options: everybody,
-                        displayStringForOption: c.personName,
-                        values: to,
-                        errorText: missing ? w.toMissing : null,
-                        onChanged: (ids) => setState(() {
-                          to = ids;
-                          missing = false;
-                        }),
-                      ),
-                      if (to.isEmpty)
-                        for (final agent in agents) _AgentOffer(agent),
-                    ],
+              child: ClipRect(
+                clipper: const _OverField(),
+                child: SingleChildScrollView(
+                  clipBehavior: Clip.none,
+                  child: _TalkColumn(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 20,
+                      children: [
+                        FrostedMultiSelect<String>(
+                          labelText: w.to,
+                          hintText: w.toHint,
+                          options: everybody,
+                          displayStringForOption: c.personName,
+                          values: to,
+                          errorText: missing ? w.toMissing : null,
+                          onChanged: (ids) => setState(() {
+                            to = ids;
+                            missing = false;
+                          }),
+                        ),
+                        if (to.isEmpty)
+                          for (final agent in agents) _AgentOffer(agent),
+                        const SizedBox.shrink(),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -608,6 +612,19 @@ class _NewChatState extends State<_NewChat> {
       ),
     );
   }
+}
+
+/// Ends what scrolls over the field where the field begins. Its cards' shadows
+/// at the sides stay whole.
+class _OverField extends CustomClipper<Rect> {
+  const _OverField();
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(-100, -100, size.width + 100, size.height);
+
+  @override
+  bool shouldReclip(_OverField old) => false;
 }
 
 /// An agent, and three things to ask it for: a press starts the chat.

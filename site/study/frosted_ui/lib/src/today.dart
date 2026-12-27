@@ -951,7 +951,9 @@ class _AtWorkNow extends StatelessWidget {
         items: now,
         keyOf: (n) => n.who,
         itemBuilder: (context, n) {
-          final task = c.data.tasks.firstWhere((t) => t.id == n.task);
+          final task = c.data.tasks.where((t) => t.id == n.task).firstOrNull;
+          // Deleted, it has no row to leave with.
+          if (task == null) return const SizedBox.shrink();
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 9),
             child: FrostedPressable(

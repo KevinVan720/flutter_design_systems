@@ -20,6 +20,14 @@ extension CrewWords on StintWords {
   String _w(String en, String ar, String zh, String es) =>
       (en, ar, zh, es).inLanguage(language);
 
+  /// [name] inside a Chinese sentence: a Latin one stands apart from it.
+  String _zh(String name, {bool first = false, bool last = false}) => [
+    if (!first && name.startsWith(_latin)) ' ',
+    name,
+    if (!last && name.substring(name.length - 1).startsWith(_latin)) ' ',
+  ].join();
+  static final _latin = RegExp('[A-Za-z]');
+
   /// [n] of something in Arabic, whose noun changes with the number.
   String _counted(int n, String one, String two, String few, String many) =>
       switch (n) {
@@ -326,7 +334,7 @@ extension CrewWords on StintWords {
   String messageTo(String title) => _w(
     'Message $title',
     'رسالة إلى $title',
-    '发消息给$title',
+    '发消息给${_zh(title, last: true)}',
     'Mensaje para $title',
   );
   String get writeAMessage =>
@@ -406,7 +414,7 @@ extension CrewWords on StintWords {
   String chatDeleted(String title) => _w(
     'Chat with $title deleted',
     'حُذفت المحادثة مع $title',
-    '已删除和$title的对话',
+    '已删除和${_zh(title)}的对话',
     'Chat con $title eliminado',
   );
   String pauseAgent(String agent) =>
@@ -528,7 +536,7 @@ extension CrewWords on StintWords {
   String fileFrom(String person) => _w(
     'Added by $person',
     'الإضافة: $person',
-    '由$person添加',
+    '由${_zh(person)}添加',
     'Añadido por $person',
   );
   String projectReady(String project) => _w(
@@ -654,7 +662,7 @@ extension CrewWords on StintWords {
   String whoDoesIt(String who) => _w(
     '$who does this. Give it to somebody else',
     'المكلّف: $who. إسنادها إلى شخص آخر',
-    '由$who负责。交给别人',
+    '由${_zh(who)}负责。交给别人',
     'La hace $who. Pasarla a otra persona',
   );
 

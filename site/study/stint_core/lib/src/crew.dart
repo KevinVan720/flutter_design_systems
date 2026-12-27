@@ -437,14 +437,17 @@ class StintCrew extends ChangeNotifier {
 
   /// Everybody at work now: Maya and the others with a timer on, then the
   /// agents.
-  List<AtWork> get atWork => [
-    if (c.data.timer case final timer?)
-      AtWork('maya', timer.taskId, timer.start),
-    for (final MapEntry(:key, value: (task, since)) in teammateTimers.entries)
-      if (c.currentTask(key) != null)
-        AtWork(key, task, atMinute(studyToday, since)),
-    ..._runs,
-  ];
+  List<AtWork> get atWork {
+    final there = {for (final task in c.data.tasks) task.id};
+    return [
+      if (c.data.timer case final timer?)
+        AtWork('maya', timer.taskId, timer.start),
+      for (final MapEntry(:key, value: (task, since)) in teammateTimers.entries)
+        if (c.currentTask(key) != null)
+          AtWork(key, task, atMinute(studyToday, since)),
+      ..._runs,
+    ].where((at) => there.contains(at.task)).toList();
+  }
 
   void _second() {
     if (_gone) return;

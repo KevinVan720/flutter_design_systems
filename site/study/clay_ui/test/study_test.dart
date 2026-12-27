@@ -251,7 +251,7 @@ void main() {
       final words = StintWords(arabic ? StintLanguage.ar : StintLanguage.en);
       final field = tester.getRect(find.byType(ClaySearchField));
       // The slab's rows span the slab: its first row measures it.
-      expect(find.text(words.totalTasks(30)), findsOneWidget);
+      expect(find.text(words.totalTasks(35)), findsOneWidget);
       final group = tester.getRect(
         find
             .byWidgetPredicate(

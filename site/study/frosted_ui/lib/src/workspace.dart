@@ -661,6 +661,7 @@ class _RecordRow extends StatelessWidget {
     this.end,
     this.selected = false,
     this.onPressed,
+    this.onHold,
     this.action,
   });
   final String title, meta;
@@ -674,11 +675,15 @@ class _RecordRow extends StatelessWidget {
   final String? end;
   final bool selected;
   final VoidCallback? onPressed;
+
+  /// What a long press does for a screen reader, whose finger can't carry the
+  /// row.
+  final VoidCallback? onHold;
   @override
   Widget build(BuildContext context) {
     final folds = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
     return FrostedListTile(
-      title: Text(title),
+      title: Semantics(onLongPress: onHold, child: Text(title)),
       // Large type wraps the line rather than lose its date.
       meta: Text([meta, if (folds) ?end].join('\n'), maxLines: 5),
       leading: leading,

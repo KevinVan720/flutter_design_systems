@@ -64,7 +64,7 @@ class StintWords {
   String get time => _w('Time', 'الوقت', '工时', 'Horas');
 
   String get assistant => _w('Assistant', 'المساعد', '助手', 'Asistente');
-  String get chats => _w('Chats', 'المحادثات', '聊天', 'Chats');
+  String get chats => _w('Chats', 'المحادثات', '对话', 'Chats');
   String get settings => _w('Settings', 'الإعدادات', '设置', 'Ajustes');
 
   /// [settings] for a navigation slot too narrow for Arabic's 'الإعدادات'.

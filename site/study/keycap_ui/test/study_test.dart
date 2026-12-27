@@ -250,7 +250,7 @@ void main() {
         final words = StintWords(arabic ? StintLanguage.ar : StintLanguage.en);
         final field = tester.getRect(find.byType(KeycapSearchField));
         // The well's rows span the well: its first row measures it.
-        expect(find.text(words.totalTasks(30).toUpperCase()), findsOneWidget);
+        expect(find.text(words.totalTasks(35).toUpperCase()), findsOneWidget);
         final group = tester.getRect(
           find
               .byWidgetPredicate(

@@ -26,6 +26,7 @@
   a line typed on comes clear of the bar and the footer. An app that made this room itself no longer needs to.
 - A `FrostedMenuItem` draws any widget given as its label; one that was no `Text` left the row empty.
 - `FrostedTheme.darkOf` and `lightOf` keep to their word where an app gives one theme for both modes.
+- A `FrostedMeter` over its budget stands in an `IntrinsicHeight`, as one within it does.
 
 ## 5.8.0
 

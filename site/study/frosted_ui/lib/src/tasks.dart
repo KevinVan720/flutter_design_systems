@@ -355,39 +355,41 @@ extension _TaskPages on _WorkspaceState {
     w.later,
   ];
 
-  Widget _record(Task task, Set<String> ids) => _RecordRow(
-    key: ValueKey('row-${task.id}'),
-    title: w.text(task.title),
-    meta: [
-      c.projectName(task.project),
-      if (c.crew.doingOf(task.id) case final doing?)
-        doing
-      // Under "Today" its date is said.
-      else if (task.due != studyToday || c.filters.sort != TaskSort.due)
-        w.shortDate(task.due).replaceAll(' ', '\u00a0'),
-    ].join(w.dot),
-    leading: c.selecting
-        ? Icon(
-            ids.contains(task.id)
-                ? LucideIcons.squareCheck
-                : LucideIcons.square,
-          )
-        : projectMark(task.project),
-    selected: ids.contains(task.id) || c.draft?.task.id == task.id,
-    onPressed: () => c.selecting ? c.toggleSelection(task.id) : open(task),
-    action: c.selecting
-        ? null
-        : context.isPhone
-        ? _GiveTo(task)
-        : Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 2,
-            children: [
-              _GiveTo(task),
-              rowMenu({task.id}, '${w.actions}${w.dot}${task.id}'),
-            ],
-          ),
-  );
+  Widget _record(Task task, Set<String> ids, {VoidCallback? onHold}) =>
+      _RecordRow(
+        key: ValueKey('row-${task.id}'),
+        title: w.text(task.title),
+        meta: [
+          c.projectName(task.project),
+          if (c.crew.doingOf(task.id) case final doing?)
+            doing
+          // Under "Today" its date is said.
+          else if (task.due != studyToday || c.filters.sort != TaskSort.due)
+            w.shortDate(task.due).replaceAll(' ', '\u00a0'),
+        ].join(w.dot),
+        leading: c.selecting
+            ? Icon(
+                ids.contains(task.id)
+                    ? LucideIcons.squareCheck
+                    : LucideIcons.square,
+              )
+            : projectMark(task.project),
+        selected: ids.contains(task.id) || c.draft?.task.id == task.id,
+        onPressed: () => c.selecting ? c.toggleSelection(task.id) : open(task),
+        onHold: onHold,
+        action: c.selecting
+            ? null
+            : context.isPhone
+            ? _GiveTo(task)
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 2,
+                children: [
+                  _GiveTo(task),
+                  rowMenu({task.id}, '${w.actions}${w.dot}${task.id}'),
+                ],
+              ),
+      );
 
   /// The key that opens the filters: under it on a wide window, changing the
   /// tasks as it goes; elsewhere in a sheet, changed on Apply.

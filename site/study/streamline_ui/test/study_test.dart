@@ -245,7 +245,7 @@ void main() {
         final words = StintWords(arabic ? StintLanguage.ar : StintLanguage.en);
         final field = tester.getRect(find.byType(StreamlineSearchField));
         // The window's rows span it: its first row measures it.
-        expect(say(words.totalTasks(30)), findsOneWidget);
+        expect(say(words.totalTasks(35)), findsOneWidget);
         final group = tester.getRect(
           find
               .byWidgetPredicate(

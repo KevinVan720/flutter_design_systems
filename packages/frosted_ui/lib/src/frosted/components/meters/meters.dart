@@ -1931,7 +1931,9 @@ class FrostedMeter extends StatelessWidget {
               ? FrostedLocalizations.of(context).overBudget
               : RawWidgetsLocalizations.of(context).formatPercent(f)),
       excludeSemantics: true,
-      child: meter,
+      // Its height is known before its width is: a row as high as its highest
+      // child asks for it.
+      child: SizedBox(height: height, child: meter),
     );
   }
 
