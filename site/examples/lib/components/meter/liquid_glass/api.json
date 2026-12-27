@@ -1,5 +1,8 @@
 {
   "widget": "GlassMeter",
+  "keyboardNote": {
+    "split-storage": "The name and the size of the part stand in a small bubble over it."
+  },
   "parameters": {
     "value": "The level, from `min` to `max` (held between them).",
     "min": "The least level.",
@@ -12,7 +15,21 @@
     "semanticLabel": "What a screen reader says for it, before the words.",
     "semanticValue": "What a screen reader hears as its level; the share of the scale when null."
   },
-  "without": {
-    "split-storage": "It comes with the next version."
-  }
+  "also": [
+    {
+      "widget": "GlassMeter.parts",
+      "apiPath": "liquid_glass_design_ui/GlassMeter/GlassMeter.parts.html",
+      "parameters": {
+        "parts": "The parts of a meter with several colours: a name and an amount each.",
+        "total": "The whole the parts belong to.",
+        "freeLabel": "Names what is left of the whole.",
+        "formatValue": "Writes an amount in words.",
+        "legend": "What stands under the bar: the names, the names with their amounts, or nothing.",
+        "onActivePartChanged": "Receives the part people point at, tap or reach with the arrow keys.",
+        "label": "What it measures, above the bar at the start.",
+        "valueLabel": "The level in words, above the bar at the end.",
+        "semanticLabel": "What a screen reader calls it."
+      }
+    }
+  ]
 }
