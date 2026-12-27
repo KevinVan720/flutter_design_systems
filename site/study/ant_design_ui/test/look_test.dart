@@ -107,27 +107,39 @@ void main() {
   });
 
   testWidgets('the arrow keys go from view to view', (tester) async {
-    await studio.open(tester, 'page=time', width: 1440);
-    bool inTabs() {
-      var inside = false;
-      FocusManager.instance.primaryFocus!.context!.visitAncestorElements((
-        above,
-      ) {
-        inside = above.widget is AntTabs;
-        return !inside;
-      });
-      return inside;
-    }
+    for (final (page, there, back) in [
+      ('time', w.people, w.weekTotal),
+      (
+        'project&id=guide',
+        'Sequence the photographs',
+        w.moveTo(ProjectStage.review),
+      ),
+    ]) {
+      await studio.open(tester, 'page=$page', width: 1440, height: 1400);
+      bool inTabs() {
+        var inside = false;
+        FocusManager.instance.primaryFocus!.context!.visitAncestorElements((
+          above,
+        ) {
+          inside = above.widget is AntTabs;
+          return !inside;
+        });
+        return inside;
+      }
 
-    for (var i = 0; i < 20 && !inTabs(); i++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump();
+      for (var i = 0; i < 20 && !inTabs(); i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+      }
+      for (final (key, seen) in [
+        (LogicalKeyboardKey.arrowRight, there),
+        (LogicalKeyboardKey.arrowLeft, back),
+      ]) {
+        await tester.sendKeyEvent(key);
+        await settle(tester);
+        expect(words(tester), contains(seen), reason: page);
+        expect(inTabs(), isTrue, reason: page);
+      }
     }
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await settle(tester);
-    expect(words(tester), contains(w.people));
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    await settle(tester);
-    expect(words(tester), contains(w.weekTotal));
   });
 }

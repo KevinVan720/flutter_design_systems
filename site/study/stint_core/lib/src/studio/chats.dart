@@ -199,15 +199,16 @@ class _ChatPageState extends State<ChatPage> {
     final view = TalkView(talk, key: ObjectKey(talk));
     if (!kit.chatsHaveSide) return page(about ? aboutIt : view);
     return LayoutBuilder(
-      builder: (context, box) => box.maxWidth >= 920 && !largeText(context)
-          ? kit.sided(
-              context,
-              page: (body) => page(body, beside: true),
-              together: (talk, about) => kit.beside(talk, about),
-              body: view,
-              side: aboutIt,
-            )
-          : page(about ? aboutIt : view),
+      builder: (context, box) {
+        final beside = box.maxWidth >= 920 && !largeText(context);
+        return kit.sided(
+          context,
+          page: (body) => page(body, beside: beside),
+          together: (talk, about) => kit.beside(talk, about),
+          body: about && !beside ? aboutIt : view,
+          side: beside ? aboutIt : null,
+        );
+      },
     );
   }
 }

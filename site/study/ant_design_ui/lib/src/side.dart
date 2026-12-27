@@ -51,11 +51,7 @@ class _Side extends StatelessWidget {
                 children: [
                   if (talk.unread > 0)
                     news(talk.unread, w.unreadCount(talk.unread)),
-                  if (marked)
-                    AntWorkMark(
-                      state: state!,
-                      semanticLabel: w.agentState(state),
-                    ),
+                  if (marked) kit.state(state!, label: w.agentState(state)),
                 ],
               ),
       );

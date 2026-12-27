@@ -211,6 +211,7 @@ class _TalkPage extends StatelessWidget {
     required this.act,
     required this.back,
     required this.scroll,
+    this.side,
     required this.body,
   });
 
@@ -220,7 +221,22 @@ class _TalkPage extends StatelessWidget {
   final Widget? views, act;
   final VoidCallback? back;
   final bool scroll;
+
+  /// What it is about, on a card of its own beside it.
+  final Widget? side;
   final Widget body;
+
+  _TalkPage beside(Widget? side) => _TalkPage(
+    mark: mark,
+    title: title,
+    facts: facts,
+    views: views,
+    act: act,
+    back: back,
+    scroll: scroll,
+    side: side,
+    body: body,
+  );
 
   /// The talk in its card, on a wider window.
   Widget card(BuildContext context) {
@@ -306,43 +322,28 @@ class _TalkPage extends StatelessWidget {
           scroll: false,
           body: Padding(
             padding: const EdgeInsets.only(bottom: 24),
-            child: card(context),
-          ),
-        );
-}
-
-/// A talk with what it is about on a card of its own beside it.
-class _TalkAndSide extends StatelessWidget {
-  const _TalkAndSide({required this.talk, required this.side});
-
-  final _TalkPage talk;
-  final Widget side;
-
-  @override
-  Widget build(BuildContext context) => _Page(
-    scroll: false,
-    body: Padding(
-      padding: const EdgeInsets.only(bottom: 24),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 24,
-        children: [
-          Expanded(child: PagePart(child: talk.card(context))),
-          SizedBox(
-            width: 320,
-            child: PagePart(
-              child: _Panel(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(24),
-                  child: side,
-                ),
-              ),
+            // One row with a side and without, so that the views stay.
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 24,
+              children: [
+                Expanded(child: PagePart(child: card(context))),
+                if (side case final side?)
+                  SizedBox(
+                    width: 320,
+                    child: PagePart(
+                      child: _Panel(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(24),
+                          child: side,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
-        ],
-      ),
-    ),
-  );
+        );
 }
 
 /// White from one edge of a phone's window to the other, under [child] and in the

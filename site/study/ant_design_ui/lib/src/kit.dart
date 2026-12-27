@@ -205,9 +205,10 @@ class _AntKit extends StudioKit {
     required Widget Function(Widget body) page,
     required Widget Function(Widget body, Widget side) together,
     required Widget body,
-    required Widget side,
+    required Widget? side,
   }) => switch (page(body)) {
-    final _TalkPage talk => _TalkAndSide(talk: talk, side: side),
+    final _TalkPage talk => talk.beside(side),
+    final alone when side == null => alone,
     _ => page(together(body, side)),
   };
 
