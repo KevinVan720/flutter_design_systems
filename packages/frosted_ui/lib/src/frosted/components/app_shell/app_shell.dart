@@ -308,7 +308,7 @@ class _Tab extends StatelessWidget {
     final glyph = selected ? (item.selectedIcon ?? item.icon) : item.icon;
     return FrostedFocusRing(
       shown: states.contains(WidgetState.focused),
-      hovered: states.contains(WidgetState.hovered),
+      hovered: !selected && states.contains(WidgetState.hovered),
       radius: t.corner(RawCorner.small, FrostedCorners.r10),
       insets: const EdgeInsets.all(FrostedStrokes.heavy),
       inside: true,
@@ -465,7 +465,7 @@ class _Link extends StatelessWidget {
     );
     return FrostedFocusRing(
       shown: states.contains(WidgetState.focused),
-      hovered: states.contains(WidgetState.hovered),
+      hovered: !selected && states.contains(WidgetState.hovered),
       radius: h / 2,
       child: SizedBox(
         height: h,

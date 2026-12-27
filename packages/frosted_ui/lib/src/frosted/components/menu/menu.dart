@@ -13,6 +13,7 @@ import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/field_text.dart';
 import '../../parts/menu_wake.dart';
+import '../../parts/own_pointer.dart';
 import '../../parts/row_height.dart';
 import '../../parts/styled.dart';
 import '../../parts/words.dart';
@@ -93,7 +94,8 @@ class FrostedOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final option = _option(context);
+    // A row, not a face: the chosen one answers the pointer as the others.
+    final option = FrostedOwnPointer(own: false, child: _option(context));
     return FrostedDim(off: onPressed == null, child: option);
   }
 

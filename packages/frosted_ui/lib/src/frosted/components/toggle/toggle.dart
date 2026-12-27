@@ -12,6 +12,7 @@ import '../../parts/chosen_plate.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/menu_wake.dart';
+import '../../parts/own_pointer.dart';
 import '../../parts/panel.dart';
 import '../../parts/solid.dart';
 import '../../theme.dart';
@@ -242,7 +243,10 @@ class FrostedToggleGroup<T> extends StatelessWidget {
           widthFactor: 1,
           child: ConstrainedBox(
             constraints: BoxConstraints(minWidth: target),
-            child: frostedRingFor(states, face, radius: round, shape: cut),
+            child: FrostedOwnPointer(
+              own: on,
+              child: frostedRingFor(states, face, radius: round, shape: cut),
+            ),
           ),
         ),
       );
