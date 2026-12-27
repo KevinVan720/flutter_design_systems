@@ -6,6 +6,7 @@ const sharedPages = {
   'appliance',
   'cupertino',
   'frosted',
+  'lacquer',
   'ledger',
   'material',
   'minimal',
