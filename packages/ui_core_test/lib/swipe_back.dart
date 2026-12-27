@@ -24,7 +24,10 @@ import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 /// the finger is let go past the middle. A page that may not be left
 /// ([PopScope.canPop]) stays. So it does on an iPhone and where
 /// [RawPlatformScope] says that the app stands on one, as a preview does; on
-/// Android, whose own gesture goes back, nothing moves.
+/// Android, whose own gesture goes back, nothing moves. A design system that
+/// follows a phone where a page of the app's own goes back under a finger too
+/// says so with [onAndroid]: there the swipe goes back as well, in the way that
+/// phone's pages do.
 void testSwipeBack({
   required Widget Function({
     GlobalKey<NavigatorState>? navigatorKey,
@@ -33,6 +36,7 @@ void testSwipeBack({
   })
   app,
   required Route<void> Function(WidgetBuilder builder) route,
+  bool onAndroid = false,
 }) {
   const iPhone = TargetPlatformVariant({TargetPlatform.iOS});
   const android = TargetPlatformVariant({TargetPlatform.android});
@@ -121,9 +125,15 @@ void testSwipeBack({
     expect(find.text('The task'), findsOneWidget);
   }, variant: iPhone);
 
-  testWidgets('no swipe back on Android, which has its own', (tester) async {
-    await push(tester);
-    await fling(tester, 4, 300);
-    expect(find.text('The task'), findsOneWidget);
-  }, variant: android);
+  testWidgets(
+    onAndroid
+        ? 'a swipe goes back on Android too'
+        : 'no swipe back on Android, which has its own',
+    (tester) async {
+      await push(tester);
+      await fling(tester, 4, 300);
+      expect(find.text('The task'), onAndroid ? findsNothing : findsOneWidget);
+    },
+    variant: android,
+  );
 }
