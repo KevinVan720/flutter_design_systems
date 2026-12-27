@@ -63,6 +63,7 @@ class AntInput extends StatefulWidget {
     this.maxLines = 1,
     this.minLines,
     this.maxLength,
+    this.suggestion,
     this.contextMenuBuilder = RawTextField.defaultContextMenuBuilder,
     this.statesController,
     this.style,
@@ -157,6 +158,10 @@ class AntInput extends StatefulWidget {
 
   /// The most characters it takes.
   final int? maxLength;
+
+  /// How the text could read: what it has beyond the text typed stands after the
+  /// cursor in grey. Tab takes it, or the small button behind it.
+  final String? suggestion;
 
   /// The menu over a selection.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
@@ -287,6 +292,9 @@ class _AntInputState extends State<AntInput> {
         maxLines: widget.maxLines,
         minLines: widget.minLines,
         maxLength: widget.maxLength,
+        suggestion: widget.suggestion,
+        suggestionStyle: TextStyle(color: part.colors.textTertiary),
+        suggestionButtonBuilder: (context, take) => AntTakeButton(take: take),
         onChanged: onChanged,
         onSubmitted: widget.onSubmitted,
         onEditingComplete: widget.onEditingComplete,
@@ -650,6 +658,78 @@ Widget antEntry(
     details.editableText,
   ],
 );
+
+/// What takes suggested words, behind them: the sign of the Tab key, or an arrow
+/// under a finger. Not exported.
+class AntTakeButton extends StatefulWidget {
+  /// A button that calls [take].
+  const AntTakeButton({super.key, required this.take});
+
+  /// Takes the words.
+  final VoidCallback take;
+
+  @override
+  State<AntTakeButton> createState() => _AntTakeButtonState();
+}
+
+class _AntTakeButtonState extends State<AntTakeButton> {
+  bool _over = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = AntPart(context, const [], const {});
+    final c = part.colors;
+    final touch = switch (RawPlatformScope.of(context)) {
+      TargetPlatform.iOS || TargetPlatform.android => true,
+      _ => false,
+    };
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _over = true),
+      onExit: (_) => setState(() => _over = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.take,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 8),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: _over ? c.fillSecondary : c.fillTertiary,
+              borderRadius: BorderRadius.circular(part.corners.sm),
+            ),
+            child: SizedBox(
+              // No taller than a line of the text.
+              height: 18,
+              width: touch ? 36 : null,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: touch ? 0 : 6),
+                child: Center(
+                  widthFactor: touch ? null : 1,
+                  child: touch
+                      ? AntIcon(
+                          AntIcons.rightOutlined,
+                          size: 12,
+                          color: c.textSecondary,
+                        )
+                      : MediaQuery.withNoTextScaling(
+                          child: Text(
+                            'Tab',
+                            style: part.type.small.copyWith(
+                              fontSize: 11,
+                              height: 1,
+                              color: c.textSecondary,
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// The cross in a grey circle that empties a field. Not exported.
 class AntClearCross extends StatelessWidget {

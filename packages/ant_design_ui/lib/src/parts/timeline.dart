@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -101,9 +103,13 @@ class AntTimeline extends StatelessWidget {
     final dotted = !isLast && items[i + 1].loading;
     final rail = part.look.sideColor ?? c.borderSecondary;
     final label = item.label;
+    // An icon grows with the text, and its column with it.
+    final grown = items.any((item) => item.icon != null || item.loading)
+        ? math.max(1.0, MediaQuery.textScalerOf(part.context).scale(14) / 14)
+        : 1.0;
     final own = AntRailed(
-      side: 10,
-      gap: labelled ? 15 : 16,
+      side: 10 * grown,
+      gap: (labelled ? 15 : 16) * grown,
       line: line,
       railGap: item.icon != null || item.loading ? 4 : 0,
       railWidth: 2,
@@ -136,7 +142,9 @@ class AntTimeline extends StatelessWidget {
           ),
         ),
         // The line stands in the middle.
-        Expanded(child: AntOutset(start: 5, child: own)),
+        Expanded(
+          child: AntOutset(start: 5 * grown, child: own),
+        ),
       ],
     );
   }

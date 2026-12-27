@@ -93,7 +93,7 @@ class AntAvatar extends StatelessWidget {
         child: ConstrainedBox(
           // In a group the next one covers a quarter.
           constraints: BoxConstraints(
-            maxWidth: math.max(0, side - 8 - (group == null ? 0 : 8)),
+            maxWidth: math.max(0, side - (group == null ? 8 : 18)),
           ),
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -101,6 +101,8 @@ class AntAvatar extends StatelessWidget {
               letters,
               maxLines: 1,
               softWrap: false,
+              // A count's sign stays before it.
+              textDirection: letters.startsWith('+') ? TextDirection.ltr : null,
               style: part
                   .text(part.type.base, ink)
                   .copyWith(

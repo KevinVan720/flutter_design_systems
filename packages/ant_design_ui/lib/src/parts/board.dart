@@ -139,7 +139,15 @@ class AntBoard<T extends Object> extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Heading(details: column),
-            Expanded(child: cards),
+            Expanded(
+              // A card that scrolls out goes round the column's corners.
+              child: ClipRRect(
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(part.corners.lg),
+                ),
+                child: cards,
+              ),
+            ),
           ],
         ),
       ),

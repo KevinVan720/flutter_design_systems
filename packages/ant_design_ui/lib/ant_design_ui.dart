@@ -61,6 +61,7 @@ export 'src/parts/mentions.dart';
 export 'src/parts/menu.dart';
 export 'src/parts/menu_bar.dart';
 export 'src/parts/message.dart';
+export 'src/parts/meter.dart';
 export 'src/parts/modal.dart' hide AntModalCross, AntPressPlace, AntThinLine;
 export 'src/parts/multi_select.dart';
 export 'src/parts/nav_bar.dart';

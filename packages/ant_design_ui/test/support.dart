@@ -1,10 +1,37 @@
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ant_design_ui/ant_design_ui.dart';
 
 final GlobalKey _shot = GlobalKey();
+
+/// Sets the text in Roboto, from the Flutter SDK, under the name each platform's
+/// own typeface has: words are as wide as they are in an app. Without it a letter
+/// is as wide as it is high.
+Future<void> loadFonts() async {
+  final sdk = Platform.environment['FLUTTER_ROOT'];
+  if (sdk == null) return;
+  final files = [
+    for (final weight in ['Regular', 'Medium', 'Bold'])
+      File('$sdk/bin/cache/artifacts/material_fonts/Roboto-$weight.ttf'),
+  ];
+  for (final family in [
+    'Roboto',
+    '.AppleSystemUIFont',
+    'CupertinoSystemText',
+  ]) {
+    final loader = FontLoader(family);
+    for (final file in files.where((file) => file.existsSync())) {
+      loader.addFont(
+        Future.value(ByteData.sublistView(file.readAsBytesSync())),
+      );
+    }
+    await loader.load();
+  }
+}
 
 /// Shows [child] alone on a page.
 Future<void> show(

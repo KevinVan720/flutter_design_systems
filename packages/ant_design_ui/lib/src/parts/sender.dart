@@ -49,6 +49,7 @@ class AntSender extends StatefulWidget {
     this.attachments,
     this.actions = const [],
     this.maxLines = 8,
+    this.suggestion,
     this.autofocus = false,
     this.semanticLabel,
     this.style,
@@ -96,6 +97,10 @@ class AntSender extends StatefulWidget {
 
   /// How many lines show before the text scrolls.
   final int maxLines;
+
+  /// How the text could read: what it has beyond the text typed stands after the
+  /// cursor in grey. Tab takes it, or the small button behind it.
+  final String? suggestion;
 
   /// Whether it takes the focus when the page opens.
   final bool autofocus;
@@ -279,6 +284,9 @@ class _AntSenderState extends State<AntSender> {
           hintText: widget.semanticLabel == null ? widget.hintText : null,
           minLines: 1,
           maxLines: widget.maxLines,
+          suggestion: widget.suggestion,
+          suggestionStyle: TextStyle(color: part.colors.textTertiary),
+          suggestionButtonBuilder: (context, take) => AntTakeButton(take: take),
           textInputAction: TextInputAction.newline,
           textCapitalization: TextCapitalization.sentences,
           style: words,

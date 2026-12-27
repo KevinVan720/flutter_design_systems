@@ -117,18 +117,17 @@ class AntPicker extends StatelessWidget {
           wheel,
           // The ring of focus is round the row in the middle.
           IgnorePointer(
-            child: AntSurface(
-              face: AntFace(
-                fill: ground.withValues(alpha: 0),
-                radius: part.corners.sm,
-                // A finger that opened it brings no ring.
-                focus:
-                    details.states.contains(WidgetState.focused) &&
-                    FocusManager.instance.highlightMode ==
-                        FocusHighlightMode.traditional,
-                focusGap: -3,
+            child: AntFocusShown(
+              focused: details.states.contains(WidgetState.focused),
+              builder: (context, shown) => AntSurface(
+                face: AntFace(
+                  fill: ground.withValues(alpha: 0),
+                  radius: part.corners.sm,
+                  focus: shown,
+                  focusGap: -3,
+                ),
+                child: SizedBox(height: row, width: double.infinity),
               ),
-              child: SizedBox(height: row, width: double.infinity),
             ),
           ),
         ],

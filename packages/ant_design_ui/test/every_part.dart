@@ -932,6 +932,16 @@ final Map<String, Widget Function()> everyPart = {
     semanticLabel: 'Warmth',
     onChanged: any,
   ),
+  'meter': () => const AntMeter(
+    [
+      RawMeterPart('Photos', 84.2),
+      RawMeterPart('Videos', 61),
+      RawMeterPart('Apps', 20),
+    ],
+    labelText: 'Storage',
+    total: 256,
+    freeLabel: 'Free',
+  ),
 };
 
 /// Each part that opens over the page, by its name.

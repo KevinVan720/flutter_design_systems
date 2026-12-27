@@ -38,6 +38,7 @@ import '../parts/link.dart';
 import '../parts/list.dart';
 import '../parts/menu.dart';
 import '../parts/message.dart';
+import '../parts/meter.dart';
 import '../parts/modal.dart';
 import '../parts/nav_bar.dart';
 import '../parts/pagination.dart';
@@ -183,6 +184,7 @@ class AntThemeData with Diagnosticable {
     this.actionBarStyle,
     this.confirmStyle,
     this.valuePickerStyle,
+    this.meterStyle,
   }) : glyphs = glyphs ?? antGlyphs;
 
   /// The light look.
@@ -284,6 +286,7 @@ class AntThemeData with Diagnosticable {
     AntStyle? actionBarStyle,
     AntStyle? confirmStyle,
     AntStyle? valuePickerStyle,
+    AntStyle? meterStyle,
   }) => AntThemeData(
     desktop: _desktop(
       dark: false,
@@ -387,6 +390,7 @@ class AntThemeData with Diagnosticable {
     actionBarStyle: actionBarStyle,
     confirmStyle: confirmStyle,
     valuePickerStyle: valuePickerStyle,
+    meterStyle: meterStyle,
   );
 
   /// The dark look, with the same values to give as [AntThemeData.light].
@@ -479,6 +483,7 @@ class AntThemeData with Diagnosticable {
     AntStyle? actionBarStyle,
     AntStyle? confirmStyle,
     AntStyle? valuePickerStyle,
+    AntStyle? meterStyle,
   }) => AntThemeData(
     desktop: _desktop(
       dark: true,
@@ -582,6 +587,7 @@ class AntThemeData with Diagnosticable {
     actionBarStyle: actionBarStyle,
     confirmStyle: confirmStyle,
     valuePickerStyle: valuePickerStyle,
+    meterStyle: meterStyle,
   );
 
   static AntTokens _desktop({
@@ -893,6 +899,9 @@ class AntThemeData with Diagnosticable {
   /// Every [AntDialPicker]'s and [AntRulerPicker]'s look.
   final AntStyle? valuePickerStyle;
 
+  /// Every [AntMeter]'s look.
+  final AntStyle? meterStyle;
+
   /// Whether the phone's parts show. [AntTheme.of] always knows.
   bool get isMobile => formFactor == AntFormFactor.mobile;
 
@@ -1000,6 +1009,7 @@ class AntThemeData with Diagnosticable {
     AntStyle? actionBarStyle,
     AntStyle? confirmStyle,
     AntStyle? valuePickerStyle,
+    AntStyle? meterStyle,
   }) => AntThemeData(
     desktop: desktop ?? this.desktop,
     mobile: mobile ?? this.mobile,
@@ -1081,6 +1091,7 @@ class AntThemeData with Diagnosticable {
     actionBarStyle: actionBarStyle ?? this.actionBarStyle,
     confirmStyle: confirmStyle ?? this.confirmStyle,
     valuePickerStyle: valuePickerStyle ?? this.valuePickerStyle,
+    meterStyle: meterStyle ?? this.meterStyle,
   );
 
   /// Between [a] and [b], for a change of theme that takes a while.
@@ -1173,6 +1184,7 @@ class AntThemeData with Diagnosticable {
     actionBarStyle,
     confirmStyle,
     valuePickerStyle,
+    meterStyle,
   ];
 
   @override

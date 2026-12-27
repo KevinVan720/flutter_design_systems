@@ -83,8 +83,10 @@ class AntTree<T extends Object> extends StatelessWidget {
         final going = showLine ? _goingOn() : const <Object, List<bool>>{};
         return RawTree<T>(
           controller: controller,
-          labelOf: labelOf,
-          onActivate: onActivate,
+          labelOf: (node) => _heard(context, node),
+          onActivate:
+              onActivate ??
+              (checked == null || onCheckedChanged == null ? null : _tick),
           semanticLabel: semanticLabel,
           mouseCursor: AntPart.cursor(layers),
           rowBuilder: (context, item) => _row(
@@ -204,10 +206,33 @@ class AntTree<T extends Object> extends StatelessWidget {
     );
   }
 
+  // What a screen reader calls a row: its name, and how much of it is checked.
+  String _heard(BuildContext context, T node) {
+    final name = labelOf(node), ticks = checked;
+    if (ticks == null) return name;
+    final leaves = _leaves(node).toSet();
+    final on = leaves.where(ticks.contains).length;
+    if (on == 0) return name;
+    final words = RawWidgetsLocalizations.of(context);
+    return on == leaves.length
+        ? '$name, ${words.selectedLabel}'
+        : '$name, ${words.selectedLabel}: '
+              '${words.positionLabel(on, leaves.length)}';
+  }
+
+  // Checks all that is in [node], or takes the checks away.
+  void _tick(T node) {
+    final leaves = _leaves(node).toSet(), ticks = checked!;
+    onCheckedChanged!(
+      ticks.containsAll(leaves)
+          ? ticks.difference(leaves)
+          : ticks.union(leaves),
+    );
+  }
+
   Widget _box(T node, Set<T> ticks) {
     final leaves = _leaves(node).toSet();
     final on = leaves.where(ticks.contains).length;
-    final change = onCheckedChanged;
     return AntCheckbox(
       value: on == 0
           ? false
@@ -216,13 +241,7 @@ class AntTree<T extends Object> extends StatelessWidget {
           : null,
       tristate: true,
       semanticLabel: labelOf(node),
-      onChanged: change == null
-          ? null
-          : (_) => change(
-              on == leaves.length
-                  ? ticks.difference(leaves)
-                  : ticks.union(leaves),
-            ),
+      onChanged: onCheckedChanged == null ? null : (_) => _tick(node),
     );
   }
 

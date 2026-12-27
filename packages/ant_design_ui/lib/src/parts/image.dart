@@ -253,6 +253,20 @@ class _Viewer extends StatelessWidget {
     final ltr = Directionality.of(context) == TextDirection.ltr;
     final own = actionsBuilder?.call(context, details.index) ?? const [];
     final title = details.image.title;
+    final caption = details.image.caption;
+    // The picture says these to a screen reader.
+    final named = [
+      if (title != null)
+        ExcludeSemantics(
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFFEEEEEE)),
+          ),
+        ),
+      if (caption != null)
+        ExcludeSemantics(child: Text(caption, textAlign: TextAlign.center)),
+    ];
     // The buttons come in as the viewer opens, and go when they are not wanted.
     Widget shown(Widget child) => IgnorePointer(
       ignoring: !details.showsControls,
@@ -340,7 +354,7 @@ class _Viewer extends StatelessWidget {
             ),
           ),
         ),
-        if (!phone || own.isNotEmpty)
+        if (!phone || own.isNotEmpty || named.isNotEmpty)
           Positioned(
             left: 16,
             right: 16,
@@ -352,42 +366,40 @@ class _Viewer extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   spacing: theme.metrics.base,
                   children: [
-                    // The picture says these to a screen reader.
-                    if (!phone && title != null)
-                      ExcludeSemantics(
-                        child: Text(title, textAlign: TextAlign.center),
-                      ),
+                    if (named.isNotEmpty)
+                      Column(mainAxisSize: MainAxisSize.min, children: named),
                     if (!phone && many) ExcludeSemantics(child: place),
-                    DecoratedBox(
-                      decoration: const ShapeDecoration(
-                        color: Color(0x1A000000),
-                        shape: StadiumBorder(),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: theme.metrics.lg,
+                    if (!phone || own.isNotEmpty)
+                      DecoratedBox(
+                        decoration: const ShapeDecoration(
+                          color: Color(0x1A000000),
+                          shape: StadiumBorder(),
                         ),
-                        child: Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 12,
-                          children: [
-                            ...own,
-                            if (!phone) ...[
-                              AntViewerAction(
-                                icon: const AntIcon(AntIcons.zoomOutOutlined),
-                                semanticLabel: words.zoomOutTooltip,
-                                onPressed: details.zoomOut,
-                              ),
-                              AntViewerAction(
-                                icon: const AntIcon(AntIcons.zoomInOutlined),
-                                semanticLabel: words.zoomInTooltip,
-                                onPressed: details.zoomIn,
-                              ),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: theme.metrics.lg,
+                          ),
+                          child: Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 12,
+                            children: [
+                              ...own,
+                              if (!phone) ...[
+                                AntViewerAction(
+                                  icon: const AntIcon(AntIcons.zoomOutOutlined),
+                                  semanticLabel: words.zoomOutTooltip,
+                                  onPressed: details.zoomOut,
+                                ),
+                                AntViewerAction(
+                                  icon: const AntIcon(AntIcons.zoomInOutlined),
+                                  semanticLabel: words.zoomInTooltip,
+                                  onPressed: details.zoomIn,
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
-                    ),
                   ],
                 ),
               ),

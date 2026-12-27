@@ -303,6 +303,60 @@ AntStyle? antItemStyle(AntStyle? style) => style?.copyWith(
   minimumSize: const WidgetStatePropertyAll(null),
 );
 
+/// Tells [builder] whether a part that has the focus shows it: after a key, and
+/// not after a finger or a mouse brought it. Not exported.
+class AntFocusShown extends StatefulWidget {
+  /// Watches a part that has the focus while [focused].
+  const AntFocusShown({
+    super.key,
+    required this.focused,
+    required this.builder,
+  });
+
+  /// Whether the part has the focus.
+  final bool focused;
+
+  /// Draws it.
+  final Widget Function(BuildContext context, bool shown) builder;
+
+  @override
+  State<AntFocusShown> createState() => _AntFocusShownState();
+}
+
+class _AntFocusShownState extends State<AntFocusShown> {
+  late final RawFocusShown _ring;
+  // The part is about to be built with what it hears.
+  bool _building = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _ring = RawFocusShown((_) {
+      if (!_building && mounted) setState(() {});
+    });
+    if (widget.focused) _ring.onFocusChange(true);
+    _building = false;
+  }
+
+  @override
+  void didUpdateWidget(AntFocusShown old) {
+    super.didUpdateWidget(old);
+    if (old.focused == widget.focused) return;
+    _building = true;
+    _ring.onFocusChange(widget.focused);
+    _building = false;
+  }
+
+  @override
+  void dispose() {
+    _ring.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _ring.value);
+}
+
 /// Lets a small sign take presses round it, as far as there is room beside it,
 /// and takes no more of the layout for that. Not exported.
 class AntReach extends SingleChildRenderObjectWidget {
