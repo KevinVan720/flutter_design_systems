@@ -18,6 +18,7 @@
   padded the page for the keyboard itself has the room twice until it takes that out.
 - A bottom sheet with a long content, or over the keyboard, keeps clear of a phone's status bar. Its title went behind
   the clock.
+- An `AuroraTooltip` with only a `richMessage` shows; it never came up.
 
 ## 0.1.0
 

@@ -34,6 +34,7 @@
   goes.
 - A `showPixelActionSheet` with more actions than fit scrolls between its title and Cancel. It ran off the screen, with
   Cancel out of reach.
+- A `PixelTooltip` with only a `richMessage` shows; it never came up.
 
 ## 5.4.0
 

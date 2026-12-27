@@ -16,6 +16,8 @@
   grouped: 1,284. A one-time code can be typed in the reader's digits.
 - A field at the foot of a page stands over a phone's keyboard, with the bar under the page and without.
 - A long `HyperActionSheet` ends under the status bar and scrolls.
+- A `HyperTooltip` shows also where it says its `HyperIconButton`'s own name, and where it has only a `richMessage`.
+  Neither came up.
 
 ## 0.1.0
 

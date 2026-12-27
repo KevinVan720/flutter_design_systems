@@ -65,7 +65,7 @@ class AuroraTooltip extends StatelessWidget {
         preferredExtent: 48,
       ),
       builder: (context, position) => RawTooltip(
-        semanticsTooltip: message ?? '',
+        semanticsTooltip: message,
         hoverDelay: const Duration(milliseconds: 500),
         positionDelegate: position,
         tooltipBuilder: _build,

@@ -159,7 +159,7 @@ class StreamlineTooltip extends StatelessWidget {
         preferredExtent: 48,
       ),
       builder: (context, positionDelegate) => RawTooltip(
-        semanticsTooltip: message ?? '',
+        semanticsTooltip: message,
         hoverDelay: const Duration(milliseconds: 500),
         positionDelegate: positionDelegate,
         tooltipBuilder: (context, animation) => _dressedPlate(

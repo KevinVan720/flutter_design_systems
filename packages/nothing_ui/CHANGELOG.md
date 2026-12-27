@@ -17,6 +17,7 @@
   grouped: 1,284. A one-time code can be typed in the reader's digits.
 - A field at the foot of a page stands over a phone's keyboard, with the bar under the page and without.
 - A sheet and an action sheet with much on them end under the status bar.
+- A `NothingTooltip` with only a `richMessage` shows; it never came up.
 
 ## 0.1.0
 

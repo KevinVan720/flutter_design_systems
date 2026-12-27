@@ -18,6 +18,7 @@
   being typed on.
 - On an iPhone the swipe back takes the page with the finger, from the edge it came in at. On Android it is as it was.
 - A long `OneActionSheet` ends under the status bar and scrolls.
+- A `OneTooltip` with only a `richMessage` shows; it never came up.
 
 ## 0.1.0
 

@@ -28,6 +28,7 @@
 - An iPhone's swipe from the screen's start edge goes back from a `StreamlinePageRoute`.
 - A bottom sheet with a long content, or over the keyboard, keeps clear of a phone's status bar. Its title went behind
   the clock.
+- A `StreamlineTooltip` with only a `richMessage` shows; it never came up.
 
 ## 5.3.0
 
