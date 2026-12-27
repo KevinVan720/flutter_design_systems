@@ -1040,7 +1040,15 @@ class _StreamlineKit extends StudioKit {
     // Beside an open task the line has no room for its word.
     builder: (context, anchor) =>
         context.host.beside && context.host.c.draft != null
-        ? _Tool(_icons[sign]!, label: button, onPressed: anchor.toggle)
+        ? SizedBox(
+            // As high as the button it stands for: nothing under it moves.
+            height: 46,
+            child: _Tool(
+              _icons[sign]!,
+              label: button,
+              onPressed: anchor.toggle,
+            ),
+          )
         : this.button(context, button, anchor.toggle, sign: this.sign(sign)),
     content: (context, _) => builder(context),
   );
