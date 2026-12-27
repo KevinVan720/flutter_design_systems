@@ -302,7 +302,6 @@ void main() {
           reason: '$strong pixels at 3:1, under a 2 px perimeter ($perimeter)',
         );
       },
-      tags: 'goldens',
     );
   }
 }
