@@ -154,7 +154,8 @@ function readTree() {
       (roles.has(role) && role !== 'textbox');
     // A field's semantics node holds its <input>: the input is the control.
     if (!actionable || (e.localName === 'flt-semantics' && e.querySelector(':scope > input, :scope > textarea'))) continue;
-    const r = e.getBoundingClientRect();
+    // A slider's <input> stands two pixels off the node that holds it, past the window's edge where that is as wide.
+    const r = (e.type === 'range' ? e.parentElement : e).getBoundingClientRect();
     if (r.width < 2 || r.height < 2) continue;
     // Whether another control lies over its centre (a sticky bar, a pane's edge).
     const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('flt-semantics, input, textarea');
