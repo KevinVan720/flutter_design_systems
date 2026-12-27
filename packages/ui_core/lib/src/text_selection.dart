@@ -1244,7 +1244,10 @@ class _RawTextSelectionMenuBarState extends State<RawTextSelectionMenuBar>
       // Tab runs along the row as if every page stood in it: the
       // children in order, each control where its page puts it.
       child: FocusTraversalGroup(
-        policy: OrderedTraversalPolicy(),
+        policy: OrderedTraversalPolicy(
+          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+              ?.requestFocusCallback,
+        ),
         child: _PagedRow(
           page: page,
           textDirection: textDirection,

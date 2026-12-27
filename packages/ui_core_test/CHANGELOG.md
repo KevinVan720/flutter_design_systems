@@ -1,4 +1,13 @@
-## next
+## 2.7.0
+
+### Added
+
+- `package:ui_core_test/large_parts.dart`: `testLargeParts` runs the parts a design system draws on
+  `RawSlideToConfirm`, `RawHoldToConfirm`, `RawMentions`, `RawThumbnail`, `RawBoard` and `RawPartsMeter`, its text
+  fields with a suggestion and its table with rows that open, by mouse, finger and keyboard, right to left, in text of
+  200 % on a narrow phone and under Reduce Motion. Asks for ui_core 3.16.0.
+
+## 2.6.0
 
 ### Added
 
@@ -7,7 +16,13 @@
   and `RawSoundBars`) through what its drawing can take away: six states of work told apart without colour, rows that
   form in their own place, a card, a panel or a list's row that keeps what it holds, its text field's text and focus
   included, as it comes and moves, words in the app's language, text of 200 % on a narrow phone, right to left, nothing
-  moving under Reduce Motion. Asks for the ui_core that has these parts.
+  moving under Reduce Motion, an app's own typeface kept by its name, a part that fills the width it is given, and a
+  focus that shows and is brought into view. Asks for the ui_core that has these parts.
+
+### Fixed
+
+- The check that Tab brings what it reaches into view begins in the page's own scope. In a bare app it could take the
+  focus out of the page first and then say that Tab reaches no control.
 
 ## 2.5.0
 
@@ -18,6 +33,31 @@
   and reads whether the line being typed stands whole over it, whether the field keeps the focus, and whether every
   other control shows whole once it is scrolled to: `in a dialog "Rename": a button "Save" shows 0 of its 40 px over
   the keyboard once it is scrolled to`.
+- `DesignListContentCheck`: whether a dialog, a sheet, a popover or a side sheet can hold a list, wherever an app gives
+  the content. It opens the overlay with a `ListView`, one of a set width, a grouped list, a column with an `Expanded`
+  list, one with a `Flexible` list and a shrink-wrapped list, and reads whether each is laid out without an error,
+  builds no more rows than a screen holds, and scrolls to its last row, with the on-screen keyboard down and up.
+- `DesignPaletteFieldCheck`: whether the field of an open command palette stays where it is while the reader types each
+  of `queries` in it, and clears it: `in a popup "Commands": the text field moves 52 px down as "zzzz" is typed`.
+- `DesignFocusInViewCheck`: whether Tab, and Shift and Tab, bring the control they go to into view on a page that has
+  been scrolled away from the focus, through the design system's own parts too, and leave the page where it is when the
+  control was in sight: `Tab to a button "Row 3" leaves it out of view (0 of its 40 px show)`.
+- `DesignFontFamilyCheck`: whether an app's own font families reach the text of a screen as the app names them. A
+  `TextStyle` made with `package:` keeps that package when another style is laid over it, and puts it before the new
+  style's family and fallbacks, so under a design system whose text styles are made so an app's `Inter` becomes
+  `packages/my_design/Inter` and the text is drawn in another font: `the text "Oat loaf" is set in
+  packages/my_design/Inter, not in Inter`. `families` names the ones the screen's own styles give; one that no text is
+  set in is a problem too.
+- `DesignFillWidthCheck`: whether a part without a width fills the width it is given: a placeholder for text still
+  loading, a progress bar, a slider, a text field, a divider. It lays the part out in a `Column` from its start, in one
+  that stretches it, in a `ListView`, in an `Expanded` and, for a part with a width `ofItsOwn`, in a `Row`, and reads
+  how wide it stands and whether it draws anything: `in a Column from its start: 0 wide where there is room for 360`. Of
+  several `lines` of text the last is to be 60% as wide.
+
+### Changed
+
+- `DesignContrastCheck.sweep` and `DesignToneCheck` say "light mode" and "dark mode" in their reports, not "day" and
+  "night".
 
 ## 2.4.0
 

@@ -1730,7 +1730,13 @@ class _RawAnchoredOverlayState extends State<RawPopover>
         // going out does.
         child: ExcludeFocus(
           excluding: _closing,
-          child: FocusTraversalGroup(child: surface),
+          child: FocusTraversalGroup(
+            policy: ReadingOrderTraversalPolicy(
+              requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                  ?.requestFocusCallback,
+            ),
+            child: surface,
+          ),
         ),
       ),
     );

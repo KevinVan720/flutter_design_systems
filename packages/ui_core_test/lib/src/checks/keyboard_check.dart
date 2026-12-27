@@ -69,18 +69,8 @@ class DesignKeyboardCheck implements DesignCheck {
     final view = tester.viewOf(
       find.byElementPredicate((element) => identical(element, context)),
     );
-    final insets = FakeViewPadding(
-      left: view.viewInsets.left,
-      top: view.viewInsets.top,
-      right: view.viewInsets.right,
-      bottom: view.viewInsets.bottom,
-    );
-    final padding = FakeViewPadding(
-      left: view.padding.left,
-      top: view.padding.top,
-      right: view.padding.right,
-      bottom: view.padding.bottom,
-    );
+    final insets = _copyOf(view.viewInsets);
+    final padding = _copyOf(view.padding);
     final ratio = view.devicePixelRatio;
     final screen = Offset.zero & (view.physicalSize / ratio);
     final free = Rect.fromLTRB(
@@ -89,12 +79,6 @@ class DesignKeyboardCheck implements DesignCheck {
       screen.right,
       screen.bottom - height,
     );
-
-    Future<void> settle(int frames) async {
-      for (var i = 0; i < frames; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-    }
 
     // How much of [box] shows over the keyboard, cut by every clip.
     double shown(RenderBox box, Rect part) {
@@ -111,24 +95,11 @@ class DesignKeyboardCheck implements DesignCheck {
       for (final field in fields) {
         if (!field.mounted) continue;
         field.widget.focusNode.requestFocus();
-        await settle(4);
+        await _settle(tester, 4);
         // One that is disabled is not typed in.
         if (!field.mounted || !field.widget.focusNode.hasFocus) continue;
         typedIn = true;
-        // Up in a quarter of a second, as a phone's comes.
-        for (var i = 1; i <= 10; i++) {
-          final up = height * ratio * i / 10;
-          view
-            ..viewInsets = FakeViewPadding(bottom: up)
-            ..padding = FakeViewPadding(
-              left: padding.left,
-              top: padding.top,
-              right: padding.right,
-              bottom: math.max(0, padding.bottom - up),
-            );
-          await tester.pump(const Duration(milliseconds: 25));
-        }
-        await settle(12);
+        await _raiseKeyboard(tester, view, height);
 
         // Built anew, or left: what was typed goes to nobody.
         if (!field.mounted || !field.widget.focusNode.hasFocus) {
@@ -162,12 +133,12 @@ class DesignKeyboardCheck implements DesignCheck {
               if (position.maxScrollExtent <= position.pixels) continue;
               position.jumpTo(position.maxScrollExtent);
             }
-            await settle(2);
+            await _settle(tester, 2);
           }
           for (final control in _controlsIn(root)) {
             if (!control.attached || whole(control)) continue;
             control.showOnScreen();
-            await settle(2);
+            await _settle(tester, 2);
             if (!control.attached || whole(control)) continue;
             // Taller than what it scrolls in: all of that, and enough for a
             // finger.
@@ -185,7 +156,7 @@ class DesignKeyboardCheck implements DesignCheck {
         view
           ..viewInsets = insets
           ..padding = padding;
-        await settle(12);
+        await _settle(tester, 12);
       }
     }
     if (!typedIn) {
@@ -337,20 +308,56 @@ class DesignKeyboardCheck implements DesignCheck {
     }
     return _nameOf(named);
   }
+}
 
-  // [part] of [box] on the screen, cut by every clip above it.
-  static Rect _uncut(RenderBox box, Rect part) {
-    var rect = part;
-    RenderObject child = box;
-    for (var up = box.parent; up != null && up is! RenderView; up = up.parent) {
-      final to = Matrix4.identity();
-      up.applyPaintTransform(child, to);
-      rect = MatrixUtils.transformRect(to, rect);
-      final clip = up.describeApproximatePaintClip(child);
-      if (clip != null) rect = rect.intersect(clip);
-      if (rect.width <= 0 || rect.height <= 0) return Rect.zero;
-      child = up;
-    }
-    return rect;
+// [part] of [box] on the screen, cut by every clip above it.
+Rect _uncut(RenderBox box, Rect part) {
+  var rect = part;
+  RenderObject child = box;
+  for (var up = box.parent; up != null && up is! RenderView; up = up.parent) {
+    final to = Matrix4.identity();
+    up.applyPaintTransform(child, to);
+    rect = MatrixUtils.transformRect(to, rect);
+    final clip = up.describeApproximatePaintClip(child);
+    if (clip != null) rect = rect.intersect(clip);
+    if (rect.width <= 0 || rect.height <= 0) return Rect.zero;
+    child = up;
+  }
+  return rect;
+}
+
+// Raises a keyboard [height] high in [view] in a quarter of a second, as a
+// phone's comes up, and lets the app settle.
+Future<void> _raiseKeyboard(
+  WidgetTester tester,
+  TestFlutterView view,
+  double height,
+) async {
+  final padding = _copyOf(view.padding);
+  for (var i = 1; i <= 10; i++) {
+    final up = height * view.devicePixelRatio * i / 10;
+    view
+      ..viewInsets = FakeViewPadding(bottom: up)
+      ..padding = FakeViewPadding(
+        left: padding.left,
+        top: padding.top,
+        right: padding.right,
+        bottom: math.max(0, padding.bottom - up),
+      );
+    await tester.pump(const Duration(milliseconds: 25));
+  }
+  await _settle(tester, 12);
+}
+
+FakeViewPadding _copyOf(FakeViewPadding padding) => FakeViewPadding(
+  left: padding.left,
+  top: padding.top,
+  right: padding.right,
+  bottom: padding.bottom,
+);
+
+Future<void> _settle(WidgetTester tester, int frames) async {
+  for (var i = 0; i < frames; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
   }
 }

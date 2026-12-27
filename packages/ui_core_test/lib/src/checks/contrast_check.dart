@@ -310,8 +310,8 @@ class DesignContrastCheck implements DesignCheck {
     return (ink: ink, ground: round.colour, ratio: ratio);
   }
 
-  /// Checks the screen `screen` gives in each of [palettes], by day and by
-  /// night: [show] puts the design system in a palette (null: its own palette)
+  /// Checks the screen `screen` gives in each of [palettes], in light and dark
+  /// mode: [show] puts the design system in a palette (null: its own palette)
   /// and a brightness and pumps it. One report, each line headed with its
   /// palette and brightness. (For variants other than palettes, see
   /// [DesignSweep].)
@@ -356,7 +356,7 @@ class DesignContrastCheck implements DesignCheck {
         final report = await check(screen(), runAsync: runAsync);
         final head =
             '${palette?.name ?? 'its own palette'}, '
-            '${brightness == Brightness.dark ? 'night' : 'day'}: ';
+            '${brightness == Brightness.dark ? 'dark mode' : 'light mode'}: ';
         problems.addAll(report.problems.map((p) => '$head$p'));
         readings.addAll(report.advisories.map((a) => '$head$a'));
       }

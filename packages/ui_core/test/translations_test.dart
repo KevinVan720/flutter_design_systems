@@ -66,6 +66,21 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _words = {
   'tagInputDeleteLabel': (l) => l.tagInputDeleteLabel,
   'toasterRegionLabel': (l) => l.toasterRegionLabel,
   'treeLevelHint': (l) => l.treeLevelHint(3, 2, 5),
+  // Confirming, an image viewer, a board, suggested text.
+  'keepHoldingLabel': (l) => l.keepHoldingLabel,
+  'pressToConfirmLabel': (l) => l.pressToConfirmLabel('Enter'),
+  'previousImageTooltip': (l) => l.previousImageTooltip,
+  'nextImageTooltip': (l) => l.nextImageTooltip,
+  'zoomInTooltip': (l) => l.zoomInTooltip,
+  'zoomOutTooltip': (l) => l.zoomOutTooltip,
+  'imageErrorLabel': (l) => l.imageErrorLabel,
+  'boardPickedUpLabel': (l) => l.boardPickedUpLabel,
+  'boardPutDownLabel': (l) => l.boardPutDownLabel,
+  'boardPutBackLabel': (l) => l.boardPutBackLabel,
+  'boardMoveToLabel': (l) => l.boardMoveToLabel('Done'),
+  'boardItemHint': (l) => l.boardItemHint('Enter'),
+  'suggestionLabel': (l) => l.suggestionLabel('for you'),
+  'useSuggestionLabel': (l) => l.useSuggestionLabel,
   // A text field's menus (RawTextSelectionMenu, RawTextField).
   'cutButtonLabel': (l) => l.cutButtonLabel,
   'copyButtonLabel': (l) => l.copyButtonLabel,
@@ -212,6 +227,9 @@ const Map<String, Set<String>> _latinInRtl = {
   },
 };
 const _filled = {
+  'column': 'Done',
+  'text': 'for you',
+  'key': 'Enter',
   'position': 2,
   'count': 5,
   'slide': 2,

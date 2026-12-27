@@ -1,4 +1,43 @@
-## next
+## 3.16.0
+
+### Added
+
+- `RawSlideToConfirm` and `RawHoldToConfirm`: a step that should not happen by accident. The knob goes with the finger
+  and back when let go too early; the button fills while it is held. `onConfirm` may return a future: working, then done,
+  or back again where it fails. Who can't drag presses the knob and then the end; the arrow keys move the knob, and Enter
+  or Space confirms at the end.
+- `RawMentions` and `RawMentionsController`: people after @ and commands after / in any text field. A list at the line
+  finds them, a `Future` too, and what is chosen is one piece of the text, which the controller gives with its place.
+  `RawMentions.placeOf` tells the list's surface where the sign is, for a tail that points there.
+- `RawEnterToSend`: Enter on a computer's keyboard sends what is written and Shift+Enter starts a line, or the other way
+  round for long texts. A phone's own keyboard starts a line.
+- `RawImageViewerRoute` and `RawThumbnail`: a picture opens out of its small one and goes back into it, to turn, zoom
+  and pull away. Pictures come as an `ImageProvider` or from a builder, and only the neighbours are loaded.
+- `RawBoard`: columns of cards that move with a mouse, a finger, the keyboard or a screen reader. The app holds the
+  lists and may refuse a move; long columns are built as they come into view. In a design system on a grid the cards
+  move in whole steps (`moveStep`).
+- `RawTextField.suggestion`: how the text could go on, in grey after the caret. Tab takes it, Option or Ctrl with the
+  arrow key takes a word, Escape hides it. `RawTextFieldDetails.suggested` gives the words to a caret that covers a
+  letter.
+- `RawDataTable.detailBuilder`: rows that open, what is inside below them over the whole width.
+  `RawDataTableController` keeps which are open through sorting and pages. Where the columns scroll sideways,
+  `RawDataTable.viewportWidth` keeps what is inside in view.
+- `RawPartsMeter`: a meter whose value has several parts, each picked by a pointer, a tap or the arrow keys.
+- `RawDrawAhead`: draws the pieces a design system gives it once, too faint to be seen, soon after the app's first
+  picture stands. On the web a blur or a shadow costs a pause when it is first drawn; with this it doesn't fall into
+  the first swipe.
+- The words of the new parts in the 30 languages.
+
+### Fixed
+
+- A `RawButton` built with a `focusNode` that has the focus already shows it.
+- A `RawButton` with no role and no `onPressed` offers a screen reader no press.
+- `RawChart`, `RawPieChart` and `RawHeatmap` tell the app after the frame that the picked point is gone. An app that
+  called `setState` there got an error.
+- `RawListDetail`: where the app clears the choice, a narrow layout's page closes by its route's own movement, still
+  showing its item. It was gone at once, with an empty frame before the list.
+
+## 3.15.0
 
 ### Added
 
@@ -11,13 +50,57 @@
   (`RawCounter.stagger`), and a number with units stands in the order of a sentence in the reader's direction.
   A long answer can be read from its start (`RawFollowEnd.keepInView`), and the way back can stand at a side
   (`RawFollowEnd.alignment`). Code lines wider than their block scroll by the arrow keys.
-- `RawDrawAhead`: draws the pieces a design system gives it once, too faint to be seen, soon after the app's first
-  picture stands. On the web a blur or a shadow costs a pause when it is first drawn; with this it doesn't fall into
-  the first swipe.
 - Their words in the 30 languages: `RawWidgetsLocalizations.workStateLabel`, `followEndLabel`, `newCountLabel`,
   `copiedLabel`, `codeLineAddedLabel`, `codeLineRemovedLabel`, `voiceMessageLabel`, `recordingLabel` and
   `playbackPositionLabel`. An app's own words override them; words of an app's own that extend `RawWidgetsLocalizations`
   say these in English until it translates them.
+
+## 3.14.0
+
+### Added
+
+- `RawAboveKeyboard`: its child stands above the on-screen keyboard and moves with it, for a dialog's, a panel's or a
+  palette's route of your own. Inside it `MediaQuery` tells of no keyboard, so nothing makes room for it twice.
+- `RawScrollingBody`: the inside of a dialog, a sheet or a popover, with a `top`, a `child` that scrolls and a
+  `bottom`. Where less than `minChildHeight` is left for the child (a phone on its side with its keyboard up, very
+  large text), all three scroll together, so that a field is never squeezed away between the title and the buttons. It
+  is one tree in both arrangements: the field keeps its focus, its text and its caret, and comes into view with its
+  label.
+- `RawAlertDialog.minContentHeight`: the least height the title and the content must have to scroll by themselves; with
+  less, the actions scroll with them. It is 0 unless given, and the actions stand as before.
+- `RawSteadyAlign`: a child stands where its `alignment` puts it as it opens, and its top stays there while its height
+  changes, for a palette's route of your own.
+- `rawFocusInView`: a `requestFocusCallback` for an app's `FocusTraversalPolicy` that scrolls to the control Tab goes
+  to, whichever way that is. Flutter's own scrolls only the way the key goes, so after a turn of the wheel the focus
+  could go to a control above the view and stay out of sight. A control it scrolls to stands 12 px from the edge of the
+  view, so its focus ring is whole.
+
+### Fixed
+
+- `showRawCommandPalette` stands above the on-screen keyboard, its list giving up the height. The last commands were
+  behind the keyboard.
+- A popover, menu or select list whose anchor is behind the on-screen keyboard is at most as tall as the room over it.
+  It was given more, and part of it was behind the keyboard.
+- A side sheet (`RawSideSheetRoute`) stands on the on-screen keyboard while it is up, or on the shell's bar if that is
+  higher, and its panel hears of no keyboard, as a bottom sheet's. Its lower part was behind the keyboard.
+- The field of `showRawCommandPalette` stays where it opened as the list gets shorter. The panel was placed by its
+  middle, so the line being typed moved down.
+- The parts with a traversal group of their own (a calendar, a date field, a table, a tree, a toolbar, a radio group)
+  hand on the `requestFocusCallback` of the group round them. Tab out of one used Flutter's own.
+
+## 3.13.0
+
+### Added
+
+- `RawPressReach` and `RawPressReachScope`: how far a press may slide off a `RawButton` before it is let go, set by a
+  design system for its tree and by a part on `RawButton.reach`. `RawPressReach.fromDown` counts from where the press
+  came down and does not bring it back, as before: `RawPressReach.fallback`, 18 points, is what a design system that
+  sets none keeps. `RawPressReach.beyondEdge` lets it go past the edge of the box that takes the taps and presses it
+  again when the pointer comes back, a mouse by a figure of its own, as iOS's buttons keep a finger's press to some 70
+  points past their edge and a desktop's controls track the mouse by their bounds. In a scroll view that can take the
+  pointer, and under a pull that takes it (a sheet's), the press is let go where they take it, whatever the reach.
+- `RawToolbarOverflow.squeezesLast`: false lets a control that is too wide for the line even alone fold too, for a
+  design system that offers what has folded outside the line. By default it stays, squeezed into the line, as before.
 
 ## 3.12.0
 
@@ -29,23 +112,10 @@
 - `RawWholeLetters`: a label that ends in an ellipsis keeps the feet of its letters. Flutter clips a text cut short to
   its lines, and a line set lower than the font's letters, as a control's is, took the feet of a g or a y with it. The
   label keeps its size and its place, and one that fits is drawn as it was.
-- `RawAboveKeyboard`: its child stands above the on-screen keyboard and moves with it, for a dialog's, a panel's or a
-  palette's route of your own. Inside it `MediaQuery` tells of no keyboard, so nothing makes room for it twice.
-- `RawScrollingBody`: the inside of a dialog, a sheet or a popover, with a `top`, a `child` that scrolls and a
-  `bottom`. Where less than `minChildHeight` is left for the child (a phone on its side with its keyboard up, very
-  large text), all three scroll together, so that a field is never squeezed away between the title and the buttons. It
-  is one tree in both arrangements: the field keeps its focus, its text and its caret, and comes into view with its
-  label.
-- `RawAlertDialog.minContentHeight`: the least height the title and the content must have to scroll by themselves; with
-  less, the actions scroll with them. It is 0 unless given, and the actions stand as before.
 
 ### Fixed
 
 - A label cut short in a `RawCapCenter` keeps the feet of its letters as well.
-- `showRawCommandPalette` stands above the on-screen keyboard, its list giving up the height. The last commands were
-  behind the keyboard.
-- A popover, menu or select list whose anchor is behind the on-screen keyboard is at most as tall as the room over it.
-  It was given more, and part of it was behind the keyboard.
 
 ## 3.11.0
 

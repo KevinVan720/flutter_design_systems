@@ -123,10 +123,12 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Full-screen sheet | `RawSheetRoute` | `PageRoute` |
 | Dialog and alert | `RawModalDialogRoute`, `RawAlertDialog` | `DialogRoute`, `AlertDialog` |
 | Over the on-screen keyboard | `RawAboveKeyboard` | `Dialog`'s `insetPadding` |
+| A panel whose top stays as its list gets shorter | `RawSteadyAlign` | `Align` |
 | A title, content that scrolls and buttons (a dialog's, a sheet's) | `RawScrollingBody` | `AlertDialog.scrollable` |
 | Swipe actions, from outside | `RawSwipeActionsController` | |
 | Tabs | `RawTabController`, `RawTabBar`, `RawTabBarView`; `RawTabGroup<T>`, `RawTabGroupTab<T>` round tabs the caller lays out | `TabController`, `TabBar`, `TabBarView` |
 | A group's arrows (one tab stop) | `RawRovingFocusGroup`, `RawRovingFocusItem`, `RawRovingFocusIntent` | `RadioGroup`'s, `TabBar`'s |
+| Tab to a control the page has been scrolled away from | `rawFocusInView`, a policy's `requestFocusCallback` | `FocusTraversalPolicy.defaultTraversalRequestFocusCallback` |
 | Adaptive shell (a bar, a rail, a sidebar or a header) | `RawAdaptiveShell`, `RawWindowSizeClass`, `RawNavigationMode` | `NavigationBar`, `NavigationRail`, `NavigationDrawer` |
 | List and detail | `RawListDetail` | |
 | Wheel picker | `RawPicker`, `RawPickerColumn` | `CupertinoPicker` |
@@ -146,6 +148,12 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | A mark for work: waiting, working, needs you, paused, done, failed | `RawWorkMark`, `RawWorkState` | (none) |
 | Lines of code: numbers, additions, removals, copying | `RawCodeBlock`, `RawCodeLine` | (none) |
 | A recording as bars, played or made | `RawSoundBars` | (none) |
+| A step that takes a slide or a hold | `RawSlideToConfirm`, `RawHoldToConfirm` | (none) |
+| Mentions and commands in a text field | `RawMentions`, `RawMentionsController` | (none) |
+| Enter sends a message, Shift+Enter starts a line | `RawEnterToSend` | (none) |
+| A picture that opens out of its small one | `RawThumbnail`, `RawImageViewerRoute` | `Hero`, `InteractiveViewer` |
+| A board of cards in columns | `RawBoard` | `Draggable`, `DragTarget` |
+| A meter with several colours | `RawPartsMeter` | (none) |
 | Chips and tags under the minimum tap target | `RawChipGroup` | `Wrap` |
 | A palette's colours (readable tones, a filled control's colour and foreground, tinted backgrounds) | `RawPalette`, `RawAccentRule`, `RawNeutralTones`, `RawHct` | `ColorScheme.fromSeed` |
 | A design system's named palettes, for an app's palette picker | `RawNamedPalette` | (none) |

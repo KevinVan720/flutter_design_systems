@@ -107,6 +107,134 @@ final Map<String, DocExample> _examples = {
       builder: (context, details) => Text('${details.bars.length} bars'),
     );
   },
+  'RawSlideToConfirm': (context) => RawSlideToConfirm(
+    label: 'Slide to pay',
+    onConfirm: () async {},
+    thumbExtent: 56,
+    builder: (context, details) => SizedBox(
+      height: 56,
+      child: Stack(
+        children: [
+          Center(child: Text(details.label)),
+          Align(
+            alignment: AlignmentDirectional(details.progress * 2 - 1, 0),
+            child: const SizedBox.square(dimension: 56),
+          ),
+        ],
+      ),
+    ),
+  ),
+  'RawHoldToConfirm': (context) => RawHoldToConfirm(
+    label: 'Hold to delete',
+    onConfirm: () {},
+    builder: (context, details) =>
+        Opacity(opacity: 1 - details.progress / 2, child: Text(details.label)),
+  ),
+  'RawMentionsController': (context) {
+    final comment = RawMentionsController();
+    List<Object?> people() => [for (final m in comment.mentions) m.value];
+    expect(people(), isEmpty);
+    _own(comment);
+    return null;
+  },
+  'RawMentionOption': (context) =>
+      const RawMentionOption('@Ada Lovelace', title: 'Ada Lovelace', value: 7),
+  'RawMentionTrigger': (context) => RawMentionTrigger(
+    '@',
+    label: 'People',
+    search: (words) async => const [],
+  ),
+  'RawMentions': (context) {
+    final comment = _own(RawMentionsController());
+    return RawMentions(
+      triggers: const [
+        RawMentionTrigger('@', options: [RawMentionOption('@Ada', value: 7)]),
+      ],
+      optionBuilder: (context, option, states) => Text(option.title),
+      child: RawTextField(controller: comment),
+    );
+  },
+  'RawEnterToSend': (context) {
+    final draft = _own(TextEditingController());
+    void send() => draft.clear();
+    return RawEnterToSend(
+      controller: draft,
+      onSend: send,
+      child: RawTextField(controller: draft, maxLines: null),
+    );
+  },
+  'RawBoard': (context) => RawBoard<String>(
+    columns: const [
+      RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']),
+      RawBoardColumn(id: 'done', label: 'Done', items: []),
+    ],
+    labelOf: (item) => item,
+    itemBuilder: (context, item, details) => Text(item),
+    columnBuilder: (context, column, cards) => Column(
+      children: [
+        Text(column.column.label),
+        Expanded(child: cards),
+      ],
+    ),
+    onMove: (move) {},
+  ),
+  'RawViewerImage': (context) => const RawViewerImage(
+    NetworkImage('https://example.com/bison.jpg'),
+    title: 'Bison calf',
+    caption: 'Yellowstone',
+  ),
+  'RawThumbnail': (context) => RawThumbnail(
+    images: const [RawViewerImage(NetworkImage('https://example.com/a.jpg'))],
+    index: 0,
+    onPressed: () {},
+    builder: (context, states, picture) =>
+        SizedBox.square(dimension: 80, child: picture),
+  ),
+  'RawImageViewerRoute': (context) => RawImageViewerRoute(
+    images: const [RawViewerImage(NetworkImage('https://example.com/a.jpg'))],
+    layoutBuilder: (context, details, pictures) => Stack(
+      children: [
+        Positioned.fill(
+          child: FadeTransition(
+            opacity: details.presence,
+            child: const ColoredBox(color: Color(0xFF000000)),
+          ),
+        ),
+        pictures,
+        GestureDetector(onTap: details.close, child: const Text('Close')),
+      ],
+    ),
+  ),
+  'RawPartsMeter': (context) => RawPartsMeter(
+    parts: const [RawMeterPart('Photos', 84), RawMeterPart('Videos', 61)],
+    total: 256,
+    semanticLabel: 'Storage',
+    builder: (context, details) => RawPartsMeterBar(
+      child: SizedBox(
+        height: 12,
+        child: Row(
+          children: [
+            for (final part in details.parts)
+              Expanded(
+                flex: (part.share * 1000).round(),
+                child: ColoredBox(color: part.color ?? const Color(0xFF7C3AED)),
+              ),
+          ],
+        ),
+      ),
+    ),
+  ),
+  'RawTextField.suggestion': (context) {
+    final controller = _own(TextEditingController(text: 'See you'));
+    const guess = 'See you on Monday';
+    return RawTextField(
+      controller: controller,
+      maxLines: null,
+      suggestion: guess, // 'See you on Monday' for a text of 'See you'
+      suggestionButtonBuilder: (context, take) =>
+          GestureDetector(onTap: take, child: const Text('Use')),
+    );
+  },
   'RawTextField': (context) {
     final controller = _own(TextEditingController());
     return RawTextField(
@@ -584,6 +712,17 @@ final Map<String, DocExample> _examples = {
     const app = Text('App');
     return const RawSpacingScope(spacing: RawSpacing(grid: 2), child: app);
   },
+  'RawPressReach': (context) {
+    final app = SizedBox(key: UniqueKey());
+    return RawPressReachScope(
+      reach: const RawPressReach.beyondEdge(70),
+      child: app,
+    );
+  },
+  'RawPressReachScope': (context) => const RawPressReachScope(
+    reach: RawPressReach.beyondEdge(70),
+    child: Text('App'),
+  ),
   'RawTapTargetScope': (context) {
     const app = Text('App');
     return const RawTapTargetScope(targets: RawTapTargets.material, child: app);
@@ -1317,6 +1456,15 @@ final Map<String, DocExample> _examples = {
   'RawAboveKeyboard': (context) => const RawAboveKeyboard(
     child: SafeArea(child: Center(child: SizedBox())),
   ),
+  'RawSteadyAlign': (context) => const RawAboveKeyboard(
+    child: SafeArea(
+      child: RawSteadyAlign(alignment: Alignment(0, -0.6), child: SizedBox()),
+    ),
+  ),
+  'rawFocusInView': (context) => FocusTraversalGroup(
+    policy: ReadingOrderTraversalPolicy(requestFocusCallback: rawFocusInView),
+    child: const SizedBox(),
+  ),
   'RawScrollingBody': (context) => RawScrollingBody(
     padding: const EdgeInsets.all(24),
     // A field with its label, growing with the text.
@@ -1677,7 +1825,7 @@ final Map<String, DocExample> _examples = {
     );
   },
   'RawPalette.readableTone': (context) {
-    // A navy accent for words on a night page and its raised panel.
+    // A navy accent for words on a dark page and its raised panel.
     final accent = RawPalette.readableTone(
       const Color(0xFF1F3A68),
       on: const [Color(0xFF121212), Color(0xFF1E1E1E)],
@@ -1700,11 +1848,11 @@ final Map<String, DocExample> _examples = {
   },
   'RawNeutralTones': (context) {
     final cream = RawNeutralTones.of(const Color(0xFFFFF4EC));
-    final nightPage = cream.tone(6);
-    final nightPanel = cream.tone(12);
+    final darkPage = cream.tone(6);
+    final darkPanel = cream.tone(12);
     return ColoredBox(
-      color: nightPage,
-      child: ColoredBox(color: nightPanel),
+      color: darkPage,
+      child: ColoredBox(color: darkPanel),
     );
   },
   'RawFocusShown': (context) => const LookPressable(child: Text('Row')),

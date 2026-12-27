@@ -326,7 +326,11 @@ class _MoveAction extends Action<RawRovingFocusIntent> {
 // Reading order inside the group, its items but one left out: Tab reaches
 // the focused item while the focus is in the group, else its entry.
 class _RovingPolicy extends ReadingOrderTraversalPolicy {
-  _RovingPolicy(this._group);
+  _RovingPolicy(this._group)
+    : super(
+        requestFocusCallback: FocusTraversalGroup.maybeOf(_group.context)
+            ?.requestFocusCallback,
+      );
 
   final _RawRovingFocusGroupState _group;
 

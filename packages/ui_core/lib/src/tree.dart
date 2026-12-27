@@ -468,6 +468,10 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
       explicitChildNodes: true,
       label: widget.semanticLabel,
       child: FocusTraversalGroup(
+        policy: ReadingOrderTraversalPolicy(
+          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+              ?.requestFocusCallback,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

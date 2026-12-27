@@ -133,7 +133,16 @@ class _RawRadioGroupTraversalState<T> extends State<RawRadioGroupTraversal<T>> {
     return Shortcuts.manager(
       manager: _arrowKeys,
       child: FocusTraversalGroup(
-        policy: _TabStopPolicy<T>(() => _radios, () => _registry?.groupValue),
+        policy: _TabStopPolicy<T>(
+          () => _radios,
+          () => _registry?.groupValue,
+          // Of the group round the RadioGroup: the RadioGroup's own, which
+          // stands between, has Flutter's.
+          requestFocusCallback: FocusTraversalGroup.maybeOf(switch (_registry) {
+            final State<StatefulWidget> group => group.context,
+            _ => context,
+          })?.requestFocusCallback,
+        ),
         child: widget.child,
       ),
     );
@@ -153,7 +162,7 @@ class _RawRadioGroupTraversalState<T> extends State<RawRadioGroupTraversal<T>> {
 // stays, mapping Left and Right. Its tests (radio_group_traversal_test.dart,
 // "Radio group Tab stop") are the pull request's and pass without it there.
 class _TabStopPolicy<T> extends ReadingOrderTraversalPolicy {
-  _TabStopPolicy(this._radios, this._groupValue);
+  _TabStopPolicy(this._radios, this._groupValue, {super.requestFocusCallback});
 
   final Set<RadioClient<T>> Function() _radios;
   final T? Function() _groupValue;

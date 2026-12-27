@@ -102,6 +102,12 @@ the drawing can take away from the behaviour: the six states of a mark told apar
 their own place, words in the app's language, text of 200 % on a narrow phone, right to left, and nothing moving under
 Reduce Motion.
 
+## A design system's large parts
+
+`package:ui_core_test/large_parts.dart` does the same for confirming by a slide or a hold, mentions, the image viewer,
+the board, suggested text, a table's rows that open and a meter with several colours: call `testLargeParts` with the
+app and the parts there are.
+
 ## The checks
 
 What a control says and does, from the semantics tree, layout boxes and hit testing, each run from a screen's root
@@ -120,6 +126,9 @@ What a control says and does, from the semantics tree, layout boxes and hit test
   letter, and no node it had goes or changes role (on the web the entry's node is the browser's input, and a new one
   loses what was typed meanwhile). A test reads the fields, types, then checks them.
 - `DesignTooltipNodeCheck`: each tooltip is on the node of the control it tips, so a screen reader reads them as one.
+- `DesignFontFamilyCheck`: an app's own font families (`families`) reach the text on a screen, typed text included, as
+  the app names them. A text style made with `package:` keeps it under another style, so an app's `Inter` becomes
+  `packages/my_design/Inter`, which no one registers, and the text is drawn in another font without a word.
 - `DesignControlNodesCheck`: each control keeps a node of its own: two controls that come to one node (a row's
   trailing "more" button merged into the row's node) are named, as a tap through the semantics tree reaches one of
   them. A checkbox, radio or switch merged into its row is one control with the row, as Flutter's `CheckboxListTile` is.
@@ -171,8 +180,8 @@ What is drawn wrong, from the painted pixels where only they show it (each check
   its advisories list every reading, with the colours and the ratio. It holds no levels of its own, and fails only under
   those a test passes (`failUnder: DesignContrastLevels(words: 4.5, largeWords: 3, icons: 3, controls: 3)`, WCAG 2's
   AA, for an app that must meet it). A disabled control is left out, as is text over a background the read boundary holds
-  translucent. Its `sweep` reads a screen in each of `DesignPalette.common`, the palettes people name most, by day and
-  by night.
+  translucent. Its `sweep` reads a screen in each of `DesignPalette.common`, the palettes people name most, in light and
+  dark mode.
 - `DesignPageDotsCheck` reads each dot of a row of page dots (a carousel's, a paged view's; `dots` names the
   design system's widget) against the background it is drawn on, as the colour of its drawing that stands out most, and
   fails under 3:1, WCAG 2's level for the graphics a control needs (1.4.11): a dot that isn't the current page shows no
@@ -180,6 +189,17 @@ What is drawn wrong, from the painted pixels where only they show it (each check
 - `DesignKeyboardCheck` raises an on-screen keyboard (`height`) under each text field of an open dialog, sheet, popover
   or command palette, and names a line being typed that isn't whole over it, a field that loses the focus as it comes
   up, and a control that can't be scrolled to.
+- `DesignListContentCheck` puts lists where an app gives the content of a dialog, a sheet or a popover (a `ListView`, a
+  column with an `Expanded` list, the design system's own group of rows), and names one that can't be laid out, that
+  builds every row at once, or whose last row can't be scrolled to, with the on-screen keyboard down and up.
+- `DesignPaletteFieldCheck` types each of `queries` in an open command palette, and names a field that moves as its list
+  gets shorter.
+- `DesignFocusInViewCheck` goes through a page with Tab, and back with Shift and Tab, scrolling it away from the focus
+  before each press, and names a control that stays out of view, and a page that scrolls though the control was in
+  sight.
+- `DesignFillWidthCheck` lays a part without a width (a placeholder, a progress bar, a divider, a text field) out in a
+  `Column` from its start, a list, an `Expanded` and, where it has a width of its own, a `Row`, and names one that
+  throws, draws nothing or stands narrower than its room.
 - `DesignWordBreakCheck` names a word broken across two lines ("Groce" over "ries"): a box too narrow for its longest
   word.
 - `DesignClipCheck` names a control a clip round it cuts (a month's Saturday cut by the room it is in), giving how much
@@ -200,7 +220,7 @@ once, with that reason, and a screen repainted since its last frame stops a chec
 
 ## What each check takes
 
-Every check takes an optional `label`, which heads its messages (`'Settings: 2 problem(s)'`). Nineteen of them are
+Every check takes an optional `label`, which heads its messages (`'Settings: 2 problem(s)'`). Twenty of them are
 `DesignCheck`s, which `tester.runDesignCheck` runs on the whole app or, given `at:`, one part of it; each also has a
 `check` method that takes an element and the tester's `pump` or `runAsync` as functions, so it can run outside a test
 too. The other four take inputs a screen doesn't hold. Each check's documentation has its optional arguments
@@ -214,6 +234,7 @@ too. The other four take inputs a screen doesn't hold. Each check's documentatio
 | `DesignTextFieldNameCheck` | `await tester.runDesignCheck(check)` |
 | `DesignFieldNodesCheck` | `final before = check.read(screen);`, then type, pump and `check(before, screen)` |
 | `DesignTooltipNodeCheck` | `await tester.runDesignCheck(check)` |
+| `DesignFontFamilyCheck` | `await tester.runDesignCheck(check)`; made with `families`, the ones the screen's own text styles name |
 | `DesignControlNodesCheck` | `await tester.runDesignCheck(check)` |
 | `DesignNavigationCheck` | `check(screen, destinations: ['Home', 'Search'])`, with a page pushed in the body |
 | `DesignListSideCheck` | `await tester.runDesignCheck(check)`, with the list open |
@@ -265,7 +286,7 @@ that shrinks a target or a padding fails only its own tests, if it runs them.
 One check reads what a test gives it, not a screen:
 
 - `DesignToneCheck`: a design system's status tones (info, success, warning, danger and its own) stand apart in each
-  palette, by day and by night: at least 24 apart in Material's HCT colour space, tone and chroma along the hue read as
+  palette, in light and dark mode: at least 24 apart in Material's HCT colour space, tone and chroma along the hue read as
   one line (Material's error red and an orange stand about 25 apart; two greens of one lightness, under 24).
 
 Its documentation shows the test that lists the tones from the theme.

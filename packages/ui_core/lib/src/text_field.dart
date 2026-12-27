@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui show BoxHeightStyle, BoxWidthStyle;
 
 import 'package:flutter/foundation.dart';
@@ -8,8 +10,11 @@ import 'package:flutter/widgets.dart';
 
 import 'anchored_overlay.dart' show RawPopoverTapRegion;
 import 'form_field.dart';
+import 'internal/announce.dart';
+import 'internal/mentions_scope.dart';
 import 'internal/text_field_scope.dart';
 import 'internal/text_selection_gestures.dart';
+import 'internal/text_suggestion.dart';
 import 'localizations.dart';
 import 'platform.dart';
 import 'text_selection.dart';
@@ -34,6 +39,7 @@ class RawTextFieldDetails {
     this.errorText,
     this.semanticCounterText,
     this.obscureText = false,
+    this.suggested,
   });
 
   /// The text being edited, with its caret and selection. Lay it out where
@@ -60,7 +66,8 @@ class RawTextFieldDetails {
   /// characters.
   bool get isError => states.contains(WidgetState.error);
 
-  /// Whether there is no text yet: the time to show [hintText]. Draw the hint
+  /// Whether there is no text yet, and no suggestion in its place
+  /// ([RawTextField.suggestion]): the time to show [hintText]. Draw the hint
   /// inside an [ExcludeSemantics]: the field says it itself.
   final bool isEmpty;
 
@@ -102,6 +109,11 @@ class RawTextFieldDetails {
 
   /// Whether the text is hidden (a password's reveal button reads it).
   final bool obscureText;
+
+  /// The suggested words that stand after the text now
+  /// ([RawTextField.suggestion]); null: none. For a caret that covers a
+  /// character, which draws the first of them over itself.
+  final String? suggested;
 }
 
 /// A [RawTextField]'s typed text with its [hint] under it, laid as
@@ -374,6 +386,15 @@ typedef RawTextFieldBuilder = Widget Function(
   RawTextFieldDetails field,
 );
 
+/// Builds what takes a [RawTextField.suggestion], behind its words: a small
+/// button for a finger, or the sign of the Tab key where there is a keyboard.
+///
+/// {@category Forms & fields}
+typedef RawSuggestionButtonBuilder = Widget Function(
+  BuildContext context,
+  VoidCallback take,
+);
+
 /// A text field: Flutter's [EditableText] with the behaviour of Material's
 /// `TextField` and no decoration.
 ///
@@ -401,6 +422,25 @@ typedef RawTextFieldBuilder = Widget Function(
 ///   hintText: 'Search',
 ///   builder: (context, field) =>
 ///       RawTextFieldHint(field: field, hint: Text(field.hintText!)),
+/// )
+/// ```
+///
+/// ## Suggested text
+///
+/// [suggestion] is how the text could read. What it has beyond the text typed
+/// stands after the caret in [suggestionStyle], while the caret is at the end,
+/// and wraps like the text. Tab takes all of it, Option and the arrow key on a
+/// Mac or Ctrl and the arrow key elsewhere one word, Escape hides it until the
+/// text changes. With no suggestion to take, Tab leaves the field as always.
+/// A screen reader hears it once, when the typing rests.
+///
+/// ```dart
+/// RawTextField(
+///   controller: controller,
+///   maxLines: null,
+///   suggestion: guess, // 'See you on Monday' for a text of 'See you'
+///   suggestionButtonBuilder: (context, take) =>
+///       GestureDetector(onTap: take, child: const Text('Use')),
 /// )
 /// ```
 ///
@@ -483,6 +523,9 @@ class RawTextField extends StatefulWidget {
     this.spellCheckConfiguration,
     this.magnifierConfiguration,
     this.hintLocales,
+    this.suggestion,
+    this.suggestionStyle,
+    this.suggestionButtonBuilder,
   }) : assert(obscuringCharacter.length == 1),
        smartDashesType =
            smartDashesType ??
@@ -777,6 +820,23 @@ class RawTextField extends StatefulWidget {
 
   /// The languages the keyboard should offer first.
   final List<Locale>? hintLocales;
+
+  /// How the text could read: the whole of it, with the text typed so far. The
+  /// field shows what it adds, and nothing while the two don't fit, so typing
+  /// the same letters eats them, and an answer that comes late does no harm.
+  ///
+  /// Not in a read-only or hidden text. Once a field has had one, iOS's own
+  /// inline predictions are off in it.
+  final String? suggestion;
+
+  /// The suggested words' style, over the text's; null: its colour at half
+  /// strength.
+  final TextStyle? suggestionStyle;
+
+  /// Builds what takes the suggestion, behind its words. No taller than a line
+  /// of the text. A screen reader has an action of the field's in its place.
+  /// Null: none.
+  final RawSuggestionButtonBuilder? suggestionButtonBuilder;
 
   /// A [maxLength] that counts the characters with no limit, as
   /// `TextField.noMaxLength`.
@@ -1257,6 +1317,20 @@ class RawTextField extends StatefulWidget {
           hintLocales,
           defaultValue: null,
         ),
+      )
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'suggestionStyle',
+          suggestionStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<RawSuggestionButtonBuilder>.has(
+          'suggestionButtonBuilder',
+          suggestionButtonBuilder,
+        ),
       );
   }
 }
@@ -1330,7 +1404,10 @@ const Color _backgroundCursorColor = Color(0xFF999999);
 
 class _RawTextFieldState extends State<RawTextField>
     with RestorationMixin
-    implements TextSelectionGestureDetectorBuilderDelegate, AutofillClient {
+    implements
+        TextSelectionGestureDetectorBuilderDelegate,
+        AutofillClient,
+        MentionsField {
   RestorableTextEditingController? _controller;
   TextEditingController get _effectiveController =>
       widget.controller ?? _controller!.value;
@@ -1376,6 +1453,218 @@ class _RawTextFieldState extends State<RawTextField>
       _frameListenable = Listenable.merge(<Listenable>[focusNode, controller]);
     }
     return _frameListenable!;
+  }
+
+  // The mentions round the field, if any: their list has the keys while it is
+  // open, and they paint their pieces of the text.
+  MentionsScope? _mentions;
+
+  @override
+  TextEditingController get controller => _effectiveController;
+
+  @override
+  FocusNode get focusNode => _effectiveFocusNode;
+
+  @override
+  EditableTextState? get editableText => _editableText;
+
+  @override
+  bool get isEditable => _isEnabled && !widget.readOnly;
+
+  void _syncMentions(MentionsScope? scope) {
+    if (!identical(scope?.host, _mentions?.host)) _mentions?.host.detach(this);
+    _mentions = scope;
+    if (scope != null && (widget.controller != null || !restorePending)) {
+      scope.host.attach(this);
+    }
+  }
+
+  // Draws the suggested words after the text; made with the first suggestion.
+  SuggestingController? _suggesting;
+
+  // The text Escape hid the suggestion for.
+  String? _hiddenFor;
+
+  // The suggestion a screen reader has heard, and the wait before one is said.
+  String? _heard;
+  Timer? _sayLater;
+
+  // What the text is edited with: the controller, or the one that draws the
+  // suggested words after its text.
+  TextEditingController get _editedWith {
+    final controller = _effectiveController;
+    final suggesting = _suggesting;
+    if (suggesting == null && widget.suggestion == null) return controller;
+    if (suggesting != null && identical(suggesting.inner, controller)) {
+      return suggesting;
+    }
+    suggesting?.dispose();
+    return _suggesting = SuggestingController(controller, _afterText);
+  }
+
+  // What the suggestion adds to the text; null while it shows nothing.
+  String? get _suggested {
+    final suggestion = widget.suggestion;
+    if (suggestion == null ||
+        !isEditable ||
+        (_mentions?.host.isOpen ?? false) ||
+        widget.obscureText ||
+        !_effectiveFocusNode.hasFocus) {
+      return null;
+    }
+    final value = _effectiveController.value;
+    final text = value.text;
+    if (!value.selection.isCollapsed ||
+        value.selection.extentOffset != text.length ||
+        text == _hiddenFor ||
+        suggestion.length <= text.length ||
+        !suggestion.startsWith(text)) {
+      return null;
+    }
+    // A phone's keyboard composes every word; on a computer the keys belong to
+    // the input method until it is done.
+    final composing =
+        value.isComposingRangeValid && !value.composing.isCollapsed;
+    return composing && !_isTouch(_platform)
+        ? null
+        : suggestion.substring(text.length);
+  }
+
+  static bool _isTouch(TargetPlatform platform) => switch (platform) {
+    TargetPlatform.android ||
+    TargetPlatform.iOS ||
+    TargetPlatform.fuchsia => true,
+    TargetPlatform.macOS ||
+    TargetPlatform.windows ||
+    TargetPlatform.linux => false,
+  };
+
+  // Puts the first [length] characters of the suggested words into the text,
+  // as typing them would.
+  void _takeSuggestion([int? length]) {
+    final words = _suggested;
+    if (words == null) return;
+    final text =
+        _effectiveController.text + words.substring(0, length ?? words.length);
+    _editableText?.userUpdateTextEditingValue(
+      TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      ),
+      SelectionChangedCause.keyboard,
+    );
+  }
+
+  // A mentions list's keys, then those that take a suggestion.
+  KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
+    final taken = _mentions?.host.onKeyEvent(event);
+    if (taken == KeyEventResult.handled) return KeyEventResult.handled;
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    final words = _suggested;
+    if (words == null) return KeyEventResult.ignored;
+    final keyboard = HardwareKeyboard.instance;
+    final apple =
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.iOS;
+    final plain =
+        !keyboard.isShiftPressed &&
+        !keyboard.isMetaPressed &&
+        !keyboard.isControlPressed &&
+        !keyboard.isAltPressed;
+    final byWord =
+        !keyboard.isShiftPressed &&
+        !keyboard.isMetaPressed &&
+        keyboard.isAltPressed == apple &&
+        keyboard.isControlPressed != apple;
+    final rtl =
+        (widget.textDirection ?? Directionality.of(context)) ==
+        TextDirection.rtl;
+    final onwards = rtl
+        ? LogicalKeyboardKey.arrowLeft
+        : LogicalKeyboardKey.arrowRight;
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.tab && plain) {
+      _takeSuggestion();
+    } else if (key == LogicalKeyboardKey.escape &&
+        plain &&
+        event is KeyDownEvent) {
+      setState(() => _hiddenFor = _effectiveController.text);
+    } else if (key == onwards && byWord) {
+      // Where the same keys would put the caret, were the words typed.
+      final at = _effectiveController.text.length;
+      final end = _editableText
+          ?.renderEditable
+          .wordBoundaries
+          .moveByWordBoundary
+          .getTrailingTextBoundaryAt(at);
+      _takeSuggestion(end == null ? null : (end - at).clamp(1, words.length));
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  // Says a suggestion once, when the typing has rested on it.
+  void _sayWhenResting() {
+    _sayLater?.cancel();
+    final suggestion = widget.suggestion;
+    if (suggestion == null ||
+        suggestion == _heard ||
+        !SemanticsBinding.instance.semanticsEnabled) {
+      return;
+    }
+    _sayLater = Timer(const Duration(milliseconds: 700), () {
+      final words = _suggested;
+      if (!mounted || words == null) return;
+      setState(() => _heard = suggestion);
+      rawAnnounce(
+        context,
+        RawWidgetsLocalizations.of(context).suggestionLabel(words.trim()),
+      );
+    });
+  }
+
+  // What stands after the text: the suggested words and, in a field of several
+  // lines, their button, which wraps with them.
+  List<InlineSpan> _afterText(TextStyle? style) {
+    final words = _suggested;
+    if (words == null) return const [];
+    final color = style?.color;
+    return [
+      TextSpan(
+        text: words,
+        // No part of what the field holds.
+        semanticsLabel: '',
+        style: TextStyle(color: color?.withValues(alpha: color.a * 0.5))
+            .merge(widget.suggestionStyle),
+      ),
+      if (widget.maxLines != 1)
+        if (_suggestionButton(context) case final button?)
+          UnreadWidgetSpan(child: button),
+    ];
+  }
+
+  Widget? _suggestionButton(BuildContext context) {
+    final builder = widget.suggestionButtonBuilder;
+    if (builder == null || _suggested == null) return null;
+    return ExcludeSemantics(
+      child: ExcludeFocus(child: builder(context, _takeSuggestion)),
+    );
+  }
+
+  // The end of the drawn words in a one-line field's box.
+  double? _wordsEnd() {
+    final editable = _editableText?.renderEditable;
+    if (editable == null || !editable.hasSize) return null;
+    // Not the caret's place, which asks where the field is on the screen: it is
+    // asked for as the page is laid out.
+    final boxes = editable.getBoxesForSelection(
+      TextSelection(baseOffset: 0, extentOffset: editable.plainText.length),
+    );
+    if (boxes.isEmpty) return null;
+    return editable.textDirection == TextDirection.rtl
+        ? boxes.map((box) => box.left).reduce(math.min)
+        : boxes.map((box) => box.right).reduce(math.max);
   }
 
   @override
@@ -1432,6 +1721,7 @@ class _RawTextFieldState extends State<RawTextField>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _syncMentions(MentionsScope.maybeOf(context));
     _effectiveFocusNode.canRequestFocus = _canRequestFocus;
     final fieldError = RawInputDecorator.isErrorOf(context);
     if (fieldError != _fieldError) {
@@ -1443,6 +1733,10 @@ class _RawTextFieldState extends State<RawTextField>
   @override
   void didUpdateWidget(RawTextField oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.suggestion != oldWidget.suggestion) {
+      _hiddenFor = null;
+      _sayWhenResting();
+    }
     if (widget.controller == null && oldWidget.controller != null) {
       _createLocalController(oldWidget.controller!.value);
     } else if (widget.controller != null && oldWidget.controller == null) {
@@ -1457,6 +1751,7 @@ class _RawTextFieldState extends State<RawTextField>
     }
 
     _effectiveFocusNode.canRequestFocus = _canRequestFocus;
+    _syncMentions(_mentions);
 
     if (_effectiveFocusNode.hasFocus &&
         widget.readOnly != oldWidget.readOnly &&
@@ -1505,6 +1800,9 @@ class _RawTextFieldState extends State<RawTextField>
 
   @override
   void dispose() {
+    _sayLater?.cancel();
+    _suggesting?.dispose();
+    _mentions?.host.detach(this);
     _effectiveFocusNode.removeListener(_handleFocusChanged);
     _focusNode?.dispose();
     _controller?.dispose();
@@ -1694,6 +1992,8 @@ class _RawTextFieldState extends State<RawTextField>
     final keyboardAppearance =
         widget.keyboardAppearance ?? MediaQuery.platformBrightnessOf(context);
     final controller = _effectiveController;
+    final editedWith = _editedWith;
+    final suggesting = editedWith is SuggestingController;
     final focusNode = _effectiveFocusNode;
     final formatters = <TextInputFormatter>[
       ...?widget.inputFormatters,
@@ -1776,6 +2076,43 @@ class _RawTextFieldState extends State<RawTextField>
     }
     textSelectionControls ??= RawTextSelectionControls.platform(platform);
 
+    // A mentions list's keys, and those that take a suggestion, come before
+    // the field's own.
+    Widget withKeys(Widget editable) => suggesting || _mentions != null
+        ? Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            includeSemantics: false,
+            onKeyEvent: _onKeyEvent,
+            child: Actions(
+              actions: {
+                DeleteToNextWordBoundaryIntent:
+                    _StopAtTextEnd<DeleteToNextWordBoundaryIntent>(this),
+                DeleteToLineBreakIntent:
+                    _StopAtTextEnd<DeleteToLineBreakIntent>(this),
+                ExtendSelectionToNextWordBoundaryIntent:
+                    _StopAtTextEnd<ExtendSelectionToNextWordBoundaryIntent>(
+                      this,
+                    ),
+                ExtendSelectionToNextWordBoundaryOrCaretLocationIntent:
+                    _StopAtTextEnd<
+                      ExtendSelectionToNextWordBoundaryOrCaretLocationIntent
+                    >(this),
+                ExtendSelectionToLineBreakIntent:
+                    _StopAtTextEnd<ExtendSelectionToLineBreakIntent>(this),
+                ExpandSelectionToLineBreakIntent:
+                    _StopAtTextEnd<ExpandSelectionToLineBreakIntent>(this),
+                // Flutter's field has one action for both, of their shared kind.
+                ExtendSelectionVerticallyToAdjacentLineIntent:
+                    _StopAtTextEnd<DirectionalCaretMovementIntent>(this),
+                ExtendSelectionVerticallyToAdjacentPageIntent:
+                    _StopAtTextEnd<DirectionalCaretMovementIntent>(this),
+              },
+              child: editable,
+            ),
+          )
+        : editable;
+
     Widget child = RepaintBoundary(
       child: UnmanagedRestorationScope(
         bucket: bucket,
@@ -1785,88 +2122,101 @@ class _RawTextFieldState extends State<RawTextField>
         child: DefaultSelectionStyle.merge(
           cursorColor: baseCursorColor,
           selectionColor: selectionColor,
-          child: EditableText(
-            key: editableTextKey,
-            readOnly: widget.readOnly || !_isEnabled,
-            showCursor: widget.showCursor,
-            showSelectionHandles: _showSelectionHandles,
-            controller: controller,
-            focusNode: focusNode,
-            undoController: widget.undoController,
-            keyboardType: widget.keyboardType,
-            textInputAction: widget.textInputAction,
-            textCapitalization: widget.textCapitalization,
-            style: style,
-            strutStyle: widget.strutStyle,
-            textAlign: widget.textAlign,
-            textDirection: widget.textDirection,
-            autofocus: widget.autofocus,
-            obscuringCharacter: widget.obscuringCharacter,
-            obscureText: widget.obscureText,
-            autocorrect: widget.autocorrect,
-            smartDashesType: widget.smartDashesType,
-            smartQuotesType: widget.smartQuotesType,
-            enableSuggestions: widget.enableSuggestions,
-            maxLines: widget.maxLines,
-            minLines: widget.minLines,
-            expands: widget.expands,
-            // Only show the selection highlight when the text field is
-            // focused.
-            selectionColor: focusNode.hasFocus ? selectionColor : null,
-            selectionControls: widget.selectionEnabled
-                ? textSelectionControls
-                : null,
-            onChanged: widget.onChanged,
-            onSelectionChanged: _handleSelectionChanged,
-            onEditingComplete: widget.onEditingComplete,
-            onSubmitted: widget.onSubmitted,
-            onAppPrivateCommand: widget.onAppPrivateCommand,
-            groupId: widget.groupId,
-            onSelectionHandleTapped: _handleSelectionHandleTapped,
-            onTapOutside: widget.onTapOutside,
-            onTapUpOutside: widget.onTapUpOutside,
-            inputFormatters: formatters,
-            rendererIgnoresPointer: true,
-            // The field shows the cursor.
-            mouseCursor: MouseCursor.defer,
-            cursorWidth: widget.cursorWidth,
-            cursorHeight: widget.cursorHeight,
-            cursorRadius: cursorRadius,
-            cursorColor: cursorColor,
-            selectionHeightStyle: widget.selectionHeightStyle,
-            selectionWidthStyle: widget.selectionWidthStyle,
-            cursorOpacityAnimates: cursorOpacityAnimates,
-            cursorOffset: cursorOffset,
-            paintCursorAboveText: paintCursorAboveText,
-            backgroundCursorColor: _backgroundCursorColor,
-            scrollPadding: widget.scrollPadding,
-            keyboardAppearance: keyboardAppearance,
-            enableInteractiveSelection: widget.enableInteractiveSelection,
-            selectAllOnFocus: widget.selectAllOnFocus,
-            dragStartBehavior: widget.dragStartBehavior,
-            scrollController: widget.scrollController,
-            scrollPhysics: widget.scrollPhysics,
-            autofillHints: widget.autofillHints,
-            autofillClient: this,
-            autocorrectionTextRectColor: autocorrectionTextRectColor,
-            clipBehavior: widget.clipBehavior,
-            restorationId: 'editable',
-            stylusHandwritingEnabled: widget.stylusHandwritingEnabled,
-            enableIMEPersonalizedLearning: widget.enableIMEPersonalizedLearning,
-            enableInlinePrediction: widget.enableInlinePrediction,
-            contentInsertionConfiguration: widget.contentInsertionConfiguration,
-            contextMenuBuilder: _contextMenuBuilder,
-            spellCheckConfiguration: spellCheckConfiguration,
-            magnifierConfiguration:
-                widget.magnifierConfiguration ??
-                (platform == defaultTargetPlatform
-                    ? RawTextField.defaultMagnifierConfiguration
-                    : _AdaptiveMagnifierConfiguration(platform)),
-            hintLocales: widget.hintLocales,
+          child: withKeys(
+            EditableText(
+              key: editableTextKey,
+              readOnly: widget.readOnly || !_isEnabled,
+              showCursor: widget.showCursor,
+              showSelectionHandles: _showSelectionHandles,
+              controller: editedWith,
+              focusNode: focusNode,
+              undoController: widget.undoController,
+              keyboardType: widget.keyboardType,
+              textInputAction: widget.textInputAction,
+              textCapitalization: widget.textCapitalization,
+              style: style,
+              strutStyle: widget.strutStyle,
+              textAlign: widget.textAlign,
+              textDirection: widget.textDirection,
+              autofocus: widget.autofocus,
+              obscuringCharacter: widget.obscuringCharacter,
+              obscureText: widget.obscureText,
+              autocorrect: widget.autocorrect,
+              smartDashesType: widget.smartDashesType,
+              smartQuotesType: widget.smartQuotesType,
+              enableSuggestions: widget.enableSuggestions,
+              maxLines: widget.maxLines,
+              minLines: widget.minLines,
+              expands: widget.expands,
+              // Only show the selection highlight when the text field is
+              // focused.
+              selectionColor: focusNode.hasFocus ? selectionColor : null,
+              selectionControls: widget.selectionEnabled
+                  ? textSelectionControls
+                  : null,
+              onChanged: suggesting
+                  ? (value) {
+                      _sayWhenResting();
+                      widget.onChanged?.call(value);
+                    }
+                  : widget.onChanged,
+              onSelectionChanged: _handleSelectionChanged,
+              onEditingComplete: widget.onEditingComplete,
+              onSubmitted: widget.onSubmitted,
+              onAppPrivateCommand: widget.onAppPrivateCommand,
+              groupId: widget.groupId,
+              onSelectionHandleTapped: _handleSelectionHandleTapped,
+              onTapOutside: widget.onTapOutside,
+              onTapUpOutside: widget.onTapUpOutside,
+              inputFormatters: formatters,
+              rendererIgnoresPointer: true,
+              // The field shows the cursor.
+              mouseCursor: MouseCursor.defer,
+              cursorWidth: widget.cursorWidth,
+              cursorHeight: widget.cursorHeight,
+              cursorRadius: cursorRadius,
+              cursorColor: cursorColor,
+              selectionHeightStyle: widget.selectionHeightStyle,
+              selectionWidthStyle: widget.selectionWidthStyle,
+              cursorOpacityAnimates: cursorOpacityAnimates,
+              cursorOffset: cursorOffset,
+              paintCursorAboveText: paintCursorAboveText,
+              backgroundCursorColor: _backgroundCursorColor,
+              scrollPadding: widget.scrollPadding,
+              keyboardAppearance: keyboardAppearance,
+              enableInteractiveSelection: widget.enableInteractiveSelection,
+              selectAllOnFocus: widget.selectAllOnFocus,
+              dragStartBehavior: widget.dragStartBehavior,
+              scrollController: widget.scrollController,
+              scrollPhysics: widget.scrollPhysics,
+              autofillHints: widget.autofillHints,
+              autofillClient: this,
+              autocorrectionTextRectColor: autocorrectionTextRectColor,
+              clipBehavior: widget.clipBehavior,
+              restorationId: 'editable',
+              stylusHandwritingEnabled: widget.stylusHandwritingEnabled,
+              enableIMEPersonalizedLearning:
+                  widget.enableIMEPersonalizedLearning,
+              enableInlinePrediction: suggesting
+                  ? false
+                  : widget.enableInlinePrediction,
+              contentInsertionConfiguration:
+                  widget.contentInsertionConfiguration,
+              contextMenuBuilder: _contextMenuBuilder,
+              spellCheckConfiguration: spellCheckConfiguration,
+              magnifierConfiguration:
+                  widget.magnifierConfiguration ??
+                  (platform == defaultTargetPlatform
+                      ? RawTextField.defaultMagnifierConfiguration
+                      : _AdaptiveMagnifierConfiguration(platform)),
+              hintLocales: widget.hintLocales,
+            ),
           ),
         ),
       ),
     );
+
+    child = _mentions?.host.behind(this, child) ?? child;
 
     final int? semanticsMaxValueLength;
     if (_effectiveMaxLengthEnforcement != MaxLengthEnforcement.none &&
@@ -1890,6 +2240,19 @@ class _RawTextFieldState extends State<RawTextField>
         // Said as the field's name while the field is empty, as a
         // TextField's hint is.
         label: controller.value.text.isEmpty ? widget.hintText : null,
+        hint: switch (_suggested) {
+          null => null,
+          final words => RawWidgetsLocalizations.of(
+            context,
+          ).suggestionLabel(words.trim()),
+        },
+        customSemanticsActions: _suggested == null
+            ? null
+            : {
+                CustomSemanticsAction(
+                  label: RawWidgetsLocalizations.of(context).useSuggestionLabel,
+                ): _takeSuggestion,
+              },
         maxValueLength: semanticsMaxValueLength,
         currentValueLength: _currentLength,
         // A field in error says so on its own node, which on the web is
@@ -1950,6 +2313,23 @@ class _RawTextFieldState extends State<RawTextField>
       child: child,
     );
 
+    // In a one-line field the button keeps to the field, however long the
+    // words are.
+    Widget suggestionLine(Widget text) =>
+        suggesting &&
+            widget.maxLines == 1 &&
+            widget.suggestionButtonBuilder != null
+        ? SuggestionLine(
+            wordsEnd: _wordsEnd,
+            text: text,
+            button: AnimatedBuilder(
+              animation: _frameListenableOf(focusNode, controller),
+              builder: (context, _) =>
+                  _suggestionButton(context) ?? const SizedBox.shrink(),
+            ),
+          )
+        : text;
+
     final builder = widget.builder;
     if (builder != null) {
       child = AnimatedBuilder(
@@ -1960,7 +2340,7 @@ class _RawTextFieldState extends State<RawTextField>
             RawTextFieldDetails(
               editableText: child!,
               states: _states,
-              isEmpty: controller.value.text.isEmpty,
+              isEmpty: controller.value.text.isEmpty && _suggested == null,
               currentLength: _currentLength,
               maxLength: widget.maxLength,
               maxLines: widget.maxLines,
@@ -1970,10 +2350,11 @@ class _RawTextFieldState extends State<RawTextField>
               errorText: widget.errorText,
               semanticCounterText: _semanticCounterText,
               obscureText: widget.obscureText,
+              suggested: _suggested,
             ),
           ),
         ),
-        child: announced(child),
+        child: suggestionLine(announced(child)),
       );
     }
     final effectiveMouseCursor = WidgetStateProperty.resolveAs<MouseCursor>(
@@ -1995,11 +2376,29 @@ class _RawTextFieldState extends State<RawTextField>
           ignoring: widget.ignorePointers ?? !_isEnabled,
           // A tap anywhere in what the builder lays out reaches the field,
           // as a tap on a TextField's decoration does.
-          child: builder == null ? announced(gestures) : gestures,
+          child: builder == null
+              ? suggestionLine(announced(gestures))
+              : gestures,
         ),
       ),
     );
   }
+}
+
+// Keeps a key that moves the caret or deletes on from it out of the suggested
+// words: while they show, the caret is at the text's end already.
+class _StopAtTextEnd<T extends DirectionalTextEditingIntent> extends Action<T> {
+  _StopAtTextEnd(this.field);
+
+  final _RawTextFieldState field;
+
+  @override
+  bool get isActionEnabled => callingAction?.isActionEnabled ?? false;
+
+  @override
+  Object? invoke(T intent) => intent.forward && field._suggested != null
+      ? null
+      : callingAction?.invoke(intent);
 }
 
 /// A [RawTextField] in a form: a [RawFormField] of [String], so a
@@ -2107,6 +2506,9 @@ class RawTextFormField extends RawFormField<String> {
     SpellCheckConfiguration? spellCheckConfiguration,
     TextMagnifierConfiguration? magnifierConfiguration,
     List<Locale>? hintLocales,
+    String? suggestion,
+    TextStyle? suggestionStyle,
+    RawSuggestionButtonBuilder? suggestionButtonBuilder,
   }) : assert(initialValue == null || controller == null),
        super(
          initialValue: controller != null
@@ -2195,6 +2597,9 @@ class RawTextFormField extends RawFormField<String> {
                spellCheckConfiguration: spellCheckConfiguration,
                magnifierConfiguration: magnifierConfiguration,
                hintLocales: hintLocales,
+               suggestion: suggestion,
+               suggestionStyle: suggestionStyle,
+               suggestionButtonBuilder: suggestionButtonBuilder,
              ),
            );
          },

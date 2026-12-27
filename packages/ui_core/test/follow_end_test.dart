@@ -26,7 +26,7 @@ void main() {
   });
   tearDown(() => scroll.dispose());
 
-  Widget list(int rows, {bool still = false}) => _host(
+  Widget list(int rows, {bool still = false, double last = 50}) => _host(
     still: still,
     SizedBox(
       width: 200,
@@ -45,7 +45,10 @@ void main() {
           controller: scroll,
           children: [
             for (var i = 0; i < rows; i++)
-              SizedBox(height: 50, child: Text('row $i')),
+              SizedBox(
+                height: i == rows - 1 ? last : 50,
+                child: Text('row $i'),
+              ),
           ],
         ),
       ),
@@ -60,6 +63,57 @@ void main() {
     );
     await tester.sendEventToBinding(pointer.scroll(Offset(0, by)));
     await tester.pump();
+  }
+
+  // For a screen reader the browser scrolls an element of its own. As the list
+  // gets shorter it moves that to the new end, and reports it a frame late, in
+  // whole pixels.
+  for (final (how, ends) in [
+    ('after more came in', [450.0]),
+    ('from half way there', [475.0, 450.0]),
+  ]) {
+    testWidgets(
+      'the browser moving its own element to a shorter end is no reader, $how',
+      (tester) async {
+        const frame = Duration(milliseconds: 16);
+        final semantics = tester.ensureSemantics();
+        await tester.pumpWidget(list(10));
+        await tester.pumpAndSettle();
+        // The last row goes, at once or in two steps.
+        for (final end in ends) {
+          await tester.pumpWidget(list(10, last: end - 450));
+          await tester.pump(frame);
+        }
+        final short = scroll.position.maxScrollExtent;
+        expect(short, 250);
+        if (ends.length == 1) {
+          await tester.pumpWidget(list(14));
+          scroll.jumpTo(short + 1);
+        } else {
+          // The end it had on the way: past the end by now.
+          scroll.jumpTo(ends.first - 200 + 1);
+          await tester.pump(frame);
+          await tester.pumpWidget(list(14));
+        }
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(frame);
+        }
+        expect(scroll.offset, greaterThan(short));
+        await tester.pumpAndSettle();
+        expect(left(), 0);
+        expect(told, isEmpty);
+        // The same place again is the reader's own scroll.
+        scroll.jumpTo(short);
+        await tester.pumpAndSettle();
+        expect(scroll.offset, short);
+        expect(told, [false]);
+        semantics.dispose();
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.iOS,
+        TargetPlatform.android,
+      }),
+    );
   }
 
   testWidgets('it starts at its end and follows what comes', (tester) async {
@@ -205,6 +259,8 @@ void main() {
       double answer, {
       double? next,
       double height = 200,
+      double foot = 0,
+      bool single = false,
       bool still = false,
     }) => _host(
       still: still,
@@ -227,10 +283,9 @@ void main() {
                   ),
               ],
             ),
-            child: ListView(
-              controller: scroll,
-              padding: const EdgeInsets.only(top: 20),
-              children: [
+            child: () {
+              final padding = EdgeInsets.only(top: 20, bottom: foot);
+              final rows = [
                 for (var i = 0; i < 6; i++) const SizedBox(height: 50),
                 SizedBox(key: first, height: 50),
                 SizedBox(height: answer),
@@ -238,8 +293,19 @@ void main() {
                   SizedBox(key: second, height: 50),
                   SizedBox(height: next),
                 ],
-              ],
-            ),
+              ];
+              return single
+                  ? SingleChildScrollView(
+                      controller: scroll,
+                      padding: padding,
+                      child: Column(children: rows),
+                    )
+                  : ListView(
+                      controller: scroll,
+                      padding: padding,
+                      children: rows,
+                    );
+            }(),
           ),
         ),
       ),
@@ -282,6 +348,34 @@ void main() {
         await tester.pumpWidget(chat(700, still: still));
         await tester.pumpAndSettle();
         expect(left(), 0);
+        expect(told, [false, true]);
+      });
+    }
+
+    for (final single in [false, true]) {
+      testWidgets('it lets go for a hidden row, not for the padding below the '
+          'last${single ? ', one child' : ''}', (tester) async {
+        // Below the question at the top there is room for 130.
+        Widget answered(double answer) =>
+            chat(answer, foot: 40, single: single);
+        await tester.pumpWidget(answered(0));
+        await tester.pumpAndSettle();
+        await tester.pumpWidget(answered(120));
+        await tester.pumpAndSettle();
+        expect(left(), 30);
+        expect(find.text('back'), findsNothing);
+        // The lower half of a line, then of a row.
+        await tester.pumpWidget(answered(140));
+        await tester.pumpAndSettle();
+        expect(find.text('back'), findsNothing);
+        expect(told, isEmpty);
+        await tester.pumpWidget(answered(160));
+        await tester.pumpAndSettle();
+        expect(find.text('back'), findsOneWidget);
+        expect(told, [false]);
+        await tester.pumpWidget(answered(120));
+        await tester.pumpAndSettle();
+        expect(find.text('back'), findsNothing);
         expect(told, [false, true]);
       });
     }
