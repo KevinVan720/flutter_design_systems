@@ -249,6 +249,11 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   @override
   bool get barrierDismissible => _dismissOnBarrier;
 
+  /// Focus stays inside it: Tab from its last stop goes to its first.
+  @override
+  TraversalEdgeBehavior get traversalEdgeBehavior =>
+      TraversalEdgeBehavior.closedLoop;
+
   /// Nominal: the spring decides how long it takes ([createSimulation]).
   @override
   Duration get transitionDuration => const Duration(milliseconds: 300);
