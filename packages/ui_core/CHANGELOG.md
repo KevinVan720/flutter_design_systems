@@ -1,3 +1,16 @@
+## 3.16.0
+
+### Added
+
+- `RawAdaptiveShell.resizeToAvoidBottomInset`: the shell's body stands over the on-screen keyboard, as with Material's
+  `Scaffold`, for a design system whose shell is the page's frame.
+
+### Fixed
+
+- A page over `RawAdaptiveShell`'s bar hears how much of the on-screen keyboard reaches into it, not how high the
+  keyboard is: a page that made that room stood the bar's height too high. A page that took the bar's height off itself
+  takes it off twice until it stops. A page under the bar (`extendBody`) hears of no bar while the keyboard covers it.
+
 ## 3.15.0
 
 ### Added
