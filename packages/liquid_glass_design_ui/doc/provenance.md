@@ -89,6 +89,12 @@ simulator.
 | `GlassConfirmationDialog` | b_alert_frames, c0, c1, c2 |
 | `GlassConfirmationDialog.build` | b_alert_ax5, c2, b_alert_big, c0 |
 
+### animated_rows.dart
+
+| Declaration | Captures |
+| --- | --- |
+| `GlassAnimatedRows` | parts_kitrows (rows of a `UICollectionView` list added, deleted and moved), parts_rows (the same in a SwiftUI `List`) |
+
 ### app.dart
 
 | Declaration | Captures |
@@ -98,7 +104,7 @@ simulator.
 | `GlassBouncingScrollPhysics._quick` | b4_m, b5_rfphone, b5_frpad, b5_rfL |
 | `GlassPageRoute` | k_swipe |
 | `GlassPageRoute._swipeable` | k_swipe; its `maxFlingVelocity` lets through the thrown page, which leaves at about 9,300 points a second there |
-| `GlassHost.build`, the system bars' style | native_ios_phone/00_today_light, 01_today_dark (iOS's status bar takes its own ink with no style set); native_android_phone/00_today_light (Android's white icons on a light page without one) |
+| `GlassHost.build`, the system bars' style | native_ios_phone/00_today_light, 01_today_dark (the phone in the page's own mode; in the other one iOS draws the signs as the app says, so it is told); native_android_phone/00_today_light (Android's white icons on a light page without one) |
 
 ### background_extension.dart
 
@@ -151,6 +157,7 @@ simulator.
 | --- | --- |
 | `_GlassButtonState._darker` | f_ot |
 | `_GlassButtonState._content` | t_badgebar |
+| `_GlassButtonState._bordered` | bordered, bordered_held2 (iOS 27.2); SwiftUI's and AppKit's buttons drawn offscreen (macOS 27.3) |
 | `_Platter` | hover_all, tb_lone |
 
 ### charts.dart
@@ -221,6 +228,14 @@ platform: the chosen place is a pill that moves between the places, and a second
 The m_ captures hold a menu's window alone, without what lies behind it: its panel is (32, 32, 32) in all of them, light and dark, which no
 menu shows on a screen. Its measures were read from them, its material was not.
 
+### counter.dart
+
+| Declaration | Captures |
+| --- | --- |
+| `GlassCounter.stagger` | parts_count: three digits of 64 points set out 80 and 165 ms after the first |
+| `GlassCounter._width` | parts_swap: the spring of the width beside a word that changes |
+| `_Rolled` | parts_count: 1298 to 1299, 1299 to 1300, 1300 to 1298 at 64 points, both digits fitted in every frame |
+
 ### dim.dart
 
 | Declaration | Captures |
@@ -252,6 +267,7 @@ menu shows on a screen. Its measures were read from them, its material was not.
 | `_Entry` | b_edit, e0 |
 | `_Chevron.build` | b_hold_big |
 | `_Cell` | b_edit, e0_more |
+| `_deskRows`, `_deskGroupOf` | mac_edit |
 
 ### enter.dart
 
@@ -504,6 +520,7 @@ iPad, as on an iPhone, nothing marks a part before a press.
 | --- | --- |
 | `buttonReach` | p7: SwiftUI's `.glass` and plain buttons, UIKit's `.glass()` and `.plain()`, let go 70 to 76 points past the edge, across and up and down |
 | `rowReach` | p7: SwiftUI's List and UITableView rows, scrolling off, let go 0 to 2 points past the edge |
+| `barReach` | barreach: SwiftUI's toolbar button lets go 20 to 25 points past its circle, UIKit's bar button item 25 to 30, below and beside |
 
 ### progress.dart
 
@@ -588,6 +605,14 @@ iPad, as on an iPhone, nothing marks a part before a press.
 | Declaration | Captures |
 | --- | --- |
 | `GlassFeel.standard` | none of its own: it leaves every spring as the parts' own captures give it |
+
+### swap.dart
+
+| Declaration | Captures |
+| --- | --- |
+| `GlassSwap._fade` | parts_swap, parts_swap_mac: the word beside "Copy" as it turns into "Copied" goes over on a spring of 158 (macOS) and 179 (iOS) |
+| `_Together` | parts_swap: the letters "Copy" and "Copied" share stay as dark as they are while the words cross |
+| `GlassSwap._replace` | parts_swap (play to pause: handed over after 205 ms, at rest after 430), parts_swap_mac |
 
 ### tab_bar.dart
 
@@ -694,6 +719,8 @@ part Apple doesn't make, from our own sketches.
 | --- | --- | --- | --- |
 | app.dart | `GlassPageRoute._dragUpdate`, the 4 points | Ours: a finger at the edge takes the page once it has gone 4 points back, and more sideways than up or down |  |
 | app.dart | `_deep`, `_deepFinger`, `_phone` | Apple's: a fit to four films of deep pulls on lists, two on an iPhone and two on an iPad; 956 is the iPhone list's length the shares are taken of | b4_m, b5_rfphone, b5_frpad, b5_rfL |
+| animated_rows.dart | `_motion` | Apple's: rows added, deleted and moved go on one critically damped spring of stiffness 444 (mean error .5 % of the way over three changes), and a new row fades in with it | parts_kitrows |
+| arriving_text.dart | `motion`, `_Clearing` | Our design: Apple's own text that arrives can't be filmed in a simulator. A word clears out of a blur of a sixth of its line's height in .35 s |  |
 | avatar.dart | `_hues`, `gap` | Our design: option A of sketch sheet E1 (Apple has no avatar part) |  |
 | bar.dart | `GlassNavigationBar.largeHeightOf` | Apple's: at the third accessibility size what follows a large title starts as far under it as without: the first card 9.7 lower on an iPhone 17 Pro, 9.5 on an iPad Pro 11-inch. Ours grows by its line | p_large, p_large_ax, i_large, i_large_ax |
 | bar.dart | `GlassNavigationBar.titleInRow`, `_stays` 4, `_leastLarge` .6, .25 s | Apple's (`toolbarTitleDisplayMode(.inlineLarge)`), an iPhone 18 Pro 402 wide: the title's capitals are 24.3 high with their middle on the buttons' (84.2), 16 from the side; the page starts where it does under a small title. It doesn't go with the page, nor down with one pulled down. Still large with the page 3 points up, at 6 it fades out where it stands and the small one fades in, both in .25 s and easing out (half after .08 s, nine tenths after .18 s), and the other way round back at the top. The small one is in the middle with no button or one, at the start beside three or where it is too long for the middle. A long large title shrinks to .6 of its size (capitals 14.7 high), then is cut 12 before the buttons' glass. At the largest text it grows by .11 and the small one from 17 to 21. With `toolbarMinimizationBehavior(.onScrollDown)` the whole bar goes and comes back with the large title | inrow_rest, inrow_move, inrow_pull, inrow_go, inrow_ret |
@@ -704,6 +731,7 @@ part Apple doesn't make, from our own sketches.
 | bar.dart | `_Rises` | Apple's: meanwhile the list goes up 54 points on a spring of .34 s, damping .81, .7 past its end, with Reduce Motion too (mean error .3 to .4 points over four films), and comes back down from one picture to the next. Scrolled 30 or 573 points it goes the same way and keeps its place; coming down while scrolled: not filmed | s_bottom, s_min, s_scrolled |
 | bar_flight.dart | `_Piece._spring`, `_wait` .092 and .056, `_time` .24, `BarFlight._push` | Apple's, read off the film picture by picture: a bar's buttons stay in their places as another page comes in. Each group's glass goes to the width and place of the one that stands in its place on that page, on a spring of stiffness 289 damped at .7 (.37 s), .092 s after the page at the top and .056 s after it at the foot; signs that aren't on both pages blur into one another | push_same, push_other, push_without |
 | bar_flight.dart | `_Piece._show` | Apple's, read off films at full speed, four times each way: a group that only one of the two pages has goes as the others in its bar set off, critically damped at 50 a second, and comes .045 s after them, there .17 on by 1 - (1 - t)²; so the back button, one beside the title and one at the foot, on the way there and back. Ours beside it within 15 ms. Slowed ten times Apple's comes sooner, as part of its wait isn't slowed with it. After a finger lets go of the page Apple's sets off some .03 s sooner; ours goes as after a tap | quick2 |
+| bar_flight.dart | `BarFlight._fadeTabs`, .1 s | Apple's, read off films at full speed: a tab bar whose page another one covers stays where it is over both pages. Its icons are gone in the first picture and its glass a tenth of a second later; here one fade that is nearly all at the start. On the way back it is there whole from the first picture, under a finger too, and where the finger lets the page go home it fades again once that is there. A tab bar that stays on the opened page doesn't move at all: both pages pass under it | stpush, stay |
 | bar_flight.dart | `_Swell`, the .2 of a group by itself | Apple's: 44 high swells to 53 on the way and 48 to 57.6; a group without another half goes and comes 1.2 times as large, fading | push_same, push_without |
 | bar_flight.dart | `_give` .48, `_signsGive` .5 | Apple's: while a finger takes the page back only the inner edge of a group gives, by .48 of what its width would change, and its signs by half of that; at the foot it gives nothing where there is a search | push_swipe, pv_swipe |
 | bar_flight.dart | `BarFlight._near` 12.5, `_Piece._speck` .22 | Apple's: a group without another half that stands 12 points or less from glass that has one doesn't fade. It goes into that, down to .22 of its height, or comes out of it | ps_tools, ps_search, pt_start, pt_end, pt_min, pw_field |
@@ -715,6 +743,27 @@ part Apple doesn't make, from our own sketches.
 | carousel.dart | `_inset`, `_gap` | Our design: Carousel A of sketch sheet E3 |  |
 | carousel.dart | `_dots` | Our design: Carousel A of sketch sheet E3; the other pages' dots take the words' colour at 25 %, 40 % with more contrast |  |
 | carousel.dart | `_name` | Our design: Carousel A of sketch sheet E3, the name under a picture in 15 points |  |
+| board.dart | `_phone`, `_pad`, `_mac`, `_between`, `_card`, `_macCard` in the light | Apple's: Reminders shown as columns, read off the pictures of Apple's guides for iPhone, iPad and Mac, so a point out at most: columns of 307, 225 and 200, 17, 20 and 16 apart, cards 38 and 32 high with one line, 8 apart, with corners of 12 and 8 | support.apple.com, Reminders, 25 December 2026 |
+| board.dart | the colours in dark mode, how a card lifts, the place it would go to | Our design: Apple's pictures show neither |  |
+| code_block.dart | every other number | Our design, on the system's fills and its fixed-width type: Notes, which has a block of the kind, isn't in a simulator |  |
+| code_block.dart | `_size` | 13, Apple's Footnote, on a phone as on a Mac: some forty characters a line of a phone |  |
+| confirm.dart | `_high`, `_macHigh`, `_inside`, `_behind` | The proportions of the slide that stops an iPhone's alarm (iOS 26.1: 356 by 104, its knob 4 inside, its words 11 behind the knob), at the height of a control in a page: Apple offers apps none | press screenshots, 25 December 2026 |
+| confirm.dart | `_back`, `_runs`, `_rests`, `GlassHoldToConfirm` | Our design: the alarm can't be filmed in a simulator, and Apple has no button that fills |  |
+| counter.dart | `_each`, `stagger`, `_fade`, `_slide`, `_travel`, `_blur`, `_least` | Apple's: fitted to three changes of SwiftUI's numeric text, light, 64 points. A digit fades, shrinks to .4 and blurs by .185 of its size on a critically damped spring of 348, and goes .43 of its size up or down on one of 235 with a damping ratio of .53; each sets out 85 ms after the one before it (mean error 1.3 %) | parts_count |
+| follow_end.dart | its place, 36 and 28 across | Ours: Messages in the simulator (iOS 27.2) showed no way back to the newest message however far up its 45 messages it was scrolled; the key is a round key of glass as in our bars |  |
+| fields.dart | `_suggested` | Apple's: the grey of iOS's predictions, #8E8E93 in light and dark mode, there and gone within a frame. Tab and the key behind the words are ours: Apple takes a prediction with Space, which a whole sentence can't be | screen recordings, iPhone 17 Pro simulator, iOS 27.2, 25 December 2026 |
+| image_viewer.dart | `_opens`, `_closes`, `_turns`, `_zooms`, `_clears`, the bars, the strip, 40 between two pictures | Apple's: Photos | screen recordings, iPhone 17 Pro simulator, iOS 27.2, 25 December 2026 |
+| image_viewer.dart | a Mac's sizes, the buttons at the sides and those that zoom, the caption | Our design: Photos on a Mac is a window of its own |  |
+| lists.dart | `_TableRowState._comes`, `_goes`, the arrow's place and turn | Apple's: SwiftUI's Table with rows that disclose others. On an iPhone the arrow is at the end, a disclosure's in the ink, its point under the end of the line, and turns once the rows are still; what is inside is 20 further in and comes out on a spring of 259 ms, goes back on one of 300. On a Mac the arrow is 9 before the words, turns at once, and a level is 13 | screen recordings, iPhone 17 Pro simulator, iOS 27.2, 25 December 2026; a window of our own on macOS |
+| lists.dart | the arrow of a wide table on an iPad | As a Mac's; Apple's wasn't seen |  |
+| mentions.dart | a Mac's rows, corners and insets | Apple's: the suggestions under a text field, 22 high, 36 with a second line | WWDC24, session 10124 |
+| mentions.dart | a phone's and an iPad's list | Our design, on the rows of our menus of glass: iOS has none. The piece is coloured words, as a tag in Notes |  |
+| parts_meter.dart | `_high`, `_between`, `_dot`, `_free`, the names under the bar | Apple's: iPhone Storage in Settings | support.apple.com, 25 December 2026 |
+| parts_meter.dart | `_macHigh`, `_macLine`, the callout | Apple's: the Finder's bar for a phone, with the pointer on it: 20 high, corners of 4, a callout 39 high whose tail takes the bar's colour | support.apple.com, 25 December 2026 |
+| parts_meter.dart | how the others stand back while one is picked | Our design: an iPhone's bar doesn't answer |  |
+| sound_bars.dart | `_each`, `_wide` | Our design: Voice Memos isn't in a simulator |  |
+| swap.dart | `_fade`, `_replace` | Apple's: a critically damped spring of 158 on macOS and 179 on iOS, 170 here for both; a symbol .43 s on iOS and .45 on macOS | parts_swap, parts_swap_mac |
+| work_mark.dart | the signs, `line` | Apple's: the check, the question mark, the exclamation mark and the pause as large in their disc, and as thick, as those of SF Symbols at 24 points; the ring as thick as theirs. The turning arc, and the way from one state to the next, are our design | parts_marks |
 | change.dart | `duration` | Apple's: light and dark change over in .49 s on iOS 27.2 | screen recordings, simulator, 15 December 2026 |
 | style.dart | `GlassStyle.ice`: frost 2, thickness .4, rim light .75, shadow .8, milk .6, rim softness .8 | Ours, after ice: milky and matt, as rime with its air bubbles, so that nothing behind it keeps an edge; it bends less than glass, as ice's refractive index (1.31) is below glass's (about 1.5); a soft glow at its rim |  |
 | style.dart | `GlassStyle.ice`: rigidity 1.4, bounciness 0, stickiness 0, growth 0 | Ours, after a solid: quick, never swinging past its place; it keeps its place and size under a finger and answers it with light |  |
@@ -724,11 +773,15 @@ part Apple doesn't make, from our own sketches.
 | glass.dart | `keepInside`, `pageRoom`: 4 points in from the page's edges, eased over the last 6 | Ours: glass, and a tab bar's lens, of a style that moves in its own way stays on the screen however a finger grows or pulls it; Apple's glass moves as measured |  |
 | style.dart | `FeelSprings.damping`'s .08 and 1.02 | Ours: the least damping ratio a bouncy feel goes to, and a little past critical for a feel with no bounce; a feel of 1, 1, 1 is Apple's springs unchanged |  |
 | style.dart | `GlassSettings`: style, tint amount and glass for the parts in it, starting no page | Ours: Apple sets glass view by view (`glassEffect(_:in:)` with `Glass.regular`, `.clear`, `.identity`; `buttonStyle(.glass)` beside `.bordered`); here one widget for every part |  |
-| change.dart | A part off glass: the colours of glass with Reduce Transparency (`GlassLaws.plain`), opaque (`GlassLaws.opaque`), no picture of the page | Ours, after Apple's Reduce Transparency; Apple's `.bordered` and `.borderedProminent` faces for buttons are not measured yet |  |
+| change.dart | A part off glass: the colours of glass with Reduce Transparency (`GlassLaws.plain`), opaque (`GlassLaws.opaque`), no picture of the page; a button's face of its own (`GlassLaws.face`) | Ours, after Apple's Reduce Transparency; a button's after Apple's `.bordered` and `.borderedProminent` (see button.dart) |  |
+| button.dart | `_GlassButtonState._bordered`: a button's face off glass | Apple's: on an iPhone SwiftUI's `.bordered` is (120, 120, 128) at .16 in the light and .32 in the dark, 233, 233, 235 over white and 38, 38, 41 over black, its words the accent (#0088FF, #0091FF), and `.borderedProminent` the accent, opaque, with white words. Held, in the light a quarter of the way to white with the words at .75 over it; in the dark the grey a twentieth of the way and its words a tenth, a colour a fifth under words at .75. Off, the grey with words of 194, 194, 197 and 82, 82, 87, prominent too. On a Mac black at .078 in the light (235 on white) and white at .078 in the dark (48 on 30), with words of black and of white at .85, not the accent, and Delete not red; held a tenth of the way to black in the light and to white in the dark (AppKit's push button held, which has SwiftUI's fill at rest); off 245 and 38 under words at .25, a colour at .69 under white at .5. Ours: opaque, where Apple's lets the page through: the grey Apple's makes over what it lies on where the package knows that (ground.dart: a card, a list's card, a column off glass, a page of the app's colour) and it is about as light as a light page (luminance over .7) or as dark as a dark one (under .05), else over white and black (30 on a Mac) | own SwiftUI probe, iOS 27.2 simulator; SwiftUI and AppKit drawn offscreen on macOS 27.3; 25 December 2026 |
+| button.dart | `_macFlatSmall`, `_macFlatMedium`, `_macFlatLarge`, `_flatCorner`: a Mac's button off glass is 20, 24 and 28 high with corners of 5 and 6 and round ends | Apple's: SwiftUI's `.bordered` and `.borderedProminent` in the small, regular and large control size are 20, 24 and 28 high; an edge of 5.0 and 6.0 fits their corners within .04 of a point, and the large one is a capsule; "Open" is 49, 57 and 61 wide | drawn offscreen on macOS 27.3 at 8 pixels a point, 26 December 2026 |
+| button.dart | `_across`: a round button off glass is drawn 34.7 wide on an iPhone and 24 on a Mac, its sign 20 and 15.5: the star of cupertino_icons is as wide as Apple's then | Apple's: SwiftUI's round `.bordered` button is 34.7 wide with its star 18.7 wide on an iPhone; on a Mac it goes by its sign, 21 wide for a plus, 23 to 25 for most and 24 for a star 14.3 wide. Ours: one size for all signs, so that a row of them is even, in the room a round button of glass takes | own SwiftUI probe, iOS 27.2 simulator, 25 December 2026; drawn offscreen on macOS 27.3, 26 December 2026 |
+| press_reach.dart | `barReach` 25 | Apple's: a finger slid off a bar's button, held and lifted, acts 20 points below and 15 beside the 45-point circle of SwiftUI's toolbar button and not at 25 and 20; 25 beyond the circle of UIKit's bar button item, not 30; nothing acts 40 or more past either | own SwiftUI and UIKit probe, iOS 27.2 simulator, the app's own log of 20 slides, 25 December 2026 |
 | laws.dart | `GlassLaws.opaque`: a column off glass grey 228 in the light, 38 in the dark, under a sidebar's cool tint 228, 233, 237 and 39, 43, 47 | Ours, not Apple's: what a sidebar's glass shows over Stint's page (255 in the light, 30 in the dark), so that it stands apart from the page |  |
 | lens.dart | The chosen tab's mark off glass: 237 in the light, black in the dark | As our glass draws it with Reduce Transparency, after Apple's |  |
-| bar.dart | Off glass a bar's button in a colour of its own keeps it, flat (`strongTint`), and one in a sidebar's head (`BarButtons`) has no background | Ours: Apple's `hidesSharedBackground` leaves a plain bar button bare; how a prominent one looks off glass is not measured yet |  |
-| bar.dart | A `GlassButtonGroup` off glass has no background | Apple's `UIBarButtonItem.hidesSharedBackground` and SwiftUI's `sharedBackgroundVisibility(.hidden)`, not filmed yet |  |
+| bar.dart | Off glass a bar's button in a colour of its own keeps it, flat and opaque and as deep as the app's colour (deeper only for more contrast), and one in a sidebar's head (`BarButtons`) has no background | Ours, after Apple's `.borderedProminent`: how a prominent bar button looks off glass is not measured |  |
+| bar.dart | A `GlassButtonGroup` off glass has no background | Apple's: with SwiftUI's `sharedBackgroundVisibility(.hidden)` a bar's button is its sign alone, no circle, in the light and in the dark; UIKit's `hidesSharedBackground` not filmed | own SwiftUI probe, iOS 27.2 simulator, 25 December 2026 |
 | group.dart | Glass of other settings stands apart; a union takes the first one's settings | Ours, as clear beside regular glass; the union as Apple's `glassEffectUnion` takes the first one's glass |  |
 | laws.dart | `GlassOptics`: thickness times the lens's depth (at most .7 of the glass's half side) and its square root times the bevel's width (at most .32); frost times the detail blur and the take-up of detail; clarity towards an untoned page (above 0) or a flat tone (below); rim light times the rim's line and glow, on a large pane only 1 - `thin` of the way (`_lit`); shadow times its amount; milk that much of the way to one even tone, .955 in the light and .3 in the dark (`tone`); rim softness takes .85 of the line's strength, gives the glow half as much again over a width .8 greater, and fades the hairline outside the rim by .6 | Ours: each lever scales one of the measured laws, so that 1 (0 for clarity, milk and rim softness) is that law unchanged; a large pane keeps Apple's light on its rim, so that its edge shows no band of its own |  |
 | laws.dart, pane.glsl | `GlassLaws._rimTakes`: towards the clear end of the Tint Amount, the take-up of detail at the very edge goes two fifths of the way that of the glass inside it goes, over the outer three fifths of the bevel; from the default on it is the glass's own | Measured: Apple's tab bar on an iPhone 17 Pro simulator at Tint Amount 0, 25 and 50 %, over the same list at the same place as ours, a title right at its top edge: the detail of the words its top rim shows mirrored, ours 0.98 to 1.12 times Apple's at each |  |
@@ -779,6 +832,7 @@ part Apple doesn't make, from our own sketches.
 | desk_menu.dart | `_accent`, `_strongAccent` | Apple's: the capsule of the chosen row, (52, 120, 246). Ours: with more contrast a step darker | a screenshot of a pop-up button's menu, macOS 27 |
 | desk_menu.dart | the panel in `_Panel.build` | Apple's: a Mac's menu is regular glass. Over a page of (30, 30, 30) it is (58, 58, 58) to (59, 59, 59), over white (253, 253, 253), and the page's words come through it blurred. Labels at 85 % of the ink; a separator at 10 % in the light, 14 % in the dark | p_sort_l, p_sort_d: a menu captured with the window under it, macOS 27.2 |
 | desk_menu.dart | `_off`, `_signGap`, `_keyGap`, `_keyWide`, `_signSide`, `_ErasePainter` | Apple's: over a photograph the words that are on cover 85 % of what is behind them, those that are off and every shortcut 24 to 29 %, light and dark. Signs and letters 9.5 high; ⌘ 9.5 wide, ⇧, ⌥ and ⌫ 10.5 to 11, their middles 13.5 to 14 apart; the last key's middle, ⌫ too, 24 to 24.5 from the trailing side. Our panel at the same places is 0 to 9 levels off the Mac's in the light, up to 24 darker in the dark | macrun 18_menu, 24_dark_menu: a menu over a photograph in our own window, recorded on screen, macOS 27.3, two pixels a point |
+| desk_menu.dart | the line of a row's words, check and keys | Apple's: the middle of the capitals half a point under the row's, in every row, light and dark (117 to 135 and 165 to 183 of two pixels a point, ours the same) | p_sort_l, p_sort_d, macrun 18_menu, 24_dark_menu |
 | desk_menu.dart | `_off`, `_strongShortcut` | Apple's: a shortcut is as pale as the words of a row that is off, 25 %. Ours: with more contrast 60 % | macrun 18_menu, 24_dark_menu, as above |
 | desk_menu.dart | `DeskAnchor.over`, `_before`, `_Panel.least` | Apple's: the menu of a pop-up button lies over it, the row checked over the button's words, as wide as the button and 12.5 before it. Its panel is (80, 81, 81) over a page of (38, 39, 39) with buttons of (52, 53, 53), a light line on its rim | a screenshot of VoiceOver Utility on macOS 27, dark, two pixels a point, 2026-12-22: a button 159.5 by 24, its menu 160 by 82 |
 | laws.dart | `GlassLaws.lightest` | Ours: under a menu's small white words dark glass gives back .112 of the light at the most, so that they read well over a white page or a bright photograph; up to two thirds of that it is as it was. Clear glass under white words and symbols at .15 by the page around, with .177 for small bright points; it gives up its own haze first and then darkens the page evenly in its own colours: Apple's stays as it is under them, whatever the page and while it moves, and its Human Interface Guidelines ask the app for a dark layer of 35 % over bright content | ct_light, ct_dark, ct_move |
@@ -789,6 +843,8 @@ part Apple doesn't make, from our own sketches.
 | edit_menu.dart | `_off` | Apple's: the capsule 15 under the selection's line | b_edit |
 | edit_menu.dart | `GlassEditMenuItem._select`, `_Glyph.word` | Apple's: at a caret in some text the menu offers Select, then Select All; Select takes the word there. Ours: the mark, a word between the two knobs of its selection; and no AutoFill, for which Flutter offers nothing | m9field: the side-by-side app's ninth scene, 26 December 2026, iPhone Air simulator, iOS 27.2 |
 | edit_menu.dart | `systemEditItems`, `_Selects._menuAgain` | Apple's: after Select and after Select All what is selected has its two knobs, and the menu is there again with what can be done with it. On an iPhone a field shows iOS's own menu, filled by Flutter: both entries are ours in it | sel: the side-by-side app's ninth scene, 26 December 2026, iPhone Air simulator, iOS 27.2 |
+| edit_menu.dart | `_deskRows`, `_editGroup`, `_otherGroup`, `_deskGroupOf` | Apple's: the menu AppKit gives a right-click in an `NSTextField`, an `NSTextView`, a selectable label and an `NSSecureTextField`, read with `NSView.menu(for:)` in a window that was never shown, macOS 27.3. Look Up and Translate, Search With Google, Cut Copy Paste (with Paste and Match Style), Share… are groups of their own; Cut, Copy and Paste are grey where they can do nothing, Paste with nothing to paste and in words that can't be changed; a selectable label has Copy alone; a secure field Cut, Copy, Paste, Delete and Select All with no lines. What Flutter can't carry out is left out. No marks: from macOS 27 on AppKit "will typically hide images" of a menu's items | mac_edit; `NSMenuItem.image` in AppKit's public header, macOS 27 SDK |
+| edit_menu.dart | `_list` | Apple's documentation: on an iPad a secondary click makes `UIEditMenuInteraction` show a context menu, where `presentEditMenu(with:)` shows an edit menu. Not filmed | UIKit's reference for `UIEditMenuInteraction`; WWDC22, "Adopt desktop-class editing interactions" |
 | fields.dart | `_black`, `_white` | Black and white, named for reading |  |
 | step_pane.dart, fields.dart | `_trough`, `_held`; the minus and plus 13 long, 1.75 thick (`_glyph`) | Apple's: over a photograph the stepper is .914 of the page and (5.1, 4.9, 6.1) in the light, .92 and (18.1, 18, 19.2) in the dark, within .8 of 255 over 750 places; over white 238, over black 18. With more contrast, and held, as strong as Apple's over 242 and black | the side-by-side app's fourth scene, 26 December 2026, iPhone Air simulator, iOS 27.2 |
 | step_pane.dart | `_divider` | Apple's public tertiary label colour, with its Increase Contrast values, as the stepper's divider shows it | sys_colors2; the stepper stills of the tw set |
@@ -985,6 +1041,7 @@ part Apple doesn't make, from our own sketches.
 | toolbar_search.dart | `_near`, `_Spring`, `_Move.lens`, `_Move.words`, `_Led`, the lens's 1.28 on the button | Apple's: SwiftUI's own search in the bar at the foot of an iPhone Air (iOS 27.2 simulator, 420 by 912), as a field and as a button, every place read 60 times a second beside a film: one critically damped spring of .22 s for place and width, within 3 points of 327 at every reading; the other buttons grow to 1.2 and fade on it. Ours stays on the keyboard, where Apple's runs 55 to 70 ms behind it, partly under it | s_bottom, s_min, s_bottomlast, s_minlast, s_alone, s_minalone |
 | toolbar_search.dart | `_Move._tick`, 1815, .803 and 30.8 | A fit to four of Apple's runs, mean error .84 points: the glass that turns from a button into a field swells from 48 to 57.6 and settles by way of 47.2 | s_min, s_minlast |
 | toolbar_search.dart, motion.dart | `_Move._dark` .97, `afterglow` | Apple's: the light of the finger that opened the search is on all of the field as it goes up, and gone from one picture to the next: at 96 to 97 per cent of the way out of a button, at 99.7 out of a field (164/236/252 against 160/221/253 before; ours 165 to 172/237/255) | s_bottom, s_min |
+| toolbar_search.dart | `_Move._patience` .08, `_SearchRowState._focusChanged` | Ours, after Apple's: its search shows its first picture 84 to 152 ms after the command (four runs). Flutter draws nothing while an iPhone brings its keyboard up, some 70 ms, so what sets off before that stops on its way. It waits for the keyboard, .08 s at most where none comes, and the page is told as it sets off | the pictures a second of our own test app on an iPhone, 26 December 2026 |
 | toolbar_search.dart, presence.dart | `_Led.sign`, .55 and 16 | Apple's: out of the button's field the other buttons' signs grow from about .55 of their size in step with the field's way (.64 at 20 per cent, .75 at 36, .8 at 52, .89 at 75, .95 at 88), about a point some 16 points up and to the left of the glass's middle (14.6 to 18). Mirrored from right to left: ours, not filmed | s_min |
 | toolbar_search.dart | `GlassToolbarSearch.width` 240, `_Stretch._more` 40 | Apple's: a search at the end of an iPad's bar at the top, 44 high, 240 wide and 280 in use, upright and on its side (iPad Pro 11-inch simulator, iPadOS 27.2, 834 by 1210). On a Mac 240 throughout is ours, not measured | p_pad, p_padmin, q_empty, q_min_empty, q_min_row |
 | toolbar_search.dart | `_Stretch._opens`, `_Stretch._closes` | Apple's, read off the film's pictures: field and button open on a spring of .39 s damped at .77, within 2.5 points of 40; the button takes the field in on one of .41 s damped at .88; the field gives its 40 points back from one picture to the next | p_pad, p_padmin, q_empty, q_min_empty, q_min_row |
@@ -1130,6 +1187,9 @@ Interface Guidelines. The glass itself, its colours and its motion are the same 
 | `GlassDatePicker` | 26 high in a box, 24 in a capsule when asked | AppKit's field |
 | `GlassPopover`, `GlassHoverCard` | corners of 20 | ours |
 | `GlassCommandPalette` | rows 28, words 13, corners of 20 | ours |
+| `GlassCodeBlock` | words of 13 in the fixed-width type, corners of 10 | ours |
+| `GlassFollowEnd` | a round key of 28 | ours |
+| `GlassWorkMark` | 16 across | ours: AppKit's small round progress indicator is 16 |
 | `GlassToaster` | 36 high, words 13 | ours: a Mac has none |
 | `GlassChip`, `GlassTag`, `GlassKeyCap` | 24 with words of 12, 18 with words of 11, words of 11 | ours |
 | `GlassPagination` | steps and capsule 36, places 28 high, words of 13 | ours |
@@ -1157,3 +1217,7 @@ Where ours knowingly differs from Apple's.
   is measured.
 - An alert's answers, a progress's steps, a timeline's moments and messages are let go at their own edge as rows are, so that a press slid
   on to the next one chooses neither. Not measured.
+- A field's menu on a Mac has only the rows Flutter can carry out. AppKit's has Translate, Paste and Match Style, Writing Tools,
+  Spelling and Grammar, Substitutions, Transformations, Speech and, in a text view, Font as well (mac_edit).
+- After a right-click in a field Flutter keeps where it was (`RenderEditable.lastSecondaryTapDownPosition`) and opens every later menu of
+  that field there. A finger's long press after a right-click in the same field then gets a pointer's menu, on a page used with both.

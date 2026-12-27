@@ -21,6 +21,7 @@ import 'glass.dart';
 import 'laws.dart';
 import 'menu_item.dart';
 import 'menu_panels.dart';
+import 'over_all.dart';
 import 'resize.dart';
 import 'rows.dart';
 import 'submenu.dart';
@@ -164,7 +165,8 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
   bool get showing => _open;
 
   @override
-  RenderObject? get subGround => Overlay.of(context).context.findRenderObject();
+  RenderObject? get subGround =>
+      overlayOver(context).context.findRenderObject();
 
   @override
   UnfoldSide? get order => widget.fixedOrder ? null : _side;
@@ -199,7 +201,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
   }
 
   void _openDesk({required bool keys}) {
-    final overlay = Overlay.of(context).context.findRenderObject(),
+    final overlay = overlayOver(context).context.findRenderObject(),
         asker = widget.underAsker
             ? GlassUnfold.asking?.findRenderObject()
             : null,
@@ -259,6 +261,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
     final wide = wideMenus(context);
     return RawPopover(
       controller: _desk,
+      useRootOverlay: goesOver(context),
       trigger: RawPopoverTrigger.manual,
       blockSemantics: true,
       consumeOutsideTaps: true,
@@ -279,20 +282,22 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
       },
       overlayBuilder: (context, _) => _deskAt == null
           ? const SizedBox.shrink()
-          : deskStage(
-              context,
-              // The app's size of text, not the cap of a bar the button is on.
-              MediaQuery(
-                data: MediaQuery.of(context)
-                    .copyWith(textScaler: glassScreenText(context)),
-                child: DeskMenu(
-                  items: _items,
-                  anchor: _deskAt!,
-                  onClose: _closeDesk,
-                  brightness: widget.brightness,
-                  label: widget.semanticLabel,
-                  keys: _deskKeys,
-                  held: _held,
+          : OverScreen(
+              builder: (context) => deskStage(
+                context,
+                // The app's size of text, not the cap of a bar the button is on.
+                MediaQuery(
+                  data: MediaQuery.of(context)
+                      .copyWith(textScaler: glassScreenText(context)),
+                  child: DeskMenu(
+                    items: _items,
+                    anchor: _deskAt!,
+                    onClose: _closeDesk,
+                    brightness: widget.brightness,
+                    label: widget.semanticLabel,
+                    keys: _deskKeys,
+                    held: _held,
+                  ),
                 ),
               ),
             ),
@@ -362,6 +367,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
   ) {
     return OverlayPortal(
       controller: _over,
+      overlayLocation: placeOver(context),
       overlayChildBuilder: (context) => wide
           ? Stack(children: subsBeside(dark, strong))
           : Submenu(

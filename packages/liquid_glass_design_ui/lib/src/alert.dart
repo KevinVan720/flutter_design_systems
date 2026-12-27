@@ -21,6 +21,7 @@ import 'glass.dart';
 import 'hover.dart' show hoverShown;
 import 'motion.dart';
 import 'nav.dart' show PlainPress, offWordsAt;
+import 'over_all.dart' show navigatorOver;
 import 'own_keyboard.dart';
 import 'popover.dart';
 import 'press_reach.dart';
@@ -788,7 +789,7 @@ class _SuggestsState extends State<_Suggests> {
 /// starts in a field the alert holds, else on no answer, as on an iPhone: Tab reaches the first. A screen reader hears an alert called by
 /// [title].
 ///
-/// It is laid in the [Navigator] of [context]; the future ends once an answer has been chosen, as the alert starts to go.
+/// It is laid in the [Navigator] of [context], or in the outermost one where that is in a [Navigator] under a tab bar or the like; the future ends once an answer has been chosen, as the alert starts to go.
 ///
 /// ```dart
 /// showGlassAlert(
@@ -809,7 +810,7 @@ Future<void> showGlassAlert(
   required List<GlassAlertAction> actions,
   Brightness? brightness,
 }) async {
-  final navigator = Navigator.of(context);
+  final (navigator, look) = navigatorOver(context);
   final dark =
       (brightness ?? MediaQuery.platformBrightnessOf(context)) ==
       Brightness.dark;
@@ -834,31 +835,33 @@ Future<void> showGlassAlert(
     ),
     motion: _comes,
     closeMotion: _goes,
-    builder: (context, details) => TintWhile(
-      dim: dim,
-      animation: details.animation,
-      child: _Shown(
+    builder: (context, details) => look(
+      TintWhile(
+        dim: dim,
         animation: details.animation,
-        child: GlassAlert(
-          title: title,
-          message: message,
-          content: content,
-          brightness: brightness,
-          actions: [
-            for (final a in actions)
-              GlassAlertAction(
-                label: a.label,
-                destructive: a.destructive,
-                cancel: a.cancel,
-                preferred: a.preferred,
-                onPressed: a.onPressed == null
-                    ? null
-                    : () {
-                        chosen = a;
-                        details.close();
-                      },
-              ),
-          ],
+        child: _Shown(
+          animation: details.animation,
+          child: GlassAlert(
+            title: title,
+            message: message,
+            content: content,
+            brightness: brightness,
+            actions: [
+              for (final a in actions)
+                GlassAlertAction(
+                  label: a.label,
+                  destructive: a.destructive,
+                  cancel: a.cancel,
+                  preferred: a.preferred,
+                  onPressed: a.onPressed == null
+                      ? null
+                      : () {
+                          chosen = a;
+                          details.close();
+                        },
+                ),
+            ],
+          ),
         ),
       ),
     ),

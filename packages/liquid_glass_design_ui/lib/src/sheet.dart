@@ -19,7 +19,8 @@ import 'package:ui_core/ui_core.dart'
         RawPopoverPadding,
         RawPopoverPlacement,
         RawPopoverTrigger,
-        RawWidgetsLocalizations;
+        RawWidgetsLocalizations,
+        rawFocusInView;
 
 import 'bar.dart' show GlassNavigationBar;
 import 'change.dart';
@@ -27,10 +28,12 @@ import 'concentric.dart';
 import 'dim.dart';
 import 'enter.dart';
 import 'glass.dart';
+import 'ground.dart';
 import 'hand.dart';
 import 'laws.dart';
 import 'motion.dart';
 import 'on_glass.dart';
+import 'over_all.dart';
 import 'passage.dart';
 import 'resize.dart';
 import 'ring.dart';
@@ -1039,7 +1042,7 @@ class _GlassSheetState extends State<GlassSheet>
   double _seen = 0;
   bool _typed = false;
   double _keysOf(BuildContext context) {
-    final keys = MediaQuery.viewInsetsOf(context).bottom;
+    final keys = insetsOver(context).bottom;
     return _typed ? keys : 0;
   }
 
@@ -1101,7 +1104,7 @@ class _GlassSheetState extends State<GlassSheet>
     }
     if (!_begun && widget.open) _go();
     _begun = true;
-    final keys = MediaQuery.viewInsetsOf(context).bottom;
+    final keys = insetsOver(context).bottom;
     if (keys > _seen && _inside.hasFocus) _typed = true;
     _seen = keys;
     _keyboard(_keysOf(context), Moves.of(context) == Moves.none);
@@ -1249,7 +1252,7 @@ class _GlassSheetState extends State<GlassSheet>
   bool get _leavesPage {
     // Not the element's own size, which can't be read while widgets are built.
     final room =
-        (Overlay.of(context).context.findRenderObject()! as RenderBox).size;
+        (overlayOver(context).context.findRenderObject()! as RenderBox).size;
     if (room.width > widget.card.width + 2 * widget.margin) return true;
     final covers = room.height < _low && room.width > room.height,
         lowest = widget.heights?.reduce(math.min) ?? 0;
@@ -1536,7 +1539,7 @@ class _GlassSheetState extends State<GlassSheet>
     content = PageOrder(child: content);
     if (heights == null) return content;
     return FocusTraversalGroup(
-      policy: OrderedTraversalPolicy(),
+      policy: OrderedTraversalPolicy(requestFocusCallback: rawFocusInView),
       child: Stack(
         fit: StackFit.passthrough,
         children: [
@@ -1697,8 +1700,8 @@ class _GlassSheetState extends State<GlassSheet>
     // The sheet keeps to the screen's foot, under the safe area and a keyboard, as it did before: the popover's room is the whole overlay.
     // How it meets a keyboard is its own.
     final outer = RawPopoverPadding.of(context),
-        safe = MediaQuery.paddingOf(context),
-        keys = MediaQuery.viewInsetsOf(context).bottom;
+        safe = paddingOver(context),
+        keys = insetsOver(context).bottom;
     return RawPopoverPadding(
       padding: EdgeInsets.fromLTRB(
         -safe.left,
@@ -1708,6 +1711,7 @@ class _GlassSheetState extends State<GlassSheet>
       ),
       child: RawPopover(
         controller: _menu,
+        useRootOverlay: goesOver(context),
         trigger: RawPopoverTrigger.manual,
         motion: RawMotion.none,
         blockSemantics: !_clear,
@@ -1809,10 +1813,7 @@ class _GlassSheetState extends State<GlassSheet>
                                     (widget.dismissible ||
                                         (_heightsOn(desk: desk)?.length ?? 0) >
                                             1),
-                                foot = math.max(
-                                  MediaQuery.viewPaddingOf(context).bottom,
-                                  margin,
-                                );
+                                foot = math.max(footOver(context), margin);
                             final lift = cover
                                 ? keys
                                 : card
@@ -1939,7 +1940,9 @@ class _GlassSheetState extends State<GlassSheet>
                                                 child: _carried(
                                                   ShapeHolder(
                                                     shape: rests,
-                                                    child: child!,
+                                                    child: Ground.unknown(
+                                                      child: child!,
+                                                    ),
                                                   ),
                                                   ground,
                                                 ),
@@ -2033,9 +2036,14 @@ class _GlassSheetState extends State<GlassSheet>
                                                             ),
                                                             child: child,
                                                           ),
-                                                          child: MediaQuery.removeViewInsets(
-                                                            context: context,
-                                                            removeBottom: true,
+                                                          child: MediaQuery(
+                                                            data:
+                                                                screenOver(
+                                                                  context,
+                                                                ).removeViewInsets(
+                                                                  removeBottom:
+                                                                      true,
+                                                                ),
                                                             // Raised, as all that lies on Apple's sheets is: its cards a step lighter in the dark.
                                                             child: OnSheet(
                                                               ground: _motion

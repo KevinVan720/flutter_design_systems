@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawTooltipFocusTrigger;
 
 import 'hover.dart' show presentsAsPhone;
+import 'over_all.dart' show DrawnOver;
 import 'tones.dart';
 
 // Apple's tooltip, measured on a Mac: 21 high, its words 11 points with about 6 either side; its leading edge at the pointer and its top 26
@@ -126,9 +127,14 @@ class _GlassTooltipState extends State<GlassTooltip> {
           reverseDuration: Duration(milliseconds: 100),
         ),
         positionDelegate: _place,
-        tooltipBuilder: (context, animation) => FadeTransition(
-          opacity: animation,
-          child: _Plate(message: widget.message, brightness: widget.brightness),
+        tooltipBuilder: (context, animation) => DrawnOver(
+          child: FadeTransition(
+            opacity: animation,
+            child: _Plate(
+              message: widget.message,
+              brightness: widget.brightness,
+            ),
+          ),
         ),
         child: RawTooltipFocusTrigger(
           child: MouseRegion(

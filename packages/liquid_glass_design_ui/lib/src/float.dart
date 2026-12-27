@@ -28,6 +28,7 @@ import 'laws.dart' show GlassKind;
 import 'lifted.dart';
 import 'menu.dart' show GlassMenu, MenuCheck, MenuPlaces, MenuWords;
 import 'nav.dart' show offWordsAt;
+import 'over_all.dart';
 import 'resize.dart';
 import 'menu_item.dart';
 import 'menu_panels.dart';
@@ -308,7 +309,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
 
   // Where its place in the page is now, on the overlay.
   Rect? _place() {
-    final overlay = Overlay.of(context).context.findRenderObject(),
+    final overlay = overlayOver(context).context.findRenderObject(),
         box = context.findRenderObject();
     if (overlay is! RenderBox || box is! RenderBox || !box.hasSize) return null;
     _laid = box.size;
@@ -324,7 +325,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
 
   void _open({Offset? at, bool keys = false}) {
     if (!_enabled || _ends || (_menu.isOpen && !_going)) return;
-    final overlay = Overlay.of(context),
+    final overlay = overlayOver(context),
         layer = overlay.context.findRenderObject(),
         place = _place();
     if (layer is! RenderBox || place == null) return;
@@ -383,7 +384,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
   // A desktop's menu at a point or under a rect, both global.
   void _openDesk({Offset? at, Rect? below, bool keys = false}) {
     if (!_enabled || (_menu.isOpen && !_desk && !_going)) return;
-    final overlay = Overlay.of(context).context.findRenderObject();
+    final overlay = overlayOver(context).context.findRenderObject();
     if (overlay is! RenderBox) return;
     _items = widget.items;
     setState(() {
@@ -652,6 +653,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     final enabled = _enabled, words = RawWidgetsLocalizations.of(context);
     return RawPopover(
       controller: _menu,
+      useRootOverlay: goesOver(context),
       trigger: RawPopoverTrigger.manual,
       arrowKeyNavigation: true,
       focusOnOpen: false,
@@ -672,11 +674,12 @@ class _GlassContextMenuState extends State<GlassContextMenu>
         return false;
       },
       onOpenChanged: (on) => on ? null : _closed(),
-      overlayBuilder: (context, _) => _stage(context),
+      overlayBuilder: (context, _) => OverScreen(builder: _stage),
       anchorBuilder: (context, _) {
         final held = KeyedSubtree(key: _held, child: widget.child);
         Widget region = OverlayPortal.overlayChildLayoutBuilder(
           controller: _over,
+          overlayLocation: placeOver(context),
           overlayChildBuilder: (context, page) => Stack(
             children: [
               if (_preview case final preview?)

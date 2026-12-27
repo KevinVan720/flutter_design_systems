@@ -10,6 +10,7 @@ import 'bar_flight.dart';
 import 'concentric.dart';
 import 'dim.dart';
 import 'glass.dart';
+import 'ground.dart';
 import 'hand.dart';
 import 'moving_page.dart';
 import 'page_beneath.dart';
@@ -152,6 +153,10 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
     // On a screen of its own in an app without glass, menus and popovers would open in the Navigator's overlay, off this page.
     if (Overlay.maybeOf(context) != null) child = Overlay.wrap(child: child);
     child = ScreenHolder(child: ScrollOwner(child: child));
+    // What lies on the page takes its colour into account where the app gives one.
+    child = widget.color == null
+        ? Ground.unknown(child: child)
+        : Ground(color: widget.color, child: child);
     final Widget page = GlassScope(
       accent: widget.accent,
       style: widget.style,
@@ -180,13 +185,15 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
         ),
       ),
     );
-    // Android's status and navigation bars take their icons' brightness from the app, so they are told the page's to stay legible on it;
-    // iOS chooses its own from what lies under the bar, and is left to.
+    // A phone draws its status bar's signs, and Android its navigation bar's, as the app says, not by what lies under them: they are told the
+    // page's brightness, so that they can be read on a dark page of a phone in light mode too.
     final icons = dark ? Brightness.light : Brightness.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: const Color(0x00000000),
         statusBarIconBrightness: icons,
+        // iOS is told the page's.
+        statusBarBrightness: dark ? Brightness.dark : Brightness.light,
         systemNavigationBarColor: ground,
         systemNavigationBarIconBrightness: icons,
       ),
@@ -1009,6 +1016,12 @@ class GlassPageRoute<T> extends PageRoute<T> {
   bool get _flies =>
       !fullscreenDialog && Moves.of(navigator!.context) == Moves.all;
 
+  // Whether this page is on its way in or out; asked also once the route is gone.
+  bool Function() _slides() {
+    final way = controller!;
+    return () => way.isAnimating;
+  }
+
   @override
   void didAdd() {
     super.didAdd();
@@ -1018,7 +1031,9 @@ class GlassPageRoute<T> extends PageRoute<T> {
 
   @override
   TickerFuture didPush() {
-    _flies ? _flight.turn(_bars, zooms: _zooms) : _flight.stand(_bars);
+    _flies
+        ? _flight.turn(_bars, zooms: _zooms, slides: _slides())
+        : _flight.stand(_bars);
     _comes = from != null;
     return super.didPush();
   }
@@ -1028,7 +1043,12 @@ class GlassPageRoute<T> extends PageRoute<T> {
     if (!super.didPop(result)) return false;
     if (_under case final GlassPageRoute<dynamic> under) {
       _flies
-          ? _flight.turn(under._bars, back: true, zooms: _zooms)
+          ? _flight.turn(
+              under._bars,
+              back: true,
+              zooms: _zooms,
+              slides: _slides(),
+            )
           : _flight.stand(under._bars);
     } else {
       _flight.stand(null);
@@ -1330,12 +1350,18 @@ class GlassPageRoute<T> extends PageRoute<T> {
           width: 20,
           child: LayoutBuilder(
             builder: (context, room) {
-              final width = MediaQuery.sizeOf(context).width;
+              final width = MediaQuery.sizeOf(context).width,
+                  devices = ScrollConfiguration.of(context).dragDevices;
               return RawGestureDetector(
                 behavior: HitTestBehavior.translucent,
                 gestures: {
                   _BackSwipe: GestureRecognizerFactoryWithHandlers<_BackSwipe>(
-                    () => _BackSwipe(() => _canSwipe, debugOwner: this),
+                    () => _BackSwipe(
+                      () => _canSwipe,
+                      // What drags a list here: not a mouse, unless the app says so.
+                      supportedDevices: devices,
+                      debugOwner: this,
+                    ),
                     (drag) => drag
                       // From where the finger came down, as iOS's edge does: the slop counts.
                       ..dragStartBehavior = DragStartBehavior.down

@@ -7,8 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
-import 'styles.dart';
+import 'assistant.dart';
+import 'bars.dart' show menuOnly;
 import 'input.dart';
+import 'larger.dart';
+import 'styles.dart';
 
 /// Every part of the look on one page, in groups, each live with its main variants and states, over photographs or the plain page.
 ///
@@ -230,6 +233,7 @@ enum _Group {
   charts('Charts', false),
   display('Display', false),
   overlays('Overlays', true),
+  assistant('Assistant', false),
   input('Finger, mouse and keys', true);
 
   const _Group(this.title, this.photo);
@@ -1749,6 +1753,17 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
             stage: false,
             off: 'rating',
           ),
+          _Tile(
+            'Confirm',
+            'A knob slid to its end, and a button held until it is full: for what should not happen by accident.',
+            (_) => _card(
+              look,
+              const ConfirmTrial(),
+              padding: const EdgeInsets.all(20),
+            ),
+            wide: false,
+            stage: false,
+          ),
         ];
       case _Group.bars:
         return [
@@ -2817,7 +2832,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: SelectableRegion(
                   focusNode: _select,
-                  selectionControls: emptyTextSelectionControls,
+                  selectionControls: menuOnly,
                   contextMenuBuilder: (context, region) =>
                       GlassEditMenu.selectableRegion(
                         selectableRegionState: region,
@@ -3385,6 +3400,28 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
             stage: false,
             off: 'upload',
           ),
+          _Tile(
+            'Suggested text',
+            'How the text could go on, in grey: Tab takes it, a finger has a small key.',
+            (_) => _card(
+              look,
+              const SuggestTrial(),
+              padding: const EdgeInsets.all(20),
+            ),
+            wide: false,
+            stage: false,
+          ),
+          _Tile(
+            'Mentions',
+            'People after an @, commands after a /, each one piece of the text.',
+            (_) => _card(
+              look,
+              const MentionsTrial(),
+              padding: const EdgeInsets.all(20),
+            ),
+            wide: false,
+            stage: false,
+          ),
         ];
       case _Group.pickers:
         return [
@@ -3885,6 +3922,17 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
               ),
             ),
           ),
+          _Tile(
+            'Meter with parts',
+            'Point at a part or its name, or tap it, to see how much it takes.',
+            (_) => _card(
+              look,
+              const PartsTrial(),
+              padding: const EdgeInsets.all(20),
+            ),
+            wide: false,
+            stage: false,
+          ),
         ];
       case _Group.lists:
         final off = _offs.contains('list');
@@ -4160,6 +4208,28 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                 ),
               ),
             ),
+          ),
+          _Tile(
+            'Rows that open',
+            'The arrow opens what is inside; so do the arrow keys.',
+            (_) => _card(
+              look,
+              const OpenRowsTrial(),
+              padding: const EdgeInsets.all(0),
+            ),
+            wide: true,
+            stage: false,
+          ),
+          _Tile(
+            'Board',
+            'Drag a card to another column; with the keyboard, Space picks it up.',
+            (_) => _card(
+              look,
+              const BoardTrial(),
+              padding: const EdgeInsets.all(20),
+            ),
+            wide: true,
+            stage: false,
           ),
         ];
       case _Group.charts:
@@ -5131,6 +5201,17 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
             ),
             stage: false,
           ),
+          _Tile(
+            'Picture viewer',
+            'A picture opens out of its small one, to turn, zoom and pull away.',
+            (_) => _card(
+              look,
+              const ViewerTrial(),
+              padding: const EdgeInsets.all(0),
+            ),
+            wide: false,
+            stage: false,
+          ),
         ];
       case _Group.overlays:
         return [
@@ -5473,6 +5554,66 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
               ),
             ),
           ),
+        ];
+      case _Group.assistant:
+        return [
+          for (final (name, note, part, wide) in const [
+            (
+              'Swap',
+              'One thing turns into another where it stands: a sign is replaced, words cross.',
+              SwapTrial(),
+              false,
+            ),
+            (
+              'Counter',
+              'Only the digits that change roll, up as the number grows and down as it falls.',
+              CounterTrial(),
+              false,
+            ),
+            (
+              'Animated rows',
+              'Rows come, go and move; the circle takes one out.',
+              RowsTrial(),
+              false,
+            ),
+            (
+              'Arriving text',
+              'New words clear out of a blur, and the rest stands still.',
+              ArrivingTrial(),
+              false,
+            ),
+            (
+              'Follow the end',
+              'Stays at the newest message until you scroll up; the round key goes back.',
+              FollowTrial(),
+              false,
+            ),
+            (
+              'Work mark',
+              'Where a piece of work stands, each state in a shape of its own.',
+              MarkTrial(),
+              false,
+            ),
+            (
+              'Code block',
+              'Code to copy, and a change to look through.',
+              CodeTrial(),
+              false,
+            ),
+            (
+              'Sound bars',
+              'A voice message to play and move through, and one being recorded.',
+              SoundTrial(),
+              false,
+            ),
+          ])
+            _Tile(
+              name,
+              note,
+              (_) => _card(look, part, padding: const EdgeInsets.all(20)),
+              wide: wide,
+              stage: false,
+            ),
         ];
       case _Group.input:
         return [
