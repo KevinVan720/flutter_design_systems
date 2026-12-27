@@ -94,36 +94,34 @@ class _Cloud extends StatelessWidget {
   }
 }
 
-/// Words as they come, lettered as all that is said: in capitals. A screen
-/// reader hears them as they were written.
+/// The hand a message is written in: long answers are read, not lettered.
+TextStyle _handOf(BuildContext context) =>
+    context.comicTheme.type.body.copyWith(
+      fontSize: 16,
+      height: 1.4,
+      // The balloon sets the ink.
+      color: DefaultTextStyle.of(context).style.color,
+    );
+
+/// Words as they come.
 class _Arrives extends StatelessWidget {
   const _Arrives(this.span, {required this.isNew});
 
   final InlineSpan span;
   final bool isNew;
 
-  static InlineSpan _capitals(InlineSpan span, Locale? locale) =>
-      switch (span) {
-        TextSpan(:final text, :final children, :final style) => TextSpan(
-          text: text == null ? null : upperCaseFor(text, locale),
-          semanticsLabel: text,
-          // The balloon sets the face and the ink.
-          style: children == null ? style : null,
-          children: [
-            for (final child in children ?? const <InlineSpan>[])
-              _capitals(child, locale),
-          ],
-        ),
-        _ => span,
-      };
-
   @override
   Widget build(BuildContext context) => ComicArrivingText.rich(
-    _capitals(span, Localizations.maybeLocaleOf(context)),
+    switch (span) {
+      TextSpan(:final text, :final children?) => TextSpan(
+        text: text,
+        children: children,
+      ),
+      final span => span,
+    },
     done: true,
     isNew: isNew,
-    textStyle: DefaultTextStyle.of(context).style
-        .copyWith(fontSize: 15, height: 1.4),
+    textStyle: _handOf(context),
   );
 }
 

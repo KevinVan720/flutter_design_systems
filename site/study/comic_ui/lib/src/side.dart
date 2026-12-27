@@ -5,6 +5,28 @@ part of '../stint_comic.dart';
 class _SideList extends StatelessWidget {
   const _SideList();
 
+  /// As wide as its longest name needs beside a count, within reason: a page
+  /// takes what a window leaves it.
+  static double widthOf(BuildContext context) {
+    final crew = context.crew, c = crew.c, w = c.words;
+    final style = context.comicTheme.type.title.copyWith(
+      fontWeight: FontWeight.w800,
+    );
+    final longest = [
+      for (final name in [
+        for (final project in c.projects) c.projectName(project.id),
+        for (final talk in crew.chats) crew.titleOf(talk),
+        w.allProjects,
+      ])
+        widthOfAll(context, [TextSpan(text: name)], style),
+    ].reduce(math.max);
+    final large = MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.4);
+    // The margins of the list and of a row, the mark, the gaps and a count.
+    return (longest + 16 + 2 * _SideRow.inset + 26 + 10 + 10 + 26 + 4)
+        .clamp(236.0 * large, 300.0 * large)
+        .ceilToDouble();
+  }
+
   @override
   Widget build(BuildContext context) {
     final crew = context.crew, c = crew.c, w = c.words, host = context.host;
@@ -24,7 +46,7 @@ class _SideList extends StatelessWidget {
       ),
     );
     return Container(
-      width: 236 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.4),
+      width: widthOf(context),
       decoration: BoxDecoration(
         color: t.colors.card,
         border: BorderDirectional(end: _ink(context)),

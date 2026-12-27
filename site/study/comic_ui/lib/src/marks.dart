@@ -794,7 +794,9 @@ class _Page extends StatelessWidget {
   /// The most a page's panels take: what a window of 1440 leaves them beside
   /// the list, and beside a sheet too.
   static double measureOf(BuildContext context) =>
-      _HasSide.of(context) ? 1142 - _Workbench.width : 1142;
+      1378 -
+      _SideList.widthOf(context) -
+      (_HasSide.of(context) ? _Workbench.width : 0);
 
   static EdgeInsets marginsOf(BuildContext context) => context.comicTheme.desk
       ? const EdgeInsets.fromLTRB(

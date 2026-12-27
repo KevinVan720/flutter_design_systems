@@ -1135,6 +1135,7 @@ class _ComicKit extends StudioKit {
     sender: sender,
     time: time,
     status: status,
+    child: Builder(builder: (context) => Text(text, style: _handOf(context))),
   );
 
   @override
