@@ -26,7 +26,7 @@ const _line = Tones(
 ///
 /// ```dart
 /// GlassTimeline(
-///   current: 0,
+///   index: 0,
 ///   entries: const [
 ///     GlassTimelineEntry(time: Text('11:40'), title: Text('Summit'), subtitle: Text('2,054 m, in cloud')),
 ///     GlassTimelineEntry(time: Text('16:30'), title: Text('Bus home')),
@@ -64,7 +64,7 @@ class GlassTimelineEntry {
 ///
 /// ```dart
 /// GlassTimeline(
-///   current: 1,
+///   index: 1,
 ///   entries: const [
 ///     GlassTimelineEntry(time: Text('08:10'), title: Text('Left the hut')),
 ///     GlassTimelineEntry(time: Text('11:40'), title: Text('Summit')),

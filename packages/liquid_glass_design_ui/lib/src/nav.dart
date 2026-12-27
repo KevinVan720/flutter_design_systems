@@ -1677,7 +1677,7 @@ const _trail = [.365, .318, .282, .231, .188, .149, .118, .059];
 ///
 /// ```dart
 /// GlassRefreshControl(
-///   edge: MediaQuery.paddingOf(context).top + GlassBarPlace.top.height,
+///   edgeOffset: MediaQuery.paddingOf(context).top + GlassBarPlace.top.height,
 ///   onRefresh: () => mail.fetch(),
 ///   child: ListView(controller: scroll, physics: const GlassBouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()), children: rows),
 /// )
