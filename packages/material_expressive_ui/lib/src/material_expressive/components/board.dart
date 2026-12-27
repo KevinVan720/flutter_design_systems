@@ -301,7 +301,8 @@ class _Heading extends StatelessWidget {
                   ),
                   if (column.labelWidget == null)
                     Text(
-                      '${details.count}',
+                      RawWidgetsLocalizations.of(context)
+                          .formatDecimal(details.count),
                       style: t.type.labelLarge.copyWith(
                         color: c.onSurfaceVariant,
                       ),

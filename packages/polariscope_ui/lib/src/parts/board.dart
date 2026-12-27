@@ -242,7 +242,10 @@ class _Heading extends StatelessWidget {
                   if (column.labelWidget == null) ...[
                     const Gap(8),
                     relieved(
-                      Text('${details.count}'),
+                      Text(
+                        RawWidgetsLocalizations.of(context)
+                            .formatDecimal(details.count),
+                      ),
                       theme.textTheme.small.copyWith(color: c.inkSoft),
                     ),
                   ],

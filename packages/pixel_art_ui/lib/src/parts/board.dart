@@ -242,7 +242,10 @@ class _Heading extends StatelessWidget {
                 if (column.labelWidget == null) ...[
                   const PixelGapX(4),
                   pixelLabel(
-                    Text('${details.count}'),
+                    Text(
+                      RawWidgetsLocalizations.of(context)
+                          .formatDecimal(details.count),
+                    ),
                     style: theme.textTheme.caption,
                     color: c.text,
                   ),
