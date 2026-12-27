@@ -6,8 +6,5 @@
     "valueLabel": "Formats the selected price in dollars.",
     "label": "Names the price range.",
     "onChanged": "Receives the updated bounds."
-  },
-  "without": {
-    "show-prices": "It comes with the next version."
   }
 }

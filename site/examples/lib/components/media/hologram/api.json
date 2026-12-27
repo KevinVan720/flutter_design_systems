@@ -7,8 +7,5 @@
     "placeholderIcon": "The placeholder's glyph.",
     "semanticLabel": "What a screen reader hears of the picture.",
     "style": "Overrides, over `HologramThemeData.mediaStyle`."
-  },
-  "without": {
-    "compare-edit": "It comes with the next version."
   }
 }
