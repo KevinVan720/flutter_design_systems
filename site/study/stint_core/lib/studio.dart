@@ -1,0 +1,23 @@
+/// Stint's pages, written once for every look: a look brings its parts
+/// ([StudioKit]) and its own frame ([StudioHost]).
+library;
+
+export 'src/studio/anchored.dart';
+export 'src/studio/cards.dart';
+export 'src/studio/chats.dart';
+export 'src/studio/entry.dart';
+export 'src/studio/faces.dart';
+export 'src/studio/filters.dart';
+export 'src/studio/kit.dart';
+export 'src/studio/needs.dart';
+export 'src/studio/new_project.dart';
+export 'src/studio/places.dart';
+export 'src/studio/plates.dart';
+export 'src/studio/report.dart';
+export 'src/studio/rooms.dart';
+export 'src/studio/settings.dart';
+export 'src/studio/stages.dart';
+export 'src/studio/studio.dart';
+export 'src/studio/talk.dart';
+export 'src/studio/task.dart';
+export 'src/studio/tasks.dart';

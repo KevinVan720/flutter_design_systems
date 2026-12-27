@@ -27,6 +27,10 @@ typedef WorkspaceData = ({
 
   /// Each project's plan, by the project's ID.
   Map<String, ProjectPlan> plans,
+
+  /// The projects and clients added since the studio's own.
+  List<Project> newProjects,
+  List<Client> newClients,
 });
 
 /// A single in-memory source of truth. Empty starts a writable, empty workspace.
@@ -72,7 +76,10 @@ class StintRepository {
   final List<Attachment> _attachments;
   final Map<String, DateTime> _readAt;
   final Map<String, ProjectPlan> _plans;
+  final List<Project> _newProjects = [];
+  final List<Client> _newClients = [];
   int _nextEntry = 1, _nextFile = 1;
+  late int _nextComment = _comments.length + 1;
 
   WorkspaceData get snapshot => (
     tasks: List.unmodifiable(_tasks.values),
@@ -85,6 +92,8 @@ class StintRepository {
     attachments: List.unmodifiable(_attachments),
     readAt: Map.unmodifiable(_readAt),
     plans: Map.unmodifiable(_plans),
+    newProjects: List.unmodifiable(_newProjects),
+    newClients: List.unmodifiable(_newClients),
   );
 
   Future<WorkspaceData> load() async {
@@ -146,6 +155,20 @@ class StintRepository {
     _attachments.insert(at < 0 ? _attachments.length : at, attachment);
   }
 
+  /// Adds [project] with its [plan], and its [client] if the studio has none
+  /// of that ID yet.
+  void addProject(Project project, ProjectPlan plan, {Client? client}) {
+    if (client != null) _newClients.add(client);
+    _newProjects.add(project);
+    _plans[project.id] = plan;
+  }
+
+  /// Takes a project added since the studio's own away again.
+  void removeProject(String id) {
+    _newProjects.removeWhere((p) => p.id == id);
+    _plans.remove(id);
+  }
+
   /// Saves a project's [plan] over the one it had.
   void replan(ProjectPlan plan) => _plans[plan.project] = plan;
 
@@ -184,7 +207,7 @@ class StintRepository {
   Future<void> comment(String taskId, String text) async {
     final task = _tasks[taskId];
     if (task == null) return;
-    final id = 'comment-${_comments.length + 1}', at = now();
+    final id = 'comment-${_nextComment++}', at = now();
     Comment posted(RawChatStatus status) => (
       id: id,
       task: taskId,
@@ -196,9 +219,16 @@ class StintRepository {
     _comments.add(posted(RawChatStatus.sending));
     _record(ActivityKind.commented, task.title, at);
     await Future<void>.delayed(latency);
-    _comments[_comments.indexWhere((c) => c.id == id)] = posted(
-      RawChatStatus.sent,
+    final sent = _comments.indexWhere((c) => c.id == id);
+    if (sent >= 0) _comments[sent] = posted(RawChatStatus.sent);
+  }
+
+  /// Takes back what Maya wrote last on a task.
+  void takeBackComment(String taskId) {
+    final last = _comments.lastIndexWhere(
+      (c) => c.task == taskId && c.person == 'maya',
     );
+    if (last >= 0) _comments.removeAt(last);
   }
 
   void _stop(DateTime at) {
@@ -263,6 +293,25 @@ class StintRepository {
   }) {
     _appendBlock(date, start, end, project, note);
     _record(ActivityKind.logged, note, now(), end - start);
+  }
+
+  /// Takes the entries [ids] off the timesheet.
+  void unlog(Set<String> ids) =>
+      _entries.removeWhere((entry) => ids.contains(entry.id));
+
+  /// Writes entries onto the timesheet without a word in the team's activity,
+  /// and returns their IDs, for [unlog].
+  Set<String> enter(
+    Iterable<
+      ({DateTime date, int start, int end, String project, TeamText note})
+    >
+    entries,
+  ) {
+    final from = _entries.length;
+    for (final e in entries) {
+      _appendBlock(e.date, e.start, e.end, e.project, e.note);
+    }
+    return {for (final entry in _entries.skip(from)) entry.id};
   }
 
   void _appendBlock(

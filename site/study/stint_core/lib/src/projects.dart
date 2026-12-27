@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart' show TextEditingController;
 import 'package:ui_core/ui_core.dart' show RawTreeController;
 
 import 'controller.dart';
+import 'crew.dart' show agentOf;
 import 'fixtures.dart';
 import 'models.dart';
 import 'words.dart';
@@ -74,6 +75,7 @@ class ProjectPlan {
     DateTime? start,
     DateTime? end,
     int? budget,
+    List<String>? members,
     TeamText? brief,
   }) => ProjectPlan(
     project: project,
@@ -82,7 +84,7 @@ class ProjectPlan {
     start: start ?? this.start,
     end: end ?? this.end,
     budget: budget ?? this.budget,
-    members: members,
+    members: members ?? this.members,
     logged: logged,
     brief: brief ?? this.brief,
   );
@@ -104,17 +106,17 @@ extension StintProjectFacts on StintController {
       .replaceAll('\n', words.language == StintLanguage.zh ? '' : ' ');
 
   String clientName(String id) =>
-      words.text(clients.firstWhere((c) => c.id == id).name);
+      words.text(this.clients.firstWhere((c) => c.id == id).name);
 
   /// The clients with projects, in the studio's order.
   List<Client> get clientsWithWork => [
-    for (final client in clients)
+    for (final client in this.clients)
       if (projectsFor(client.id).isNotEmpty) client,
   ];
 
   /// The projects for [client], those under way first.
   List<ProjectPlan> projectsFor(String client) => [
-    for (final project in everyProject)
+    for (final project in this.everyProject)
       if (data.plans[project.id] case final plan? when plan.client == client)
         plan,
   ];
@@ -151,6 +153,17 @@ extension StintProjectFacts on StintController {
   /// The minutes worked on [project] so far.
   int minutesOn(String project) => weeksOf(project).lastOrNull?.toDate ?? 0;
 
+  /// The day [project]'s budget runs out at the pace of its last four weeks;
+  /// null once it has, or while nobody works on it.
+  DateTime? budgetUntil(String project) {
+    final left = planOf(project).budget - minutesOn(project);
+    final weeks = weeksOf(project);
+    final last = weeks.skip(max(0, weeks.length - 4));
+    final minutes = last.fold(0, (sum, week) => sum + week.minutes);
+    if (left <= 0 || minutes == 0) return null;
+    return addDays(studyToday, left * 7 * last.length ~/ minutes);
+  }
+
   /// Whether [project] has run past its budget.
   bool overBudget(String project) =>
       minutesOn(project) > planOf(project).budget;
@@ -165,7 +178,10 @@ extension StintProjectFacts on StintController {
   ];
 
   /// What [person] does in the studio.
-  String roleOf(String person) => words.text(teamRoles[person]!);
+  String roleOf(String person) => switch (agentOf(person)) {
+    final agent? => words.text(agent.job),
+    null => words.text(teamRoles[person]!),
+  };
 
   /// The minutes [person] has logged this week: Maya's from her timesheet.
   int weekMinutesOf(String person) => person == 'maya'
@@ -187,12 +203,13 @@ extension StintProjectFacts on StintController {
 
   /// What a tree's row and a screen reader call [node]: a client's name or
   /// a project's.
-  String nodeName(String node) =>
-      clients.any((c) => c.id == node) ? clientName(node) : projectName(node);
+  String nodeName(String node) => this.clients.any((c) => c.id == node)
+      ? clientName(node)
+      : projectName(node);
 
   /// The projects under way that [person] is on.
   List<String> projectsWith(String person) => [
-    for (final project in projects)
+    for (final project in this.projects)
       if (data.plans[project.id]?.members.contains(person) ?? false) project.id,
   ];
 }
@@ -245,7 +262,7 @@ class ProjectTree<T extends RawTreeController<String>> {
   ) : controller = make(
         roots: _roots(model),
         childrenOf: (node) => _children(model, node),
-        expanded: [for (final client in clients) client.id],
+        expanded: [for (final client in model.clients) client.id],
       ) {
     _shape = _shapeOf(model);
     model.addListener(_follow);

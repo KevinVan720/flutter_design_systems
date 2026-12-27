@@ -57,8 +57,7 @@ extension AssistantWords on StintWords {
     '演示：回答都是预先写好的',
     'Demostración: las respuestas están escritas de antemano',
   );
-  String get newChat =>
-      _w('New chat', 'محادثة جديدة', '新对话', 'Conversación nueva');
+  String get newChat => _w('New chat', 'محادثة جديدة', '新对话', 'Nuevo chat');
   String get stopped => _w('Stopped', 'توقّف', '已停止', 'Detenido');
   String get goOn => _w('Go on', 'متابعة', '继续', 'Seguir');
   String get copy => _w('Copy', 'نسخ', '复制', 'Copiar');

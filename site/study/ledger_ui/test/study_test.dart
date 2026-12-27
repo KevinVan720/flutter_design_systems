@@ -393,9 +393,9 @@ void main() {
       await reveal(find.text('2 selected'));
       expect(find.text('2 selected'), findsOneWidget);
       await tap(menu('Delete'));
-      expect(repo.snapshot.tasks.length, 98);
+      expect(repo.snapshot.tasks.length, seedTasks().length - 2);
       await tap(find.text('UNDO'));
-      expect(repo.snapshot.tasks.length, 100);
+      expect(repo.snapshot.tasks.length, seedTasks().length);
       expect(
         repo.snapshot.tasks.where((t) => t.id == 'ST-101').single.project,
         'workshops',

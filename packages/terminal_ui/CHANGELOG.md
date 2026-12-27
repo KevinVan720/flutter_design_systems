@@ -14,12 +14,19 @@
 - `TermMeter.parts`: a meter of several parts, each in a fill and a colour of its own, picked by a pointer, a tap or the
   arrow keys.
 - `TermMenuItem.leading`: something before the words, such as an icon.
+- `TermMenuItem.checked`: the choice in force is marked, and said to be checked.
 
 ### Fixed
 
 - The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
   are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
   grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A `TermTopBar` title with no subtitle ends before the actions; a long one, or larger text, ran under them.
+- A long line of Chinese or Japanese in a narrow `TermListTile` wraps between its letters; it was cut.
+- A `TermListTile` measures a `SizedBox` with a width at its start and end: words beside an app's own mark wrapped as
+  if it were one cell wide, and the last of them was cut.
+- The words at the end of a `TermPane`'s line are cut where they are longer than the line; they ran past the frame.
+- Under a pointer, the grip of a `TermReorderableList` row of several lines stands on its first line, not between two.
 
 ## 5.6.0
 

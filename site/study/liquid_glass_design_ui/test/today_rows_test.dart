@@ -12,7 +12,7 @@ void main() {
 
   Future<void> open(WidgetTester tester, double width) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = Size(width, 2600);
+    tester.view.physicalSize = Size(width, 3200);
     addTearDown(tester.view.reset);
     final launch = StintLaunch.fromUri(Uri.parse('https://stint.example/?page=today'));
     final settings = StintSettings(launch);

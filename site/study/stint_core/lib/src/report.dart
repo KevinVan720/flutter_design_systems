@@ -4,7 +4,6 @@ import 'package:ui_core/ui_core.dart'
     show RawChartPoint, RawChartSeries, RawLinearScale;
 
 import 'controller.dart';
-import 'fixtures.dart';
 import 'models.dart';
 
 /// The top of the scale for a small chart of [daily] minutes: whole steps over

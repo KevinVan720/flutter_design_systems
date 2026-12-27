@@ -51,7 +51,7 @@ void main() {
       // Words only that page has, at both its sides where it has two.
       List<String> own(Place place) => switch (place) {
         Place.today => ['Good morning, Maya', 'Running timer'],
-        Place.tasks => desktop ? ['Due date', 'Assignee'] : ['Field guide · Nov\u00a020'],
+        Place.tasks => desktop ? ['Due date', 'Assignee'] : ['Open studio · Nov\u00a020'],
         Place.projects => ['Trail signs', if (columns) 'Choose a project'],
         Place.time => ['Time entries'],
         Place.assistant => throw StateError('not in this edition'),
@@ -99,7 +99,7 @@ void main() {
       expect(tester.getTopLeft(row('Trail signs')), before);
       // Both are there, each with a budget of its own to type in.
       final fields = tester.widgetList<GlassTextField>(find.byType(GlassTextField)).toList();
-      expect([for (final field in fields) field.controller!.text], ['120', '60']);
+      expect([for (final field in fields) field.controller!.text], ['420', '60']);
       expect(fields[0].focusNode, isNot(same(fields[1].focusNode)));
       await tester.pumpAndSettle();
       expect(tester.widget<GlassTextField>(find.byType(GlassTextField)).controller!.text, '60');

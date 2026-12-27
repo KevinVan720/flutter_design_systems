@@ -1,0 +1,516 @@
+import 'dart:ui' show PointerDeviceKind, Tristate;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stint_core/stint_core.dart';
+
+import 'screen.dart';
+
+/// Walks what people and agents do together in Stint: a question answered, a
+/// chat, a project and a task begun, a task given to an agent, the board, a
+/// phone's stages, and all of it in every language and size.
+void checkCrew({
+  required Widget Function(StintLaunch launch, StintRepository repository) app,
+  required Future<void> Function() loadFonts,
+}) {
+  const w = StintWords();
+  final studio = StudioTester(app, loadFonts: loadFonts);
+  const phone = 402.0, desktop = 1440.0;
+
+  Task taskOf(StintRepository kept, String id) =>
+      kept.snapshot.tasks.firstWhere((t) => t.id == id);
+  Task seed(String title) => seedTasks().firstWhere((t) => t.title.$1 == title);
+
+  // Every page there is, and what opens over them.
+  const pages = [
+    'today',
+    'tasks',
+    'tasks&layout=list',
+    'detail',
+    'comments',
+    'time',
+    'report',
+    'projects',
+    'team',
+    'project&id=guide',
+    'project&id=workshops',
+    'chats',
+    'chat&id=quill',
+    'chat&id=tally',
+    'chat&id=pin',
+    'chat&id=noor',
+    'chat&id=chat-1',
+    'chat&id=new',
+    'settings',
+  ];
+  // A project's own tabs, not the places of the same name.
+  Pattern tab(StintWords w, String name) =>
+      RegExp('^${RegExp.escape(name)}(\$|[,،]|\n)');
+  List<(String page, List<Pattern> presses)> opened(StintWords w) => [
+    ('today', [w.startNew]),
+    ('today', [w.startNew, w.aProject]),
+    ('today', [starting(w.searchOrAsk)]),
+    ('today', [w.sendNow]),
+    ('tasks', [starting(w.filters)]),
+    ('tasks', [w.newTask]),
+    ('project&id=guide', [tab(w, w.tasks)]),
+    ('project&id=guide', [starting(w.files)]),
+    ('project&id=guide', [w.editProject]),
+    ('chat&id=pin', [starting(w.aboutIt)]),
+    ('chat&id=noor', [starting(w.aboutIt)]),
+    ('chat&id=pin', [w.more]),
+    ('time', [w.addEntry]),
+    ('settings', [w.takeTour]),
+  ];
+
+  for (final width in [phone, 834.0, desktop, 1920.0]) {
+    for (final (name, options) in [
+      ('English', ''),
+      ('English at 200%', '&scale=2'),
+      ('Arabic, dark, at 200%', '&lang=ar&theme=night&scale=2'),
+      ('Spanish at 150%', '&lang=es&scale=1.5'),
+      ('Chinese, compact', '&lang=zh&density=compact'),
+    ]) {
+      testWidgets('every page fits ${width.round()}, $name', (tester) async {
+        final own = StintWords(
+          StintLaunch.fromUri(Uri.parse('?x$options')).language,
+        );
+        for (final page in pages) {
+          await studio.open(tester, 'page=$page$options', width: width);
+          fits(tester, page);
+        }
+        for (final (page, presses) in opened(own)) {
+          await studio.open(tester, 'page=$page$options', width: width);
+          for (final name in presses) {
+            // Some of it stands open on a wide window, or on a tab of its own
+            // on a phone.
+            if (control(name).evaluate().isEmpty) break;
+            await press(tester, name);
+            fits(tester, '$page, $name');
+          }
+        }
+      });
+    }
+  }
+
+  for (final language in ['ar', 'zh', 'es']) {
+    testWidgets('nothing is said in English in $language', (tester) async {
+      final own = StintWords(
+        StintLaunch.fromUri(Uri.parse('?lang=$language')).language,
+      );
+      // Names that stay as they are.
+      final names = RegExp(
+        r'\b(Stint|Quill|Tally|Pin|ST-\d+|ID|English|Español|Control|Command|'
+        r'Ctrl|Cmd|Alt|PDF|HEIC|KB|MB|Pasarela, 200 m|'
+        r'Ranunculus ficaria|Ficaria verna|Epilobium angustifolium|'
+        r'Chamaenerion angustifolium|Polygonum amphibium|Persicaria amphibia)\b'
+        r'|\.(png|jpe?g|heic|pdf)\b|_v\d',
+        caseSensitive: false,
+      );
+      // Spanish is told from English by words only English has.
+      final english = language == 'es'
+          ? RegExp(
+              r'.*\b(the|and|of|to|is|with|for|your|you|task|tasks|open|close|'
+              r'more|send|message|page|week|play|pause|unread|working|back|'
+              r'select|attach|search|sort|tab|next|previous|remove)\b.*',
+              caseSensitive: false,
+            )
+          : RegExp('.*[A-Za-z]{2,}.*');
+      final said = <String>{};
+      void hear(String where) => said.addAll([
+        for (final line in english.allMatches(
+          words(tester).replaceAll(names, ''),
+        ))
+          '$where: ${line[0]}',
+      ]);
+      for (final width in [phone, desktop]) {
+        for (final page in pages) {
+          await studio.open(tester, 'page=$page&lang=$language', width: width);
+          hear(page);
+        }
+        for (final (page, presses) in opened(own)) {
+          await studio.open(tester, 'page=$page&lang=$language', width: width);
+          for (final name in presses) {
+            if (control(name).evaluate().isEmpty) break;
+            await press(tester, name);
+            hear('$page, $name');
+          }
+        }
+      }
+      expect(said, isEmpty, reason: said.join('\n'));
+    });
+  }
+
+  for (final width in [phone, desktop]) {
+    final at = 'at ${width.round()}';
+
+    testWidgets('a question is answered on Today, and taken back, $at', (
+      tester,
+    ) async {
+      final kept = await studio.open(tester, 'page=today', width: width);
+      final asks = w.questionOn(CardKind.names);
+      expect(words(tester), contains(asks));
+      await press(tester, w.keep);
+      expect(words(tester), isNot(contains(asks)));
+      expect(words(tester), contains(w.newNamesStay));
+      expect(taskOf(kept, 'ST-142').done, isTrue);
+      await press(tester, w.undo);
+      expect(words(tester), contains(asks));
+      expect(taskOf(kept, 'ST-142').done, isFalse);
+    });
+
+    testWidgets('and in its talk, where the answer stays, $at', (tester) async {
+      // Tall enough for the whole talk.
+      final kept = await studio.open(
+        tester,
+        'page=project&id=guide',
+        width: width,
+        height: 2400,
+      );
+      await press(tester, w.putBack);
+      expect(words(tester), contains(w.oldNamesBack));
+      expect(control(w.putBack), findsNothing);
+      await press(tester, w.undo);
+      expect(control(w.putBack), findsOne);
+      expect(words(tester), isNot(contains(w.oldNamesBack)));
+      expect(taskOf(kept, 'ST-142').done, isFalse);
+    });
+
+    testWidgets('a chat is begun from New, and the agent answers, $at', (
+      tester,
+    ) async {
+      await studio.open(tester, 'page=today', width: width, height: 1000);
+      await press(tester, w.startNew);
+      await press(tester, w.aChat);
+      await press(tester, w.text(tally.good.first.$2));
+      await letWork(tester);
+      expect(words(tester), contains(w.thisWeekSoFar));
+      // What it did unfolds under its answer.
+      final before = words(tester);
+      await press(tester, starting('Worked'));
+      expect(words(tester).length, greaterThan(before.length));
+    });
+
+    testWidgets('a project is begun, with a plan by Pin, $at', (tester) async {
+      final kept = await studio.open(
+        tester,
+        'page=today',
+        width: width,
+        height: 1200,
+      );
+      final before = kept.snapshot.tasks.length;
+      await press(tester, w.startNew);
+      await press(tester, w.aProject);
+      // Empty, it says what is missing.
+      await press(tester, w.createProject);
+      expect(words(tester), contains(w.projectNameMissing));
+      expect(words(tester), contains(w.clientMissing));
+      await write(tester, w.name, 'River walk leaflet');
+      await press(tester, starting(w.client));
+      await press(tester, starting('Riverside'));
+      await write(tester, w.budget, '40');
+      await press(tester, w.createProject);
+      expect(words(tester), contains(w.projectReady('River walk leaflet')));
+      await letWork(tester);
+      await press(tester, w.addTasks(5));
+      expect(words(tester), contains(w.tasksAdded(5)));
+      expect(kept.snapshot.tasks, hasLength(before + 5));
+      await press(tester, w.undo);
+      expect(kept.snapshot.tasks, hasLength(before));
+    });
+
+    testWidgets('a task is begun, and left unsaved it asks first, $at', (
+      tester,
+    ) async {
+      final kept = await studio.open(tester, 'page=tasks', width: width);
+      final before = kept.snapshot.tasks.length;
+      await press(tester, w.newTask);
+      await write(tester, w.title, 'Hang the guide proofs');
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(words(tester), contains(w.leaveMessage));
+      await press(tester, w.cancel);
+      expect(words(tester), isNot(contains(w.leaveMessage)));
+      await press(tester, w.createTask);
+      expect(kept.snapshot.tasks, hasLength(before + 1));
+      expect(kept.snapshot.tasks.last.title.$1, 'Hang the guide proofs');
+    });
+
+    testWidgets('a task there keeps what is changed by itself, $at', (
+      tester,
+    ) async {
+      final kept = await studio.open(tester, 'page=detail', width: width);
+      await write(tester, w.title, 'Hang the courtyard map');
+      // It outlives a change of the window's width.
+      studio.resize(tester, width == phone ? desktop : phone);
+      await settle(tester);
+      expect(taskOf(kept, 'ST-101').title.$1, 'Hang the courtyard map');
+      expect(words(tester), contains('Hang the courtyard map'));
+      // An empty title can't be kept: it stays what it was.
+      await write(tester, w.title, '');
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(taskOf(kept, 'ST-101').title.$1, 'Hang the courtyard map');
+    });
+
+    testWidgets('a task given to an agent comes back with a question, $at', (
+      tester,
+    ) async {
+      final given = seedTasks().firstWhere((t) => t.id == 'ST-106');
+      final kept = await studio.open(
+        tester,
+        'page=tasks&layout=list',
+        width: width,
+        height: 3000,
+      );
+      // The key at the height of its row.
+      final row = placeOf(control(starting(given.title.$1)).evaluate().last);
+      final person = w.text(
+        team.firstWhere((p) => p.id == given.assignee).name,
+      );
+      final key = control(w.whoDoesIt(person)).evaluate().firstWhere(
+        (node) => (placeOf(node).center.dy - row.center.dy).abs() < 20,
+      );
+      tester.semantics.tap(find.semantics.byPredicate((n) => n == key));
+      await settle(tester);
+      await press(tester, 'Quill');
+      expect(taskOf(kept, given.id).assignee, 'quill');
+      await letWork(tester);
+      // Its question waits on Today.
+      await press(tester, starting(w.nameOf(Place.today)));
+      final model = StintController(kept)..data = kept.snapshot;
+      addTearDown(model.dispose);
+      await press(tester, w.text(model.crew.outcomeOf(given).button));
+      expect(taskOf(kept, given.id).done, isTrue);
+      await press(tester, w.undo);
+      expect(taskOf(kept, given.id).done, isFalse);
+    });
+
+    testWidgets('the files are slid to the printer, $at', (tester) async {
+      final kept = await studio.open(
+        tester,
+        'page=today',
+        width: width,
+        height: 1200,
+      );
+      await press(tester, w.sendNow);
+      final track = placeOf(control(starting(w.slideToSend)).evaluate().last);
+      Future<void> slide(double by) async {
+        final finger = await tester.startGesture(
+          track.centerLeft + const Offset(24, 0),
+        );
+        for (var step = 0; step < 20; step++) {
+          await finger.moveBy(Offset(by / 20, 0));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await finger.up();
+        await settle(tester);
+      }
+
+      // Half the way is not enough.
+      await slide(track.width / 2);
+      await settle(tester, 2000);
+      expect(taskOf(kept, 'ST-143').done, isFalse);
+      await slide(track.width);
+      await settle(tester, 2500);
+      expect(taskOf(kept, 'ST-143').done, isTrue);
+      expect(words(tester), isNot(contains(w.questionOn(CardKind.print))));
+    });
+
+    testWidgets('the week is read as its days and their hours, $at', (
+      tester,
+    ) async {
+      final kept = await studio.open(tester, 'page=time', width: width);
+      final model = StintController(kept)..data = kept.snapshot;
+      addTearDown(model.dispose);
+      final monday = mondayOf(studyToday);
+      final said = words(tester);
+      for (final (i, minutes) in model.crew.daysOf('maya').indexed) {
+        expect(
+          said,
+          contains(
+            RegExp('${w.weekday(addDays(monday, i))}:? ${w.duration(minutes)}'),
+          ),
+        );
+      }
+    });
+
+    testWidgets('Today is heard from what waits to what is at work, $at', (
+      tester,
+    ) async {
+      await studio.open(tester, 'page=today', width: width, height: 3000);
+      final said = words(tester);
+      final order = [
+        w.greeting,
+        w.questionOn(CardKind.print),
+        w.sendNow,
+        w.questionOn(CardKind.names),
+        w.putBack,
+        w.questionOn(CardKind.entries),
+        w.saveBoth,
+        w.atWorkNow,
+      ].map(said.lastIndexOf).toList();
+      expect(order, everyElement(isNonNegative));
+      expect(order, [...order]..sort());
+    });
+  }
+
+  // The column a card is heard in.
+  Stage columnOf(WidgetTester tester, String title) {
+    Stage? at;
+    for (final node in heard(tester)) {
+      final label = node.getSemanticsData().label;
+      for (final stage in Stage.values) {
+        if (label.startsWith(w.taskStage(stage)) &&
+            node.getSemanticsData().flagsCollection.isHeader) {
+          at = stage;
+        }
+      }
+      if (at != null && label.contains(title)) return at;
+    }
+    fail('$title in\n${words(tester)}');
+  }
+
+  testWidgets('the board moves a card with the keys, but not under Needs you', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=tasks', width: desktop);
+    const title = 'Send the materials list';
+    Future<void> keys(List<LogicalKeyboardKey> keys) async {
+      for (final key in keys) {
+        await tester.sendKeyEvent(key);
+        await settle(tester, 500);
+      }
+    }
+
+    bool on() => heard(tester).any((node) {
+      final data = node.getSemanticsData();
+      return data.flagsCollection.isFocused == Tristate.isTrue &&
+          data.label.contains(title);
+    });
+    // The board is one stop, on its first card.
+    for (var i = 0; i < 60 && !on(); i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    expect(on(), isTrue);
+    expect(columnOf(tester, title), Stage.todo);
+    await keys([
+      LogicalKeyboardKey.space,
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.space,
+    ]);
+    expect(columnOf(tester, title), Stage.working);
+    await keys([
+      LogicalKeyboardKey.space,
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.space,
+    ]);
+    expect(columnOf(tester, title), isNot(Stage.needsYou));
+  });
+
+  testWidgets('the board moves a card with a mouse, but not under Needs you', (
+    tester,
+  ) async {
+    final kept = await studio.open(tester, 'page=tasks', width: desktop);
+    const title = 'Send the materials list';
+    Future<void> carry(Stage stage) async {
+      final from = tester.getCenter(drawn(title));
+      final to = tester.getCenter(drawn(w.taskStage(stage)).last);
+      final mouse = await tester.startGesture(
+        from,
+        kind: PointerDeviceKind.mouse,
+      );
+      for (var step = 1; step <= 20; step++) {
+        await mouse.moveTo(
+          Offset.lerp(from, to + const Offset(40, 80), step / 20)!,
+        );
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await mouse.up();
+      await settle(tester);
+    }
+
+    await carry(Stage.needsYou);
+    expect(columnOf(tester, title), Stage.todo);
+    await carry(Stage.done);
+    expect(columnOf(tester, title), Stage.done);
+    expect(taskOf(kept, seed(title).id).done, isTrue);
+  });
+
+  group('on a phone', () {
+    const title = 'Send the materials list', next = 'Edit the walking route';
+    Future<void> swipe(WidgetTester tester, double by) async {
+      await tester.flingFrom(Offset(201 - by / 2, 560), Offset(by, 0), 900);
+      await settle(tester);
+    }
+
+    testWidgets('a tab or a swipe turns to the next stage', (tester) async {
+      await studio.open(tester, 'page=tasks');
+      expect(drawn(title).hitTestable(), findsOne);
+      await press(tester, starting(w.taskStage(Stage.working)));
+      expect(drawn(title).hitTestable(), findsNothing);
+      expect(drawn(next).hitTestable(), findsOne);
+      await swipe(tester, -260);
+      expect(drawn('Check the plant names').hitTestable(), findsOne);
+      await swipe(tester, 260);
+      expect(drawn(next).hitTestable(), findsOne);
+      // Right to left, the next stage comes from the other side.
+      await studio.open(tester, 'page=tasks&lang=ar');
+      await swipe(tester, 260);
+      expect(drawn(seed(next).title.$2).hitTestable(), findsOne);
+    });
+
+    Future<TestGesture> lift(WidgetTester tester) async {
+      final finger = await tester.startGesture(tester.getCenter(drawn(title)));
+      await tester.pump(const Duration(milliseconds: 450));
+      return finger;
+    }
+
+    Future<void> carry(WidgetTester tester, Stage stage) async {
+      final from = tester.getCenter(drawn(title));
+      final finger = await lift(tester);
+      final to = tester.getCenter(drawn(w.taskStage(stage)).last);
+      for (var step = 1; step <= 20; step++) {
+        await finger.moveTo(Offset.lerp(from, to, step / 20)!);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await finger.up();
+      await settle(tester);
+    }
+
+    testWidgets('a task held is carried to a stage, and taken back', (
+      tester,
+    ) async {
+      await studio.open(tester, 'page=tasks');
+      await carry(tester, Stage.working);
+      expect(words(tester), contains(w.movedTo(title, Stage.working)));
+      expect(drawn(title).hitTestable(), findsNothing);
+      await press(tester, w.undo);
+      expect(drawn(title).hitTestable(), findsOne);
+      // Only an agent's question puts a task under Needs you.
+      await carry(tester, Stage.needsYou);
+      expect(drawn(title).hitTestable(), findsOne);
+      expect(words(tester), isNot(contains(w.movedTo(title, Stage.needsYou))));
+    });
+
+    testWidgets('a task held and let go opens its menu', (tester) async {
+      final kept = await studio.open(tester, 'page=tasks');
+      final finger = await lift(tester);
+      await finger.up();
+      await settle(tester);
+      expect(control(w.moveToStage(Stage.needsYou)), findsNothing);
+      await press(tester, w.moveToStage(Stage.done));
+      expect(taskOf(kept, seed(title).id).done, isTrue);
+      await press(tester, w.undo);
+      expect(taskOf(kept, seed(title).id).done, isFalse);
+      // A screen reader opens the same menu.
+      final row = control(starting(title), SemanticsAction.longPress);
+      tester.semantics.longPress(row.last);
+      await settle(tester);
+      expect(control(w.moveToStage(Stage.working)), findsOne);
+    });
+  });
+}
