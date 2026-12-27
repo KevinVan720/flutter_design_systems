@@ -24,6 +24,23 @@
 - A tooltip in a `RawTooltipPlacement` or round a `RawTooltipFocusTrigger` stays down while the menu or panel of its
   control is open, also where a screen reader pressed the control. It lay over the menu and took the first Escape.
 
+## 3.17.1
+
+### Fixed
+
+- `RawSideSheetRoute` and `RawBottomSheetRoute`: a sheet that Back or the app closes while a finger holds it goes. It
+  came back and covered the page, with no way to close it, or a fast finger closed the page below as well. A route that
+  opens over a held sheet or a pulled picture (`RawImageViewerRoute`) stays; the finger closed it.
+- `RawPopover`, and with it every menu, select and hover card: it goes when its button gets hidden, on another tab of
+  the app or behind a `Visibility`. It stayed over the app for good, and with `consumeOutsideTaps` it took every tap.
+- `RawContextMenu` and `RawPopover` (a hover card too): the arrow keys move the caret of a text field in the area of the
+  menu or in the anchor, and what is round it hears them. They moved nothing, also while the menu was closed.
+- On Android, a swipe back closes an open menu, popover, select, combobox or tag input list, and the page stays. The swipe
+  starts with a press at the side of the screen, which closed the menu, and the page went after it, or the app. A menu
+  closes at the same moment as before.
+- `RawCombobox` and `RawTagInput`: Back closes what stands in the place of the list too, the words of `emptyBuilder` or
+  of a search under way. It closed the page.
+
 ## 3.17.0
 
 ### Added

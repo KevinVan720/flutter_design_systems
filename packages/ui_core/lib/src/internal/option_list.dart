@@ -64,11 +64,14 @@ class RawListKeys {
 
   void _surfaceShown() {
     _surfaces++;
+    _shown = true;
+    _syncBack();
     _publish();
   }
 
   void _surfaceGone() {
     _surfaces--;
+    _syncBack();
     _publish();
   }
 
@@ -122,7 +125,11 @@ class RawListKeys {
           }
           return submit() ? KeyEventResult.handled : KeyEventResult.ignored;
         },
-        child: Actions(actions: _actions, child: child),
+        child: TapRegion(
+          groupId: this,
+          onTapOutside: _back.pressedBeside,
+          child: Actions(actions: _actions, child: child),
+        ),
       );
     },
   );
@@ -148,20 +155,22 @@ class RawListKeys {
     });
   }
 
-  // While the list is open, the field's route holds this: a system back
-  // (Android's button or gesture) closes the list as Escape does, focus
+  // While the list is open, or what stands in its place (the words that
+  // nothing fits, a search under way), the field's route holds this: a system
+  // back (Android's button or gesture) closes it as Escape does, focus
   // staying in the field, and the page stays; the next back pops the page.
   late final RawBackHold _back = RawBackHold(() {
     const intent = DismissIntent();
     final field = _field;
-    if (!isOpen || field == null || !field.mounted) return;
+    if (!_shown || field == null || !field.mounted) return;
     if (!(_autocomplete(intent)?.isEnabled(intent) ?? false)) return;
     _shown = false;
     _syncBack();
     Actions.maybeInvoke<Intent>(field, intent);
   });
 
-  void _syncBack() => isOpen ? _back.hold(_route) : _back.release();
+  void _syncBack() =>
+      _surfaces > 0 && _shown ? _back.hold(_route) : _back.release();
 
   /// Takes the highlighted option, and says whether a list was open to take
   /// it from (none is taken when every option is disabled).
@@ -285,8 +294,10 @@ class _SurfaceState extends State<_Surface> {
     super.dispose();
   }
 
+  // One region with the field: a press in it is none beside the list.
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) =>
+      TapRegion(groupId: widget.keys, child: widget.child);
 }
 
 class _ListKeyAction<I extends Intent> extends ContextAction<I> {
