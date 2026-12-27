@@ -17,6 +17,7 @@
 
 ### Fixed
 
+- `LedgerSegmentedControl`: the tint under the pointer follows the round of the part; it was a square over it.
 - `LedgerField`: the space round the typed line takes a tap, down to its rule. Only the letters' own line did.
 - `LedgerField`: a screen reader hears the name and the text as one field, and what is typed stays when an error comes.
 
