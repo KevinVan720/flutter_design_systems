@@ -91,8 +91,7 @@ void main() {
       open(page);
       await tester.pumpAndSettle();
       at = name == 'a command list'
-          ? tester.getRect(find.text('New task')).centerRight +
-                const Offset(40, 0)
+          ? tester.getCenter(find.text('New task'))
           : tester.getCenter(find.byKey(_panel));
       final there = await light();
       expect(there, greaterThan(150));
