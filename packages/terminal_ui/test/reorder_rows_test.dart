@@ -44,4 +44,25 @@ void main() {
       );
     }
   }
+
+  testWidgets(
+    'under a pointer the grip stands on the first line of a row',
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    (tester) async {
+      await tester.pumpWidget(
+        const TermApp(home: Center(child: reorderable_list.OrderStops())),
+      );
+      await tester.pumpAndSettle();
+      final grips = [
+        for (var i = 0; i < 3; i++) tester.getRect(find.text('≡').at(i)),
+      ]..sort((a, b) => a.top.compareTo(b.top));
+      final titles = [
+        for (final stop in ['Park', 'Market', 'Pier'])
+          tester.getRect(find.text(stop)),
+      ]..sort((a, b) => a.top.compareTo(b.top));
+      for (final (i, grip) in grips.indexed) {
+        expect(grip.top, titles[i].top);
+      }
+    },
+  );
 }

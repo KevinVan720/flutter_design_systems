@@ -1536,6 +1536,11 @@ class TermReorderableList<T extends Object> extends StatelessWidget {
           ).height,
         ),
         child: Row(
+          // The grip stands on the row's first line; a finger's row is two
+          // lines high, and it stands in their middle.
+          crossAxisAlignment: _touch(context)
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
           children: [
             // The keyboard's focus: the cursor over the grip; under the
             // pointer the grip takes the accent.

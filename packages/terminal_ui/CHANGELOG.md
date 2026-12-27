@@ -13,6 +13,12 @@
 - `TermMeter.parts`: a meter of several parts, each in a fill and a colour of its own, picked by a pointer, a tap or the
   arrow keys.
 - `TermMenuItem.leading`: a sign before the words.
+- `TermMenuItem.checked`: the choice in force is marked, and said to be checked.
+
+### Fixed
+
+- A `TermTopBar` title with no subtitle ends before the actions; a long one, or larger text, ran under them.
+- Under a pointer, the grip of a `TermReorderableList` row of several lines stands on its first line, not between two.
 
 ## 5.6.0
 
