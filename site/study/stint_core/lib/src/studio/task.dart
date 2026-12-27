@@ -182,12 +182,10 @@ class _TaskPageState extends State<TaskPage> {
           : null,
       body: body,
     );
-    return PopScope<Object?>(
-      // Nothing to lose, a finger from the edge takes the page out.
-      canPop: !d.isNew || !d.dirty,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _close();
-      },
+    return StintBack(
+      // What was changed on a task is kept by itself; a new one can be lost.
+      asks: d.isNew && d.dirty,
+      onBack: _close,
       child: wide
           ? kit.sided(
               context,

@@ -173,8 +173,11 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
     }
   }
 
-  /// Leaves the open task for the page it was opened from.
+  /// Leaves the open task for the page it was opened from. What was changed a
+  /// moment ago is kept, however it is left.
   void leaveTask() {
+    final d = c.draft;
+    if (d != null && !d.isNew && d.dirty && d.errors(w).isEmpty) c.saveTask();
     final from = cameFrom;
     cameFrom = null;
     from == null ? c.openTask(null) : c.showProject(from);

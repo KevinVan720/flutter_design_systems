@@ -606,85 +606,81 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final grid = context.termGrid, w = context.words;
-    return KeyboardInPage(
-      child: LayoutBuilder(
-        builder: (context, box) {
-          // Whole cells, so that all frames on it end on one edge.
-          final cols = math.min(grid.colsIn(box.maxWidth), _measure);
-          final rest = box.maxWidth - grid.cols(cols);
-          final left = (rest / 2).floorToDouble();
-          final beside = EdgeInsets.only(left: left, right: rest - left);
-          final sides =
-              beside + EdgeInsets.symmetric(horizontal: grid.cellWidth);
-          final media = MediaQuery.of(context);
-          final above = media.viewInsets.bottom;
-          return Padding(
-            padding: EdgeInsets.only(top: media.padding.top, bottom: above),
-            child: MediaQuery(
-              data: media.copyWith(
-                padding: media.padding.copyWith(
-                  top: 0,
-                  bottom: math.max(0, media.padding.bottom - above),
-                ),
-                viewInsets: EdgeInsets.zero,
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Whole cells, so that all frames on it end on one edge.
+        final cols = math.min(grid.colsIn(box.maxWidth), _measure);
+        final rest = box.maxWidth - grid.cols(cols);
+        final left = (rest / 2).floorToDouble();
+        final beside = EdgeInsets.only(left: left, right: rest - left);
+        final sides = beside + EdgeInsets.symmetric(horizontal: grid.cellWidth);
+        final media = MediaQuery.of(context);
+        final above = media.viewInsets.bottom;
+        return Padding(
+          padding: EdgeInsets.only(top: media.padding.top, bottom: above),
+          child: MediaQuery(
+            data: media.copyWith(
+              padding: media.padding.copyWith(
+                top: 0,
+                bottom: math.max(0, media.padding.bottom - above),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TermTopBar(
-                    style: TermStyle(padding: WidgetStatePropertyAll(sides)),
-                    leading: back == null
-                        ? null
-                        : _SignKey(
-                            _signIn(context, StudioSign.back),
-                            label: w.back,
-                            onPressed: back,
-                          ),
-                    title: Text(title),
-                    subtitle: stintText(facts),
-                    actions: acts,
-                  ),
-                  if (views != null)
-                    Padding(
-                      padding: beside,
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: views,
-                      ),
-                    ),
-                  Expanded(
-                    child: scroll
-                        ? SingleChildScrollView(
-                            padding:
-                                beside +
-                                EdgeInsets.only(
-                                  bottom:
-                                      grid.lineHeight + media.padding.bottom,
-                                ),
-                            child: body,
-                          )
-                        : Padding(padding: beside, child: body),
-                  ),
-                  if (footer != null)
-                    RawToasterKeepClear(
-                      child: Padding(
-                        padding:
-                            sides +
-                            EdgeInsets.only(
-                              bottom: math.max(
-                                grid.lineHeight / 2,
-                                media.padding.bottom,
-                              ),
-                            ),
-                        child: footer,
-                      ),
-                    ),
-                ],
-              ),
+              viewInsets: EdgeInsets.zero,
             ),
-          );
-        },
-      ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TermTopBar(
+                  style: TermStyle(padding: WidgetStatePropertyAll(sides)),
+                  leading: back == null
+                      ? null
+                      : _SignKey(
+                          _signIn(context, StudioSign.back),
+                          label: w.back,
+                          onPressed: back,
+                        ),
+                  title: Text(title),
+                  subtitle: stintText(facts),
+                  actions: acts,
+                ),
+                if (views != null)
+                  Padding(
+                    padding: beside,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: views,
+                    ),
+                  ),
+                Expanded(
+                  child: scroll
+                      ? SingleChildScrollView(
+                          padding:
+                              beside +
+                              EdgeInsets.only(
+                                bottom: grid.lineHeight + media.padding.bottom,
+                              ),
+                          child: body,
+                        )
+                      : Padding(padding: beside, child: body),
+                ),
+                if (footer != null)
+                  RawToasterKeepClear(
+                    child: Padding(
+                      padding:
+                          sides +
+                          EdgeInsets.only(
+                            bottom: math.max(
+                              grid.lineHeight / 2,
+                              media.padding.bottom,
+                            ),
+                          ),
+                      child: footer,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
