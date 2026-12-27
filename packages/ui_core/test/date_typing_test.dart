@@ -25,13 +25,15 @@ class _Host<T> extends StatefulWidget {
     this.locale = const Locale('en'),
     this.h24,
     this.firstDate,
+    this.lastDate,
+    this.today,
   });
 
   final _Kind kind;
   final T? value;
   final Locale locale;
   final bool? h24;
-  final DateTime? firstDate;
+  final DateTime? firstDate, lastDate, today;
 
   @override
   State<_Host<T>> createState() => _HostState<T>();
@@ -63,6 +65,8 @@ class _HostState<T> extends State<_Host<T>> {
           onChanged: _tell,
           autofocus: true,
           firstDate: widget.firstDate,
+          lastDate: widget.lastDate,
+          currentDate: widget.today,
           segmentBuilder: _segment,
         ),
         _Kind.time => RawTimeField(
@@ -336,12 +340,72 @@ void main() {
       expect(hint(), isNotEmpty);
     });
 
-    // Chrome's, Safari's and Flutter's date inputs take it as typed too.
-    testWidgets('a year of two digits is that year', (tester) async {
-      await _typed<DateTime>(tester, _Kind.date, null, '6/20/27');
-      expect(_host<DateTime>(tester).told, isEmpty);
-      await _leave(tester);
-      expect(_host<DateTime>(tester).value, DateTime(27, 6, 20));
+    // ICU's window: 80 years back to 19 ahead of the field's today.
+    testWidgets('a year of two digits is the one near today, inside the range '
+        'of the field', (tester) async {
+      final today = DateTime(2026, 12, 27);
+      Future<DateTime?> left(
+        String text, {
+        DateTime? first,
+        DateTime? last,
+        Locale locale = const Locale('en'),
+        LogicalKeyboardKey? key,
+      }) async {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          harness(
+            _Host<DateTime>(
+              _Kind.date,
+              null,
+              locale: locale,
+              firstDate: first,
+              lastDate: last,
+              today: today,
+            ),
+          ),
+        );
+        await tester.pump();
+        await _type(tester, text);
+        if (key == null) {
+          await _leave(tester);
+        } else {
+          await tester.sendKeyEvent(key);
+          await tester.pump();
+        }
+        return _host<DateTime>(tester).value;
+      }
+
+      expect(await left('6/20/27'), DateTime(2027, 6, 20));
+      expect(_host<DateTime>(tester).told, [DateTime(2027, 6, 20)]);
+      expect(await left('6/20/45'), DateTime(2045, 6, 20));
+      expect(await left('6/20/46'), DateTime(1946, 6, 20));
+      expect(await left('6/20/07'), DateTime(2007, 6, 20));
+      expect(await left('6/20/00'), DateTime(2000, 6, 20));
+      expect(await left('2/29/28'), DateTime(2028, 2, 29));
+      // A date of birth, and a plan.
+      expect(await left('6/20/27', last: today), DateTime(1927, 6, 20));
+      expect(await left('6/20/64', first: today), DateTime(2064, 6, 20));
+      // By Enter, by the arrow, and with the year in front.
+      expect(
+        await left('6/20/27', key: LogicalKeyboardKey.enter),
+        DateTime(2027, 6, 20),
+      );
+      expect(
+        await left('6/20/27', key: LogicalKeyboardKey.arrowUp),
+        DateTime(2028, 6, 20),
+      );
+      expect(
+        await left('27/6/20', locale: const Locale('ja')),
+        DateTime(2027, 6, 20),
+      );
+      expect(
+        await left('00/6/20', locale: const Locale('ja')),
+        DateTime(2000, 6, 20),
+      );
+      // One digit, three and four are the year as typed.
+      expect(await left('6/20/7'), DateTime(7, 6, 20));
+      expect(await left('6/20/202'), DateTime(202, 6, 20));
+      expect(await left('6/20/0027'), DateTime(27, 6, 20));
     });
 
     testWidgets('Backspace clears the part typing went on to, and an echo '
@@ -385,7 +449,7 @@ void main() {
         // Another order, or no date.
         ('2026-06-20', old),
         ('20.06.2026', old),
-        ('6/20/26', old),
+        ('6/20/26', DateTime(2026, 6, 20)),
         ('hello', old),
         ('6/20/2026/7', old),
       ]) {
@@ -532,6 +596,7 @@ void main() {
         '06202026\t0630p',
         '6\t20\t2026\t6\t30\tp',
         '6/20/2026 18:30',
+        '6/20/26 6:30 PM',
       ]) {
         for (final value in [old, null]) {
           expect(
@@ -564,6 +629,8 @@ void main() {
         ('6/20/2026', DateTime(2026, 6, 20, 9, 45)),
         ('6/20/2026 6:75 PM', old),
         ('2026-06-20 18:30', old),
+        ('26-06-20', old),
+        ('6/20/26 6:30 PM', DateTime(2026, 6, 20, 18, 30)),
       ]) {
         expect(
           await _typed(tester, _Kind.dateTime, old, text, paste: true),
@@ -614,7 +681,8 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(_focused(), isNull);
-    expect(_host<DateTime>(tester).value, DateTime(20, 6, 20));
+    // A year of two digits, taken as such.
+    expect(_host<DateTime>(tester).value, DateTime(2020, 6, 20));
   }, variant: TargetPlatformVariant.desktop());
 
   // An EditableText stays there while it has the focus.
