@@ -20,7 +20,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/BodoniModa.ttf
-    - assets/BodoniModa-OFL.txt
-    - assets/Outfit.ttf
-    - assets/Outfit-OFL.txt
+    # In lib, so that they have one path here and in the app that embeds it.
+    - packages/stint_minimal/assets/BodoniModa.ttf
+    - packages/stint_minimal/assets/BodoniModa-OFL.txt
+    - packages/stint_minimal/assets/Outfit.ttf
+    - packages/stint_minimal/assets/Outfit-OFL.txt

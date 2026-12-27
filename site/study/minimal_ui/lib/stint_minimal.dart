@@ -1,25 +1,24 @@
-import 'dart:math' show max;
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'design/theme.dart';
 import 'fonts.dart';
 
 part 'src/workspace.dart';
+part 'src/side.dart';
+part 'src/kit.dart';
+part 'src/marks.dart';
+part 'src/files.dart';
 part 'src/today.dart';
-part 'src/week_summary.dart';
-part 'src/localizations.dart';
-part 'src/tasks.dart';
 part 'src/projects.dart';
-part 'src/detail.dart';
-part 'src/time_settings.dart';
-part 'src/report.dart';
-part 'src/assistant.dart';
+part 'src/time.dart';
+part 'src/localizations.dart';
 
 /// Loads the bundled look typography before a host app mounts its study.
 Future<Widget> openStintMinimal(StintLaunch launch) async {
@@ -109,16 +108,20 @@ class _AppState extends State<StintMinimal> {
                     meta: meta,
                     control: !meta,
                   ): () =>
-                      workspace.currentState?.palette(),
+                      workspace.currentState?.openSearch(),
                   SingleActivator(
                     LogicalKeyboardKey.keyS,
                     meta: meta,
                     control: !meta,
                   ): () =>
-                      workspace.currentState?.saveShortcut(),
+                      workspace.currentState?.save(),
                 },
               },
-              child: child!,
+              child: StudioScope(
+                crew: model.crew,
+                host: workspace,
+                child: child!,
+              ),
             ),
           ),
         ),
