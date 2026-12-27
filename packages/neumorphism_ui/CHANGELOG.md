@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- A `NeumorphicNavigationRail` is at least as wide as the longest word of its names. “Proyectos” was broken in two, and
+  at large text “Projects” was.
 - A screen reader hears a control's name once where its `NeumorphicTooltip` says the same. On the web it heard it twice.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
