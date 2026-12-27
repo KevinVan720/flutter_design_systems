@@ -34,6 +34,9 @@ class StreamlineToaster extends StatelessWidget {
   Widget build(BuildContext context) => RawToaster(
     padding: const EdgeInsets.all(16),
     constraints: const BoxConstraints(maxWidth: 440),
+    // Each as wide as its own words, over each other's middle.
+    stackBuilder: (context, toasts) =>
+        Column(mainAxisSize: MainAxisSize.min, children: toasts),
     toastBuilder: (context, details) => dressed(context, [
       style,
       StreamlineTheme.of(context).toastStyle,
@@ -78,13 +81,15 @@ class _Toast extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(18, 6, 8, 6),
                 child: Row(
+                  // As wide as its words need, up to the toaster's greatest width.
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     InkPaint(
                       size: const Size.square(20),
                       painter: _Lamp(m, c.teal),
                     ),
                     const Gap(10),
-                    Expanded(
+                    Flexible(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,7 +101,7 @@ class _Toast extends StatelessWidget {
                             ),
                           DefaultTextStyle.merge(
                             style: title == null
-                                ? theme.textTheme.body.copyWith(fontSize: 14.5)
+                                ? theme.textTheme.label
                                 : theme.textTheme.small,
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
@@ -106,7 +111,7 @@ class _Toast extends StatelessWidget {
                       ),
                     ),
                     if (action != null && run != null) ...[
-                      const Gap(6),
+                      const Gap(10),
                       StreamlineButton.text(
                         onPressed: run,
                         small: true,

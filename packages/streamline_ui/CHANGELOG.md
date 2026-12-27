@@ -6,6 +6,7 @@
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - A count on a place's icon can be heard: `StreamlineDestination.semanticLabel`. A screen reader heard the place's name
   alone.
+- A toast is as wide as its words need, up to 440. It was 440 wide however few they were.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
 
