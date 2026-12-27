@@ -40,7 +40,7 @@ class _PickersSheetState extends State<PickersSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title, style: words.caption.copyWith(color: c.textFaint)),
+          Text(title, style: words.caption.copyWith(color: c.textMuted)),
           const PixelGapY(3),
           child,
         ],
