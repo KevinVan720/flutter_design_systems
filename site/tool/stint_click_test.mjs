@@ -370,6 +370,7 @@ async function run(browser, edition, width) {
   async function reveal(want, stay = false) {
     let last = 'it is gone';
     let previous = null;
+    let waited = 0;
     let searched = 0;
     for (let i = 0; i < 12; i++) {
       const tree = await read();
@@ -391,10 +392,14 @@ async function run(browser, edition, width) {
       // In the band and at rest, or as far as the pane goes and in view.
       if (resting && inside && !c.covered && (middle || i > 0)) return c;
       if (c.x < 0 || c.x + c.w > tree.w) {
-        // A row that runs past the side (a phone's suggestions) is scrolled along, as far as it goes.
-        if (resting) return {why: last};
-        await page.mouse.move(Math.min(Math.max(c.x + c.w / 2, 12), tree.w - 12), c.y + c.h / 2);
-        await page.mouse.wheel(c.x < 0 ? c.x - 16 : c.x + c.w - tree.w + 16, 0);
+        // A row that runs past the side (a phone's suggestions) is scrolled along, as far as it goes. A busy
+        // machine shows it a few reads later.
+        if (!resting) {
+          await page.mouse.move(Math.min(Math.max(c.x + c.w / 2, 12), tree.w - 12), c.y + c.h / 2);
+          await page.mouse.wheel(c.x < 0 ? c.x - 16 : c.x + c.w - tree.w + 16, 0);
+        } else if (++waited > 6) {
+          return {why: last};
+        }
         previous = c;
         await pause(250);
         continue;
