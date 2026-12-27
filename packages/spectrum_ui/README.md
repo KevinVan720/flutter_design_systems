@@ -6,7 +6,7 @@ and square boxes for its tools. Colour comes with the work, not with the frame.
 An independent Flutter look after Adobe's Spectrum, not affiliated with or endorsed by Adobe.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/desktop_light.webp" width="72.7%" alt="Stint in the Adobe Spectrum look on a light desktop: a project's talk on a white sheet over a grey workspace, a field with a faint coloured light at its foot, and what the project is about on a second sheet.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/desktop_light.webp" width="72.7%" alt="Stint on a light desktop: a project's talk on a white sheet over a grey workspace, a faint coloured light in its field, its facts on a second sheet.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/phone_light.webp" width="25.2%" alt="Today on a light phone: the greeting, the running timer on a grey card with a black Stop button, and the questions that wait, over a bar of five places.">
 </p>
 <p>
