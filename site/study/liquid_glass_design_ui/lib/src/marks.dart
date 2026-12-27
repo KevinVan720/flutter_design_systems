@@ -138,12 +138,15 @@ class _Disc extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: size,
-    child: DecoratedBox(
-      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-      child: Center(
-        child: Icon(sign, size: size * .54, color: const Color(0xFFFFFFFF), applyTextScaling: false),
+  Widget build(BuildContext context) => FittedBox(
+    // In the search's rows there is room for a smaller one.
+    child: SizedBox.square(
+      dimension: size,
+      child: DecoratedBox(
+        decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+        child: Center(
+          child: Icon(sign, size: size * .54, color: const Color(0xFFFFFFFF), applyTextScaling: false),
+        ),
       ),
     ),
   );

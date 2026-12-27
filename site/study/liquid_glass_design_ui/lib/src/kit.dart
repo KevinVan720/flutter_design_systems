@@ -743,17 +743,43 @@ class _GlassKit extends StudioKit {
     required ValueChanged<Task> onOpen,
     required Widget Function(Task task) card,
   }) => LayoutBuilder(
-    builder: (context, box) => Padding(padding: const EdgeInsets.only(top: 16), child: GlassBoard<Task>(
-      semanticLabel: label,
-      columns: columns,
-      columnWidth: math.max(largeText(context) ? 260 : 176, ((box.maxWidth - 60) / 4).floorToDouble()),
-      keyOf: (task) => task.id,
-      labelOf: (task) => context.words.text(task.title),
-      canMove: canMove,
-      onMove: onMove,
-      onActivate: onOpen,
-      itemBuilder: (_, task) => card(task),
-    )),
+    builder: (context, box) => Stack(
+      fit: StackFit.expand,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: GlassBoard<Task>(
+            semanticLabel: label,
+            columns: columns,
+            columnWidth: math.max(largeText(context) ? 260 : 176, ((box.maxWidth - 60) / 4).floorToDouble()),
+            keyOf: (task) => task.id,
+            labelOf: (task) => context.words.text(task.title),
+            canMove: canMove,
+            onMove: onMove,
+            onActivate: onOpen,
+            itemBuilder: (_, task) => card(task),
+          ),
+        ),
+        // The columns go on under it: their cards fade out at its foot.
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 18,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [_Ink.talk.at(context).withValues(alpha: 0), _Ink.talk.at(context)],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 
   @override
