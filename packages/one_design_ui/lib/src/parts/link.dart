@@ -7,10 +7,29 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Words that lead somewhere, in the accent: in a line of text or alone.
+/// Words that lead somewhere: alone in the accent, or in a line of text, bold
+/// and underlined in the text's own colour.
 ///
 /// ```dart
 /// OneLink(onPressed: openTerms, child: const Text('Terms'))
+/// ```
+///
+/// In a text it stands in a [WidgetSpan], on the line's baseline, and leaves
+/// the line as high as it is:
+///
+/// ```dart
+/// Text.rich(
+///   TextSpan(
+///     children: [
+///       const TextSpan(text: 'Read the '),
+///       WidgetSpan(
+///         alignment: PlaceholderAlignment.baseline,
+///         baseline: TextBaseline.alphabetic,
+///         child: OneLink(onPressed: openTerms, child: const Text('terms')),
+///       ),
+///     ],
+///   ),
+/// )
 /// ```
 ///
 /// {@category Actions}
@@ -52,7 +71,10 @@ class OneLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, OneTheme.of(context).linkStyle];
-    return RawButton(
+    // What holds a link never becomes a text, or stops being one, around it.
+    final line = context.findAncestorWidgetOfExactType<RichText>();
+    final inText = line != null;
+    final link = RawButton(
       role: RawButtonRole.link,
       onPressed: onPressed,
       focusNode: focusNode,
@@ -62,7 +84,10 @@ class OneLink extends StatelessWidget {
       mouseCursor: OnePart.cursor(layers, enabled: onPressed != null),
       builder: (context, states, _) {
         final part = OnePart(context, layers, states);
-        final ink = part.ink(part.accent);
+        final around = line?.text.style ?? DefaultTextStyle.of(context).style;
+        final ink = part.ink(
+          inText ? around.color ?? part.colors.ink : part.accentInk,
+        );
         return OnePressable(
           child: Stack(
             clipBehavior: Clip.none,
@@ -80,10 +105,17 @@ class OneLink extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: part.padding(const EdgeInsets.symmetric(vertical: 2)),
-                child: DefaultTextStyle.merge(
+                padding: part.padding(
+                  EdgeInsets.symmetric(vertical: inText ? 0 : 2),
+                ),
+                child: DefaultTextStyle(
                   style: part.text(
-                    const TextStyle(decoration: TextDecoration.none),
+                    oneWeight(around, inText ? 700 : 600).copyWith(
+                      decoration: inText
+                          ? TextDecoration.underline
+                          : TextDecoration.none,
+                      decorationColor: ink,
+                    ),
                     ink,
                   ),
                   child: child,
@@ -93,6 +125,15 @@ class OneLink extends StatelessWidget {
           ),
         );
       },
+    );
+    if (!inText) return link;
+    // The text makes what stands in it larger along with its words. A target
+    // higher than the line would push the lines apart.
+    return MediaQuery.withNoTextScaling(
+      child: RawTapTargetScope(
+        targets: const RawTapTargets(touch: Size.zero, pointer: Size.zero),
+        child: link,
+      ),
     );
   }
 

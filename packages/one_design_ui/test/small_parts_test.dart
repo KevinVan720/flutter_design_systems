@@ -4,6 +4,8 @@ import 'package:one_design_ui/one_design_ui.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/small_parts.dart';
 
+import 'support.dart';
+
 const _style = TextStyle(fontSize: 16, height: 1.5);
 
 Widget _app(Widget child, {double scale = 1}) => OneApp(
@@ -180,5 +182,71 @@ void main() {
     );
     expect(painted, containsAll([ink.toARGB32(), pale.toARGB32()]));
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a link leaves the lines of a text as far apart as they are', (
+    tester,
+  ) async {
+    // Bold words are wider: broken by hand, both have the same lines.
+    Widget text({required bool withLink}) => Text.rich(
+      TextSpan(
+        children: [
+          const TextSpan(text: 'Read the '),
+          if (withLink)
+            WidgetSpan(
+              alignment: PlaceholderAlignment.baseline,
+              baseline: TextBaseline.alphabetic,
+              child: OneLink(onPressed: () {}, child: const Text('terms')),
+            )
+          else
+            const TextSpan(text: 'terms'),
+          const TextSpan(
+            text: ' first:\nthey say how long\nyou may keep a book.',
+          ),
+        ],
+      ),
+      key: const Key('text'),
+      style: const TextStyle(fontSize: 14, height: 1.4),
+    );
+    var wide = 0.0;
+    for (final scale in [1.0, 2.0]) {
+      await show(tester, text(withLink: false), scale: scale);
+      final plain = tester.getSize(find.byKey(const Key('text'))).height;
+      await show(tester, text(withLink: true), scale: scale);
+      expect(
+        tester.getSize(find.byKey(const Key('text'))).height,
+        moreOrLessEquals(plain, epsilon: 1),
+        reason: '$scale',
+      );
+      // The text makes it larger, once.
+      final link = tester.getRect(find.text('terms')).width;
+      if (scale == 1) wide = link;
+      expect(link, moreOrLessEquals(wide * scale, epsilon: 1.5));
+    }
+  });
+
+  testWidgets('a banner is closed by its cross, which no words run under', (
+    tester,
+  ) async {
+    var closed = 0;
+    await show(
+      tester,
+      SizedBox(
+        width: 340,
+        child: OneBanner(
+          message: const Text(
+            'Changes are kept on this phone until the network is back.',
+          ),
+          onDismiss: () => closed++,
+        ),
+      ),
+    );
+    final cross = find.byType(OneIconButton);
+    expect(
+      tester.getTopRight(find.textContaining('Changes')).dx,
+      lessThan(tester.getCenter(cross).dx - 10),
+    );
+    await tester.tap(cross);
+    expect(closed, 1);
   });
 }
