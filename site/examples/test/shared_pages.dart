@@ -12,5 +12,6 @@ const sharedPages = {
   'nothing',
   'one_ui',
   'spectrum',
+  'streamline',
   'terminal',
 };
