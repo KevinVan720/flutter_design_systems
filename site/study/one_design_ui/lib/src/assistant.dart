@@ -220,17 +220,21 @@ class _OneAssistant extends AssistantKit {
         container: true,
         label: [for (final bar in bars) bar.spoken(w)].join(w.listSeparator),
         excludeSemantics: true,
-        child: OneBarChart(
-          semanticLabel: '',
-          interaction: OneChartInteraction.hoverOnly,
-          categories: [for (final bar in bars) bar.short(w)],
-          series: [
-            _series('', [for (final bar in bars) bar.value]),
-          ],
-          highlighted: switch (bars.indexWhere((bar) => bar.now)) {
-            >= 0 && final now => OneChartPointRef(0, now),
-            _ => null,
-          },
+        // Read as one line, it is no stop for Tab.
+        child: ExcludeFocus(
+          child: OneBarChart(
+            semanticLabel: '',
+            interaction: OneChartInteraction.hoverOnly,
+            categories: [for (final bar in bars) bar.short(w)],
+            series: [
+              _series('', [for (final bar in bars) bar.value]),
+            ],
+            highlighted: switch (bars.indexWhere((bar) => bar.now)) {
+              >= 0 && final now => OneChartPointRef(0, now),
+              _ => null,
+            },
+            valueFormat: w.hoursFormat,
+          ),
         ),
       );
 
