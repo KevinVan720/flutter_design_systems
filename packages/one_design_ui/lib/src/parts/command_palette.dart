@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../face/fading.dart';
 import '../icons/icons.dart';
 import '../face/face.dart';
 import '../theme/style.dart';
@@ -199,7 +200,7 @@ Future<void> showOneCommandPalette(
   final theme = OneTheme.of(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<OneCommand>(
-        RawModalDialogRoute<OneCommand>(
+        OneDialogRoute<OneCommand>(
           motion: oneOpeningMotion,
           semanticLabel: RawWidgetsLocalizations.of(context)
               .commandPaletteLabel,
