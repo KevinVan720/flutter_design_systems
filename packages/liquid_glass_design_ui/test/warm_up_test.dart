@@ -59,18 +59,39 @@ void main() {
     });
   }, variant: TargetPlatformVariant.all());
 
-  testWidgets('an app has each shader once and what a menu needs, all small', (
-    tester,
-  ) async {
-    WarmUp.web = false;
-    expect(WarmUp.wanted, isTrue);
-    expect(WarmUp.size, const Size(64, 64));
-    await tester.runAsync(() async {
-      final drawings = await all();
-      expect(drawings, hasLength(8 + 7 + 2));
-      expect(drawings.where((d) => d.onPage), isEmpty);
-    });
-  }, variant: TargetPlatformVariant.all(excluding: {TargetPlatform.android}));
+  testWidgets(
+    'an app has each shader once and what parts draw first, all small',
+    (tester) async {
+      WarmUp.web = false;
+      expect(WarmUp.wanted, isTrue);
+      expect(WarmUp.size, const Size(64, 64));
+      await tester.runAsync(() async {
+        final drawings = await all();
+        expect(drawings, hasLength(8 + 7 + 2 + 3 + 5 + 5));
+        expect(drawings.where((d) => d.onPage), isEmpty);
+        expect(drawings.map((d) => d.program).nonNulls.toSet(), {
+          ...GlassProgram.values,
+        });
+        // What a touch needs, then the edge under a bar for the first scroll, then the rest.
+        expect(drawings.take(6).map((d) => d.program), [
+          GlassProgram.lens,
+          GlassProgram.glass,
+          null,
+          null,
+          null,
+          GlassProgram.group,
+        ]);
+        for (final (i, (:program, :draw, onPage: _)) in drawings.indexed) {
+          if (program != null) continue;
+          final rec = ui.PictureRecorder();
+          draw(Canvas(rec));
+          final got = await bytes(rec.endRecording(), 64, 64);
+          expect(got.any((b) => b != 0), isTrue, reason: 'drawing $i');
+        }
+      });
+    },
+    variant: TargetPlatformVariant.all(excluding: {TargetPlatform.android}),
+  );
 
   testWidgets('an app on Android has none', (tester) async {
     WarmUp.web = false;

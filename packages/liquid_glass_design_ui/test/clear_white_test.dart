@@ -7,7 +7,7 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
 import 'scene.dart';
 
-// White words on clear glass: where the page is bright the glass gets darker under them, in the page's own colours, so that they read at 4.5:1.
+// White words on clear glass: where the page is bright the glass gets darker under them, in the page's own colours, so that they read well.
 // Apple's own clear glass doesn't, and asks the app to dim what lies under it.
 void main() {
   SceneBinding.instance;
@@ -73,6 +73,7 @@ void main() {
     ImageProvider? photo,
     Color page = const Color(0xFFFFFFFF),
     Brightness brightness = Brightness.dark,
+    bool contrast = false,
   }) async {
     await t.pumpWidget(
       stage(
@@ -88,6 +89,7 @@ void main() {
         ),
         color: page,
         brightness: brightness,
+        contrast: contrast,
         size: size,
       ),
     );
@@ -102,7 +104,7 @@ void main() {
 
   for (final photo in ['meadow', 'cliffs', 'night', '']) {
     testWidgets(
-      'white words read at 4.5:1 on every part of clear glass over ${photo.isEmpty ? 'a white page' : 'a photo of $photo'}',
+      'white words read well on every part of clear glass over ${photo.isEmpty ? 'a white page' : 'a photo of $photo'}',
       (t) async {
         await ready(t, size: size);
         final image = photo.isEmpty
@@ -129,19 +131,25 @@ void main() {
     );
 
     testWidgets(
-      'the chosen tab reads at 4.5:1 on its mark on clear glass over ${photo.isEmpty ? 'a white page' : 'a photo of $photo'}',
+      'for more contrast the chosen tab reads well on its mark on clear glass over ${photo.isEmpty ? 'a white page' : 'a photo of $photo'}',
       (t) async {
         await ready(t, size: size);
         final image = photo.isEmpty
             ? null
             : MemoryImage(File('example/assets/$photo.jpg').readAsBytesSync());
         for (final name in ['a tab bar', 'a strip']) {
-          final seen = await show(t, parts[name]!(null), photo: image),
+          final seen = await show(
+                t,
+                parts[name]!(null),
+                photo: image,
+                contrast: true,
+              ),
               // The same with the chosen name drawn clear: the mark it lies on.
               under = await show(
                 t,
                 parts[name]!(const Color(0x00000000)),
                 photo: image,
+                contrast: true,
               ),
               line = t.getRect(find.text('T').first),
               // The test's font fills a square of its size in the middle of a line 1.2 times as high.

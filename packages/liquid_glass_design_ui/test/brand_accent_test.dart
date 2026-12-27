@@ -1,6 +1,6 @@
-// GlassAccent.from builds an app's accent from one colour: as given by day and by night, and for more contrast its own hue at the tone
-// nearest it that holds 4.5:1 on the rows under it. The page wears it as it wears the system's blue: by brightness, by contrast, and under
-// white words the day's tone for more contrast by night too.
+// GlassAccent.from builds an app's accent from one colour: as given in light and dark mode, and for more contrast its own hue at the tone
+// nearest it that reads well on the rows under it. The page wears it as it wears the system's blue: by brightness, by contrast, and under
+// white words light mode's tone for more contrast in the dark too.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -29,12 +29,12 @@ void main() {
   for (final MapEntry(key: name, value: color) in _briefs.entries) {
     final accent = GlassAccent.from(color);
 
-    test('$name: as given by day and by night', () {
+    test('$name: as given in light and dark mode', () {
       expect(accent.light, color);
       expect(accent.dark, color);
     });
 
-    test('$name: for more contrast its own hue at 4.5:1 on the rows', () {
+    test('$name: for more contrast its own hue, to read well on the rows', () {
       expect(
         RawPalette.contrastRatio(
           accent.highContrastLight,

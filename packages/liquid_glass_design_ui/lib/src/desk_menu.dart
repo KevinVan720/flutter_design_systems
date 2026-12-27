@@ -118,8 +118,7 @@ class DeskAnchor {
 // button that shows a value: its checked row over the button, at least as wide as the button, and starting 12.5 before it, 24.5 before the
 // button's words. The panel is regular glass: what lies under it comes through soft, and is bent at its rim.
 // A shortcut's signs are 9.5 high, 3 apart, and its key stands in the middle of a column of its own, a wide sign such as ⌫ over both sides.
-// Apple's capsule, (52, 120, 246), leaves white words at 4.1 to 1; ours is the same hue a step darker, for 4.6. Apple's shortcuts read at
-// 1.8 to 1; ours are at 60 %, for 4.5 on an app's pages.
+// With more contrast, ours: the capsule a step darker, shortcuts at 60 %.
 const double _row = 24,
     _pad = 5,
     _sepHigh = 11,
@@ -133,8 +132,8 @@ const double _row = 24,
     _keyGap = 4.5,
     _keyWide = 9;
 const double _below = 8, _into = 5.5, _margin = 4, _before = 24.5;
-const double _off = .25, _shortcut = .60;
-const _accent = Color(0xFF226CF5);
+const double _off = .25, _strongShortcut = .60;
+const _accent = Color(0xFF3478F6), _strongAccent = Color(0xFF226CF5);
 const _ink = Tones(
   Color(0xFF000000),
   Color(0xFFFFFFFF),
@@ -875,9 +874,10 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     const white = Color(0xFFFFFFFF);
     final main = marked ? white : ink.withValues(alpha: enabled ? .85 : _off);
+    final strong = GlassScope.highContrastOf(context);
     final quiet = marked
         ? white
-        : ink.withValues(alpha: enabled ? _shortcut : _off);
+        : ink.withValues(alpha: enabled && strong ? _strongShortcut : _off);
     final more = entry.items != null,
         keys = shortcut,
         accent = pageAccent(context);
@@ -920,11 +920,8 @@ class _Row extends StatelessWidget {
                   color: !marked
                       ? null
                       : accent == GlassAccent.blue
-                      ? _accent
-                      : accent.chosenRow.at(
-                          ink.r,
-                          GlassScope.highContrastOf(context) ? 1 : 0,
-                        ),
+                      ? (strong ? _strongAccent : _accent)
+                      : accent.chosenRow.at(ink.r, strong ? 1 : 0),
                   shape: RoundedSuperellipseBorder(
                     borderRadius: BorderRadius.circular(6),
                   ),

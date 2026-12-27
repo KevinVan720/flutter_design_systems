@@ -98,7 +98,7 @@ void main() {
   for (final dark in [false, true]) {
     final full = dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000),
         soft = dark ? const Color(0xD8FFFFFF) : const Color(0xD8000000),
-        when = dark ? 'by night' : 'by day';
+        when = dark ? 'in the dark' : 'in the light';
 
     for (final MapEntry(key: name, value: part) in offGlass.entries) {
       testWidgets('$when the words of $name are softer on a Mac alone', (

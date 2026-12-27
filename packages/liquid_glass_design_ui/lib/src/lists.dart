@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'app.dart' show PageOver;
 import 'built_in_words.dart';
 import 'card_shape.dart';
 import 'check_mark.dart';
@@ -89,7 +91,7 @@ const _third = Tones(
 );
 
 // Subtitles: the words' own ink at half, as SwiftUI's .secondary draws them in a list, also with more contrast.
-// With more contrast, darker in the light and lighter in the dark: 4.5:1 at the least on a row.
+// With more contrast, darker in the light and lighter in the dark, to read well on a row.
 const _half = Tones(
   Color(0x80000000),
   Color(0x80FFFFFF),
@@ -97,14 +99,16 @@ const _half = Tones(
   Color(0xB3FFFFFF),
 );
 
-// On a column of glass (see OnGlass) what is in grey takes a tone, a step from the glass under it; on a card, the grey.
+// On a column of glass (see OnGlass) what is in grey takes a tone, a step from the glass under it; on a card, the grey. A [value] on a
+// grouped sheet that is glass takes the step too, and the grey as soon as the sheet turns opaque.
 TextStyle _grey(
   BuildContext context,
   GlassTextTone tone,
   Color grey,
   double dark,
-  double strong,
-) => OnGlass.of(context)
+  double strong, {
+  bool value = false,
+}) => OnGlass.of(context) || value && OnSheet.glassOf(context)
     ? glassTextStyle(tone, dark, strong)
     : TextStyle(color: grey);
 
@@ -115,7 +119,7 @@ const _red = Tones(
   Color(0xFFFF6165),
 );
 
-// Under white words (a badge's): with more contrast Apple's darker red of the light in the dark too, which holds them at 4.5:1.
+// Under white words (a badge's): with more contrast Apple's darker red of the light in the dark too, on which they read well.
 const _redUnderWhite = Tones(
   Color(0xFFFF383C),
   Color(0xFFFF4245),
@@ -987,7 +991,7 @@ class _Place extends InheritedWidget {
       : OnSheet.overGlass(
           context,
           OnSheet.rule.at(dark, strong),
-          _rule.at(dark, strong),
+          (OnSheet.of(context) ? OnSheet.line : _rule).at(dark, strong),
         );
 
   static _Place of(BuildContext context) =>
@@ -2279,26 +2283,87 @@ class _GlassListRowState extends State<GlassListRow>
     damping: 2 * 2 * math.pi / .28,
   );
 
-  // 1 while a finger holds the row down.
+  // How grey it is: 1 while a finger holds the row down, and while the page it has opened lies over it.
   late final _held = AnimationController(vsync: this);
-  bool _focused = false;
+  bool _focused = false, _pressed = false;
+
+  // Apple's: a finger greys the row once it has rested so long, or as it is let go. A mouse does at once.
+  static const _rest = Duration(milliseconds: 150);
+  Timer? _resting;
+  // The finger on it; whether the last one left before it had rested; whether a finger or a mouse was let go here since the last tap.
+  int? _finger;
+  bool _quick = false, _lifted = false;
+
+  // The page a tap on the row opens; how much of its way it has gone, once it has set off; and once it goes back, how grey the row was then,
+  // as a share of what it is by [_left].
+  PageOver? _page;
+  double? _there, _back;
+
+  // Apple's: how grey a row is whose page has gone back [gone] of its way, under a finger or not.
+  static double _left(double gone) => (1 + 7.5 * gone) * math.exp(-7.5 * gone);
+  static final _greys = SpringDescription.withDampingRatio(
+    mass: 1,
+    stiffness: 18 * 18,
+  );
 
   @override
   void dispose() {
+    _resting?.cancel();
+    _page?.dispose();
     _held.dispose();
     super.dispose();
   }
 
+  void _down(PointerDownEvent e) {
+    _lifted = false;
+    if (_finger != null || isMouse(e.kind)) return;
+    _finger = e.pointer;
+    _quick = false;
+    _resting?.cancel();
+    _resting = Timer(_rest, () {
+      _resting = null;
+      if (_pressed) _held.value = 1;
+    });
+  }
+
+  void _up(PointerEvent e) {
+    if (!mounted) return;
+    _lifted = e is PointerUpEvent;
+    if (e.pointer != _finger) return;
+    _finger = null;
+    final resting = _resting;
+    if (resting == null) return;
+    resting.cancel();
+    _resting = null;
+    _quick = true;
+    if (_pressed) _held.value = 1;
+  }
+
   void _changed(Set<WidgetState> states) {
-    final down = states.contains(WidgetState.pressed);
-    if (down) {
-      _held.value = 1;
-    } else if (_held.value > 0 && !_held.isAnimating) {
-      // Apple's goes back on a critically damped spring of 0.28 s (two runs: rms 0.016 and 0.041).
-      if (Moves.of(context) == Moves.none) {
+    final pressed = states.contains(WidgetState.pressed);
+    if (pressed != _pressed) {
+      _pressed = pressed;
+      if (pressed) {
+        if (_resting == null) _held.value = 1;
+      } else if (_finger != null) {
+        // The finger moves away: Apple's is gone at once.
         _held.value = 0;
-      } else {
-        _held.animateWith(
+      } else if (_there == null) {
+        _fades();
+      }
+    }
+    final focused = states.contains(WidgetState.focused);
+    if (focused != _focused) setState(() => _focused = focused);
+  }
+
+  // Apple's goes back on a critically damped spring of 0.28 s (two runs: rms 0.016 and 0.041).
+  void _fades() {
+    if (Moves.of(context) == Moves.none || _held.value == 0) {
+      _held.value = 0;
+      return _leavePage();
+    }
+    _held
+        .animateWith(
           SpringSimulation(
             _fade,
             _held.value,
@@ -2306,11 +2371,72 @@ class _GlassListRowState extends State<GlassListRow>
             0,
             tolerance: const Tolerance(distance: .002, velocity: .02),
           ),
+        )
+        .whenCompleteOrCancel(() {
+          // A page that opens later is another's.
+          if (mounted && _there == null) _leavePage();
+        });
+  }
+
+  void _leavePage() {
+    _page?.dispose();
+    _page = null;
+    _there = _back = null;
+  }
+
+  void _tap() {
+    final tap = widget.onTap!, touched = _lifted;
+    _lifted = false;
+    // On a Mac a row that opens a page shows its press alone.
+    if (!touched || GlassSizes.isDesktopOf(context)) return tap();
+    _leavePage();
+    _page = PageOver(context, _pageMoved);
+    tap();
+    // What it opens later it follows from as grey as it is then.
+    _quick = false;
+  }
+
+  void _pageMoved() {
+    final page = _page!;
+    if (!page.comes) {
+      if (_there == null) return;
+      _held.value = 0;
+      return _leavePage();
+    }
+    var was = _there;
+    if (was == null) {
+      // Apple's: after a quick tap the row isn't grey before the page sets off, and under one that grows out of it it doesn't turn grey.
+      if (_quick) _held.value = 0;
+      if (page.zooms) {
+        _leavePage();
+        return _fades();
+      }
+      if (Moves.of(context) == Moves.none) {
+        _held.value = 1;
+      } else {
+        _held.animateWith(
+          SpringSimulation(
+            _greys,
+            _held.value,
+            1,
+            0,
+            tolerance: const Tolerance(distance: .002, velocity: .02),
+          ),
         );
       }
+      was = 0;
     }
-    final focused = states.contains(WidgetState.focused);
-    if (focused != _focused) setState(() => _focused = focused);
+    final there = _there = page.there;
+    if (there == 1) {
+      _back = null;
+      _held.value = 1;
+    } else if (_back != null || there < was) {
+      final back = _back ??= _held.value / _left(1 - was);
+      // With Reduce Motion Apple's is gone as the page sets off.
+      _held.value = Moves.of(context) == Moves.all
+          ? math.min(back * _left(1 - there), 1)
+          : 0;
+    }
   }
 
   @override
@@ -2348,12 +2474,19 @@ class _GlassListRowState extends State<GlassListRow>
           )
         : RawButton(
             reach: rowReach,
-            onPressed: tap,
+            onPressed: tap == null ? null : _tap,
             selected: selected,
             semanticSelected: selected,
             semanticLabel: widget.semanticLabel,
             onStatesChanged: _changed,
-            builder: (context, states, _) => row,
+            // Within the button, so that it hears a finger before the button does.
+            builder: (context, states, _) => Listener(
+              behavior: HitTestBehavior.opaque,
+              onPointerDown: _down,
+              onPointerUp: _up,
+              onPointerCancel: _up,
+              child: row,
+            ),
           );
     // Apple's: a link or a plain row at half its strength; an action's words in a faint grey, the rest as it is.
     return _Told(
@@ -2596,12 +2729,6 @@ class _Row extends StatelessWidget {
             onLit = lit ? _white : null,
             chosen = !selected
                 ? null
-                : lit && choice == _Choice.readable
-                ? RawPalette.readableTone(
-                    accentUnderWhite(context, dark, strong),
-                    on: const [_white],
-                    ratio: 4.6,
-                  )
                 : lit
                 ? accentRow(context, dark, strong)
                 // On a card as grey as a row held down.
@@ -2640,7 +2767,7 @@ class _Row extends StatelessWidget {
             s,
             onLit ?? _third.at(dark, strong),
             way,
-            tone: OnGlass.of(context) && !lit
+            tone: (OnGlass.of(context) || OnSheet.glassOf(context)) && !lit
                 ? glassStepPaint(glassTertiaryStep, dark, strong)
                 : null,
           ),
@@ -2652,19 +2779,31 @@ class _Row extends StatelessWidget {
         };
         // On the accent a grey word is white at .7, as the date on a chosen conversation of Apple's Messages (179, 219, 255 on 0, 136, 255);
         // with more contrast all white.
-        TextStyle greyed(Color grey) => lit
+        TextStyle greyed(Color grey, {bool value = false}) => lit
             ? TextStyle(color: _white.withValues(alpha: .7 + .3 * strong))
-            : _grey(context, GlassTextTone.secondary, grey, dark, strong);
+            : _grey(
+                context,
+                GlassTextTone.secondary,
+                grey,
+                dark,
+                strong,
+                value: value,
+              );
         Widget second(
           Widget child,
           double size,
           double scaled,
           Color color,
-          double over,
-        ) => Padding(
+          double over, {
+          bool value = false,
+        }) => Padding(
           padding: EdgeInsets.only(top: over),
           child: DefaultTextStyle.merge(
-            style: _lines(size, scaled, desk: desk).merge(greyed(color)),
+            style: _lines(
+              size,
+              scaled,
+              desk: desk,
+            ).merge(greyed(color, value: value)),
             child: _Own(child),
           ),
         );
@@ -2747,6 +2886,7 @@ class _Row extends StatelessWidget {
                                 s,
                                 _second.at(dark, strong),
                                 desk ? 2 : 3.16 + .064 * (s - 28),
+                                value: true,
                               ),
                           ],
                         ),
@@ -2761,11 +2901,9 @@ class _Row extends StatelessWidget {
                             bottom: pads.bottom,
                           ),
                           child: DefaultTextStyle.merge(
-                            style: _lines(
-                              sizes.body,
-                              s,
-                              desk: desk,
-                            ).merge(greyed(_second.at(dark, strong))),
+                            style: _lines(sizes.body, s, desk: desk).merge(
+                              greyed(_second.at(dark, strong), value: true),
+                            ),
                             textAlign: TextAlign.end,
                             child: _Own(value),
                           ),
@@ -2774,7 +2912,7 @@ class _Row extends StatelessWidget {
                     },
                   ),
                 ),
-                // Apple's badge on a row: the value's grey on the title's line, there at accessibility size 2 too.
+                // Apple's badge on a row: the subtitle's grey on the title's line, there at accessibility size 2 too.
                 if (badge case final badge?)
                   Padding(
                     padding: EdgeInsetsDirectional.only(
@@ -2787,7 +2925,7 @@ class _Row extends StatelessWidget {
                         sizes.body,
                         s,
                         desk: desk,
-                      ).merge(greyed(_second.at(dark, strong))),
+                      ).merge(greyed(_half.at(dark, strong))),
                       child: _Own(badge),
                     ),
                   ),
@@ -3891,7 +4029,7 @@ class _TableRowState extends State<_TableRow> {
         half = _half.at(w.dark, w.strong);
     final style = _lines(sizes.body, s, desk: desk);
     Widget cell(int i, Widget child) => DefaultTextStyle.merge(
-      // On the capsule the other columns are white at half, as Apple's; with more contrast all white, to hold 4.5:1.
+      // On the capsule the other columns are white at half, as Apple's; with more contrast all white, to read well.
       style: style.copyWith(
         color: chosen && !w.compact
             ? (i == 0 || desk
@@ -4942,7 +5080,7 @@ class _TreeListRowState extends State<TreeListRow>
         turn: widget.open == null ? null : _turn,
         held: _held,
         selected: widget.selected,
-        choice: grey ? _Choice.grey : _Choice.readable,
+        choice: grey ? _Choice.grey : _Choice.list,
         focused: widget.states.contains(WidgetState.focused),
         brightness: widget.brightness,
       ),
@@ -4951,5 +5089,5 @@ class _TreeListRowState extends State<TreeListRow>
 }
 
 // How a row shows that it is chosen: as UIKit's list, on the accent where the column is in use and grey in the others; grey wherever it is,
-// as an iPhone's list keeps it; or as the list, the accent deepened where it must be so that the white words on it read at 4.5:1.
-enum _Choice { list, grey, readable }
+// as an iPhone's list keeps it.
+enum _Choice { list, grey }

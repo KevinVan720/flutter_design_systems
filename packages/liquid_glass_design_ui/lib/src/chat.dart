@@ -35,7 +35,7 @@ const _red = Tones(
   Color(0xFFFF6165),
 );
 
-// Under the white "!": with more contrast Apple's darker red of the light in the dark too, which holds it at 4.5:1.
+// Under the white "!": with more contrast Apple's darker red of the light in the dark too, on which it reads well.
 const _redUnderWhite = Tones(
   Color(0xFFFF383C),
   Color(0xFFFF4245),

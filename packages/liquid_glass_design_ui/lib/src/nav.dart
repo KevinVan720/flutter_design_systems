@@ -458,6 +458,14 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
 
   // The side a finger takes the row to is known from its first move, before the row has gone far: each side opens as far as its own
   // actions need.
+  void _lift(bool let) {
+    if (!mounted) return;
+    setState(() {
+      _held = false;
+      if (let) _let = true;
+    });
+  }
+
   void _moved(PointerMoveEvent event) {
     final down = _down;
     if (down == null || _out > 0) return;
@@ -626,6 +634,7 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
     );
     return Listener(
       behavior: HitTestBehavior.translucent,
+      // An app may take the row away under the finger, as a list that shows it is loading while it is pulled down.
       onPointerDown: (event) {
         if (_other) return _list!.value!._controller.close();
         setState(() {
@@ -638,12 +647,9 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
         });
         _measure();
       },
-      onPointerMove: (event) => _other ? null : _moved(event),
-      onPointerUp: (_) => setState(() {
-        _held = false;
-        _let = true;
-      }),
-      onPointerCancel: (_) => setState(() => _held = false),
+      onPointerMove: (event) => !mounted || _other ? null : _moved(event),
+      onPointerUp: (_) => _lift(true),
+      onPointerCancel: (_) => _lift(false),
       child: ValueListenableBuilder(
         valueListenable: _list ?? _noList,
         builder: (context, _, row) =>
@@ -1741,12 +1747,37 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   late final _shade = AnimationController(vsync: this, duration: _shadeIn);
   // The spinner while it refreshes; out of sight it stands still.
   late final _spin = Endless(this, const Duration(milliseconds: _spokeStep));
-  ScrollPosition? _position;
+  // Where the list is; an app may show something else in its place while it refreshes, or another list.
+  BuildContext? _list;
   _Holding? _held;
   bool _refreshing = false, _drag = false;
 
   /// Whether a refresh is under way.
   bool get refreshing => _refreshing;
+
+  bool get _hasList => _list?.mounted ?? false;
+
+  ScrollPosition? get _position =>
+      _hasList ? Scrollable.maybeOf(_list!)?.position : null;
+
+  // Takes the list at [list] as the one to pull. After another one it starts anew, as the finger that pulled the last has no hold of it, and
+  // comes down too while that refreshes.
+  void _find(BuildContext list) {
+    if (identical(list, _list)) return;
+    final first = _list == null;
+    _list = list;
+    if (first) return;
+    _drag = false;
+    _letGo = true;
+    _travel = _letGoTravel = _letGoPull = 0;
+    _finger.value = 0;
+    final position = _position;
+    if (position == null || !position.hasPixels) return;
+    _pull.value = math.max(0, position.minScrollExtent - position.pixels);
+    if (_refreshing && position.pixels <= position.minScrollExtent) {
+      _hold(position);
+    }
+  }
 
   @override
   void dispose() {
@@ -1760,7 +1791,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
 
   /// Starts a refresh, as a pull does; the list comes down to show the spinner. Completes when [GlassRefreshControl.onRefresh] does.
   Future<void> refresh() async {
-    if (_refreshing) return;
+    if (_refreshing || !mounted) return;
     setState(() => _refreshing = true);
     final calm = Moves.of(context) == Moves.none,
         words = RawWidgetsLocalizations.of(context),
@@ -1827,19 +1858,21 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   // Finds the list once it is laid out, so that a refresh started from elsewhere can bring it down.
   bool _measured(ScrollMetricsNotification n) {
     if (n.depth == 0 && n.metrics.axis == Axis.vertical) {
-      _position = Scrollable.maybeOf(n.context)?.position ?? _position;
+      _find(n.context);
     }
     return false;
   }
 
   void _touched(PointerDownEvent e) {
-    if (_pointer != null) return;
+    if (_pointer != null || !mounted) return;
     _pointer = e.pointer;
     _anchor = e.position.dy;
     _travel = 0;
   }
 
   void _moved(PointerMoveEvent e) {
+    // A finger goes on telling where it is after the app has taken all this away in the middle of its pull.
+    if (!mounted) return;
     final position = _position;
     if (e.pointer != _pointer || position == null || !position.hasPixels) {
       return;
@@ -1860,10 +1893,8 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
 
   bool _scrolled(ScrollNotification n) {
     if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
-    final position = n.context == null
-        ? null
-        : Scrollable.maybeOf(n.context!)?.position;
-    if (position != null) _position = position;
+    if (n.context case final list?) _find(list);
+    final position = n.context == null ? null : _position;
     final pull = math.max(0.0, n.metrics.minScrollExtent - n.metrics.pixels);
     if (n is ScrollStartNotification && n.dragDetails != null) {
       _drag = true;
@@ -1946,6 +1977,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
                             shade: _shade,
                             step: _spin,
                             refreshing: _refreshing,
+                            there: () => _hasList,
                             ink: Color.lerp(
                               const Color(0xFF000000),
                               const Color(0xFFEBEBF5),
@@ -2020,12 +2052,16 @@ class _RefreshPainter extends CustomPainter {
     required this.shade,
     required this.step,
     required this.refreshing,
+    required this.there,
     required this.ink,
   }) : super(repaint: Listenable.merge([pull, finger, turn, shade, step]));
 
   final ValueListenable<double> pull, finger, turn, shade;
   final Endless step;
   final bool refreshing;
+
+  /// Whether there is a list: with none there is no gap over it.
+  final bool Function() there;
   final Color ink;
 
   // How dark a spoke is as the finger comes down (the first 36 of 255 and the second 9; pulled 150 points, 73 and 37).
@@ -2038,7 +2074,7 @@ class _RefreshPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final gap = pull.value;
-    if (gap <= 0) return;
+    if (gap <= 0 || !there()) return;
     step.drawn();
     // In the gap only.
     canvas.clipRect(Rect.fromLTWH(0, 0, size.width, gap));
@@ -3103,7 +3139,7 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
             icon =
             widget.shape.icon / 24;
     final rows = widget.shape, round = rows.round(scaler);
-    // On the accent Apple's count is white at half, which is 2:1 over the system's blue; ours is easier to read.
+    // On the accent Apple's count is white at half; ours is easier to read.
     final badgeTone = lit
         ? TextStyle(
             color: Color.fromRGBO(255, 255, 255, .8 + .2 * widget.strong),
@@ -3717,7 +3753,7 @@ class _ColumnRowState<T> extends State<_ColumnRow<T>> {
                                 height: 20 / 15,
                                 leadingDistribution:
                                     TextLeadingDistribution.even,
-                                // With more contrast deeper: 4.5:1 at the least.
+                                // With more contrast deeper, to read well.
                                 color: ink.withValues(
                                   alpha:
                                       ink.a *

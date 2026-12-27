@@ -17,6 +17,7 @@ import 'package:ui_core/ui_core.dart'
 import 'change.dart';
 import 'float.dart'
     show MenuChevron, MenuLine, MenuRow, menuPad, menuRed, menuWidth;
+import 'built_in_words.dart';
 import 'glass.dart';
 import 'group.dart';
 import 'hover.dart' show hoverShown;
@@ -49,7 +50,17 @@ class GlassEditMenuItem {
     required this.onPressed,
     this.destructive = false,
   }) : button = null,
-       items = null;
+       items = null,
+       _selects = false;
+
+  // What iOS offers at a caret in some text and Flutter doesn't: the word there. It names itself, and a desktop's menu goes without it.
+  const GlassEditMenuItem._select(VoidCallback this.onPressed)
+    : button = null,
+      label = null,
+      icon = null,
+      items = null,
+      destructive = false,
+      _selects = true;
 
   // Measured on Apple's.
   /// An entry named [label] that opens [items]. Chosen in the capsule, the menu opens with only them, under [label] in small grey
@@ -61,7 +72,8 @@ class GlassEditMenuItem {
     required List<GlassEditMenuItem> this.items,
   }) : button = null,
        onPressed = null,
-       destructive = false;
+       destructive = false,
+       _selects = false;
 
   /// One of Flutter's, in the app's language when it has no label of its own. Cut, Copy and Paste make the row of marks at the top of the
   /// open menu; Look Up and Search Web are a group there, and Share another. Flutter's have marks of their own, but for [icon].
@@ -69,7 +81,10 @@ class GlassEditMenuItem {
     : label = null,
       onPressed = null,
       destructive = false,
-      items = null;
+      items = null,
+      _selects = false;
+
+  final bool _selects;
 
   /// The Flutter entry it stands for, if any.
   final ContextMenuButtonItem? button;
@@ -126,16 +141,45 @@ class GlassEditMenu extends StatefulWidget {
     this.brightness,
   }) : items = [for (final b in buttonItems) GlassEditMenuItem.button(b)];
 
-  /// The menu of what [editableTextState] can do with its selection, at the selection.
+  /// The menu of what [editableTextState] can do with its selection, at the selection. At a caret in some text it offers to select the word
+  /// there too, as iOS's does.
   GlassEditMenu.editableText({
     super.key,
     required EditableTextState editableTextState,
     this.brightness,
   }) : anchors = editableTextState.contextMenuAnchors,
-       items = [
-         for (final b in editableTextState.contextMenuButtonItems)
-           GlassEditMenuItem.button(b),
-       ];
+       items = _itemsOf(editableTextState);
+
+  static List<GlassEditMenuItem> _itemsOf(EditableTextState field) => [
+    for (final b in field.contextMenuButtonItems) ...[
+      if (b.type == ContextMenuButtonType.selectAll && _wordAt(field) != null)
+        GlassEditMenuItem._select(_Selects.of(field).word),
+      GlassEditMenuItem.button(b),
+    ],
+  ];
+
+  // The word at the caret of [field]: the one it stands in or at the end of, else the next one, else the last. Null where some text is
+  // selected already, and where there is none or it is hidden.
+  static TextSelection? _wordAt(EditableTextState field) {
+    final text = field.textEditingValue.text,
+        at = field.textEditingValue.selection;
+    if (field.widget.obscureText || !at.isValid || !at.isCollapsed) return null;
+    bool inWord(int i) =>
+        i >= 0 && i < text.length && text[i].trim().isNotEmpty;
+    var i = at.baseOffset;
+    if (!inWord(i) && inWord(i - 1)) i--;
+    while (i < text.length && !inWord(i)) {
+      i++;
+    }
+    while (i >= 0 && !inWord(i)) {
+      i--;
+    }
+    if (i < 0) return null;
+    final word = field.renderEditable.getWordBoundary(TextPosition(offset: i));
+    return word.isCollapsed
+        ? null
+        : TextSelection(baseOffset: word.start, extentOffset: word.end);
+  }
 
   /// The menu of what [selectableRegionState] can do with its selection, for a `SelectionArea`'s `contextMenuBuilder`.
   GlassEditMenu.selectableRegion({
@@ -161,6 +205,72 @@ class GlassEditMenu extends StatefulWidget {
   State<GlassEditMenu> createState() => _GlassEditMenuState();
 }
 
+// Select and Select All for a field. One for each field, so that the system's menu, built again, is the same.
+class _Selects {
+  _Selects(this.field);
+
+  factory _Selects.of(EditableTextState field) =>
+      _all[field] ??= _Selects(field);
+
+  static final _all = Expando<_Selects>();
+
+  final EditableTextState field;
+
+  // The word at the caret as it is chosen.
+  void word() {
+    if (!field.mounted) return;
+    if (GlassEditMenu._wordAt(field) case final word?) {
+      field.userUpdateTextEditingValue(
+        field.textEditingValue.copyWith(selection: word),
+        SelectionChangedCause.toolbar,
+      );
+    }
+  }
+
+  // From the system's menu, which goes with every choice: iOS's fields then show what can be done with what is selected.
+  void systemWord() {
+    word();
+    _menuAgain();
+  }
+
+  void systemAll() {
+    if (!field.mounted) return;
+    field.selectAll(SelectionChangedCause.toolbar);
+    _menuAgain();
+  }
+
+  void _menuAgain([int frames = 60]) {
+    SchedulerBinding.instance.scheduleFrameCallback((_) {
+      // False while the last one is still there.
+      if (field.mounted && !field.showToolbar() && frames > 0) {
+        _menuAgain(frames - 1);
+      }
+    });
+  }
+}
+
+/// What iOS's own menu shows for [field], in its words, with Select at a caret, which iOS's fields have and Flutter's don't. Select All is
+/// ours too: after iOS's the field shows neither the selection's knobs nor the menu again.
+List<IOSSystemContextMenuItem> systemEditItems(
+  BuildContext context,
+  EditableTextState field,
+) => [
+  for (final item in RawTextSelectionMenu.systemItems(context, field)) ...[
+    if (item is IOSSystemContextMenuItemSelectAll) ...[
+      if (GlassEditMenu._wordAt(field) != null)
+        IOSSystemContextMenuItemCustom(
+          title: BuiltInWords.of(context).select,
+          onPressed: _Selects.of(field).systemWord,
+        ),
+      IOSSystemContextMenuItemCustom(
+        title: RawWidgetsLocalizations.of(context).selectAllButtonLabel,
+        onPressed: _Selects.of(field).systemAll,
+      ),
+    ] else
+      item,
+  ],
+];
+
 // One entry as the menu shows it.
 class _Item {
   _Item(this.of, this.label, this.type, this.onPressed, this.icon);
@@ -170,10 +280,10 @@ class _Item {
     if (b == null) {
       return _Item(
         item,
-        item.label!,
+        item._selects ? BuiltInWords.of(context).select : item.label!,
         ContextMenuButtonType.custom,
         item.onPressed,
-        item.icon,
+        item._selects ? const _Mark(_Glyph.word) : item.icon,
       );
     }
     final glyph = _Glyph.of(b.type);
@@ -431,13 +541,16 @@ class _GlassEditMenuState extends State<GlassEditMenu>
   @override
   Widget build(BuildContext context) {
     if (widget.items.isEmpty) return const SizedBox.shrink();
-    final items = [for (final i in widget.items) _Item.of(context, i)];
     final list = switch (RawPlatformScope.of(context)) {
       TargetPlatform.android ||
       TargetPlatform.fuchsia ||
       TargetPlatform.iOS => false,
       _ => true,
     };
+    final items = [
+      for (final i in widget.items)
+        if (!list || !i._selects) _Item.of(context, i),
+    ];
     final media = MediaQuery.of(context),
         scaler = media.textScaler,
         rtl = Directionality.of(context) == TextDirection.rtl;
@@ -1591,6 +1704,7 @@ enum _Glyph {
   cut,
   copy,
   paste,
+  word,
   all,
   lookUp,
   search,
@@ -1687,6 +1801,14 @@ class _Draw extends CustomPainter {
             Paint()..color = const Color(0x00000000),
           )
           ..drawRRect(box(.18, .26, .62, .9, .07), line);
+      case _Glyph.word:
+        // A word between the two knobs of its selection.
+        canvas
+          ..drawLine(p(.18, .3), p(.18, .84), line)
+          ..drawCircle(p(.18, .18), .085 * s, fill)
+          ..drawLine(p(.82, .16), p(.82, .7), line)
+          ..drawCircle(p(.82, .82), .085 * s, fill)
+          ..drawRect(Rect.fromLTRB(.34 * s, .36 * s, .66 * s, .64 * s), fill);
       case _Glyph.all:
         for (final (x, y, dx, dy) in [
           (.14, .14, 1, 1),

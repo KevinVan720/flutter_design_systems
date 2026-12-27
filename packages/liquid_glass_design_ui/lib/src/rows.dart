@@ -169,8 +169,9 @@ class _GlassRowsState extends State<GlassRows>
     });
   }
 
+  // The rows may be gone while the finger is still there.
   void _move(PointerMoveEvent event) {
-    if (event.pointer != _pointer) return;
+    if (!mounted || event.pointer != _pointer) return;
     _at = event.position;
     if (!_marks && (_at - _from).distance > _moved) {
       _marks = !_scrolls;
@@ -180,7 +181,7 @@ class _GlassRowsState extends State<GlassRows>
   }
 
   void _up(PointerUpEvent event) {
-    if (event.pointer != _pointer) return;
+    if (!mounted || event.pointer != _pointer) return;
     _wait?.cancel();
     _pointer = null;
     _choose(event.position);
@@ -193,6 +194,7 @@ class _GlassRowsState extends State<GlassRows>
 
   // Something else has taken the finger.
   void _leave() {
+    if (!mounted) return;
     _wait?.cancel();
     _pointer = null;
     _mark.hide();

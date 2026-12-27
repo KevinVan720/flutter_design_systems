@@ -330,6 +330,8 @@ class _Value {
   SpringSimulation? _run;
   double _t = 0;
 
+  bool get still => _run == null;
+
   void go(double to, SpringDescription spring, {bool keepSpeed = true}) {
     _goal = to;
     if (_run == null && x == to) return;
@@ -564,7 +566,7 @@ class GlassMotion extends ChangeNotifier {
 
   /// A finger came down at [at], in points from the glass's corner, or a pointer of another [kind]: a mouse has an answer of its own, or none,
   /// where the parts have a Mac's sizes. The glass is [dark] or not, [dyed] or not, and [filmed] or not: a thin film's colours show in its
-  /// light along the rim (see [GlassOptics.rimFilm]), so that it lights up under a mouse as dark glass does, by day too.
+  /// light along the rim (see [GlassOptics.rimFilm]), so that it lights up under a mouse as dark glass does, in the light too.
   void press(
     int pointer,
     Offset at, {
@@ -702,17 +704,13 @@ class GlassMotion extends ChangeNotifier {
         _pullY.go(_endY + _rush, _laws.follow);
       }
     }
-    for (final v in [
-      _grown,
-      _pullX,
-      _pullY,
-      _lit,
-      _raised,
-      _away,
-      _lightX,
-      _lightY,
-    ]) {
+    for (final v in [_grown, _pullX, _pullY, _lit, _raised, _away]) {
       busy = v.step(dt) || busy;
+    }
+    // Once the light is out, nobody sees where it goes.
+    final out = _lit.still && _lit.x == 0 && _raised.still && _raised.x == 0;
+    for (final v in [_lightX, _lightY]) {
+      out ? v.put(v._goal) : busy = v.step(dt) || busy;
     }
     _idle = !busy && _pointer == null && !_glowing;
     _pose = _now;

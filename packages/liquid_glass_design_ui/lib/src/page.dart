@@ -149,8 +149,8 @@ abstract interface class SoftEdge implements Pane {
   /// How far it blurs the page where [box] is, in points.
   double blurAt(ui.Rect box, PageLayer page);
 
-  /// The widest blur it takes, in points, and how much of that lies over the others.
-  (double, double) get whole;
+  /// The widest blur it takes, in points, how much of that lies over the others, and the only part of [page] that is seen in it, if not all.
+  (double, double, ui.Rect?) wholeOn(PageLayer page);
 
   /// Draws its veil on [c], whose units are the device pixels of [page].
   void veil(ui.Canvas c, PageLayer page);
@@ -163,6 +163,9 @@ abstract interface class SoftEdge implements Pane {
 abstract class PaneLayer extends ContainerLayer {
   /// Every glass it draws now, in the order they are painted.
   Iterable<Pane> panes(PageLayer page);
+
+  /// Whether nothing in it is seen as the page's by glass that comes after it.
+  bool get apart => true;
 }
 
 /// What lies beside glass or on it, but isn't in it. Unless it has glass of its own, only glass that lies over it sees it, and the glass after it
@@ -177,7 +180,9 @@ class BesideLayer extends ContainerLayer {
   /// Whether there is glass in [layer].
   static bool carriesGlass(ContainerLayer layer) {
     for (var c = layer.firstChild; c != null; c = c.nextSibling) {
-      if (c is PaneLayer || c is ContainerLayer && carriesGlass(c)) return true;
+      if (c is PaneLayer && c.apart || c is ContainerLayer && carriesGlass(c)) {
+        return true;
+      }
     }
     return false;
   }
@@ -191,6 +196,28 @@ class BesideLayer extends ContainerLayer {
       builder._box(rect, builder._spaces.last.matrix),
       () => addChildrenToScene(builder),
     );
+  }
+}
+
+/// A page that a navigator moves about as a whole, over what lies beneath it. Its soft edges are then drawn once and go along with it.
+class MovingPageLayer extends OffsetLayer {
+  /// The page's size in points.
+  ui.Size size = ui.Size.zero;
+
+  /// How far it is from its place now, or null while it rests there.
+  ui.Offset? Function() away = _atRest;
+  static ui.Offset? _atRest() => null;
+
+  @override
+  void addToScene(ui.SceneBuilder builder) {
+    if (builder is! PageRecorder) return super.addToScene(builder);
+    engineLayer = builder.pushOffset(
+      offset.dx,
+      offset.dy,
+      oldLayer: engineLayer as ui.OffsetEngineLayer?,
+    );
+    builder._moving(this, () => addChildrenToScene(builder));
+    builder.pop();
   }
 }
 
@@ -216,7 +243,14 @@ class _Part {
 
 /// The page as a glass sees it.
 class PageShot {
-  PageShot._(this._pane, this._plan, this._strips, this._looks, this._spots) {
+  PageShot._(
+    this._pane,
+    this._plan,
+    this._strips,
+    this._looks,
+    this._spots,
+    this.of,
+  ) {
     _strips.hold();
     _looks?.hold();
   }
@@ -225,6 +259,9 @@ class PageShot {
   final _Plan _plan;
   final Strips _strips;
   final Looks? _looks;
+
+  /// The moving page that it shows, in whose device pixels all of it is told then, or null where it is what lies on the screen.
+  final MovingPageLayer? of;
   final List<Spot> _spots;
 
   // What was painted there when it was last used, and how much in all.
@@ -262,20 +299,16 @@ class _Cover implements PageCover {
   final Spot strip;
 
   @override
-  (double, Spot)? get whole {
-    final (sigma, share) = edge.whole;
-    return share > 0 ? (sigma, strip) : null;
+  (double, Spot, ui.Rect?)? get whole {
+    final (sigma, share, within) = edge.wholeOn(page);
+    return share > 0 ? (sigma, strip, within) : null;
   }
 
   @override
-  void draw(
-    ui.Canvas c,
-    ui.Rect to,
-    void Function(double sigma, Spot strip, double alpha) blurred,
-  ) {
-    final (sigma, share) = edge.whole;
+  void draw(ui.Canvas c, ui.Rect to, void Function(double alpha) blurred) {
+    final (_, share, _) = edge.wholeOn(page);
     c.clipRect(edge.box(page), doAntiAlias: false);
-    if (share > 0) blurred(sigma, strip, share);
+    if (share > 0) blurred(share);
   }
 
   @override
@@ -390,13 +423,30 @@ class PageLayer extends ContainerLayer {
 
   List<PageShot> _shots = [];
 
+  // The moving page that glass is told its place on now, instead of on this one.
+  MovingPageLayer? _on;
+
+  T _as<T>(MovingPageLayer? page, T Function() f) {
+    final was = _on;
+    _on = page;
+    final it = f();
+    _on = was;
+    return it;
+  }
+
+  /// The layer on which glass tells where it lies.
+  ContainerLayer get ground => _on ?? this;
+
   // In whole pixels; a hair less than one more doesn't count.
-  ui.Rect get _bounds => ui.Rect.fromLTWH(
-    0,
-    0,
-    (size.width * dpr - .001).ceilToDouble(),
-    (size.height * dpr - .001).ceilToDouble(),
-  );
+  ui.Rect get _bounds {
+    final size = _on?.size ?? this.size;
+    return ui.Rect.fromLTWH(
+      0,
+      0,
+      (size.width * dpr - .001).ceilToDouble(),
+      (size.height * dpr - .001).ceilToDouble(),
+    );
+  }
 
   // Where each picture of this frame was painted, in the points of its layer.
   Expando<ui.Rect> _canvas = Expando();
@@ -447,7 +497,8 @@ class PageLayer extends ContainerLayer {
         l.markNeedsAddToScene();
       }
       final apart =
-          l is PaneLayer || l is BesideLayer && !BesideLayer.carriesGlass(l);
+          l is PaneLayer && l.apart ||
+          l is BesideLayer && !BesideLayer.carriesGlass(l);
       if (apart) glass++;
       if (l is PaneLayer) {
         for (final pane in l.panes(this)) {
@@ -492,10 +543,10 @@ class PageLayer extends ContainerLayer {
     super.dispose();
   }
 
-  /// Draws [ops] again into a picture of [w] by [h] pixels: strips of the page, each of a part of it so many times smaller, and at a place.
+  /// Draws [passes], each some of what was drawn, how many layers it leaves open and where it goes, again into a picture of [w] by [h] pixels:
+  /// strips of the page, each of a part of it so many times smaller, and at a place.
   ui.Image _replay(
-    List<_Op> ops,
-    int depth,
+    List<(Iterable<_Op>, int, ui.Offset)> passes,
     List<(ui.Rect, double, ui.Rect)> strips,
     int w,
     int h, {
@@ -506,25 +557,27 @@ class PageLayer extends ContainerLayer {
     // below, or the pictures in it would keep the page drawn in them until the browser next collects its garbage.
     final layers = <ui.EngineLayer>[];
     for (final (part, by, at) in strips) {
-      layers
-        ..add(b.pushClipRect(at, clipBehavior: ui.Clip.hardEdge))
-        ..add(
+      layers.add(b.pushClipRect(at, clipBehavior: ui.Clip.hardEdge));
+      for (final (ops, depth, to) in passes) {
+        layers.add(
           b.pushTransform(
             (Matrix4.diagonal3Values(dpr / by, dpr / by, 1)..setTranslationRaw(
-                  at.left - part.left / by,
-                  at.top - part.top / by,
+                  at.left - part.left / by + to.dx * dpr / by,
+                  at.top - part.top / by + to.dy * dpr / by,
                   0,
                 ))
                 .storage,
           ),
         );
-      for (final o in ops) {
-        final draw = unmixed.contains(o) ? o.plain! : o.draw;
-        if (draw(b) case final ui.EngineLayer layer) layers.add(layer);
+        for (final o in ops) {
+          final draw = unmixed.contains(o) ? o.plain! : o.draw;
+          if (draw(b) case final ui.EngineLayer layer) layers.add(layer);
+        }
+        for (var i = 0; i < depth + 1; i++) {
+          b.pop();
+        }
       }
-      for (var i = 0; i < depth + 2; i++) {
-        b.pop();
-      }
+      b.pop();
     }
     final scene = b.build(), image = _sceneImage(scene, w, h);
     scene.dispose();
@@ -559,8 +612,7 @@ class PageLayer extends ContainerLayer {
     final (w, h) = rows.size;
     final withGlass = panes.values.any((v) => v.withGlass);
     final image = _replay(
-          r._drawn(withGlass: withGlass),
-          r._depth + (withGlass ? r._glassDepth : 0),
+          r._passes(withGlass: withGlass),
           places,
           w,
           h,
@@ -610,7 +662,7 @@ class PageLayer extends ContainerLayer {
             look.sigma > 0
                 ? looks!.at[asked[of(plan, look)]!]
                 : plan.strips.first,
-        ]),
+        ], _on),
     };
   }
 
@@ -671,6 +723,18 @@ class _Plan {
   List<Spot> strips = const [];
 }
 
+// A page being drawn away from its place: how much had been drawn before what is on it, with and without glass, how many glasses and open
+// layers there were, and where it lies, now and at rest.
+typedef _Moving = ({
+  MovingPageLayer page,
+  int ops,
+  int bare,
+  int panes,
+  int depth,
+  ui.Offset at,
+  ui.Offset rest,
+});
+
 /// Builds the real scene and remembers what went into it, so the page can be drawn again for a glass.
 class PageRecorder implements ui.SceneBuilder {
   PageRecorder._(this._real, this.page, this._old, this._glassHere);
@@ -697,22 +761,57 @@ class PageRecorder implements ui.SceneBuilder {
   /// The scene itself, for what must not become part of the page.
   ui.SceneBuilder get real => _real;
 
+  _Moving? _away;
+
+  // Draws what is on [layer], a page that may be away from its place.
+  void _moving(MovingPageLayer layer, void Function() draw) {
+    final around = _away, space = _spaces.last;
+    // One that also grows, fades or lies in glass looks different in every frame.
+    if ((layer.away(), MatrixUtils.getAsTranslation(space.matrix))
+        case (final away?, final at?)
+        when !space.mixed && !space.spread && _glass == 0) {
+      _away = (
+        page: layer,
+        ops: _ops.length,
+        bare: _bare.length,
+        panes: _panes.length,
+        depth: _depth,
+        at: at,
+        rest: at - away,
+      );
+    }
+    draw();
+    _away = around;
+  }
+
   /// What [pane] sees of what has been painted so far.
   ///
   /// Glass that lies on other glass sees that too. Glass shares its pictures up to the next thing the page paints.
   PageShot shot(Pane pane) {
-    final over = page._over(pane),
-        withGlass = _panes.any(over.overlaps),
+    // The edge of a page that moves sees that page alone, all of it, as if it were in its place: so it stays the same as the page goes along.
+    final away = pane is SoftEdge ? _away : null,
+        over = page._over(pane),
+        withGlass = _panes.skip(away?.panes ?? 0).any(over.overlaps),
         at = _painted + (withGlass ? _glassPainted : 0);
+    return page._as(
+      away?.page,
+      () => _shot(pane, over, withGlass: withGlass, at: at),
+    );
+  }
+
+  PageShot _shot(
+    Pane pane,
+    ui.Rect over, {
+    required bool withGlass,
+    required int at,
+  }) {
     for (final s in _used) {
       if (s._pane == pane && s.withGlass == withGlass && s._painted == at) {
         return s;
       }
     }
     var s = _ready.remove(pane);
-    if (s != null &&
-        (s._from.$1 != _painted ||
-            _panes.skip(s._from.$2).any(over.overlaps))) {
+    if (s != null && !_stands(s, over)) {
       s.dispose();
       s = null;
     }
@@ -728,7 +827,7 @@ class PageRecorder implements ui.SceneBuilder {
         _ready[other] = its;
       }
     }
-    final ops = _drawn(withGlass: withGlass), seen = _seen(ops, s.area);
+    final (ops, seen) = _seenBy(s);
     s
       .._painted = at
       .._keys = [
@@ -756,9 +855,15 @@ class PageRecorder implements ui.SceneBuilder {
     })[pane];
   }
 
+  // Whether nothing has been painted since [shot] was taken that its glass, which sees what lies [over] it, would see.
+  bool _stands(PageShot shot, ui.Rect over) =>
+      shot._from.$1 == _painted &&
+      !_panes.skip(shot._from.$2).any(over.overlaps);
+
   PageShot? _last(Pane pane, _Part need, {required bool withGlass}) {
     for (final o in _old) {
       if (o._pane == pane &&
+          o.of == page._on &&
           o.withGlass == withGlass &&
           o._plan.need.covers(need) &&
           !_used.contains(o)) {
@@ -773,7 +878,7 @@ class PageRecorder implements ui.SceneBuilder {
   Map<Pane, _View> _together(Pane pane, {required bool withGlass}) {
     final all = <Pane, _View>{pane: (on: null, withGlass: withGlass)},
         from = _glassHere.indexWhere((g) => g.$1 == pane);
-    if (pane is SeesUnfaded) return all;
+    if (pane is SeesUnfaded || page._on != null) return all;
     // Of a glass that is still being painted only [pane], which is on it, sees no more than there is.
     if (from < 0 || withGlass && _glass > 0) return all;
     bool near(_Part need) =>
@@ -797,7 +902,14 @@ class PageRecorder implements ui.SceneBuilder {
       final its = _panes.any(box.overlaps);
       if (its ? !glass : glass && near(need)) continue;
       final by = edge != null && need.area.overlaps(edge.box(page));
-      if (!by && _last(other, need, withGlass: its) != null) continue;
+      // What has a picture that will do, from the last frame or taken along earlier in this one, needs no other.
+      if (!by) {
+        if (_last(other, need, withGlass: its) != null) continue;
+        if (_ready[other] case final ready?
+            when ready.withGlass == its && _stands(ready, page._over(other))) {
+          continue;
+        }
+      }
       all[other] = (
         on: by && edge.box(page).overlaps(box) ? edge : null,
         withGlass: its,
@@ -819,6 +931,18 @@ class PageRecorder implements ui.SceneBuilder {
 
   List<_Op> _drawn({required bool withGlass}) => withGlass ? _ops : _bare;
 
+  // What a picture of the page is made of. That of a moving one shows it in its place, over what lies there now.
+  List<(Iterable<_Op>, int, ui.Offset)> _passes({required bool withGlass}) {
+    final ops = _drawn(withGlass: withGlass),
+        depth = _depth + (withGlass ? _glassDepth : 0);
+    if (page._on == null) return [(ops, depth, ui.Offset.zero)];
+    final away = _away!, from = withGlass ? away.ops : away.bare;
+    return [
+      (ops.take(from), away.depth, -away.rest),
+      (ops.skip(from), depth - away.depth, ui.Offset.zero),
+    ];
+  }
+
   // The layers open now that change how what is in them looks.
   Set<_Op> get _mixing => {
     for (final s in _spaces.skip(1))
@@ -835,15 +959,23 @@ class PageRecorder implements ui.SceneBuilder {
 
   // The same as when [shot] was taken, in all that can draw in its part of the page.
   bool _same(PageShot shot) {
-    final keys = shot._keys,
-        ops = _drawn(withGlass: shot.withGlass),
-        seen = _seen(ops, shot.area);
+    final keys = shot._keys;
+    final (ops, seen) = _seenBy(shot);
     var i = 0;
     for (var n = 0; n < ops.length; n++) {
       if (!seen[n]) continue;
       if (i == keys.length || !listEquals(keys[i++], ops[n].key)) return false;
     }
     return i == keys.length;
+  }
+
+  // What was drawn that [shot] may show, and which of it can be seen there. Of a moving page that is only what is on it.
+  (List<_Op>, List<bool>) _seenBy(PageShot shot) {
+    final all = _drawn(withGlass: shot.withGlass);
+    if (shot.of == null) return (all, _seen(all, shot.area));
+    final away = _away!,
+        ops = all.sublist(shot.withGlass ? away.ops : away.bare);
+    return (ops, _seen(ops, shot.area.shift(away.at * page.dpr)));
   }
 
   // Which of [ops] a capture of [area] depends on: what can draw there, and the layers around it. A backdrop filter draws as far as the clips

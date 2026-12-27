@@ -42,7 +42,7 @@ uniform vec4 uAll[21];
 #define uCorner uAll[15].w   // how round its corners are, where they aren't as round as a capsule's: the flat fill is a capsule all the same
 #define uWide uAll[16].x     // how wide the line around it is, in points
 #define uInk uAll[16].y      // and how dark
-#define uHold uAll[16].z     // the contrast words keep at the least against the place under them, as 4.5 for 4.5:1; 0 leaves them as they are
+#define uHold uAll[16].z     // how far words stand out at the least from the place under them, as a contrast ratio; 0 leaves them as they are
 #define uUpright uAll[16].w  // 1 where the places lie one under another
 // What a page's style adds as it rises, all 0 for the measured lens (see GlassOptics in lib/src/style.dart).
 #define uStyled uAll[17].x   // 1 for a style's lens, 0 for the measured one
@@ -111,7 +111,7 @@ float shadowAt(vec2 c, vec2 n) {
 // What a page's style makes of [y] as glass, [ti] points in from the rim, as glass.frag draws it on the glass under the lens: a brightness
 // its words read on.
 vec3 styled(vec3 y, float ti) {
-  // From 6 points in from the rim, where the words lie, it keeps a brightness they read on at 4.5:1.
+  // From 6 points in from the rim, where the words lie, it keeps a brightness they read well on.
   vec3 lin = pow(y, vec3(2.2)), kept;
   float l = dot(lin, LUMA);
   kept = uDark > 0.5 ? lin * min(1.0, 0.17 / max(l, 1e-4)) : lin + (1.0 - lin) * max(0.19 - l, 0.0) / max(1.0 - l, 1e-4);

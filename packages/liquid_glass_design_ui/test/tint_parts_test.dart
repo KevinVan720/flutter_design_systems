@@ -445,7 +445,7 @@ void main() {
                       tinted[i][k] + (grey[i][k] - tinted[i][k]) * share;
                   expect(
                     now[i][k],
-                    // The blue of a dye is more than a screen has, and leaves that first. By night the glass's light comes to it.
+                    // The blue of a dye is more than a screen has, and leaves that first. In the dark the glass's light comes to it.
                     inInclusiveRange(
                       line - 10,
                       line +

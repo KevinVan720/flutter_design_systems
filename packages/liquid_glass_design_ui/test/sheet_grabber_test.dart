@@ -10,7 +10,7 @@ import 'scene.dart';
 
 // A sheet's grabber, as Apple's (iPhone 17 Pro Max simulator, iOS 27.2). With more than one height a
 // sheet has one at its top: a button that takes the sheet to its next height and from the highest back to the lowest, critically damped at
-// about 18 a second; a bar 57 by 3.67 points, 5.9 below the sheet's top, of what lies under it made darker by 56 levels (lighter by 71 in
+// about 18 a second; a bar 60 by 4 points, 6 below the sheet's top, as large as all that lies on it, of what lies under it made darker by 56 levels (lighter by 71 in
 // the dark). Up and Down and a screen reader's increase and decrease move it a height, as ui_core's drag handle does.
 void main() {
   late bool open;
@@ -21,7 +21,7 @@ void main() {
   });
   final body = find.byKey(const Key('body'));
   Finder grabber() => find.bySemanticsLabel('Drag handle');
-  final bar = find.byWidgetPredicate((w) => w is SizedBox && w.width == 57);
+  final bar = find.byWidgetPredicate((w) => w is SizedBox && w.width == 60);
 
   Widget page(List<double>? heights, {bool dark = false, bool calm = false}) =>
       MediaQuery(
@@ -108,18 +108,20 @@ void main() {
       final s = t.ensureSemantics();
       await show(t, const [.5, 1]);
       expect(grabber(), findsOneWidget);
+      // Short of the full height all of it is drawn as much smaller as the sheet stands in from the screen's sides.
+      const drawn = (440 - 16) / 440;
       final sheet = top(t), place = t.getRect(bar);
       expect(
         place.top - sheet,
-        closeTo(5.9, .01),
-        reason: 'Apple: 5.9 below the top',
+        closeTo(6 * drawn, .01),
+        reason: 'Apple: 6 below the top at its full height',
       );
-      expect(place.width, closeTo(57, .01));
-      expect(place.height, closeTo(3.67, .01));
+      expect(place.width, closeTo(60 * drawn, .01));
+      expect(place.height, closeTo(4 * drawn, .01));
       expect(place.center.dx, 220);
       expect(
         t.getRect(grabber()).width,
-        closeTo(96.4, .01),
+        closeTo(100 * drawn, .01),
         reason: 'a place to press as wide as Apple\'s',
       );
       await t.pumpWidget(const SizedBox());

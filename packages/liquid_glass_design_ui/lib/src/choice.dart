@@ -28,18 +28,14 @@ typedef GlassChoiceBuilder = Widget Function(
   bool chosen,
 );
 
-/// What the chosen tab's words and sign keep at the least against what lies under them, as 4.5 for 4.5:1, from by day ([dark] 0) to by night
-/// (1): what they have over a plain page, so that there they are the accent itself. By day the 3.1:1 of Apple's blue on its light mark (3.15
-/// ours), by night 4.5:1 (Apple's has 6.1 over black, and over a violet photograph a lighter blue of 5.1). Over a photograph they get darker
-/// by day and lighter by night, their hue kept, as little as that takes.
+/// What the chosen tab's words and sign, or a [sign] alone, keep at the least against what lies under them where someone asks for more
+/// contrast; see [LensPane.contrast]. For everyone else 0: they are the accent itself over any page, as Apple's. Less the greyer they are under
+/// what is presented, so that they go straight to their grey, which is as faint as Apple's.
 @internal
-double chosenHold(double dark) => 3.0 + (4.6 - 3.0) * dark;
-
-/// What of [hold] words in a control's tint still keep at [context]: less the greyer they are under what is presented, so that they go straight
-/// to their grey, which is as faint as Apple's.
-@internal
-double heldInTint(BuildContext context, double hold) =>
-    hold == 0 ? 0 : 1 + (hold - 1) * (1 - greyShare(context));
+double chosenHold(BuildContext context, {bool sign = false}) =>
+    GlassScope.highContrastOf(context)
+    ? 1 + (sign ? 2 : 3.6) * (1 - greyShare(context))
+    : 0;
 
 /// A row of places of which one is chosen. A flat fill marks it; touched, that rises into a clear lens that can be pulled along the row.
 ///
@@ -58,7 +54,6 @@ class GlassChoice extends StatefulWidget {
     this.brightness,
     this.semanticLabel,
     double overlap = GlassChoice.overlap,
-    double contrast = 0,
   }) : line = null,
        _tabbed = true,
        _asTabs = true,
@@ -72,8 +67,7 @@ class GlassChoice extends StatefulWidget {
        _feel = _tabs,
        _calm = _calmTabs,
        _axis = Axis.horizontal,
-       _ends = null,
-       _contrast = _barHold;
+       _ends = null;
 
   /// The places of a tab bar along the top of a wide screen: as [GlassChoice.tabs], but each is as wide as what is on it, none gets
   /// larger, and what is on the one the lens belongs to looks chosen all over, not only under the lens. Leave some space beside the words.
@@ -87,7 +81,6 @@ class GlassChoice extends StatefulWidget {
     this.tinted = false,
     this.brightness,
     this.semanticLabel,
-    double contrast = 0,
   }) : line = null,
        _tabbed = true,
        _asTabs = true,
@@ -101,8 +94,7 @@ class GlassChoice extends StatefulWidget {
        _feel = _strip,
        _calm = _calmTabs,
        _axis = Axis.horizontal,
-       _ends = null,
-       _contrast = _barHold;
+       _ends = null;
 
   /// The places of a tab bar that stands upright: as [GlassChoice.tabs], but one under another, each as high as the rest and wider than
   /// high. At rest the lens is [overlap] higher than its place, as a tab bar's is wider than its, with half of that left before the first
@@ -134,9 +126,7 @@ class GlassChoice extends StatefulWidget {
        _feel = _tabs,
        _calm = _calmTabs,
        _axis = Axis.vertical,
-       _ends = ends,
-       // 4.5:1 and a little more, which rounding to whole levels on the screen takes back.
-       _contrast = 4.6;
+       _ends = ends;
 
   /// The places of a segmented control: the lens can be pulled from where it is, and goes to another place once that is let go. At rest it
   /// stays [inset] inside its place. With [atOnce] it goes to a pressed place at once, as in a tab bar; in a Mac's bar ([macBar]) it does so
@@ -169,18 +159,10 @@ class GlassChoice extends StatefulWidget {
        _feel = macBar ? _macSegments : _segments,
        _calm = const LensFeel.flat(fades: true),
        _axis = Axis.horizontal,
-       _ends = null,
-       _contrast = 0;
+       _ends = null;
 
   /// How much wider than its place the lens of a tab bar is at rest.
   static const overlap = 13.1;
-
-  // A tab bar's chosen words hold what [chosenHold] says.
-  static const _barHold = -1.0;
-
-  // What the chosen words hold at [dark], from 0 by day to 1 by night.
-  double _holds(double dark) =>
-      _contrast == _barHold ? chosenHold(dark) : _contrast;
 
   // What both have in common.
   static const LensSpring _follow = (rate: 29.5, damping: .86),
@@ -346,7 +328,6 @@ class GlassChoice extends StatefulWidget {
   final double _overlap, _grows, _gap, _give, _swell;
   final LensFeel _feel, _calm; // the other one where less is to move
   final Axis _axis; // which way the places follow each other
-  final double _contrast; // what the chosen words hold against the place under them at the least: an upright bar's are read at arm's length
   // How far past the places the lens presses against what it lies on.
   final double? _ends;
 
@@ -732,7 +713,7 @@ class _GlassChoiceState extends State<GlassChoice>
                       motion: _motion,
                       fill: widget.fill,
                       tinted: widget.tinted,
-                      contrast: heldInTint(context, widget._holds(dark)),
+                      contrast: widget._tabbed ? chosenHold(context) : 0,
                       dark: dark,
                       dpr: MediaQuery.devicePixelRatioOf(context),
                       look: look,
