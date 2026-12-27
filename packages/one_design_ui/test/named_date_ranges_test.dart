@@ -29,6 +29,8 @@ void main() => testNamedDateRanges(
         tested.onChanged(RawDateRange(range.start, range.end)),
     namedRanges: tested.namedRanges,
   ),
+  // Each day of a range is a tile of its own.
+  oneBand: false,
 );
 
 OneDateRange? _own(RawDateRange? range) => range == null

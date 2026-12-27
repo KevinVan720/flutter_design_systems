@@ -50,6 +50,7 @@ typedef NamedDateRangesCase = ({
 /// press on the field's middle opens it, or one on [opener], and [confirm] is
 /// the button that takes the range there, if it has one. [shown] is how the
 /// design system writes a name, where it is not as it is given (in capitals).
+/// [oneBand] is false where each day of a range is a tile of its own.
 ///
 /// In both directions:
 ///
@@ -59,6 +60,8 @@ typedef NamedDateRangesCase = ({
 /// * the row on a phone is cut only at an edge of what it stands on, the screen,
 ///   a card or a panel, and the days take the whole width of the page or stand
 ///   in the middle of it;
+/// * the band behind a range is one piece in each week, without a seam between two
+///   days, on phones of four widths and three pixel densities;
 /// * a press chooses both days at once, and the one chosen is marked for a screen
 ///   reader;
 /// * Tab reaches them, the arrow keys move between them, Enter chooses;
@@ -72,6 +75,7 @@ void testNamedDateRanges({
   Finder? opener,
   String? confirm,
   String Function(String name)? shown,
+  bool oneBand = true,
 }) {
   assert(calendar != null || field != null, 'Nothing to test.');
   final opens = calendar == null;
@@ -99,29 +103,32 @@ void testNamedDateRanges({
     final told = <RawDateRange>[];
     var chosen = value;
     await tester.pumpWidget(
-      app(
-        SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: StatefulBuilder(
-              builder: (context, setState) => KeyedSubtree(
-                key: _picker,
-                child: picker((
-                  firstDate: DateTime(2025),
-                  lastDate: _today,
-                  currentDate: _today,
-                  value: chosen,
-                  onChanged: (range) {
-                    told.add(range);
-                    setState(() => chosen = range);
-                  },
-                  namedRanges: _named,
-                )),
+      RepaintBoundary(
+        key: _page,
+        child: app(
+          SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: StatefulBuilder(
+                builder: (context, setState) => KeyedSubtree(
+                  key: _picker,
+                  child: picker((
+                    firstDate: DateTime(2025),
+                    lastDate: _today,
+                    currentDate: _today,
+                    value: chosen,
+                    onChanged: (range) {
+                      told.add(range);
+                      setState(() => chosen = range);
+                    },
+                    namedRanges: _named,
+                  )),
+                ),
               ),
             ),
           ),
+          direction,
         ),
-        direction,
       ),
     );
     await tester.pumpAndSettle();
@@ -334,6 +341,57 @@ void testNamedDateRanges({
     }, variant: phones);
   }
 
+  if (oneBand) {
+    testWidgets('the band of a range has no seam between its days', (
+      tester,
+    ) async {
+      final seams = <String>[];
+      for (final density in const [2.0, 2.6, 3.0]) {
+        for (final width in const [360.0, 375.0, 390.0, 412.0]) {
+          await show(tester, Size(width, 840), value: _lastWeek);
+          final page = tester.renderObject<RenderRepaintBoundary>(
+            find.byKey(_page),
+          );
+          final pixels = (await tester.runAsync(() async {
+            final image = await page.toImage(pixelRatio: density);
+            final bytes = await image.toByteData();
+            final across = image.width;
+            image.dispose();
+            return (bytes: bytes!, across: across);
+          }))!;
+          Offset placeOf(int day) => tester.getCenter(find.text('$day').first);
+          for (final (name, place) in [
+            // Where one day ends and the next begins.
+            for (final day in const [12, 13, 15, 16, 17])
+              ('after the $day.', (placeOf(day) + placeOf(day + 1)) / 2),
+            // The middle of a day, over its figure.
+            for (final day in const [13, 16, 17])
+              ('over the $day.', placeOf(day) - const Offset(0, 12)),
+          ]) {
+            final x = (place.dx * density).round();
+            final y = (place.dy * density).round();
+            // Each of a few pixels against the mean of the two beside it.
+            for (var i = x - 4; i <= x + 4; i++) {
+              int at(int x, int channel) =>
+                  pixels.bytes.getUint8((y * pixels.across + x) * 4 + channel);
+              for (var channel = 0; channel < 3; channel++) {
+                final own = at(i, channel);
+                final round = (at(i - 1, channel) + at(i + 1, channel)) / 2;
+                if ((own - round).abs() > 2) {
+                  seams.add(
+                    '$name on a phone $width wide at $density: '
+                    '$own beside $round',
+                  );
+                }
+              }
+            }
+          }
+        }
+      }
+      expect(seams, isEmpty);
+    });
+  }
+
   testWidgets('named ranges fit a small phone', (tester) async {
     for (final textScale in const [1.0, 2.0]) {
       for (final direction in TextDirection.values) {
@@ -395,6 +453,7 @@ void testNamedDateRanges({
 }
 
 const _picker = ValueKey('the tested date range picker');
+const _page = ValueKey('the page round it');
 
 // A Wednesday.
 final _today = DateTime(2026, 11, 18);
