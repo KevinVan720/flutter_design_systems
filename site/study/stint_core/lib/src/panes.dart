@@ -61,6 +61,9 @@ enum StintPaneKind {
 
   /// The open item beside its list.
   detail,
+
+  /// What belongs to a page, at the window's end.
+  side,
 }
 
 /// [child] as one pane of the page, which Tab walks whole.
@@ -91,6 +94,13 @@ class StintPane extends StatelessWidget {
   /// The open item beside its list.
   const StintPane.detail({super.key, required this.child})
     : kind = StintPaneKind.detail,
+      centred = false,
+      side = null,
+      policy = null;
+
+  /// What belongs to a page, in a pane that keeps to the window's end.
+  const StintPane.side({super.key, required this.child})
+    : kind = StintPaneKind.side,
       centred = false,
       side = null,
       policy = null;
@@ -137,7 +147,7 @@ class StintPane extends StatelessWidget {
           child: child,
         ),
       ),
-      StintPaneKind.detail => child,
+      StintPaneKind.detail || StintPaneKind.side => child,
     },
   );
 }

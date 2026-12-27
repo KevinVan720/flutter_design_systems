@@ -97,7 +97,10 @@ FinderBase<SemanticsNode> control(
   // An icon key may be named by its tooltip alone, as Material's is.
   final said = (data.label.isEmpty ? data.tooltip : data.label).trim();
   return data.hasAction(action) &&
-      (label is String ? said == label : said.contains(label));
+      (label is String
+          ? said == label
+          // What a control stands at may be in its name or its value.
+          : said.contains(label) || '$said: ${data.value}'.contains(label));
 }, describeMatch: (_) => 'control "$label"');
 
 RegExp starting(String label) => RegExp('^${RegExp.escape(label)}');

@@ -137,103 +137,100 @@ class _TaskPageState extends State<TaskPage> {
     final views = !d.isNew && !wide;
     final commenting = views && c.taskView == TaskView.comments;
     final unread = c.unread(task.id);
+    Widget column(List<Widget> children) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: kit.between(16),
+      children: children,
+    );
+    Widget page(Widget body) => kit.page(
+      context,
+      title: d.isNew ? w.newTask : w.taskDetail,
+      whole: true,
+      // Beside the list the task is a pane of its own, and closes at its
+      // head's end. A phone pushes it, the way back at the start.
+      back: phone ? _close : null,
+      acts: [
+        if (!d.isNew)
+          phone
+              ? kit.signButton(
+                  context,
+                  task.done ? StudioSign.again : StudioSign.check,
+                  task.done ? w.reopen : w.complete,
+                  () => _finish(d),
+                )
+              : kit.button(
+                  context,
+                  task.done ? w.reopen : w.complete,
+                  () => _finish(d),
+                  sign: kit.sign(
+                    task.done ? StudioSign.again : StudioSign.check,
+                  ),
+                ),
+        if (!phone) kit.signButton(context, StudioSign.close, w.close, _close),
+      ],
+      footer: commenting
+          ? _writeComment(context)
+          : d.isNew
+          ? kit.button(
+              context,
+              w.createTask,
+              d.dirty ? _create : null,
+              act: StudioAct.main,
+              sign: kit.sign(StudioSign.check),
+              wide: true,
+            )
+          : null,
+      body: body,
+    );
     return PopScope<Object?>(
       // Nothing to lose, a finger from the edge takes the page out.
       canPop: !d.isNew || !d.dirty,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _close();
       },
-      child: kit.page(
-        context,
-        title: d.isNew ? w.newTask : w.taskDetail,
-        whole: true,
-        // Beside the list the task is a pane of its own, and closes at its
-        // head's end. A phone pushes it, the way back at the start.
-        back: phone ? _close : null,
-        acts: [
-          if (!d.isNew)
-            phone
-                ? kit.signButton(
-                    context,
-                    task.done ? StudioSign.again : StudioSign.check,
-                    task.done ? w.reopen : w.complete,
-                    () => _finish(d),
-                  )
-                : kit.button(
-                    context,
-                    task.done ? w.reopen : w.complete,
-                    () => _finish(d),
-                    sign: kit.sign(
-                      task.done ? StudioSign.again : StudioSign.check,
-                    ),
-                  ),
-          if (!phone)
-            kit.signButton(context, StudioSign.close, w.close, _close),
-        ],
-        footer: commenting
-            ? _writeComment(context)
-            : d.isNew
-            ? kit.button(
-                context,
-                w.createTask,
-                d.dirty ? _create : null,
-                act: StudioAct.main,
-                sign: kit.sign(StudioSign.check),
-                wide: true,
-              )
-            : null,
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: kit.between(16),
-          children: [
-            if (views)
-              kit.views(
-                context,
-                StudioViews(
-                  label: w.taskDetail,
-                  names: [w.details, w.comments],
-                  open: c.taskView.index,
-                  onChanged: (i) => c.showTask(TaskView.values[i]),
-                  badges: {if (unread > 0) 1: (unread, w.unreadCount(unread))},
-                ),
-                wide: true,
-              ),
-            if (commenting)
-              _comments(context)
-            else if (wide)
-              Row(
+      child: wide
+          ? kit.sided(
+              context,
+              page: page,
+              together: (work, about) => Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: kit.gutter,
                 children: [
-                  Expanded(
-                    child: PagePart(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: kit.between(16),
-                        children: [
-                          ..._work(context, d),
-                          if (!d.isNew) _talk(context),
-                        ],
-                      ),
-                    ),
-                  ),
+                  Expanded(child: PagePart(child: work)),
                   SizedBox(
                     width: kit.fieldsWidth,
-                    child: PagePart(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: kit.between(16),
-                        children: _about(context, d),
-                      ),
-                    ),
+                    child: PagePart(child: about),
                   ),
                 ],
-              )
-            else
-              ..._work(context, d, facts: _about(context, d)),
-          ],
-        ),
-      ),
+              ),
+              body: column([
+                ..._work(context, d),
+                if (!d.isNew) _talk(context),
+              ]),
+              side: column(_about(context, d)),
+            )
+          : page(
+              column([
+                if (views)
+                  kit.views(
+                    context,
+                    StudioViews(
+                      label: w.taskDetail,
+                      names: [w.details, w.comments],
+                      open: c.taskView.index,
+                      onChanged: (i) => c.showTask(TaskView.values[i]),
+                      badges: {
+                        if (unread > 0) 1: (unread, w.unreadCount(unread)),
+                      },
+                    ),
+                    wide: true,
+                  ),
+                if (commenting)
+                  _comments(context)
+                else
+                  ..._work(context, d, facts: _about(context, d)),
+              ]),
+            ),
     );
   }
 
