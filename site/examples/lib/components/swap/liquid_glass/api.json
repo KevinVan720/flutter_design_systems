@@ -1,3 +1,9 @@
 {
-  "gap": "Liquid Glass has no swap."
+  "widget": "GlassSwap",
+  "parameters": {
+    "value": "What it shows now. A new value changes what stands here.",
+    "builder": "Builds what a value looks like.",
+    "style": "How it changes: words cross in place, and icons shrink and grow into each other.",
+    "alignment": "Where the old and the new meet while the size changes."
+  }
 }
