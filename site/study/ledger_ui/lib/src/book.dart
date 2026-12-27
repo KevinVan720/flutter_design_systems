@@ -249,13 +249,15 @@ class _BookState extends State<_Book> {
         ],
       ];
       if (strip && narrow) {
+        // Under a phone's status bar, the strip's own colour behind it.
+        final under = MediaQuery.paddingOf(ctx).top;
         return Container(
-          height: 60,
+          height: LedgerChromeMetrics.topBarHeight + under,
           decoration: BoxDecoration(
             color: ink.topBarFill,
             border: Border(bottom: BorderSide(color: ink.hairline)),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: EdgeInsets.fromLTRB(24, under, 24, 0),
           // The keys stand apart, as the masthead's do on a desk.
           child: Row(
             children: [
