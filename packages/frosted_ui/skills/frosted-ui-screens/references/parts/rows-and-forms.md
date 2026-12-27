@@ -132,6 +132,7 @@ A first and a last day in a form.
 - `required DateTime firstDate`: The first day the calendar offers.
 - `required DateTime lastDate`: The last day the calendar offers.
 - `DateTime? currentDate`: The day the calendar rings as today; the clock's when null.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names in the calendar, "Last 7 days", the one with the days chosen now marked; none by default.
 - `String? hintText`: What the well says before a span is chosen (ui_core's `dateRangePickerHelpText`, "Select range" in English, by default).
 - `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
 - `String? helperText`

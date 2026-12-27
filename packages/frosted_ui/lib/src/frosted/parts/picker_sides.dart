@@ -155,3 +155,30 @@ class FrostedPickerSides extends InheritedWidget {
       ..add(DoubleProperty('daysWidth', daysWidth));
   }
 }
+
+/// How far the card round a picker keeps it from its sides: a row that scrolls
+/// runs on as far, to the card's edge. Plumbing of the pickers.
+class FrostedPickerInset extends InheritedWidget {
+  /// Creates a [FrostedPickerInset].
+  const FrostedPickerInset({
+    required this.inset,
+    required super.child,
+    super.key,
+  });
+
+  /// The room at each side.
+  final double inset;
+
+  /// The one round [context]; null for a picker in no such card.
+  static double? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FrostedPickerInset>()?.inset;
+
+  @override
+  bool updateShouldNotify(FrostedPickerInset old) => inset != old.inset;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DoubleProperty('inset', inset));
+  }
+}

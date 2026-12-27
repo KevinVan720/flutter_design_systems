@@ -1,4 +1,10 @@
-## 5.9.1
+## 5.10.0
+
+### Added
+
+- `namedRanges` on `FrostedDateRangePicker` and `FrostedDateRangeField`: ranges to choose by their names, "Last 7 days"
+  or "This month". One press chooses both ends, and the one with the days chosen is marked. They stand beside the
+  months, and on a phone in a row over them.
 
 ### Changed
 
