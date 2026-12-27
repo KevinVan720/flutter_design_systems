@@ -106,17 +106,20 @@ class OneListTile extends StatelessWidget {
         ),
       );
     }
-    return RawButton(
-      onPressed: enabled ? onTap ?? () {} : null,
-      onLongPress: enabled ? onLongPress : null,
-      selected: selected,
-      semanticSelected: selected ? true : null,
-      semanticLabel: semanticLabel,
-      focusNode: focusNode,
-      statesController: statesController,
-      mouseCursor: OnePart.cursor(layers, enabled: enabled),
-      builder: (context, states, _) =>
-          OnePressable(child: _row(OnePart(context, layers, states))),
+    return OneRowPress(
+      builder: (context, own, inside) => RawButton(
+        onPressed: enabled ? onTap ?? () {} : null,
+        onLongPress: enabled ? onLongPress : null,
+        selected: selected,
+        semanticSelected: selected ? true : null,
+        semanticLabel: semanticLabel,
+        focusNode: focusNode,
+        statesController: statesController,
+        mouseCursor: OnePart.cursor(layers, enabled: enabled),
+        builder: (context, states, _) => OnePressable(
+          child: inside(_row(OnePart(context, layers, own(states)))),
+        ),
+      ),
     );
   }
 

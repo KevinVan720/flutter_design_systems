@@ -170,6 +170,48 @@ void main() {
     await clear(tester);
   });
 
+  testWidgets('a press on what stands in a row is not the row\'s', (
+    tester,
+  ) async {
+    var opened = 0;
+    await show(
+      tester,
+      OneListGroup(
+        children: [
+          _Kept<bool>(
+            true,
+            (on, set) => OneListTile(
+              title: const Text('Reminder'),
+              split: true,
+              trailing: OneSwitch(value: on, onChanged: set),
+              onTap: () => opened++,
+            ),
+          ),
+        ],
+      ),
+    );
+    final row = tester.getRect(find.byType(OneListTile));
+    Future<Color> ground() async =>
+        colorAt(tester, await seen(tester), row.center);
+    final rest = await ground();
+    Future<Color> held(Offset place) async {
+      final finger = await tester.startGesture(place);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      final color = await ground();
+      await finger.up();
+      await wait(tester);
+      return color;
+    }
+
+    expect(await held(tester.getCenter(find.byType(OneSwitch))), rest);
+    expect(_value<bool>(tester), isFalse);
+    expect(opened, 0);
+    expect(near(await held(row.center), rest, 0.01), isFalse);
+    expect(opened, 1);
+    await clear(tester);
+  });
+
   testWidgets('a finger carries the pill of segments', (tester) async {
     await show(
       tester,

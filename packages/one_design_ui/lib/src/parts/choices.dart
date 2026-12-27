@@ -830,7 +830,7 @@ class _OneSwitchState extends State<OneSwitch> {
               ),
               child: OneHalo(
                 part: part,
-                shows: part.isPressed || _held != null,
+                shows: _held != null,
                 // On the grey track of the dark look the knob has a ring.
                 child: DecoratedBox(
                   decoration: BoxDecoration(

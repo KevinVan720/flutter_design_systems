@@ -530,7 +530,10 @@ class OnePressable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Listener(
-    onPointerDown: (_) => OnePressedPlace._note(context),
+    onPointerDown: (_) {
+      OnePressedPlace._note(context);
+      OneRowPress._take(context);
+    },
     child: RawTapTargetPadding(
       minSize: minSize,
       alignment: alignment,
@@ -650,6 +653,59 @@ OneStyle? oneItemStyle(OneStyle? style) => style?.copyWith(
   padding: const WidgetStatePropertyAll(null),
   minimumSize: const WidgetStatePropertyAll(null),
 );
+
+/// A row that something in it can be pressed for itself: a switch, a button.
+/// That one shows the press then, and the row does not. Not exported.
+class OneRowPress extends StatefulWidget {
+  /// Builds the row.
+  const OneRowPress({super.key, required this.builder});
+
+  /// The row, and the states it shows of those it has.
+  final Widget Function(
+    BuildContext context,
+    Set<WidgetState> Function(Set<WidgetState> states) own,
+    Widget Function(Widget child) inside,
+  )
+  builder;
+
+  static void _take(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_InRowPress>()?.row._isTaken = true;
+
+  @override
+  State<OneRowPress> createState() => _OneRowPressState();
+}
+
+class _OneRowPressState extends State<OneRowPress> {
+  // Whether the press now going down began on something in the row, and
+  // whether the last one did. The innermost hears of it first, and the row's
+  // own button asks once all have.
+  bool _isTaken = false, _wasTaken = false;
+
+  Set<WidgetState> _own(Set<WidgetState> states) =>
+      _wasTaken ? ({...states}..remove(WidgetState.pressed)) : states;
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) {
+      _wasTaken = _isTaken;
+      _isTaken = false;
+    },
+    child: widget.builder(
+      context,
+      _own,
+      (child) => _InRowPress(row: this, child: child),
+    ),
+  );
+}
+
+class _InRowPress extends InheritedWidget {
+  const _InRowPress({required this.row, required super.child});
+
+  final _OneRowPressState row;
+
+  @override
+  bool updateShouldNotify(_InRowPress old) => false;
+}
 
 /// Tells a field that it stands in a row, whose own line is under it. Not
 /// exported.
