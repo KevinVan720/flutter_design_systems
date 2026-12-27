@@ -34,13 +34,16 @@ void main() {
     accessibleNavigation: reader,
     reduceMotion: still,
     Center(
-      child: RawSlideToConfirm(
-        label: 'Slide to pay',
-        doneLabel: 'Paid',
-        onConfirm: enabled ? onConfirm ?? count : null,
-        onError: onError,
-        thumbExtent: 50,
-        builder: draw,
+      child: SizedBox(
+        width: 300,
+        child: RawSlideToConfirm(
+          label: 'Slide to pay',
+          doneLabel: 'Paid',
+          onConfirm: enabled ? onConfirm ?? count : null,
+          onError: onError,
+          thumbExtent: 50,
+          builder: draw,
+        ),
       ),
     ),
   );
@@ -68,6 +71,31 @@ void main() {
       tester.getRect(track).centerRight - const Offset(25, 0);
 
   group('slide', () {
+    testWidgets('takes the width it is given, and 320 in a row', (
+      tester,
+    ) async {
+      final slide = RawSlideToConfirm(
+        label: 'Slide to pay',
+        onConfirm: count,
+        thumbExtent: 50,
+        builder: (context, details) =>
+            const SizedBox(width: 90, height: 50, child: Text('Slide to pay')),
+      );
+      await tester.pumpWidget(
+        harness(
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 500),
+              child: slide,
+            ),
+          ),
+        ),
+      );
+      expect(tester.getSize(track), const Size(500, 50));
+      await tester.pumpWidget(harness(Center(child: Row(children: [slide]))));
+      expect(tester.getSize(track), const Size(320, 50));
+    });
+
     testWidgets('goes with the finger and confirms where it is let go at the '
         'end', (tester) async {
       await tester.pumpWidget(slide());

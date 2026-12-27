@@ -289,6 +289,7 @@ class _Tests {
         );
         await tester.pumpAndSettle();
         final track = tester.getRect(find.byType(RawSlideToConfirm));
+        expect(track.width, 402 - 2 * 12, reason: 'as wide as it may be');
         final rtl = locale == _ar;
         final knob = Offset(
           rtl ? track.right - track.height / 2 : track.left + track.height / 2,
