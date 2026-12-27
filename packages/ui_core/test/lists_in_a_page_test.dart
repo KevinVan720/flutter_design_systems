@@ -478,7 +478,8 @@ void main() {
         expect(find.text('$option <'), findsOne);
       }
     });
-  }}
+  }
+}
 
 class _Item extends StatefulWidget {
   const _Item({required this.child});

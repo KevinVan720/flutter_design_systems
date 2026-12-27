@@ -699,7 +699,8 @@ void main() {
     arrow.requestFocus();
     await tester.pumpAndSettle();
     expect(heard(), isEmpty);
-  });}
+  });
+}
 
 class _Tick extends StatefulWidget {
   const _Tick(this.value);

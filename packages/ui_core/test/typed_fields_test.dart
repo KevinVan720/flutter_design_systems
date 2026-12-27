@@ -396,4 +396,5 @@ void main() {
     }
     expect(find.bySemanticsLabel('Undo'), findsOne);
     handle.dispose();
-  });}
+  });
+}

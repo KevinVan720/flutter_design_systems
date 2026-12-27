@@ -138,4 +138,5 @@ void main() {
       await tester.pumpWidget(next);
       expect(_number(tester), first);
     }
-  });}
+  });
+}
