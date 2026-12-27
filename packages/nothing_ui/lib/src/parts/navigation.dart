@@ -133,7 +133,8 @@ class NothingScaffold extends StatelessWidget {
   final ValueChanged<int> onDestinationSelected;
 
   /// The open page. Under a phone's bar it runs on, with the bar's height in
-  /// its [MediaQueryData.padding].
+  /// its [MediaQueryData.padding]. It stands over a phone's keyboard, which
+  /// covers the bar.
   final Widget? body;
 
   /// The first page of each place, each in a navigator of its own.
@@ -215,6 +216,7 @@ class NothingScaffold extends StatelessWidget {
             modeForWidth: modeForWidth,
             showNavigation: showNavigation,
             extendBody: floats,
+            resizeToAvoidBottomInset: true,
             navigatorKeys: navigatorKeys,
             backBehavior: backBehavior,
             hideBarOnPush: hideBarOnPush,
@@ -366,26 +368,32 @@ class _Floating extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
     final foot = _Floating.foot(context);
+    // The bar's room at the page's foot, less what a keyboard covers of it.
+    final room =
+        foot + _barHeight + 12 - MediaQuery.viewInsetsOf(context).bottom;
     final calm = rawReduceMotionOf(context);
     final row = bar;
     // The stack stays where the window grows wide, and the page with it.
     return Stack(
       fit: StackFit.expand,
       children: [
-        MediaQuery(
-          data: shown
-              ? media.copyWith(
-                  padding: media.padding.copyWith(
-                    bottom: math.max(
-                      media.padding.bottom,
-                      foot + _barHeight + 12,
-                    ),
+        // The page stands over a keyboard, the bar stays under it.
+        RawAboveKeyboard(
+          child: Builder(
+            builder: (context) {
+              final media = MediaQuery.of(context);
+              final padding = media.padding;
+              return MediaQuery(
+                data: media.copyWith(
+                  padding: padding.copyWith(
+                    bottom: math.max(padding.bottom, shown ? room : 0),
                   ),
-                )
-              : media,
-          child: child,
+                ),
+                child: child,
+              );
+            },
+          ),
         ),
         if (row != null)
           Positioned(

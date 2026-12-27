@@ -238,6 +238,7 @@ Future<T?> showNothingBottomSheet<T>({
       motion: nothingSheetMotion,
       closeMotion: nothingSheetMotion,
       snapSizes: snapSizes,
+      useSafeArea: true,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,

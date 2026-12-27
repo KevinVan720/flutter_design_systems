@@ -1,3 +1,10 @@
+## 0.1.1
+
+### Fixed
+
+- A field at the foot of a page stands over a phone's keyboard, with the bar under the page and without.
+- A sheet and an action sheet with much on them end under the status bar.
+
 ## 0.1.0
 
 The first release of the Nothing OS look: controls in black, white and grey, with round shapes, figures made of dots and
