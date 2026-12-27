@@ -96,18 +96,22 @@ Widget hyperField({
   bool? mergeSemantics,
   bool showsLabel = true,
   required Widget child,
-}) => RawInputDecorator(
-  labelText: labelText,
-  helperText: helperText,
-  errorText: errorText == '' ? null : errorText,
-  isError: errorText == '',
-  required: required,
-  enabled: enabled,
-  focusNode: focusNode,
-  mergeSemantics: mergeSemantics,
-  builder: (context, parts) =>
-      _frame(HyperTheme.of(context), parts, showsLabel: showsLabel),
-  child: child,
+}) => DefaultTextStyle.merge(
+  // Its words begin at its edge on a dialog too, whose own stand in the middle.
+  textAlign: TextAlign.start,
+  child: RawInputDecorator(
+    labelText: labelText,
+    helperText: helperText,
+    errorText: errorText == '' ? null : errorText,
+    isError: errorText == '',
+    required: required,
+    enabled: enabled,
+    focusNode: focusNode,
+    mergeSemantics: mergeSemantics,
+    builder: (context, parts) =>
+        _frame(HyperTheme.of(context), parts, showsLabel: showsLabel),
+    child: child,
+  ),
 );
 
 Widget _frame(

@@ -8,6 +8,8 @@
   `HyperDestination.badgeLabel` says the count in words.
 - `HyperSlider.semanticFormatterCallback` says a slider's value in your words: "20 h". A screen reader heard its share
   of the whole alone.
+- The words of a field on a `HyperDialog` begin at its edge. A hint, a date and a choice stood in the middle, and what
+  was typed at the edge.
 
 ## 0.2.0
 
