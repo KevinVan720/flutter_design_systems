@@ -726,7 +726,10 @@ class _EntriesCard extends StatelessWidget {
               ),
               message.answer == null
                   ? ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 220),
+                      constraints: BoxConstraints(
+                        maxWidth:
+                            220 * MediaQuery.textScalerOf(context).scale(1),
+                      ),
                       child: kit.pick<String>(
                         context,
                         label: w.projectOf(w.text(entry.note)),
