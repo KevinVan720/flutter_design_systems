@@ -123,8 +123,7 @@ class _TaskPageState extends State<TaskPage> {
             context,
             d,
             // Over the board there is room for its facts beside the task.
-            wide:
-                box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 860,
+            wide: box.maxWidth / StintTextSize.of(context) >= 860,
           ),
         ),
       );
@@ -350,7 +349,7 @@ class _TaskPageState extends State<TaskPage> {
       spacing: kit.between(16),
       children: [
         if (c.thread(widget.id).isEmpty)
-          Text(w.noComments, style: kit.text(context).quiet)
+          KitText(w.noComments, style: kit.text(context).quiet)
         else
           _comments(context),
         _writeComment(context),
@@ -366,7 +365,7 @@ class _TaskPageState extends State<TaskPage> {
       model: c,
       task: widget.id,
       gaps: (run: kit.down(4), turn: kit.down(12), day: kit.down(20)),
-      day: (context, name) => Text(
+      day: (context, name) => KitText(
         name,
         textAlign: TextAlign.center,
         style: kit.text(context).small,
@@ -585,7 +584,7 @@ class _AgentOnIt extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    KitText(
                       asks ? w.hasAQuestion(agent.name) : w.isOnIt(agent.name),
                       style: kit.text(context).name,
                     ),

@@ -177,7 +177,7 @@ class RoomFacts extends StatelessWidget {
             ),
           ),
           SizedBox(height: kit.down(6)),
-          Text(
+          KitText(
             brief.isEmpty ? w.noBriefYet : brief,
             style: text.quiet.copyWith(color: text.faint),
             maxLines: whole ? null : 6,
@@ -212,7 +212,7 @@ class RoomFacts extends StatelessWidget {
           if (until != null && !plan.delivered)
             Padding(
               padding: EdgeInsets.only(top: kit.down(8)),
-              child: Text(
+              child: KitText(
                 w.budgetUntil(until, short: short),
                 style: text.quiet.copyWith(color: short ? text.bad : null),
               ),
@@ -252,7 +252,7 @@ class _RoomTasks extends StatelessWidget {
       spacing: kit.between(20),
       children: [
         kit.over(
-          Text(
+          KitText(
             w.openTaskCount(c.openTasksIn(project)),
             style: text.small.copyWith(color: text.faint),
           ),
@@ -480,7 +480,7 @@ class FileCard extends StatelessWidget {
         else if (file.name == introductionFile)
           kit.well(
             context,
-            Text(
+            KitText(
               introductionText(w.language),
               style: kit.open(text.reading, 1.55),
             ),
@@ -499,7 +499,7 @@ class FileCard extends StatelessWidget {
             if (!bare)
               Semantics(
                 header: true,
-                child: Text(w.text(file.name), style: text.title),
+                child: KitText(w.text(file.name), style: text.title),
               ),
             Facts([
               w.fileFrom(crew.c.personName(file.who)),

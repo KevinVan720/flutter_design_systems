@@ -67,7 +67,7 @@ class NeedBody extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: kit.down(12),
           children: [
-            Text(w.text(outcome.words), style: kit.text(context).body),
+            KitText(w.text(outcome.words), style: kit.text(context).body),
             kit.answers(context, [
               (
                 w.text(outcome.button),
@@ -166,14 +166,15 @@ class _NamesCard extends StatelessWidget {
     final kit = context.kit, text = kit.text(context), w = context.words;
     final wide = MediaQuery.sizeOf(context).width >= 900;
     final undone = message.answer == Answer.undone;
-    Widget name(String name, {required bool gone, required Color ink}) => Text(
-      name,
-      style: text.quiet.copyWith(
-        fontStyle: FontStyle.italic,
-        color: gone ? text.faint : ink,
-        decoration: gone ? TextDecoration.lineThrough : null,
-      ),
-    );
+    Widget name(String name, {required bool gone, required Color ink}) =>
+        KitText(
+          name,
+          style: text.quiet.copyWith(
+            fontStyle: FontStyle.italic,
+            color: gone ? text.faint : ink,
+            decoration: gone ? TextDecoration.lineThrough : null,
+          ),
+        );
     Widget old(String s) => name(s, gone: !undone, ink: text.row.color!);
     Widget fresh(String s) => name(s, gone: undone, ink: text.good);
     return Column(
@@ -192,7 +193,7 @@ class _NamesCard extends StatelessWidget {
                     children: [
                       Expanded(
                         flex: 4,
-                        child: Text(w.text(plant), style: text.row),
+                        child: KitText(w.text(plant), style: text.row),
                       ),
                       Expanded(flex: 5, child: old(was)),
                       Expanded(flex: 5, child: fresh(isNow)),
@@ -202,7 +203,7 @@ class _NamesCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: kit.down(2),
                     children: [
-                      Text(w.text(plant), style: text.row),
+                      KitText(w.text(plant), style: text.row),
                       Wrap(
                         spacing: kit.along(10),
                         children: [old(was), fresh(isNow)],
@@ -256,7 +257,7 @@ class _PlatesCard extends StatelessWidget {
             runSpacing: kit.down(6),
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(w.cover, style: kit.text(context).quiet),
+              KitText(w.cover, style: kit.text(context).quiet),
               kit.choice<int>(
                 context,
                 label: w.cover,
@@ -308,14 +309,14 @@ class _PrintCardState extends State<_PrintCard> {
           spacing: kit.along(10),
           children: [
             kit.state(RawWorkState.waiting, size: 18),
-            Expanded(child: Text(w.askedTheTrust, style: text.quiet)),
+            Expanded(child: KitText(w.askedTheTrust, style: text.quiet)),
           ],
         ),
         'sending' => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: kit.down(12),
           children: [
-            Text(w.goesToThePrinter, style: text.quiet),
+            KitText(w.goesToThePrinter, style: text.quiet),
             kit.slide(
               context,
               label: w.slideToSend,
@@ -352,8 +353,8 @@ class _PrintCardState extends State<_PrintCard> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(w.pagesAndMap, style: text.row),
-                      Text(
+                      KitText(w.pagesAndMap, style: text.row),
+                      KitText(
                         w.plateApproved(approved: step == 'approved'),
                         style: text.quiet,
                       ),
@@ -392,12 +393,12 @@ class _IntroCard extends StatelessWidget {
           spacing: kit.along(10),
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(w.introductionTitle, style: text.name),
-            Text(w.wordsNow(before, after), style: text.quiet),
+            KitText(w.introductionTitle, style: text.name),
+            KitText(w.wordsNow(before, after), style: text.quiet),
           ],
         ),
         SizedBox(height: kit.down(10)),
-        Text.rich(
+        KitText.rich(
           TextSpan(
             style: kit.open(text.body, 1.55),
             children: [
@@ -505,9 +506,9 @@ class HoursOf extends StatelessWidget {
           textBaseline: TextBaseline.alphabetic,
           spacing: kit.along(6),
           children: [
-            Text(w.wholeHours(used), style: text.title),
+            KitText(w.wholeHours(used), style: text.title),
             Expanded(child: Facts([w.ofBudget(budget)])),
-            Text(
+            KitText(
               w.budgetLeft(left),
               style: left >= 0
                   ? text.quiet
@@ -536,7 +537,7 @@ class HoursOf extends StatelessWidget {
                 children: [
                   kit.face(context, who, size: 28),
                   Expanded(
-                    child: Text(
+                    child: KitText(
                       c.personName(who),
                       style: text.quiet.copyWith(color: text.row.color),
                     ),
@@ -549,7 +550,7 @@ class HoursOf extends StatelessWidget {
                       figure,
                       least: 34,
                     ),
-                    child: Text(
+                    child: KitText(
                       w.wholeHours(minutes),
                       textAlign: TextAlign.end,
                       style: figure,
@@ -569,7 +570,7 @@ class HoursOf extends StatelessWidget {
                   spacing: kit.along(6),
                   children: [
                     kit.dot(context, who),
-                    Text(
+                    KitText(
                       '${crew.shortName(who)} ${w.wholeHours(minutes)}',
                       style: figure,
                     ),
@@ -598,7 +599,7 @@ class _WeekCard extends StatelessWidget {
           textBaseline: TextBaseline.alphabetic,
           spacing: kit.along(6),
           children: [
-            Text(
+            KitText(
               w.duration(crew.weekOf('maya')),
               style: kit.text(context).title,
             ),
@@ -656,9 +657,11 @@ class _PlanCard extends StatelessWidget {
               children: [
                 SizedBox(
                   width: width,
-                  child: Text(day(planned), style: text.quiet),
+                  child: KitText(day(planned), style: text.quiet),
                 ),
-                Expanded(child: Text(w.text(planned.title), style: text.row)),
+                Expanded(
+                  child: KitText(w.text(planned.title), style: text.row),
+                ),
                 SizedBox(width: kit.along(10)),
                 kit.face(context, planned.who, size: 28),
               ],
@@ -720,8 +723,11 @@ class _EntriesCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(w.text(entry.note), style: text.row),
-                  Text(w.fromUntil(entry.start, entry.end), style: text.quiet),
+                  KitText(w.text(entry.note), style: text.row),
+                  KitText(
+                    w.fromUntil(entry.start, entry.end),
+                    style: text.quiet,
+                  ),
                 ],
               ),
               message.answer == null
@@ -738,7 +744,7 @@ class _EntriesCard extends StatelessWidget {
                         onChanged: (id) => crew.setEntry(i, id),
                       ),
                     )
-                  : Text(
+                  : KitText(
                       c.projectName(crew.entryProjects[i]),
                       style: text.quiet,
                     ),
@@ -775,7 +781,7 @@ class _ReminderCard extends StatelessWidget {
             onChanged: (text) => crew.reminder = text,
           )
         else
-          Text(crew.reminder, style: kit.text(context).reading),
+          KitText(crew.reminder, style: kit.text(context).reading),
         _YesNo(
           message,
           leaves: leaves,

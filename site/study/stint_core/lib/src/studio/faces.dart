@@ -91,7 +91,7 @@ class Facts extends StatelessWidget {
   final int? maxLines;
 
   @override
-  Widget build(BuildContext context) => Text(
+  Widget build(BuildContext context) => KitText(
     facts.where((f) => f.isNotEmpty).join(context.words.dot),
     maxLines: maxLines,
     overflow: maxLines == null ? null : TextOverflow.ellipsis,
@@ -115,7 +115,7 @@ class Settled extends StatelessWidget {
         spacing: kit.along(8),
         children: [
           kit.state(RawWorkState.done, size: 18),
-          Flexible(child: Text(text, style: kit.text(context).quiet)),
+          Flexible(child: KitText(text, style: kit.text(context).quiet)),
           if (onUndo != null)
             kit.button(
               context,
@@ -162,7 +162,7 @@ class StepLine extends StatelessWidget {
       spacing: kit.along(8),
       children: [
         kit.sign(StudioSign.check, size: 14, color: kit.text(context).faint),
-        Expanded(child: Text(text, style: style)),
+        Expanded(child: KitText(text, style: style)),
       ],
     );
   }
@@ -201,7 +201,7 @@ class TwoColumns extends StatelessWidget {
         spacing: kit.between(context.isPhone ? 14 : 20),
         children: children,
       );
-      if (box.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 760) {
+      if (box.maxWidth / StintTextSize.of(context) < 760) {
         return column([...first, ...second]);
       }
       return kit.beside(column(first), column(second));

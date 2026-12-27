@@ -244,8 +244,8 @@ class _TalkStart extends StatelessWidget {
         spacing: kit.down(12),
         children: [
           TalkFace(talk, size: 52),
-          Text(crew.titleOf(talk), style: kit.text(context).title),
-          Text(
+          KitText(crew.titleOf(talk), style: kit.text(context).title),
+          KitText(
             agent != null
                 ? w.text(agent.about)
                 : talk.isRoom
@@ -437,7 +437,7 @@ class MessageLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final kit = context.kit, text = kit.text(context);
+    final kit = context.kit;
     final crew = context.crew, m = message;
     final words = context.words.text(m.text);
     if (sides && m.who == 'maya') {
@@ -481,23 +481,46 @@ class MessageLine extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (!follows)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    spacing: kit.along(8),
-                    children: [
-                      Flexible(
-                        child: Text(crew.shortName(m.who), style: text.name),
-                      ),
-                      Text(crew.stamp(m.at), style: text.small),
-                    ],
-                  ),
+                  _NameAndStamp(crew.shortName(m.who), crew.stamp(m.at)),
                 MessageBody(m, follows: follows),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Who says it, and when: the time under the name where it is so long that it
+/// would leave the name no room.
+class _NameAndStamp extends StatelessWidget {
+  const _NameAndStamp(this.name, this.stamp);
+
+  final String name, stamp;
+
+  @override
+  Widget build(BuildContext context) {
+    final kit = context.kit, text = kit.text(context);
+    final said = KitText(name, style: text.name);
+    final at = KitText(stamp, style: text.small);
+    return LayoutBuilder(
+      builder: (context, box) =>
+          widthOfAll(context, [TextSpan(text: stamp)], text.small) >
+              box.maxWidth * .7
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [said, at],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              spacing: kit.along(8),
+              children: [
+                Flexible(child: said),
+                at,
+              ],
+            ),
     );
   }
 }
@@ -601,12 +624,12 @@ class _WorkLineState extends State<_WorkLine> {
             spacing: kit.along(8),
             children: stopped
                 ? [
-                    Text(w.stopped, style: small),
+                    KitText(w.stopped, style: small),
                     act(w.tryAgain, () => crew.start(widget.message)),
                   ]
                 : [
                     kit.state(RawWorkState.working, size: 18),
-                    Text(w.atWork, style: small),
+                    KitText(w.atWork, style: small),
                     act(w.stopTimer, () => crew.stop(widget.message)),
                   ],
           );

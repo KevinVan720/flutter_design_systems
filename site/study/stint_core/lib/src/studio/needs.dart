@@ -78,7 +78,7 @@ class AtWorkNow extends StatelessWidget {
             ].join(w.dot),
             time: ValueListenableBuilder(
               valueListenable: crew.seconds,
-              builder: (context, _, _) => Text(
+              builder: (context, _, _) => KitText(
                 w.duration(
                   math.max(1, crew.now.difference(now.since).inMinutes),
                 ),

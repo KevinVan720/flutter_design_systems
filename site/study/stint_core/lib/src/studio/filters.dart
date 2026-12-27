@@ -132,7 +132,7 @@ class _Fields extends StatelessWidget {
       final kit = context.kit, c = host.c, w = host.w;
       final paired =
           MediaQuery.sizeOf(context).width >= 600 &&
-          box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 350;
+          box.maxWidth / StintTextSize.of(context) >= 350;
       // A menu would close the panel round it, so a panel has every choice in
       // sight.
       final status = kit.choose<TaskStatus>(

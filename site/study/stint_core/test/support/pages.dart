@@ -526,7 +526,9 @@ void checkPages({
   testWidgets('a phone unfolds the latest day, a wide window every day', (
     tester,
   ) async {
-    const latest = 'Check the evening lighting', first = 'Proof the studio map';
+    const latest = 'Check the evening lighting';
+    // Not the task under the timer, which a look may show on every page.
+    const first = 'Edit the walking route';
     await studio.open(tester, 'page=time', height: 2400);
     expect(words(tester), contains(latest));
     expect(words(tester), isNot(contains(first)));

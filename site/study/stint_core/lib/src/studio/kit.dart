@@ -242,6 +242,65 @@ List<int> wholeParts(List<int> minutes) {
   return [for (final part in whole) part * 60];
 }
 
+/// Words on a shared page, a [Text] as the look sets it ([StudioKit.set]).
+class KitText extends StatelessWidget {
+  /// [data] in the style around it, or in [style].
+  const KitText(
+    String this.data, {
+    super.key,
+    this.style,
+    this.textAlign,
+    this.softWrap,
+    this.overflow,
+    this.maxLines,
+    this.semanticsLabel,
+  }) : span = null;
+
+  /// Words in several styles.
+  const KitText.rich(
+    InlineSpan this.span, {
+    super.key,
+    this.style,
+    this.textAlign,
+    this.softWrap,
+    this.overflow,
+    this.maxLines,
+    this.semanticsLabel,
+  }) : data = null;
+
+  final String? data;
+  final InlineSpan? span;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+  final bool? softWrap;
+  final TextOverflow? overflow;
+  final int? maxLines;
+  final String? semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) => context.kit.set(
+    span == null
+        ? Text(
+            data!,
+            style: style,
+            textAlign: textAlign,
+            softWrap: softWrap,
+            overflow: overflow,
+            maxLines: maxLines,
+            semanticsLabel: semanticsLabel,
+          )
+        : Text.rich(
+            span!,
+            style: style,
+            textAlign: textAlign,
+            softWrap: softWrap,
+            overflow: overflow,
+            maxLines: maxLines,
+            semanticsLabel: semanticsLabel,
+          ),
+  );
+}
+
 /// What Stint's pages ask of a look, in the words of the app: a page, a card, a
 /// row, a section, a question's buttons. The pages say what stands where; a look
 /// says how it looks.
@@ -250,6 +309,9 @@ List<int> wholeParts(List<int> minutes) {
 /// better idea for, it draws itself: a whole message, a card, a task.
 abstract class StudioKit {
   const StudioKit();
+
+  /// Every text the shared pages write, for a look that sets its letters itself.
+  Widget set(Text text) => text;
 
   // Room. A look on a grid rounds what a page asks for.
 
@@ -413,7 +475,7 @@ abstract class StudioKit {
     Widget? act,
     bool next = false,
   }) {
-    final name = Text(title, style: text(context).name);
+    final name = KitText(title, style: text(context).name);
     return next
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -569,7 +631,7 @@ abstract class StudioKit {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: down(1),
               children: [
-                Text(question, style: text(context).name),
+                KitText(question, style: text(context).name),
                 Facts(facts),
               ],
             ),

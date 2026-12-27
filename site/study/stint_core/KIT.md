@@ -24,6 +24,7 @@ The kit speaks the app's language, not the look's: `card` is told what the card 
 
 These have an answer already. Replace one only where the look has a better idea.
 
+- **Letters.** `set` is given every text the pages write, for a look that sets its letters on a grid of its own. A look that spends the reader's text size on its type puts a `StintTextSize` round the app.
 - **Room.** `down`, `along`, `between`, `gutter`, `columnGap`, `bare` and `open`. A look on a grid rounds them; one whose edges keep room themselves gives no `between`.
 - **Width and place.** `fieldsWidth`, `talkWidth`, `columnsAtStart`, `halves`, `beside`.
 - **What belongs to a page.** `sided` is given a project's facts or a task's fields beside the page they belong to. Both share the page unless a look sets the side elsewhere, on a sheet of its own in a `StintPane.side`. With `chatsHaveSide`, what a chat is about goes there too.
