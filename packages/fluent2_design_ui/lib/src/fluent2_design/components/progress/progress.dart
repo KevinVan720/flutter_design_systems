@@ -87,8 +87,9 @@ Color fluent2ProgressFill(Fluent2ThemeData t, Fluent2ProgressColor color) {
   return t.isDark && color != Fluent2ProgressColor.brand ? ink : fluent;
 }
 
-String _percent(BuildContext context, double fraction) =>
-    RawWidgetsLocalizations.of(context).formatPercent(fraction);
+// A progress bar's value is a plain number in every language, as the platforms
+// read it.
+String _percent(double fraction) => '${(fraction * 100).round()}%';
 
 /// Fluent 2's ProgressBar: how far a task has come, a fill of its [color]
 /// running in Fluent's grey track, 2 or 4 thick; [value] of [max] (0..1 by
@@ -267,7 +268,7 @@ class _Fluent2ProgressBarState extends State<Fluent2ProgressBar>
       role: fraction == null
           ? SemanticsRole.loadingSpinner
           : SemanticsRole.progressBar,
-      value: fraction == null ? null : _percent(context, fraction),
+      value: fraction == null ? null : _percent(fraction),
       minValue: fraction == null ? null : '0',
       maxValue: fraction == null ? null : '100',
       hint: fluent2PlainText(w.hint),
