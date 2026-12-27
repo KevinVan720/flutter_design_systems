@@ -346,11 +346,11 @@ void checkParts({
       final own = StintWords(
         StintLaunch.fromUri(Uri.parse('?lang=$language')).language,
       );
-      // Names that stay as they are: the app's, a task's number, a language's
-      // own and a key's.
+      // Names that stay as they are: the app's, its agents', a task's number, a
+      // language's own and a key's.
       final names = RegExp(
-        r'\b(Stint|ST-\d+|ID|English|Español|Control|Command|Ctrl|Cmd|Alt|'
-        r'PDF|HEIC|KB|MB)\b|\.(png|jpe?g|heic|pdf)\b|_v\d',
+        r'\b(Stint|Quill|Tally|Pin|ST-\d+|ID|English|Español|Control|Command|'
+        r'Ctrl|Cmd|Alt|PDF|HEIC|KB|MB)\b|\.(png|jpe?g|heic|pdf)\b|_v\d',
         caseSensitive: false,
       );
       // This test listens. The test font draws Arabic an em wide, so rows that

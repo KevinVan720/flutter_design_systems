@@ -27,6 +27,8 @@
 - A `FrostedMenuItem` draws any widget given as its label; one that was no `Text` left the row empty.
 - `FrostedTheme.darkOf` and `lightOf` keep to their word where an app gives one theme for both modes.
 - A `FrostedMeter` over its budget stands in an `IntrinsicHeight`, as one within it does.
+- In dark mode a `FrostedButton` takes the width of its words again when their font comes after them, as a browser's
+  font for Chinese does.
 
 ## 5.8.0
 
