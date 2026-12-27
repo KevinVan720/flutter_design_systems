@@ -410,7 +410,7 @@ class OneMonths extends StatelessWidget {
         : c.ink;
     final cell = off ? c.cell.withValues(alpha: c.cell.a / 2) : c.cell;
     final figure = Text(
-      '${day.date.day}',
+      day.label,
       style: part.text(
         oneWeight(
           part.theme.textTheme.control,
@@ -516,7 +516,7 @@ class OneMonths extends StatelessWidget {
                 dimension: _disc,
                 child: Center(
                   child: Text(
-                    '${day.date.day}',
+                    day.label,
                     style: part.text(
                       oneWeight(part.theme.textTheme.control, 400).copyWith(
                         fontSize: 15,
