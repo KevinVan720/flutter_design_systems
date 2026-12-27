@@ -336,7 +336,7 @@ class _RawFieldState extends State<RawInputDecorator> {
     // takes announcements; elsewhere its line is a live region).
     final error = widget.errorText;
     if (error != null && error != oldWidget.errorText) {
-      rawAnnounce(context, error);
+      rawAnnounce(context, error, ownRegion: true);
     }
   }
 
@@ -601,6 +601,21 @@ class _Registered extends StatefulWidget {
 
 class _RegisteredState extends State<_Registered> {
   RawFormState? _form;
+  // Round the field, taking no focus itself.
+  final FocusNode _area = FocusNode(
+    debugLabel: 'RawFormField',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
+  // Focuses the field: the node it was given, else its first control.
+  void focus() {
+    if (widget.focusNode case final node?) return node.requestFocus();
+    final controls = ReadingOrderTraversalPolicy.sort(
+      _area.traversalDescendants,
+    );
+    if (controls.isNotEmpty) controls.first.requestFocus();
+  }
 
   @override
   void didChangeDependencies() {
@@ -616,11 +631,13 @@ class _RegisteredState extends State<_Registered> {
   @override
   void dispose() {
     _form?._fields.remove(this);
+    _area.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) =>
+      Focus(focusNode: _area, includeSemantics: false, child: widget.child);
 }
 
 /// A [Form] that, on a submit that fails, shows every error, moves focus to
@@ -703,7 +720,7 @@ class RawFormState extends State<RawForm> {
     final wrong = _fields.where((f) => f.widget.field.hasError).toList();
     if (wrong.isNotEmpty) {
       final first = wrong.first;
-      first.widget.focusNode?.requestFocus();
+      first.focus();
       final target = first.context;
       if (Scrollable.maybeOf(target) != null) {
         Scrollable.ensureVisible(

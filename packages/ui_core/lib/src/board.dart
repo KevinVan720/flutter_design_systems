@@ -632,6 +632,18 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     effects: true,
   );
 
+  // Hidden with a card in hand or on its way home (another tab in front of
+  // the board's): nothing moves there, so the card would stay over the app.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final hidden = !TickerMode.valuesOf(context).enabled;
+    if (!hidden || _held == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _held != null) setState(_letGo);
+    });
+  }
+
   // Ends a hold with nothing more to show.
   void _letGo() {
     _held = null;

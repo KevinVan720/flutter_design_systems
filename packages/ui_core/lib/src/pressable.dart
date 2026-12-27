@@ -1099,6 +1099,9 @@ class RawButtonState extends State<RawButton> {
                 : widget.checked ?? false)
           : null,
       expanded: widget.expanded,
+      // TalkBack says whether it is open only where it can also change that.
+      onExpand: taps && widget.expanded == false ? _press : null,
+      onCollapse: taps && widget.expanded == true ? _press : null,
       inMutuallyExclusiveGroup: role == RawButtonRole.radio ? true : null,
       enabled: enabled,
       validationResult: widget.isError

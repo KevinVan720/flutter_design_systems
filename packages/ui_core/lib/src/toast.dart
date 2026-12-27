@@ -667,15 +667,18 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
     }
   }
 
-  TickerFuture _run(AnimationController presence, double target) =>
-      presence.animateWith(
-        RawMotionPolicy.of(context).simulationOf(
-          widget._token,
-          from: presence.value,
-          to: target,
-          velocity: presence.velocity,
-        ),
-      );
+  // Back to 0, its status says so, as a route's animation does.
+  TickerFuture _run(AnimationController presence, double target) {
+    final simulation = RawMotionPolicy.of(context).simulationOf(
+      widget._token,
+      from: presence.value,
+      to: target,
+      velocity: presence.velocity,
+    );
+    return target == 0
+        ? presence.animateBackWith(simulation)
+        : presence.animateWith(simulation);
+  }
 
   bool _held(_ToastRecord record) {
     final duration = record.toast.duration;

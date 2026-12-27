@@ -159,7 +159,7 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
   void help(String text, {Duration? time}) {
     _helpTimer?.cancel();
     setState(() => _help = text);
-    rawAnnounce(context, text);
+    rawAnnounce(context, text, ownRegion: true);
     if (time == null) return;
     _helpTimer = Timer(time, () => setState(() => _help = null));
   }
@@ -204,14 +204,14 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
       if (result is Future<void>) {
         if (mounted) {
           setState(() => work = RawWorkState.working);
-          rawAnnounce(context, _label);
+          rawAnnounce(context, _label, ownRegion: true);
         }
         await result;
       }
     } on Object catch (error, stack) {
       if (mounted) {
         setState(() => work = RawWorkState.failed);
-        rawAnnounce(context, _label);
+        rawAnnounce(context, _label, ownRegion: true);
         goBack(failed: true);
         _helpTimer = Timer(_failedTime, () => setState(begin));
       }
@@ -231,7 +231,7 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
     }
     if (!mounted) return;
     setState(() => work = RawWorkState.done);
-    rawAnnounce(context, _label);
+    rawAnnounce(context, _label, ownRegion: true);
   }
 
   String get _label => switch (work) {

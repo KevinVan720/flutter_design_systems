@@ -25,6 +25,56 @@
   control is open, also where a screen reader pressed the control. It lay over the menu and took the first Escape.
 - A field in a `RawTextEntryBox` stays the same field as its `hint` comes or goes. It was built anew, so a tag field lost
   its place in the text input as the first tag came.
+- `RawPopover`:
+  - A press beside a menu that is open in a popover closes that menu, and the popover stays.
+  - A hover card stays while a menu opened from it is open. Escape closes a card a mouse opened. A screen reader opens it
+    with the action "Show more" on its anchor.
+  - Tab and the arrow keys go through a popover whose button is in a `RawToolbar`. They never left its first control.
+  - Page Down and iOS's tap on the status bar work while a list is open in it on a phone. They threw.
+  - Its `animation` says `reverse` as it closes, and so does a toast's.
+  - After Escape the focus is on the control a finger pressed, in an anchor with several.
+  - A screen reader comes to a menu that opens in a popover also where a tooltip, a hover card or another popover is
+    round its button. It never got there.
+- Enter or Space held a moment longer than it takes to open a menu, a popover, a dialog, a sheet or the command palette
+  presses nothing in it.
+- `RawSplitButton`: a press on the main half closes the open menu.
+- `RawContextMenu`: a text field with `autofocus` that a command brings has the focus.
+- `RawCommandShortcut` hears its keys in a page where nothing has the focus yet. Around the app, pressing them again
+  opens no second palette.
+- `RawCommandPalette`: Enter and the arrow keys are an input method's own while that is at a word. When the app gives
+  other commands, the highlight stays on its command, or near where that was.
+- `RawTour`: the spotlight stays around a target that scrolls. The card goes over to its next place, also on another side
+  or to a step without a target. The tour fades in and out; it was there, and gone, at once.
+- `RawAdaptiveShell`: a screen reader can focus the places of a rail that follows a hidden bar.
+- `RawSideSheetRoute`: in a browser, Tab from its last control goes to its first. It left the page.
+- `RawForm` goes to the first wrong field without a `focusNode` too.
+- `RawChatMessage`: a screen reader reaches what can be pressed in a message, such as a link or a reaction.
+- `RawBoard`: a card in hand leaves none over the app when the board gets hidden.
+- A dialog keeps the focus where Back closes something in it (a `LocalHistoryEntry`).
+- TalkBack says whether a button's menu, a menu bar's menu or a `RawDisclosure` is open, and goes from heading to heading
+  through `RawPressableHeading`, a dialog's title and the groups of a `RawCommandPalette`.
+- TalkBack hears what other screen readers are told: where a moved row is now, a tour's next step, how many commands
+  there are. Android takes no announcement from an app; the words stand in a live region for a second.
+
+## 3.17.1
+
+### Fixed
+
+- `RawSideSheetRoute` and `RawBottomSheetRoute`: a sheet that Back or the app closes while a finger holds it goes. It
+  came back and covered the page, with no way to close it, or a fast finger closed the page below as well. A route that
+  opens over a held sheet or a pulled picture (`RawImageViewerRoute`) stays; the finger closed it.
+- `RawPopover`, and with it every menu, select and hover card: it goes when its button gets hidden, on another tab of
+  the app or behind a `Visibility`. It stayed over the app for good, and with `consumeOutsideTaps` it took every tap.
+- `RawContextMenu` and `RawPopover` (a hover card too): the arrow keys move the caret of a text field in the area of the
+  menu or in the anchor, and what is round it hears them. They moved nothing, also while the menu was closed.
+- On Android, a swipe back closes an open menu, popover, select, combobox or tag input list, and the page stays. The swipe
+  starts with a press at the side of the screen, which closed the menu, and the page went after it, or the app. A menu
+  closes at the same moment as before.
+- `RawCombobox` and `RawTagInput`: Back closes what stands in the place of the list too, the words of `emptyBuilder` or
+  of a search under way. It closed the page.
+- In a page's list with a `PageStorageKey`, a list in a `RawPopover` or a `RawSelect` opens at its top. It opened at the
+  place the page's list stood at. Under a `RawCombobox` or a `RawTagInput` whose first options can't be chosen, the list
+  no longer hides those.
 
 ## 3.17.0
 

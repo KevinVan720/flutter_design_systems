@@ -879,6 +879,8 @@ class RawAdaptiveShell extends StatefulWidget {
 class _RawAdaptiveShellState extends State<RawAdaptiveShell>
     with TickerProviderStateMixin {
   final RovingFocus _focus = RovingFocus('RawAdaptiveShell');
+  // Whether the navigation was built hidden last, out of the focus' reach.
+  bool _wasHidden = false;
 
   // The body keeps its state as the mode changes and the frame with it.
   final GlobalKey _body = GlobalKey(debugLabel: 'RawAdaptiveShell body');
@@ -1349,6 +1351,12 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
     final top = mode == RawNavigationMode.top;
     final side = !mode.isHorizontal;
     final hidden = bar && !_barShown;
+    if (hidden != _wasHidden) {
+      _wasHidden = hidden;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus.askAgain();
+      });
+    }
     Widget navigation = widget.navigationBuilder(
       context,
       RawNavigationDetails(

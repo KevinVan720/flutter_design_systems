@@ -85,9 +85,10 @@ class ChatMessageSemantics extends SingleChildRenderObjectWidget {
 
 /// The render object of a [ChatMessageSemantics].
 ///
-/// Nothing the message's builder draws is read, but for the button that
-/// sends it again: that keeps its own node inside the message's, with its
-/// name, its place and its focus. Where no button of the builder's calls
+/// Of what the message's builder draws, what a person can press or change
+/// keeps its own node inside the message's, with its name, its place and its
+/// focus: a link, a reaction, the button that sends a failed message again.
+/// The words are not read a second time. Where no button of the builder's calls
 /// [retry], the node offers it itself: as an action, or on the web, which has
 /// no such actions, as a button along the message's foot.
 class RenderChatMessageSemantics extends RenderSemanticsProxy {
@@ -144,11 +145,6 @@ class RenderChatMessageSemantics extends RenderSemanticsProxy {
   SemanticsNode? _foot;
 
   @override
-  void visitChildrenForSemantics(RenderObjectVisitor visitor) {
-    if (_retry != null) super.visitChildrenForSemantics(visitor);
-  }
-
-  @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {
     super.describeSemanticsConfiguration(config);
     config
@@ -167,19 +163,17 @@ class RenderChatMessageSemantics extends RenderSemanticsProxy {
     final retry = _retry;
     final kept = <SemanticsNode>[];
     var said = config;
+    // Merged into a node round it (a MergeSemantics), the message has no
+    // controls of its own to hold.
+    final merged = node.isMergedIntoParent;
+    if (!merged) kept.addAll(children.where((node) => _holds(node, _acts)));
     if (retry != null) {
-      // Merged into a node round it (a MergeSemantics), the message has no
-      // button of its own to hold.
-      final merged = node.isMergedIntoParent;
-      if (!merged) {
-        kept.addAll(children.where((node) => _holds(node, _sends)));
-        // A button that is no RawButton, or does more than call it (a tick
-        // under the finger), is the one with its name.
-        if (kept.isEmpty) {
-          kept.addAll(children.where((node) => _holds(node, _isNamedRetry)));
-        }
-      }
-      if (kept.isEmpty) {
+      // A button that is no RawButton, or does more than call it (a tick under
+      // the finger), is the one with its name.
+      final offered = kept.any(
+        (node) => _holds(node, _sends) || _holds(node, _isNamedRetry),
+      );
+      if (!offered) {
         if (RawBrowserMenu.inBrowser && !merged) {
           kept.add(_footButton(node.rect, retry));
         } else {
@@ -203,6 +197,22 @@ class RenderChatMessageSemantics extends RenderSemanticsProxy {
   }
 
   static bool _sends(SemanticsNode node) => node.isTagged(_retryTag);
+
+  // Whether a screen reader can do something with [node] itself.
+  static bool _acts(SemanticsNode node) {
+    final data = node.getSemanticsData();
+    return _actions.any(data.hasAction);
+  }
+
+  static const List<SemanticsAction> _actions = [
+    SemanticsAction.tap,
+    SemanticsAction.longPress,
+    SemanticsAction.increase,
+    SemanticsAction.decrease,
+    SemanticsAction.expand,
+    SemanticsAction.collapse,
+    SemanticsAction.customAction,
+  ];
 
   bool _isNamedRetry(SemanticsNode node) {
     final data = node.getSemanticsData();
