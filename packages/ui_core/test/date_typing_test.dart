@@ -17,7 +17,7 @@ Widget _segment(BuildContext context, RawDateSegmentDetails details) =>
 
 enum _Kind { date, time, dateTime }
 
-/// A field that keeps what it says, and [told], all it has said.
+/// A field that keeps what it says, and lists all it has said.
 class _Host<T> extends StatefulWidget {
   const _Host(
     this.kind,

@@ -299,4 +299,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(told.firstOrNull, [1]);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('a text field in a row of a tree keeps its keys', (tester) async {
+    final controller = _held(
+      RawTreeController<String>(
+        roots: const ['a'],
+        childrenOf: (node) => node == 'a' ? const ['b'] : const [],
+        expanded: const ['a'],
+      ),
+    );
+    final text = _held(TextEditingController(text: 'name'));
+    final node = _held(FocusNode());
+    await tester.pumpWidget(
+      harness(
+        SizedBox(
+          width: 300,
+          child: RawTree<String>(
+            controller: controller,
+            labelOf: (node) => node,
+            rowBuilder: (_, item) => item.row.node == 'a'
+                ? plainField(controller: text, focusNode: node)
+                : Text(item.row.node),
+          ),
+        ),
+      ),
+    );
+    node.requestFocus();
+    await tester.pump();
+    for (final (key, offset) in [
+      (LogicalKeyboardKey.arrowLeft, 3),
+      (LogicalKeyboardKey.home, 0),
+      (LogicalKeyboardKey.arrowRight, 1),
+    ]) {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+      expect(text.selection.baseOffset, offset, reason: key.debugName);
+      expect(controller.isExpanded('a'), isTrue);
+      expect(node.hasPrimaryFocus, isTrue);
+    }
+    // A space is typed, and selects no row.
+    expect(
+      await tester.sendKeyEvent(LogicalKeyboardKey.space, character: ' '),
+      isFalse,
+    );
+    expect(controller.isSelected('a'), isFalse);
+  });
 }

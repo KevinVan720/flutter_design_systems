@@ -346,7 +346,8 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
-    if (isShortcutHeld) return KeyEventResult.ignored;
+    // A text field in a row (a file's new name) keeps its keys.
+    if (isShortcutHeld || isTextFocused) return KeyEventResult.ignored;
     final c = widget.controller;
     final rows = c.rows;
     final rtl = Directionality.of(context) == TextDirection.rtl;
