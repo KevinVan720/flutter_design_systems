@@ -637,6 +637,8 @@ Future<T?> _pushSheet<T>(
   final theme = HologramTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       motion: theme.motion.travel,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,

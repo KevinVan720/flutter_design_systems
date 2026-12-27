@@ -463,6 +463,8 @@ Future<T?> showKeycapSheet<T>({
   final theme = KeycapTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       motion: RawMotion.spring(
         dampingRatio: KeycapTheme.of(context).motion.sheetSpring.dampingRatio,
         stiffness: KeycapTheme.of(context).motion.sheetSpring.stiffness,

@@ -1,4 +1,5 @@
 // What stands at the foot of a page stands over a phone's keyboard, with a tab bar under the page and without.
+// Its sheet keeps clear of the status bar.
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:ui_core_test/page_keyboard.dart';
 
@@ -25,5 +26,15 @@ void main() {
     ),
     field: const LacquerTextField(labelText: 'Comment'),
     footerPage: (body, footer) => LacquerScreen(footer: footer, body: body),
+  );
+
+  testSheetKeyboard(
+    app: (home) => LacquerApp(home: home),
+    open: (context, builder) => showLacquerBottomSheet<void>(
+      context: context,
+      title: const Text('New task'),
+      builder: builder,
+    ),
+    field: const LacquerTextField(labelText: 'Comment'),
   );
 }

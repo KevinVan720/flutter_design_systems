@@ -752,6 +752,8 @@ Future<T?> _showLacquerSheet<T>({
   final theme = LacquerTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       motion: RawMotion.spring(
         dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
         stiffness: LacquerMotion.of(context).panelSpring.stiffness,

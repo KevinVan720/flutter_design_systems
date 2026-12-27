@@ -1059,6 +1059,8 @@ Future<T?> _pushSheet<T>(
   final widest = PixelGrid.of(context).art(maxWidth);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       motion: theme.motion.travel(4),
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,

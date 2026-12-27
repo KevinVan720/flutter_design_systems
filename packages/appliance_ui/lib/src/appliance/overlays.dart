@@ -603,6 +603,8 @@ Future<T?> showApplianceSheet<T>({
   final theme = ApplianceTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       motion: RawMotion.spring(
         dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
             .dampingRatio,
@@ -1378,6 +1380,8 @@ class ApplianceSheetPage<T> extends Page<T> {
   Route<T> createRoute(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     return RawBottomSheetRoute<T>(
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       motion: RawMotion.spring(
         dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
             .dampingRatio,

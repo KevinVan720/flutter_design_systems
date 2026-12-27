@@ -1,3 +1,10 @@
+## 5.7.0
+
+### Fixed
+
+- A bottom sheet with a long content, or over the keyboard, keeps clear of a phone's status bar. Its title went behind
+  the clock.
+
 ## 5.6.0
 
 ### Added

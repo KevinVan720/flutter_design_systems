@@ -358,6 +358,8 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> {
            stiffness: spring.stiffness,
          ),
          closeMotion: const RawMotion.spring(dampingRatio: 1, stiffness: 900),
+         // Clear of a phone's status bar.
+         useSafeArea: true,
        );
 
   @override
