@@ -428,9 +428,11 @@ class _TaskEditorState extends State<_TaskEditor> {
               ],
             ],
           ];
-          return StintBack(
-            asks: draft.dirty,
-            onBack: close,
+          return PopScope<Object?>(
+            canPop: false,
+            onPopInvokedWithResult: (popped, _) {
+              if (!popped) close();
+            },
             child: _Pane(
               scroll: false,
               // On a phone Save stands in the page's foot strip; on the desk

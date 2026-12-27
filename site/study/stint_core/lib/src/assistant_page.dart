@@ -213,6 +213,27 @@ class AboveKeyboard extends StatelessWidget {
   );
 }
 
+/// A page that lifts itself over a phone's keyboard, and stands above what runs
+/// along the window's foot: told only how far the keyboard reaches into it.
+class KeyboardInPage extends StatelessWidget {
+  const KeyboardInPage({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => _InPage(
+    builder: (context, keyboard) {
+      final media = MediaQuery.of(context);
+      return MediaQuery(
+        data: media.copyWith(
+          viewInsets: media.viewInsets.copyWith(bottom: keyboard),
+        ),
+        child: child,
+      );
+    },
+  );
+}
+
 // Tells [builder] how far a phone's keyboard reaches into the page. Where the
 // page ends is seen once it is laid out: a look may have a bar over it, too.
 class _InPage extends StatefulWidget {
@@ -237,18 +258,15 @@ class _InPageState extends State<_InPage> {
     if ((foot - (_foot ?? -1)).abs() > .5) setState(() => _foot = foot);
   }
 
-  // The window's keyboard: a shell tells the page less of it, as much as
-  // reaches past its bar.
   @override
-  Widget build(BuildContext context) => WithKeyboard(
-    builder: (context, keyboard) => LayoutBuilder(
-      builder: (context, page) {
-        _window = MediaQuery.sizeOf(context).height;
-        WidgetsBinding.instance.addPostFrameCallback(_measure);
-        final foot = _foot ?? _window - page.maxHeight;
-        return widget.builder(context, max(0, keyboard - foot));
-      },
-    ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, page) {
+      final media = MediaQuery.of(context);
+      _window = media.size.height;
+      WidgetsBinding.instance.addPostFrameCallback(_measure);
+      final foot = _foot ?? _window - page.maxHeight;
+      return widget.builder(context, max(0, media.viewInsets.bottom - foot));
+    },
   );
 }
 

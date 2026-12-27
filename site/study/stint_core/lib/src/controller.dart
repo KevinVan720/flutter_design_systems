@@ -173,7 +173,7 @@ class StintSettings extends ChangeNotifier {
   /// The palettes the running edition offers, the look's own first. The
   /// edition hands them over as it opens ([StintController.new]); a host
   /// lists them.
-  List<StintPalette> get palettes => _stylePalettes[preset] ?? _palettes;
+  List<StintPalette> get palettes => _palettes;
   List<StintPalette> _palettes = const [];
   set palettes(List<StintPalette> value) {
     if (listEquals(value, _palettes)) return;
@@ -181,22 +181,11 @@ class StintSettings extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The palettes drawn for one style, by the style's id: [palettes] while
-  /// that style is chosen, in place of the look's. The style's own colours
-  /// are not among them.
-  Map<String, List<StintPalette>> _stylePalettes = const {};
-  set stylePalettes(Map<String, List<StintPalette>> value) {
-    if (mapEquals(value, _stylePalettes)) return;
-    _stylePalettes = Map.unmodifiable(value);
-    notifyListeners();
-  }
-
   /// The palette in effect: [accent] among [palettes], else the look's own
-  /// (the first); null while no edition has handed its palettes over, and in
-  /// a style with palettes of its own while it keeps its own colours.
+  /// (the first); null while no edition has handed its palettes over.
   StintPalette? get palette =>
-      palettes.where((p) => p.id == accent).firstOrNull ??
-      (_stylePalettes.containsKey(preset) ? null : _palettes.firstOrNull);
+      _palettes.where((p) => p.id == accent).firstOrNull ??
+      _palettes.firstOrNull;
 
   /// [accent] when it is one of [ids], else the first of them: the preset a
   /// look's theme takes.
@@ -302,15 +291,13 @@ class TaskFilters {
 }
 
 class StintController extends ChangeNotifier {
-  /// [palettes] are the edition's, the look's own first, and [stylePalettes]
-  /// those drawn for one style alone: they go to [settings] for a host's
-  /// menu. A link to a place that isn't among
+  /// [palettes] are the edition's, the look's own first: they go to
+  /// [settings] for a host's menu. A link to a place that isn't among
   /// [places] opens Today.
   StintController(
     this.repository, {
     StintLaunch launch = const StintLaunch(),
     List<StintPalette> palettes = const [],
-    Map<String, List<StintPalette>> stylePalettes = const {},
     this.places = Place.values,
   }) : settings = launch.settings ?? StintSettings(launch),
        _ownsSettings = launch.settings == null,
@@ -321,9 +308,7 @@ class StintController extends ChangeNotifier {
        projectView = launch.projectView,
        openedProject = launch.project,
        _initialDetail = launch.detail {
-    settings
-      ..palettes = palettes
-      ..stylePalettes = stylePalettes;
+    settings.palettes = palettes;
     if (launch.status case final status?) filters.status = status;
     settings.page.value = page;
   }

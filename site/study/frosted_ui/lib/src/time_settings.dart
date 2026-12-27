@@ -451,8 +451,11 @@ extension _Timesheet on _WorkspaceState {
           : null,
     );
     if (!phone) return settings;
-    return StintBack.place(
-      onBack: () => go(Place.today),
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) go(Place.today);
+      },
       child: RawRoutePresentationScope(
         presentation: RawRoutePresentation.pushed,
         child: settings,

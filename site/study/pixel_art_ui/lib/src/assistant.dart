@@ -1,45 +1,47 @@
 part of '../stint_pixel_art.dart';
 
 extension _Assistant on _WorkspaceState {
-  Widget assistant() => screen(
-    w.assistant,
-    actions: [
-      ListenableBuilder(
-        listenable: c.assistant,
-        builder: (context, _) => c.assistant.entries.isEmpty
-            ? const SizedBox.shrink()
-            : glyphKey(
-                PixelIcons.edit,
-                w.newChat,
-                c.assistant.newChat,
-                flat: true,
+  Widget assistant() => AboveKeyboard(
+    child: screen(
+      w.assistant,
+      actions: [
+        ListenableBuilder(
+          listenable: c.assistant,
+          builder: (context, _) => c.assistant.entries.isEmpty
+              ? const SizedBox.shrink()
+              : glyphKey(
+                  PixelIcons.edit,
+                  w.newChat,
+                  c.assistant.newChat,
+                  flat: true,
+                ),
+        ),
+        command,
+      ],
+      dataBody(
+        () => LayoutBuilder(
+          builder: (context, box) {
+            // The column takes whole art pixels, an even count, from a whole
+            // one, so what stands in its middle stands on the grid as well.
+            final width = grid.floor(box.maxWidth);
+            final room = math.max(
+              0,
+              math.min(width - 2 * margin, grid.floor(AssistantPage.maxWidth)) &
+                  ~1,
+            );
+            final left = grid.art((width - room) ~/ 2);
+            return AssistantPage(
+              model: c,
+              kit: _PixelAssistant(
+                grid,
+                EdgeInsets.only(
+                  left: left,
+                  right: math.max(0, box.maxWidth - left - grid.art(room)),
+                ),
               ),
-      ),
-      command,
-    ],
-    dataBody(
-      () => LayoutBuilder(
-        builder: (context, box) {
-          // The column takes whole art pixels, an even count, from a whole
-          // one, so what stands in its middle stands on the grid as well.
-          final width = grid.floor(box.maxWidth);
-          final room = math.max(
-            0,
-            math.min(width - 2 * margin, grid.floor(AssistantPage.maxWidth)) &
-                ~1,
-          );
-          final left = grid.art((width - room) ~/ 2);
-          return AssistantPage(
-            model: c,
-            kit: _PixelAssistant(
-              grid,
-              EdgeInsets.only(
-                left: left,
-                right: math.max(0, box.maxWidth - left - grid.art(room)),
-              ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     ),
   );

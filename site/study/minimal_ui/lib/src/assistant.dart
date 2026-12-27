@@ -1,30 +1,32 @@
 part of '../stint_minimal.dart';
 
 extension _Assistant on _WorkspaceState {
-  Widget assistant() => _Page(
-    scroll: c.state != DataState.ready,
-    topBar: MinimalAppBar(
-      title: w.assistant,
-      large: false,
-      actions: [
-        ListenableBuilder(
-          listenable: c.assistant,
-          builder: (context, _) => c.assistant.entries.isEmpty
-              ? const SizedBox.shrink()
-              : MinimalTooltip(
-                  message: w.newChat,
-                  child: icon(
-                    LucideIcons.squarePen,
-                    w.newChat,
-                    c.assistant.newChat,
+  Widget assistant() => KeyboardInPage(
+    child: _Page(
+      scroll: c.state != DataState.ready,
+      topBar: MinimalAppBar(
+        title: w.assistant,
+        large: false,
+        actions: [
+          ListenableBuilder(
+            listenable: c.assistant,
+            builder: (context, _) => c.assistant.entries.isEmpty
+                ? const SizedBox.shrink()
+                : MinimalTooltip(
+                    message: w.newChat,
+                    child: icon(
+                      LucideIcons.squarePen,
+                      w.newChat,
+                      c.assistant.newChat,
+                    ),
                   ),
-                ),
-        ),
-        commandKey,
-      ],
-    ),
-    body: dataBody(
-      () => AssistantPage(model: c, kit: const _MinimalAssistant()),
+          ),
+          commandKey,
+        ],
+      ),
+      body: dataBody(
+        () => AssistantPage(model: c, kit: const _MinimalAssistant()),
+      ),
     ),
   );
 }

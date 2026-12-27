@@ -16,38 +16,40 @@ extension _Assistant on _WorkspaceState {
         child: child,
       ),
     );
-    return NeumorphicScaffold(
-      scroll: false,
-      fullBleed: true,
-      topBar: head(
-        NeumorphicAppBar(
-          title: StintTitle(w.assistant),
-          actions: [
-            ListenableBuilder(
-              listenable: c.assistant,
-              builder: (context, _) => c.assistant.entries.isEmpty
-                  ? const SizedBox.shrink()
-                  : NeumorphicTooltip(
-                      message: w.newChat,
-                      child: NeumorphicIconButton(
-                        const Icon(LucideIcons.squarePen),
-                        semanticLabel: w.newChat,
-                        onPressed: c.assistant.newChat,
+    return AboveKeyboard(
+      child: NeumorphicScaffold(
+        scroll: false,
+        fullBleed: true,
+        topBar: head(
+          NeumorphicAppBar(
+            title: StintTitle(w.assistant),
+            actions: [
+              ListenableBuilder(
+                listenable: c.assistant,
+                builder: (context, _) => c.assistant.entries.isEmpty
+                    ? const SizedBox.shrink()
+                    : NeumorphicTooltip(
+                        message: w.newChat,
+                        child: NeumorphicIconButton(
+                          const Icon(LucideIcons.squarePen),
+                          semanticLabel: w.newChat,
+                          onPressed: c.assistant.newChat,
+                        ),
                       ),
-                    ),
-            ),
-            command,
-          ],
-        ),
-      ),
-      body: Padding(
-        padding: EdgeInsets.only(top: phone ? 14 : 24),
-        child: c.state == DataState.ready
-            ? AssistantPage(model: c, kit: const _NeumorphicAssistant())
-            : Padding(
-                padding: _NeumorphicAssistant.sides(context),
-                child: data(() => const SizedBox.shrink()),
               ),
+              command,
+            ],
+          ),
+        ),
+        body: Padding(
+          padding: EdgeInsets.only(top: phone ? 14 : 24),
+          child: c.state == DataState.ready
+              ? AssistantPage(model: c, kit: const _NeumorphicAssistant())
+              : Padding(
+                  padding: _NeumorphicAssistant.sides(context),
+                  child: data(() => const SizedBox.shrink()),
+                ),
+        ),
       ),
     );
   }

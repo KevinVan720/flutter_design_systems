@@ -8,27 +8,6 @@ final sitePalettes = <RawNamedPalette>[
   for (final entry in colors.sketchPalettes) entry.named,
 ];
 final _styles = {for (final p in recipes.sketchPresets) p.id: p};
-
-/// The palettes drawn for one style, by the style's id: they stand in place
-/// of [sitePalettes] there. The style's own colours come before them.
-final siteStylePalettes = <String, List<RawNamedPalette>>{
-  for (final MapEntry(key: id, value: style) in _styles.entries)
-    if (style.palettes.isNotEmpty)
-      id: [
-        for (final palette in style.palettes.skip(1))
-          RawNamedPalette(
-            id: palette.id,
-            label: palette.name,
-            swatches: _swatches(palette.colors(Brightness.light)),
-            darkSwatches: _swatches(palette.colors(Brightness.dark)),
-          ),
-      ],
-};
-List<Color> _swatches(SketchColors colors) => [
-  colors.accent,
-  colors.pencil,
-  colors.paper,
-];
 final siteStyles = <String, String>{
   'default': 'Default',
   for (final MapEntry(key: id, value: p) in _styles.entries.skip(1)) id: p.name,
@@ -40,12 +19,8 @@ SketchThemeData siteTheme(
   Brightness brightness,
 ) {
   final p = siteStyles.containsKey(style) ? _styles[style] : null;
-  final own = siteStylePalettes[style];
-  if (!(own ?? sitePalettes).any((entry) => entry.id == palette)) {
+  if (!sitePalettes.any((entry) => entry.id == palette)) {
     return p == null ? SketchThemeData.of(brightness) : p.theme(brightness);
-  }
-  if (own != null) {
-    return p!.style(recipes.sketchPresetPalette(palette!, brightness));
   }
   final base = brightness == Brightness.dark
       ? colors.sketchPalettes
@@ -63,4 +38,7 @@ List<Color> siteSwatches(
   String? style,
   String? palette,
   Brightness brightness,
-) => _swatches(siteTheme(style, palette, brightness).colors);
+) {
+  final theme = siteTheme(style, palette, brightness);
+  return [theme.colors.accent, theme.colors.pencil, theme.colors.paper];
+}

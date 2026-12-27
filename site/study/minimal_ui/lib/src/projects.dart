@@ -90,28 +90,23 @@ extension _Projects on _WorkspaceState {
         _projectTabs,
         dataBody(
           () => tree
-              ? _Group(
-                  inset: MinimalSpacing.s4,
-                  child: MinimalTreeView<String>(
-                    roots: [for (final client in c.clientsWithWork) client.id],
-                    childrenOf: (node) => [
-                      for (final plan in c.projectsFor(node)) plan.project,
-                    ],
-                    labelOf: c.nodeName,
-                    initiallyExpanded: [
-                      for (final client in clients) client.id,
-                    ],
-                    selected: c.openedProject,
-                    // A client's row opens and closes itself.
-                    onActivate: (node) {
-                      if (c.projectsFor(node).isEmpty) c.openProject(node);
-                    },
-                    semanticLabel: w.projectsByClient,
-                    iconBuilder: (_, node, _) => Icon(
-                      c.projectsFor(node).isEmpty
-                          ? LucideIcons.folder
-                          : LucideIcons.building2,
-                    ),
+              ? MinimalTreeView<String>(
+                  roots: [for (final client in c.clientsWithWork) client.id],
+                  childrenOf: (node) => [
+                    for (final plan in c.projectsFor(node)) plan.project,
+                  ],
+                  labelOf: c.nodeName,
+                  initiallyExpanded: [for (final client in clients) client.id],
+                  selected: c.openedProject,
+                  // A client's row opens and closes itself.
+                  onActivate: (node) {
+                    if (c.projectsFor(node).isEmpty) c.openProject(node);
+                  },
+                  semanticLabel: w.projectsByClient,
+                  iconBuilder: (_, node, _) => Icon(
+                    c.projectsFor(node).isEmpty
+                        ? LucideIcons.folder
+                        : LucideIcons.building2,
                   ),
                 )
               : Column(
@@ -239,8 +234,11 @@ extension _Projects on _WorkspaceState {
           if (range.end case final end?) c.setDates(id, range.start, end);
         },
       );
-      return StintBack(
-        onBack: () => c.openProject(null),
+      return PopScope<Object?>(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) c.openProject(null);
+        },
         child: _Page(
           topBar: MinimalAppBar(
             title: c.projectName(id),
@@ -426,26 +424,24 @@ extension _Projects on _WorkspaceState {
       measure: 1080,
       tabs: _projectTabs,
       body: dataBody(
-        () => _Group(
-          child: MinimalListSection(
-            gutter: false,
-            children: [
-              for (final person in team)
-                MinimalListTile(
-                  leading: ExcludeSemantics(
-                    child: MinimalAvatar(c.personName(person.id), size: 36),
-                  ),
-                  title: Text(c.personName(person.id)),
-                  subtitle: Text(
-                    w.metaLine([
-                      c.roleOf(person.id),
-                      w.weekHours(c.weekMinutesOf(person.id)),
-                    ]),
-                  ),
-                  below: Text(_nowOf(person.id)),
+        () => MinimalListSection(
+          gutter: false,
+          children: [
+            for (final person in team)
+              MinimalListTile(
+                leading: ExcludeSemantics(
+                  child: MinimalAvatar(c.personName(person.id), size: 36),
                 ),
-            ],
-          ),
+                title: Text(c.personName(person.id)),
+                subtitle: Text(
+                  w.metaLine([
+                    c.roleOf(person.id),
+                    w.weekHours(c.weekMinutesOf(person.id)),
+                  ]),
+                ),
+                below: Text(_nowOf(person.id)),
+              ),
+          ],
         ),
       ),
     ),

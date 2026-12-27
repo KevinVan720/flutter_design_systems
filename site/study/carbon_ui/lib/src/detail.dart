@@ -235,9 +235,11 @@ class _EditorState extends State<_Editor> {
           // A control under its label, its error under it.
           Widget labelled(String label, Widget control, {String? error}) =>
               CarbonField(labelText: label, errorText: error, child: control);
-          return StintBack(
-            asks: d.dirty,
-            onBack: close,
+          return PopScope<Object?>(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) close();
+            },
             child: _Page(
               topBar: CarbonAppBar(
                 title: Text(d.isNew ? w.newTask : w.taskDetail),

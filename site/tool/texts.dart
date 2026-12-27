@@ -74,26 +74,20 @@ void componentText(
         : 'The code and the parameters below are those of ${textLink(name, textPath('looks', id))}, package [`$package`](https://pub.dev/packages/$package), added with `flutter pub add $package`. The same page in another look: $others.',
     if (entry['gap'] case final String reason) ...[
       '## ${component.examples.values.first}',
-      gapWords(id, reason),
+      isReference(id) ? reason : 'Not in $name: $reason',
     ] else ...[
       for (final MapEntry(key: example, value: heading)
           in component.examples.entries) ...[
         '## $heading',
-        if (component.without(id, example) case final reason?)
-          gapWords(id, reason)
-        else ...[
-          noteFor(entry, example),
-          codeBlock(exampleSource(id, slug, example).code),
-        ],
+        entry['keyboardNote'] as String?,
+        codeBlock(exampleSource(id, slug, example).code),
       ],
-      for (final (i, part) in apiParts(entry).indexed) ...[
-        i == 0 ? '## Parameters' : '## Parameters of ${part['widget']}',
-        [
-          for (final p in (part['parameters'] as Json).entries)
-            '- `${p.key}`: ${p.value}',
-        ].join('\n'),
-        'API: [${part['widget']}](${apiReference(look, part)})',
-      ],
+      '## Parameters',
+      [
+        for (final p in (entry['parameters'] as Json).entries)
+          '- `${p.key}`: ${p.value}',
+      ].join('\n'),
+      'API: [${entry['widget']}](${apiReference(look, entry)})',
     ],
     '## Shared behaviour',
     words.sections['Shared behaviour'],
@@ -165,16 +159,6 @@ void lookText(String id) {
       '${styles.values.join(', ')}. ${styles.values.first} is the package’s own.${recipes.isEmpty ? '' : ' The others are Dart recipes to copy into the app: ${recipeLinks({for (final recipe in recipes.values) 'presets/${recipe.split('#').first}'})}.'}',
       '${styles[preset]}, as an example:',
       codeBlock(presetSamples['$id/$preset/preset']!),
-      if (look['styleCredits'] case final Json credits)
-        [
-          for (final MapEntry(key: style, value: credit) in credits.entries)
-            '- ${styles[style]}, after [${credit['after']}](${credit['url']}) (${credit['licence']})',
-        ].join('\n'),
-      if (look['styleFonts'] case final Json fonts)
-        [
-          for (final MapEntry(key: style, value: font) in fonts.entries)
-            '- ${styles[style]} sets its headings in ${font['family']}: [the font](${code}assets/fonts/${font['file']}), listed under `fonts:` in the app’s `pubspec.yaml` ([licence](${code}assets/fonts/${font['licence']})).',
-        ].join('\n'),
     ],
     if (palettes.isNotEmpty) ...[
       '## Palettes',
@@ -182,7 +166,7 @@ void lookText(String id) {
           ? ' The others come with the package too.'
           : palettes.length > 1 && File.fromUri(folder.uri.resolve('palettes.dart')).existsSync()
           ? ' The others are in ${recipeLinks(['palettes.dart'])}, to copy into the app.'
-          : ''}${stylesWithPalettes(look).isEmpty ? '' : ' ${listed(stylesWithPalettes(look))} have palettes of their own instead, in the same file as the style.'}',
+          : ''}',
     ],
     if (palettes.length > 1) ...[
       '${palettes[1]['name']}, as an example:',

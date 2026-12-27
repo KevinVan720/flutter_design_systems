@@ -39,9 +39,11 @@ class _EditorState extends State<_Editor> {
       if (d == null || d.task.id != widget.id) return const SizedBox.shrink();
       return ListenableBuilder(
         listenable: d,
-        builder: (ctx, _) => StintBack(
-          asks: d.dirty,
-          onBack: close,
+        builder: (ctx, _) => PopScope<Object?>(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) close();
+          },
           child: LayoutBuilder(builder: (ctx, box) => _page(ctx, d, box)),
         ),
       );

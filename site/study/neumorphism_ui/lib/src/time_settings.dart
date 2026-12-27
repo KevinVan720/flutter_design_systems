@@ -407,7 +407,13 @@ extension _Timesheet on _WorkspaceState {
       ),
     );
     if (!onBar) return page;
-    return StintBack.place(onBack: () => go(Place.today), child: page);
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) go(Place.today);
+      },
+      child: page,
+    );
   }
 }
 

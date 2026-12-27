@@ -8,27 +8,6 @@ final sitePalettes = <RawNamedPalette>[
   for (final entry in colors.pixelPalettes) entry.named,
 ];
 final _styles = {for (final p in recipes.pixelPresets) p.id: p};
-
-/// The palettes drawn for one style, by the style's id: they stand in place
-/// of [sitePalettes] there. The style's own colours come before them.
-final siteStylePalettes = <String, List<RawNamedPalette>>{
-  for (final MapEntry(key: id, value: style) in _styles.entries)
-    if (style.palettes.isNotEmpty)
-      id: [
-        for (final palette in style.palettes.skip(1))
-          RawNamedPalette(
-            id: palette.id,
-            label: palette.name,
-            swatches: _swatches(palette.colors(Brightness.light)),
-            darkSwatches: _swatches(palette.colors(Brightness.dark)),
-          ),
-      ],
-};
-List<Color> _swatches(PixelColors colors) => [
-  colors.fill.face,
-  colors.surface.face,
-  colors.background,
-];
 final siteStyles = <String, String>{
   'default': 'Default',
   for (final MapEntry(key: id, value: p) in _styles.entries.skip(1)) id: p.name,
@@ -42,11 +21,6 @@ PixelThemeData siteTheme(
   Brightness brightness,
 ) {
   final p = siteStyles.containsKey(style) ? _styles[style] : null;
-  if (siteStylePalettes[style] case final own?) {
-    return own.any((entry) => entry.id == palette)
-        ? p!.style(recipes.pixelPresetPalette(palette!, brightness))
-        : p!.theme(brightness);
-  }
   final worn = colors.pixelPalettes
       .where((entry) => entry.id == palette)
       .firstOrNull;
@@ -63,4 +37,11 @@ List<Color> siteSwatches(
   String? style,
   String? palette,
   Brightness brightness,
-) => _swatches(siteTheme(style, palette, brightness).colors);
+) {
+  final theme = siteTheme(style, palette, brightness);
+  return [
+    theme.colors.fill.face,
+    theme.colors.surface.face,
+    theme.colors.background,
+  ];
+}

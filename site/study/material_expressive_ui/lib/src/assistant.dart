@@ -1,22 +1,24 @@
 part of '../stint_material_expressive.dart';
 
 extension _Assistant on _WorkspaceState {
-  Widget assistant() => _Page(
-    scroll: c.state != DataState.ready,
-    topBar: ExpressiveAppBar(
-      title: Text(w.assistant),
-      actions: [
-        ListenableBuilder(
-          listenable: c.assistant,
-          builder: (context, _) => c.assistant.entries.isEmpty
-              ? const SizedBox.shrink()
-              : icon(ExpressiveSymbols.edit, w.newChat, c.assistant.newChat),
-        ),
-        commandKey,
-      ],
-    ),
-    body: data(
-      () => AssistantPage(model: c, kit: const _ExpressiveAssistant()),
+  Widget assistant() => AboveKeyboard(
+    child: _Page(
+      scroll: c.state != DataState.ready,
+      topBar: ExpressiveAppBar(
+        title: Text(w.assistant),
+        actions: [
+          ListenableBuilder(
+            listenable: c.assistant,
+            builder: (context, _) => c.assistant.entries.isEmpty
+                ? const SizedBox.shrink()
+                : icon(ExpressiveSymbols.edit, w.newChat, c.assistant.newChat),
+          ),
+          commandKey,
+        ],
+      ),
+      body: data(
+        () => AssistantPage(model: c, kit: const _ExpressiveAssistant()),
+      ),
     ),
   );
 }

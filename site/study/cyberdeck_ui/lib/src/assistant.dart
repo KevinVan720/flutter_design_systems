@@ -1,14 +1,21 @@
 part of '../stint_cyberdeck.dart';
 
 extension _Assistant on _WorkspaceState {
-  Widget assistant() => c.state == DataState.ready
-      ? AssistantPage(model: c, kit: _CyberdeckAssistant(_assistantScreen))
-      : _assistantScreen(
-          Padding(
-            padding: EdgeInsets.all(_CyberdeckAssistant.margin(context)),
-            child: dataBody(SizedBox.shrink),
-          ),
-        );
+  // The page ends above the keyboard, so the screen needn't.
+  Widget assistant() => AboveKeyboard(
+    child: MediaQuery.removeViewInsets(
+      context: context,
+      removeBottom: true,
+      child: c.state == DataState.ready
+          ? AssistantPage(model: c, kit: _CyberdeckAssistant(_assistantScreen))
+          : _assistantScreen(
+              Padding(
+                padding: EdgeInsets.all(_CyberdeckAssistant.margin(context)),
+                child: dataBody(SizedBox.shrink),
+              ),
+            ),
+    ),
+  );
 
   /// [bar] over the window, its trim at the window's start: what stands on it
   /// keeps to the page.

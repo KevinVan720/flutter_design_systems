@@ -316,196 +316,184 @@ class _WorkspaceState extends State<_Workspace> {
             padding: EdgeInsetsDirectional.only(
               end: mode == RawNavigationMode.bar ? 0 : 10,
             ),
-            // The page makes room for the keyboard; the places stand aside then.
-            child: WithKeyboard(
-              builder: (_, keyboard) => RawAdaptiveShell(
-                mode: mode,
-                selectedIndex: places.indexOf(
-                  onPhone ? c.place.inBar : c.place,
-                ),
-                showNavigation:
-                    keyboard == 0 && c.draft == null && c.openedProject == null,
-                destinations: [
-                  for (final p in places)
-                    RawNavigationDestination(
-                      label: w.place(p),
-                      icon: Icon(_places[p.index]),
-                    ),
-                ],
-                onDestinationSelected: (i) => go(places[i]),
-                destinationBuilder: (ctx, d, s) {
-                  final bar = s.mode == RawNavigationMode.bar,
-                      rail = s.mode == RawNavigationMode.rail,
-                      selected = s.states.contains(WidgetState.selected);
-                  final style = bar
-                      ? desk.textTheme.caption
-                      : desk.textTheme.row;
-                  final ink = selected
-                      ? desk.colors.onHighlight
-                      : desk.colors.text;
-                  final name = StintTitle(
-                    d.label,
-                    style: style.copyWith(color: ink),
-                    alignment: bar
-                        ? Alignment.center
-                        : AlignmentDirectional.centerStart,
-                  );
-                  final icon = IconTheme(
-                    data: IconThemeData(size: bar ? 17 : 20, color: ink),
-                    child: d.icon,
-                  );
-                  final item = Container(
-                    key: ValueKey(places[s.index]),
-                    constraints: const BoxConstraints(minHeight: 44),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: bar ? 1 : 6,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? desk.colors.highlight
+            child: RawAdaptiveShell(
+              mode: mode,
+              selectedIndex: places.indexOf(onPhone ? c.place.inBar : c.place),
+              showNavigation: c.draft == null && c.openedProject == null,
+              destinations: [
+                for (final p in places)
+                  RawNavigationDestination(
+                    label: w.place(p),
+                    icon: Icon(_places[p.index]),
+                  ),
+              ],
+              onDestinationSelected: (i) => go(places[i]),
+              destinationBuilder: (ctx, d, s) {
+                final bar = s.mode == RawNavigationMode.bar,
+                    rail = s.mode == RawNavigationMode.rail,
+                    selected = s.states.contains(WidgetState.selected);
+                final style = bar ? desk.textTheme.caption : desk.textTheme.row;
+                final ink = selected
+                    ? desk.colors.onHighlight
+                    : desk.colors.text;
+                final name = StintTitle(
+                  d.label,
+                  style: style.copyWith(color: ink),
+                  alignment: bar
+                      ? Alignment.center
+                      : AlignmentDirectional.centerStart,
+                );
+                final icon = IconTheme(
+                  data: IconThemeData(size: bar ? 17 : 20, color: ink),
+                  child: d.icon,
+                );
+                final item = Container(
+                  key: ValueKey(places[s.index]),
+                  constraints: const BoxConstraints(minHeight: 44),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: bar ? 1 : 6,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected ? desk.colors.highlight : desk.colors.paper,
+                    border: Border.all(
+                      width: s.states.contains(WidgetState.focused) ? 2 : 1,
+                      color: s.states.contains(WidgetState.focused)
+                          ? desk.colors.text
+                          : selected
+                          ? desk.colors.highlightDark
                           : desk.colors.paper,
-                      border: Border.all(
-                        width: s.states.contains(WidgetState.focused) ? 2 : 1,
-                        color: s.states.contains(WidgetState.focused)
-                            ? desk.colors.text
-                            : selected
-                            ? desk.colors.highlightDark
-                            : desk.colors.paper,
-                      ),
                     ),
-                    child: bar
-                        ? Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [icon, name],
-                          )
-                        : rail
-                        ? icon
-                        : Row(
-                            spacing: 9,
-                            children: [
-                              icon,
-                              Expanded(child: name),
-                            ],
-                          ),
-                  );
-                  return rail
-                      ? RetroDesktopTooltip(message: d.label, child: item)
-                      : item;
-                },
-                navigationBuilder: (ctx, n) {
-                  if (n.mode == RawNavigationMode.bar) {
-                    return RetroDesktopSurface(
-                      padding: const EdgeInsets.all(3),
-                      child: SafeArea(
-                        top: false,
-                        child: Row(
+                  ),
+                  child: bar
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [icon, name],
+                        )
+                      : rail
+                      ? icon
+                      : Row(
+                          spacing: 9,
                           children: [
-                            for (final (i, p) in places.indexed)
-                              Expanded(
-                                flex:
-                                    (TextPainter.computeWidth(
-                                              text: TextSpan(
-                                                text: w.place(p),
-                                                style: desk.textTheme.caption,
-                                              ),
-                                              textDirection: Directionality.of(
-                                                ctx,
-                                              ),
-                                              textScaler:
-                                                  MediaQuery.textScalerOf(ctx),
-                                            ) +
-                                            16)
-                                        .ceil(),
-                                child: n.destinations[i],
-                              ),
+                            icon,
+                            Expanded(child: name),
                           ],
                         ),
-                      ),
-                    );
-                  }
-                  final full = n.mode == RawNavigationMode.sidebar;
-                  // As wide as its longest place in large text: the 96 are the
-                  // window's own edges, a row's and its icon's.
-                  final longest = places
-                      .map(
-                        (p) => textWidth(ctx, w.place(p), desk.textTheme.row),
-                      )
-                      .reduce(math.max);
-                  return SizedBox(
-                    width: full ? math.max(220, longest + 96) : 72,
-                    child: Align(
-                      alignment: AlignmentDirectional.topStart,
-                      child: Padding(
-                        // The workspace window stands as far from the next as
-                        // the windows stand apart, 20 with the pane's own 10.
-                        padding: EdgeInsetsDirectional.fromSTEB(
-                          full ? 20 : 4,
-                          full ? 24 : 12,
-                          full ? 10 : 2,
-                          2,
-                        ),
-                        child: full
-                            // A window of its own, with a window's shadow.
-                            ? RetroDesktopSurface(
-                                floating: true,
-                                padding: const EdgeInsets.all(6),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Semantics(
-                                      header: true,
-                                      child: Padding(
-                                        padding:
-                                            const EdgeInsetsDirectional.fromSTEB(
-                                              4,
-                                              3,
-                                              4,
-                                              7,
+                );
+                return rail
+                    ? RetroDesktopTooltip(message: d.label, child: item)
+                    : item;
+              },
+              navigationBuilder: (ctx, n) {
+                if (n.mode == RawNavigationMode.bar) {
+                  return RetroDesktopSurface(
+                    padding: const EdgeInsets.all(3),
+                    child: SafeArea(
+                      top: false,
+                      child: Row(
+                        children: [
+                          for (final (i, p) in places.indexed)
+                            Expanded(
+                              flex:
+                                  (TextPainter.computeWidth(
+                                            text: TextSpan(
+                                              text: w.place(p),
+                                              style: desk.textTheme.caption,
                                             ),
-                                        child: Text(
-                                          w.workspace,
-                                          style: desk.textTheme.chrome,
-                                        ),
-                                      ),
-                                    ),
-                                    RetroDesktopWell(
-                                      padding: EdgeInsets.zero,
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: n.destinations,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              )
-                            : RetroDesktopWell(
-                                padding: const EdgeInsets.all(2),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: n.destinations,
-                                ),
-                              ),
+                                            textDirection: Directionality.of(
+                                              ctx,
+                                            ),
+                                            textScaler: MediaQuery.textScalerOf(
+                                              ctx,
+                                            ),
+                                          ) +
+                                          16)
+                                      .ceil(),
+                              child: n.destinations[i],
+                            ),
+                        ],
                       ),
                     ),
                   );
-                },
-                body: Semantics(
-                  container: true,
-                  child: StintPane.body(
-                    child: switch (c.place) {
-                      Place.today => today(),
-                      Place.tasks => tasks(),
-                      Place.projects => projectsPlace(),
-                      Place.time => time(),
-                      Place.assistant => assistant(),
-                      Place.settings => settings(),
-                    },
+                }
+                final full = n.mode == RawNavigationMode.sidebar;
+                // As wide as its longest place in large text: the 96 are the
+                // window's own edges, a row's and its icon's.
+                final longest = places
+                    .map((p) => textWidth(ctx, w.place(p), desk.textTheme.row))
+                    .reduce(math.max);
+                return SizedBox(
+                  width: full ? math.max(220, longest + 96) : 72,
+                  child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: Padding(
+                      // The workspace window stands as far from the next as
+                      // the windows stand apart, 20 with the pane's own 10.
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        full ? 20 : 4,
+                        full ? 24 : 12,
+                        full ? 10 : 2,
+                        2,
+                      ),
+                      child: full
+                          // A window of its own, with a window's shadow.
+                          ? RetroDesktopSurface(
+                              floating: true,
+                              padding: const EdgeInsets.all(6),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Semantics(
+                                    header: true,
+                                    child: Padding(
+                                      padding:
+                                          const EdgeInsetsDirectional.fromSTEB(
+                                            4,
+                                            3,
+                                            4,
+                                            7,
+                                          ),
+                                      child: Text(
+                                        w.workspace,
+                                        style: desk.textTheme.chrome,
+                                      ),
+                                    ),
+                                  ),
+                                  RetroDesktopWell(
+                                    padding: EdgeInsets.zero,
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: n.destinations,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : RetroDesktopWell(
+                              padding: const EdgeInsets.all(2),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: n.destinations,
+                              ),
+                            ),
+                    ),
                   ),
+                );
+              },
+              body: Semantics(
+                container: true,
+                child: StintPane.body(
+                  child: switch (c.place) {
+                    Place.today => today(),
+                    Place.tasks => tasks(),
+                    Place.projects => projectsPlace(),
+                    Place.time => time(),
+                    Place.assistant => assistant(),
+                    Place.settings => settings(),
+                  },
                 ),
               ),
             ),

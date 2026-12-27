@@ -239,8 +239,11 @@ extension _Projects on _WorkspaceState {
           if (range.end case final end?) c.setDates(id, range.start, end);
         },
       );
-      return StintBack(
-        onBack: () => c.openProject(null),
+      return PopScope<Object?>(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) c.openProject(null);
+        },
         child: _Page(
           topBar: ApplianceAppBar(
             title: Text(c.projectName(id)),
@@ -331,12 +334,12 @@ extension _Projects on _WorkspaceState {
                       ApplianceChartSeries(
                         w.budget,
                         chart.budget,
-                        color: colors.onDisplay.withValues(alpha: .7),
+                        color: colors.textMuted,
                       ),
                       ApplianceChartSeries(
                         w.hoursSeries,
                         chart.hours,
-                        color: colors.displaySignal,
+                        color: colors.signal,
                       ),
                     ],
                     valueText: (hours) => w.wholeHours((hours * 60).round()),

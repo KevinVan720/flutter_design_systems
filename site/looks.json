@@ -12,15 +12,7 @@
       "lab": "Lab bench",
       "toy": "Toy radio",
       "desk": "Mixing desk",
-      "calculator": "Pocket calculator",
-      "bakelite": "Bakelite"
-    },
-    "styleCredits": {
-      "bakelite": {
-        "after": "Bevel",
-        "url": "https://bevel-ui.vercel.app",
-        "licence": "MIT"
-      }
+      "calculator": "Pocket calculator"
     },
     "paletteOptions": [
       {
@@ -96,22 +88,6 @@
         ]
       }
     ],
-    "stylePalettes": {
-      "bakelite": [
-        {
-          "id": "bakelite_green",
-          "name": "Jade",
-          "day": [
-            "#c4401f",
-            "#9dbe94"
-          ],
-          "night": [
-            "#f2a73b",
-            "#17291e"
-          ]
-        }
-      ]
-    },
     "parts": {
       "ApplianceHousing": "appliance_ui/ApplianceHousing-class.html",
       "ApplianceKnob": "appliance_ui/ApplianceKnob-class.html",
@@ -121,8 +97,7 @@
       "lab": "appliance_presets.dart#labStyle",
       "toy": "appliance_presets.dart#toyStyle",
       "desk": "appliance_presets.dart#deskStyle",
-      "calculator": "appliance_presets.dart#calculatorStyle",
-      "bakelite": "appliance_presets.dart#bakeliteStyle"
+      "calculator": "appliance_presets.dart#calculatorStyle"
     }
   },
   "backlit": {
@@ -242,15 +217,7 @@
       "ledger": "Ledger",
       "billboard": "Billboard",
       "newsprint": "Newsprint",
-      "sticker": "Pop sticker",
-      "building_blocks": "Building blocks"
-    },
-    "styleCredits": {
-      "building_blocks": {
-        "after": "Neobrutalism components",
-        "url": "https://www.neobrutalism.dev",
-        "licence": "MIT"
-      }
+      "sticker": "Pop sticker"
     },
     "paletteOptions": [
       {
@@ -338,38 +305,6 @@
         ]
       }
     ],
-    "stylePalettes": {
-      "building_blocks": [
-        {
-          "id": "building_blocks_green",
-          "name": "Green",
-          "day": [
-            "#2fcb7a",
-            "#facc00",
-            "#d9f5e3"
-          ],
-          "night": [
-            "#2fcb7a",
-            "#facc00",
-            "#10291f"
-          ]
-        },
-        {
-          "id": "building_blocks_yellow",
-          "name": "Yellow",
-          "day": [
-            "#ff9f1c",
-            "#facc00",
-            "#fff1c2"
-          ],
-          "night": [
-            "#ff9f1c",
-            "#facc00",
-            "#2b2210"
-          ]
-        }
-      ]
-    },
     "parts": {
       "BrutalBlock": "brutal_ui/BrutalBlock-class.html",
       "BrutalRule": "brutal_ui/BrutalRule-class.html"
@@ -378,8 +313,7 @@
       "ledger": "brutal_presets.dart#ledgerStyle",
       "billboard": "brutal_presets.dart#billboardStyle",
       "newsprint": "brutal_presets.dart#newsprintStyle",
-      "sticker": "brutal_presets.dart#stickerStyle",
-      "building_blocks": "brutal_presets.dart#buildingBlocksStyle"
+      "sticker": "brutal_presets.dart#stickerStyle"
     }
   },
   "carbon": {
@@ -617,15 +551,7 @@
       "toy": "Puffy toy",
       "studio": "Studio lavender",
       "candy": "Glossy candy",
-      "paper": "Paper cut",
-      "cushion": "Cushion"
-    },
-    "styleCredits": {
-      "cushion": {
-        "after": "1st-Pouf",
-        "url": "https://1st-pouf.worksonmy.dev",
-        "licence": "MIT"
-      }
+      "paper": "Paper cut"
     },
     "paletteOptions": [
       {
@@ -701,34 +627,6 @@
         ]
       }
     ],
-    "stylePalettes": {
-      "cushion": [
-        {
-          "id": "cushion_lilac",
-          "name": "Lilac",
-          "day": [
-            "#c9a8ff",
-            "#f0e9ff"
-          ],
-          "night": [
-            "#c9a8ff",
-            "#14121d"
-          ]
-        },
-        {
-          "id": "cushion_peach",
-          "name": "Peach",
-          "day": [
-            "#ffb690",
-            "#ffeee4"
-          ],
-          "night": [
-            "#ffb690",
-            "#1b1411"
-          ]
-        }
-      ]
-    },
     "parts": {
       "ClaySurface": "clay_ui/ClaySurface-class.html",
       "ClayWell": "clay_ui/ClayWell-class.html"
@@ -738,8 +636,7 @@
       "toy": "clay_presets.dart#toyStyle",
       "studio": "clay_presets.dart#studioStyle",
       "candy": "clay_presets.dart#candyStyle",
-      "paper": "clay_presets.dart#paperStyle",
-      "cushion": "clay_presets.dart#cushionStyle"
+      "paper": "clay_presets.dart#paperStyle"
     }
   },
   "comic": {
@@ -1745,15 +1642,7 @@
       "accountant": "Accountant's ledger",
       "till": "Till roll",
       "banknote": "Banknote",
-      "plain": "Plain finance",
-      "parcel": "Parcel"
-    },
-    "styleCredits": {
-      "parcel": {
-        "after": "Ephemera’s Kraft theme",
-        "url": "https://ephemera.kerrshift.com",
-        "licence": "MIT"
-      }
+      "plain": "Plain finance"
     },
     "paletteOptions": [
       {
@@ -1829,34 +1718,6 @@
         ]
       }
     ],
-    "stylePalettes": {
-      "parcel": [
-        {
-          "id": "parcel_manila",
-          "name": "Manila",
-          "day": [
-            "#24457f",
-            "#ebd28e"
-          ],
-          "night": [
-            "#9dbbf0",
-            "#1d1a10"
-          ]
-        },
-        {
-          "id": "parcel_board",
-          "name": "Grey board",
-          "day": [
-            "#1d523f",
-            "#c3c0b7"
-          ],
-          "night": [
-            "#8ccdb0",
-            "#1a1b1a"
-          ]
-        }
-      ]
-    },
     "parts": {
       "LedgerSeal": "ledger_ui/LedgerSeal-class.html",
       "LedgerMonthRule": "ledger_ui/LedgerMonthRule-class.html"
@@ -1865,8 +1726,7 @@
       "accountant": "ledger_presets.dart#accountantStyle",
       "till": "ledger_presets.dart#tillRollStyle",
       "banknote": "ledger_presets.dart#banknoteStyle",
-      "plain": "ledger_presets.dart#plainStyle",
-      "parcel": "ledger_presets.dart#parcelStyle"
+      "plain": "ledger_presets.dart#plainStyle"
     }
   },
   "liquid_glass": {
@@ -2091,51 +1951,16 @@
     "group": "general",
     "package": "minimal_ui",
     "swatch": "#4f5c57",
-    "fontLoader": "loadMinimalSiteFonts",
+    "fontLoader": "minimalLoadFonts",
     "theme": "MinimalThemeData",
     "sheetOnBar": true,
     "styles": {
       "default": "Default",
       "console": "Console",
       "paper": "Paper",
-      "bento": "Bento",
-      "magazine": "Magazine",
-      "flip_phone": "Flip phone",
-      "dairy": "Dairy"
-    },
-    "styleCredits": {
-      "bento": {
-        "after": "HeroUI",
-        "url": "https://heroui.com",
-        "licence": "Apache-2.0"
-      },
-      "magazine": {
-        "after": "shadcn/ui’s Sera",
-        "url": "https://ui.shadcn.com",
-        "licence": "MIT"
-      },
-      "flip_phone": {
-        "after": "Astryx’s Y2K theme",
-        "url": "https://astryx.atmeta.com",
-        "licence": "MIT"
-      },
-      "dairy": {
-        "after": "Astryx’s Butter theme",
-        "url": "https://astryx.atmeta.com",
-        "licence": "MIT"
-      }
-    },
-    "styleFonts": {
-      "magazine": {
-        "family": "Bodoni Moda",
-        "file": "BodoniModa.ttf",
-        "licence": "BodoniModa-OFL.txt"
-      },
-      "dairy": {
-        "family": "Outfit",
-        "file": "Outfit.ttf",
-        "licence": "Outfit-OFL.txt"
-      }
+      "studio": "Studio",
+      "print": "Print",
+      "folio": "Folio"
     },
     "paletteOptions": [
       {
@@ -2211,138 +2036,6 @@
         ]
       }
     ],
-    "stylePalettes": {
-      "paper": [
-        {
-          "id": "paper_ink",
-          "name": "Blue ink",
-          "day": [
-            "#2b4a8f",
-            "#f6efe3"
-          ],
-          "night": [
-            "#8faae8",
-            "#1c1713"
-          ]
-        },
-        {
-          "id": "paper_moss",
-          "name": "Moss",
-          "day": [
-            "#46632f",
-            "#f6efe3"
-          ],
-          "night": [
-            "#a5c182",
-            "#1c1713"
-          ]
-        }
-      ],
-      "bento": [
-        {
-          "id": "bento_tomato",
-          "name": "Tomato",
-          "day": [
-            "#b8341a",
-            "#f1f1f3"
-          ],
-          "night": [
-            "#ff7a5c",
-            "#09090b"
-          ]
-        },
-        {
-          "id": "bento_nori",
-          "name": "Nori",
-          "day": [
-            "#1f6b4a",
-            "#f1f1f3"
-          ],
-          "night": [
-            "#5cc795",
-            "#09090b"
-          ]
-        }
-      ],
-      "magazine": [
-        {
-          "id": "magazine_oxblood",
-          "name": "Oxblood",
-          "day": [
-            "#7a1e2b",
-            "#ffffff"
-          ],
-          "night": [
-            "#e8939f",
-            "#100f0e"
-          ]
-        },
-        {
-          "id": "magazine_navy",
-          "name": "Navy",
-          "day": [
-            "#1f3470",
-            "#ffffff"
-          ],
-          "night": [
-            "#a3b6f0",
-            "#100f0e"
-          ]
-        }
-      ],
-      "flip_phone": [
-        {
-          "id": "flip_phone_pink",
-          "name": "Pink",
-          "day": [
-            "#2d241b",
-            "#fbc9db"
-          ],
-          "night": [
-            "#fcedf3",
-            "#1a0e14"
-          ]
-        },
-        {
-          "id": "flip_phone_ice",
-          "name": "Ice",
-          "day": [
-            "#2d241b",
-            "#bfe6f2"
-          ],
-          "night": [
-            "#eaf7fc",
-            "#0b1419"
-          ]
-        }
-      ],
-      "dairy": [
-        {
-          "id": "dairy_strawberry",
-          "name": "Strawberry",
-          "day": [
-            "#b81f48",
-            "#fdebee"
-          ],
-          "night": [
-            "#ffb3c3",
-            "#2a151b"
-          ]
-        },
-        {
-          "id": "dairy_mint",
-          "name": "Mint chocolate",
-          "day": [
-            "#0e6b50",
-            "#e3f5ea"
-          ],
-          "night": [
-            "#a9e9cb",
-            "#231a14"
-          ]
-        }
-      ]
-    },
     "parts": {
       "MinimalKitPanel": "minimal_parts/MinimalKitPanel-class.html",
       "MinimalCodeBlock": "minimal_ui/MinimalCodeBlock-class.html"
@@ -2350,10 +2043,9 @@
     "recipeSources": {
       "console": "minimal_presets.dart#consoleStyle",
       "paper": "minimal_presets.dart#paperStyle",
-      "bento": "minimal_presets.dart#bentoStyle",
-      "magazine": "minimal_presets.dart#magazineStyle",
-      "flip_phone": "minimal_presets.dart#flipPhoneStyle",
-      "dairy": "minimal_presets.dart#dairyStyle"
+      "studio": "minimal_presets.dart#studioStyle",
+      "print": "minimal_presets.dart#printStyle",
+      "folio": "minimal_presets.dart#folioStyle"
     }
   },
   "neumorphism": {
@@ -2824,15 +2516,7 @@
       "quiet": "Quiet",
       "plain": "Plain",
       "chunky": "Chunky",
-      "handheld": "Handheld",
-      "one_ink": "One ink"
-    },
-    "styleCredits": {
-      "one_ink": {
-        "after": "dotgrain",
-        "url": "https://dotgrain.space",
-        "licence": "MIT"
-      }
+      "handheld": "Handheld"
     },
     "paletteOptions": [
       {
@@ -2920,45 +2604,12 @@
         ]
       }
     ],
-    "stylePalettes": {
-      "one_ink": [
-        {
-          "id": "one_ink_blue",
-          "name": "Blue",
-          "day": [
-            "#1e33a8",
-            "#eff1f7",
-            "#eff1f7"
-          ],
-          "night": [
-            "#c3cfff",
-            "#0b1238",
-            "#0b1238"
-          ]
-        },
-        {
-          "id": "one_ink_red",
-          "name": "Red",
-          "day": [
-            "#a32216",
-            "#f8f0e9",
-            "#f8f0e9"
-          ],
-          "night": [
-            "#ffc2b5",
-            "#260a08",
-            "#260a08"
-          ]
-        }
-      ]
-    },
     "parts": {},
     "recipeSources": {
       "quiet": "pixel_presets.dart#quietStyle",
       "plain": "pixel_presets.dart#plainStyle",
       "chunky": "pixel_presets.dart#chunkyStyle",
-      "handheld": "pixel_presets.dart#handheldStyle",
-      "one_ink": "pixel_presets.dart#oneInkStyle"
+      "handheld": "pixel_presets.dart#handheldStyle"
     }
   },
   "polariscope": {
@@ -3200,15 +2851,7 @@
       "print_hand": "Print hand",
       "notebook": "Notebook",
       "blueprint": "Blueprint",
-      "charcoal": "Charcoal",
-      "screen_print": "Screen print"
-    },
-    "styleCredits": {
-      "screen_print": {
-        "after": "PlopUI",
-        "url": "https://plopui.com",
-        "licence": "MIT"
-      }
+      "charcoal": "Charcoal"
     },
     "paletteOptions": [
       {
@@ -3296,38 +2939,6 @@
         ]
       }
     ],
-    "stylePalettes": {
-      "screen_print": [
-        {
-          "id": "screen_print_pine",
-          "name": "Pine",
-          "day": [
-            "#1b6b52",
-            "#1b6b52",
-            "#fbf8f0"
-          ],
-          "night": [
-            "#8fddb6",
-            "#8fddb6",
-            "#0f1c17"
-          ]
-        },
-        {
-          "id": "screen_print_violet",
-          "name": "Violet",
-          "day": [
-            "#6a35c9",
-            "#6a35c9",
-            "#fbf8f0"
-          ],
-          "night": [
-            "#c3a8ff",
-            "#c3a8ff",
-            "#18122b"
-          ]
-        }
-      ]
-    },
     "parts": {
       "SketchDecoration": "sketch_ui/SketchDecoration-class.html",
       "SketchFrame": "sketch_ui/SketchFrame-class.html"
@@ -3338,8 +2949,7 @@
       "print_hand": "sketch_presets.dart#printHandStyle",
       "notebook": "sketch_presets.dart#notebookStyle",
       "blueprint": "sketch_presets.dart#blueprintStyle",
-      "charcoal": "sketch_presets.dart#charcoalStyle",
-      "screen_print": "sketch_presets.dart#screenPrintStyle"
+      "charcoal": "sketch_presets.dart#charcoalStyle"
     }
   },
   "streamline": {

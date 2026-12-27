@@ -9,74 +9,76 @@ extension _Assistant on _ServiceState {
       );
     }
     final width = MediaQuery.sizeOf(context).width;
-    return Builder(
-      builder: (context) {
-        final start = CivicFrameScope.besideNavigationOf(context)
-            ? CivicLayout.marginFor(width)
-            : CivicLayout.frameInset(
-                width,
-                frame: CivicFrameScope.pageWidthOf(context),
-              );
-        final end = CivicFrameScope.endOf(context, width);
-        return LayoutBuilder(
-          builder: (context, page) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // In a low window with large text the title scrolls, and
-              // leaves the talk its part.
-              ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: page.maxHeight * 0.5),
-                child: SingleChildScrollView(
-                  primary: false,
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    start,
-                    CivicSpacing.s32,
-                    end,
-                    CivicSpacing.s16,
-                  ),
-                  child: Wrap(
-                    spacing: CivicSpacing.s24,
-                    runSpacing: CivicSpacing.s8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Semantics(
-                        container: true,
-                        header: true,
-                        namesRoute: true,
-                        child: Text(
-                          w.assistant,
-                          style: context.civicText.headingXL,
+    return AboveKeyboard(
+      child: Builder(
+        builder: (context) {
+          final start = CivicFrameScope.besideNavigationOf(context)
+              ? CivicLayout.marginFor(width)
+              : CivicLayout.frameInset(
+                  width,
+                  frame: CivicFrameScope.pageWidthOf(context),
+                );
+          final end = CivicFrameScope.endOf(context, width);
+          return LayoutBuilder(
+            builder: (context, page) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // In a low window with large text the title scrolls, and
+                // leaves the talk its part.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: page.maxHeight * 0.5),
+                  child: SingleChildScrollView(
+                    primary: false,
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      start,
+                      CivicSpacing.s32,
+                      end,
+                      CivicSpacing.s16,
+                    ),
+                    child: Wrap(
+                      spacing: CivicSpacing.s24,
+                      runSpacing: CivicSpacing.s8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Semantics(
+                          container: true,
+                          header: true,
+                          namesRoute: true,
+                          child: Text(
+                            w.assistant,
+                            style: context.civicText.headingXL,
+                          ),
                         ),
-                      ),
-                      ListenableBuilder(
-                        listenable: c.assistant,
-                        builder: (context, _) => c.assistant.entries.isEmpty
-                            ? const SizedBox.shrink()
-                            : CivicLink(
-                                onPressed: c.assistant.newChat,
-                                child: Text(w.newChat),
-                              ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, box) => AssistantPage(
-                    model: c,
-                    kit: _CivicAssistant(
-                      room: box.maxWidth,
-                      start: start,
-                      end: end,
+                        ListenableBuilder(
+                          listenable: c.assistant,
+                          builder: (context, _) => c.assistant.entries.isEmpty
+                              ? const SizedBox.shrink()
+                              : CivicLink(
+                                  onPressed: c.assistant.newChat,
+                                  child: Text(w.newChat),
+                                ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
-        );
-      },
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, box) => AssistantPage(
+                      model: c,
+                      kit: _CivicAssistant(
+                        room: box.maxWidth,
+                        start: start,
+                        end: end,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

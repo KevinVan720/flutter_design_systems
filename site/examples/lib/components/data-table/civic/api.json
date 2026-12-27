@@ -6,7 +6,6 @@
     "caption": "What the table shows, over it.",
     "selectable": "Whether rows can be ticked.",
     "onActivate": "Handles activation of a row.",
-    "style": "Overrides for this table's look.",
-    "detailBuilder": "Builds what opens below a row."
+    "style": "Overrides for this table's look."
   }
 }

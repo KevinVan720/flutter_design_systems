@@ -293,8 +293,11 @@ extension _Projects on _WorkspaceState {
           if (range != null) c.setDates(id, range.start, range.end);
         },
       );
-      return StintBack(
-        onBack: () => c.openProject(null),
+      return PopScope<Object?>(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) c.openProject(null);
+        },
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

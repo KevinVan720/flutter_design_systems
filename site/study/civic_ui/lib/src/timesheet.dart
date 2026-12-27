@@ -310,7 +310,13 @@ extension _HoursAndSettings on _ServiceState {
       ],
     );
     if (!phone) return settings;
-    return StintBack.place(onBack: () => enter(Place.today), child: settings);
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) enter(Place.today);
+      },
+      child: settings,
+    );
   }
 
   Future<void> signOut() async {

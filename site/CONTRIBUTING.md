@@ -22,13 +22,7 @@ Keep the entire contribution in `site/examples/lib/components/<component>/`. The
    "lookPreviewHeights": { "civic": { "previewHeight": 410, "phonePreviewHeight": 430 } }
    ```
 
-   Where one example needs another room than the page's other examples, name it, in every look or in one; it goes before the other heights:
-
-   ```json
-   "examplePreviewHeights": { "open-order": { "previewHeight": 360 }, "civic/open-order": { "previewHeight": 420 } }
-   ```
-
-   A part that opens (a select's list, a menu, a popover, a tooltip) says how with `"opens": "click"` or `"opens": "hover"`; a field that suggests only as you type names what to type, as the page tells the reader to (`"openText": "Li"`). Its frame must hold it open as well as at rest: every option in sight, nothing cut at the foot. A frame of a set height shows its example at the top, with the space below it for what opens. Where what opens covers the whole frame, as an image viewer does, set `"align": "center"`.
+   A part that opens (a select's list, a menu, a popover, a tooltip) says how with `"opens": "click"` or `"opens": "hover"`; a field that suggests only as you type names what to type, as the page tells the reader to (`"openText": "Li"`). Its frame must hold it open as well as at rest: every option in sight, nothing cut at the foot. A frame of a set height shows its example at the top, with the space below it for what opens.
 
 3. Add `content.md` with a `#` title and one sentence that says what the component is. Below it, a line that starts with `**Use it**` (`**Use them**` for a plural, such as Tabs) says what it is for, and a list under `**Use instead:**` names up to three components that are better in another case, each as `- [Title](../component/)` and when. Leave the list out when there is no real neighbour, make sure the neighbours’ pages agree, and write what is true in every look. For instance, this is the Popover page’s.
 
@@ -57,9 +51,9 @@ Keep the entire contribution in `site/examples/lib/components/<component>/`. The
    }
    ```
 
-   Use `keyboardNote` for a look-specific interaction or accessibility detail; on a page of several examples it may be a map from an example to its note. The widget or function name links to its API page on pub.dev. Set `library` when pub.dev lists the symbol under a different library from the package’s main library. When an example uses a second widget of the look, list it under `also`, each entry with its own `widget` and `parameters`.
+   Use `keyboardNote` for a look-specific interaction or accessibility detail. The widget or function name links to its API page on pub.dev. Set `library` when pub.dev lists the symbol under a different library from the package’s main library.
 
-5. For a deliberately absent component, write only `{"gap": "<why this look leaves it out>"}` in its `api.json`. The page displays “Not in <look>: <reason>”. When only some of the examples are absent, keep the `widget` and name each absent one with its reason: `"without": {"take-suggestion": "<why>"}`.
+5. For a deliberately absent component, write only `{"gap": "<why this look leaves it out>"}` in its `api.json`. The page displays “Not in <look>: <reason>”.
 
    `material` and `cupertino` are Flutter’s own libraries, `material_ui` and `cupertino_ui`, marked `reference` in `site/looks.json`. They show beside the design systems for comparison, in a group of their own, with no style presets or palettes of ours. Write their examples as a Flutter developer would with that library. When it has no widget for a component, the gap is one plain sentence, such as `"Material has no hover card."`, and the page displays it as written, with no stand-in. The generator checks every look and reports a missing manifest or example file. The [Button](examples/lib/components/button), [Dialog](examples/lib/components/dialog) and [Tabs](examples/lib/components/tabs) folders are working examples.
 

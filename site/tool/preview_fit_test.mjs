@@ -104,9 +104,8 @@ async function readFrames(page, width, look, from = look) {
       .map(example => {
         const viewport = example.querySelector('.viewport');
         const frame = viewport.getBoundingClientRect();
-        // A frame of a set height shows its example at the top, unless the page asks for the middle (site.js).
-        return [example.dataset.example, [Math.round(frame.width), Math.round(frame.height),
-          viewport.style.height !== '' && viewport.dataset.align !== 'center']];
+        // A frame of a set height shows its example at the top (site.js).
+        return [example.dataset.example, [Math.round(frame.width), Math.round(frame.height), viewport.style.height !== '']];
       })));
   } finally {
     await tab.close();
@@ -342,8 +341,7 @@ async function check(tab, decoder, item) {
   return {...result, ...opened, fits: result.fits && opened.openCut.length === 0};
 }
 
-// Each page's frames by look (a look of its own heights, on the page or in one example, has its own; '' is every other
-// look's), width and example. A
+// Each page's frames by look (a look of its own heights has its own; '' is every other look's), width and example. A
 // page that has both keeps each look's frame when a reader switches between them, as it does when the look's page is
 // opened.
 const frames = {};
@@ -352,10 +350,7 @@ for (const page of pages) {
   const component = JSON.parse(fs.readFileSync(new URL(`${page}/component.json`, components)));
   const has = l => Object.keys(component.examples ?? {})
     .some(example => fs.existsSync(new URL(`${page}/${l}/${example.replaceAll('-', '_')}.dart`, components)));
-  const own = [...new Set([
-    ...Object.keys(component.lookPreviewHeights ?? {}),
-    ...Object.keys(component.examplePreviewHeights ?? {}).filter(name => name.includes('/')).map(name => name.split('/')[0]),
-  ])].filter(l => looks.includes(l) && has(l));
+  const own = Object.keys(component.lookPreviewHeights ?? {}).filter(l => looks.includes(l) && has(l));
   const shared = looks.find(l => has(l) && !own.includes(l));
   frames[page] = {};
   for (const [key, look] of [...(shared ? [['', shared]] : []), ...own.map(l => [l, l])]) {

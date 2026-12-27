@@ -1,21 +1,23 @@
 part of '../stint_ledger.dart';
 
 extension _Assistant on _BookState {
-  Widget assistant() => _Page(
-    scrollable: c.state != DataState.ready,
-    topBar: ListenableBuilder(
-      listenable: c.assistant,
-      builder: (context, _) => bar(
-        w.assistant,
-        slim: true,
-        newChat: c.assistant.entries.isEmpty ? null : c.assistant.newChat,
+  Widget assistant() => AboveKeyboard(
+    child: _Page(
+      scrollable: c.state != DataState.ready,
+      topBar: ListenableBuilder(
+        listenable: c.assistant,
+        builder: (context, _) => bar(
+          w.assistant,
+          slim: true,
+          newChat: c.assistant.entries.isEmpty ? null : c.assistant.newChat,
+        ),
       ),
-    ),
-    body: load(
-      () => LayoutBuilder(
-        builder: (_, box) => AssistantPage(
-          model: c,
-          kit: _LedgerAssistant(room: box.maxWidth),
+      body: load(
+        () => LayoutBuilder(
+          builder: (_, box) => AssistantPage(
+            model: c,
+            kit: _LedgerAssistant(room: box.maxWidth),
+          ),
         ),
       ),
     ),

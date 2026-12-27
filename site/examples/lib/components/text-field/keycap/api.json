@@ -2,7 +2,6 @@
   "widget": "KeycapTextField",
   "parameters": {
     "labelText": "The label above the field.",
-    "onChanged": "Called when the text changes.",
-    "suggestion": "The whole text as it could go on. The part after the caret shows dimmed."
+    "onChanged": "Called when the text changes."
   }
 }

@@ -1,51 +1,60 @@
 part of '../stint_sketch.dart';
 
 extension _Assistant on _WorkspaceState {
-  Widget assistant() => LayoutBuilder(
-    builder: (context, pane) => WidePage(
-      widest: _measure + _SketchAssistant.sides(context).horizontal,
-      builder: (context, beside, width) => SketchScreen(
-        scroll: false,
-        maxWidth: double.infinity,
-        // The talk takes the pane from edge to edge, out under the bar.
-        style: RawStyle.from(padding: EdgeInsets.zero),
-        topBar: WideBar.across(
-          start: beside.start,
-          strip: const SketchAppBar(),
-          child: SketchAppBar(
-            title: Text(w.assistant),
-            actions: [
-              ListenableBuilder(
-                listenable: c.assistant,
-                builder: (context, _) => c.assistant.entries.isEmpty
-                    ? const SizedBox.shrink()
-                    : glyphKey(
-                        LucideIcons.squarePen,
-                        w.newChat,
-                        c.assistant.newChat,
-                      ),
-              ),
-              // Where it stands on every page, though the talk takes the pane.
-              Padding(
-                padding: EdgeInsetsDirectional.only(
-                  end: max(
-                    0,
-                    pane.maxWidth - 2 * WideWindow.beside(context) - width,
+  Widget assistant() => AboveKeyboard(
+    child: LayoutBuilder(
+      builder: (context, pane) => WidePage(
+        widest: _measure + _SketchAssistant.sides(context).horizontal,
+        builder: (context, beside, width) => MediaQuery.removeViewInsets(
+          // The screen makes room for the keyboard as well.
+          context: context,
+          removeBottom: true,
+          child: SketchScreen(
+            scroll: false,
+            maxWidth: double.infinity,
+            // The talk takes the pane from edge to edge, out under the bar.
+            style: RawStyle.from(padding: EdgeInsets.zero),
+            topBar: WideBar.across(
+              start: beside.start,
+              strip: const SketchAppBar(),
+              child: SketchAppBar(
+                title: Text(w.assistant),
+                actions: [
+                  ListenableBuilder(
+                    listenable: c.assistant,
+                    builder: (context, _) => c.assistant.entries.isEmpty
+                        ? const SizedBox.shrink()
+                        : glyphKey(
+                            LucideIcons.squarePen,
+                            w.newChat,
+                            c.assistant.newChat,
+                          ),
                   ),
-                ),
-                child: command,
+                  // Where it stands on every page, though the talk takes the pane.
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      end: max(
+                        0,
+                        pane.maxWidth - 2 * WideWindow.beside(context) - width,
+                      ),
+                    ),
+                    child: command,
+                  ),
+                ],
               ),
-            ],
+            ),
+            body: c.state == DataState.ready
+                ? AssistantPage(model: c, kit: const _SketchAssistant())
+                : Padding(
+                    padding:
+                        _SketchAssistant.sides(context) +
+                        const EdgeInsets.symmetric(
+                          vertical: SketchSpacing.large,
+                        ),
+                    child: dataBody(() => const SizedBox.shrink()),
+                  ),
           ),
         ),
-        body: c.state == DataState.ready
-            ? AssistantPage(model: c, kit: const _SketchAssistant())
-            : Padding(
-                padding:
-                    _SketchAssistant.sides(context) +
-                    const EdgeInsets.symmetric(vertical: SketchSpacing.large),
-                child: dataBody(() => const SizedBox.shrink()),
-              ),
       ),
     ),
   );

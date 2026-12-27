@@ -262,9 +262,11 @@ class _EditorState extends State<_Editor> {
           final phone = MediaQuery.sizeOf(ctx).width < 600;
           final t = d.task,
               errors = d.submitted ? d.errors(w) : const <String, String>{};
-          return StintBack(
-            asks: d.dirty,
-            onBack: close,
+          return PopScope<Object?>(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) close();
+            },
             child: _Screen(
               topBar: HologramAppBar(
                 title: Text(d.isNew ? w.newTask : w.taskDetail),

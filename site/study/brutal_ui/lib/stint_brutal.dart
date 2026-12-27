@@ -42,7 +42,6 @@ class _AppState extends State<StintBrutal> {
     widget.repository ?? widget.launch.createRepository(),
     launch: widget.launch,
     palettes: _palettes,
-    stylePalettes: _stylePalettes,
   )..refresh();
   final studio = GlobalKey<_StudioState>();
   bool comfortable = false;
@@ -169,12 +168,7 @@ class _StintControls extends BrutalLocalizations {
   String get toComeLabel => words.stepToCome;
 }
 
-List<StintPalette> _offered(List<RawNamedPalette> palettes) => [
-  for (final palette in palettes)
+final _palettes = [
+  for (final palette in sitePalettes)
     StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
-final _palettes = _offered(sitePalettes);
-final _stylePalettes = {
-  for (final MapEntry(key: style, value: palettes) in siteStylePalettes.entries)
-    style: _offered(palettes),
-};

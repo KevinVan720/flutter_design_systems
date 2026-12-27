@@ -243,8 +243,11 @@ extension _Projects on _ConsoleState {
           if (range.end case final end?) c.setDates(id, range.start, end);
         },
       );
-      return StintBack(
-        onBack: () => c.openProject(null),
+      return PopScope<Object?>(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) c.openProject(null);
+        },
         child: _Page(
           children: [
             Row(

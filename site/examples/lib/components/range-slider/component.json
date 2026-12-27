@@ -1,9 +1,8 @@
 {
-  "order": 27,
+  "order": 25,
   "group": "Inputs",
   "title": "Range slider",
   "examples": {
-    "choose-price-range": "Choose a price range",
-    "show-prices": "Show bars above the track"
+    "choose-price-range": "Choose a price range"
   }
 }

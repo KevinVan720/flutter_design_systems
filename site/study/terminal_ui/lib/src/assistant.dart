@@ -1,17 +1,19 @@
 part of '../stint_terminal.dart';
 
 extension _Assistant on _ConsoleState {
-  Widget assistant() => c.state == DataState.ready
-      ? LayoutBuilder(
-          builder: (_, box) => AssistantPage(
-            model: c,
-            kit: _TermAssistant(
-              room: box.maxWidth,
-              cell: context.termGrid.cellWidth,
+  Widget assistant() => AboveKeyboard(
+    child: c.state == DataState.ready
+        ? LayoutBuilder(
+            builder: (_, box) => AssistantPage(
+              model: c,
+              kit: _TermAssistant(
+                room: box.maxWidth,
+                cell: context.termGrid.cellWidth,
+              ),
             ),
-          ),
-        )
-      : _Page(children: [content(() => const SizedBox.shrink())]);
+          )
+        : _Page(children: [content(() => const SizedBox.shrink())]),
+  );
 }
 
 /// A glyph key with its name over it, the glyph changing in its brackets.

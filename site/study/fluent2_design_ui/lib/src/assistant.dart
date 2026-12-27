@@ -1,21 +1,23 @@
 part of '../stint_fluent2_design.dart';
 
 extension _Assistant on _WorkspaceState {
-  Widget assistant() => _Page(
-    scroll: c.state != DataState.ready,
-    topBar: Fluent2AppBar(
-      title: Text(w.assistant),
-      actions: [
-        ListenableBuilder(
-          listenable: c.assistant,
-          builder: (context, _) => c.assistant.entries.isEmpty
-              ? const SizedBox.shrink()
-              : icon(Fluent2Icons.edit, w.newChat, c.assistant.newChat),
-        ),
-        commands,
-      ],
+  Widget assistant() => AboveKeyboard(
+    child: _Page(
+      scroll: c.state != DataState.ready,
+      topBar: Fluent2AppBar(
+        title: Text(w.assistant),
+        actions: [
+          ListenableBuilder(
+            listenable: c.assistant,
+            builder: (context, _) => c.assistant.entries.isEmpty
+                ? const SizedBox.shrink()
+                : icon(Fluent2Icons.edit, w.newChat, c.assistant.newChat),
+          ),
+          commands,
+        ],
+      ),
+      body: data(() => AssistantPage(model: c, kit: const _Fluent2Assistant())),
     ),
-    body: data(() => AssistantPage(model: c, kit: const _Fluent2Assistant())),
   );
 }
 

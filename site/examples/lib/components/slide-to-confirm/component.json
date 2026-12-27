@@ -1,9 +1,0 @@
-{
-  "order": 8,
-  "group": "Actions",
-  "title": "Slide to confirm",
-  "examples": {
-    "pay-invoice": "Pay an invoice",
-    "delete-draft": "Delete a draft"
-  }
-}

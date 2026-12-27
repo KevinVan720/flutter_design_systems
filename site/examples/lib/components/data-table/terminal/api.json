@@ -5,10 +5,7 @@
     "cellBuilder": "Builds a cell from its row and column.",
     "widths": "Sets each column’s width in terminal cells, keyed by column ID.",
     "selectable": "Allows readers to select rows.",
-    "onActivate": "Runs when the reader opens a row or node.",
-    "detailBuilder": "Builds what opens below a row."
+    "onActivate": "Runs when the reader opens a row or node."
   },
-  "keyboardNote": {
-    "sort-stock": "TermPagination counts pages from one. This example converts its page number to the table controller’s zero-based index."
-  }
+  "keyboardNote": "TermPagination counts pages from one. This example converts its page number to the table controller’s zero-based index."
 }

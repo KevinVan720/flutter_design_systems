@@ -1,37 +1,39 @@
 part of '../stint_clay.dart';
 
 extension _Assistant on _WorkspaceState {
-  Widget assistant() => ClayScreen(
-    topBar: WideBar(
-      child: ClayTopBar(
-        title: Text(w.assistant),
-        actions: [
-          ListenableBuilder(
-            listenable: c.assistant,
-            builder: (context, _) => c.assistant.entries.isEmpty
-                ? const SizedBox.shrink()
-                : ClayIconButton(
-                    tooltip: w.newChat,
-                    icon: const Icon(LucideIcons.squarePen),
-                    onPressed: c.assistant.newChat,
-                  ),
-          ),
-          command,
-        ],
-      ),
-    ),
-    scroll: false,
-    // The talk scrolls under the page's margins, so that no slab's shadow is
-    // cut at them.
-    fullBleed: true,
-    body: c.state == DataState.ready
-        ? AssistantPage(model: c, kit: const _ClayAssistant())
-        : Padding(
-            padding: EdgeInsets.all(
-              ClaySpacing.pageMargin(MediaQuery.sizeOf(context).width),
+  Widget assistant() => KeyboardInPage(
+    child: ClayScreen(
+      topBar: WideBar(
+        child: ClayTopBar(
+          title: Text(w.assistant),
+          actions: [
+            ListenableBuilder(
+              listenable: c.assistant,
+              builder: (context, _) => c.assistant.entries.isEmpty
+                  ? const SizedBox.shrink()
+                  : ClayIconButton(
+                      tooltip: w.newChat,
+                      icon: const Icon(LucideIcons.squarePen),
+                      onPressed: c.assistant.newChat,
+                    ),
             ),
-            child: dataBody(() => const SizedBox.shrink()),
-          ),
+            command,
+          ],
+        ),
+      ),
+      scroll: false,
+      // The talk scrolls under the page's margins, so that no slab's shadow is
+      // cut at them.
+      fullBleed: true,
+      body: c.state == DataState.ready
+          ? AssistantPage(model: c, kit: const _ClayAssistant())
+          : Padding(
+              padding: EdgeInsets.all(
+                ClaySpacing.pageMargin(MediaQuery.sizeOf(context).width),
+              ),
+              child: dataBody(() => const SizedBox.shrink()),
+            ),
+    ),
   );
 }
 

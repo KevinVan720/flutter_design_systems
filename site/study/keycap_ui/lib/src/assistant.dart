@@ -1,28 +1,39 @@
 part of '../stint_keycap.dart';
 
 extension _Assistant on _WorkspaceState {
-  Widget assistant() => KeycapScreen(
-    topBar: WideBar(
-      child: ListenableBuilder(
-        listenable: c.assistant,
-        builder: (_, _) => KeycapAppBar(
-          title: Text(w.assistant),
-          actions: [
-            if (c.assistant.entries.isNotEmpty)
-              glyphKey(LucideIcons.squarePen, w.newChat, c.assistant.newChat),
-            command,
-          ],
+  // The page ends above the keyboard, so the screen needn't.
+  Widget assistant() => AboveKeyboard(
+    child: MediaQuery.removeViewInsets(
+      context: context,
+      removeBottom: true,
+      child: KeycapScreen(
+        topBar: WideBar(
+          child: ListenableBuilder(
+            listenable: c.assistant,
+            builder: (_, _) => KeycapAppBar(
+              title: Text(w.assistant),
+              actions: [
+                if (c.assistant.entries.isNotEmpty)
+                  glyphKey(
+                    LucideIcons.squarePen,
+                    w.newChat,
+                    c.assistant.newChat,
+                  ),
+                command,
+              ],
+            ),
+          ),
         ),
+        scroll: false,
+        fullBleed: true,
+        body: c.state == DataState.ready
+            ? AssistantPage(model: c, kit: const _KeycapAssistant())
+            : Padding(
+                padding: EdgeInsets.all(_KeycapAssistant.margin(context)),
+                child: dataBody(SizedBox.shrink),
+              ),
       ),
     ),
-    scroll: false,
-    fullBleed: true,
-    body: c.state == DataState.ready
-        ? AssistantPage(model: c, kit: const _KeycapAssistant())
-        : Padding(
-            padding: EdgeInsets.all(_KeycapAssistant.margin(context)),
-            child: dataBody(SizedBox.shrink),
-          ),
   );
 }
 

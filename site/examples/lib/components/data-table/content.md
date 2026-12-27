@@ -13,13 +13,8 @@ A data table is a table whose rows people can sort.
 
 Sort by Units to put the smallest quantity first, then reverse the order. Select a row or move to the next page to inspect the remaining record.
 
-## Open a row
-
-Use the arrow at the start of a row to see what was ordered. Sort by Total: an open row stays open.
-
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab through the sortable headers and use Enter or Space. Try the row and paging controls in the order the look supplies.
 - **Screen readers.** Read the header’s sort state, then follow the first item and its quantity. Compare the announced row state before and after selection.
 - **Direction and type.** RTL changes where each column starts. Try sorting at phone width and 200% to check how headers and values fit.
-- **Rows that open.** The right arrow key opens the focused row and the left one closes it, the other way round in RTL. A screen reader hears whether a row is open.

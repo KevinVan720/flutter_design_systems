@@ -27,7 +27,6 @@
     "autofocus": "Whether the field takes focus when it first appears.",
     "maxLines": "The most lines the field grows to; null for no limit.",
     "minLines": "The fewest lines it shows.",
-    "style": "Overrides for the field, over `CyberdeckThemeData.textFieldStyle`: `backgroundColor` its background, `sideColor` its line, `foregroundColor` its text, `textStyle` their style, `shape` its cuts, `minimumSize` its height.",
-    "suggestion": "The whole text as it could go on. The part after the caret shows dimmed."
+    "style": "Overrides for the field, over `CyberdeckThemeData.textFieldStyle`: `backgroundColor` its background, `sideColor` its line, `foregroundColor` its text, `textStyle` their style, `shape` its cuts, `minimumSize` its height."
   }
 }

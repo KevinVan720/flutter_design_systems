@@ -1,52 +1,54 @@
 part of '../stint_backlit.dart';
 
 extension _Assistant on _WorkspaceState {
-  Widget assistant() => LayoutBuilder(
-    builder: (context, box) {
-      final side = math.max(margin, (box.maxWidth - _measure) / 2);
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              side,
-              MediaQuery.paddingOf(context).top + (phone ? 22 : 34),
-              side,
-              0,
-            ),
-            child: ListenableBuilder(
-              listenable: c.assistant,
-              builder: (context, _) => _Head(
-                title: w.assistant,
-                actions: [
-                  if (c.assistant.entries.isNotEmpty)
-                    BacklitTooltip(
-                      message: w.newChat,
-                      child: BacklitIconButton.plain(
-                        icon: const BacklitIcon(BacklitIcons.edit),
-                        semanticLabel: w.newChat,
-                        onPressed: c.assistant.newChat,
+  Widget assistant() => AboveKeyboard(
+    child: LayoutBuilder(
+      builder: (context, box) {
+        final side = math.max(margin, (box.maxWidth - _measure) / 2);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                side,
+                MediaQuery.paddingOf(context).top + (phone ? 22 : 34),
+                side,
+                0,
+              ),
+              child: ListenableBuilder(
+                listenable: c.assistant,
+                builder: (context, _) => _Head(
+                  title: w.assistant,
+                  actions: [
+                    if (c.assistant.entries.isNotEmpty)
+                      BacklitTooltip(
+                        message: w.newChat,
+                        child: BacklitIconButton.plain(
+                          icon: const BacklitIcon(BacklitIcons.edit),
+                          semanticLabel: w.newChat,
+                          onPressed: c.assistant.newChat,
+                        ),
                       ),
-                    ),
-                  command,
-                ],
+                    command,
+                  ],
+                ),
               ),
             ),
-          ),
-          Expanded(
-            child: c.state == DataState.ready
-                ? AssistantPage(
-                    model: c,
-                    kit: _BacklitAssistant(chat: c.assistant, margin: margin),
-                  )
-                : SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(side, 28, side, 56),
-                    child: dataBody(SizedBox.shrink),
-                  ),
-          ),
-        ],
-      );
-    },
+            Expanded(
+              child: c.state == DataState.ready
+                  ? AssistantPage(
+                      model: c,
+                      kit: _BacklitAssistant(chat: c.assistant, margin: margin),
+                    )
+                  : SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(side, 28, side, 56),
+                      child: dataBody(SizedBox.shrink),
+                    ),
+            ),
+          ],
+        );
+      },
+    ),
   );
 }
 
@@ -460,7 +462,12 @@ class _BacklitAssistant extends AssistantKit {
               margin,
               12,
               margin,
-              MediaQuery.paddingOf(context).bottom + 14,
+              math.max(
+                    0,
+                    MediaQuery.paddingOf(context).bottom -
+                        MediaQuery.viewInsetsOf(context).bottom,
+                  ) +
+                  14,
             ),
             child: field,
           ),

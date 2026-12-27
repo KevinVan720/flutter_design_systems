@@ -255,9 +255,11 @@ class _EditorState extends State<_Editor> {
                 if (identical(rejectedTitle, draft) && titleFocus.hasFocus)
                   'title': w.titleError,
               };
-          return StintBack(
-            asks: draft.dirty,
-            onBack: close,
+          return PopScope<Object?>(
+            canPop: false,
+            onPopInvokedWithResult: (popped, _) {
+              if (!popped) close();
+            },
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

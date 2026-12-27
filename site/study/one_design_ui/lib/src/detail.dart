@@ -123,8 +123,14 @@ class _EditorState extends State<_Editor> {
       if (open) {
         _last = ListenableBuilder(
           listenable: d,
-          builder: (ctx, _) =>
-              StintBack(asks: d.dirty, onBack: close, child: _page(ctx, d)),
+          builder: (ctx, _) => PopScope<Object?>(
+            // A finger may take the page back; what is not saved asks first.
+            canPop: !d.dirty,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) close();
+            },
+            child: _page(ctx, d),
+          ),
         );
       }
       final seen = open || widget.pushed && !widget.studio._leaves;

@@ -24,30 +24,8 @@ class _TaskFormState extends State<_TaskForm> {
     for (final f in ['title', 'due', 'project', 'assignee', 'estimate'])
       f: FocusNode(),
   };
-  final scroll = ScrollController();
-
-  // Over a phone's keyboard the page's heading would leave the comments no
-  // room: as the field takes the keyboard the page goes to the last of them,
-  // and stays there until a finger moves it.
-  bool _toEnd = false;
-  double _height = 0;
-
-  bool _scrolled(Notification news) {
-    if (news is UserScrollNotification &&
-        news.direction != ScrollDirection.idle) {
-      _toEnd = false;
-    } else if (news is ScrollMetricsNotification && scroll.hasClients) {
-      final at = scroll.position;
-      final less = at.viewportDimension < _height;
-      _height = at.viewportDimension;
-      if (less && _toEnd) scroll.jumpTo(at.maxScrollExtent);
-    }
-    return false;
-  }
-
   @override
   void dispose() {
-    scroll.dispose();
     title.dispose();
     notes.dispose();
     for (final f in focus.values) {
@@ -93,17 +71,12 @@ class _TaskFormState extends State<_TaskForm> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        Focus(
-          canRequestFocus: false,
-          skipTraversal: true,
-          onFocusChange: (typing) => _toEnd = typing,
-          child: CivicTextField(
-            controller: text,
-            labelText: w.writeComment,
-            keyboardType: TextInputType.multiline,
-            minLines: 1,
-            maxLines: 4,
-          ),
+        CivicTextField(
+          controller: text,
+          labelText: w.writeComment,
+          keyboardType: TextInputType.multiline,
+          minLines: 1,
+          maxLines: 4,
         ),
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -303,229 +276,225 @@ class _TaskFormState extends State<_TaskForm> {
               errors = d.submitted ? d.errors(w) : const <String, String>{};
           final phone = MediaQuery.sizeOf(ctx).width < 600;
           final unread = c.unread(d.task.id);
-          return StintBack(
-            asks: d.dirty,
-            onBack: close,
-            child: NotificationListener(
-              onNotification: _scrolled,
-              child: CivicPageBody(
-                controller: scroll,
-                // Wide, the trail up to the task's project stands in for the
-                // way back: a page has one or the other.
-                backLink: phone || d.isNew
-                    ? CivicBackLink(label: Text(w.back), onPressed: close)
-                    : CivicBreadcrumbs(
-                        items: [
-                          CivicBreadcrumb(label: w.projects, onPressed: up),
-                          CivicBreadcrumb(
-                            label: c.projectName(d.original.project),
-                            onPressed: () => up(d.original.project),
-                          ),
-                          // USWDS ends a breadcrumb with the page itself.
-                          CivicBreadcrumb(label: w.text(d.original.title)),
-                        ],
-                      ),
-                caption: Text(t.id),
-                title: Text(d.isNew ? w.newTask : w.taskDetail),
-                errorSummary: errors.isEmpty
-                    ? null
-                    : CivicErrorSummary(
-                        title: Text(_problem(w)),
-                        errors: [
-                          for (final e in errors.entries)
-                            CivicErrorSummaryItem(
-                              text: e.value,
-                              onPressed: () => reveal(e.key),
-                            ),
-                        ],
-                      ),
-                action: commenting
-                    ? _writeComment()
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          CivicButton(
-                            onPressed: d.dirty ? widget.service.save : null,
-                            child: Text(w.save),
-                          ),
-                          // Beside the list, Save scrolled to the end stands above
-                          // the pane's notices (64 over a 16 margin); a foot, as
-                          // narrower, keeps itself clear.
-                          if (!CivicLayout.isApp(
-                            MediaQuery.sizeOf(context).width,
-                          ))
-                            const ToastClearance(band: 80, after: 64),
-                        ],
-                      ),
-                children: [
-                  if (!d.isNew)
-                    CivicTabBar(
-                      selectedIndex: c.taskView.index,
-                      onTap: (i) => c.showTask(TaskView.values[i]),
-                      tabs: [
-                        CivicTab(label: Text(w.details)),
-                        CivicTab(
-                          label: unread == 0
-                              ? Text(w.comments)
-                              : CivicBadge(
-                                  count: unread,
-                                  noun: w.unreadNoun(many: false),
-                                  nouns: w.unreadNoun(many: true),
-                                  child: Text(w.comments),
-                                ),
-                          semanticLabel: unread == 0
-                              ? null
-                              : '${w.comments}${w.unreadSuffix(unread)}',
+          return PopScope<Object?>(
+            canPop: false,
+            onPopInvokedWithResult: (popped, _) {
+              if (!popped) close();
+            },
+            child: CivicPageBody(
+              // Wide, the trail up to the task's project stands in for the
+              // way back: a page has one or the other.
+              backLink: phone || d.isNew
+                  ? CivicBackLink(label: Text(w.back), onPressed: close)
+                  : CivicBreadcrumbs(
+                      items: [
+                        CivicBreadcrumb(label: w.projects, onPressed: up),
+                        CivicBreadcrumb(
+                          label: c.projectName(d.original.project),
+                          onPressed: () => up(d.original.project),
                         ),
+                        // USWDS ends a breadcrumb with the page itself.
+                        CivicBreadcrumb(label: w.text(d.original.title)),
                       ],
                     ),
-                  const SizedBox(height: 24),
-                  if (commenting)
-                    _comments()
-                  else
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 24,
+              caption: Text(t.id),
+              title: Text(d.isNew ? w.newTask : w.taskDetail),
+              errorSummary: errors.isEmpty
+                  ? null
+                  : CivicErrorSummary(
+                      title: Text(_problem(w)),
+                      errors: [
+                        for (final e in errors.entries)
+                          CivicErrorSummaryItem(
+                            text: e.value,
+                            onPressed: () => reveal(e.key),
+                          ),
+                      ],
+                    ),
+              action: commenting
+                  ? _writeComment()
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        CivicTextField(
-                          key: fields['title'],
-                          labelText: w.title,
-                          controller: title,
-                          focusNode: focus['title'],
-                          errorText: errors['title'],
-                          onChanged: (v) => d.title(v, w.language),
+                        CivicButton(
+                          onPressed: d.dirty ? widget.service.save : null,
+                          child: Text(w.save),
                         ),
-                        CivicTextField(
-                          labelText: w.notes,
-                          controller: notes,
-                          keyboardType: TextInputType.multiline,
-                          minLines: 3,
-                          maxLines: 7,
-                          onChanged: (v) => d.notes(v, w.language),
-                        ),
-                        LayoutBuilder(
-                          builder: (ctx, box) {
-                            final phone = MediaQuery.sizeOf(ctx).width < 600;
-                            final columns =
-                                box.maxWidth >= 600 &&
-                                MediaQuery.textScalerOf(ctx).scale(1) < 1.5;
-                            final width = phone
-                                ? box.maxWidth
-                                : (columns
-                                          ? (box.maxWidth - 16) / 2
-                                          : box.maxWidth)
-                                      .clamp(0.0, 320.0);
-                            return Wrap(
-                              spacing: 16,
-                              runSpacing: 16,
-                              children: [
-                                SizedBox(
-                                  width: width,
-                                  // One kind of field beside Assignee, which has
-                                  // to be searchable: Civic's select is a box
-                                  // with a chevron, its combobox a plain box.
-                                  child: CivicCombobox<String>(
-                                    key: fields['project'],
-                                    labelText: w.project,
-                                    value: t.project,
-                                    options: [for (final p in projects) p.id],
-                                    displayStringForOption: c.projectName,
-                                    focusNode: focus['project'],
-                                    errorText: errors['project'],
-                                    onSelected: (v) =>
-                                        d.edit(t.copyWith(project: v)),
-                                  ),
-                                ),
-                                SizedBox(
-                                  width: width,
-                                  child: CivicCombobox<String>(
-                                    key: fields['assignee'],
-                                    labelText: w.assignee,
-                                    hintText: w.selectPerson,
-                                    focusNode: focus['assignee'],
-                                    value: t.assignee,
-                                    options: [for (final p in team) p.id],
-                                    displayStringForOption: c.personName,
-                                    errorText: errors['assignee'],
-                                    onSelected: (v) =>
-                                        d.edit(t.copyWith(assignee: v)),
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-                        Focus(
-                          key: fields['due'],
-                          focusNode: focus['due'],
-                          skipTraversal: true,
-                          child: _DateAnswer(
-                            label: w.due,
-                            words: w,
-                            date: t.due,
-                            incomplete: d.dueIncomplete,
-                            error: errors['due'],
-                            change: d.setDue,
-                          ),
-                        ),
-                        Focus(
-                          key: fields['estimate'],
-                          focusNode: focus['estimate'],
-                          skipTraversal: true,
-                          child: CivicNumberField(
-                            labelText: w.estimate,
-                            errorText: errors['estimate'],
-                            value: t.estimate.toDouble(),
-                            min: 5,
-                            max: 480,
-                            step: 5,
-                            fractionDigits: 0,
-                            onChanged: (v) =>
-                                d.edit(t.copyWith(estimate: v?.toInt() ?? 0)),
-                          ),
-                        ),
-                        _Choices<Priority>(
-                          label: w.priority,
-                          values: Priority.values,
-                          selected: {t.priority},
-                          name: w.priorityName,
-                          changed: (s) =>
-                              d.edit(t.copyWith(priority: s.single)),
-                        ),
-                        _Choices<Label>(
-                          label: w.labels,
-                          values: Label.values,
-                          selected: t.labels,
-                          name: w.labelName,
-                          many: true,
-                          changed: (s) => d.edit(t.copyWith(labels: s)),
-                        ),
-                        CivicCheckbox(
-                          labelText: w.done,
-                          value: t.done,
-                          onChanged: (v) => d.edit(t.copyWith(done: v)),
-                        ),
-                        CivicSwitch(
-                          labelText: w.reminder,
-                          value: t.reminder,
-                          onChanged: (v) => d.edit(t.copyWith(reminder: v)),
-                        ),
-                        if (t.reminder)
-                          _TimeAnswer(
-                            label: w.reminderTime,
-                            minute: t.reminderMinute,
-                            change: (v) =>
-                                d.edit(t.copyWith(reminderMinute: v)),
-                          ),
-                        if (!d.isNew) ...[
-                          _attachments(d.original, phone: phone),
-                          _facts(d.original),
-                        ],
+                        // Beside the list, Save scrolled to the end stands above
+                        // the pane's notices (64 over a 16 margin); a foot, as
+                        // narrower, keeps itself clear.
+                        if (!CivicLayout.isApp(
+                          MediaQuery.sizeOf(context).width,
+                        ))
+                          const ToastClearance(band: 80, after: 64),
                       ],
                     ),
-                ],
-              ),
+              children: [
+                if (!d.isNew)
+                  CivicTabBar(
+                    selectedIndex: c.taskView.index,
+                    onTap: (i) => c.showTask(TaskView.values[i]),
+                    tabs: [
+                      CivicTab(label: Text(w.details)),
+                      CivicTab(
+                        label: unread == 0
+                            ? Text(w.comments)
+                            : CivicBadge(
+                                count: unread,
+                                noun: w.unreadNoun(many: false),
+                                nouns: w.unreadNoun(many: true),
+                                child: Text(w.comments),
+                              ),
+                        semanticLabel: unread == 0
+                            ? null
+                            : '${w.comments}${w.unreadSuffix(unread)}',
+                      ),
+                    ],
+                  ),
+                const SizedBox(height: 24),
+                if (commenting)
+                  _comments()
+                else
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 24,
+                    children: [
+                      CivicTextField(
+                        key: fields['title'],
+                        labelText: w.title,
+                        controller: title,
+                        focusNode: focus['title'],
+                        errorText: errors['title'],
+                        onChanged: (v) => d.title(v, w.language),
+                      ),
+                      CivicTextField(
+                        labelText: w.notes,
+                        controller: notes,
+                        keyboardType: TextInputType.multiline,
+                        minLines: 3,
+                        maxLines: 7,
+                        onChanged: (v) => d.notes(v, w.language),
+                      ),
+                      LayoutBuilder(
+                        builder: (ctx, box) {
+                          final phone = MediaQuery.sizeOf(ctx).width < 600;
+                          final columns =
+                              box.maxWidth >= 600 &&
+                              MediaQuery.textScalerOf(ctx).scale(1) < 1.5;
+                          final width = phone
+                              ? box.maxWidth
+                              : (columns
+                                        ? (box.maxWidth - 16) / 2
+                                        : box.maxWidth)
+                                    .clamp(0.0, 320.0);
+                          return Wrap(
+                            spacing: 16,
+                            runSpacing: 16,
+                            children: [
+                              SizedBox(
+                                width: width,
+                                // One kind of field beside Assignee, which has
+                                // to be searchable: Civic's select is a box
+                                // with a chevron, its combobox a plain box.
+                                child: CivicCombobox<String>(
+                                  key: fields['project'],
+                                  labelText: w.project,
+                                  value: t.project,
+                                  options: [for (final p in projects) p.id],
+                                  displayStringForOption: c.projectName,
+                                  focusNode: focus['project'],
+                                  errorText: errors['project'],
+                                  onSelected: (v) =>
+                                      d.edit(t.copyWith(project: v)),
+                                ),
+                              ),
+                              SizedBox(
+                                width: width,
+                                child: CivicCombobox<String>(
+                                  key: fields['assignee'],
+                                  labelText: w.assignee,
+                                  hintText: w.selectPerson,
+                                  focusNode: focus['assignee'],
+                                  value: t.assignee,
+                                  options: [for (final p in team) p.id],
+                                  displayStringForOption: c.personName,
+                                  errorText: errors['assignee'],
+                                  onSelected: (v) =>
+                                      d.edit(t.copyWith(assignee: v)),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                      Focus(
+                        key: fields['due'],
+                        focusNode: focus['due'],
+                        skipTraversal: true,
+                        child: _DateAnswer(
+                          label: w.due,
+                          words: w,
+                          date: t.due,
+                          incomplete: d.dueIncomplete,
+                          error: errors['due'],
+                          change: d.setDue,
+                        ),
+                      ),
+                      Focus(
+                        key: fields['estimate'],
+                        focusNode: focus['estimate'],
+                        skipTraversal: true,
+                        child: CivicNumberField(
+                          labelText: w.estimate,
+                          errorText: errors['estimate'],
+                          value: t.estimate.toDouble(),
+                          min: 5,
+                          max: 480,
+                          step: 5,
+                          fractionDigits: 0,
+                          onChanged: (v) =>
+                              d.edit(t.copyWith(estimate: v?.toInt() ?? 0)),
+                        ),
+                      ),
+                      _Choices<Priority>(
+                        label: w.priority,
+                        values: Priority.values,
+                        selected: {t.priority},
+                        name: w.priorityName,
+                        changed: (s) => d.edit(t.copyWith(priority: s.single)),
+                      ),
+                      _Choices<Label>(
+                        label: w.labels,
+                        values: Label.values,
+                        selected: t.labels,
+                        name: w.labelName,
+                        many: true,
+                        changed: (s) => d.edit(t.copyWith(labels: s)),
+                      ),
+                      CivicCheckbox(
+                        labelText: w.done,
+                        value: t.done,
+                        onChanged: (v) => d.edit(t.copyWith(done: v)),
+                      ),
+                      CivicSwitch(
+                        labelText: w.reminder,
+                        value: t.reminder,
+                        onChanged: (v) => d.edit(t.copyWith(reminder: v)),
+                      ),
+                      if (t.reminder)
+                        _TimeAnswer(
+                          label: w.reminderTime,
+                          minute: t.reminderMinute,
+                          change: (v) => d.edit(t.copyWith(reminderMinute: v)),
+                        ),
+                      if (!d.isNew) ...[
+                        _attachments(d.original, phone: phone),
+                        _facts(d.original),
+                      ],
+                    ],
+                  ),
+              ],
             ),
           );
         },

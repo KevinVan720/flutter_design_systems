@@ -4,17 +4,5 @@
     "label": "Names the quantity being measured.",
     "value": "The current value, as a fraction of the maximum.",
     "below": "Places the label beside or below the ring."
-  },
-  "also": [
-    {
-      "widget": "Fluent2SegmentBar",
-      "parameters": {
-        "segments": "The parts of a meter with several colours: a name and an amount each.",
-        "total": "The whole the parts belong to.",
-        "freeLabel": "Names what is left of the whole.",
-        "formatValue": "Writes an amount in words.",
-        "onActivePartChanged": "Receives the part people point at, tap or reach with the arrow keys."
-      }
-    }
-  ]
+  }
 }

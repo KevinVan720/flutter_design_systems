@@ -44,7 +44,6 @@ class _StintSketchState extends State<StintSketch> {
     widget.repository ?? widget.launch.createRepository(),
     launch: widget.launch,
     palettes: _palettes,
-    stylePalettes: _stylePalettes,
   )..refresh();
   final workspace = GlobalKey<_WorkspaceState>();
 
@@ -130,12 +129,7 @@ class _Workspace extends StatefulWidget {
   State<_Workspace> createState() => _WorkspaceState();
 }
 
-List<StintPalette> _offered(List<RawNamedPalette> palettes) => [
-  for (final palette in palettes)
+final _palettes = [
+  for (final palette in sitePalettes)
     StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
-final _palettes = _offered(sitePalettes);
-final _stylePalettes = {
-  for (final MapEntry(key: style, value: palettes) in siteStylePalettes.entries)
-    style: _offered(palettes),
-};

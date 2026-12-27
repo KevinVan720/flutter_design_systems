@@ -12,8 +12,7 @@
     "prefixText": "Words before the text that are not part of it, for example a currency.",
     "suffixText": "Words after the text that are not part of it, for example a unit.",
     "required": "Whether it has to be filled in. The name gets a star.",
-    "readOnly": "Whether the text can be read and copied but not changed.",
-    "suggestion": "The whole text as it could go on. The part after the caret shows fainter."
+    "readOnly": "Whether the text can be read and copied but not changed."
   },
   "keyboardNote": "The edge turns black while you type, or white on a dark page."
 }

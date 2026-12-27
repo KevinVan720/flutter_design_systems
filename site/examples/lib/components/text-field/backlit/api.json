@@ -10,8 +10,7 @@
     "leading": "An icon before the text.",
     "trailing": "An icon or a button after it.",
     "enabled": "Whether it takes input.",
-    "required": "Whether it has to be filled in.",
-    "suggestion": "The whole text as it could go on. The part after the caret shows fainter."
+    "required": "Whether it has to be filled in."
   },
   "keyboardNote": "While someone writes, a light under the text follows the caret."
 }

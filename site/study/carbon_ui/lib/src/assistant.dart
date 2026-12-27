@@ -1,38 +1,40 @@
 part of '../stint_carbon.dart';
 
 extension _Assistant on _WorkspaceState {
-  Widget assistant() => _Page(
-    scroll: c.state != DataState.ready,
-    maxWidth: _measure,
-    // The talk goes up to the bar's own line.
-    style: c.state == DataState.ready
-        ? CarbonStyle(
-            padding: WidgetStatePropertyAll(
-              EdgeInsets.symmetric(
-                horizontal: CarbonSpacing.pageMargin(
-                  MediaQuery.sizeOf(context).width,
+  Widget assistant() => KeyboardInPage(
+    child: _Page(
+      scroll: c.state != DataState.ready,
+      maxWidth: _measure,
+      // The talk goes up to the bar's own line.
+      style: c.state == DataState.ready
+          ? CarbonStyle(
+              padding: WidgetStatePropertyAll(
+                EdgeInsets.symmetric(
+                  horizontal: CarbonSpacing.pageMargin(
+                    MediaQuery.sizeOf(context).width,
+                  ),
                 ),
               ),
-            ),
-          )
-        : null,
-    topBar: CarbonAppBar(
-      title: Text(w.assistant),
-      actions: [
-        ListenableBuilder(
-          listenable: c.assistant,
-          builder: (context, _) => c.assistant.entries.isEmpty
-              ? const SizedBox.shrink()
-              : glyphKey(CarbonIcons.edit, w.newChat, c.assistant.newChat),
-        ),
-        command,
-      ],
-    ),
-    body: dataBody(
-      () => LayoutBuilder(
-        builder: (_, box) => AssistantPage(
-          model: c,
-          kit: _CarbonAssistant(room: box.maxWidth),
+            )
+          : null,
+      topBar: CarbonAppBar(
+        title: Text(w.assistant),
+        actions: [
+          ListenableBuilder(
+            listenable: c.assistant,
+            builder: (context, _) => c.assistant.entries.isEmpty
+                ? const SizedBox.shrink()
+                : glyphKey(CarbonIcons.edit, w.newChat, c.assistant.newChat),
+          ),
+          command,
+        ],
+      ),
+      body: dataBody(
+        () => LayoutBuilder(
+          builder: (_, box) => AssistantPage(
+            model: c,
+            kit: _CarbonAssistant(room: box.maxWidth),
+          ),
         ),
       ),
     ),

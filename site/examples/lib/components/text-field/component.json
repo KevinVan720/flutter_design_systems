@@ -1,11 +1,9 @@
 {
-  "order": 11,
+  "order": 10,
   "group": "Inputs",
   "title": "Text field",
   "examples": {
-    "name-draft": "Name a draft",
-    "take-suggestion": "Take a suggestion",
-    "edit-in-place": "Edit in place"
+    "name-draft": "Name a draft"
   },
   "phonePreviewHeight": 640
 }

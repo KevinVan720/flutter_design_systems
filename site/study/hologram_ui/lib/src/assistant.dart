@@ -1,28 +1,34 @@
 part of '../stint_hologram.dart';
 
 extension _Assistant on _WorkspaceState {
-  Widget assistant() => _Screen(
-    bleed: true,
-    topBar: HologramAppBar(
-      title: Text(w.assistant),
-      actions: [
-        ListenableBuilder(
-          listenable: c.assistant,
-          builder: (context, _) => c.assistant.entries.isEmpty
-              ? const SizedBox.shrink()
-              : glyphKey(LucideIcons.squarePen, w.newChat, c.assistant.newChat),
-        ),
-        command,
-      ],
-    ),
-    body: c.state == DataState.ready
-        ? AssistantPage(model: c, kit: const _HologramAssistant())
-        : Padding(
-            padding:
-                _HologramAssistant.sides(context) +
-                const EdgeInsets.symmetric(vertical: 24),
-            child: dataBody(() => const SizedBox.shrink()),
+  Widget assistant() => AboveKeyboard(
+    child: _Screen(
+      bleed: true,
+      topBar: HologramAppBar(
+        title: Text(w.assistant),
+        actions: [
+          ListenableBuilder(
+            listenable: c.assistant,
+            builder: (context, _) => c.assistant.entries.isEmpty
+                ? const SizedBox.shrink()
+                : glyphKey(
+                    LucideIcons.squarePen,
+                    w.newChat,
+                    c.assistant.newChat,
+                  ),
           ),
+          command,
+        ],
+      ),
+      body: c.state == DataState.ready
+          ? AssistantPage(model: c, kit: const _HologramAssistant())
+          : Padding(
+              padding:
+                  _HologramAssistant.sides(context) +
+                  const EdgeInsets.symmetric(vertical: 24),
+              child: dataBody(() => const SizedBox.shrink()),
+            ),
+    ),
   );
 }
 

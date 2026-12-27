@@ -99,9 +99,7 @@ class _Host extends ChangeNotifier {
       'accent':
           (s.preset != null &&
               s.preset != 'default' &&
-              (s.accent == null ||
-                  s.accent == 'preset' ||
-                  !s.palettes.any((p) => p.id == s.accent)))
+              (s.accent == null || s.accent == 'preset'))
           ? 'preset'
           : s.palette?.id ?? s.accent ?? 'look',
       'motion': (reduceMotion ?? features.disableAnimations)

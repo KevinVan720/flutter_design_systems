@@ -57,9 +57,6 @@ enum Without {
 /// place on a wide window, as an iPad pushes it: no other task shows beside
 /// it there.
 ///
-/// [plainDots] is for an edition whose task's menu key is its dots alone until
-/// it is reached.
-///
 /// [tourPage] has the edition's key for the tour.
 ///
 /// [loadFonts] loads the edition's own faces before a page is measured. The
@@ -69,14 +66,13 @@ void checkParts({
   required Widget Function(StintLaunch launch, StintRepository repository) app,
   Set<Without> without = const {},
   bool detailReplacesList = false,
-  bool plainDots = false,
   String tourPage = 'settings',
   Future<void> Function()? loadFonts,
 }) {
   const w = StintWords();
   bool has(Without part) => !without.contains(part);
   checkDateOrder(app: app);
-  checkRows(app: app, menus: has(Without.rowMenu), plainDots: plainDots);
+  checkRows(app: app, menus: has(Without.rowMenu));
 
   Future<StintSettings> open(
     WidgetTester tester,

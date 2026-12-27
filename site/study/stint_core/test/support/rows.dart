@@ -1,9 +1,7 @@
 import 'dart:typed_data';
-import 'dart:ui' show Tristate;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
@@ -15,13 +13,10 @@ import 'package:ui_core/ui_core.dart';
 /// (a check box, a lamp, a glint) is no fill, and isn't measured.
 ///
 /// [menus] is false for an edition whose rows have no menu key: a swipe and a
-/// long press hold a task's commands there. [plainDots] is true for one whose
-/// menu key is its dots alone until it is reached ([rowMenuStyle],
-/// [StintRowDots]): the keyboard's focus reaches it as a pointer does.
+/// long press hold a task's commands there.
 void checkRows({
   required Widget Function(StintLaunch launch, StintRepository repository) app,
   bool menus = true,
-  bool plainDots = false,
 }) {
   Future<void> open(WidgetTester tester, String query, Size size) async {
     tester.view.devicePixelRatio = 1;
@@ -55,8 +50,8 @@ void checkRows({
   }
 
   // Every control a screen reader stops on, by what it says.
-  List<({String label, Rect box, bool focused})> stops(WidgetTester tester) {
-    final all = <({String label, Rect box, bool focused})>[];
+  List<({String label, Rect box})> stops(WidgetTester tester) {
+    final all = <({String label, Rect box})>[];
     void visit(SemanticsNode node, Matrix4 up) {
       final at = node.transform == null ? up : up.multiplied(node.transform!);
       final data = node.getSemanticsData();
@@ -64,7 +59,6 @@ void checkRows({
         all.add((
           label: data.label.isEmpty ? data.tooltip : data.label,
           box: MatrixUtils.transformRect(at, node.rect),
-          focused: data.flagsCollection.isFocused == Tristate.isTrue,
         ));
       }
       node.visitChildren((child) {
@@ -85,42 +79,6 @@ void checkRows({
     );
     return all;
   }
-
-  testWidgets(
-    "a task's menu key has its face with the keyboard's focus",
-    skip: !plainDots,
-    (tester) async {
-      final semantics = tester.ensureSemantics();
-      await open(
-        tester,
-        'page=tasks&reducedMotion=true',
-        const Size(1440, 900),
-      );
-      ({String label, Rect box, bool focused}) menu() =>
-          stops(tester).singleWhere((s) => s.label.contains('ST-101'));
-      final key = menu().box;
-      // The face's corner, clear of the dots and of a shadow or a lamp at its
-      // foot.
-      final corner = Rect.fromLTRB(
-        key.left,
-        key.top,
-        key.center.dx - 12,
-        key.center.dy - 6,
-      );
-      final rest = await shot(tester);
-      for (var i = 0; i < 80 && !menu().focused; i++) {
-        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-        await tester.pumpAndSettle();
-      }
-      expect(menu().focused, isTrue, reason: 'Tab reaches the menu key');
-      expect(
-        rest.changed(await shot(tester), corner),
-        isNotNull,
-        reason: 'the face of the menu key',
-      );
-      semantics.dispose();
-    },
-  );
 
   for (final (width, height) in const [(402.0, 874.0), (1440.0, 900.0)]) {
     for (final lang in const ['en', 'ar']) {

@@ -259,7 +259,6 @@ function appearanceOptions(option) {
     styles,
     palettes: styles.length ? [['preset','Preset colours'], ...colors.map(p => [p.id, p.name])] : [],
     colors,
-    stylePalettes: option.dataset.stylePalettes ? JSON.parse(option.dataset.stylePalettes) : {},
     styleColours: option.dataset.styleColours ? JSON.parse(option.dataset.styleColours) : {},
     pairs: option.dataset.stylePairs ? JSON.parse(option.dataset.stylePairs) : {},
   };
@@ -281,13 +280,8 @@ function pairedStyle(appearance, style, theme) {
 // Flutter's own libraries have none.
 function paletteChoices(appearance, theme, style) {
   if (!appearance.styles.length) return [];
-  const palettes = palettesOf(appearance, style).map(p => ({id: p.id, name: p.name, dots: p[theme] || p.day}));
+  const palettes = appearance.colors.map(p => ({id: p.id, name: p.name, dots: p[theme] || p.day}));
   return appearance.styles.length > 1 ? [ownColours(appearance, theme, style), ...palettes] : palettes;
-}
-
-// The palettes a style offers beside its own colours: those drawn for it alone, else the look's.
-function palettesOf(appearance, style) {
-  return appearance.stylePalettes?.[style] || appearance.colors;
 }
 
 // The "Preset colours" chip: the style's own colours, read from its theme when the site was built

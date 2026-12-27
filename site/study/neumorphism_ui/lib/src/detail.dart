@@ -229,9 +229,11 @@ class _TaskEditorState extends State<_TaskEditor> {
               errors = draft.submitted
                   ? draft.errors(w)
                   : const <String, String>{};
-          return StintBack(
-            asks: draft.dirty,
-            onBack: close,
+          return PopScope<Object?>(
+            canPop: false,
+            onPopInvokedWithResult: (popped, _) {
+              if (!popped) close();
+            },
             child: _Page(
               footer: commenting
                   ? (wide ? null : _writeComment())

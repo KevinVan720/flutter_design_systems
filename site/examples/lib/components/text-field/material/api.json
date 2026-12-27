@@ -6,8 +6,5 @@
     "onChanged": "Called with the text after each edit.",
     "onSubmitted": "Called with the text when the user submits it.",
     "enabled": "Whether the field takes input."
-  },
-  "without": {
-    "take-suggestion": "Material’s text field shows no suggestions."
   }
 }

@@ -306,9 +306,11 @@ class _RecordState extends State<_Record> {
           // Ledger's way back: the ringed chevron on a phone, on a desk the
           // crumb on the eyebrow's line over the title.
           final back = LedgerBack(label: Text(w.tasks), onPressed: close);
-          return StintBack(
-            asks: d.dirty,
-            onBack: close,
+          return PopScope<Object?>(
+            canPop: false,
+            onPopInvokedWithResult: (popped, _) {
+              if (!popped) close();
+            },
             child: _Page.form(
               // On a desk the wide screen's room, as the empty pane and every
               // page keep (its 20 ran the rules to the window's edge and set

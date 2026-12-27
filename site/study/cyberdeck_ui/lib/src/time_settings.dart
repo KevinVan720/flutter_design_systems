@@ -512,8 +512,11 @@ extension _TimeAndSettings on _WorkspaceState {
     );
     // Not in a phone's bar: it opens from Today, and goes back there.
     return onPhone
-        ? StintBack.place(
-            onBack: () => go(Place.today),
+        ? PopScope<Object?>(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) go(Place.today);
+            },
             child: RawRoutePresentationScope(
               presentation: RawRoutePresentation.pushed,
               child: settings,

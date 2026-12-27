@@ -228,9 +228,11 @@ class _EditorState extends State<_TaskEditor> {
           final errors = draft.submitted
               ? draft.errors(w)
               : const <String, String>{};
-          return StintBack(
-            asks: draft.dirty,
-            onBack: close,
+          return PopScope<Object?>(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) close();
+            },
             child: _Page(
               topBar: ApplianceAppBar(
                 title: Text(draft.isNew ? w.newTask : w.taskDetail),

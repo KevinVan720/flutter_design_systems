@@ -230,8 +230,6 @@ extension _TaskDesk on _WorkspaceState {
                   slivers: [
                     SliverPadding(
                       padding: inset.copyWith(
-                        // Under a phone's status bar.
-                        top: inset.top + MediaQuery.paddingOf(context).top,
                         left: inset.left + side,
                         right: inset.right + side,
                         // Room under the last row for the New task key.

@@ -230,8 +230,11 @@ extension _Projects on _WorkspaceState {
           if (range.end case final end?) c.setDates(id, range.start, end);
         },
       );
-      return StintBack(
-        onBack: () => c.openProject(null),
+      return PopScope<Object?>(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) c.openProject(null);
+        },
         child: _Page(
           topBar: KeycapAppBar(
             title: Text(c.projectName(id)),

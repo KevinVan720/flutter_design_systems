@@ -230,9 +230,11 @@ class _EditorState extends State<_Editor> {
           final unread = c.unread(d.task.id);
           final wide = MediaQuery.sizeOf(ctx).width >= 600;
           final commenting = !d.isNew && c.taskView == TaskView.comments;
-          return StintBack(
-            asks: d.dirty,
-            onBack: close,
+          return PopScope<Object?>(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) close();
+            },
             // Beside the list the task is a pane of its own: its title on the
             // line of the list's, its close at the bar's end. A phone pushes
             // it, the way back at the bar's start.

@@ -264,8 +264,11 @@ extension _Projects on _WorkspaceState {
           if (range != null) c.setDates(id, range.start, range.end);
         },
       );
-      return StintBack(
-        onBack: () => c.openProject(null),
+      return PopScope<Object?>(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) c.openProject(null);
+        },
         child: _Screen(
           topBar: HologramAppBar(
             title: Text(c.projectName(id)),
