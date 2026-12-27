@@ -57,8 +57,8 @@ workspace:
   - packages/pixel_art_ui/example
   - packages/hologram_ui
   - packages/hologram_ui/example
-  - packages/hyper_ui
-  - packages/hyper_ui/example
+  - packages/hyper_design_ui
+  - packages/hyper_design_ui/example
   - packages/polariscope_ui
   - packages/polariscope_ui/example
   - packages/streamline_ui
