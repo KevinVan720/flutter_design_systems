@@ -20,7 +20,8 @@
   and the one with the days chosen is marked. Give `RawCalendarDatePicker` its `namedRanges`, each a
   `RawNamedDateRange`: today, yesterday, the last so many days, this or the last week, month, quarter or year, or your
   own. `namedRangeBuilder` paints one, `namedRangesBuilder` and `layoutBuilder` place them.
-  `RawCalendarController.selectRange` chooses a range from code.
+  `RawCalendarController.selectRange` chooses a range from code. A range picker with days of its own takes them as
+  `RawNamedDateRanges`.
 - `optionsPadding` on `RawCombobox`, `RawTagInput` and `RawMentions`: room round the options inside what scrolls, so that
   a focus ring drawn outside a row is whole, at the list's ends too.
 

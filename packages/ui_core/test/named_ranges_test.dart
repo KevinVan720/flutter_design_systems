@@ -290,6 +290,45 @@ void main() {
       });
     }
 
+    testWidgets('without a calendar they are the same', (tester) async {
+      RawDateRange? value = _range('2026-11-18 2026-11-18');
+      var enabled = true;
+      late StateSetter set;
+      await tester.pumpWidget(
+        harness(
+          StatefulBuilder(
+            builder: (context, setState) {
+              set = setState;
+              return RawNamedDateRanges(
+                ranges: named,
+                value: value,
+                firstDate: DateTime(2026, 1, 1, 12),
+                lastDate: DateTime(2026, 11, 18, 8),
+                currentDate: DateTime(2026, 11, 18, 23, 59),
+                onChanged: enabled
+                    ? (range) => setState(() => value = range)
+                    : null,
+                rangeBuilder: (_, range, states) => Text(
+                  '${range.label}${range.selected ? ' *' : ''}'
+                  '${states.contains(WidgetState.disabled) ? ' -' : ''}',
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      expect(find.text('Today *'), findsOne);
+      expect(find.text('Last year -'), findsOne);
+      await tester.tap(find.text('This month'));
+      await tester.pump();
+      expect(value, _range('2026-11-01 2026-11-18'));
+      expect(find.text('This month *'), findsOne);
+      set(() => enabled = false);
+      await tester.pump();
+      await tester.tap(find.text('Today -'));
+      expect(value, _range('2026-11-01 2026-11-18'));
+    });
+
     testWidgets('a screen reader hears the name, its days and whether it is '
         'chosen', (tester) async {
       final handle = tester.ensureSemantics();
