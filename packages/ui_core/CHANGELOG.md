@@ -19,6 +19,11 @@
 - `optionsPadding` on `RawCombobox`, `RawTagInput` and `RawMentions`: room round the options inside what scrolls, so that
   a focus ring drawn outside a row is whole, at the list's ends too.
 
+### Changed
+
+- `RawTagInput.onChanged` may be null, which disables the field. Code that calls it from the widget writes
+  `input.onChanged?.call(tags)`. Code that only builds a `RawTagInput` stays as it is.
+
 ### Fixed
 
 - A tooltip in a `RawTooltipPlacement` or round a `RawTooltipFocusTrigger` stays down while the menu or panel of its
@@ -34,8 +39,8 @@
 - `RawCombobox` and `RawTagInput` search once for the same words: an input method that ended a word searched again.
 - `RawCombobox` with `requireSelection` and `RawNumberField` keep what is half typed while the app's window is not the
   active one.
-- `RawTagInput`: a picked name with a comma in it is one tag. With `onChanged` null it is disabled: a tag takes no focus
-  and offers a screen reader no "Remove".
+- `RawTagInput`: a picked name with a comma in it is one tag. A field that is disabled, with `onChanged` null, offers a
+  screen reader no "Remove", and its tags take no focus.
 - `RawInputDecorator`: controls can come in beside a list in the field while a screen reader is on. It threw.
 - `RawDataTable`: an edited copy of a row keeps the state of its cells, by its `rowKey`.
 - `RawReorderableList` with `shrinkWrap` in a page: an item held at the edge scrolls the page. In a browser a screen
