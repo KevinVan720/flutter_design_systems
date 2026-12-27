@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectrum_ui/spectrum_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -61,6 +62,44 @@ void main() {
       }
     }
   });
+
+  testWidgets(
+    'the arrow keys go from view to view, with the side and without',
+    (tester) async {
+      for (final page in ['project&id=guide', 'time']) {
+        await studio.open(tester, 'page=$page', width: 1440);
+        expect(pane(StintPaneKind.side), findsOne);
+        bool inTabs() {
+          var inside = false;
+          FocusManager.instance.primaryFocus!.context!.visitAncestorElements((
+            above,
+          ) {
+            inside = above.widget is SpectrumTabs;
+            return !inside;
+          });
+          return inside;
+        }
+
+        for (var i = 0; i < 20 && !inTabs(); i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+        }
+        for (final (key, sides) in [
+          (LogicalKeyboardKey.arrowRight, findsNothing),
+          (LogicalKeyboardKey.arrowLeft, findsOne),
+        ]) {
+          await tester.sendKeyEvent(key);
+          await settle(tester);
+          expect(pane(StintPaneKind.side), sides, reason: page);
+          expect(
+            inTabs(),
+            isTrue,
+            reason: '$page: the keyboard is in the tabs',
+          );
+        }
+      }
+    },
+  );
 
   testWidgets('a page begins where its name does', (tester) async {
     for (final width in [1440.0, 1920.0]) {

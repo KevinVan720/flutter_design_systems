@@ -76,7 +76,7 @@ class _ProjectCards extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final scale = MediaQuery.textScalerOf(context).scale(1);
-        final across = math.max(1, box.maxWidth ~/ (296 * scale));
+        final across = (box.maxWidth ~/ (296 * scale)).clamp(1, 3);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,

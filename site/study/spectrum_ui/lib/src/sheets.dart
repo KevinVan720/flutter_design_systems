@@ -151,45 +151,66 @@ class _Head extends StatelessWidget {
   final List<Widget> acts;
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(minHeight: 32),
-    child: Row(
-      spacing: 8,
-      children: [
-        if (back case final back?)
-          context.kit.signButton(
-            context,
-            StudioSign.back,
-            context.words.back,
-            back,
-          ),
-        if (mark case final mark?)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 4),
-            child: mark,
-          ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 2,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  title,
-                  style: mark == null
-                      ? context.type.heading.m
-                      : context.type.title.xl,
-                ),
-              ),
-              if (facts case final facts?) Facts([facts]),
-            ],
-          ),
-        ),
-        ...acts,
-      ],
-    ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      // Beside a task there is little room: what can be done goes under the
+      // name, which no line cuts.
+      final under =
+          acts.isNotEmpty &&
+          box.maxWidth < MediaQuery.textScalerOf(context).scale(320);
+      final name = _name(context, acts: under ? const [] : acts);
+      if (!under) return name;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          name,
+          Wrap(spacing: 8, runSpacing: 8, children: acts),
+        ],
+      );
+    },
   );
+
+  Widget _name(BuildContext context, {required List<Widget> acts}) =>
+      ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 32),
+        child: Row(
+          spacing: 8,
+          children: [
+            if (back case final back?)
+              context.kit.signButton(
+                context,
+                StudioSign.back,
+                context.words.back,
+                back,
+              ),
+            if (mark case final mark?)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 4),
+                child: mark,
+              ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      style: mark == null
+                          ? context.type.heading.m
+                          : context.type.title.xl,
+                    ),
+                  ),
+                  if (facts case final facts?) Facts([facts]),
+                ],
+              ),
+            ),
+            ...acts,
+          ],
+        ),
+      );
 }
 
 /// The bar over a phone's page.
@@ -227,11 +248,13 @@ Widget _barOf(
   actions: acts,
 );
 
-/// A [page] with what belongs to it on a sheet of its own at the window's end.
+/// A [page], with what belongs to it on a sheet of its own at the window's end.
+/// It stays the same page as its [side] comes and goes.
 class _Workbench extends StatelessWidget {
   const _Workbench({required this.page, required this.side});
 
-  final Widget page, side;
+  final Widget page;
+  final Widget? side;
 
   /// The side's room, the grey round it too.
   static const width = 376.0;
@@ -246,6 +269,7 @@ class _Workbench extends StatelessWidget {
     children: [
       Expanded(
         child: _HasSide(
+          side != null,
           // Tab walks a sheet whole before the one beside it.
           child: FocusTraversalGroup(
             policy: StintPaneTraversalPolicy(
@@ -256,32 +280,35 @@ class _Workbench extends StatelessWidget {
           ),
         ),
       ),
-      SizedBox(
-        width: width,
-        child: StintPane.side(
-          child: _Sheet(
-            child: PagePart(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
-                child: side,
+      if (side case final side?)
+        SizedBox(
+          width: width,
+          child: StintPane.side(
+            child: _Sheet(
+              child: PagePart(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
+                  child: side,
+                ),
               ),
             ),
           ),
         ),
-      ),
     ],
   );
 }
 
 /// Whether a page has a sheet beside it: its lines are shorter then.
 class _HasSide extends InheritedWidget {
-  const _HasSide({required super.child});
+  const _HasSide(this.hasSide, {required super.child});
+
+  final bool hasSide;
 
   static bool of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_HasSide>() != null;
+      context.dependOnInheritedWidgetOfExactType<_HasSide>()?.hasSide ?? false;
 
   @override
-  bool updateShouldNotify(_HasSide oldWidget) => false;
+  bool updateShouldNotify(_HasSide oldWidget) => hasSide != oldWidget.hasSide;
 }
 
 /// A title over a part of a page, and what stands at its end.

@@ -73,14 +73,15 @@ extension _Today on _WorkspaceState {
                   ], gap: phone ? 24 : 32),
           ),
         );
-        if (!sided || c.state != DataState.ready) return page;
         return _Workbench(
           page: page,
-          side: column([
-            timer,
-            const SpectrumDivider(size: SpectrumDividerSize.s),
-            plan,
-          ], gap: 24),
+          side: !sided || c.state != DataState.ready
+              ? null
+              : column([
+                  timer,
+                  const SpectrumDivider(size: SpectrumDividerSize.s),
+                  plan,
+                ], gap: 24),
         );
       },
     );

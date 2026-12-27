@@ -457,15 +457,16 @@ abstract class StudioKit {
 
   /// A page with what belongs to it: what a project is about, a task's fields.
   /// [page] lays a page out round one body, [together] sets [body] and [side]
-  /// beside each other in it. A look whose pages are sheets may give the [side]
-  /// a sheet of its own ([StintPane.side]).
+  /// beside each other in it; without a [side] the page is the [body]'s alone. A
+  /// look whose pages are sheets may give the [side] a sheet of its own
+  /// ([StintPane.side]).
   Widget sided(
     BuildContext context, {
     required Widget Function(Widget body) page,
     required Widget Function(Widget body, Widget side) together,
     required Widget body,
-    required Widget side,
-  }) => page(together(body, side));
+    required Widget? side,
+  }) => page(side == null ? body : together(body, side));
 
   /// Whether what a chat is about stands beside its talk where there is room, as
   /// a project's does, rather than in a view of its own.

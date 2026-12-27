@@ -77,9 +77,10 @@ extension _Time on _WorkspaceState {
             ),
           ),
         );
-        return !sided || c.state != DataState.ready
-            ? page
-            : _Workbench(page: page, side: const _WeekTotal());
+        return _Workbench(
+          page: page,
+          side: sided && c.state == DataState.ready ? const _WeekTotal() : null,
+        );
       },
     );
   }

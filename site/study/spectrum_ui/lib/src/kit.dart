@@ -58,6 +58,9 @@ class _SpectrumKit extends StudioKit {
   @override
   bool get columnsAtStart => true;
 
+  @override
+  double get columnGap => 16;
+
   // Words and marks.
 
   @override
@@ -202,7 +205,7 @@ class _SpectrumKit extends StudioKit {
     required Widget Function(Widget body) page,
     required Widget Function(Widget body, Widget side) together,
     required Widget body,
-    required Widget side,
+    required Widget? side,
   }) => _Workbench(page: page(body), side: side);
 
   @override

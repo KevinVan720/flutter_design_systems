@@ -84,40 +84,42 @@ class _RoomPageState extends State<RoomPage> {
           scroll: view != RoomView.talk,
           body: body,
         );
-        Widget talk({bool beside = false}) =>
-            TalkView(room, key: ValueKey(room.id), beside: beside);
-        return switch (view) {
-          RoomView.talk when beside => kit.sided(
-            context,
-            page: page,
-            together: (talk, facts) => Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: PagePart(child: talk)),
-                SizedBox(
-                  width: 328,
-                  child: PagePart(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsetsDirectional.only(
-                        start: kit.along(24),
-                        top: kit.down(4),
-                        bottom: kit.down(32),
-                      ),
-                      clipBehavior: Clip.none,
-                      child: facts,
+        // One call for every view, so that its tabs stay as it changes.
+        return kit.sided(
+          context,
+          page: page,
+          together: (talk, facts) => Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: PagePart(child: talk)),
+              SizedBox(
+                width: 328,
+                child: PagePart(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsetsDirectional.only(
+                      start: kit.along(24),
+                      top: kit.down(4),
+                      bottom: kit.down(32),
                     ),
+                    clipBehavior: Clip.none,
+                    child: facts,
                   ),
                 ),
-              ],
-            ),
-            body: talk(beside: true),
-            side: RoomFacts(id),
+              ),
+            ],
           ),
-          RoomView.talk => page(talk()),
-          RoomView.tasks => page(_RoomTasks(id)),
-          RoomView.files => page(_RoomFiles(id)),
-          RoomView.about => page(Measured(child: RoomFacts(id, whole: true))),
-        };
+          body: switch (view) {
+            RoomView.talk => TalkView(
+              room,
+              key: ValueKey(room.id),
+              beside: beside,
+            ),
+            RoomView.tasks => _RoomTasks(id),
+            RoomView.files => _RoomFiles(id),
+            RoomView.about => Measured(child: RoomFacts(id, whole: true)),
+          },
+          side: beside && view == RoomView.talk ? RoomFacts(id) : null,
+        );
       },
     );
   }
