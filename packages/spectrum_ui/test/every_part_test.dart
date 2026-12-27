@@ -101,6 +101,12 @@ void main() {
         SpectrumThemeData.dark(),
       ]) {
         await _show(tester, build(), theme: data);
+        // A part that takes the focus as it opens shows it from the start.
+        final opened = FocusManager.instance.primaryFocus;
+        if (opened != null && opened is! FocusScopeNode) {
+          opened.unfocus();
+          await _wait(tester);
+        }
         var before = await _seen(tester);
         final been = <FocusNode>{};
         for (var i = 0; i < 24; i++) {

@@ -5,17 +5,23 @@ import 'package:ui_core/ui_core.dart';
 import '../icons/icons.dart';
 import '../parts/action_button.dart';
 import '../parts/action_group.dart';
+import '../parts/animated_rows.dart';
+import '../parts/app_bar.dart';
 import '../parts/avatar.dart';
 import '../parts/badge.dart';
 import '../parts/button.dart';
 import '../parts/calendar.dart';
 import '../parts/card.dart';
+import '../parts/carousel.dart';
 import '../parts/choices.dart';
 import '../parts/color_picker.dart';
+import '../parts/command_palette.dart';
 import '../parts/counter.dart';
 import '../parts/dialog.dart';
 import '../parts/disclosure.dart';
 import '../parts/drop_zone.dart';
+import '../parts/floating_action_button.dart';
+import '../parts/follow_end.dart';
 import '../parts/illustrated_message.dart';
 import '../parts/inline_alert.dart';
 import '../parts/link.dart';
@@ -23,14 +29,19 @@ import '../parts/list.dart';
 import '../parts/media.dart';
 import '../parts/menu.dart';
 import '../parts/meter.dart';
+import '../parts/navigation.dart';
 import '../parts/pagination.dart';
 import '../parts/picker.dart';
 import '../parts/popover.dart';
 import '../parts/progress.dart';
 import '../parts/rating.dart';
+import '../parts/refresh_indicator.dart';
+import '../parts/reorderable_list.dart';
+import '../parts/scroll_area.dart';
 import '../parts/section_header.dart';
 import '../parts/segmented_control.dart';
 import '../parts/select_boxes.dart';
+import '../parts/sheet.dart';
 import '../parts/skeleton.dart';
 import '../parts/slider.dart';
 import '../parts/sparkline.dart';
@@ -38,6 +49,8 @@ import '../parts/split_view.dart';
 import '../parts/stat.dart';
 import '../parts/status_light.dart';
 import '../parts/step_progress.dart';
+import '../parts/swap.dart';
+import '../parts/swipe_actions.dart';
 import '../parts/table.dart';
 import '../parts/tabs.dart';
 import '../parts/tag.dart';
@@ -127,6 +140,19 @@ class SpectrumThemeData with Diagnosticable {
     this.splitViewStyle,
     this.sectionHeaderStyle,
     this.sparklineStyle,
+    this.navigationStyle,
+    this.appBarStyle,
+    this.sheetStyle,
+    this.floatingActionButtonStyle,
+    this.commandPaletteStyle,
+    this.followEndStyle,
+    this.swipeActionsStyle,
+    this.reorderableListStyle,
+    this.refreshIndicatorStyle,
+    this.carouselStyle,
+    this.scrollAreaStyle,
+    this.swapStyle,
+    this.animatedRowsStyle,
   }) : glyphs = glyphs ?? spectrumGlyphs;
 
   /// The light look. [accent] is one of Spectrum's hues, or
@@ -189,6 +215,19 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? splitViewStyle,
     SpectrumStyle? sectionHeaderStyle,
     SpectrumStyle? sparklineStyle,
+    SpectrumStyle? navigationStyle,
+    SpectrumStyle? appBarStyle,
+    SpectrumStyle? sheetStyle,
+    SpectrumStyle? floatingActionButtonStyle,
+    SpectrumStyle? commandPaletteStyle,
+    SpectrumStyle? followEndStyle,
+    SpectrumStyle? swipeActionsStyle,
+    SpectrumStyle? reorderableListStyle,
+    SpectrumStyle? refreshIndicatorStyle,
+    SpectrumStyle? carouselStyle,
+    SpectrumStyle? scrollAreaStyle,
+    SpectrumStyle? swapStyle,
+    SpectrumStyle? animatedRowsStyle,
   }) {
     assert(
       accent == null || accentColor == null,
@@ -259,6 +298,19 @@ class SpectrumThemeData with Diagnosticable {
       splitViewStyle: splitViewStyle,
       sectionHeaderStyle: sectionHeaderStyle,
       sparklineStyle: sparklineStyle,
+      navigationStyle: navigationStyle,
+      appBarStyle: appBarStyle,
+      sheetStyle: sheetStyle,
+      floatingActionButtonStyle: floatingActionButtonStyle,
+      commandPaletteStyle: commandPaletteStyle,
+      followEndStyle: followEndStyle,
+      swipeActionsStyle: swipeActionsStyle,
+      reorderableListStyle: reorderableListStyle,
+      refreshIndicatorStyle: refreshIndicatorStyle,
+      carouselStyle: carouselStyle,
+      scrollAreaStyle: scrollAreaStyle,
+      swapStyle: swapStyle,
+      animatedRowsStyle: animatedRowsStyle,
     );
   }
 
@@ -319,6 +371,19 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? splitViewStyle,
     SpectrumStyle? sectionHeaderStyle,
     SpectrumStyle? sparklineStyle,
+    SpectrumStyle? navigationStyle,
+    SpectrumStyle? appBarStyle,
+    SpectrumStyle? sheetStyle,
+    SpectrumStyle? floatingActionButtonStyle,
+    SpectrumStyle? commandPaletteStyle,
+    SpectrumStyle? followEndStyle,
+    SpectrumStyle? swipeActionsStyle,
+    SpectrumStyle? reorderableListStyle,
+    SpectrumStyle? refreshIndicatorStyle,
+    SpectrumStyle? carouselStyle,
+    SpectrumStyle? scrollAreaStyle,
+    SpectrumStyle? swapStyle,
+    SpectrumStyle? animatedRowsStyle,
   }) {
     assert(
       accent == null || accentColor == null,
@@ -389,6 +454,19 @@ class SpectrumThemeData with Diagnosticable {
       splitViewStyle: splitViewStyle,
       sectionHeaderStyle: sectionHeaderStyle,
       sparklineStyle: sparklineStyle,
+      navigationStyle: navigationStyle,
+      appBarStyle: appBarStyle,
+      sheetStyle: sheetStyle,
+      floatingActionButtonStyle: floatingActionButtonStyle,
+      commandPaletteStyle: commandPaletteStyle,
+      followEndStyle: followEndStyle,
+      swipeActionsStyle: swipeActionsStyle,
+      reorderableListStyle: reorderableListStyle,
+      refreshIndicatorStyle: refreshIndicatorStyle,
+      carouselStyle: carouselStyle,
+      scrollAreaStyle: scrollAreaStyle,
+      swapStyle: swapStyle,
+      animatedRowsStyle: animatedRowsStyle,
     );
   }
 
@@ -551,6 +629,45 @@ class SpectrumThemeData with Diagnosticable {
   /// Every [SpectrumSparkline]'s look.
   final SpectrumStyle? sparklineStyle;
 
+  /// The places' of every [SpectrumScaffold], [SpectrumNavigationBar] and [SpectrumSideNavigation] look.
+  final SpectrumStyle? navigationStyle;
+
+  /// Every [SpectrumAppBar]'s and [SpectrumSliverAppBar]'s look.
+  final SpectrumStyle? appBarStyle;
+
+  /// Every [SpectrumSheet]'s and [SpectrumSideSheet]'s look.
+  final SpectrumStyle? sheetStyle;
+
+  /// Every [SpectrumFloatingActionButton]'s look.
+  final SpectrumStyle? floatingActionButtonStyle;
+
+  /// Every [SpectrumCommandPalette]'s look.
+  final SpectrumStyle? commandPaletteStyle;
+
+  /// The button of every [SpectrumFollowEnd] look.
+  final SpectrumStyle? followEndStyle;
+
+  /// Every action's of a [SpectrumSwipeActions] look.
+  final SpectrumStyle? swipeActionsStyle;
+
+  /// Every [SpectrumReorderableList]'s rows look.
+  final SpectrumStyle? reorderableListStyle;
+
+  /// Every [SpectrumRefreshIndicator]'s look.
+  final SpectrumStyle? refreshIndicatorStyle;
+
+  /// Every [SpectrumCarousel]'s look.
+  final SpectrumStyle? carouselStyle;
+
+  /// Every [SpectrumScrollArea]'s bar and edge look.
+  final SpectrumStyle? scrollAreaStyle;
+
+  /// How every [SpectrumSwap] moves look.
+  final SpectrumStyle? swapStyle;
+
+  /// How the rows of every [SpectrumAnimatedRows] move look.
+  final SpectrumStyle? animatedRowsStyle;
+
   /// Whether this is the dark look.
   bool get isDark => colors.isDark;
 
@@ -609,6 +726,19 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? splitViewStyle,
     SpectrumStyle? sectionHeaderStyle,
     SpectrumStyle? sparklineStyle,
+    SpectrumStyle? navigationStyle,
+    SpectrumStyle? appBarStyle,
+    SpectrumStyle? sheetStyle,
+    SpectrumStyle? floatingActionButtonStyle,
+    SpectrumStyle? commandPaletteStyle,
+    SpectrumStyle? followEndStyle,
+    SpectrumStyle? swipeActionsStyle,
+    SpectrumStyle? reorderableListStyle,
+    SpectrumStyle? refreshIndicatorStyle,
+    SpectrumStyle? carouselStyle,
+    SpectrumStyle? scrollAreaStyle,
+    SpectrumStyle? swapStyle,
+    SpectrumStyle? animatedRowsStyle,
   }) => SpectrumThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -664,6 +794,20 @@ class SpectrumThemeData with Diagnosticable {
     splitViewStyle: splitViewStyle ?? this.splitViewStyle,
     sectionHeaderStyle: sectionHeaderStyle ?? this.sectionHeaderStyle,
     sparklineStyle: sparklineStyle ?? this.sparklineStyle,
+    navigationStyle: navigationStyle ?? this.navigationStyle,
+    appBarStyle: appBarStyle ?? this.appBarStyle,
+    sheetStyle: sheetStyle ?? this.sheetStyle,
+    floatingActionButtonStyle:
+        floatingActionButtonStyle ?? this.floatingActionButtonStyle,
+    commandPaletteStyle: commandPaletteStyle ?? this.commandPaletteStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    swipeActionsStyle: swipeActionsStyle ?? this.swipeActionsStyle,
+    reorderableListStyle: reorderableListStyle ?? this.reorderableListStyle,
+    refreshIndicatorStyle: refreshIndicatorStyle ?? this.refreshIndicatorStyle,
+    carouselStyle: carouselStyle ?? this.carouselStyle,
+    scrollAreaStyle: scrollAreaStyle ?? this.scrollAreaStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
   );
 
   /// Between [a] and [b], for a change of theme that takes a while.
@@ -733,6 +877,19 @@ class SpectrumThemeData with Diagnosticable {
     splitViewStyle,
     sectionHeaderStyle,
     sparklineStyle,
+    navigationStyle,
+    appBarStyle,
+    sheetStyle,
+    floatingActionButtonStyle,
+    commandPaletteStyle,
+    followEndStyle,
+    swipeActionsStyle,
+    reorderableListStyle,
+    refreshIndicatorStyle,
+    carouselStyle,
+    scrollAreaStyle,
+    swapStyle,
+    animatedRowsStyle,
   ];
 
   @override

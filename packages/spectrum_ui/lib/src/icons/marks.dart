@@ -281,4 +281,12 @@ abstract final class SpectrumMarks {
     'M6.683.67a.32.32 0 0 0-.223.093l-5.7 5.7a.316.316 0 0 0 .224.54h5.'
     '7A.316.316 0 0 0 7 6.687V.986A.316.316 0 0 0 6.684.67z',
   );
+
+  /// Drag handle.
+  static const dragHandle = SpectrumMarkData(
+    10,
+    'M2 9a1 1 0 1 0 2 0a1 1 0 1 0-2 0zM2 5a1 1 0 1 0 2 0a1 1 0 1 0-2 0z'
+    'M2 1a1 1 0 1 0 2 0a1 1 0 1 0-2 0zM6 9a1 1 0 1 0 2 0a1 1 0 1 0-2 0z'
+    'M6 5a1 1 0 1 0 2 0a1 1 0 1 0-2 0zM6 1a1 1 0 1 0 2 0a1 1 0 1 0-2 0z',
+  );
 }

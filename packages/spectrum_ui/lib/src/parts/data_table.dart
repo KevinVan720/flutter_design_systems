@@ -120,19 +120,22 @@ class SpectrumDataTable<R> extends StatelessWidget {
                   if (selectable)
                     SizedBox(
                       width: part.px(_box),
-                      child: Center(
-                        child: SpectrumCheckbox(
-                          value: switch (controller.pageSelection) {
-                            RawDataTableSelection.all => true,
-                            RawDataTableSelection.some => null,
-                            RawDataTableSelection.none => false,
-                          },
-                          tristate: true,
-                          semanticLabel:
-                              selectAllLabel ??
-                              RawWidgetsLocalizations.of(context)
-                                  .selectAllButtonLabel,
-                          onChanged: (_) => controller.togglePage(),
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 8),
+                        child: Center(
+                          child: SpectrumCheckbox(
+                            value: switch (controller.pageSelection) {
+                              RawDataTableSelection.all => true,
+                              RawDataTableSelection.some => null,
+                              RawDataTableSelection.none => false,
+                            },
+                            tristate: true,
+                            semanticLabel:
+                                selectAllLabel ??
+                                RawWidgetsLocalizations.of(context)
+                                    .selectAllButtonLabel,
+                            onChanged: (_) => controller.togglePage(),
+                          ),
                         ),
                       ),
                     ),
@@ -264,12 +267,15 @@ class SpectrumDataTable<R> extends StatelessWidget {
                     width: part.px(_box),
                     // The row says that it is chosen, and takes the press: its
                     // box is for the eye.
-                    child: Center(
-                      child: ExcludeSemantics(
-                        child: spectrumCheckFace(
-                          part.still,
-                          value: part.isSelected,
-                          emphasized: false,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 8),
+                      child: Center(
+                        child: ExcludeSemantics(
+                          child: spectrumCheckFace(
+                            part.still,
+                            value: part.isSelected,
+                            emphasized: false,
+                          ),
                         ),
                       ),
                     ),

@@ -1,0 +1,410 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../surface/face.dart';
+import '../surface/surface.dart';
+import '../theme/shape.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'action_button.dart';
+import 'common.dart';
+
+// A sheet comes up in a quarter of a second and leaves a little faster.
+const RawMotion _motion = RawMotion.timed(
+  duration: Duration(milliseconds: 250),
+  reverseDuration: Duration(milliseconds: 200),
+  curve: spectrumEaseOut,
+  reverseCurve: spectrumEaseIn,
+);
+
+// The grip at a bottom sheet's top: darker while a finger or a pointer holds
+// it.
+class _Grip extends StatelessWidget {
+  const _Grip({required this.layers});
+
+  final List<SpectrumStyle?> layers;
+
+  @override
+  Widget build(BuildContext context) => RawBottomSheetDragHandle(
+    builder: (context, states) {
+      final part = SpectrumPart(context, layers, states);
+      final c = part.colors;
+      final held = states.contains(WidgetState.dragged) || part.isPressed;
+      return SizedBox(
+        height: 24,
+        child: Center(
+          child: SpectrumSurface(
+            face: SpectrumFace(
+              fill: c.gray[held || part.isHovered ? 500 : 400],
+              radius: 2,
+              focus: part.isFocused,
+            ),
+            child: const SizedBox(width: 36, height: 4),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+// Whether a sheet stands clear of a wide window's foot, with all its corners
+// round, rather than on a phone's.
+bool _floats(BuildContext context) => MediaQuery.sizeOf(context).width >= 900;
+
+// A sheet's title in the middle and its button to close at the end.
+Widget? _head(SpectrumPart part, Widget? title, VoidCallback? onClose) {
+  if (title == null && onClose == null) return null;
+  final side = part.height;
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Row(
+      children: [
+        // The title keeps the middle of the sheet.
+        SizedBox(width: onClose == null ? 0 : side + 8),
+        Expanded(
+          child: title == null
+              ? const SizedBox.shrink()
+              : Semantics(
+                  header: true,
+                  child: DefaultTextStyle(
+                    style: part.text(
+                      part.type.title.l,
+                      part.ink(part.colors.heading),
+                    ),
+                    textAlign: TextAlign.center,
+                    child: title,
+                  ),
+                ),
+        ),
+        if (onClose != null) ...[
+          const SizedBox(width: 8),
+          SpectrumCloseButton(onPressed: onClose),
+        ],
+      ],
+    ),
+  );
+}
+
+Widget _body(
+  BuildContext context,
+  SpectrumPart part, {
+  required Widget child,
+  required Widget? title,
+  required VoidCallback? onClose,
+  required List<Widget> actions,
+  required EdgeInsets padding,
+  ScrollController? controller,
+  bool expand = false,
+}) => RawScrollingBody(
+  // Room for a field and its name while the keyboard is up.
+  minChildHeight: MediaQuery.textScalerOf(context).scale(40) + 40,
+  childMayScroll: true,
+  controller: controller,
+  expand: expand,
+  padding: padding,
+  top: _head(part, title, onClose),
+  bottom: actions.isEmpty
+      ? null
+      : Padding(
+          padding: const EdgeInsets.only(top: 20),
+          child: Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 12,
+            runSpacing: 12,
+            children: actions,
+          ),
+        ),
+  child: DefaultTextStyle(style: part.type.body.s, child: child),
+);
+
+/// A sheet at the window's foot: a grip, a title, what the app puts on it and
+/// the buttons under that. [showSpectrumBottomSheet] shows one.
+///
+/// On a wide window it floats a little over the foot.
+///
+/// {@category Overlays}
+class SpectrumSheet extends StatelessWidget {
+  /// A sheet that holds [child].
+  const SpectrumSheet({
+    super.key,
+    this.title,
+    this.actions = const [],
+    this.onClose,
+    this.scrollController,
+    this.style,
+    required this.child,
+  });
+
+  /// Its heading.
+  final Widget? title;
+
+  /// The buttons at its foot, the main one last.
+  final List<Widget> actions;
+
+  /// Closes it: a button beside the title when given.
+  final VoidCallback? onClose;
+
+  /// Scrolls [child], so that a drag moves the sheet once the content is at
+  /// its top.
+  final ScrollController? scrollController;
+
+  /// Its look over [SpectrumThemeData.sheetStyle]: the face,
+  /// the title's words, the corner and the padding.
+  final SpectrumStyle? style;
+
+  /// What it holds.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, SpectrumTheme.of(context).sheetStyle];
+    final part = SpectrumPart(context, layers, const {});
+    final floats = _floats(context);
+    final padding = part.padding(
+      EdgeInsets.fromLTRB(
+        floats ? 32 : 16,
+        floats ? 32 : 0,
+        floats ? 32 : 16,
+        floats ? 32 : 24,
+      ),
+    );
+    final round = Radius.circular(part.corners.panel);
+    final sheet = SpectrumSurface(
+      face: part.face(
+        SpectrumFace(
+          fill: part.colors.isDark ? part.colors.layer2 : part.colors.base,
+          elevation: SpectrumElevation.elevated,
+          corners: BorderRadius.vertical(
+            top: round,
+            bottom: floats ? round : Radius.zero,
+          ),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        minimum: EdgeInsets.only(bottom: padding.bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!floats) _Grip(layers: layers),
+            Flexible(
+              child: _body(
+                context,
+                part,
+                title: title,
+                onClose: onClose,
+                actions: actions,
+                controller: scrollController,
+                padding: padding.copyWith(bottom: 0),
+                child: child,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return floats
+        ? Padding(padding: const EdgeInsets.only(bottom: 32), child: sheet)
+        : sheet;
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('actions', actions.length, defaultValue: 0))
+      ..add(
+        DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+/// Shows what [builder] builds on a [SpectrumSheet] that rises from the
+/// window's foot. A drag moves it between [snapSizes], and down to close it.
+///
+/// Its future ends with what `Navigator.pop` is given, or null.
+///
+/// ```dart
+/// showSpectrumBottomSheet<void>(
+///   context: context,
+///   title: const Text('Switch task'),
+///   builder: (context) => const Tasks(),
+/// );
+/// ```
+///
+/// {@category Overlays}
+Future<T?> showSpectrumBottomSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  Widget? title,
+  List<Widget> actions = const [],
+  String? semanticLabel,
+  bool barrierDismissible = true,
+  bool showCloseButton = true,
+  List<double>? snapSizes,
+  double maxWidth = 560,
+  SpectrumStyle? style,
+}) {
+  final theme = SpectrumTheme.of(context);
+  return Navigator.of(context, rootNavigator: true).push<T>(
+    RawBottomSheetRoute<T>(
+      motion: _motion,
+      closeMotion: _motion,
+      snapSizes: snapSizes,
+      barrierDismissible: barrierDismissible,
+      barrierColor: theme.colors.scrim,
+      semanticLabel: semanticLabel,
+      builder: (context, details) => SpectrumTheme(
+        data: theme,
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: SpectrumSheet(
+              title: title,
+              actions: actions,
+              onClose: showCloseButton ? details.close : null,
+              scrollController: details.scrollController,
+              style: style,
+              child: Builder(builder: builder),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A sheet as tall as the window at one of its sides, for details beside a
+/// page or an app's places on a phone. [showSpectrumSideSheet] shows one.
+///
+/// {@category Overlays}
+class SpectrumSideSheet extends StatelessWidget {
+  /// A sheet at [edge] that holds [child].
+  const SpectrumSideSheet({
+    super.key,
+    this.title,
+    this.actions = const [],
+    this.onClose,
+    this.edge = RawSheetEdge.end,
+    this.style,
+    required this.child,
+  });
+
+  /// Its heading.
+  final Widget? title;
+
+  /// The buttons at its foot, the main one last.
+  final List<Widget> actions;
+
+  /// Closes it: a button beside the title when given.
+  final VoidCallback? onClose;
+
+  /// The side it stands at.
+  final RawSheetEdge edge;
+
+  /// Its look over [SpectrumThemeData.sheetStyle]: the face, the title's words,
+  /// the corner and the padding.
+  final SpectrumStyle? style;
+
+  /// What it holds.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = SpectrumPart(context, [
+      style,
+      SpectrumTheme.of(context).sheetStyle,
+    ], const {});
+    final atLeft =
+        (edge == RawSheetEdge.start) == (part.direction == TextDirection.ltr);
+    return SpectrumSurface(
+      face: part.face(
+        SpectrumFace(
+          fill: part.colors.isDark ? part.colors.layer2 : part.colors.base,
+          elevation: SpectrumElevation.elevated,
+          corners: BorderRadius.horizontal(
+            left: atLeft ? Radius.zero : Radius.circular(part.corners.panel),
+            right: atLeft ? Radius.circular(part.corners.panel) : Radius.zero,
+          ),
+        ),
+      ),
+      child: SafeArea(
+        child: _body(
+          context,
+          part,
+          title: title,
+          onClose: onClose,
+          actions: actions,
+          padding: part.padding(const EdgeInsets.all(24)),
+          expand: true,
+          child: child,
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(EnumProperty<RawSheetEdge>('edge', edge))
+      ..add(IntProperty('actions', actions.length, defaultValue: 0))
+      ..add(
+        DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+/// Shows what [builder] builds on a [SpectrumSideSheet] that comes in at
+/// [edge], [width] wide or the window less 56. A drag back out closes it.
+///
+/// ```dart
+/// showSpectrumSideSheet<void>(
+///   context: context,
+///   title: const Text('Members'),
+///   builder: (context) => const Members(),
+/// );
+/// ```
+///
+/// {@category Overlays}
+Future<T?> showSpectrumSideSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  Widget? title,
+  List<Widget> actions = const [],
+  String? semanticLabel,
+  RawSheetEdge edge = RawSheetEdge.end,
+  double width = 416,
+  bool barrierDismissible = true,
+  bool showCloseButton = true,
+  SpectrumStyle? style,
+}) {
+  final theme = SpectrumTheme.of(context);
+  return Navigator.of(context, rootNavigator: true).push<T>(
+    RawSideSheetRoute<T>(
+      motion: _motion,
+      edge: edge,
+      width: width,
+      barrierDismissible: barrierDismissible,
+      barrierColor: theme.colors.scrim,
+      semanticLabel: semanticLabel,
+      builder: (context, sheet) => SpectrumTheme(
+        data: theme,
+        child: RawAboveKeyboard(
+          child: SpectrumSideSheet(
+            title: title,
+            actions: actions,
+            edge: edge,
+            onClose: showCloseButton ? sheet.close : null,
+            style: style,
+            child: Builder(builder: builder),
+          ),
+        ),
+      ),
+    ),
+  );
+}

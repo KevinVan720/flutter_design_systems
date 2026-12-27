@@ -1,0 +1,262 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../icons/icons.dart';
+import '../theme/scale.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'common.dart';
+import 'menu.dart';
+import 'opening.dart';
+import 'text_field.dart';
+
+/// One thing a [SpectrumCommandPalette] can do.
+///
+/// {@category Navigation}
+@immutable
+class SpectrumCommand {
+  /// A command that reads [label] and does [onPressed].
+  const SpectrumCommand({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.group,
+    this.keywords = const [],
+    this.shortcut,
+  });
+
+  /// Its words.
+  final String label;
+
+  /// What it does; null turns it off.
+  final VoidCallback? onPressed;
+
+  /// An icon before its words.
+  final Widget? icon;
+
+  /// The heading it stands under.
+  final String? group;
+
+  /// Other words that find it.
+  final List<String> keywords;
+
+  /// The keys that do the same, shown at the row's end.
+  final String? shortcut;
+
+  RawCommand get _raw => RawCommand(
+    label: label,
+    leading: icon,
+    onPressed: onPressed,
+    group: group,
+    keywords: keywords,
+    shortcut: shortcut,
+    enabled: onPressed != null,
+  );
+}
+
+/// Everything an app can do in one list that is searched by typing.
+///
+/// [showSpectrumCommandPalette] opens one over the page; put it behind a
+/// shortcut and a button. The arrow keys go through the list and Enter does
+/// what is marked.
+///
+/// {@category Navigation}
+class SpectrumCommandPalette extends StatelessWidget {
+  /// A list of [commands] with a field over it.
+  const SpectrumCommandPalette({
+    super.key,
+    required this.commands,
+    this.hintText,
+    this.onSelected,
+    this.style,
+  });
+
+  /// What can be done.
+  final List<SpectrumCommand> commands;
+
+  /// The words in the empty field; "Search" in the reader's language when
+  /// null.
+  final String? hintText;
+
+  /// Called with the command chosen, in place of its
+  /// [SpectrumCommand.onPressed].
+  final ValueChanged<SpectrumCommand>? onSelected;
+
+  /// Its look over [SpectrumThemeData.commandPaletteStyle]: the face, the rows' words, the corner and the padding.
+  final SpectrumStyle? style;
+
+  @override
+  Widget build(BuildContext context) => _build(context, null);
+
+  Widget _build(BuildContext context, Animation<double>? animation) {
+    final theme = SpectrumTheme.of(context);
+    final layers = [style, theme.commandPaletteStyle];
+    final part = SpectrumPart(context, layers, const {});
+    final c = part.colors;
+    final row = spectrumInnerStyle(layers);
+    final raws = [for (final command in commands) command._raw];
+    final chosen = onSelected;
+    final icons = commands.any((command) => command.icon != null);
+    // A tablet may have keys to press; a phone has none.
+    final phone = !part.isMedium && MediaQuery.sizeOf(context).width < 600;
+    final columns = SpectrumMenuColumns(icons: icons);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 560),
+      child: SpectrumOpening(
+        animation: animation,
+        from: const Offset(0, 8),
+        child: SpectrumFloating(
+          layers: layers,
+          padding: const EdgeInsets.all(8),
+          child: RawCommandPalette(
+            commands: raws,
+            autofocus: true,
+            maxHeight: 360,
+            onSelected: chosen == null
+                ? null
+                : (raw) => chosen(commands[raws.indexOf(raw)]),
+            fieldBuilder: (context, field) => Padding(
+              padding: const EdgeInsets.all(8),
+              child: SpectrumTextField(
+                size: SpectrumSize.l,
+                controller: field.controller,
+                focusNode: field.focusNode,
+                hintText:
+                    hintText ??
+                    RawWidgetsLocalizations.of(context).searchFieldLabel,
+                prefix: const SpectrumIcon(SpectrumIcons.search),
+                onSubmitted: (_) => field.submit(),
+              ),
+            ),
+            groupBuilder: (context, group) => Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 4),
+              child: Text(group, style: theme.textTheme.title.s),
+            ),
+            itemBuilder: (context, command, states) => SpectrumMenuRow(
+              label: Text(command.label),
+              // The row that Enter takes, which a phone doesn't have. The field has
+              // the focus, and the only ring.
+              states: {
+                ...states.difference({WidgetState.focused}),
+                if (!phone && states.contains(WidgetState.focused))
+                  WidgetState.hovered,
+              },
+              leading: command.leading,
+              columns: columns,
+              size: SpectrumSize.m,
+              // A phone has no keys to press.
+              trailing: command.shortcut == null || phone
+                  ? null
+                  : Text(command.shortcut!),
+              style: row,
+            ),
+            emptyBuilder: (context) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+              child: Text(
+                RawWidgetsLocalizations.of(context).noResultsLabel,
+                style: theme.textTheme.body.s.copyWith(color: c.subdued),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('commands', commands.length))
+      ..add(
+        DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+/// Opens a [SpectrumCommandPalette] over the page, above the on-screen
+/// keyboard. The command chosen is done once it has closed.
+///
+/// ```dart
+/// showSpectrumCommandPalette(
+///   context,
+///   commands: [SpectrumCommand(label: 'New task', onPressed: addTask)],
+/// );
+/// ```
+///
+/// {@category Navigation}
+Future<void> showSpectrumCommandPalette(
+  BuildContext context, {
+  required List<SpectrumCommand> commands,
+  String? hintText,
+  SpectrumStyle? style,
+}) async {
+  final theme = SpectrumTheme.of(context);
+  final chosen = await Navigator.of(context, rootNavigator: true)
+      .push<SpectrumCommand>(
+        RawModalDialogRoute<SpectrumCommand>(
+          motion: spectrumOpeningMotion,
+          semanticLabel: RawWidgetsLocalizations.of(context)
+              .commandPaletteLabel,
+          barrierColor: theme.colors.scrim,
+          builder: (context, details) => SpectrumTheme(
+            data: theme,
+            child: RawAboveKeyboard(
+              child: SafeArea(
+                child: _PalettePlace(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Builder(
+                      builder: (context) => SpectrumCommandPalette(
+                        commands: commands,
+                        hintText: hintText,
+                        style: style,
+                        onSelected: (command) =>
+                            Navigator.of(context).pop(command),
+                      )._build(context, details.animation),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+  chosen?.onPressed?.call();
+}
+
+/// Where an open command list stands: in the middle across, a fifth of the
+/// room left over it, and there it stays as typing makes it shorter.
+class _PalettePlace extends SingleChildRenderObjectWidget {
+  const _PalettePlace({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderPalettePlace();
+}
+
+class _RenderPalettePlace extends RenderShiftedBox {
+  _RenderPalettePlace() : super(null);
+
+  // As tall as the list has been, which it is before anything is typed.
+  double _tallest = 0;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  void performLayout() {
+    size = constraints.biggest;
+    final list = child;
+    if (list == null) return;
+    list.layout(constraints.loosen(), parentUsesSize: true);
+    _tallest = math.max(_tallest, list.size.height);
+    (list.parentData! as BoxParentData).offset = Offset(
+      (size.width - list.size.width) / 2,
+      math.max(0, size.height - _tallest) * 0.2,
+    );
+  }
+}

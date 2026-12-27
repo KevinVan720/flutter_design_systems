@@ -3,6 +3,19 @@ import 'package:spectrum_ui/spectrum_ui.dart';
 void none() {}
 void any(Object? value) {}
 
+const List<SpectrumDestination> places = [
+  SpectrumDestination(icon: SpectrumIcon(SpectrumIcons.home), label: 'Home'),
+  SpectrumDestination(
+    icon: SpectrumIcon(SpectrumIcons.folder),
+    label: 'Projects',
+    badge: '3',
+  ),
+  SpectrumDestination(
+    icon: SpectrumIcon(SpectrumIcons.calendar),
+    label: 'Calendar',
+  ),
+];
+
 /// Each part by its name, as an app writes it.
 final Map<String, Widget Function()> everyPart = {
   'buttons': () => const Wrap(
@@ -590,6 +603,162 @@ final Map<String, Widget Function()> everyPart = {
         trailing: SpectrumLink(onPressed: none, child: Text('Edit')),
       ),
       SpectrumLabeledValue(labelText: 'Client', child: Text('City museum')),
+    ],
+  ),
+  'command palette': () => const SpectrumCommandPalette(
+    commands: [
+      SpectrumCommand(
+        label: 'New project',
+        onPressed: none,
+        icon: SpectrumIcon(SpectrumIcons.add),
+        shortcut: '⌘N',
+        group: 'Projects',
+      ),
+      SpectrumCommand(label: 'Open the calendar', onPressed: none),
+    ],
+  ),
+  'menu bar': () => const SpectrumMenuBar(
+    semanticLabel: 'Film',
+    menus: [
+      SpectrumMenuEntry(
+        label: 'File',
+        children: [
+          SpectrumMenuEntry(label: 'New', onPressed: none, shortcut: '⌘N'),
+          SpectrumMenuEntry(label: 'Open', onPressed: none),
+        ],
+      ),
+      SpectrumMenuEntry(
+        label: 'Edit',
+        children: [SpectrumMenuEntry(label: 'Undo', onPressed: none)],
+      ),
+    ],
+  ),
+  'context menu': () => const SpectrumContextMenu(
+    entries: [SpectrumMenuEntry(label: 'Rename', onPressed: none)],
+    child: SpectrumCard(title: Text('Harbour film'), onPressed: none),
+  ),
+  'swipe actions': () => const SpectrumSwipeActions(
+    endActions: [
+      SpectrumSwipeAction(
+        label: 'Delete',
+        isDestructiveAction: true,
+        onPressed: none,
+        leading: SpectrumIcon(SpectrumIcons.delete),
+      ),
+    ],
+    child: SpectrumListTile(title: Text('Swipe me')),
+  ),
+  'reorderable list': () => SpectrumReorderableList<String>(
+    items: const ['Research', 'Design', 'Review'],
+    labelOf: (item) => item,
+    onReorder: (from, to) {},
+  ),
+  'carousel': () => SizedBox(
+    height: 200,
+    child: SpectrumCarousel(
+      semanticLabel: 'Pictures',
+      itemCount: 3,
+      itemBuilder: (context, index) => ColoredBox(
+        color: const Color(0xFF8AA9D6),
+        child: Center(
+          child: Text(
+            'Picture ${index + 1}',
+            style: const TextStyle(color: Color(0xFF000000)),
+          ),
+        ),
+      ),
+    ),
+  ),
+  'code field': () => const SpectrumOtpField(
+    labelText: 'Code',
+    helperText: 'We sent it by email',
+  ),
+  'tag input': () => const SpectrumTagInput<String>(
+    labelText: 'Kinds',
+    values: ['Film', 'Print'],
+    options: ['Web', 'Map'],
+    onChanged: any,
+  ),
+  'swap and rows': () => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SpectrumSwap<int>(value: 1, builder: (context, value) => Text('$value')),
+      SpectrumAnimatedRows<String>(
+        items: const ['Reading', 'Writing'],
+        itemBuilder: (context, item) => Text(item),
+      ),
+    ],
+  ),
+  'navigation bar': () => const SpectrumNavigationBar(
+    destinations: places,
+    selectedIndex: 0,
+    onDestinationSelected: any,
+  ),
+  'side navigation': () => const SizedBox(
+    height: 260,
+    child: SpectrumSideNavigation(
+      destinations: places,
+      selectedIndex: 1,
+      onDestinationSelected: any,
+      header: Padding(
+        padding: EdgeInsetsDirectional.only(start: 12),
+        child: Text('Stint'),
+      ),
+      footer: Text('Ada Lovelace'),
+    ),
+  ),
+  'collapsed side navigation': () => const SizedBox(
+    height: 200,
+    child: SpectrumSideNavigation(
+      destinations: places,
+      selectedIndex: 1,
+      isCollapsed: true,
+      onDestinationSelected: any,
+    ),
+  ),
+  'app bar': () => const SpectrumAppBar(
+    title: Text('Harbour film'),
+    actions: [
+      SpectrumActionButton.icon(
+        onPressed: none,
+        quiet: true,
+        icon: SpectrumIcon(SpectrumIcons.more),
+        semanticLabel: 'More',
+      ),
+    ],
+  ),
+  'floating action buttons': () => const Wrap(
+    spacing: 12,
+    children: [
+      SpectrumFloatingActionButton(
+        icon: SpectrumIcon(SpectrumIcons.add),
+        onPressed: none,
+        semanticLabel: 'New project',
+      ),
+      SpectrumFloatingActionButton(
+        icon: SpectrumIcon(SpectrumIcons.add),
+        label: Text('New project'),
+        onPressed: none,
+      ),
+    ],
+  ),
+  'sheets': () => const Column(
+    spacing: 16,
+    children: [
+      SpectrumSheet(
+        title: Text('Filter'),
+        onClose: none,
+        actions: [SpectrumButton(onPressed: none, child: Text('Show 12'))],
+        child: Text('Only what is open'),
+      ),
+      SizedBox(
+        height: 220,
+        child: SpectrumSideSheet(
+          title: Text('Details'),
+          onClose: none,
+          child: Text('Six minutes, for the museum'),
+        ),
+      ),
     ],
   ),
 };
