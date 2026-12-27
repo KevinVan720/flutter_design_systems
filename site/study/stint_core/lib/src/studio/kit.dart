@@ -389,6 +389,33 @@ abstract class StudioKit {
     required List<Widget> rows,
   });
 
+  /// The head of a part of a project's facts, with an [act] at the end of its
+  /// line. The [next] part is set off from the one over it.
+  Widget factsHead(
+    BuildContext context,
+    String title, {
+    Widget? act,
+    bool next = false,
+  }) {
+    final name = Text(title, style: text(context).name);
+    return next
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              line(context),
+              SizedBox(height: between(16)),
+              name,
+            ],
+          )
+        : Row(
+            children: [
+              Expanded(child: Semantics(header: true, child: name)),
+              ?act,
+            ],
+          );
+  }
+
   /// A line over lists: what is in them, and a button at its end.
   Widget over(Widget words, Widget act) => Row(
     spacing: along(12),

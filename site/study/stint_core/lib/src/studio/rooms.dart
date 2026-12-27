@@ -165,22 +165,16 @@ class RoomFacts extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(w.aboutIt, style: text.name),
-                ),
-              ),
-              kit.signButton(
-                context,
-                StudioSign.edit,
-                w.editProject,
-                () => context.host.editProject(project),
-                small: true,
-              ),
-            ],
+          kit.factsHead(
+            context,
+            w.aboutIt,
+            act: kit.signButton(
+              context,
+              StudioSign.edit,
+              w.editProject,
+              () => context.host.editProject(project),
+              small: true,
+            ),
           ),
           SizedBox(height: kit.down(6)),
           Text(
@@ -207,9 +201,7 @@ class RoomFacts extends StatelessWidget {
             ),
           ],
           SizedBox(height: kit.between(18)),
-          kit.line(context),
-          SizedBox(height: kit.between(16)),
-          Text(w.hoursSeries, style: text.name),
+          kit.factsHead(context, w.hoursSeries, next: true),
           SizedBox(height: kit.down(10)),
           HoursOf(project, people: true),
           if (helped > 0)
