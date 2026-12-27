@@ -144,13 +144,14 @@ class SpectrumPart {
       look.padding(direction) ?? own.resolve(direction);
 
   /// The pointer's shape over it: an arrow, as over every control of
-  /// Spectrum's, unless a style gives another.
+  /// Spectrum's, and a hand over what [isLink], unless a style gives another.
   static MouseCursor cursor(
     List<SpectrumStyle?> layers, {
     bool enabled = true,
+    bool isLink = false,
   }) =>
       RawStyleOf(layers, {if (!enabled) WidgetState.disabled}).mouseCursor ??
-      SystemMouseCursors.basic;
+      (isLink && enabled ? SystemMouseCursors.click : SystemMouseCursors.basic);
 
   /// A piece with [own] as this part's face, which sinks under a press unless
   /// it does not [sinks].

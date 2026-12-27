@@ -32,6 +32,7 @@ class SpectrumColors with Diagnosticable {
     required this.body,
     required this.subdued,
     required this.detail,
+    required this.neutral,
     required this.disabled,
     required this.disabledFill,
     required this.line,
@@ -75,6 +76,7 @@ class SpectrumColors with Diagnosticable {
       body: gray[800],
       subdued: gray[700],
       detail: gray[600],
+      neutral: gray[isDark ? 500 : 700],
       disabled: gray[400],
       disabledFill: gray[100],
       line: gray[300],
@@ -127,6 +129,9 @@ class SpectrumColors with Diagnosticable {
 
   /// The smallest words.
   final Color detail;
+
+  /// What fills a badge or a box that says nothing in particular.
+  final Color neutral;
 
   /// Words of what is off.
   final Color disabled;
@@ -189,6 +194,7 @@ class SpectrumColors with Diagnosticable {
     body: gray[1000],
     subdued: gray[900],
     detail: gray[800],
+    neutral: gray[isDark ? 400 : 800],
     disabled: gray[600],
     line: gray[600],
     focus: accent[isDark ? 1100 : 1000],
@@ -210,6 +216,7 @@ class SpectrumColors with Diagnosticable {
     Color? body,
     Color? subdued,
     Color? detail,
+    Color? neutral,
     Color? disabled,
     Color? disabledFill,
     Color? line,
@@ -231,6 +238,7 @@ class SpectrumColors with Diagnosticable {
     body: body ?? this.body,
     subdued: subdued ?? this.subdued,
     detail: detail ?? this.detail,
+    neutral: neutral ?? this.neutral,
     disabled: disabled ?? this.disabled,
     disabledFill: disabledFill ?? this.disabledFill,
     line: line ?? this.line,
@@ -258,6 +266,7 @@ class SpectrumColors with Diagnosticable {
       body: c(a.body, b.body),
       subdued: c(a.subdued, b.subdued),
       detail: c(a.detail, b.detail),
+      neutral: c(a.neutral, b.neutral),
       disabled: c(a.disabled, b.disabled),
       disabledFill: c(a.disabledFill, b.disabledFill),
       line: c(a.line, b.line),
@@ -282,6 +291,7 @@ class SpectrumColors with Diagnosticable {
     body,
     subdued,
     detail,
+    neutral,
     disabled,
     disabledFill,
     line,

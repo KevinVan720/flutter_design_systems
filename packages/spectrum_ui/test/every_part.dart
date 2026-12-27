@@ -191,6 +191,108 @@ final Map<String, Widget Function()> everyPart = {
       SpectrumProgressCircle(),
     ],
   ),
+  'links': () => const Wrap(
+    spacing: 16,
+    children: [
+      SpectrumLink(onPressed: none, child: Text('Read the guide')),
+      SpectrumLink(
+        onPressed: none,
+        quiet: true,
+        secondary: true,
+        child: Text('All projects'),
+      ),
+    ],
+  ),
+  'badges': () => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      for (final fill in SpectrumBadgeFill.values)
+        for (final tone in SpectrumTone.values)
+          SpectrumBadge(tone: tone, fillStyle: fill, child: const Text('Late')),
+      const SpectrumStatusLight(
+        tone: SpectrumTone.positive,
+        child: Text('On time'),
+      ),
+      const SpectrumStatusLight(child: Text('Paused')),
+      const SpectrumNotificationBadge(
+        count: 12,
+        child: SpectrumIcon(SpectrumIcons.bell),
+      ),
+    ],
+  ),
+  'avatars': () => const SpectrumAvatarGroup(
+    max: 2,
+    size: 32,
+    labelText: 'Four people',
+    children: [
+      SpectrumAvatar(initials: 'AL', size: 32),
+      SpectrumAvatar(initials: 'MK', size: 32, hue: SpectrumHue.purple),
+      SpectrumAvatar(size: 32),
+      SpectrumAvatar(size: 32),
+    ],
+  ),
+  'tags': () => const SpectrumTagGroup(
+    labelText: 'Kinds',
+    helperText: 'Used by the search',
+    children: [
+      SpectrumTag(label: Text('Film'), selected: true, onSelected: any),
+      SpectrumTag(label: Text('Print'), selected: false, onSelected: any),
+      SpectrumTag(label: Text('Web'), onRemoved: none),
+      SpectrumTag(label: Text('Map'), selected: true, onRemoved: none),
+      SpectrumTag(label: Text('Sound')),
+    ],
+  ),
+  'meter': () => const SpectrumMeter(
+    labelText: 'Storage',
+    value: 0.82,
+    high: 0.8,
+    optimum: 0,
+  ),
+  'tooltip': () => const SpectrumTooltip(
+    message: 'Change the words',
+    child: SpectrumActionButton.icon(
+      onPressed: none,
+      icon: SpectrumIcon(SpectrumIcons.edit),
+      semanticLabel: 'Edit',
+    ),
+  ),
+  'number field': () => const SpectrumNumberField(
+    labelText: 'Hours',
+    value: 12,
+    suffix: Text('h'),
+    onChanged: any,
+  ),
+  'combo box': () => const SpectrumComboBox<String>(
+    labelText: 'City',
+    options: ['Lisbon', 'Lyon', 'Turin'],
+    value: 'Lyon',
+    onSelected: any,
+  ),
+  'password field': () => const SpectrumPasswordField(labelText: 'Password'),
+  'inline alerts': () => Column(
+    spacing: 12,
+    children: [
+      for (final fill in SpectrumAlertFill.values)
+        for (final tone in SpectrumTone.values)
+          SpectrumInlineAlert(
+            tone: tone,
+            fillStyle: fill,
+            title: const Text('Your trial ends on Friday'),
+            message: const Text('Choose a plan to keep the reports.'),
+            onDismiss: tone == SpectrumTone.neutral ? none : null,
+          ),
+    ],
+  ),
+  'keys and dividers': () => const Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 8,
+    children: [
+      SpectrumKbd(label: '⌘K'),
+      SpectrumDivider(),
+      SpectrumDivider(size: SpectrumDividerSize.l),
+    ],
+  ),
 };
 
 /// Each part that opens over the page, by its name.

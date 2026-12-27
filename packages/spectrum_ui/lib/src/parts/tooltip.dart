@@ -1,0 +1,205 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../surface/face.dart';
+import '../surface/surface.dart';
+import '../theme/scale.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'common.dart';
+import 'opening.dart';
+
+/// A word or two about a control, black, while a pointer rests on it or the
+/// keyboard's focus is on it. A finger sees it on a long press.
+///
+/// ```dart
+/// SpectrumTooltip(
+///   message: 'Change the words',
+///   child: SpectrumActionButton.icon(
+///     onPressed: edit,
+///     icon: const SpectrumIcon(SpectrumIcons.edit),
+///     semanticLabel: 'Edit',
+///   ),
+/// )
+/// ```
+///
+/// {@category Overlays}
+class SpectrumTooltip extends StatelessWidget {
+  /// Tells [message] about [child].
+  const SpectrumTooltip({
+    super.key,
+    this.message,
+    this.richMessage,
+    this.side = RawPopoverSide.above,
+    this.wait = const Duration(milliseconds: 1500),
+    this.style,
+    required this.child,
+  }) : assert(
+         message != null || richMessage != null,
+         'A tooltip needs a message or a richMessage.',
+       );
+
+  /// The words; a screen reader says them too.
+  final String? message;
+
+  /// Other content, in place of the words.
+  final Widget? richMessage;
+
+  /// Where it stands; across the control where there is no room.
+  final RawPopoverSide side;
+
+  /// How long a pointer has to rest on the control.
+  final Duration wait;
+
+  /// Its look over [SpectrumThemeData.tooltipStyle]: the box, the words, the
+  /// corner and the padding.
+  final SpectrumStyle? style;
+
+  /// The control.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: RawTooltipPlacement(
+      placement: RawPopoverPlacement(
+        side: side,
+        align: RawPopoverAlign.center,
+        gap: 4,
+        margin: 12,
+        matchAnchorWidth: false,
+        maxWidth: 170,
+        preferredExtent: 48,
+      ),
+      builder: (context, position) => RawTooltip(
+        semanticsTooltip: message ?? '',
+        hoverDelay: wait,
+        positionDelegate: position,
+        tooltipBuilder: _build,
+        child: RawTooltipFocusTrigger(child: child),
+      ),
+    ),
+  );
+
+  Widget _build(BuildContext context, Animation<double> animation) {
+    final part = SpectrumPart(
+      context,
+      [style, SpectrumTheme.of(context).tooltipStyle],
+      const {},
+      size: SpectrumSize.s,
+    );
+    final c = part.colors;
+    final fill = part.look.backgroundColor ?? c.body;
+    final at = RawTooltipPlacement.sideOf(context) ?? side;
+    final ltr = part.direction == TextDirection.ltr;
+    // How far the tip of the arrow stands out of the box.
+    const tip = 5.0;
+    final room = part.edge;
+    return SpectrumOpening(
+      animation: animation,
+      from: switch (at) {
+        RawPopoverSide.above => const Offset(0, 4),
+        RawPopoverSide.below => const Offset(0, -4),
+        RawPopoverSide.start => Offset(ltr ? 4 : -4, 0),
+        RawPopoverSide.end => Offset(ltr ? -4 : 4, 0),
+      },
+      child: CustomPaint(
+        painter: _Arrow(at, fill, leftToRight: ltr),
+        child: Padding(
+          padding: switch (at) {
+            RawPopoverSide.above => const EdgeInsets.only(bottom: tip),
+            RawPopoverSide.below => const EdgeInsets.only(top: tip),
+            RawPopoverSide.start => EdgeInsets.only(
+              right: ltr ? tip : 0,
+              left: ltr ? 0 : tip,
+            ),
+            RawPopoverSide.end => EdgeInsets.only(
+              left: ltr ? tip : 0,
+              right: ltr ? 0 : tip,
+            ),
+          },
+          child: SpectrumSurface(
+            face: SpectrumFace(
+              fill: fill,
+              line: part.look.sideColor,
+              radius: part.corners.control,
+              corners: part.look.borderRadius?.resolve(part.direction),
+            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: part.px(160),
+                minHeight: part.height,
+              ),
+              child: Padding(
+                padding: part.padding(
+                  EdgeInsets.symmetric(
+                    horizontal: room,
+                    vertical: (part.height - part.line) / 2,
+                  ),
+                ),
+                child: DefaultTextStyle(
+                  style: part.text(part.words, part.ink(c.gray[25])),
+                  child: richMessage ?? Text(message!),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// The small triangle that points at the control, with a rounded tip.
+class _Arrow extends CustomPainter {
+  const _Arrow(this.side, this.color, {required this.leftToRight});
+
+  final RawPopoverSide side;
+  final Color color;
+  final bool leftToRight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(-5, 0)
+      ..lineTo(-0.707, 4.293)
+      ..cubicTo(-0.317, 4.683, 0.317, 4.683, 0.707, 4.293)
+      ..lineTo(5, 0)
+      ..close();
+    final atEnd = switch (side) {
+      RawPopoverSide.start => leftToRight,
+      RawPopoverSide.end => !leftToRight,
+      _ => false,
+    };
+    final (place, turn) = switch (side) {
+      RawPopoverSide.above => (Offset(size.width / 2, size.height - 5), 0.0),
+      RawPopoverSide.below => (Offset(size.width / 2, 5), math.pi),
+      _ =>
+        atEnd
+            ? (Offset(size.width - 5, size.height / 2), -math.pi / 2)
+            : (Offset(5, size.height / 2), math.pi / 2),
+    };
+    canvas
+      ..save()
+      ..translate(place.dx, place.dy)
+      ..rotate(turn)
+      ..drawPath(path, Paint()..color = color)
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_Arrow old) =>
+      old.side != side || old.color != color || old.leftToRight != leftToRight;
+}

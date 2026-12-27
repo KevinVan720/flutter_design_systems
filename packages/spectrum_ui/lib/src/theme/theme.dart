@@ -5,19 +5,27 @@ import 'package:ui_core/ui_core.dart';
 import '../icons/icons.dart';
 import '../parts/action_button.dart';
 import '../parts/action_group.dart';
+import '../parts/avatar.dart';
+import '../parts/badge.dart';
 import '../parts/button.dart';
 import '../parts/card.dart';
 import '../parts/choices.dart';
 import '../parts/dialog.dart';
+import '../parts/inline_alert.dart';
+import '../parts/link.dart';
 import '../parts/list.dart';
 import '../parts/menu.dart';
+import '../parts/meter.dart';
 import '../parts/picker.dart';
 import '../parts/popover.dart';
 import '../parts/progress.dart';
 import '../parts/segmented_control.dart';
+import '../parts/status_light.dart';
 import '../parts/tabs.dart';
+import '../parts/tag.dart';
 import '../parts/text_field.dart';
 import '../parts/toast.dart';
+import '../parts/tooltip.dart';
 import 'colors.dart';
 import 'palette.dart';
 import 'scale.dart';
@@ -68,6 +76,14 @@ class SpectrumThemeData with Diagnosticable {
     this.listStyle,
     this.listTileStyle,
     this.toastStyle,
+    this.linkStyle,
+    this.badgeStyle,
+    this.statusLightStyle,
+    this.avatarStyle,
+    this.meterStyle,
+    this.tagStyle,
+    this.tooltipStyle,
+    this.inlineAlertStyle,
   }) : glyphs = glyphs ?? spectrumGlyphs;
 
   /// The light look. [accent] is one of Spectrum's hues, or
@@ -100,6 +116,14 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? listStyle,
     SpectrumStyle? listTileStyle,
     SpectrumStyle? toastStyle,
+    SpectrumStyle? linkStyle,
+    SpectrumStyle? badgeStyle,
+    SpectrumStyle? statusLightStyle,
+    SpectrumStyle? avatarStyle,
+    SpectrumStyle? meterStyle,
+    SpectrumStyle? tagStyle,
+    SpectrumStyle? tooltipStyle,
+    SpectrumStyle? inlineAlertStyle,
   }) {
     assert(
       accent == null || accentColor == null,
@@ -140,6 +164,14 @@ class SpectrumThemeData with Diagnosticable {
       listStyle: listStyle,
       listTileStyle: listTileStyle,
       toastStyle: toastStyle,
+      linkStyle: linkStyle,
+      badgeStyle: badgeStyle,
+      statusLightStyle: statusLightStyle,
+      avatarStyle: avatarStyle,
+      meterStyle: meterStyle,
+      tagStyle: tagStyle,
+      tooltipStyle: tooltipStyle,
+      inlineAlertStyle: inlineAlertStyle,
     );
   }
 
@@ -170,6 +202,14 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? listStyle,
     SpectrumStyle? listTileStyle,
     SpectrumStyle? toastStyle,
+    SpectrumStyle? linkStyle,
+    SpectrumStyle? badgeStyle,
+    SpectrumStyle? statusLightStyle,
+    SpectrumStyle? avatarStyle,
+    SpectrumStyle? meterStyle,
+    SpectrumStyle? tagStyle,
+    SpectrumStyle? tooltipStyle,
+    SpectrumStyle? inlineAlertStyle,
   }) {
     assert(
       accent == null || accentColor == null,
@@ -210,6 +250,14 @@ class SpectrumThemeData with Diagnosticable {
       listStyle: listStyle,
       listTileStyle: listTileStyle,
       toastStyle: toastStyle,
+      linkStyle: linkStyle,
+      badgeStyle: badgeStyle,
+      statusLightStyle: statusLightStyle,
+      avatarStyle: avatarStyle,
+      meterStyle: meterStyle,
+      tagStyle: tagStyle,
+      tooltipStyle: tooltipStyle,
+      inlineAlertStyle: inlineAlertStyle,
     );
   }
 
@@ -282,6 +330,30 @@ class SpectrumThemeData with Diagnosticable {
   /// Every toast's in a [SpectrumToaster] look.
   final SpectrumStyle? toastStyle;
 
+  /// Every [SpectrumLink]'s look.
+  final SpectrumStyle? linkStyle;
+
+  /// Every [SpectrumBadge]'s and [SpectrumNotificationBadge]'s look.
+  final SpectrumStyle? badgeStyle;
+
+  /// Every [SpectrumStatusLight]'s look.
+  final SpectrumStyle? statusLightStyle;
+
+  /// Every [SpectrumAvatar]'s look.
+  final SpectrumStyle? avatarStyle;
+
+  /// Every [SpectrumMeter]'s look.
+  final SpectrumStyle? meterStyle;
+
+  /// Every [SpectrumTag]'s look.
+  final SpectrumStyle? tagStyle;
+
+  /// Every [SpectrumTooltip]'s look.
+  final SpectrumStyle? tooltipStyle;
+
+  /// Every [SpectrumInlineAlert]'s look.
+  final SpectrumStyle? inlineAlertStyle;
+
   /// Whether this is the dark look.
   bool get isDark => colors.isDark;
 
@@ -310,6 +382,14 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? listStyle,
     SpectrumStyle? listTileStyle,
     SpectrumStyle? toastStyle,
+    SpectrumStyle? linkStyle,
+    SpectrumStyle? badgeStyle,
+    SpectrumStyle? statusLightStyle,
+    SpectrumStyle? avatarStyle,
+    SpectrumStyle? meterStyle,
+    SpectrumStyle? tagStyle,
+    SpectrumStyle? tooltipStyle,
+    SpectrumStyle? inlineAlertStyle,
   }) => SpectrumThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -334,6 +414,14 @@ class SpectrumThemeData with Diagnosticable {
     listStyle: listStyle ?? this.listStyle,
     listTileStyle: listTileStyle ?? this.listTileStyle,
     toastStyle: toastStyle ?? this.toastStyle,
+    linkStyle: linkStyle ?? this.linkStyle,
+    badgeStyle: badgeStyle ?? this.badgeStyle,
+    statusLightStyle: statusLightStyle ?? this.statusLightStyle,
+    avatarStyle: avatarStyle ?? this.avatarStyle,
+    meterStyle: meterStyle ?? this.meterStyle,
+    tagStyle: tagStyle ?? this.tagStyle,
+    tooltipStyle: tooltipStyle ?? this.tooltipStyle,
+    inlineAlertStyle: inlineAlertStyle ?? this.inlineAlertStyle,
   );
 
   /// Between [a] and [b], for a change of theme that takes a while.
@@ -373,6 +461,14 @@ class SpectrumThemeData with Diagnosticable {
     listStyle,
     listTileStyle,
     toastStyle,
+    linkStyle,
+    badgeStyle,
+    statusLightStyle,
+    avatarStyle,
+    meterStyle,
+    tagStyle,
+    tooltipStyle,
+    inlineAlertStyle,
   ];
 
   @override

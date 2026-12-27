@@ -10,7 +10,9 @@ import '../icons/marks.dart';
 import '../surface/face.dart';
 import '../surface/surface.dart';
 import '../theme/scale.dart';
+import '../theme/shape.dart';
 import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'common.dart';
 
 /// Where a field's name stands.
@@ -618,4 +620,218 @@ class _SpectrumFieldBoxState extends State<SpectrumFieldBox> {
       ),
     );
   }
+}
+
+/// A [SpectrumFieldBox] that finds out by itself whether a pointer is over it
+/// and whether something in it has the focus: for a field of several entries.
+/// Not exported.
+class SpectrumFieldShell extends StatefulWidget {
+  /// A box round [child].
+  const SpectrumFieldShell({
+    super.key,
+    required this.layers,
+    required this.size,
+    this.enabled = true,
+    this.isError = false,
+    this.isMultiline = false,
+    this.padding,
+    this.leading,
+    this.trailing,
+    required this.child,
+  });
+
+  /// Its styles, the first wins.
+  final List<SpectrumStyle?> layers;
+
+  /// How large it is.
+  final SpectrumSize size;
+
+  /// Whether it can be used, and whether what is in it is wrong.
+  final bool enabled, isError;
+
+  /// Whether it holds several lines.
+  final bool isMultiline;
+
+  /// The room at its start and its end.
+  final EdgeInsetsDirectional? padding;
+
+  /// What stands before and after the entries.
+  final Widget? leading, trailing;
+
+  /// The entries.
+  final Widget child;
+
+  @override
+  State<SpectrumFieldShell> createState() => _SpectrumFieldShellState();
+}
+
+class _SpectrumFieldShellState extends State<SpectrumFieldShell> {
+  bool _over = false, _in = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    onEnter: (_) => setState(() => _over = true),
+    onExit: (_) => setState(() => _over = false),
+    child: Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onFocusChange: (on) => setState(() => _in = on),
+      child: SpectrumFieldBox(
+        layers: widget.layers,
+        size: widget.size,
+        isMultiline: widget.isMultiline,
+        states: {
+          if (!widget.enabled) WidgetState.disabled,
+          if (_over && widget.enabled) WidgetState.hovered,
+          if (_in) WidgetState.focused,
+          if (widget.isError || RawInputDecorator.isErrorOf(context))
+            WidgetState.error,
+        },
+        padding: widget.padding,
+        leading: widget.leading,
+        trailing: widget.trailing,
+        child: widget.child,
+      ),
+    ),
+  );
+}
+
+/// How the small grey keys at the end of a field stand: how wide each is, how
+/// far from the next and from the field's end. Not exported.
+({double box, double gap, double end}) spectrumFieldKeys(SpectrumPart part) =>
+    switch (part.size) {
+      SpectrumSize.xs || SpectrumSize.s => (box: part.px(16), gap: 8, end: 2),
+      SpectrumSize.m => (box: part.px(20), gap: 4, end: 4),
+      SpectrumSize.l => (box: part.px(24), gap: 8, end: 6),
+      SpectrumSize.xl => (box: part.px(32), gap: 8, end: 6),
+    };
+
+/// A small grey key at the end of a field: a step up or down, an arrow, a
+/// calendar. What takes its press is as high as the field and reaches to the
+/// next. Not exported.
+class SpectrumFieldKey extends StatelessWidget {
+  /// A key that shows [sign].
+  const SpectrumFieldKey({
+    super.key,
+    required this.sign,
+    required this.states,
+    required this.size,
+  });
+
+  /// What is on it.
+  final Widget sign;
+
+  /// Its states.
+  final Set<WidgetState> states;
+
+  /// How large its field is.
+  final SpectrumSize size;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = SpectrumPart(context, const [], states, size: size);
+    final c = part.colors;
+    final (:box, :gap, :end) = spectrumFieldKeys(part);
+    final ink = part.isDisabled ? c.disabled : part.inkOwn;
+    return SizedBox(
+      width: box + math.min(gap / 2, end) * 2,
+      height: part.height - 4,
+      child: Center(
+        child: SpectrumSink(
+          pressed: part.isPressed,
+          child: SpectrumSurface(
+            face: SpectrumFace(
+              fill: part.isDisabled ? c.disabledFill : part.step(c.gray, 100),
+              radius: SpectrumCorners.at(part.corners.box, size),
+              focus: part.isFocused,
+            ),
+            child: SizedBox.square(
+              dimension: box,
+              child: Center(
+                child: IconTheme.merge(
+                  data: IconThemeData(
+                    color: ink,
+                    size: part.px(14),
+                    applyTextScaling: false,
+                  ),
+                  child: sign,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The room between a field's end and its last [SpectrumFieldKey]. Not exported.
+double spectrumFieldKeysEnd(SpectrumPart part) {
+  final (box: _, :gap, :end) = spectrumFieldKeys(part);
+  return end - math.min(gap / 2, end);
+}
+
+/// A plus, or a minus, for a [SpectrumFieldKey]. Not exported.
+class SpectrumStepMark extends StatelessWidget {
+  /// The mark for a field of [size].
+  const SpectrumStepMark({super.key, required this.isPlus, required this.size});
+
+  /// Whether it is a plus.
+  final bool isPlus;
+
+  /// How large the field is.
+  final SpectrumSize size;
+
+  @override
+  Widget build(BuildContext context) {
+    final (mark, width) = switch (size) {
+      SpectrumSize.xs || SpectrumSize.s => (SpectrumMarks.dash75, 8.0),
+      SpectrumSize.m => (SpectrumMarks.dash100, 10.0),
+      SpectrumSize.l => (SpectrumMarks.dash200, 12.0),
+      SpectrumSize.xl => (SpectrumMarks.dash300, 14.0),
+    };
+    final scale = SpectrumTheme.of(context).textTheme.scale.factor;
+    final dash = SpectrumMark(
+      mark,
+      width: width * scale,
+      color: IconTheme.of(context).color!,
+    );
+    if (!isPlus) return dash;
+    return Stack(
+      children: [
+        dash,
+        RotatedBox(quarterTurns: 1, child: dash),
+      ],
+    );
+  }
+}
+
+/// The arrow of a field that opens a menu. Not exported.
+class SpectrumOpenMark extends StatelessWidget {
+  /// The arrow for a field of [size].
+  const SpectrumOpenMark({super.key, required this.size});
+
+  /// How large the field is.
+  final SpectrumSize size;
+
+  @override
+  Widget build(BuildContext context) => RotatedBox(
+    quarterTurns: 1,
+    child: SpectrumMark(
+      switch (size) {
+        SpectrumSize.xs || SpectrumSize.s => SpectrumMarks.chevron75,
+        SpectrumSize.m => SpectrumMarks.chevron100,
+        SpectrumSize.l => SpectrumMarks.chevron200,
+        SpectrumSize.xl => SpectrumMarks.chevron300,
+      },
+      width:
+          switch (size) {
+            SpectrumSize.xl => 14.0,
+            SpectrumSize.l => 12.0,
+            _ => 10.0,
+          } *
+          SpectrumTheme.of(context).textTheme.scale.factor,
+      color: IconTheme.of(context).color!,
+    ),
+  );
 }

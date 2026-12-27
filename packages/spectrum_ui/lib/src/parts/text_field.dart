@@ -313,9 +313,14 @@ class _SpectrumTextFieldState extends State<SpectrumTextField> {
       states: details.states,
       size: size,
       isMultiline: !oneLine,
-      padding: suffix is SpectrumFieldButton
-          ? EdgeInsetsDirectional.only(start: part.edge)
-          : null,
+      padding: switch (suffix) {
+        SpectrumFieldButton() => EdgeInsetsDirectional.only(start: part.edge),
+        SpectrumFieldKeySlot() => EdgeInsetsDirectional.only(
+          start: part.edge,
+          end: spectrumFieldKeysEnd(part),
+        ),
+        _ => null,
+      },
       leading: switch (widget.prefix) {
         final before? => Padding(
           padding: EdgeInsetsDirectional.only(end: part.gap),
@@ -325,7 +330,7 @@ class _SpectrumTextFieldState extends State<SpectrumTextField> {
       },
       trailing: switch (suffix) {
         null => null,
-        SpectrumFieldButton() => suffix,
+        SpectrumFieldButton() || SpectrumFieldKeySlot() => suffix,
         _ => Padding(
           padding: EdgeInsetsDirectional.only(start: part.gap),
           child: beside(suffix),
@@ -400,7 +405,7 @@ class SpectrumFieldButton extends StatelessWidget {
     this.isSelected,
     this.size,
     this.style,
-  });
+  }) : _isInTag = false;
 
   /// A cross that clears the field.
   const SpectrumFieldButton.clear({
@@ -410,7 +415,19 @@ class SpectrumFieldButton extends StatelessWidget {
     this.size,
     this.style,
   }) : icon = null,
-       isSelected = null;
+       isSelected = null,
+       _isInTag = false;
+
+  const SpectrumFieldButton._inTag({
+    required this.semanticLabel,
+    required this.onPressed,
+    required this.size,
+    required this.style,
+  }) : icon = null,
+       isSelected = null,
+       _isInTag = true;
+
+  final bool _isInTag;
 
   /// The icon; a cross when null.
   final Widget? icon;
@@ -457,7 +474,7 @@ class SpectrumFieldButton extends StatelessWidget {
             focusGap: -4,
           ),
           child: SizedBox.square(
-            dimension: part.height - 2,
+            dimension: _isInTag ? part.height : part.height - 2,
             child: Center(
               child: sign == null
                   ? SpectrumMark(
@@ -496,4 +513,125 @@ class SpectrumFieldButton extends StatelessWidget {
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed));
   }
+}
+
+/// The cross at the end of a tag. Not exported.
+Widget spectrumTagCross({
+  required String semanticLabel,
+  required VoidCallback? onPressed,
+  required SpectrumSize size,
+  required SpectrumStyle? style,
+}) => SpectrumFieldButton._inTag(
+  semanticLabel: semanticLabel,
+  onPressed: onPressed,
+  size: size,
+  style: style,
+);
+
+/// Only the text of a field, for one with keys or several entries in a box of
+/// its own. Not exported.
+class SpectrumEntry extends StatelessWidget {
+  /// The entry.
+  const SpectrumEntry({
+    super.key,
+    required this.layers,
+    required this.size,
+    this.controller,
+    this.focusNode,
+    this.keyboardType,
+    this.textInputAction,
+    this.inputFormatters,
+    this.onChanged,
+    this.onSubmitted,
+    this.onEditingComplete,
+    this.hintText,
+    this.enabled = true,
+    this.autofocus = false,
+    this.semanticLabel,
+  });
+
+  /// The field's styles, the first wins.
+  final List<SpectrumStyle?> layers;
+
+  /// How large the field is.
+  final SpectrumSize size;
+
+  /// Its text.
+  final TextEditingController? controller;
+
+  /// Its focus.
+  final FocusNode? focusNode;
+
+  /// The keyboard it asks for.
+  final TextInputType? keyboardType;
+
+  /// The key at the keyboard's end.
+  final TextInputAction? textInputAction;
+
+  /// What may be typed.
+  final List<TextInputFormatter>? inputFormatters;
+
+  /// Called with the text as it changes, and on Enter.
+  final ValueChanged<String>? onChanged, onSubmitted;
+
+  /// Called as the entry is done.
+  final VoidCallback? onEditingComplete;
+
+  /// Words in the empty entry.
+  final String? hintText;
+
+  /// Whether it can be used, and takes the focus as the page opens.
+  final bool enabled, autofocus;
+
+  /// Its name for a screen reader.
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = SpectrumPart(context, layers, {
+      if (!enabled) WidgetState.disabled,
+    }, size: size);
+    final words = part.text(part.words, part.ink(part.inkOwn));
+    final entry = RawTextField(
+      controller: controller,
+      focusNode: focusNode,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      inputFormatters: inputFormatters,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      onEditingComplete: onEditingComplete,
+      hintText: hintText,
+      enabled: enabled,
+      autofocus: autofocus,
+      style: words,
+      cursorColor: part.ink(part.colors.body),
+      cursorWidth: 1,
+      builder: (context, details) => Padding(
+        // As high as the field, so that a press anywhere in it writes.
+        padding: EdgeInsets.symmetric(vertical: (part.height - part.line) / 2),
+        child: spectrumEntry(
+          details,
+          part,
+          words,
+          hintText: hintText,
+          oneLine: true,
+        ),
+      ),
+    );
+    final name = semanticLabel;
+    return name == null ? entry : Semantics(label: name, child: entry);
+  }
+}
+
+/// Marks a [SpectrumFieldKey] given as a text field's suffix. Not exported.
+class SpectrumFieldKeySlot extends StatelessWidget {
+  /// [child] at the field's end.
+  const SpectrumFieldKeySlot({super.key, required this.child});
+
+  /// The key.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
 }
