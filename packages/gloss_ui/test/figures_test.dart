@@ -14,6 +14,7 @@ void main() {
     ),
     loadFonts: glossLoadFonts,
     parts: {
+      'one-time code': () => const GlossOtpField(semanticLabel: 'Code'),
       'line chart': () => const GlossLineChart(
         labels: ['Mon', 'Tue', 'Wed'],
         series: [
