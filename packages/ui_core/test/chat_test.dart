@@ -281,7 +281,10 @@ void main() {
     expect(message.label, 'You, Hi, Not sent');
     // Once: a button, and no action beside it.
     expect(actionsOf(message), isEmpty);
-    SemanticsNode button() => inside(tester).single;
+    // What else can be pressed in it is there too, and no words of its own.
+    expect(inside(tester).map((node) => node.label), ['Details', 'Try again']);
+    SemanticsNode button() =>
+        inside(tester).singleWhere((node) => node.label == 'Try again');
     expect(
       button(),
       matchesSemantics(
@@ -326,7 +329,7 @@ void main() {
         status: RawChatStatus.sent,
       ),
     );
-    expect(inside(tester), isEmpty);
+    expect(inside(tester).map((node) => node.label), ['Details']);
     expect(
       tester.getSemantics(find.byType(RawChatMessage)).label,
       'You, Hi, Sent',
@@ -334,7 +337,7 @@ void main() {
     expect(actionsOf(message), isEmpty);
     // Failed with nothing to call: no button either.
     await tester.pumpWidget(failed(onRetry: null, builder: bubble));
-    expect(inside(tester), isEmpty);
+    expect(inside(tester).map((node) => node.label), ['Details']);
     handle.dispose();
   });
 
@@ -433,8 +436,8 @@ void main() {
       actionsOf(tester.getSemantics(find.byType(RawChatMessage))),
       isEmpty,
     );
-    final button = inside(tester).single;
-    expect(button.label, 'Try again');
+    final button = inside(tester)
+        .singleWhere((node) => node.label == 'Try again');
     semanticsOwner().performAction(button.id, SemanticsAction.tap);
     expect((retried, ticks), (1, 1));
     handle.dispose();
@@ -635,5 +638,33 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a screen reader reaches what can be pressed in a message, and '
+      'hears its words once', (tester) async {
+    var opened = 0;
+    await tester.pumpWidget(
+      harness(
+        RawChatMessage(
+          side: RawChatSide.incoming,
+          sender: 'Ana',
+          text: 'See the plan',
+          builder: (context, details) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('See the plan'),
+              RawButton(
+                onPressed: () => opened++,
+                builder: (context, states, _) => const Text('Open plan.pdf'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.semantics.byLabel('Ana, See the plan'), findsOne);
+    expect(find.semantics.byLabel('See the plan'), findsNothing);
+    tester.semantics.tap(find.semantics.byLabel('Open plan.pdf'));
+    expect(opened, 1);
   });
 }
