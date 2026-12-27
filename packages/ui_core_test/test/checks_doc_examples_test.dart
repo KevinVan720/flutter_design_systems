@@ -7,6 +7,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/avatar_group.dart';
+import 'package:ui_core_test/figures.dart';
 import 'package:ui_core_test/guidelines.dart';
 import 'package:ui_core_test/large_parts.dart';
 import 'package:ui_core_test/small_parts.dart';
@@ -620,6 +621,44 @@ void _avatarGroup() {
   );
 }
 
+/// A full part of a line.
+class PlannerMeter extends StatelessWidget {
+  /// A meter that is [value] full, from 0 to 1.
+  const PlannerMeter({super.key, required this.value});
+
+  /// How full it is.
+  final double value;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(RawWidgetsLocalizations.of(context).formatPercent(value));
+}
+
+/// A number on a mark.
+class PlannerBadge extends StatelessWidget {
+  /// A badge that says [count].
+  const PlannerBadge({super.key, required this.count});
+
+  /// How many there are.
+  final int count;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(RawWidgetsLocalizations.of(context).formatDecimal(count));
+}
+
+/// The figures library's example.
+void _figures() {
+  testFigures(
+    app: (child, {required brightness, required locale}) =>
+        PlannerApp(brightness: brightness, locale: locale, home: child),
+    parts: {
+      'meter': () => const PlannerMeter(value: .4),
+      'badge': () => const PlannerBadge(count: 12),
+    },
+  );
+}
+
 /// A page with a bar over it.
 class PlannerPage extends StatelessWidget {
   /// A page.
@@ -703,6 +742,7 @@ void main() {
     expect(_largeParts, isNotNull);
     expect(_avatarGroup, isNotNull);
     expect(_statusBar, isNotNull);
+    expect(_figures, isNotNull);
     expect(_testerChecks, isNotNull);
   });
 
