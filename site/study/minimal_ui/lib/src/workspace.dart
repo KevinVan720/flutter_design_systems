@@ -251,7 +251,9 @@ class _WorkspaceState extends State<_Workspace> {
                   border: Border.all(
                     color: focused ? t.ring : t.background.withValues(alpha: 0),
                   ),
-                  borderRadius: BorderRadius.circular(5),
+                  borderRadius: BorderRadius.circular(
+                    t.shapeScheme.corners.small,
+                  ),
                 ),
                 child: side
                     ? Row(
