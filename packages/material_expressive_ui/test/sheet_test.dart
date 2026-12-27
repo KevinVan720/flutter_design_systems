@@ -846,7 +846,6 @@ void main() {
           .toRadixString(16),
       reason: 'the ring round the bar',
     );
-    // Drawn pixels are the rasterizer's, as a golden's: macOS runs it.
   });
 
   testWidgets('Android: predictive back scales the sheet by the Compose '

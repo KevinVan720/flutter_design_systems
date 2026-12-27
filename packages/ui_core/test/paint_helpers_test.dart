@@ -1,7 +1,7 @@
 // The paint helpers: a design system's own style slots (RawStyleSlot), glyphs
 // drawn as characters (RawGlyphs.text), a corner style per corner
 // (RawCornerStyles), dashed borders (RawDashedBorder), lit edges (RawLitEdge)
-// and patterns (RawPattern, RawPatternDecoration). The pixel goldens are
+// and patterns (RawPattern, RawPatternDecoration). What is drawn is read as
 // character maps: each pixel the key of its nearest colour.
 import 'dart:math' as math;
 import 'dart:ui' as ui;

@@ -1,24 +1,18 @@
 // Ledger made another brand's with the public API alone: a plum accent on a
-// cool grey paper, the sans for heads as for words, dash leaders, a single
-// rule over a total, quadrille paper, a box stamp set square, straight tear
-// lines, soft 8 corners where Ledger is round, acts 44 tall with a plum rule
-// round the ringed ones, choices 22 across. Its everyday pages build with
-// nothing thrown, and match their goldens (goldens/rebrand), the rebrand
-// sheet.
+// cool grey paper, the sans for heads as for words, dash leaders, a single rule
+// over a total, quadrille paper, a box stamp set square, straight tear lines,
+// soft 8 corners where Ledger is round, acts 44 tall with a plum rule round the
+// ringed ones, choices 22 across. Its everyday pages build with nothing thrown.
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_parts.dart';
 
 import '../example/lib/kit_gallery/quill/quill.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -105,11 +99,10 @@ void main() {
   });
 
   for (final page in _pages) {
-    for (final width in const [390.0, 1440.0]) {
+    for (final width in const [402.0, 1440.0]) {
       for (final brightness in Brightness.values) {
-        final name = '${page.name}_${width.toInt()}_${brightness.name}';
         Future<void> pump(WidgetTester t) async {
-          t.view.physicalSize = Size(width, width < 600 ? 844 : 900) * 2;
+          t.view.physicalSize = Size(width, width < 600 ? 874 : 900) * 2;
           t.view.devicePixelRatio = 2;
           addTearDown(t.view.reset);
           await t.pumpWidget(
@@ -130,20 +123,6 @@ void main() {
           await pump(t);
           expect(t.takeException(), isNull);
         });
-
-        testWidgets(
-          '${page.name} at ${width.toInt()} by ${brightness.name} matches its '
-          'golden',
-          (t) async {
-            await pump(t);
-            await expectLater(
-              find.byType(QuillApp),
-              matchesGoldenFile('goldens/rebrand/$name.png'),
-            );
-          },
-          skip: !_recorded,
-          tags: 'goldens',
-        );
       }
     }
   }

@@ -164,7 +164,6 @@ void main() {
       }
     }
     expect(right, greaterThan(left));
-    // Drawn pixels are the rasterizer's, as a golden's: macOS runs it.
   });
 
   testWidgets('a transparent surface casts its shadow only outside its '

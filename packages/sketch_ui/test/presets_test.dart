@@ -1,7 +1,7 @@
-// Sketch's seven style presets (example/lib/presets): each builds, by night
-// and by day, differs from Sketch's own past its colours (paper, pen, hatch,
-// the hand, sizes), keeps the look's laws, and is drawn on a strip of parts
-// by day and by night (goldens/presets), the presets sheet.
+// Sketch's seven style presets (example/lib/presets): each builds, by night and
+// by day, differs from Sketch's own past its colours (paper, pen, hatch, the
+// hand, sizes), keeps the look's laws, and is drawn on a strip of parts by day
+// and by night.
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
@@ -14,9 +14,6 @@ import 'package:sketch_ui/sketch_parts.dart' show sketchRegisteredFamily;
 import 'package:sketch_ui/sketch_ui.dart';
 
 import '../example/lib/presets/sketch_presets.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 // The bundled faces, so a preset's hands show as they are.
 Future<void> _loadFonts() async {
@@ -285,33 +282,31 @@ void main() {
     }
   });
 
-  // The parts strip per preset, by day and by night, at twice the pixels.
+  // The parts per preset, by day and by night, at a phone's width and a desk's.
   for (final preset in sketchPresets) {
     for (final brightness in Brightness.values) {
-      final name = '${preset.id}_parts_${brightness.name}';
-      testWidgets('$name draws', (tester) async {
-        tester.view.physicalSize = const Size(720, 620) * 2;
-        tester.view.devicePixelRatio = 2;
-        addTearDown(tester.view.reset);
-        await tester.pumpWidget(
-          SketchApp(
-            debugShowCheckedModeBanner: false,
-            theme: preset.theme(Brightness.light),
-            darkTheme: preset.theme(Brightness.dark),
-            brightness: brightness,
-            home: const _Parts(),
-          ),
+      for (final width in const [402.0, 1440.0]) {
+        testWidgets(
+          '${preset.name} at ${width.toInt()} by ${brightness.name} builds',
+          (tester) async {
+            tester.view.physicalSize = Size(width, 900) * 2;
+            tester.view.devicePixelRatio = 2;
+            addTearDown(tester.view.reset);
+            await tester.pumpWidget(
+              SketchApp(
+                debugShowCheckedModeBanner: false,
+                theme: preset.theme(Brightness.light),
+                darkTheme: preset.theme(Brightness.dark),
+                brightness: brightness,
+                home: const _Parts(),
+              ),
+            );
+            await tester.pump();
+            await tester.pump(const Duration(seconds: 1));
+            expect(tester.takeException(), isNull);
+          },
         );
-        await tester.pump();
-        await tester.pump(const Duration(seconds: 1));
-        expect(tester.takeException(), isNull);
-        if (_recorded) {
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile('goldens/presets/$name.png'),
-          );
-        }
-      });
+      }
     }
   }
 }

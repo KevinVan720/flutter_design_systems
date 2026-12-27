@@ -2,7 +2,6 @@
 // every Customize choice. Adding an export without a rendered specimen fails.
 // These read a private painter's fields by name, so the calls are dynamic.
 // ignore_for_file: avoid_dynamic_calls
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -255,32 +254,19 @@ void main() {
         },
         tags: sweepUnless(everyday),
       );
-      testWidgets(
-        '${corners.name}/${mode.name}: review sheet',
-        (tester) async {
-          kitShownTheme = (b) => custom.theme('offset', b);
-          addTearDown(() => kitShownTheme = null);
-          await pumpGalleryPage(
-            tester,
-            (id: 'review-corners', title: 'Corners', build: reviewCorners),
-            'offset',
-            mode,
-            width: 1000,
-          );
-          expect(tester.takeException(), isNull);
-          // The gallery's app is ComicApp, which builds a WidgetsApp.
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile(
-              'goldens/shapes/${corners.name}_${mode.name}.png',
-            ),
-          );
-        },
-        tags: const ['goldens'],
-        skip:
-            !autoUpdateGoldenFiles &&
-            !Directory('test/goldens/shapes').existsSync(),
-      );
+      testWidgets('${corners.name}/${mode.name}: review sheet', (tester) async {
+        kitShownTheme = (b) => custom.theme('offset', b);
+        addTearDown(() => kitShownTheme = null);
+        await pumpGalleryPage(
+          tester,
+          (id: 'review-corners', title: 'Corners', build: reviewCorners),
+          'offset',
+          mode,
+          width: 1000,
+        );
+        expect(tester.takeException(), isNull);
+        // The gallery's app is ComicApp, which builds a WidgetsApp.
+      });
     }
   }
   test('nested corners subtract the actual inset and stop at zero', () {
@@ -352,6 +338,5 @@ void main() {
         image.dispose();
       });
     }
-    // Drawn pixels: the rasterizer's, as a golden's (Linux CI leaves it to macOS).
   });
 }

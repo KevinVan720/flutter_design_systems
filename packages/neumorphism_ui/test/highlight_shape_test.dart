@@ -21,7 +21,7 @@ void _hit() {}
 /// How many washes were checked against a face of their own box.
 var _faced = <String>{};
 
-/// Whether any test checked a press: they read drawn pixels, so they run where the goldens do.
+/// Whether any test checked a press.
 var _sank = false;
 
 final _parts = <String, Widget Function()>{

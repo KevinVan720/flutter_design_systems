@@ -38,7 +38,6 @@ void main() {
         'app-request at ${width.round()}, ${brightness.name}: its selects '
         'closed and open',
         skip: dir == null,
-        // Drawn pixels, the rasterizer's, as a golden's.
 
         (t) async {
           debugDefaultTargetPlatformOverride = TargetPlatform.macOS;

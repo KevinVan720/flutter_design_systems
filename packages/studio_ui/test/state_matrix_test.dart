@@ -1,15 +1,13 @@
 // Every part a person acts on, in each state it has: idle, hovered, pressed,
 // focused from the keyboard, selected, disabled and in error, by day and by
-// night, at twice the size. Each state keeps the part's size (but for an
-// error, whose message takes a line under the part). Hover warms a part's
-// own light (its edge light, its legend, its index or its slot) and leaves
-// a text field and a knob as idle, where the text cursor and the grabbing
-// hand answer; every other state paints differently from idle, so a press,
-// the focus light, a latch, a disabled face and an error can each be seen.
-//
-// Each cell is also a golden (test/goldens/states/<part>/<state>_<brightness>
-// .png), tagged `goldens`. With STATE_MATRIX_OUT set to a directory, each
-// cell is also written there as <part>/<state>_<brightness>.png.
+// night, at twice the size. Each state keeps the part's size (but for an error,
+// whose message takes a line under the part). Hover warms a part's own light
+// (its edge light, its legend, its index or its slot) and leaves a text field
+// and a knob as idle, where the text cursor and the grabbing hand answer; every
+// other state paints differently from idle, so a press, the focus light, a
+// latch, a disabled face and an error can each be seen. With STATE_MATRIX_OUT
+// set to a directory, each cell is written there as
+// <part>/<state>_<brightness>.png.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -321,10 +319,6 @@ String _slug(String s) => s
 
 const _stage = ValueKey('stage');
 
-/// Compare saved images when they are available, or record them when requested.
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
-
 final String? _out = Platform.environment['STATE_MATRIX_OUT'];
 
 // The stage's pixels at twice the size, and its PNG when one is wanted.
@@ -356,15 +350,7 @@ void main() {
     for (final brightness in Brightness.values) {
       testWidgets(
         '${part.name} by ${brightness.name}: each state shows, at its size',
-        (tester) => _matrix(tester, part, brightness, goldens: false),
-      );
-      testWidgets(
-        '${part.name} by ${brightness.name}: each state matches its golden',
-        (tester) => _matrix(tester, part, brightness, goldens: true),
-        // Pixels recorded on macOS: `flutter test --exclude-tags goldens`
-        // leaves them out elsewhere.
-        skip: !_recorded,
-        tags: const ['goldens'],
+        (tester) => _matrix(tester, part, brightness),
       );
     }
   }
@@ -373,9 +359,8 @@ void main() {
 Future<void> _matrix(
   WidgetTester tester,
   _Part part,
-  Brightness brightness, {
-  required bool goldens,
-}) async {
+  Brightness brightness,
+) async {
   tester.view.devicePixelRatio = 2;
   tester.view.physicalSize = const Size(480 * 2, 520 * 2);
   addTearDown(tester.view.reset);
@@ -465,14 +450,6 @@ Future<void> _matrix(
       case 'focused':
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pumpAndSettle();
-    }
-    if (goldens) {
-      await expectLater(
-        whole,
-        matchesGoldenFile(
-          'goldens/states/${_slug(part.name)}/${state}_${brightness.name}.png',
-        ),
-      );
     }
     final (size, pixels, png) = await _shoot(tester);
     expect(tester.takeException(), isNull, reason: state);

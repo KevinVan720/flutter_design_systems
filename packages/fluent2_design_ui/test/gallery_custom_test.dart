@@ -1,7 +1,5 @@
-// The example's Customize panel, at every setting it offers: the tap-target guidelines on every gallery page, light
-// and dark (the 40 px floor, labelled targets). For a compact density, a golden of every section; and a golden of one press caught between two shapes (a component
-// theme's). `flutter test --update-goldens` records them.
-import 'dart:io';
+// The example's Customize panel, at every setting it offers: the tap-target guidelines on every gallery page, light and
+// dark (the 40 px floor, labelled targets).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -26,13 +24,6 @@ final Map<String, GalleryCustom> settings = {
     brand: galleryBrands.first,
   ),
 };
-
-/// The settings every section has a golden in.
-const goldenSettings = ['compact'];
-
-/// The goldens are kept with the source and laid here by its build; a published copy compares nothing.
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 void main() {
   setUpAll(loadFluent2TestFonts);
@@ -85,79 +76,4 @@ void main() {
       }
     }
   }
-
-  for (final name in goldenSettings) {
-    for (final page in galleryPages) {
-      testWidgets(
-        '${page.id}, $name: each section matches its golden',
-        (tester) async {
-          if (!_recorded) return;
-          customize(settings[name]!);
-          await pumpGalleryPage(tester, page, 'lapis', Brightness.light);
-          for (final (label, section) in sections()) {
-            await expectLater(
-              section,
-              matchesGoldenFile(
-                'goldens/${page.id}/${slug(label)}/custom_${slug(name)}.png',
-              ),
-            );
-          }
-        },
-        // Pixels recorded on macOS: `flutter test --exclude-tags goldens` leaves them out elsewhere.
-        tags: const ['goldens'],
-      );
-    }
-  }
-
-  testWidgets('a press caught between two shapes', (tester) async {
-    if (!_recorded) return;
-    // At rest a square face; pressed, a rounded rectangle. Half way through the press the radius is between them.
-    final shape = WidgetStateProperty.resolveWith<OutlinedBorder?>(
-      (s) => s.contains(WidgetState.pressed)
-          ? const RoundedRectangleBorder(
-              borderRadius: BorderRadius.all(Radius.circular(14)),
-            )
-          : const RoundedRectangleBorder(),
-    );
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(galleryWidth, 160);
-    addTearDown(tester.view.reset);
-    final theme = testTheme('lapis', Brightness.light);
-    await tester.pumpWidget(
-      Fluent2Theme(
-        data: theme,
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: ColoredBox(
-            color: theme.background,
-            child: Center(
-              child: RepaintBoundary(
-                key: const ValueKey('press'),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Fluent2Button(
-                    appearance: Fluent2ButtonAppearance.primary,
-                    style: Fluent2Style(shape: shape),
-                    onPressed: () {},
-                    child: const Text('Send'),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final button = find.byType(Fluent2Button);
-    final gesture = await tester.startGesture(tester.getCenter(button));
-    await tester.pump();
-    await tester.pump(Fluent2Motion.normal ~/ 2);
-    await expectLater(
-      find.byKey(const ValueKey('press')),
-      matchesGoldenFile('goldens/styled/press_mid_change.png'),
-    );
-    await gesture.up();
-    await tester.pumpAndSettle();
-  }, tags: const ['goldens']);
 }

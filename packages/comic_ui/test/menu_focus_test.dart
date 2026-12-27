@@ -242,7 +242,6 @@ void main() {
     },
   );
 
-  // Drawn pixels: the rasterizer's, as a golden's. Tagged goldens, so Linux CI leaves them to the macOS goldens job.
   for (final dark in const [false, true]) {
     testWidgets(
       '${dark ? 'by night' : 'by day'} the print is a hard band along the row\'s bottom and end, at least a 2 px '

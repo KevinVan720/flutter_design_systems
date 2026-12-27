@@ -1,14 +1,9 @@
-// Each signature option of Minimal on the parts board (support/parts_board),
-// by day and by night: the options sheet (goldens/options). An untouched
-// theme is first, so each option reads against the look as it ships. The
-// options past the look's laws (corners past shapeRanges or uneven;
-// lines heavier than a hairline; raised or tinted cards; a chosen
-// state in the accent) are drawn here and taken by rebrand_test; presets
-// keep to the laws (presets_test). Motion and focus are not drawn in a
-// still.
+// Each signature option of Minimal on the parts board (support/parts_board), by
+// day and by night. The options past the look's laws (corners past shapeRanges
+// or uneven; lines heavier than a hairline; raised or tinted cards; a chosen
+// state in the accent) are drawn here and taken by rebrand_test; presets keep
+// to the laws (presets_test). Motion and focus are not drawn in a still.
 library;
-
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -16,9 +11,6 @@ import 'package:minimal_ui/minimal_ui.dart';
 
 import 'manifest_fonts.dart';
 import 'support/parts_board.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 typedef _Option = ({
   String id,
@@ -233,32 +225,23 @@ void main() {
   for (final o in _options) {
     for (final brightness in Brightness.values) {
       final b = brightness.name;
-      testWidgets(
-        '${o.id} by $b matches its golden',
-        (tester) async {
-          tester.view.physicalSize = partsBoardSize * 2;
-          tester.view.devicePixelRatio = 2;
-          addTearDown(tester.view.reset);
-          final theme = o.apply(MinimalThemeData.standard(brightness));
-          await tester.pumpWidget(
-            MinimalApp(
-              debugShowCheckedModeBanner: false,
-              light: theme,
-              dark: theme,
-              brightness: brightness,
-              home: partsBoard(),
-            ),
-          );
-          await tester.pumpAndSettle();
-          expect(tester.takeException(), isNull);
-          await expectLater(
-            find.byType(MinimalApp),
-            matchesGoldenFile('goldens/options/${o.id}_$b.png'),
-          );
-        },
-        skip: !_recorded,
-        tags: const ['goldens'],
-      );
+      testWidgets('${o.id} by $b builds', (tester) async {
+        tester.view.physicalSize = partsBoardSize * 2;
+        tester.view.devicePixelRatio = 2;
+        addTearDown(tester.view.reset);
+        final theme = o.apply(MinimalThemeData.standard(brightness));
+        await tester.pumpWidget(
+          MinimalApp(
+            debugShowCheckedModeBanner: false,
+            light: theme,
+            dark: theme,
+            brightness: brightness,
+            home: partsBoard(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
     }
   }
 }

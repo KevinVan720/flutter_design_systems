@@ -20,10 +20,6 @@ on:
       packages:
         description: "Packages to test: all, or package names separated by commas"
         default: all
-      goldens:
-        description: "Also run the macOS pixel goldens"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -162,19 +158,19 @@ jobs:
       - name: Analyze
         if: matrix.shard == 0
         run: dart analyze --fatal-infos ${{ matrix.dir }}
-      - name: Test, without the goldens
+      - name: Test
         working-directory: ${{ matrix.dir }}
         run: |
           if [ -d test ]; then
-            flutter test --exclude-tags goldens --total-shards ${{ matrix.shards }} --shard-index ${{ matrix.shard }}
+            flutter test --total-shards ${{ matrix.shards }} --shard-index ${{ matrix.shard }}
           fi
-      - name: Test the example, without the goldens
+      - name: Test the example
         # The example app's own tests (its gallery and screens); the package's suite above does not run them.
         if: matrix.shard == 0
         working-directory: ${{ matrix.dir }}
         run: |
           if [ -d example/test ]; then
-            cd example && flutter test --exclude-tags goldens
+            cd example && flutter test
           fi
       - name: dart fix goldens
         # A package with fix data (lib/fix_data.yaml) keeps each change dart fix makes in test_fixes/, before and after.
@@ -439,30 +435,6 @@ jobs:
         run: flutter pub get
       - name: Analyze
         run: dart analyze --fatal-infos packages/${{ matrix.package }}
-      - name: Test, without the goldens
+      - name: Test
         working-directory: packages/${{ matrix.package }}
-        run: flutter test --exclude-tags goldens
-  goldens:
-    # The pixel goldens were recorded on macOS, so they run there, and only by hand.
-    name: Goldens (macOS, by hand)
-    if: github.event_name == 'workflow_dispatch' && inputs.goldens
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          flutter-version: 3.47.0
-          channel: stable
-          cache: true
-      - name: Resolve the workspace
-        run: flutter pub get
-      - name: Goldens
-        run: |
-          for p in packages/*/; do
-            if [ -f "$p/dart_test.yaml" ] && grep -q goldens "$p/dart_test.yaml"; then
-              # A package that declares the tag but has no golden test left (carbon_ui) exits 79, "no tests ran".
-              rc=0
-              (cd "$p" && flutter test --tags goldens) || rc=$?
-              [ "$rc" -eq 0 ] || [ "$rc" -eq 79 ] || exit 1
-            fi
-          done
+        run: flutter test

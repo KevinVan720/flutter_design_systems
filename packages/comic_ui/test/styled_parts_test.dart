@@ -397,8 +397,6 @@ void main() {
           _near(own),
         );
       },
-
-      // The fill is read from the drawn pixels: the rasterizer's, as a golden's (Linux CI leaves it to macOS).
     );
   }
   for (final name in ['act', 'line', 'chip', 'option']) {

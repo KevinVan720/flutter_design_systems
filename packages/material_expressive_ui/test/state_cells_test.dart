@@ -550,7 +550,6 @@ void main() {
         }
       }
       expect(faults, isEmpty);
-      // Drawn pixels are the rasterizer's, as a golden's: macOS runs it.
     }, timeout: const Timeout(Duration(minutes: 5)));
   }
 

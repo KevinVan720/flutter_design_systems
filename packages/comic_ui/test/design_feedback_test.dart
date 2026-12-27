@@ -191,7 +191,6 @@ void main() {
         expect(await _pixel(tester, finder, sample), theme.colors.card);
         expect(tester.takeException(), isNull);
       }
-      // Drawn pixels: the rasterizer's, as a golden's (Linux CI leaves it to macOS).
     });
     testWidgets('$preset dark switch gives emphasis to the on state', (
       tester,

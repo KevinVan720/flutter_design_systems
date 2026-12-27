@@ -111,7 +111,6 @@ void main() {
         );
         expect(light / total, greaterThan(.3), reason: 'muddy: no paper left');
         image.dispose();
-        // Drawn pixels: the rasterizer's, as a golden's (Linux CI leaves it to macOS).
       });
     }
 

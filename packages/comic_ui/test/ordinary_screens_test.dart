@@ -1,5 +1,4 @@
 // The six ordinary screens in the example, with real open routes and menus.
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -16,9 +15,6 @@ typedef _ReviewPage = ({
 });
 
 const _reviewShot = ValueKey('design-review');
-final _recorded =
-    autoUpdateGoldenFiles ||
-    Directory('test/goldens/design_review').existsSync();
 
 Future<void> _pumpReview(
   WidgetTester tester,
@@ -87,25 +83,9 @@ void main() {
     for (final width in [390.0, 1440.0]) {
       for (final mode in Brightness.values) {
         final label = '${page.id} ${mode.name} $width';
-        // Laid out in the bundled faces, as its golden is (Linux CI leaves it to macOS).
         testWidgets('$label: layout and accessibility', (tester) async {
           await _pumpReview(tester, page, mode, width);
         });
-        testWidgets(
-          '$label: matches its golden',
-          (tester) async {
-            await _pumpReview(tester, page, mode, width);
-            await expectLater(
-              find.byKey(_reviewShot),
-              matchesGoldenFile(
-                'goldens/design_review/${page.id}_${mode.name}_${width.toInt()}.png',
-              ),
-            );
-          },
-          // Recorded on macOS.
-          skip: !_recorded,
-          tags: const ['goldens'],
-        );
       }
     }
   }

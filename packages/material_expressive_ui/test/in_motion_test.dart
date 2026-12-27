@@ -71,7 +71,6 @@ bool _near(Color a, Color b) =>
     ((a.r - b.r).abs() + (a.g - b.g).abs() + (a.b - b.b).abs()) < 0.03;
 
 void main() {
-  // Drawn pixels are the rasterizer's, as a golden's: macOS runs each test.
   group('carousel', () {
     for (final (name, carousel) in <(String, Widget)>[
       (
@@ -425,7 +424,6 @@ void main() {
     });
   });
 
-  // Drawn pixels are the rasterizer's, as a golden's: macOS runs each test.
   group('date range preview', () {
     // March 2026 starts on a Sunday; the range waits at Tuesday the 10th.
     Widget calendar() => ExpressiveCalendar.range(

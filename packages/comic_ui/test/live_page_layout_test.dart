@@ -388,7 +388,6 @@ void main() {
               debugPrint(problem);
             }
             expect(problems, isEmpty);
-            // The drawn face is read from pixels: the rasterizer's, as a golden's (Linux CI leaves it to macOS).
           });
         }
       }

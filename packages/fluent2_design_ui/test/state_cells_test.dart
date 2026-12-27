@@ -534,8 +534,6 @@ void main() {
         }
       }
       expect(faults, isEmpty);
-      // Compares drawn pixels (the rasterizer's, as a golden's): run where
-      // the goldens run.
     }, timeout: const Timeout(Duration(minutes: 8)));
   }
 

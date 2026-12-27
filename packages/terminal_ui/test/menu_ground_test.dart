@@ -166,8 +166,7 @@ void main() {
           expect(problems, isEmpty, reason: problems.join('\n'));
         },
 
-        // The check reads drawn pixels, which depend on the rasterizer as a
-        // golden does.
+        // The check reads drawn pixels.
       );
     }
   }

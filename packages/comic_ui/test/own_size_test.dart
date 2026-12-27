@@ -482,9 +482,6 @@ void main() {
                 }
                 expect(problems, isEmpty);
               },
-
-              // What it paints is read from the drawn pixels: the rasterizer's, as a golden's (Linux CI leaves it
-              // to macOS).
             );
           }
         }

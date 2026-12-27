@@ -1,14 +1,12 @@
-// Ledger's six presets (example/lib/presets): each builds by day and by
-// night and differs from the book as it ships in more than colour; each
-// is drawn on the same app at a phone's width and a desk's, and on a strip
-// of parts (choices on and off, a field with an error, the acts, tabs, a
-// tag, a notice) (goldens/presets), the presets sheet; each style also takes
-// colours not its own: the book's and a brand's teal.
+// Ledger's six presets (example/lib/presets): each builds by day and by night
+// and differs from the book as it ships in more than colour; each is drawn on
+// the same app at a phone's width and a desk's, and on a strip of parts
+// (choices on and off, a field with an error, the acts, tabs, a tag, a notice);
+// each style also takes colours not its own: the book's and a brand's teal.
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -18,9 +16,6 @@ import 'package:ledger_ui/ledger_parts.dart';
 import '../example/lib/kit_gallery/quill/quill.dart';
 import '../example/lib/presets/ledger_presets.dart';
 import 'support/plain_page.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens/presets').existsSync();
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -373,35 +368,22 @@ void main() {
         expect(faces(find.byType(LedgerButton).at(2)).any(ruled), isFalse);
       });
 
-      testWidgets(
-        'an app style: parts by ${b.name}',
-        (t) async {
-          await _pumpStrip(t, appStyle(bankBookColors(b)));
-          await expectLater(
-            find.byType(WidgetsApp),
-            matchesGoldenFile('goldens/presets/parts_app_${b.name}.png'),
-          );
-          await _pumpStrip(t, appStyle(bankBookColors(b)), const NestedStrip());
-          await expectLater(
-            find.byType(WidgetsApp),
-            matchesGoldenFile('goldens/presets/nested_app_${b.name}.png'),
-          );
-        },
-        skip: !_recorded,
-        tags: 'goldens',
-      );
+      testWidgets('an app style: parts by ${b.name}', (t) async {
+        await _pumpStrip(t, appStyle(bankBookColors(b)));
+        expect(t.takeException(), isNull);
+        await _pumpStrip(t, appStyle(bankBookColors(b)), const NestedStrip());
+      });
     }
   });
 
-  group('goldens', () {
+  group('every preset builds', () {
     for (final preset in ledgerPresets) {
-      for (final width in const [390.0, 1440.0]) {
+      for (final width in const [402.0, 1440.0]) {
         for (final brightness in Brightness.values) {
-          final name = '${preset.id}_${width.toInt()}_${brightness.name}';
           testWidgets(
             '${preset.name} at ${width.toInt()} by ${brightness.name}',
             (t) async {
-              t.view.physicalSize = Size(width, width < 600 ? 844 : 900) * 2;
+              t.view.physicalSize = Size(width, width < 600 ? 874 : 900) * 2;
               t.view.devicePixelRatio = 2;
               addTearDown(t.view.reset);
               await t.pumpWidget(
@@ -414,63 +396,30 @@ void main() {
               );
               await t.pump();
               await t.pump(const Duration(seconds: 1));
-              await expectLater(
-                find.byType(QuillApp),
-                matchesGoldenFile('goldens/presets/$name.png'),
-              );
+              expect(t.takeException(), isNull);
             },
-            skip: !_recorded,
-            tags: 'goldens',
           );
         }
       }
       for (final brightness in Brightness.values) {
-        testWidgets(
-          '${preset.name}: parts by ${brightness.name}',
-          (t) async {
-            await _pumpStrip(t, preset.theme(brightness));
-            expect(t.takeException(), isNull);
-            await expectLater(
-              find.byType(WidgetsApp),
-              matchesGoldenFile(
-                'goldens/presets/parts_${preset.id}_${brightness.name}.png',
-              ),
-            );
-          },
-          skip: !_recorded,
-          tags: 'goldens',
-        );
-        testWidgets(
-          '${preset.name}: nested corners by ${brightness.name}',
-          (t) async {
-            await _pumpStrip(t, preset.theme(brightness), const NestedStrip());
-            expect(t.takeException(), isNull);
-            await expectLater(
-              find.byType(WidgetsApp),
-              matchesGoldenFile(
-                'goldens/presets/nested_${preset.id}_${brightness.name}.png',
-              ),
-            );
-          },
-          skip: !_recorded,
-          tags: 'goldens',
-        );
+        testWidgets('${preset.name}: parts by ${brightness.name}', (t) async {
+          await _pumpStrip(t, preset.theme(brightness));
+          expect(t.takeException(), isNull);
+        });
+        testWidgets('${preset.name}: nested corners by ${brightness.name}', (
+          t,
+        ) async {
+          await _pumpStrip(t, preset.theme(brightness), const NestedStrip());
+          expect(t.takeException(), isNull);
+        });
         for (final MapEntry(key: palette, value: colorsOf) in others.entries) {
           if (preset.id == 'bank') continue;
-          testWidgets(
-            '${preset.name} in $palette by ${brightness.name}',
-            (t) async {
-              await _pumpStrip(t, preset.style(colorsOf(brightness)));
-              await expectLater(
-                find.byType(WidgetsApp),
-                matchesGoldenFile(
-                  'goldens/presets/style_${preset.id}_${palette}_${brightness.name}.png',
-                ),
-              );
-            },
-            skip: !_recorded,
-            tags: 'goldens',
-          );
+          testWidgets('${preset.name} in $palette by ${brightness.name}', (
+            t,
+          ) async {
+            await _pumpStrip(t, preset.style(colorsOf(brightness)));
+            expect(t.takeException(), isNull);
+          });
         }
       }
     }

@@ -90,8 +90,7 @@ void main() {
 
   for (final brightness in Brightness.values) {
     final when = brightness == Brightness.light ? 'by day' : 'by night';
-    // The targets are laid out; the words' contrast is read from drawn
-    // pixels, which depend on the rasterizer as a golden does.
+    // The targets are laid out; the words' contrast is read from drawn pixels.
     testWidgets('the everyday parts meet the target guidelines $when', (
       t,
     ) async {

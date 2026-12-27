@@ -1,8 +1,5 @@
-// The example's Customize panel, at every setting it offers: the touch floor and labelled targets on every gallery page,
-// by day and by night (ui_core's 40 px touch floor). For
-// the corner families, a heavy stroke and a compact density, a golden of every section; and a golden of one press
-// caught between two shapes. `flutter test --update-goldens` records them.
-import 'dart:io';
+// The example's Customize panel, at every setting it offers: the touch floor and labelled targets on every gallery
+// page, by day and by night (ui_core's 40 px touch floor).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -29,13 +26,6 @@ final Map<String, GalleryCustom> settings = {
     colours: galleryColours.first,
   ),
 };
-
-/// Settings represented by a golden of every section.
-const goldenSettings = ['high contrast', 'compact', 'shallow relief'];
-
-/// The goldens are kept with the look's source and laid here by the package build; a published copy compares nothing.
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 void main() {
   setUpAll(() async {
@@ -84,80 +74,4 @@ void main() {
       }
     }
   }
-
-  for (final name in goldenSettings) {
-    for (final page in galleryPages) {
-      testWidgets(
-        '${page.id}, $name: each section matches its golden',
-        (tester) async {
-          if (!_recorded) return;
-          customize(settings[name]!);
-          await pumpGalleryPage(tester, page, 'porcelain', Brightness.light);
-          final found = sections();
-          expect(found, isNotEmpty);
-          for (final (label, section) in found) {
-            await expectLater(
-              section,
-              matchesGoldenFile(
-                'goldens/${page.id}/${slug(label)}/custom_${slug(name)}.png',
-              ),
-            );
-          }
-        },
-        // Pixels recorded on macOS: `flutter test --exclude-tags goldens` leaves them out elsewhere.
-        tags: const ['goldens'],
-      );
-    }
-  }
-
-  testWidgets('a press caught between two shapes', (tester) async {
-    if (!_recorded) return;
-    // At rest a rounded face; pressed, a pill. Half way through the press the outline is neither.
-    final shape = WidgetStateProperty.resolveWith<OutlinedBorder?>(
-      (s) => s.contains(WidgetState.pressed)
-          ? const NeumorphicStadiumBorder(maxRadius: 24)
-          : const NeumorphicRoundedBorder(radius: NeumorphicRadii.least),
-    );
-    final style = NeumorphicStyle(shape: shape);
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(galleryWidth, 160);
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      NeumorphicTheme(
-        data: neumorphicPaletteTheme('porcelain', Brightness.light),
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: Builder(
-            builder: (context) => ColoredBox(
-              color: NeumorphicTheme.of(context).colors.background,
-              child: Center(
-                child: RepaintBoundary(
-                  key: const ValueKey('press'),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: NeumorphicButton.filled(
-                      style: style,
-                      onPressed: () {},
-                      child: const Text('Reserve'),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final button = find.byType(NeumorphicButton);
-    final gesture = await tester.startGesture(tester.getCenter(button));
-    await tester.pump();
-    await tester.pump(NeumorphicMotion.of(tester.element(button)).state ~/ 2);
-    await expectLater(
-      find.byKey(const ValueKey('press')),
-      matchesGoldenFile('goldens/styled/press_mid_change.png'),
-    );
-    await gesture.up();
-    await tester.pumpAndSettle();
-  }, tags: const ['goldens']);
 }

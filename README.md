@@ -107,12 +107,11 @@ Flutter 3.47.0 or later. The documentation site in `site/` is a workspace of its
 ```sh
 flutter pub get
 dart analyze --fatal-infos packages/ui_core
-(cd packages/ui_core && flutter test --exclude-tags goldens)
+(cd packages/ui_core && flutter test)
 ```
 
-Tests tagged `goldens` read rendered pixels, which differ between platforms, so they run on macOS:
-`flutter test --tags goldens`. CI runs them there only when started by hand. `tool/` holds the repository's own
-tools, which are not published; [CONTRIBUTING.md](CONTRIBUTING.md) says what each is for.
+`tool/` holds the repository's own tools, which are not published; [CONTRIBUTING.md](CONTRIBUTING.md) says what each is
+for.
 
 ## Run the documentation site
 

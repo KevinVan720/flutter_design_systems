@@ -280,8 +280,6 @@ void main() {
     ));
   });
 
-  // Drawn pixels: the rasterizer's, as a golden's. Tagged goldens, so Linux CI
-  // leaves them to the macOS goldens job.
   for (final brightness in Brightness.values) {
     final theme = MinimalThemeData.standard(brightness);
     testWidgets(

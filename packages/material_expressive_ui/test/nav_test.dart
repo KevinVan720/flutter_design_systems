@@ -700,7 +700,6 @@ void main() {
         expect(pixel(focused, at), pixel(idle, at), reason: 'at $at');
       }
       expect(tester.takeException(), isNull);
-      // Drawn pixels are the rasterizer's, as a golden's: macOS runs it.
     });
 
     testWidgets('the drawer raises the expanded rail from the start edge '

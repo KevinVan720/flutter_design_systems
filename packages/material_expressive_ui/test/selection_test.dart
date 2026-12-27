@@ -501,7 +501,6 @@ void main() {
       // Nothing past the halo.
       expect(tinted(const Offset(0, 22)), isFalse, reason: where);
     }
-    // Drawn pixels are the rasterizer's, as a golden's: macOS runs it.
   });
 
   group('switch', () {

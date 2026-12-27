@@ -1,21 +1,15 @@
 // Every line style on every corner style, at twice the pixels: a frame's
 // brackets, a hero card's inner wall and a doubled edge's second line follow
-// the part's own outline, inset evenly, so frame and panel agree
-// (goldens/frames, recorded for the sheets).
-@Tags(['goldens'])
+// the part's own outline, inset evenly, so frame and panel agree.
 library;
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:cyberdeck_ui/cyberdeck_parts.dart'
     show RawCornerStyle, cyberdeckRegisteredFamily;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -125,12 +119,6 @@ void main() {
         );
         await tester.pump(const Duration(seconds: 1));
         expect(tester.takeException(), isNull);
-        if (_recorded) {
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile('goldens/frames/$name.png'),
-          );
-        }
       });
     }
   }

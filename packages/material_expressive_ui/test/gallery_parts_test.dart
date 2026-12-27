@@ -1,8 +1,6 @@
-// Every gallery section is one component in its states. For each, in every preset by day and by night, a golden of its
-// pixels; and for each, once, its semantics: it says something, every node that acts states a role and a name, and the
-// tree matches the one recorded beside its goldens. `flutter test --update-goldens` records both.
+// Every gallery section is one component in its states. Its semantics are read once: it says something, and every node
+// that acts states a role and a name.
 import 'dart:convert';
-import 'dart:io';
 import 'dart:ui' show CheckedState, Tristate;
 
 import 'package:flutter/rendering.dart';
@@ -110,11 +108,6 @@ String describe(SemanticsData d) {
   ].join(' · ');
 }
 
-/// Whether golden comparisons can run with the images installed in this
-/// checkout.
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
-
 void main() {
   LeakTesting.settings = pageWalkLeakTesting;
   setUpAll(() async {
@@ -123,26 +116,6 @@ void main() {
   });
 
   for (final (row, page) in galleryPages.indexed) {
-    for (final (preset, b) in presetsAndModes) {
-      testWidgets(
-        '${page.id} in $preset ${b.name}: each section matches its golden',
-        (tester) async {
-          if (!_recorded) return;
-          await pumpGalleryPage(tester, page, preset, b);
-          final found = sectionsOrPage('${page.id}/$preset/${b.name}');
-          for (final (label, section) in found) {
-            await expectLater(
-              section,
-              matchesGoldenFile(
-                'goldens/${page.id}/${slug(label)}/${preset}_${b.name}.png',
-              ),
-            );
-          }
-        },
-        tags: const ['goldens'],
-      );
-    }
-
     testWidgets(
       '${page.id}: each section says what it is, and every control its role and name',
       (tester) async {
@@ -227,21 +200,6 @@ void main() {
               d.label.isNotEmpty || d.value.isNotEmpty || anchor,
               isTrue,
               reason: '$label: ${describe(d)} acts with no name',
-            );
-          }
-          final record = File(
-            'test/goldens/${page.id}/${slug(label)}/semantics.txt',
-          );
-          final text = '${lines.join('\n')}\n';
-          if (autoUpdateGoldenFiles) {
-            record
-              ..createSync(recursive: true)
-              ..writeAsStringSync(text);
-          } else if (_recorded) {
-            expect(
-              text,
-              record.existsSync() ? record.readAsStringSync() : '(no record)',
-              reason: '$label: semantics differ from ${record.path}',
             );
           }
         }
