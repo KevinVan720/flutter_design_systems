@@ -1152,14 +1152,17 @@ class _PlotPainter extends CustomPainter {
   // Names in a row at [top], as many as stand clear of each other.
   void _along(Canvas canvas, List<RawScaleTick> ticks, double top) {
     final words = [for (final t in ticks) _words(t.label)];
+    // The room at the start of the lines has gone to their end, see
+    // _FiguresAtEnd: the chart begins where the lines do.
+    final from = _rows || _mirrored ? 0.0 : details.plotArea.left;
+    final to = !_rows && _mirrored
+        ? details.plotArea.right
+        : details.size.width;
     final starts = [
       for (final (i, t) in ticks.indexed)
         math.max(
-          0.0,
-          math.min(
-            t.position - words[i].width / 2,
-            details.size.width - words[i].width,
-          ),
+          from,
+          math.min(t.position - words[i].width / 2, to - words[i].width),
         ),
     ];
     final step = RawScaleTick.labelStep([

@@ -1,3 +1,5 @@
+import 'dart:ui' show Paragraph;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -55,6 +57,41 @@ OneHeatmap _heatmap({ValueChanged<OneHeatmapCell?>? onActive}) => OneHeatmap(
   ],
   onActiveCellChanged: onActive,
 );
+
+// Remembers from where to where each piece of text runs. A painter throws its
+// text away once it is drawn, so it is measured on the spot.
+class _WordsCanvas extends TestRecordingCanvas {
+  final List<(double, double)> words = [];
+  final List<double> _before = [];
+  double _at = 0;
+
+  @override
+  void save() {
+    _before.add(_at);
+    super.save();
+  }
+
+  @override
+  void saveLayer(Rect? bounds, Paint paint) {
+    _before.add(_at);
+    super.saveLayer(bounds, paint);
+  }
+
+  @override
+  void restore() {
+    _at = _before.removeLast();
+    super.restore();
+  }
+
+  @override
+  void translate(double dx, double dy) => _at += dx;
+
+  @override
+  void drawParagraph(Paragraph paragraph, Offset offset) {
+    final from = _at + offset.dx;
+    words.add((from, from + paragraph.longestLine));
+  }
+}
 
 Future<TestGesture> _mouse(WidgetTester tester, Offset at) async {
   final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -264,6 +301,36 @@ void main() {
 
     final short = await height('Prints');
     expect(await height('Prints for the hallway'), greaterThan(short + 40));
+  });
+
+  testWidgets('Every word of a chart stands inside it', (tester) async {
+    for (final direction in TextDirection.values) {
+      await show(
+        tester,
+        OneScatterChart(
+          semanticLabel: 'Age and weight',
+          formatX: (age) => '${age.round()} years',
+          series: const [
+            OneChartSeries(
+              label: 'Dogs',
+              points: [OneChartPoint(1, 9), OneChartPoint(13, 18)],
+            ),
+          ],
+        ),
+        direction: direction,
+      );
+      final chart = find.byType(OneScatterChart);
+      final width = tester.getSize(chart).width;
+      final canvas = _WordsCanvas();
+      tester
+          .renderObject(chart)
+          .paint(TestRecordingPaintingContext(canvas), Offset.zero);
+      expect(canvas.words, hasLength(greaterThan(4)));
+      for (final (from, to) in canvas.words) {
+        expect(from, greaterThanOrEqualTo(-0.5), reason: '$direction');
+        expect(to, lessThanOrEqualTo(width + 0.5), reason: '$direction');
+      }
+    }
   });
 
   testWidgets('A chart without values says so', (tester) async {
