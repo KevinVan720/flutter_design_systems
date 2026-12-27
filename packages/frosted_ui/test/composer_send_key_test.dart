@@ -1,6 +1,6 @@
-// A composer the keyboard sends: Return starts a line, ⌘Enter or Ctrl+Enter
-// hands the text to onSend as the send seat does, and a word still being
-// composed stays with the input method.
+// A composer the keyboard sends: Enter hands the text to onSend as the send
+// seat does, or only ⌘Enter and Ctrl+Enter where sendOnEnter is false; a word
+// still being composed stays with the input method.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -32,6 +32,29 @@ Future<void> _chord(WidgetTester t, LogicalKeyboardKey modifier) async {
 }
 
 void main() {
+  testWidgets('Enter sends; for long texts it starts a line', (t) async {
+    final sent = <String>[];
+    await _pump(t, FrostedComposer(hintText: 'Reply', onSend: sent.add));
+    await t.enterText(find.byType(RawTextField), 'Running late');
+    await t.pump();
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(sent, isEmpty);
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.pump();
+    expect(sent, ['Running late']);
+
+    await _pump(
+      t,
+      FrostedComposer(hintText: 'Reply', onSend: sent.add, sendOnEnter: false),
+    );
+    await t.enterText(find.byType(RawTextField), 'A long text');
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.pump();
+    expect(sent, hasLength(1));
+  });
+
   for (final modifier in [
     LogicalKeyboardKey.metaLeft,
     LogicalKeyboardKey.controlLeft,

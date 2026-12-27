@@ -13,6 +13,11 @@
 - `FrostedTrack.legend`, `formatValue` and `onActiveBandChanged`: the track as a meter with several colours, its names
   and values below it, each picked by a pointer, a tap or the arrow keys.
 
+### Changed
+
+- `FrostedComposer`: Enter on a computer's keyboard sends and Shift+Enter starts a line, as in a messenger; it started a
+  line. `sendOnEnter: false` keeps it so for long texts.
+
 ### Fixed
 
 - The chosen part of a `FrostedSegmentedButton`, a `FrostedToggleGroup`, filter chips and the navigation, and a
