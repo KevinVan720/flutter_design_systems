@@ -22,8 +22,8 @@ export 'package:ui_core/ui_core.dart'
 /// Typing one of the [triggers]' signs opens a list at that line. Typing on
 /// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes
 /// it for this word. What is chosen is one piece of the text, a small
-/// light key with its words in its colour: one Backspace takes it, and it is copied
-/// as its words.
+/// light key with its words in its colour: one Backspace takes it, and it is
+/// copied as its words.
 ///
 /// Give the field a [RawMentionsController]: its `mentions` are the pieces,
 /// with their places in the text.
@@ -112,21 +112,11 @@ class KeycapMentions extends StatelessWidget {
         trailing: option.isList
             ? keycapGlyph(context, RawGlyph.chevronEnd, size: 16)
             : null,
-        label: option.subtitle == null
-            ? Text(option.title)
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(option.title),
-                  Text(
-                    option.subtitle!,
-                    style: theme.textTheme.secondary.copyWith(
-                      color: c.textMuted,
-                    ),
-                  ),
-                ],
-              ),
+        label: Text(option.title),
+        note: switch (option.subtitle) {
+          null => null,
+          final words => Text(words),
+        },
       ),
       child: child,
     );

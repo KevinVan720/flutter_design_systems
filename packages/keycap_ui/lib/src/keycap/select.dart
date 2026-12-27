@@ -480,6 +480,7 @@ class KeycapMenuRow extends StatelessWidget {
     super.key,
     required this.label,
     required this.height,
+    this.note,
     this.chosen = false,
     this.highlighted = false,
     this.enabled = true,
@@ -491,6 +492,9 @@ class KeycapMenuRow extends StatelessWidget {
 
   /// The row's text.
   final Widget label;
+
+  /// Quieter words on a line of their own under [label].
+  final Widget? note;
 
   /// The space at each end of the row, inside the panel's own inset: text
   /// in a list a field opens stand on the field's text, so a well's list
@@ -578,19 +582,36 @@ class KeycapMenuRow extends StatelessWidget {
     BoxConstraints? box,
   ) {
     final c = theme.colors;
-    final text = RawCapCenter(
-      child: keycapText(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: theme.textTheme.body
-            .merge(style.textStyle)
-            .copyWith(
-              color: words,
-              fontWeight: chosen ? FontWeight.w500 : FontWeight.w400,
-            ),
-      ),
+    final name = keycapText(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.body
+          .merge(style.textStyle)
+          .copyWith(
+            color: words,
+            fontWeight: chosen ? FontWeight.w500 : FontWeight.w400,
+          ),
     );
+    final text = switch (note) {
+      null => RawCapCenter(child: name),
+      // Two lines stand on the row's middle together.
+      final note => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          name,
+          keycapText(
+            note,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.secondary.copyWith(
+              color: enabled ? c.textMuted : c.textDisabled,
+            ),
+          ),
+        ],
+      ),
+    };
     const glyph = 18 + KeycapSpacing.medium;
     // On the dark plate a row's end takes a key's hint, which reads on alpha
     // plastic; in light mode the two are the same.
@@ -657,6 +678,7 @@ class KeycapMenuRow extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(DiagnosticsProperty<Widget>('note', note, defaultValue: null))
       ..add(FlagProperty('chosen', value: chosen, ifTrue: 'chosen'))
       ..add(FlagProperty('highlighted', value: highlighted, ifTrue: 'lit'));
   }
