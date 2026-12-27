@@ -679,13 +679,39 @@ class NeumorphicTable extends StatelessWidget {
     );
   }
 
-  String _spoken(NeumorphicTableRow row) =>
-      row.semanticLabel ??
-      [
-        for (var i = 0; i < row.cells.length && i < columns.length; i++)
-          if (row.cells[i] is! Widget)
-            '${neumorphicStringOf(columns[i].label) ?? ''}: ${row.cells[i]}',
-      ].join(', ');
+  /// [cell]'s words after the name of its column.
+  String _under(int index, Object cell) =>
+      '${neumorphicStringOf(columns[index].label) ?? ''}: $cell';
+
+  /// A pressed [row] in one line, where all of its cells are words. Null: its
+  /// cells are heard one after the other, a button in one by itself.
+  String? _spoken(NeumorphicTableRow row) {
+    if (row.semanticLabel case final label?) return label;
+    final cells = row.cells.take(columns.length);
+    return cells.any((cell) => cell is Widget)
+        ? null
+        : [for (final (i, cell) in cells.indexed) _under(i, cell)].join(', ');
+  }
+
+  /// A cell of a row without a line of its own, under its column's name: in a
+  /// wide table that stands far over it.
+  Widget _heard(NeumorphicTableRow row, int index, Widget child) {
+    if (row.onPressed == null || _spoken(row) != null) return child;
+    final cell = index < row.cells.length ? row.cells[index] : null;
+    return switch (cell) {
+      null => child,
+      Widget() => Semantics(
+        label: neumorphicStringOf(columns[index].label),
+        child: child,
+      ),
+      _ => Semantics(
+        label: _under(index, cell),
+        excludeSemantics: true,
+        child: child,
+      ),
+    };
+  }
+
   Widget _row(
     BuildContext context,
     NeumorphicTableRow row,
@@ -713,6 +739,7 @@ class NeumorphicTable extends StatelessWidget {
           : NeumorphicTap(
               onPressed: row.onPressed,
               semanticLabel: _spoken(row),
+              mergeSemantics: false,
               selected: row.selected,
               child: face,
             ),
@@ -802,12 +829,16 @@ class NeumorphicTable extends StatelessWidget {
                         )
                       : line([
                           for (var i = 0; i < columns.length; i++)
-                            _cell(
-                              context,
-                              i < rows[r].cells.length
-                                  ? rows[r].cells[i]
-                                  : null,
+                            _heard(
+                              rows[r],
                               i,
+                              _cell(
+                                context,
+                                i < rows[r].cells.length
+                                    ? rows[r].cells[i]
+                                    : null,
+                                i,
+                              ),
                             ),
                         ]),
                   // Stacked records are ruled apart as rows are: unruled, every record after a chosen one

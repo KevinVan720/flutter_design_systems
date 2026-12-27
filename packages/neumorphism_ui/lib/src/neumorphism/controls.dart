@@ -101,6 +101,7 @@ class NeumorphicTap extends StatefulWidget {
     this.showFocus = true,
     this.pressRelief = true,
     this.mouseCursor,
+    this.mergeSemantics = true,
   });
 
   /// The content placed inside this component.
@@ -138,6 +139,10 @@ class NeumorphicTap extends StatefulWidget {
 
   /// An accessible name replacing the descendant semantics when supplied.
   final String? semanticLabel;
+
+  /// Whether everything in [child] is heard as one with it. False lets a control in it keep a node of its own, which a
+  /// screen reader reaches apart: a button in a row. With a [semanticLabel] nothing in [child] is heard.
+  final bool mergeSemantics;
 
   /// The current value announced by accessibility services.
   final String? semanticValue;
@@ -258,6 +263,13 @@ class NeumorphicTap extends StatefulWidget {
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(StringProperty('semanticValue', semanticValue, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'mergeSemantics',
+          mergeSemantics,
+          defaultValue: true,
+        ),
+      )
       ..add(StringProperty('semanticHint', semanticHint, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('enabled', enabled, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('selected', selected, defaultValue: null))
@@ -361,6 +373,7 @@ class _NeumorphicTapState extends State<NeumorphicTap> {
       semanticHint: widget.semanticHint,
       enabled: widget.enabled,
       excludeSemantics: widget.semanticLabel != null,
+      mergeSemantics: widget.mergeSemantics,
       // One of a group that says checked (a segment, a latch, a tile of one
       // choice) is a radio: checked, never also selected, as ui_core's
       // RawSegmentedButton says it.
