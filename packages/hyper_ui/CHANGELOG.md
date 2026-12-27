@@ -1,3 +1,10 @@
+## 0.1.1
+
+### Fixed
+
+- A field at the foot of a page stands over a phone's keyboard, with the bar under the page and without.
+- A long `HyperActionSheet` ends under the status bar and scrolls.
+
 ## 0.1.0
 
 The first release of the HyperOS look: controls in white groups on pale grey, with one blue and large, quiet titles.
