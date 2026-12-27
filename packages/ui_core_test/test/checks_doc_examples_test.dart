@@ -620,37 +620,6 @@ void _avatarGroup() {
   );
 }
 
-/// The slide the large parts' example hands over.
-class PlannerSlideToConfirm extends StatelessWidget {
-  /// A slide that says [label] and calls [onConfirm] at its end.
-  const PlannerSlideToConfirm({
-    super.key,
-    required this.label,
-    required this.onConfirm,
-  });
-
-  /// What it says.
-  final String label;
-
-  /// Runs once it is confirmed.
-  final RawConfirmCallback onConfirm;
-
-  @override
-  Widget build(BuildContext context) => Text(label);
-}
-
-/// The large parts library's example.
-void _largeParts() {
-  testLargeParts(
-    LargeParts(
-      app: (child, {required brightness, required locale}) =>
-          PlannerApp(brightness: brightness, locale: locale, home: child),
-      slideToConfirm: (label, onConfirm) =>
-          PlannerSlideToConfirm(label: label, onConfirm: onConfirm),
-    ),
-  );
-}
-
 /// A page with a bar over it.
 class PlannerPage extends StatelessWidget {
   /// A page.
@@ -734,7 +703,6 @@ void main() {
     expect(_largeParts, isNotNull);
     expect(_avatarGroup, isNotNull);
     expect(_statusBar, isNotNull);
-    expect(_largeParts, isNotNull);
     expect(_testerChecks, isNotNull);
   });
 
