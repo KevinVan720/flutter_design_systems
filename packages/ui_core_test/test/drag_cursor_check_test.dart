@@ -239,6 +239,55 @@ void main() {
       allOf(contains('"Card"'), contains('shows the arrow cursor')),
     ]);
   });
+  testWidgets("a slide's knob, as tall as it is wide, is dragged along its "
+      'track', (tester) async {
+    for (final height in const [40.0, 64.0]) {
+      Widget slide({required bool holds}) {
+        var held = false;
+        return StatefulBuilder(
+          builder: (context, setState) => SizedBox(
+            width: 300,
+            height: height,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: MouseRegion(
+                cursor: held && holds
+                    ? SystemMouseCursors.grabbing
+                    : SystemMouseCursors.grab,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onHorizontalDragDown: (_) => setState(() => held = true),
+                  onHorizontalDragUpdate: (_) {},
+                  onHorizontalDragEnd: (_) => setState(() => held = false),
+                  child: SizedBox.square(dimension: height),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      // Its cursor is its own box's alone: along the track the hand leaves it.
+      final report = await _check(tester, slide(holds: true));
+      expect(report.problems, [contains('shows')], reason: '$height');
+      await _check(tester, const SizedBox());
+      final whole = await _check(
+        tester,
+        SizedBox(
+          width: 300,
+          child: RawSlideToConfirm(
+            label: 'Slide to pay',
+            onConfirm: () {},
+            thumbExtent: height,
+            builder: (context, details) => SizedBox(height: height),
+          ),
+        ),
+      );
+      expect(whole.problems, isEmpty, reason: '$height');
+      await _check(tester, const SizedBox());
+    }
+  });
+
   testWidgets('a range slider with bar handles is read along its track', (
     tester,
   ) async {

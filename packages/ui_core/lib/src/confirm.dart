@@ -80,6 +80,8 @@ typedef RawConfirmBuilder = Widget Function(
 const Duration _armedTime = Duration(seconds: 5);
 const Duration _helpTime = Duration(milliseconds: 1500);
 const Duration _failedTime = Duration(seconds: 3);
+// How long a knob shows where to take hold.
+const Duration _pointTime = Duration(milliseconds: 260);
 
 // What both share: the work, the words, the focus and the second way.
 mixin _Confirming<W extends StatefulWidget> on State<W> {
@@ -340,6 +342,9 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
 /// throws, the knob goes back and [onError] hears why. To begin again, give
 /// the widget a new key.
 ///
+/// A press on the track beside the knob confirms nothing: the knob shows where
+/// to take hold, pressed for a moment and a step out of its place.
+///
 /// ## Without sliding
 ///
 /// A press on the knob takes a step forward and offers a place at the end of
@@ -469,6 +474,12 @@ class _RawSlideToConfirmState extends State<RawSlideToConfirm>
   // Where the arrow keys take it.
   double _keyed = 0;
   bool _past = false;
+  // Whether a finger or a mouse is on the knob, from its press on.
+  bool _held = false;
+  // Whether the press going on began on the knob, not on the track beside it.
+  bool _tapsKnob = false;
+  // Runs while the knob shows where to take hold.
+  Timer? _pointing;
 
   // From here on letting go confirms; a throw does from the middle on.
   static const double _near = .93;
@@ -492,8 +503,17 @@ class _RawSlideToConfirmState extends State<RawSlideToConfirm>
 
   @override
   void dispose() {
+    _pointing?.cancel();
     _at.dispose();
     super.dispose();
+  }
+
+  @override
+  void begin() {
+    if (_pointing != null) pressed = false;
+    _pointing?.cancel();
+    _pointing = null;
+    super.begin();
   }
 
   void _go(double to) {
@@ -565,6 +585,35 @@ class _RawSlideToConfirmState extends State<RawSlideToConfirm>
     }
   }
 
+  // Answers a press on the track: the knob is what to take. Where the arrow
+  // keys have brought it, it stays; under Reduce Motion it does not step out.
+  void _point() {
+    if (armed || pressed) return;
+    final steps =
+        _keyed == 0 && RawMotionScope.of(context) == RawMotionMode.full;
+    setState(() {
+      if (_keyed == 0) begin();
+      pressed = true;
+    });
+    if (steps) widget.motion.drive(_at, _step);
+    _pointing = Timer(_pointTime, () {
+      _pointing = null;
+      setState(() => pressed = false);
+      if (steps) goBack();
+    });
+  }
+
+  bool _onKnob(Offset at) {
+    final way = context.size!.width - widget.thumbExtent;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final start = way * (rtl ? 1 - _at.value : _at.value);
+    return at.dx >= start && at.dx <= start + widget.thumbExtent;
+  }
+
+  void _hold(bool held) {
+    if (mounted && held != _held) setState(() => _held = held);
+  }
+
   @override
   KeyEventResult onKey(KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
@@ -612,38 +661,60 @@ class _RawSlideToConfirmState extends State<RawSlideToConfirm>
         child: widget.builder(context, detailsAt(_at.value)),
       ),
     ),
-    controls: Align(
-      alignment: AlignmentDirectional(_at.value.clamp(0, 1) * 2 - 1, 0),
-      child: SizedBox(
-        width: widget.thumbExtent,
-        height: double.infinity,
-        child: MouseRegion(
-          cursor: pressed
-              ? SystemMouseCursors.grabbing
-              : SystemMouseCursors.grab,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            dragStartBehavior: DragStartBehavior.down,
-            onTap: _press,
-            onTapDown: (_) => setState(() => pressed = true),
-            onTapUp: (_) => setState(() => pressed = false),
-            onTapCancel: () => scheduleMicrotask(() {
-              if (mounted && !_dragging) _cancel();
-            }),
-            onHorizontalDragStart: (details) {
-              _dragging = true;
-              _start(details);
-            },
-            onHorizontalDragUpdate: _drag,
-            onHorizontalDragEnd: (details) {
-              _dragging = false;
-              _drop(details);
-            },
-            onHorizontalDragCancel: () {
-              _dragging = false;
-              _cancel();
-            },
+    controls: MouseRegion(
+      // A quick hand is off the knob before a frame brings it there.
+      cursor: _held
+          ? SystemMouseCursors.grabbing
+          : armed
+          ? MouseCursor.defer
+          : SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTapDown: (details) {
+          _tapsKnob = _onKnob(details.localPosition);
+          if (_tapsKnob) setState(() => pressed = true);
+        },
+        onTapUp: (_) {
+          if (_tapsKnob) setState(() => pressed = false);
+        },
+        onTap: () => _tapsKnob ? _press() : _point(),
+        onTapCancel: () => scheduleMicrotask(() {
+          if (mounted && !_dragging) _cancel();
+        }),
+        child: Align(
+          alignment: AlignmentDirectional(_at.value.clamp(0, 1) * 2 - 1, 0),
+          child: SizedBox(
+            width: widget.thumbExtent,
+            height: double.infinity,
+            child: MouseRegion(
+              cursor: _held
+                  ? SystemMouseCursors.grabbing
+                  : SystemMouseCursors.grab,
+              child: Listener(
+                onPointerDown: (_) => _hold(true),
+                onPointerUp: (_) => _hold(false),
+                onPointerCancel: (_) => _hold(false),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  dragStartBehavior: DragStartBehavior.down,
+                  onHorizontalDragStart: (details) {
+                    _dragging = true;
+                    _start(details);
+                  },
+                  onHorizontalDragUpdate: _drag,
+                  onHorizontalDragEnd: (details) {
+                    _dragging = false;
+                    _drop(details);
+                  },
+                  onHorizontalDragCancel: () {
+                    _dragging = false;
+                    _cancel();
+                  },
+                ),
+              ),
+            ),
           ),
         ),
       ),

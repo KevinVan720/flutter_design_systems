@@ -1,3 +1,15 @@
+## 3.17.0
+
+### Changed
+
+- `RawSlideToConfirm`: a press on the track beside the knob is answered. The knob shows where to take hold, pressed for
+  a moment and a step out of its place; it confirms nothing and offers nothing. A mouse shows the click cursor there.
+
+### Fixed
+
+- `RawSlideToConfirm`: the mouse's hand is closed from the press on, not from the middle of the drag, and stays closed
+  where it runs ahead of the knob.
+
 ## 3.16.0
 
 ### Added
