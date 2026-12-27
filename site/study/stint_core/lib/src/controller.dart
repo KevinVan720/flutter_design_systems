@@ -835,8 +835,14 @@ class StintController extends ChangeNotifier {
   }
 
   /// Only the visible clock and relative dates subscribe, at their own cadence.
-  Stream<DateTime> ticks(Duration interval) =>
-      Stream.periodic(interval, (_) => repository.now());
+  /// One that is laid out another way as the window changes listens anew.
+  Stream<DateTime> ticks(Duration interval) => Stream.multi((listener) {
+    final timer = Timer.periodic(
+      interval,
+      (_) => listener.add(repository.now()),
+    );
+    listener.onCancel = timer.cancel;
+  });
 
   int _dueOrder(Task a, Task b) {
     final order = a.due.compareTo(b.due);

@@ -577,6 +577,32 @@ void checkPages({
     expect(end(), wide);
   });
 
+  testWidgets(
+    'Tab goes through a task\'s words before the fields beside them',
+    (tester) async {
+      await studio.open(tester, 'page=detail', width: desktop, height: 1200);
+      final stops = <FocusNode>[], sides = <double>[];
+      while (true) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump(const Duration(milliseconds: 50));
+        final node = FocusManager.instance.primaryFocus!;
+        if (stops.contains(node)) break;
+        stops.add(node);
+        if (StintPane.of(node.context!) == StintPaneKind.detail) {
+          sides.add(node.rect.left);
+        }
+      }
+      // After what the page's head offers come the words, then the fields, and
+      // the words are not come back to.
+      final edge = placeOf(control(starting(w.assignee)).evaluate().last).left;
+      bool isField(double left) => left >= edge - 40;
+      final first = sides.indexWhere((left) => !isField(left));
+      final fields = sides.indexWhere(isField, first);
+      expect(fields - first, greaterThan(2), reason: '$sides');
+      expect(sides.skip(fields).every(isField), isTrue, reason: '$sides');
+    },
+  );
+
   testWidgets('a phone\'s comments are counted until they are opened', (
     tester,
   ) async {

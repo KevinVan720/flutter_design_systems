@@ -15,6 +15,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
+import 'shared_pages.dart';
+
 final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
     .cast<String>()
     .toList();
@@ -105,6 +107,9 @@ void main() {
         ('phone', const Size(390, 844)),
         ('desktop', const Size(1440, 960)),
       ]) {
+        if (launch.detail && size.width > 600 && sharedPages.contains(look)) {
+          continue;
+        }
         testWidgets('$look, $device: $name keep one control', (tester) async {
           tester.view
             ..physicalSize = size
@@ -168,7 +173,8 @@ void main() {
           await tester.pump(const Duration(seconds: 1));
           await tester.pump(const Duration(seconds: 1));
           final after = place();
-          expect(after, rectMoreOrLessEquals(before, epsilon: .5));
+          // The bolder word of the two is not always as wide.
+          expect(after, rectMoreOrLessEquals(before, epsilon: 1));
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pump(const Duration(seconds: 1));
         });

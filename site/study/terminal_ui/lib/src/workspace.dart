@@ -341,8 +341,15 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) {
     final ink = context.termTheme, grid = context.termGrid;
     // Each as wide as its name, so that all five fit a line.
-    int flexOf(Place place) =>
-        grid.widthOf('${context.words.nameOf(place)}  ').ceil();
+    double widthOf(Place place) =>
+        grid.widthOf('${context.words.nameOf(place)}  ');
+    final wanted = places.fold(0.0, (sum, place) => sum + widthOf(place));
+    final row = Row(
+      children: [
+        for (final (i, place) in places.indexed)
+          Expanded(flex: widthOf(place).ceil(), child: destinations[i]),
+      ],
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: ink.surface,
@@ -352,11 +359,19 @@ class _Bar extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: Row(
-          children: [
-            for (final (i, place) in places.indexed)
-              Expanded(flex: flexOf(place), child: destinations[i]),
-          ],
+        // Enlarged, all of them grow as far as the line has room, and alike.
+        child: LayoutBuilder(
+          builder: (context, box) => wanted <= box.maxWidth
+              ? row
+              : MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: math.max(
+                    1,
+                    MediaQuery.textScalerOf(context).scale(1) *
+                        box.maxWidth /
+                        wanted,
+                  ),
+                  child: row,
+                ),
         ),
       ),
     );

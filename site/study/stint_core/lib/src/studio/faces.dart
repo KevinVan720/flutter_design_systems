@@ -246,3 +246,20 @@ double widestOf(
           gap,
   ].reduce(math.max);
 }
+
+/// How wide [spans] are one after the other in [style], at the reader's text
+/// size.
+double widthOfAll(
+  BuildContext context,
+  Iterable<InlineSpan> spans,
+  TextStyle style,
+) => spans.fold(
+  0,
+  (sum, span) =>
+      sum +
+      TextPainter.computeWidth(
+        text: TextSpan(style: style, children: [span]),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      ),
+);

@@ -90,22 +90,26 @@ class _RoomPageState extends State<RoomPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Expanded(
-                          child: TalkView(
-                            room,
-                            key: ValueKey(room.id),
-                            beside: true,
+                          child: PagePart(
+                            child: TalkView(
+                              room,
+                              key: ValueKey(room.id),
+                              beside: true,
+                            ),
                           ),
                         ),
                         SizedBox(
                           width: 328,
-                          child: SingleChildScrollView(
-                            padding: EdgeInsetsDirectional.only(
-                              start: kit.along(24),
-                              top: kit.down(4),
-                              bottom: kit.down(32),
+                          child: PagePart(
+                            child: SingleChildScrollView(
+                              padding: EdgeInsetsDirectional.only(
+                                start: kit.along(24),
+                                top: kit.down(4),
+                                bottom: kit.down(32),
+                              ),
+                              clipBehavior: Clip.none,
+                              child: RoomFacts(id),
                             ),
-                            clipBehavior: Clip.none,
-                            child: RoomFacts(id),
                           ),
                         ),
                       ],
@@ -386,14 +390,18 @@ class _RoomFilesState extends State<_RoomFiles> {
         children: [
           SizedBox(
             width: kit.along(360),
-            child: kit.files(
-              context,
-              files,
-              chosen: chosen!,
-              onChosen: (file) => setState(() => chosen = file),
+            child: PagePart(
+              child: kit.files(
+                context,
+                files,
+                chosen: chosen!,
+                onChosen: (file) => setState(() => chosen = file),
+              ),
             ),
           ),
-          Expanded(child: FileCard(chosen!, key: ValueKey(chosen))),
+          Expanded(
+            child: PagePart(child: FileCard(chosen!, key: ValueKey(chosen))),
+          ),
         ],
       );
     }

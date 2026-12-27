@@ -206,21 +206,25 @@ class _TaskPageState extends State<TaskPage> {
                 spacing: kit.gutter,
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: kit.between(16),
-                      children: [
-                        ..._work(context, d),
-                        if (!d.isNew) _talk(context),
-                      ],
+                    child: PagePart(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: kit.between(16),
+                        children: [
+                          ..._work(context, d),
+                          if (!d.isNew) _talk(context),
+                        ],
+                      ),
                     ),
                   ),
                   SizedBox(
                     width: kit.fieldsWidth,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: kit.between(16),
-                      children: _about(context, d),
+                    child: PagePart(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: kit.between(16),
+                        children: _about(context, d),
+                      ),
                     ),
                   ),
                 ],
@@ -472,6 +476,8 @@ class _TaskPageState extends State<TaskPage> {
             kit.labelled(
               context,
               w.priority,
+              // Each of them is one to press.
+              parts: true,
               kit.choice<Priority>(
                 context,
                 label: w.priority,

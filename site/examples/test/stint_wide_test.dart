@@ -61,17 +61,22 @@ Map<String, (Rect, StintPaneKind?)> _texts(WidgetTester tester) {
   for (final element in find.byType(RichText).evaluate()) {
     final box = element.renderObject! as RenderParagraph;
     if (!box.hasSize || box.size.isEmpty) continue;
-    // An icon by its code, and a running timer as one text, whatever it shows.
-    final text = String.fromCharCodes(
-      box.text
-          .toPlainText(includeSemanticsLabels: false)
-          .runes
-          .expand(
-            (rune) => rune >= 0xe000 && rune <= 0xf8ff || rune >= 0xf0000
-                ? 'icon ${rune.toRadixString(16)}'.runes
-                : [rune],
-          ),
-    ).replaceAll(RegExp(r'[\d٠-٩]+:[\d٠-٩]{2}:[\d٠-٩]{2}'), 'timer');
+    // An icon by its code, and a running timer and an agent's count as one text,
+    // whatever they show.
+    final text =
+        String.fromCharCodes(
+              box.text
+                  .toPlainText(includeSemanticsLabels: false)
+                  .runes
+                  .expand(
+                    (rune) =>
+                        rune >= 0xe000 && rune <= 0xf8ff || rune >= 0xf0000
+                        ? 'icon ${rune.toRadixString(16)}'.runes
+                        : [rune],
+                  ),
+            )
+            .replaceAll(RegExp(r'[\d٠-٩]+:[\d٠-٩]{2}:[\d٠-٩]{2}'), 'timer')
+            .replaceAll(RegExp(r'[\d٠-٩]+ (of|من) [\d٠-٩]+'), 'count');
     final place = MatrixUtils.transformRect(
       box.getTransformTo(null),
       Offset.zero & box.size,

@@ -55,6 +55,6 @@ If a page can't be said with the kit, add a member with a default that leaves th
 | `resize_test.dart` | A window that changes comes to rest |
 | `look_test.dart` | What is this look's own: every page fits in each of its styles, and the one or two rules its idea stands on |
 
-The first two find everything by what a screen reader hears, so they are the same in every look. A look that frames things also registers [`checkContainers`](test/support/containers.dart), which finds a frame in a frame.
+The first two find everything by what a screen reader hears, so they are the same in every look. Add the look to [`sharedPages`](../../examples/test/shared_pages.dart) too: the site's own checks of all editions read there how its pages are laid out. A look that frames things also registers [`checkContainers`](test/support/containers.dart), which finds a frame in a frame.
 
 Then look at it, in the browser, in both themes: is the first thing on each page the thing to do? Do edges line up? Is anything drawn twice, cut off, or there only to be shown?

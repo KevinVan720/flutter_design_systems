@@ -682,6 +682,23 @@ class _EntriesCard extends StatelessWidget {
   final Message message;
   final bool leaves;
 
+  // The words of an entry and its project beside them, or under them where a
+  // phone's enlarged text leaves the words no room.
+  Widget _beside(BuildContext context, Widget words, Widget project) =>
+      context.isPhone && largeText(context)
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: context.kit.down(6),
+          children: [words, project],
+        )
+      : Row(
+          spacing: context.kit.along(10),
+          children: [
+            Expanded(child: words),
+            project,
+          ],
+        );
+
   @override
   Widget build(BuildContext context) {
     final kit = context.kit, text = kit.text(context);
@@ -696,37 +713,33 @@ class _EntriesCard extends StatelessWidget {
               top: i == 0 ? 0 : kit.between(8),
               bottom: i == looseEntries.length - 1 ? 0 : kit.between(8),
             ),
-            child: Row(
-              spacing: kit.along(10),
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(w.text(entry.note), style: text.row),
-                      Text(
-                        w.fromUntil(entry.start, entry.end),
-                        style: text.quiet,
+            child: _beside(
+              context,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(w.text(entry.note), style: text.row),
+                  Text(w.fromUntil(entry.start, entry.end), style: text.quiet),
+                ],
+              ),
+              message.answer == null
+                  ? ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 220),
+                      child: kit.pick<String>(
+                        context,
+                        label: w.projectOf(w.text(entry.note)),
+                        value: crew.entryProjects[i],
+                        options: [
+                          for (final p in c.projects)
+                            (p.id, c.projectName(p.id)),
+                        ],
+                        onChanged: (id) => crew.setEntry(i, id),
                       ),
-                    ],
-                  ),
-                ),
-                if (message.answer == null)
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 220),
-                    child: kit.pick<String>(
-                      context,
-                      label: w.projectOf(w.text(entry.note)),
-                      value: crew.entryProjects[i],
-                      options: [
-                        for (final p in c.projects) (p.id, c.projectName(p.id)),
-                      ],
-                      onChanged: (id) => crew.setEntry(i, id),
+                    )
+                  : Text(
+                      c.projectName(crew.entryProjects[i]),
+                      style: text.quiet,
                     ),
-                  )
-                else
-                  Text(c.projectName(crew.entryProjects[i]), style: text.quiet),
-              ],
             ),
           ),
         ],

@@ -474,31 +474,36 @@ class _Terms extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final names = grid.cols(grid.colsIn(box.maxWidth * .4));
+        // Where a word of a name is wider than that, each stands over its value.
+        final over = terms.any(
+          (term) =>
+              term.$1.split(' ').any((word) => grid.widthOf(word) > names),
+        );
+        Widget said(String value, VoidCallback? onPressed) => onPressed == null
+            ? Text(value)
+            : Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TermLink(label: Text(value), onPressed: onPressed),
+              );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final (name, value, onPressed) in terms)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: grid.cellWidth,
-                children: [
-                  SizedBox(
-                    width: names,
-                    child: Text(name, style: ink.dimStyle),
-                  ),
-                  Expanded(
-                    child: onPressed == null
-                        ? Text(value)
-                        : Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: TermLink(
-                              label: Text(value),
-                              onPressed: onPressed,
-                            ),
-                          ),
-                  ),
-                ],
-              ),
+              if (over) ...[
+                Text(name, style: ink.dimStyle),
+                said(value, onPressed),
+              ] else
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: grid.cellWidth,
+                  children: [
+                    SizedBox(
+                      width: names,
+                      child: Text(name, style: ink.dimStyle),
+                    ),
+                    Expanded(child: said(value, onPressed)),
+                  ],
+                ),
           ],
         );
       },
@@ -572,8 +577,8 @@ class _StartsWithState extends State<_StartsWith> {
 }
 
 /// One of Stint's pages: a line with its name and what can be done there, its
-/// views under it, then the page itself. One that isn't [whole] keeps its lines
-/// to a width that is easy to read, in the middle of a wide window.
+/// views under it, then the page itself, no wider than is easy to read and in
+/// the middle of a wide window.
 class _Page extends StatelessWidget {
   const _Page({
     required this.title,
@@ -581,7 +586,6 @@ class _Page extends StatelessWidget {
     this.back,
     this.acts = const [],
     this.views,
-    this.whole = false,
     this.scroll = true,
     this.footer,
     required this.body,
@@ -592,12 +596,12 @@ class _Page extends StatelessWidget {
   final VoidCallback? back;
   final List<Widget> acts;
   final Widget? views;
-  final bool whole, scroll;
+  final bool scroll;
   final Widget? footer;
   final Widget body;
 
-  /// The most cells a page takes, and one that is whole.
-  static const _measure = 132, _widest = 168;
+  /// The most cells a page takes.
+  static const _measure = 132;
 
   @override
   Widget build(BuildContext context) {
@@ -606,10 +610,7 @@ class _Page extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, box) {
           // Whole cells, so that all frames on it end on one edge.
-          final cols = math.min(
-            grid.colsIn(box.maxWidth),
-            whole ? _widest : _measure,
-          );
+          final cols = math.min(grid.colsIn(box.maxWidth), _measure);
           final rest = box.maxWidth - grid.cols(cols);
           final left = (rest / 2).floorToDouble();
           final beside = EdgeInsets.only(left: left, right: rest - left);

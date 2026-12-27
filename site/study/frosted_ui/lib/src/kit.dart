@@ -231,17 +231,9 @@ class _FrostedKit extends StudioKit {
           children: [TextSpan(text: '\u2009${counts[i]}', style: small)],
         ),
     ];
-    final needed = tabs.fold(
-      0.0,
-      (sum, tab) =>
-          sum +
-          2 * FrostedChromeMetrics.tabInset +
-          TextPainter.computeWidth(
-            text: TextSpan(style: context.type.labelLarge, children: [tab]),
-            textDirection: Directionality.of(context),
-            textScaler: MediaQuery.textScalerOf(context),
-          ),
-    );
+    final needed =
+        2 * FrostedChromeMetrics.tabInset * tabs.length +
+        widthOfAll(context, tabs, context.type.labelLarge);
     return needed > width
         ? null
         : [for (final tab in tabs) Text.rich(tab, maxLines: 1)];

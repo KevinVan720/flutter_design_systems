@@ -152,7 +152,6 @@ class _TerminalKit extends StudioKit {
       title: title,
       back: back,
       acts: acts,
-      whole: whole,
       scroll: scroll,
       footer: footer,
       body: body,
@@ -176,7 +175,6 @@ class _TerminalKit extends StudioKit {
     back: back,
     acts: [?act],
     views: this.views(context, views),
-    whole: !scroll,
     scroll: scroll,
     body: body,
   );
@@ -192,36 +190,58 @@ class _TerminalKit extends StudioKit {
   @override
   Widget views(BuildContext context, StudioViews views, {bool wide = false}) {
     final ink = context.termTheme;
+    // How wide all of them are, a cell between two and [round] at either side of
+    // each one's words.
+    double width({required int round, bool counted = false}) => [
+      for (final (i, name) in views.names.indexed)
+        grid.widthOf(counted ? '$name ${views.counts![i]}' : name) +
+            grid.cols(2 * round + 1),
+    ].fold(-grid.cellWidth, (sum, one) => sum + one);
+    Widget bar({bool counted = false, bool close = false}) => TermTabBar(
+      showNumbers: false,
+      style: close
+          ? const TermStyle(padding: WidgetStatePropertyAll(EdgeInsets.zero))
+          : null,
+      selectedIndex: views.open,
+      onTap: views.onChanged,
+      tabs: [
+        for (final (i, name) in views.names.indexed)
+          Text.rich(
+            TextSpan(
+              text: name,
+              children: [
+                if (views.badges[i] case (final count, final label))
+                  TextSpan(
+                    text: '\u00a0${context.words.number(count)}',
+                    semanticsLabel: '${context.words.listSeparator}$label',
+                    style: TextStyle(color: ink.warning),
+                  )
+                else if (counted)
+                  TextSpan(
+                    text: '\u00a0${views.counts![i]}',
+                    style: TextStyle(color: ink.dim),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
     return Semantics(
       container: true,
       explicitChildNodes: true,
       label: views.label,
-      child: TermTabBar(
-        showNumbers: false,
-        selectedIndex: views.open,
-        onTap: views.onChanged,
-        tabs: [
-          for (final (i, name) in views.names.indexed)
-            Text.rich(
-              TextSpan(
-                text: name,
-                children: [
-                  if (views.badges[i] case (final count, final label))
-                    TextSpan(
-                      text: '\u00a0${context.words.number(count)}',
-                      semanticsLabel: '${context.words.listSeparator}$label',
-                      style: TextStyle(color: ink.warning),
-                    )
-                  else if (views.counts case final counts?)
-                    TextSpan(
-                      text: '\u00a0${counts[i]}',
-                      style: TextStyle(color: ink.dim),
-                    ),
-                ],
-              ),
+      child: views.counts == null
+          ? bar()
+          : LayoutBuilder(
+              builder: (context, box) {
+                // The bar keeps a cell at either side for its arrows.
+                final room = box.maxWidth - grid.cols(2);
+                return bar(
+                  counted: width(round: 1, counted: true) <= room,
+                  close: width(round: 1) > room && width(round: 0) <= room,
+                );
+              },
             ),
-        ],
-      ),
     );
   }
 

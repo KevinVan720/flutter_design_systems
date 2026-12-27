@@ -208,39 +208,58 @@ class _MinimalKit extends StudioKit {
   }) {
     final t = context.minimalTheme;
     final small = t.mono.copyWith(fontSize: 11, color: t.mutedForeground);
+    final counted = [
+      if (views.counts case final counts?)
+        for (final (i, name) in views.names.indexed)
+          TextSpan(
+            text: name,
+            children: [TextSpan(text: '\u00a0${counts[i]}', style: small)],
+          ),
+    ];
+    Widget bar({required bool counts}) => MinimalTabBar(
+      selectedIndex: views.open,
+      onChanged: views.onChanged,
+      padding: padding,
+      tabs: [
+        for (final (i, name) in views.names.indexed)
+          Text.rich(
+            counts
+                ? counted[i]
+                : TextSpan(
+                    text: name,
+                    children: [
+                      if (views.badges[i] case (final count, final label))
+                        BadgeSpan(
+                          semanticsLabel: label,
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.only(start: 6),
+                            child: Text(
+                              context.words.number(count),
+                              style: small.copyWith(color: t.primaryText),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+            maxLines: 1,
+          ),
+      ],
+    );
     return Semantics(
       container: true,
       explicitChildNodes: true,
       label: views.label,
-      child: MinimalTabBar(
-        selectedIndex: views.open,
-        onChanged: views.onChanged,
-        padding: padding,
-        tabs: [
-          for (final (i, name) in views.names.indexed)
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: name),
-                  if (views.badges[i] case (final count, final label))
-                    BadgeSpan(
-                      semanticsLabel: label,
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 6),
-                        child: Text(
-                          context.words.number(count),
-                          style: small.copyWith(color: t.primaryText),
-                        ),
-                      ),
-                    )
-                  else if (views.counts case final counts?)
-                    TextSpan(text: '\u00a0${counts[i]}', style: small),
-                ],
+      child: counted.isEmpty
+          ? bar(counts: false)
+          : LayoutBuilder(
+              builder: (context, box) => bar(
+                counts:
+                    padding.horizontal +
+                        MinimalChromeMetrics.gutter * (counted.length - 1) +
+                        widthOfAll(context, counted, t.bodySmall.medium) <=
+                    box.maxWidth,
               ),
-              maxLines: 1,
             ),
-        ],
-      ),
     );
   }
 

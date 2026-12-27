@@ -194,7 +194,10 @@ class _TimerPane extends StatelessWidget {
                   keys,
                 ],
               )
-            else ...[
+            else if (largeText(context)) ...[
+              about,
+              Align(alignment: AlignmentDirectional.centerStart, child: clock),
+            ] else
               Row(
                 spacing: grid.cellWidth,
                 children: [
@@ -202,7 +205,6 @@ class _TimerPane extends StatelessWidget {
                   Flexible(flex: 2, child: clock),
                 ],
               ),
-            ],
             spent,
             if (grid.colsIn(box.maxWidth) < 74) keys,
           ],

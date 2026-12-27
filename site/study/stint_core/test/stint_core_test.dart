@@ -649,4 +649,12 @@ void main() {
     debugTakesDroppedFiles = null;
     expect(takesDroppedFiles, platform);
   });
+
+  test('a clock is listened to again when it is laid out anew', () async {
+    final c = StintController(StintRepository());
+    addTearDown(c.dispose);
+    final ticks = c.ticks(const Duration(milliseconds: 1));
+    expect(await ticks.first, isA<DateTime>());
+    expect(await ticks.first, isA<DateTime>());
+  });
 }
