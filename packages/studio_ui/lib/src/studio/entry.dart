@@ -1768,13 +1768,18 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       ...tags,
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minWidth: 120,
-                          maxWidth: 240,
+                      // Alone in its window, the entry has all of it: its hint
+                      // says what to write there.
+                      if (tags.isEmpty)
+                        field
+                      else
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minWidth: 120,
+                            maxWidth: 240,
+                          ),
+                          child: IntrinsicWidth(child: field),
                         ),
-                        child: IntrinsicWidth(child: field),
-                      ),
                     ],
                   ),
                 ),

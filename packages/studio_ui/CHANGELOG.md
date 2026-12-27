@@ -8,6 +8,9 @@
 
 ### Fixed
 
+- What stands at a `StudioSectionHeader`'s end stands at the end of the line. After a short title it stood in the
+  middle of a wide one.
+- An empty `StudioTagInput` shows its whole hint. It was cut after a few letters.
 - A screen reader hears a control's name once where its `StudioTooltip` says the same.
 - A `StudioTooltip` in a toast no longer fails for want of an overlay: a screen reader hears its words.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
