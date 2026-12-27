@@ -1,0 +1,190 @@
+part of '../stint_liquid_glass_design.dart';
+
+class _Workspace extends StatefulWidget {
+  const _Workspace(this.c, {super.key});
+  final StintController c;
+  @override
+  State<_Workspace> createState() => _WorkspaceState();
+}
+
+extension _Look on BuildContext {
+  /// The app round the page, as Liquid Glass has it.
+  _WorkspaceState get workspace => host as _WorkspaceState;
+}
+
+/// The app round the pages: on a phone the five places on a bar of glass at the foot, the timer over it.
+class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
+  @override
+  StintController get c => widget.c;
+  @override
+  StudioKit get kit => const _GlassKit();
+
+  /// The page shown, and a phone's bar: under one key each keeps what it is at as the page round it changes.
+  final _pane = GlobalKey(), _foot = GlobalKey();
+  final toaster = GlobalKey<GlassToasterState>();
+
+  // What the tour points at on Today.
+  final needsSpot = GlobalKey(), timerSpot = GlobalKey(), planSpot = GlobalKey(), commandSpot = GlobalKey();
+
+  /// Told when the chosen tab is pressed again: the page goes back to its top.
+  final toTop = _Told();
+
+  /// The questions Maya put off, by their ID. A new one comes to the front again.
+  final _later = <String>{};
+
+  @override
+  List<Need> get needs => [
+    for (final need in crew.needs)
+      if (!_later.contains(need.id)) need,
+  ];
+
+  int get putOff => crew.needs.length - needs.length;
+
+  void later(Need need) => setState(() => _later.add(need.id));
+  void bringBack() => setState(_later.clear);
+
+  @override
+  bool get beside => MediaQuery.sizeOf(context).width >= 1024;
+
+  @override
+  Widget? get searchAct => _SignKey(CupertinoIcons.search, label: w.searchOrAsk, onPressed: openSearch);
+
+  @override
+  List<Widget> get ownDisplay => [
+    SettingLine(
+      w.glass,
+      GlassMenuPicker<String>(
+        value: glassStyle.value,
+        options: glassStyles.keys.toList(),
+        labelOf: w.glassStyleName,
+        semanticLabel: w.glass,
+        onChanged: (style) => glassStyle.value = style,
+      ),
+    ),
+  ];
+
+  /// Search, over any page.
+  Future<void> openSearch() async {
+    if (!maySearch) return;
+    await showGlassCommandPalette(
+      context,
+      hintText: w.searchOrAsk,
+      emptyText: w.noMatches,
+      semanticLabel: w.search,
+      commands: [
+        for (final command in commands) GlassCommand(label: command.label, icon: command.leading, keywords: command.keywords, onSelected: command.run),
+      ],
+    );
+  }
+
+  /// The place a phone's open task was opened from, where that isn't Tasks: the task lies over it, and closed, it is there again.
+  Place? _from;
+  final _over = GlobalKey<NavigatorState>();
+
+  /// The place shown, or under the open task.
+  Place get shown => c.place == Place.tasks && c.draft != null ? _from ?? c.place : c.place;
+
+  /// Goes to a task and remembers from where.
+  Future<void> _into(Future<void> Function() open) async {
+    final from = shown;
+    await open();
+    if (mounted && c.place == Place.tasks && c.draft != null && from != Place.tasks && context.isPhone) setState(() => _from = from);
+  }
+
+  @override
+  Future<void> open(Task task, {String? from}) => _into(() => super.open(task, from: from));
+
+  @override
+  Future<void> create({String? project}) => _into(() => super.create(project: project));
+
+  @override
+  void leaveTask() {
+    final from = _from;
+    _from = null;
+    super.leaveTask();
+    if (from != null && c.place != from) c.navigate(from);
+  }
+
+  @override
+  Future<void> go(Place place) async {
+    if (place == c.place && !opened) return toTop.tell();
+    await super.go(place);
+    if (c.draft == null) _from = null;
+  }
+
+  @override
+  void dispose() {
+    toTop.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([crew, glassStyle]),
+    builder: (context, _) {
+      if (!c.signedIn) return _signedOut();
+      return GlassTour(
+        index: c.place == Place.today ? c.tourStep : null,
+        onChanged: c.showTourStep,
+        steps: [
+          for (final (i, spot) in [needsSpot, timerSpot, planSpot, commandSpot].indexed)
+            GlassTourStep(target: spot, title: w.tourSteps[i].$1, message: w.tourSteps[i].$2),
+        ],
+        child: ColoredBox(
+          color: _Ink.ground.at(context),
+          // Its notices stand over what floats at the page's foot: the places, or a talk's field.
+          child: GlassToaster(
+            key: toaster,
+            padding: EdgeInsets.fromLTRB(16, 16, 16, !context.isPhone ? 24 : opened ? 110 : _Foot.roomOf(context) - MediaQuery.paddingOf(context).bottom + 8),
+            child: KeyedSubtree(
+              key: _pane,
+              child: Semantics(
+                container: true,
+                explicitChildNodes: true,
+                child: StintPane.body(
+                  policy: GlassTraversalPolicy(),
+                  child: !context.isPhone
+                      ? _place(c.place)
+                      : PlaceThatOpens(
+                          host: this,
+                          navigator: _over,
+                          opened: () => _from == null ? null : c.draft?.task.id,
+                          close: leaveTask,
+                          list: () => _place(shown),
+                          page: (id, _) => StintPane.detail(child: TaskPage(host: this, id: id)),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  Widget _place(Place place) => switch (place) {
+    Place.today => today(),
+    Place.tasks => TasksPlace(host: this),
+    Place.projects => roomsPlace(this, overview: overview),
+    Place.time => time(),
+    Place.settings => SettingsPage(told: told),
+    _ => chatsPlace(this),
+  };
+
+  Widget _signedOut() => ColoredBox(
+    color: _Ink.ground.at(context),
+    child: Center(
+      child: GlassEmptyState(
+        icon: const Icon(CupertinoIcons.person_crop_circle),
+        title: Text(w.signedOut),
+        description: Text(w.teamName),
+        actions: [GlassEmptyStateAction(label: w.returnToStudio, onPressed: () => c.signIn(true))],
+      ),
+    ),
+  );
+}
+
+/// Tells whoever listens, and nothing more.
+class _Told extends ChangeNotifier {
+  void tell() => notifyListeners();
+}
