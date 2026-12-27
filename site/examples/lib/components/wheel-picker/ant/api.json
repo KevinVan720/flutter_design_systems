@@ -1,0 +1,21 @@
+{
+  "widget": "AntPicker",
+  "parameters": {
+    "columns": "The wheels.",
+    "selection": "The row each wheel is turned to.",
+    "onChanged": "Called with the rows as a wheel comes to rest; null turns them off.",
+    "visibleItemCount": "How many rows a wheel shows.",
+    "semanticLabel": "Its name for a screen reader."
+  },
+  "also": [
+    {
+      "widget": "showAntPicker",
+      "parameters": {
+        "context": "The context of the page it opens over.",
+        "columns": "The wheels.",
+        "selection": "The row each wheel starts on.",
+        "title": "What is chosen, between Cancel and OK."
+      }
+    }
+  ]
+}

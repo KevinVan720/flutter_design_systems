@@ -250,7 +250,7 @@ void main() {
         final words = StintWords(arabic ? StintLanguage.ar : StintLanguage.en);
         final field = tester.getRect(find.byType(KeycapSearchField));
         // The well's rows span the well: its first row measures it.
-        expect(find.text(words.totalTasks(30).toUpperCase()), findsOneWidget);
+        expect(find.text(words.totalTasks(35).toUpperCase()), findsOneWidget);
         final group = tester.getRect(
           find
               .byWidgetPredicate(
@@ -332,9 +332,9 @@ void main() {
       // The list's pane has no room for every command; the rest are under More.
       await press(tester, ball('More'));
       await press(tester, find.text('Delete').hitTestable().last);
-      expect(repo.snapshot.tasks.length, 98);
+      expect(repo.snapshot.tasks.length, seedTasks().length - 2);
       await press(tester, find.text('Undo').hitTestable().last);
-      expect(repo.snapshot.tasks.length, 100);
+      expect(repo.snapshot.tasks.length, seedTasks().length);
       await press(tester, ball('Task actions · ST-101'));
       await press(tester, find.text('Move to project').hitTestable().last);
       await press(tester, find.text('Workshop series').hitTestable().last);

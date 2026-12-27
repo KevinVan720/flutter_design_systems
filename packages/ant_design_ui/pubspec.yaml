@@ -1,0 +1,49 @@
+name: ant_design_ui
+description: >-
+  An independent Flutter version of the open-source Ant Design: its parts for the computer and for the phone, light,
+  dark and compact. Not affiliated with or endorsed by Ant Group.
+version: 0.1.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/ant/
+documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant/
+repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/ant_design_ui
+issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
+topics:
+  - design-system
+  - widgets
+  - ui
+  - theme
+  - components
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+screenshots:
+  - description: "Stint on a light desktop: the board of tasks in four grey columns of white cards, beside a deep blue side menu with the open page in Ant Design's blue."
+    path: screenshots/desktop_light.webp
+  - description: "Today on a light phone: the greeting and the questions that wait, in white cards on pale grey over a bar of five places."
+    path: screenshots/phone_light.webp
+  - description: "A project's talk on a dark desktop: grey bubbles on near-black, and a question with its two answers as buttons."
+    path: screenshots/desktop_dark.webp
+  - description: "The same talk on a dark phone, with the field for a message at the foot."
+    path: screenshots/phone_dark.webp
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ui_core: ^3.18.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  leak_tracker_flutter_testing: any
+  ui_core_test: ^2.9.0
+
+flutter:
+  fonts:
+    - family: DejaVu Sans Mono
+      fonts:
+        - asset: assets/fonts/DejaVuSansMono.ttf

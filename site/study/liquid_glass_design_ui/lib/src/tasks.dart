@@ -16,15 +16,6 @@ extension _Differing on TaskFilters {
   /// How many filters are on.
   // With `this`: a bare `projects` here is Stint's list of projects.
   int get differing => (status == TaskStatus.open ? 0 : 1) + this.projects.length + assignees.length + labels.length;
-
-  /// Whether they or a search leave tasks out.
-  bool get narrows => differing > 0 || search.trim().isNotEmpty;
-
-  /// Back to what the page opens with.
-  void clear() {
-    reset();
-    status = TaskStatus.open;
-  }
 }
 
 // The column a table's rows go by: the one a heading was pressed for, else the one the list itself is sorted by.

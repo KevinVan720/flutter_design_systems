@@ -73,6 +73,8 @@ const {values: args} = parseArgs({
 const lookData = JSON.parse(fs.readFileSync(new URL('../looks.json', import.meta.url)));
 const looks = Object.keys(lookData);
 const editions = args.editions ? args.editions.split(',') : looks;
+// The looks whose edition stands on Stint's shared pages, as in site/examples/test/shared_pages.dart.
+const sharedPages = ['frosted', 'minimal', 'spectrum', 'terminal'];
 const screens = args.screens.split(',');
 const widths = args.widths.split(',').map(Number);
 
@@ -154,7 +156,8 @@ function readTree() {
       (roles.has(role) && role !== 'textbox');
     // A field's semantics node holds its <input>: the input is the control.
     if (!actionable || (e.localName === 'flt-semantics' && e.querySelector(':scope > input, :scope > textarea'))) continue;
-    const r = e.getBoundingClientRect();
+    // A slider's <input> stands two pixels off the node that holds it, past the window's edge where that is as wide.
+    const r = (e.type === 'range' ? e.parentElement : e).getBoundingClientRect();
     if (r.width < 2 || r.height < 2) continue;
     // Whether another control lies over its centre (a sticky bar, a pane's edge).
     const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('flt-semantics, input, textarea');
@@ -368,6 +371,7 @@ async function run(browser, edition, width) {
   async function reveal(want, stay = false) {
     let last = 'it is gone';
     let previous = null;
+    let waited = 0;
     let searched = 0;
     for (let i = 0; i < 12; i++) {
       const tree = await read();
@@ -388,7 +392,19 @@ async function run(browser, edition, width) {
       const resting = previous && previous.x === c.x && previous.y === c.y;
       // In the band and at rest, or as far as the pane goes and in view.
       if (resting && inside && !c.covered && (middle || i > 0)) return c;
-      if (c.x < 0 || c.x + c.w > tree.w) return {why: last};
+      if (c.x < 0 || c.x + c.w > tree.w) {
+        // A row that runs past the side (a phone's suggestions) is scrolled along, as far as it goes: from
+        // inside the page's margin, which it is only drawn over. A busy machine shows it a few reads later.
+        if (!resting) {
+          await page.mouse.move(Math.min(Math.max(c.x + c.w / 2, 28), tree.w - 28), c.y + c.h / 2);
+          await page.mouse.wheel(c.x < 0 ? c.x - 16 : c.x + c.w - tree.w + 16, 0);
+        } else if (++waited > 6) {
+          return {why: last};
+        }
+        previous = c;
+        await pause(250);
+        continue;
+      }
       if (!middle && !(resting && i > 1)) {
         const delta = c.y + c.h / 2 - tree.h / 2;
         // Over its own pane, mid-screen, clear of sticky bars that do not scroll.
@@ -491,6 +507,8 @@ async function run(browser, edition, width) {
     if (screen === 'report' && lookData[edition]?.reference) continue;
     // They and Liquid Glass have no assistant: its address opens Today.
     if (screen === 'assistant' && (lookData[edition]?.reference || edition === 'liquid_glass')) continue;
+    // On Stint's shared pages a wide window shows a task's comments under its words.
+    if (screen === 'comments' && width >= 1024 && sharedPages.includes(edition)) continue;
     let base;
     try {
       base = await open(screen);

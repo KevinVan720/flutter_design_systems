@@ -12,6 +12,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
+import 'shared_pages.dart';
+
 final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
     .cast<String>()
     .toList();
@@ -38,7 +40,7 @@ List<String> runsOf(List<String> panes) {
 /// Where a stop stands: the app's bars and sidebar (null) or a pane.
 String paneOf(FocusNode node) => StintPane.of(node.context!)?.name ?? 'chrome';
 
-const paneOrder = ['chrome', 'body', 'list', 'detail'];
+const paneOrder = ['chrome', 'body', 'list', 'detail', 'side'];
 
 void main() {
   for (final look in looks) {
@@ -95,7 +97,9 @@ void main() {
           }
           // Side by side, the list and the task are panes of their own, the
           // list on the leading side.
-          if (taskOverList.contains(look)) {
+          if (sharedPages.contains(look)) {
+            expect(panes, contains('detail'));
+          } else if (taskOverList.contains(look)) {
             expect(panes, contains('body'));
           } else if (width >= 1440) {
             expect(panes, containsAll(['list', 'detail']));

@@ -6,6 +6,7 @@ import 'package:flutter/painting.dart' show MemoryImage;
 import 'package:ui_core/ui_core.dart' show RawChatMessage, RawTapTargets;
 
 import 'assistant.dart';
+import 'crew.dart';
 import 'files.dart';
 import 'fixtures.dart';
 import 'forms.dart';
@@ -16,6 +17,12 @@ import 'tap_targets.dart' show largerTouchFloor;
 import 'words.dart';
 import 'task_table.dart';
 
+// The studio's own projects and clients, under names their getters on the
+// controller don't hide.
+const _ownProjects = projects;
+const _delivered = deliveredProjects;
+const _ownClients = clients;
+
 /// A link to the documentation site can pass these options to any study's
 /// public widget.
 class StintLaunch {
@@ -24,9 +31,11 @@ class StintLaunch {
     this.detail = false,
     this.timeView = TimeView.timesheet,
     this.taskView = TaskView.details,
+    this.arrangement = Arrangement.board,
     this.taskLayout = TaskLayout.list,
     this.projectView = ProjectView.projects,
     this.project,
+    this.chat,
     this.status,
     this.appearance = Appearance.system,
     this.language = StintLanguage.en,
@@ -50,14 +59,17 @@ class StintLaunch {
         'detail' || 'comments' => Place.tasks,
         'report' => Place.time,
         'project' || 'team' => Place.projects,
+        'chat' || 'assistant' => Place.chats,
         _ => Place.values.asNameMap()[page] ?? Place.today,
       },
       projectView: page == 'team' ? ProjectView.team : ProjectView.projects,
       // A project's page: the field guide, out in the field.
-      project: page == 'project' ? 'guide' : null,
+      project: page == 'project' ? p['id'] ?? 'guide' : null,
+      chat: page == 'chat' ? p['id'] ?? 'quill' : null,
       detail: page == 'detail' || page == 'comments',
       timeView: page == 'report' ? TimeView.report : TimeView.timesheet,
       taskView: page == 'comments' ? TaskView.comments : TaskView.details,
+      arrangement: p['layout'] == 'list' ? Arrangement.list : Arrangement.board,
       taskLayout: p['layout'] == 'table' ? TaskLayout.table : TaskLayout.list,
       status: TaskStatus.values.asNameMap()[p['status']],
       appearance: switch (p['brightness'] ?? p['theme']) {
@@ -88,7 +100,10 @@ class StintLaunch {
   /// The view an opened task starts on.
   final TaskView taskView;
 
-  /// How Tasks shows on a wide window.
+  /// How Tasks shows at first.
+  final Arrangement arrangement;
+
+  /// The same for an edition with the earlier pages.
   final TaskLayout taskLayout;
 
   /// The view Projects opens on.
@@ -96,6 +111,9 @@ class StintLaunch {
 
   /// The project open in Projects at first, by ID; null: none.
   final String? project;
+
+  /// The chat open in Chats at first, by ID; null: none.
+  final String? chat;
 
   /// The status Tasks filters by at first; null: open tasks.
   final TaskStatus? status;
@@ -122,9 +140,11 @@ class StintLaunch {
     detail: detail,
     timeView: timeView,
     taskView: taskView,
+    arrangement: arrangement,
     taskLayout: taskLayout,
     projectView: projectView,
     project: project,
+    chat: chat,
     status: status,
     appearance: appearance,
     language: language,
@@ -267,14 +287,21 @@ class TaskFilters {
 
   /// The labels to show; none shows them all.
   Set<Label> labels = const {};
-  int get count =>
-      (status == TaskStatus.all ? 0 : 1) +
+
+  /// How many of them somebody chose. Showing the open tasks is where the
+  /// list starts, and no choice.
+  int get chosen =>
+      (status == TaskStatus.open ? 0 : 1) +
       projects.length +
       assignees.length +
       labels.length;
-  bool get active => count != 0 || search.trim().isNotEmpty;
-  void reset() {
-    status = TaskStatus.all;
+
+  /// Whether a filter or the search leaves tasks out.
+  bool get narrows => chosen != 0 || search.trim().isNotEmpty;
+
+  /// Back to where the list starts.
+  void clear() {
+    status = TaskStatus.open;
     sort = TaskSort.due;
     projects = const {};
     assignees = const {};
@@ -317,9 +344,11 @@ class StintController extends ChangeNotifier {
        place = places.contains(launch.place) ? launch.place : Place.today,
        timeView = launch.timeView,
        taskView = launch.taskView,
+       arrangement = launch.arrangement,
        taskLayout = launch.taskLayout,
        projectView = launch.projectView,
        openedProject = launch.project,
+       openedChat = launch.chat,
        _initialDetail = launch.detail {
     settings
       ..palettes = palettes
@@ -346,12 +375,18 @@ class StintController extends ChangeNotifier {
   /// list.
   TaskLayout taskLayout;
 
+  /// Whether Tasks shows as a board or a list.
+  Arrangement arrangement;
+
   /// Which view Projects shows: the projects by client, or the team.
   ProjectView projectView;
 
   /// The project open in Projects, by ID: its page, pushed over the list on
   /// a phone and beside it on a wide window. Null while none is open.
   String? openedProject;
+
+  /// The chat open in Chats, by ID; null while none is open.
+  String? openedChat;
 
   /// The page open now, as a launch link names it. A new task has no page of
   /// its own: it is Tasks.
@@ -361,6 +396,7 @@ class StintController extends ChangeNotifier {
     Place.projects when openedProject != null => 'project',
     Place.projects when projectView == ProjectView.team => 'team',
     Place.time when timeView == TimeView.report => 'report',
+    Place.chats when openedChat != null => 'chat',
     _ => place.name,
   };
 
@@ -385,6 +421,8 @@ class StintController extends ChangeNotifier {
     attachments: const [],
     readAt: const {},
     plans: const {},
+    newProjects: const [],
+    newClients: const [],
   );
   DateTime week = mondayOf(studyToday);
   TaskDraft? draft;
@@ -393,10 +431,22 @@ class StintController extends ChangeNotifier {
   int _request = 0;
 
   StintWords get words => settings.words;
+
+  /// The projects under way: the studio's own, then those added since.
+  List<Project> get projects => [..._ownProjects, ...data.newProjects];
+
+  /// Every project, those under way first.
+  List<Project> get everyProject => [...projects, ..._delivered];
+
+  /// Whom the studio works for.
+  List<Client> get clients => [..._ownClients, ...data.newClients];
+
   String projectName(String id) =>
       words.text(everyProject.firstWhere((p) => p.id == id).name);
+
+  /// The name of a teammate, a person or an agent.
   String personName(String id) =>
-      words.text(team.firstWhere((p) => p.id == id).name);
+      agentOf(id)?.name ?? words.text(team.firstWhere((p) => p.id == id).name);
   Future<void> refresh() async {
     final request = ++_request;
     state = DataState.loading;
@@ -433,7 +483,12 @@ class StintController extends ChangeNotifier {
       return at < 0 ? plan.length : at;
     }
 
-    return data.tasks.where((t) => calendarDay(t.due) == studyToday).toList()
+    return data.tasks
+        .where(
+          (t) =>
+              calendarDay(t.due) == studyToday && agentOf(t.assignee) == null,
+        )
+        .toList()
       ..sort((a, b) {
         final order = place(a).compareTo(place(b));
         return order != 0 ? order : _dueOrder(a, b);
@@ -479,7 +534,9 @@ class StintController extends ChangeNotifier {
           .toList();
 
   Task? currentTask(String person) {
-    final id = person == 'maya' ? data.timer?.taskId : teammateTimers[person];
+    final id = person == 'maya'
+        ? data.timer?.taskId
+        : teammateTimers[person]?.$1;
     return data.tasks.where((t) => t.id == id && !t.done).firstOrNull;
   }
 
@@ -535,6 +592,12 @@ class StintController extends ChangeNotifier {
     _sync();
     await sent;
     if (!_disposed) _sync();
+  }
+
+  /// Takes back what Maya wrote last on a task.
+  void takeBackComment(String taskId) {
+    repository.takeBackComment(taskId);
+    _sync();
   }
 
   /// The teammates' comments on a task that Maya hasn't read: those written
@@ -645,6 +708,69 @@ class StintController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Opens the chat [id] in Chats; null closes the one open.
+  void openChat(String? id) {
+    openedChat = id;
+    notifyListeners();
+  }
+
+  /// Adds a project with its plan, and its client if the studio has none of
+  /// that ID yet.
+  void addProject(Project project, ProjectPlan plan, {Client? client}) {
+    repository.addProject(project, plan, client: client);
+    _sync();
+  }
+
+  /// Takes a project added since the studio's own away again, with its tasks.
+  void removeProject(String id) {
+    if (openedProject == id) openedProject = null;
+    repository
+      ..remove([
+        for (final task in data.tasks)
+          if (task.project == id) task.id,
+      ])
+      ..removeProject(id);
+    _sync();
+  }
+
+  /// Adds [tasks], numbered on from the last one, and returns their IDs.
+  List<String> addTasks(Iterable<Task Function(String id)> tasks) {
+    final ids = <String>[];
+    for (final task in tasks) {
+      final id = _nextId();
+      repository.put(task(id));
+      ids.add(id);
+      data = repository.snapshot;
+    }
+    _sync();
+    return ids;
+  }
+
+  /// Writes entries onto Maya's timesheet and returns their IDs.
+  Set<String> enter(
+    Iterable<
+      ({DateTime date, int start, int end, String project, TeamText note})
+    >
+    entries,
+  ) {
+    final ids = repository.enter(entries);
+    _sync();
+    return ids;
+  }
+
+  /// Takes the entries [ids] off the timesheet again.
+  void unlog(Set<String> ids) {
+    repository.unlog(ids);
+    _sync();
+  }
+
+  String _nextId() {
+    final last = data.tasks
+        .map((t) => int.tryParse(t.id.substring(3)) ?? 0)
+        .fold(100, max);
+    return 'ST-${last + 1}';
+  }
+
   /// Shows Projects' [view].
   void showProjects(ProjectView view) {
     projectView = view;
@@ -689,11 +815,19 @@ class StintController extends ChangeNotifier {
   StintAssistant get assistant => _assistant ??= StintAssistant(this);
   StintAssistant? _assistant;
 
+  /// The studio's crew, made on first use and kept until the app closes: its
+  /// agents, what everyone talks about and what waits for an answer.
+  StintCrew get crew => _crew ??= StintCrew(this);
+  StintCrew? _crew;
+
   /// Moves [project] on to its next stage.
   void advanceStage(String project) => _replan(project, (plan) {
     final next = plan.stage.next;
     return next == null ? plan : plan.copyWith(stage: next);
   });
+
+  /// Puts [plan] in the place of its project's own.
+  void setPlan(ProjectPlan plan) => _replan(plan.project, (_) => plan);
 
   void _replan(String project, ProjectPlan Function(ProjectPlan) change) {
     repository.replan(change(planOf(project)));
@@ -701,8 +835,14 @@ class StintController extends ChangeNotifier {
   }
 
   /// Only the visible clock and relative dates subscribe, at their own cadence.
-  Stream<DateTime> ticks(Duration interval) =>
-      Stream.periodic(interval, (_) => repository.now());
+  /// One that is laid out another way as the window changes listens anew.
+  Stream<DateTime> ticks(Duration interval) => Stream.multi((listener) {
+    final timer = Timer.periodic(
+      interval,
+      (_) => listener.add(repository.now()),
+    );
+    listener.onCancel = timer.cancel;
+  });
 
   int _dueOrder(Task a, Task b) {
     final order = a.due.compareTo(b.due);
@@ -775,6 +915,13 @@ class StintController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Shows Tasks as a board or a list.
+  void arrange(Arrangement value) {
+    arrangement = value;
+    notifyListeners();
+  }
+
+  /// The same for an edition with the earlier pages.
   void showLayout(TaskLayout layout) {
     taskLayout = layout;
     notifyListeners();
@@ -783,17 +930,16 @@ class StintController extends ChangeNotifier {
   /// Opens the task form on a new task, empty but for what a planner would
   /// pick anyway: hers, due today, an hour, in the project she is filtering
   /// by. Save adds it; leaving it untouched drops it.
-  void newTask() {
-    final last = data.tasks
-        .map((t) => int.tryParse(t.id.substring(3)) ?? 0)
-        .fold(100, (a, b) => a > b ? a : b);
-    final only = filters.projects.length == 1 ? filters.projects.single : null;
+  void newTask({String? project}) {
+    final only =
+        project ??
+        (filters.projects.length == 1 ? filters.projects.single : null);
     place = Place.tasks;
     taskView = TaskView.details;
     _setDraft(null);
     draft = TaskDraft(
       Task(
-        id: 'ST-${last + 1}',
+        id: _nextId(),
         title: TranslatedText.asEntered(''),
         notes: TranslatedText.asEntered(''),
         project: only ?? projects.first.id,
@@ -817,6 +963,7 @@ class StintController extends ChangeNotifier {
   void navigate(Place value) {
     _setDraft(null);
     openedProject = null;
+    openedChat = null;
     place = value;
     _selected.clear();
     selecting = false;
@@ -1019,6 +1166,7 @@ class StintController extends ChangeNotifier {
     _closed?.dispose();
     _table?.dispose();
     _assistant?.dispose();
+    _crew?.dispose();
     if (_ownsSettings) settings.dispose();
     super.dispose();
   }
@@ -1030,15 +1178,15 @@ typedef StintActiveFilter = ({String label, VoidCallback clear});
 
 /// The filters that are on, for the chips under the Filters key.
 extension StintActiveFilters on StintController {
-  /// Each filter that is on, in the order the Filters sheet lists them, with
-  /// how to turn it off; as many as the key's count says.
-  List<StintActiveFilter> get activeFilters {
+  /// Each filter somebody chose, in the order the Filters sheet lists them,
+  /// with how to turn it off; as many as the key's count says.
+  List<StintActiveFilter> get chosenFilters {
     final f = filters;
     return [
-      if (f.status != TaskStatus.all)
+      if (f.status != TaskStatus.open)
         (
           label: words.statusName(f.status),
-          clear: () => filter((f) => f.status = TaskStatus.all),
+          clear: () => filter((f) => f.status = TaskStatus.open),
         ),
       for (final id in f.projects)
         (

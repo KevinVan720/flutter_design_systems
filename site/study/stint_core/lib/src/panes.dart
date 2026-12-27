@@ -61,6 +61,9 @@ enum StintPaneKind {
 
   /// The open item beside its list.
   detail,
+
+  /// What belongs to a page, at the window's end.
+  side,
 }
 
 /// [child] as one pane of the page, which Tab walks whole.
@@ -79,10 +82,11 @@ class StintPane extends StatelessWidget {
     this.policy,
     this.centred = false,
     required this.child,
-  }) : kind = StintPaneKind.body;
+  }) : kind = StintPaneKind.body,
+       side = null;
 
   /// A list beside its detail.
-  const StintPane.list({super.key, required this.child})
+  const StintPane.list({super.key, this.side, required this.child})
     : kind = StintPaneKind.list,
       centred = false,
       policy = null;
@@ -91,6 +95,14 @@ class StintPane extends StatelessWidget {
   const StintPane.detail({super.key, required this.child})
     : kind = StintPaneKind.detail,
       centred = false,
+      side = null,
+      policy = null;
+
+  /// What belongs to a page, in a pane that keeps to the window's end.
+  const StintPane.side({super.key, required this.child})
+    : kind = StintPaneKind.side,
+      centred = false,
+      side = null,
       policy = null;
 
   /// Which pane it is.
@@ -104,6 +116,10 @@ class StintPane extends StatelessWidget {
   /// what the window leaves beside them ([WideWindow.beside]) is then none of
   /// theirs.
   final bool centred;
+
+  /// What stays free at each side of a list whose width changes; by its width
+  /// when null.
+  final double? side;
 
   /// What the pane holds.
   final Widget child;
@@ -129,13 +145,15 @@ class StintPane extends StatelessWidget {
       // A list on its own, as a table is, is the page.
       StintPaneKind.list => LayoutBuilder(
         builder: (context, box) => WideWindow._(
-          side: box.maxWidth > WideWindow.widest / 2
-              ? WideWindow.beside(context)
-              : 0,
+          side:
+              side ??
+              (box.maxWidth > WideWindow.widest / 2
+                  ? WideWindow.beside(context)
+                  : 0),
           child: child,
         ),
       ),
-      StintPaneKind.detail => child,
+      StintPaneKind.detail || StintPaneKind.side => child,
     },
   );
 }

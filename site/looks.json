@@ -1,4 +1,125 @@
 {
+  "ant": {
+    "name": "Ant Design",
+    "group": "general",
+    "package": "ant_design_ui",
+    "swatch": "#1677ff",
+    "fontLoader": "loadAntDesignSiteFonts",
+    "theme": "AntThemeData",
+    "sheetOnBar": true,
+    "note": "An independent Flutter version of the open-source Ant Design, not affiliated with or endorsed by Ant Group.",
+    "version": "0.1.0",
+    "styles": {
+      "default": "Default"
+    },
+    "shipsPalettes": true,
+    "paletteOptions": [
+      {
+        "id": "blue",
+        "name": "Daybreak Blue",
+        "day": [
+          "#1677ff",
+          "#f5f5f5",
+          "#001529"
+        ],
+        "night": [
+          "#1668dc",
+          "#000000",
+          "#001529"
+        ]
+      },
+      {
+        "id": "geekblue",
+        "name": "Geek Blue",
+        "day": [
+          "#2f54eb",
+          "#f5f5f5",
+          "#001529"
+        ],
+        "night": [
+          "#2b4acb",
+          "#000000",
+          "#001529"
+        ]
+      },
+      {
+        "id": "purple",
+        "name": "Golden Purple",
+        "day": [
+          "#722ed1",
+          "#f5f5f5",
+          "#001529"
+        ],
+        "night": [
+          "#642ab5",
+          "#000000",
+          "#001529"
+        ]
+      },
+      {
+        "id": "magenta",
+        "name": "Magenta",
+        "day": [
+          "#eb2f96",
+          "#f5f5f5",
+          "#001529"
+        ],
+        "night": [
+          "#cb2b83",
+          "#000000",
+          "#001529"
+        ]
+      },
+      {
+        "id": "cyan",
+        "name": "Cyan",
+        "day": [
+          "#13c2c2",
+          "#f5f5f5",
+          "#001529"
+        ],
+        "night": [
+          "#13a8a8",
+          "#000000",
+          "#001529"
+        ]
+      },
+      {
+        "id": "volcano",
+        "name": "Volcano",
+        "day": [
+          "#fa541c",
+          "#f5f5f5",
+          "#001529"
+        ],
+        "night": [
+          "#d84a1b",
+          "#000000",
+          "#001529"
+        ]
+      }
+    ],
+    "settings": {
+      "primary": "the main colour: one of Ant Design’s hues, such as AntHue.purple.color, or your own. Its ten steps are worked out from it. Blue by default.",
+      "density": "how close things stand on a computer. AntDensity.compact is Ant Design’s own compact look.",
+      "formFactor": "whether the parts are the computer’s or the phone’s. Without it the width of the window decides, at 600.",
+      "borderRadius": "the corner of a button, 6 by default. The other corners follow.",
+      "controlHeight": "the height of a button, 32 by default. The other sizes follow.",
+      "fontSize": "the size of words, 14 by default. The headings follow.",
+      "typeface": "the typeface of every word. The device’s own by default.",
+      "buttonStyle": "the colours, corners, edge, padding and text of every button. Each other kind of part has such a style too, such as cardStyle and menuStyle."
+    },
+    "parts": {
+      "AntActionBar": "ant_design_ui/AntActionBar-class.html",
+      "AntForm": "ant_design_ui/AntForm-class.html",
+      "AntLayout": "ant_design_ui/AntLayout-class.html",
+      "AntMenu": "ant_design_ui/AntMenu-class.html",
+      "AntSender": "ant_design_ui/AntSender-class.html",
+      "AntStyle": "ant_design_ui/AntStyle-class.html",
+      "AntUploadPictures": "ant_design_ui/AntUploadPictures-class.html"
+    },
+    "recipeSources": {}
+  },
   "appliance": {
     "name": "Appliance",
     "group": "distinctive",
@@ -3336,6 +3457,129 @@
       "charcoal": "sketch_presets.dart#charcoalStyle",
       "screen_print": "sketch_presets.dart#screenPrintStyle"
     }
+  },
+  "spectrum": {
+    "name": "Adobe Spectrum",
+    "group": "general",
+    "package": "spectrum_ui",
+    "swatch": "#3b63fb",
+    "fontLoader": "spectrumLoadFonts",
+    "theme": "SpectrumThemeData",
+    "sheetOnBar": true,
+    "stintDensity": false,
+    "note": "An independent Flutter look after Adobe's Spectrum, not affiliated with or endorsed by Adobe.",
+    "version": "0.1.0",
+    "styles": {
+      "default": "Default"
+    },
+    "shipsPalettes": true,
+    "paletteOptions": [
+      {
+        "id": "blue",
+        "name": "Blue",
+        "day": [
+          "#3b63fb",
+          "#505050",
+          "#f8f8f8"
+        ],
+        "night": [
+          "#4069fd",
+          "#6d6d6d",
+          "#1b1b1b"
+        ]
+      },
+      {
+        "id": "indigo",
+        "name": "Indigo",
+        "day": [
+          "#7155fa",
+          "#505050",
+          "#f8f8f8"
+        ],
+        "night": [
+          "#745bfc",
+          "#6d6d6d",
+          "#1b1b1b"
+        ]
+      },
+      {
+        "id": "purple",
+        "name": "Purple",
+        "day": [
+          "#9a47e2",
+          "#505050",
+          "#f8f8f8"
+        ],
+        "night": [
+          "#9d4ee4",
+          "#6d6d6d",
+          "#1b1b1b"
+        ]
+      },
+      {
+        "id": "magenta",
+        "name": "Magenta",
+        "day": [
+          "#d92361",
+          "#505050",
+          "#f8f8f8"
+        ],
+        "night": [
+          "#e02665",
+          "#6d6d6d",
+          "#1b1b1b"
+        ]
+      },
+      {
+        "id": "seafoam",
+        "name": "Seafoam",
+        "day": [
+          "#07816d",
+          "#505050",
+          "#f8f8f8"
+        ],
+        "night": [
+          "#088670",
+          "#6d6d6d",
+          "#1b1b1b"
+        ]
+      },
+      {
+        "id": "brown",
+        "name": "Brown",
+        "day": [
+          "#8b6d42",
+          "#505050",
+          "#f8f8f8"
+        ],
+        "night": [
+          "#8f7245",
+          "#6d6d6d",
+          "#1b1b1b"
+        ]
+      }
+    ],
+    "settings": {
+      "accent": "one of eighteen hues for the button a page is for, links, progress and the ring of the keyboard focus. Blue by default.",
+      "accentColor": "a colour of your own in place of a hue. The package makes its lighter and darker steps and chooses black or white words for it.",
+      "scale": "how large everything is. SpectrumScale.medium is drawn for a pointer, large for a finger. Without it a phone and a tablet get the second.",
+      "corners": "how round each kind of part is: controls, cards, menus, dialogs, panels and the rest.",
+      "typeface": "the typeface of every word. Frame Sans by default, made from Source Sans 3.",
+      "glyphs": "the small icons that the parts draw themselves: arrows, ticks, crosses.",
+      "buttonStyle": "the colours, corners, edge, padding and text of every button. Each other kind of part has such a style too, such as cardStyle and menuStyle."
+    },
+    "parts": {
+      "SpectrumActionBar": "spectrum_ui/SpectrumActionBar-class.html",
+      "SpectrumContextualHelp": "spectrum_ui/SpectrumContextualHelp-class.html",
+      "SpectrumIllustratedMessage": "spectrum_ui/SpectrumIllustratedMessage-class.html",
+      "SpectrumPixelLoader": "spectrum_ui/SpectrumPixelLoader-class.html",
+      "SpectrumPromptField": "spectrum_ui/SpectrumPromptField-class.html",
+      "SpectrumSelectBoxes": "spectrum_ui/SpectrumSelectBoxes-class.html",
+      "SpectrumSliverPage": "spectrum_ui/SpectrumSliverPage-class.html",
+      "SpectrumStatusLight": "spectrum_ui/SpectrumStatusLight-class.html",
+      "SpectrumStyle": "spectrum_ui/SpectrumStyle-class.html"
+    },
+    "recipeSources": {}
   },
   "streamline": {
     "name": "Streamline",

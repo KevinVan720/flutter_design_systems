@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stint_ant_design/design/theme.dart' as ant;
 import 'package:stint_appliance/design/theme.dart' as appliance;
 import 'package:stint_backlit/design/theme.dart' as backlit;
 import 'package:stint_brutal/design/theme.dart' as brutal;
@@ -33,6 +34,7 @@ import 'package:stint_pixel_art/design/theme.dart' as pixel_art;
 import 'package:stint_polariscope/design/theme.dart' as polariscope;
 import 'package:stint_retro_desktop/design/theme.dart' as retro_desktop;
 import 'package:stint_sketch/design/theme.dart' as sketch;
+import 'package:stint_spectrum/design/theme.dart' as spectrum;
 import 'package:stint_streamline/design/theme.dart' as streamline;
 import 'package:stint_studio/design/theme.dart' as studio;
 import 'package:stint_terminal/design/theme.dart' as terminal;
@@ -40,6 +42,7 @@ import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 
 final editionDesigns =
     <String, ({List<RawNamedPalette> palettes, Map<String, String> styles})>{
+      'ant': (palettes: ant.sitePalettes, styles: ant.siteStyles),
       'appliance': (
         palettes: appliance.sitePalettes,
         styles: appliance.siteStyles,
@@ -97,6 +100,10 @@ final editionDesigns =
         styles: retro_desktop.siteStyles,
       ),
       'sketch': (palettes: sketch.sitePalettes, styles: sketch.siteStyles),
+      'spectrum': (
+        palettes: spectrum.sitePalettes,
+        styles: spectrum.siteStyles,
+      ),
       'streamline': (
         palettes: streamline.sitePalettes,
         styles: streamline.siteStyles,

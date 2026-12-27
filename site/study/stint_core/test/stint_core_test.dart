@@ -53,18 +53,21 @@ void main() {
       );
     }
   });
-  test('a fresh studio has the same forty planned tasks, sixty done before them, related team, projects and two weeks of entries', () async {
+  test('a fresh studio has the same forty planned tasks, sixty done before them, five of the agents, related team, projects and two weeks of entries', () async {
     await c.refresh();
     expect(team.length, 5);
     expect(projects.length, 3);
-    expect(c.data.tasks.map((t) => t.id).toSet().length, 100);
+    expect(c.data.tasks.map((t) => t.id).toSet().length, 105);
     expect(c.data.tasks.where((t) => t.done).length, 70);
     expect(c.data.tasks.map((t) => t.title), seedTasks().map((t) => t.title));
     for (final t in c.data.tasks) {
-      expect(team.any((p) => p.id == t.assignee), isTrue);
+      expect(
+        team.any((p) => p.id == t.assignee) || agentOf(t.assignee) != null,
+        isTrue,
+      );
       expect(projects.any((p) => p.id == t.project), isTrue);
     }
-    expect(c.openTasks.length, 30);
+    expect(c.openTasks.length, 35);
     expect(c.entriesFor(c.week).length, 10);
     expect(c.entriesFor(addDays(c.week, -7)).length, 10);
     expect(
@@ -124,16 +127,16 @@ void main() {
     c.toggleSelection('ST-101');
     c.toggleSelection('ST-102');
     c.changeTasks(c.selected, project: 'workshops', done: true);
-    expect(c.openTasks.length, 28);
+    expect(c.openTasks.length, 33);
     expect(c.selected, isEmpty);
     expect(c.data.tasks.first.project, 'workshops');
     c.selectResults();
-    expect(c.selected.length, 28);
+    expect(c.selected.length, 33);
     final deleted = c.deleteTasks(c.selected);
     expect(c.data.tasks.length, 72);
     c.undoDelete(deleted);
     c.undoDelete(deleted);
-    expect(c.data.tasks.length, 100);
+    expect(c.data.tasks.length, 105);
   });
   test('one deleted task is said as one', () {
     for (final (language, one, several) in [
@@ -167,9 +170,7 @@ void main() {
     );
     d.title(task.title.$1, StintLanguage.en);
     expect(d.dirty, isFalse);
-    d.edit(
-      d.task.copyWith(estimate: 2, assignee: 'missing', project: 'missing'),
-    );
+    d.edit(d.task.copyWith(estimate: 2, assignee: '', project: ''));
     expect(
       d.errors(c.words).keys,
       containsAll(['estimate', 'assignee', 'project']),
@@ -393,7 +394,7 @@ void main() {
         expect(t.assignee, anyOf('maya', 'leo'));
       }
       c.filter((f) => f.reset());
-      expect(c.visible.length, 100);
+      expect(c.visible.length, 105);
     },
   );
 
@@ -647,5 +648,13 @@ void main() {
     expect(takesDroppedFiles, isFalse);
     debugTakesDroppedFiles = null;
     expect(takesDroppedFiles, platform);
+  });
+
+  test('a clock is listened to again when it is laid out anew', () async {
+    final c = StintController(StintRepository());
+    addTearDown(c.dispose);
+    final ticks = c.ticks(const Duration(milliseconds: 1));
+    expect(await ticks.first, isA<DateTime>());
+    expect(await ticks.first, isA<DateTime>());
   });
 }

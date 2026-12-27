@@ -356,7 +356,7 @@ String lookFacts(String id, Json look) {
       final copy = File.fromUri(
         output.uri.resolve('looks/$id/code/assets/fonts/$name'),
       )..parent.createSync(recursive: true);
-      File.fromUri(site.uri.resolve('study/$package/assets/$name'))
+      File.fromUri(site.uri.resolve('study/$package/lib/assets/$name'))
           .copySync(copy.path);
     }
     fontDownloads +=

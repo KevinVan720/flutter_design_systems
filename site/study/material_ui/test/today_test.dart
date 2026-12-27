@@ -133,7 +133,7 @@ void main() {
       );
       expect(find.text(w.stoppedTimer), findsOneWidget);
       expect(find.text(w.progress(2, 4)), findsOneWidget);
-      expect(find.text(w.number(29)), findsOneWidget);
+      expect(find.text(w.number(34)), findsOneWidget);
       for (final person in team) {
         expect(find.text(w.text(person.name)), findsOneWidget);
       }

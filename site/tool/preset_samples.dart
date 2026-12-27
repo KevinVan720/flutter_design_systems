@@ -26,6 +26,7 @@ String presetSample(String id, Json look, String style, String palette) {
     return stylePaletteSample(id, look, style, palette);
   }
   if (id == 'carbon') return carbonSample(look, style, palette);
+  if (id == 'ant') return antSample(look, palette);
   if (id == 'backlit') return backlitSample(style, palette);
   if (recipeStyles[id]?.contains(style) ?? false) {
     return recipeStyleSample(look, style, palette);
@@ -34,6 +35,7 @@ String presetSample(String id, Json look, String style, String palette) {
   if (id == 'nothing') return nothingSample(look, style, palette);
   if (id == 'one_ui') return oneSample(style, palette);
   if (id == 'hyper') return hyperSample(style, palette);
+  if (id == 'spectrum') return spectrumSample(look, palette);
   if (id == 'pixel_art') return pixelArtSample(look, style, palette);
   if (id == 'hologram') return hologramSample(look, style, palette);
   if (id == 'polariscope') return polariscopeSample(look, style, palette);
@@ -554,6 +556,23 @@ void main() => runApp(
 );''';
 }
 
+// Spectrum: a site palette is one of its hues, as the accent.
+String spectrumSample(Json look, String palette) {
+  final first = ((look['paletteOptions'] as List).first as Map)['id'];
+  final given = palette == 'preset' || palette == first
+      ? '()'
+      : '(accent: SpectrumHue.$palette)';
+  return '''import 'package:spectrum_ui/spectrum_ui.dart';
+
+void main() => runApp(
+  SpectrumApp(
+    theme: SpectrumThemeData.light$given,
+    darkTheme: SpectrumThemeData.dark$given,
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
 // One UI: a style is a set of levers, a site palette the colours made from one.
 String oneSample(String style, String palette) {
   const seeds = {
@@ -591,6 +610,23 @@ void main() => runApp(
   OneApp(
     theme: ${theme('light')},
     darkTheme: ${theme('dark')},
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+// Ant Design: a site palette is one of its hues, as the main colour.
+String antSample(Json look, String palette) {
+  final first = ((look['paletteOptions'] as List).first as Map)['id'];
+  final given = palette == 'preset' || palette == first
+      ? '()'
+      : '(primary: AntHue.$palette.color)';
+  return '''import 'package:ant_design_ui/ant_design_ui.dart';
+
+void main() => runApp(
+  AntApp(
+    theme: AntThemeData.light$given,
+    darkTheme: AntThemeData.dark$given,
     home: const Center(child: Text('Hello')),
   ),
 );''';
