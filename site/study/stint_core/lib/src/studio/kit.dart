@@ -455,6 +455,42 @@ abstract class StudioKit {
         ],
       );
 
+  /// A page with what belongs to it: what a project is about, a task's fields.
+  /// [page] lays a page out round one body, [together] sets [body] and [side]
+  /// beside each other in it. A look whose pages are sheets may give the [side]
+  /// a sheet of its own ([StintPane.side]).
+  Widget sided(
+    BuildContext context, {
+    required Widget Function(Widget body) page,
+    required Widget Function(Widget body, Widget side) together,
+    required Widget body,
+    required Widget side,
+  }) => page(together(body, side));
+
+  /// Whether what a chat is about stands beside its talk where there is room, as
+  /// a project's does, rather than in a view of its own.
+  bool get chatsHaveSide => false;
+
+  /// One of the questions that wait for Maya, among the others.
+  Widget need(
+    BuildContext context,
+    Widget child, {
+    required bool first,
+    required bool last,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (!first) line(context),
+      Padding(
+        padding: EdgeInsets.only(
+          top: between(first ? 10 : 16),
+          bottom: between(last ? 2 : 16),
+        ),
+        child: child,
+      ),
+    ],
+  );
+
   /// Whether a column narrower than its page stands at the page's start rather
   /// than in its middle.
   bool get columnsAtStart => false;

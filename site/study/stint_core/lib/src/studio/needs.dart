@@ -113,62 +113,55 @@ class _NeedRow extends StatelessWidget {
       CardNeed(:final talk) => talk,
       TaskNeed(:final task) => crew.roomOf(task.project),
     };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (!first) kit.line(context),
-        Padding(
-          padding: EdgeInsets.only(
-            top: kit.between(first ? 10 : 16),
-            bottom: kit.between(last ? 2 : 16),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return kit.need(
+      context,
+      first: first,
+      last: last,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: kit.along(12),
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: kit.along(12),
-                children: [
-                  kit.face(context, need.agent),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: kit.down(1),
-                      children: [
-                        Text(askOf(w, need), style: kit.text(context).name),
-                        Facts([
-                          crew.shortName(need.agent),
-                          // A chat is called by the agent's own name.
-                          if (talk.isRoom) crew.titleOf(talk),
-                          crew.stamp(need.at),
-                        ]),
-                      ],
-                    ),
-                  ),
-                  kit.signButton(
-                    context,
-                    StudioSign.talks,
-                    w.openTheTalkIn(crew.titleOf(talk)),
-                    () => switch (talk.project) {
-                      final project? => context.host.openRoom(project),
-                      null => context.host.openTalk(talk.id),
-                    },
-                    hint: w.openTheTalk,
-                    small: true,
-                  ),
-                ],
-              ),
-              Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: phone ? 0 : kit.along(48),
-                  top: kit.down(14),
+              kit.face(context, need.agent),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: kit.down(1),
+                  children: [
+                    Text(askOf(w, need), style: kit.text(context).name),
+                    Facts([
+                      crew.shortName(need.agent),
+                      // A chat is called by the agent's own name.
+                      if (talk.isRoom) crew.titleOf(talk),
+                      crew.stamp(need.at),
+                    ]),
+                  ],
                 ),
-                child: NeedBody(need),
+              ),
+              kit.signButton(
+                context,
+                StudioSign.talks,
+                w.openTheTalkIn(crew.titleOf(talk)),
+                () => switch (talk.project) {
+                  final project? => context.host.openRoom(project),
+                  null => context.host.openTalk(talk.id),
+                },
+                hint: w.openTheTalk,
+                small: true,
               ),
             ],
           ),
-        ),
-      ],
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: phone ? 0 : kit.along(48),
+              top: kit.down(14),
+            ),
+            child: NeedBody(need),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -472,7 +472,10 @@ void checkPages({
       }
 
       await set(w.appearance, w.appearanceName(Appearance.dark));
-      await set(w.density, w.compact);
+      // Not every look has a denser form.
+      if (control(starting('${w.density}: ')).evaluate().isNotEmpty) {
+        await set(w.density, w.compact);
+      }
       const ar = StintWords(StintLanguage.ar);
       await press(tester, starting('${w.languageLabel}: '));
       await press(tester, StintLanguage.ar.nativeName);
@@ -588,8 +591,10 @@ void checkPages({
         final node = FocusManager.instance.primaryFocus!;
         if (stops.contains(node)) break;
         stops.add(node);
-        if (StintPane.of(node.context!) == StintPaneKind.detail) {
-          sides.add(node.rect.left);
+        switch (StintPane.of(node.context!)) {
+          case StintPaneKind.detail || StintPaneKind.side:
+            sides.add(node.rect.left);
+          case _:
         }
       }
       // After what the page's head offers come the words, then the fields, and
@@ -622,6 +627,7 @@ void checkPages({
     tester.view.viewInsets = const FakeViewPadding(bottom: 336);
     await settle(tester);
     expect(tester.getRect(field).bottom, lessThan(874 - 336));
-    expect(tester.getRect(field).bottom, greaterThan(874 - 336 - 80));
+    // Its tools may stand under its words.
+    expect(tester.getRect(field).bottom, greaterThan(874 - 336 - 112));
   });
 }
