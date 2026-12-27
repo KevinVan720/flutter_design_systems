@@ -130,6 +130,8 @@ class TermTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      // There at once, and gone: a terminal fades nothing.
+      motion: RawMotion.none,
       barrierBuilder: (context, hole, radius) => RawTourBarrier(
         hole: hole,
         radius: radius,

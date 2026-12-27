@@ -8,6 +8,8 @@
   fetched a font for them.
 - The words of `ExpressiveSlideToConfirm` and `ExpressiveHoldToConfirm` stand on the middle, as every button's do. They
   stood a little above it.
+- A `ExpressiveTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone,
+  at once.
 
 ## 5.5.0
 

@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../internal/tokens/scrim_tokens.g.dart';
+import '../parts/entering.dart';
 import '../spacing.dart';
 import '../theme.dart';
 import 'buttons.dart';
@@ -132,6 +133,7 @@ class ExpressiveTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
       barrierBuilder: (context, hole, radius) => RawTourBarrier(
         hole: hole,
         radius: radius,
@@ -139,8 +141,10 @@ class ExpressiveTour extends StatelessWidget {
             .role(ExpressiveScrimTokens.containerColor)
             .withValues(alpha: ExpressiveScrimTokens.containerOpacity),
       ),
-      cardBuilder: (context, tour) =>
-          _ExpressiveTourCard(step: steps[tour.step], tour: tour, width: width),
+      cardBuilder: (context, tour) => expressiveEntering(
+        tour.animation,
+        _ExpressiveTourCard(step: steps[tour.step], tour: tour, width: width),
+      ),
       child: child,
     );
   }

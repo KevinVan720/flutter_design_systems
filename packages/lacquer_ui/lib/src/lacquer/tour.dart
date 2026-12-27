@@ -9,6 +9,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'overlays.dart' show LacquerPanel;
+import 'text_field.dart' show LacquerMenuReveal;
 import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawPopoverSide;
@@ -130,10 +131,21 @@ class LacquerTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: RawMotion.spring(
+        dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+        stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+      ),
       barrierBuilder: (context, hole, radius) =>
           RawTourBarrier(hole: hole, radius: radius, color: theme.colors.scrim),
-      cardBuilder: (context, tour) =>
-          _LacquerTourCard(step: steps[tour.step], tour: tour, width: width),
+      cardBuilder: (context, tour) => LacquerMenuReveal(
+        animation: tour.animation,
+        below: tour.side != RawPopoverSide.above,
+        child: _LacquerTourCard(
+          step: steps[tour.step],
+          tour: tour,
+          width: width,
+        ),
+      ),
       child: child,
     );
   }

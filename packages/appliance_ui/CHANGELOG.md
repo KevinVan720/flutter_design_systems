@@ -9,6 +9,8 @@
 - An empty `ApplianceTagInput` shows its whole hint. It was cut after a few letters.
 - The words of `ApplianceSlideToConfirm` and `ApplianceHoldToConfirm` stand exactly where a button's do. They were a
   fraction of a pixel off.
+- A `ApplianceTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone,
+  at once.
 
 ## 5.7.0
 

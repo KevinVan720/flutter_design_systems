@@ -8,7 +8,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
-import 'parts/menu.dart' show SketchPanel;
+import 'parts/menu.dart' show SketchPanel, SketchPanelReveal;
+import 'parts/styled.dart' show sketchSpring;
 import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawPopoverSide;
@@ -112,6 +113,11 @@ class SketchTour extends StatelessWidget {
     final theme = SketchTheme.of(context);
     // The spotlight's corners: square, as the look's parts are.
     final hole = 0.0;
+    final spring =
+        sketchSpring(
+          RawStyleOf([SketchTheme.of(context).popoverStyle], const {}),
+        ) ??
+        SketchMotion.of(context).panelSpring;
     return RawTour(
       steps: [
         for (final s in steps)
@@ -134,10 +140,21 @@ class SketchTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
       barrierBuilder: (context, hole, radius) =>
           RawTourBarrier(hole: hole, radius: radius, color: theme.colors.scrim),
-      cardBuilder: (context, tour) =>
-          _SketchTourCard(step: steps[tour.step], tour: tour, width: width),
+      cardBuilder: (context, tour) => SketchPanelReveal(
+        animation: tour.animation,
+        below: tour.side != RawPopoverSide.above,
+        child: _SketchTourCard(
+          step: steps[tour.step],
+          tour: tour,
+          width: width,
+        ),
+      ),
       child: child,
     );
   }

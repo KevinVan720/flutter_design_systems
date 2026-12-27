@@ -11,6 +11,7 @@ import '../parts/sizes.dart';
 import '../chrome_metrics.dart';
 import '../icons.dart';
 import '../parts/measure.dart';
+import '../parts/rise.dart';
 import '../parts/route_motion.dart';
 import '../theme.dart';
 import 'button/button.dart';
@@ -510,30 +511,6 @@ Future<T?> showFluent2ActionSheet<T>(
   ),
 );
 
-/// The surface's rise: a fade and 8 of travel from the side it opens on, by
-/// the overlay's spring.
-Widget _rise(RawPopoverInfo info, Widget child) => AnimatedBuilder(
-  animation: info.animation,
-  builder: (context, surface) {
-    final p = info.animation.value.clamp(0.0, 1.0);
-    final d = (1 - p) * Fluent2Spacing.s;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    return Opacity(
-      opacity: p,
-      child: Transform.translate(
-        offset: switch (info.side) {
-          RawPopoverSide.below => Offset(0, -d),
-          RawPopoverSide.above => Offset(0, d),
-          RawPopoverSide.start => Offset(rtl ? -d : d, 0),
-          RawPopoverSide.end => Offset(rtl ? d : -d, 0),
-        },
-        child: surface,
-      ),
-    );
-  },
-  child: child,
-);
-
 /// Words or a small form on Fluent's flyout beside its trigger, opened and
 /// closed by a press. Escape, a press outside and Tab out close it, and the
 /// focus goes back to the trigger. [Fluent2Flyout.show] raises a flyout from
@@ -639,8 +616,9 @@ class Fluent2Popover extends StatelessWidget {
     ),
     overlayBuilder: (context, info) {
       final w = math.min(width, info.maxSize.width);
-      return _rise(
-        info,
+      return fluent2Rise(
+        info.animation,
+        info.side,
         ConstrainedBox(
           constraints: BoxConstraints(maxHeight: info.maxSize.height),
           child: Fluent2Flyout(
