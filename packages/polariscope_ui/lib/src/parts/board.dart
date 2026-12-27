@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -142,7 +144,21 @@ class PolariscopeBoard<T extends Object> extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Heading(details: column),
-            Expanded(child: cards),
+            Expanded(
+              // A card that scrolls out goes round the plate's corners, inside its
+              // edge.
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: kOutlineWidth),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.vertical(
+                    bottom: Radius.circular(
+                      math.max(0, theme.shapes.plate - kOutlineWidth),
+                    ),
+                  ),
+                  child: cards,
+                ),
+              ),
+            ),
           ],
         ),
       ),
