@@ -1,4 +1,4 @@
-// Ledger's five presets (example/lib/presets): each builds by day and by
+// Ledger's six presets (example/lib/presets): each builds by day and by
 // night and differs from the book as it ships in more than colour; each
 // is drawn on the same app at a phone's width and a desk's, and on a strip
 // of parts (choices on and off, a field with an error, the acts, tabs, a
@@ -212,8 +212,8 @@ void main() {
 
   test('every preset builds by day and by night, each its own in more than '
       'colour', () {
-    expect(ledgerPresets, hasLength(5));
-    expect(ledgerPresets.map((p) => p.id).toSet(), hasLength(5));
+    expect(ledgerPresets, hasLength(6));
+    expect(ledgerPresets.map((p) => p.id).toSet(), hasLength(6));
     for (final b in Brightness.values) {
       final own = ledgerPresets.first.theme(b);
       expect(own, bankBookColors(b));
@@ -226,10 +226,26 @@ void main() {
         expect(theme.shapeScheme, isNot(own.shapeScheme), reason: preset.name);
         expect(theme.marks, isNot(own.marks), reason: preset.name);
         expect(
-          theme.typeface != own.typeface || theme.density != own.density,
+          theme.typeface != own.typeface ||
+              theme.density != own.density ||
+              theme.button.fontFamily != own.button.fontFamily,
           isTrue,
           reason: preset.name,
         );
+      }
+    }
+  });
+
+  test("a preset's palettes begin with its own colours, each its own", () {
+    for (final preset in ledgerPresets) {
+      if (preset.palettes.isEmpty) continue;
+      for (final b in Brightness.values) {
+        final themes = [
+          for (final palette in preset.palettes)
+            ledgerPresetPalette(palette.id, b),
+        ];
+        expect(themes.first, preset.colors(b), reason: preset.name);
+        expect(themes.toSet(), hasLength(themes.length), reason: preset.name);
       }
     }
   });

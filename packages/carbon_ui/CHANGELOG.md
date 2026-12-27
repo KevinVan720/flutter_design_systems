@@ -18,6 +18,12 @@
   than 160 or a column of numbers less than 88. In large text a number gets smaller before it goes on two lines.
 - Its name in the documentation is IBM Carbon now. The package and its classes keep their names.
 
+### Fixed
+
+- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
+  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
+- The number field beside a `CarbonSlider` takes the reader's digits.
+
 ## 5.5.0
 
 ### Added

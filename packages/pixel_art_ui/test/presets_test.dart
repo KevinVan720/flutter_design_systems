@@ -39,6 +39,20 @@ void main() {
     }
   });
 
+  test("a preset's palettes begin with its own colours, each its own", () {
+    for (final preset in pixelPresets) {
+      if (preset.palettes.isEmpty) continue;
+      for (final b in Brightness.values) {
+        final colors = [
+          for (final palette in preset.palettes)
+            pixelPresetPalette(palette.id, b),
+        ];
+        expect(colors.first, preset.colors(b), reason: preset.name);
+        expect(colors.toSet(), hasLength(colors.length), reason: preset.name);
+      }
+    }
+  });
+
   test('a style carries no colours: in any others it keeps the rest', () {
     for (final p in pixelPresets) {
       for (final b in Brightness.values) {

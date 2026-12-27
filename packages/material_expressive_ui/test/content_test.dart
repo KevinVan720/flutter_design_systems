@@ -81,11 +81,11 @@ void main() {
       await tester.pumpWidget(_kit(const _CounterProbe(value: 1042)));
       // Mid-run it is somewhere between the two, and it is NOT the answer.
       await tester.pump(const Duration(milliseconds: 80));
-      expect(find.text('1042'), findsNothing);
+      expect(find.text('1,042'), findsNothing);
 
       // One shot: pumpAndSettle terminates and the last frame is the value.
       await tester.pumpAndSettle();
-      expect(find.text('1042'), findsOneWidget);
+      expect(find.text('1,042'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -99,7 +99,7 @@ void main() {
         await tester.pumpAndSettle();
         final dial = tester.getRect(find.byKey(const ValueKey<String>('dial')));
         expect(
-          tester.getCenter(find.text('1020')).dx,
+          tester.getCenter(find.text('1,020')).dx,
           closeTo(dial.center.dx, 1),
         );
         expect(
@@ -108,7 +108,7 @@ void main() {
         );
         expect(
           tester.getSize(find.byType(ExpressiveCounter)),
-          tester.getSize(find.text('1020')),
+          tester.getSize(find.text('1,020')),
         );
 
         await tester.pumpWidget(_kit(const _CounterProbe(value: 8)));

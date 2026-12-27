@@ -22,6 +22,8 @@
   key.
 - An arrow that ui_core draws from the theme's glyphs points the right way in a right-to-left layout: it was mirrored
   twice.
+- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
+  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
 
 ## 5.4.0
 

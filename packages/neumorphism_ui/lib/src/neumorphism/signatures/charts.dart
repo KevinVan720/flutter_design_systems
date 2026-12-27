@@ -244,7 +244,10 @@ class _Xaxis extends StatelessWidget {
     );
     // As tall as its words at the reader's size: held at 16, twice the text hung its words over the key below.
     final painter = TextPainter(
-      text: TextSpan(text: '0', style: nowStyle),
+      text: TextSpan(
+        text: RawWidgetsLocalizations.of(context).formatDecimal(0),
+        style: nowStyle,
+      ),
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,

@@ -13,7 +13,7 @@ dependencies:
   minimal_ui:
     path: ../
   # An example imports the foundation itself too.
-  ui_core: ^3.16.0
+  ui_core: ^3.17.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
@@ -27,3 +27,13 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
+
+flutter:
+  # The headings of two of the presets (lib/presets/minimal_presets.dart).
+  fonts:
+    - family: Bodoni Moda
+      fonts:
+        - asset: assets/fonts/BodoniModa.ttf
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit.ttf

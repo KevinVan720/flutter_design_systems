@@ -1,5 +1,10 @@
 ## 2.8.0
 
+### Added
+
+- `package:ui_core_test/figures.dart`: `testFigures` draws the parts with figures in Arabic and holds that the figures
+  they write and say by themselves stand in the reader's digits.
+
 ### Changed
 
 - `testLargeParts` reads a slide to confirm with `DesignTapTargetCheck`, `DesignCursorCheck` and

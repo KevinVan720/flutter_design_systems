@@ -162,8 +162,12 @@ class _Cap extends StatelessWidget {
   }
 }
 
-String _plain(double v) =>
-    v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(1);
+/// A value as a screen reader hears it, in the reader's digits.
+String Function(double value) _plain(BuildContext context) {
+  final words = RawWidgetsLocalizations.of(context);
+  return (v) =>
+      words.formatDecimal(v, fractionDigits: v == v.roundToDouble() ? 0 : 1);
+}
 
 /// A slider: a fader. A key-like cap rides in a dark slot, the travelled
 /// part of the slot lit in the signal colour; with [divisions] the cap snaps
@@ -405,7 +409,8 @@ class _ApplianceSliderState extends State<ApplianceSlider> {
                           mouseCursor: _cursor(thumb: true),
                           semanticLabel: widget.semanticLabel,
                           semanticFormatterCallback:
-                              widget.semanticFormatterCallback ?? _plain,
+                              widget.semanticFormatterCallback ??
+                              _plain(context),
                           focusNode: widget.focusNode,
                           autofocus: widget.autofocus,
                           minimumSize: Size(reach, theme.controlHeight),

@@ -115,7 +115,9 @@ class _LacquerSpinnerState extends State<LacquerSpinner>
         RawWidgetsLocalizations.of(context).loadingLabel;
     return Semantics(
       label: label,
-      value: value == null ? null : '${(value * 100).round()}%',
+      value: value == null
+          ? null
+          : RawWidgetsLocalizations.of(context).formatPercent(value),
       child: SizedBox.fromSize(
         size: box,
         child: RepaintBoundary(

@@ -216,7 +216,9 @@ class _Fluent2SpinnerState extends State<Fluent2Spinner>
       label:
           fluent2PlainText(label) ??
           RawWidgetsLocalizations.of(context).loadingLabel,
-      value: value == null ? null : '${(value * 100).round()}%',
+      value: value == null
+          ? null
+          : RawWidgetsLocalizations.of(context).formatPercent(value),
       excludeSemantics: true,
       child: words == null
           ? ring

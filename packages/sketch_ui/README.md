@@ -111,8 +111,8 @@ Start from a preset below, or from Sketch's own theme, and change what you need.
   course, a circle not quite closed).
 - **The pencil.** `SketchFrame` draws any widget's frame from a `SketchDecoration` (its paper, its line, a second pass, a
   tint, hatching and a drawn shadow), and `SketchRule` one line along a side.
-- **Presets.** `example/lib/presets/sketch_presets.dart` builds six from the public API, as code to copy: Marker,
-  Draftsman, Print hand, Notebook, Blueprint and Charcoal.
+- **Presets.** `example/lib/presets/sketch_presets.dart` builds seven from the public API, as code to copy: Marker,
+  Draftsman, Print hand, Notebook, Blueprint, Charcoal and Screen print.
 
 ## Good to know
 
@@ -144,7 +144,7 @@ Start from a preset below, or from Sketch's own theme, and change what you need.
 ## Platforms and requirements
 
 Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core
-^3.16.0 and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself,
+^3.17.0 and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself,
 as the 5.0.0 changelog shows.
 
 ## Licence and notices

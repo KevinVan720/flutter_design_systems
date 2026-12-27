@@ -10,6 +10,8 @@
 - `BacklitDataTable.detailBuilder`: rows that open.
 - `BacklitMeter.parts`: a meter of several parts, each in its own colour, the one picked full of light.
 - The chosen part of a segmented button keeps its light where it is under a pointer.
+- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
+  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
 
 ## 0.1.0
 

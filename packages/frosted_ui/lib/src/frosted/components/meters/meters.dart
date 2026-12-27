@@ -16,6 +16,7 @@ import '../../glyphs.dart';
 import '../../chrome_metrics.dart';
 import '../../format.dart';
 import '../../localizations.dart';
+import '../../parts/amount_words.dart';
 import '../../parts/cap.dart';
 import '../../parts/face.dart';
 import '../../parts/pane_words.dart';
@@ -688,13 +689,14 @@ class FrostedTrack extends StatelessWidget {
     (sum, band) => sum + math.max(0, band.weight.toDouble()),
   );
 
-  String _words() {
+  String _words(BuildContext context) {
+    final digits = RawWidgetsLocalizations.of(context);
     final total = _total;
     final parts = <String>[
       for (final band in bands)
         if (band.name != null)
           total > 0
-              ? '${band.name} ${FrostedFormat.percent(math.max(0, band.weight), total)}%'
+              ? '${band.name} ${digits.formatPercent(FrostedFormat.percent(math.max(0, band.weight), total) / 100)}'
               : band.name!,
     ];
     return parts.join(', ');
@@ -878,7 +880,7 @@ class FrostedTrack extends StatelessWidget {
 
     if (!_picks) {
       return Semantics(
-        label: label ?? _words(),
+        label: label ?? _words(context),
         excludeSemantics: true,
         child: drawn([
           for (final band in bands)
@@ -933,7 +935,9 @@ class FrostedTrack extends StatelessWidget {
               values: [
                 for (final part in details.parts)
                   format == null
-                      ? '${FrostedFormat.percent(part.value, total)}%'
+                      ? RawWidgetsLocalizations.of(context).formatPercent(
+                          FrostedFormat.percent(part.value, total) / 100,
+                        )
                       : part.valueText,
               ],
               picked: picked,
@@ -1288,10 +1292,11 @@ class FrostedLegendEntry extends StatelessWidget {
   /// Whether the entry is the record's own: its text in the primary text colour.
   final bool current;
 
-  String get _words => [
+  String _words(BuildContext context) => [
     name,
-    if (share != null) '$share%',
-    if (amount != null) FrostedFormat.money(amount!),
+    if (share case final share?)
+      RawWidgetsLocalizations.of(context).formatPercent(share / 100),
+    if (amount != null) frostedAmountText(context, amount!),
   ].join(', ');
 
   /// This part's style, over the theme's `components.charts`: a plate
@@ -1348,12 +1353,15 @@ class FrostedLegendEntry extends StatelessWidget {
               ),
             ),
           ),
-          if (share != null)
+          if (share case final share?)
             Padding(
               padding: const EdgeInsetsDirectional.only(
                 end: FrostedChromeMetrics.partShareGap,
               ),
-              child: Text('$share%', style: t.textTheme.labelMedium),
+              child: Text(
+                RawWidgetsLocalizations.of(context).formatPercent(share / 100),
+                style: t.textTheme.labelMedium,
+              ),
             ),
           if (amount != null)
             FrostedAmount(
@@ -1409,7 +1417,11 @@ class FrostedLegendEntry extends StatelessWidget {
         ],
       );
     }
-    return Semantics(label: _words, excludeSemantics: true, child: entry);
+    return Semantics(
+      label: _words(context),
+      excludeSemantics: true,
+      child: entry,
+    );
   }
 
   @override
@@ -1769,7 +1781,7 @@ class FrostedBar extends StatelessWidget {
       bar = Opacity(opacity: _limitOffOpacity, child: bar);
     }
     return Semantics(
-      label: label ?? '${(f * 100).round()}%',
+      label: label ?? RawWidgetsLocalizations.of(context).formatPercent(f),
       excludeSemantics: true,
       child: bar,
     );

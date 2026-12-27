@@ -492,6 +492,21 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
   /// The strings every look shares, in the app's language.
   final RawWidgetsLocalizations shared;
 
+  // A count in the reader's digits.
+  String _n(int count) => shared.formatDecimal(count);
+
+  @override
+  String countOf(int value, int total, {String? noun}) =>
+      '${_n(value)} of ${_n(total)}${noun == null ? '' : ' $noun'}';
+
+  @override
+  String daysKeptOf(int kept, int total) =>
+      '${_n(kept)} of ${_n(total)} ${total == 1 ? 'day' : 'days'} kept';
+
+  @override
+  String namesAndMore(List<String> names, int more) =>
+      more > 0 ? '${names.join(', ')} and ${_n(more)} more' : names.join(', ');
+
   // A contribution grid's words live here, not on [MinimalLocalizations]:
   // an app translates them as every Minimal word, by extending this class.
   // MinimalHeatmap reads them from the app's words when they extend it and
@@ -499,10 +514,11 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
 
   /// A contribution grid's week, said with a picked day ([MinimalHeatmap]):
   /// `Week 3`, counted from the oldest.
-  String heatmapWeek(int week) => 'Week $week';
+  String heatmapWeek(int week) => 'Week ${_n(week)}';
 
   /// A contribution grid's length, said after its record: `4 weeks`.
-  String heatmapWeeks(int weeks) => weeks == 1 ? '1 week' : '$weeks weeks';
+  String heatmapWeeks(int weeks) =>
+      '${_n(weeks)} ${weeks == 1 ? 'week' : 'weeks'}';
 
   /// A contribution grid's day level, said with a picked day
   /// ([MinimalHeatmap]): 0 `Not kept`, 1 `Partly kept`, 2 `Kept`.
@@ -574,7 +590,7 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
   @override
   String get breadcrumb => 'Breadcrumb';
   @override
-  String bar(int position) => 'Bar $position';
+  String bar(int position) => 'Bar ${_n(position)}';
   @override
   String get less => 'Less';
   @override
@@ -663,8 +679,8 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
     0 => shared.currentDateLabel,
     -1 => 'Yesterday',
     1 => 'Tomorrow',
-    _ when days > 1 && days < 7 => 'In $days days',
-    _ when days < -1 && days > -7 => '${-days} days ago',
+    _ when days > 1 && days < 7 => 'In ${_n(days)} days',
+    _ when days < -1 && days > -7 => '${_n(-days)} days ago',
     _ => '',
   };
   @override
@@ -672,10 +688,10 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
   @override
   String get nextPage => shared.nextPageTooltip;
   @override
-  String pageOf(int page, int count) => 'Page $page of $count';
+  String pageOf(int page, int count) => 'Page ${_n(page)} of ${_n(count)}';
   @override
   String stepOf(int step, int count) {
-    return 'Step $step of $count';
+    return 'Step ${_n(step)} of ${_n(count)}';
   }
 
   @override
@@ -683,7 +699,7 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
   @override
   String get current => 'current';
   @override
-  String ratingOf(String value, int max) => '$value of $max';
+  String ratingOf(String value, int max) => '$value of ${_n(max)}';
   @override
   String removeFile(String name) => 'Remove $name';
   @override
@@ -724,7 +740,8 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
   @override
   String get selectAllRows => 'Select all rows';
   @override
-  String rowsOf(int first, int last, int count) => '$first–$last of $count';
+  String rowsOf(int first, int last, int count) =>
+      '${_n(first)}–${_n(last)} of ${_n(count)}';
   @override
   String get resize => shared.splitViewHandleLabel;
   @override
@@ -794,6 +811,22 @@ class _MinimalLocalizationsShared extends MinimalLocalizationsEn {
 
   @override
   String stepOf(int step, int count) => shared.positionLabel(step, count);
+
+  @override
+  String countOf(int value, int total, {String? noun}) =>
+      '${shared.positionLabel(value, total)}${noun == null ? '' : ' $noun'}';
+
+  @override
+  String namesAndMore(List<String> names, int more) =>
+      [...names, if (more > 0) '+${_n(more)}'].join(shared.listSeparator);
+
+  @override
+  String ratingOf(String value, int max) {
+    final figure = shared.parseDecimal(value);
+    return figure == null
+        ? super.ratingOf(value, max)
+        : shared.ratingValueLabel(figure.toDouble(), max);
+  }
 
   @override
   String keyName(String key) => switch (key) {

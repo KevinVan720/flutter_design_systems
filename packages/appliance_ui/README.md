@@ -109,8 +109,8 @@ Every value Appliance draws is open.
 - **Motion.** `motion: ApplianceMotion(press:, release:, snap:, lamp:, lid:, slide:)`: how a key goes down and comes
   back, how a selector snaps, how a lamp lights, how a lid opens and a panel slides, each a `RawMotion`
   (`RawMotion.spring`, `.timed` or `.none`).
-- **Presets.** `example/lib/presets/appliance_presets.dart` builds four from the public API, as code to copy: Lab
-  bench, Toy radio, Mixing desk and Pocket calculator.
+- **Presets.** `example/lib/presets/appliance_presets.dart` builds five from the public API, as code to copy: Lab
+  bench, Toy radio, Mixing desk, Pocket calculator and Bakelite.
 
 ## Surfaces
 
@@ -166,7 +166,7 @@ ApplianceGroundScope(
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.16.0 and
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.17.0 and
 lucide_icons_flutter.
 
 ## Licence and notices

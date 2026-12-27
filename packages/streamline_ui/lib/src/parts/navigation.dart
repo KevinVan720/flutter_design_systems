@@ -861,8 +861,9 @@ class StreamlinePagination extends StatelessWidget {
         .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     // A page key hugs its number, 9 px either side, 34 at least; figures
     // are tabular, so the last page's number is the widest.
+    final words = RawWidgetsLocalizations.of(context);
     final widest = TextPainter(
-      text: TextSpan(text: '$count', style: figures),
+      text: TextSpan(text: words.formatDecimal(count), style: figures),
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
@@ -924,7 +925,7 @@ class StreamlinePagination extends StatelessWidget {
                 ),
                 builder: (context, v) => Center(
                   child: Text(
-                    '${details.item.first + 1}',
+                    words.formatDecimal(details.item.first + 1),
                     maxLines: 1,
                     style: m
                         .pianoLegend(v.on.clamp(0.0, 1.0), size: 13)
@@ -1327,7 +1328,8 @@ class StreamlineStepProgress extends StatelessWidget {
                                     applyTextScaling: false,
                                   )
                                 : Text(
-                                    '${i + 1}',
+                                    RawWidgetsLocalizations.of(context)
+                                        .formatDecimal(i + 1),
                                     textScaler: TextScaler.noScaling,
                                     style: theme.textTheme.small.copyWith(
                                       color: c.onNeutral,

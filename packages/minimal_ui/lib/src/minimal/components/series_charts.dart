@@ -432,7 +432,7 @@ class _SeriesChartState extends State<_SeriesChart> {
   /// under it ([strip]) the labels' line and the space above it.
   ({double head, double strip}) _bands(TextStyle figure, TextScaler scaler) {
     final tp = TextPainter(
-      text: TextSpan(text: '0', style: figure),
+      text: TextSpan(text: _say(0), style: figure),
       textDirection: TextDirection.ltr,
       textScaler: scaler,
       maxLines: 1,
@@ -583,7 +583,7 @@ class _SeriesChartState extends State<_SeriesChart> {
               final i = x.round();
               return labels != null && i >= 0 && i < labels.length
                   ? labels[i]
-                  : '${i + 1}';
+                  : RawWidgetsLocalizations.of(context).formatDecimal(i + 1);
             },
             formatY: widget.format,
             valueFormat: minimalChartValues,
@@ -693,7 +693,8 @@ class _SeriesChartState extends State<_SeriesChart> {
                   for (var i = 0; i < n; i++)
                     widget.labels != null && i < widget.labels!.length
                         ? widget.labels![i]
-                        : '${i + 1}',
+                        : RawWidgetsLocalizations.of(context)
+                              .formatDecimal(i + 1),
                 ],
                 formatY: widget.format,
                 valueFormat: minimalChartValues,
@@ -1230,7 +1231,8 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
     final total = _total;
     final at = _at;
     String share(double v) =>
-        total <= 0 ? '0%' : '${(v / total * 100).round()}%';
+        RawWidgetsLocalizations.of(context)
+            .formatPercent(total <= 0 ? 0 : v / total);
     final summary = [
       for (final s in widget.slices) '${s.label} ${format(s.value)}',
     ].join(', ');

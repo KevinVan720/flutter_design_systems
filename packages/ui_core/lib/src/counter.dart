@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'internal/swap_wait.dart';
+import 'localizations.dart';
 import 'motion.dart';
 import 'swap.dart';
 
@@ -93,8 +94,8 @@ class RawCounter extends StatefulWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart
-  /// writes it.
+  /// Writes the number, as with a unit; null:
+  /// [RawWidgetsLocalizations.formatDecimal], in the reader's digits.
   final String Function(num value)? format;
 
   /// The digits' style, over the [DefaultTextStyle].
@@ -257,7 +258,9 @@ class _RawCounterState extends State<RawCounter> {
 
   void _write() {
     final format = widget.format;
-    final text = format?.call(widget.value) ?? '${widget.value}';
+    final text =
+        format?.call(widget.value) ??
+        RawWidgetsLocalizations.of(context).formatDecimal(widget.value);
     final direction = format == null
         ? TextDirection.ltr
         : Directionality.of(context);

@@ -349,7 +349,8 @@ class FrostedPagination extends StatelessWidget {
                         builder: (context) {
                           final t = FrostedTheme.pageOf(context);
                           return Text(
-                            '${page + 1}',
+                            RawWidgetsLocalizations.of(context)
+                                .formatDecimal(page + 1),
                             style: page == selectedIndex
                                 ? t.textTheme.labelLarge.tabular.semibold.c(
                                     t.colorScheme.textPrimary,

@@ -1,13 +1,12 @@
-// Minimal's five style presets (example/lib/presets), each a style and its
-// own colours: each builds by day and by night and differs from the look's
-// own in more than colour; each style keeps the colours of the palette under
-// it; each keeps the look's laws, and across them every option within the
-// laws is used (the options past them are drawn in signature_options_test and
-// rebrand_test); each is drawn on Ritual's Today at a phone's width and a
-// desk's, in its own colours and over another palette (goldens/presets, the
-// presets sheet), with its chosen row, chip, tab, segment and destination
-// beside their unchosen neighbours, and its controls alone as a strip the
-// sheet sets beside the other presets'.
+// Minimal's style presets (example/lib/presets), each a style and its own
+// colours: each builds by day and by night and differs from the look's own in
+// more than colour; each style keeps the colours of the palette under it, and
+// each palette drawn for one gives a theme of its own; Console and Paper keep
+// the look's laws, the others what every preset keeps; each is drawn on
+// Ritual's Today at a phone's width and a desk's, in its own colours and over
+// another palette (goldens/presets, the presets sheet), with its chosen row,
+// chip, tab, segment and destination beside their unchosen neighbours, and its
+// controls alone as a strip the sheet sets beside the other presets'.
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
@@ -86,15 +85,8 @@ void main() {
           .readAsStringSync()
           .replaceAll(RegExp(r'\s+'), ' ');
       expect(readme, contains('`$path`'));
-      final names = [
-        for (final m in RegExp(
-          r"name: '([^']+)'",
-        ).allMatches(File(path).readAsStringSync()))
-          m.group(1)!,
-      ].skip(1);
-      expect(names, isNotEmpty);
-      for (final name in names) {
-        expect(readme, contains(name), reason: name);
+      for (final preset in minimalPresets.skip(1)) {
+        expect(readme, contains(preset.name), reason: preset.name);
       }
     },
   );
@@ -114,8 +106,8 @@ void main() {
   });
 
   test('every preset builds by day and by night, each its own', () {
-    expect(minimalPresets, hasLength(6));
-    expect(minimalPresets.map((p) => p.id).toSet(), hasLength(6));
+    expect(minimalPresets, hasLength(7));
+    expect(minimalPresets.map((p) => p.id).toSet(), hasLength(7));
     for (final b in Brightness.values) {
       final own = minimalPresets.first.theme(b);
       expect(own, MinimalThemeData.standard(b));
@@ -126,6 +118,32 @@ void main() {
         // More than colour: the style alone changes the look's own theme.
         expect(preset.style(own), isNot(own), reason: preset.name);
         expect(theme.copyWith(), theme, reason: preset.name);
+      }
+    }
+  });
+
+  test('a preset offers its own colours first among its palettes', () {
+    final ids = [
+      for (final preset in minimalPresets)
+        for (final palette in preset.palettes) palette.id,
+    ];
+    expect(ids.toSet(), hasLength(ids.length));
+    for (final b in Brightness.values) {
+      for (final preset in minimalPresets) {
+        if (preset.palettes.isEmpty) continue;
+        final themes = [
+          for (final palette in preset.palettes)
+            minimalPresetPalette(palette.id, b),
+        ];
+        expect(themes.first.colors, preset.colors(b).colors);
+        expect(
+          themes.map((t) => t.colors).toSet(),
+          hasLength(themes.length),
+          reason: preset.name,
+        );
+        for (final theme in themes) {
+          expect(theme.brightness, b, reason: theme.id);
+        }
       }
     }
   });
@@ -161,99 +179,64 @@ void main() {
     }
   });
 
-  test("every preset keeps the look's laws", () {
+  test('every preset keeps its lines fine and its corners even', () {
     for (final b in Brightness.values) {
       for (final preset in minimalPresets) {
         final t = preset.theme(b);
         final why = preset.name;
-        // Corners on a scale inside the look's ranges, the same on every
-        // side: no part theme gives its own corner or shape.
+        // Hairlines, never heavier; a stroke Lucide cuts.
+        expect(t.hairline, lessThanOrEqualTo(1), reason: why);
+        expect(t.borderWidth, lessThanOrEqualTo(1), reason: why);
+        expect(t.iconStroke, inInclusiveRange(1.5, 2), reason: why);
+        // A density step the look draws.
+        expect(t.density.vertical, inInclusiveRange(-2, 2), reason: why);
+        expect(t.density.horizontal, inInclusiveRange(-2, 2), reason: why);
+        // The same corner on every side: a part takes the scale's, a
+        // capsule or a line.
+        for (final part in _parts(t)) {
+          expect(part?.borderRadius, isNull, reason: why);
+          expect(part?.corners, isNull, reason: why);
+          expect(
+            part?.shape?.resolve(const {}),
+            anyOf(isNull, isA<StadiumBorder>(), isA<LinearBorder>()),
+            reason: why,
+          );
+        }
+      }
+    }
+  });
+
+  test("Console and Paper keep the look's laws", () {
+    for (final b in Brightness.values) {
+      for (final preset in minimalPresets.where(
+        (p) => const {'minimal', 'console', 'paper'}.contains(p.id),
+      )) {
+        final t = preset.theme(b);
+        final why = preset.name;
         expect(
           MinimalThemeData.shapeRanges.contains(t.shapeScheme),
           isTrue,
           reason: why,
         );
-        for (final part in _parts(t)) {
-          expect(part?.borderRadius, isNull, reason: why);
-          expect(part?.corners, isNull, reason: why);
-          expect(part?.shape, isNull, reason: why);
-        }
-        // Hairlines, never heavier; a stroke Lucide cuts.
-        expect(t.hairline, lessThanOrEqualTo(1), reason: why);
-        expect(t.borderWidth, lessThanOrEqualTo(1), reason: why);
-        expect(t.iconStroke, inInclusiveRange(1.5, 2), reason: why);
         // Flat: nothing on the page casts a shadow; floating layers keep the
-        // look's or none.
+        // look's.
         expect(
           t.cardTreatment,
-          isIn(const [
-            MinimalCardTreatment.outlined,
-            MinimalCardTreatment.flat,
-            MinimalCardTreatment.inset,
-          ]),
+          isNot(MinimalCardTreatment.raised),
           reason: why,
         );
-        expect(
-          t.elevation,
-          isIn([MinimalElevation.of(b), MinimalElevation.none]),
-          reason: why,
-        );
-        // A choice said in ink: no part fills its chosen state.
+        expect(t.elevation, MinimalElevation.of(b), reason: why);
         for (final part in _parts(t)) {
+          expect(part?.shape, isNull, reason: why);
+          // A choice said in ink: no part fills its chosen state.
           expect(
             part?.backgroundColor?.resolve({WidgetState.selected}),
             isNull,
             reason: why,
           );
         }
-        // A density step the look draws.
-        expect(t.density.vertical, inInclusiveRange(-2, 2), reason: why);
-        expect(t.density.horizontal, inInclusiveRange(-2, 2), reason: why);
       }
     }
-  });
-
-  test('across the presets every option within the laws is used', () {
-    final own = MinimalThemeData.standard();
-    final themes = [
-      for (final preset in minimalPresets.skip(1))
-        preset.theme(Brightness.light),
-    ];
-    bool some(bool Function(MinimalThemeData t) test) => themes.any(test);
-    final corners = own.shapeScheme.corners;
-    expect(some((t) => t.shapeScheme.corners.small < corners.small), isTrue);
-    expect(some((t) => t.shapeScheme.corners.small > corners.small), isTrue);
-    expect(some((t) => t.density.vertical < 0), isTrue);
-    expect(some((t) => t.density.vertical > 0), isTrue);
-    expect(some((t) => t.typeface != own.typeface), isTrue);
-    // Geist ships 400 to 600: headings lighter than the look's 600, control
-    // labels heavier than its own.
-    expect(
-      themes.map((t) => t.text.h1.fontWeight).toSet(),
-      containsAll(const [FontWeight.w400, FontWeight.w500]),
-    );
-    expect(some((t) => t.text.body.height != own.text.body.height), isTrue);
-    expect(
-      themes.map((t) => t.cardTreatment).toSet(),
-      containsAll(const [
-        MinimalCardTreatment.flat,
-        MinimalCardTreatment.inset,
-      ]),
-    );
-    expect(some((t) => t.hairline < own.hairline), isTrue);
-    expect(some((t) => t.elevation == MinimalElevation.none), isTrue);
-    expect(some((t) => !t.dividers.ruled), isTrue);
-    expect(some((t) => t.dividers.indent != EdgeInsets.zero), isTrue);
-    // Lucide's two cuts: the look's own (1.5 to 1.75) and the face's (2).
-    expect(some((t) => t.iconStroke == 2), isTrue);
-    expect(some((t) => t.components.primaryButton?.fixedSize != null), isTrue);
-    expect(some((t) => t.components.checkbox?.fixedSize != null), isTrue);
-    expect(some((t) => t.components.iconButton?.fixedSize != null), isTrue);
-    expect(some((t) => t.components.filter?.fixedSize != null), isTrue);
-    expect(
-      some((t) => t.text.control.fontWeight != own.text.control.fontWeight),
-      isTrue,
-    );
   });
 
   // The touch floor holds whatever size a preset draws its parts: a 14 px

@@ -218,6 +218,7 @@ class TermPagination extends StatelessWidget {
     final prev = go != null && page > 1 ? () => go(page - 1) : null;
     final next = go != null && page < pageCount ? () => go(page + 1) : null;
     final rest = RawStyleOf([style, theme.components.pagination], const {});
+    final digits = RawWidgetsLocalizations.of(context);
     return LayoutBuilder(
       builder: (context, c) {
         // Every page a target a finger can hit (or a pointer's line): when
@@ -225,7 +226,7 @@ class TermPagination extends StatelessWidget {
         final floor = termMinTapTargetSize(context).width;
         double slot(int? p) => p == null
             ? grid.cols(3)
-            : math.max(floor, grid.cols('$p'.length + 3));
+            : math.max(floor, grid.cols(digits.formatDecimal(p).length + 3));
         final needed =
             2 * math.max(floor, grid.cols(3)) +
             _shown().fold(0.0, (sum, p) => sum + slot(p));
@@ -253,7 +254,7 @@ class TermPagination extends StatelessWidget {
                     horizontal: grid.cellWidth,
                   ),
                   child: Text(
-                    '$page/$pageCount',
+                    '${digits.formatDecimal(page)}/${digits.formatDecimal(pageCount)}',
                     semanticsLabel: words.pagePositionLabel(page, pageCount),
                   ),
                 )
@@ -305,7 +306,7 @@ class TermPagination extends StatelessWidget {
                               own,
                               Directionality.of(context),
                               TermCellLabel(
-                                label: Text('$p'),
+                                label: Text(digits.formatDecimal(p)),
                                 on: p == page,
                                 enabled: go != null,
                                 press: press,

@@ -16,6 +16,8 @@
 
 - Keyboard focus tints a part where the plastic is clear too. There only its edge was lit, and a wide part was tinted in
   one half and not in the other.
+- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
+  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
 
 ## 5.3.0
 

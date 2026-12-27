@@ -745,6 +745,8 @@ class _ClayPainter extends CustomPainter {
     final f = face;
     final whole = Offset.zero & size;
     final soft = relief.softness;
+    // The bands inside the edges, apart from the shadow if the theme says so.
+    final seam = relief.edgeSoftness ?? soft;
     final k = _scaleFor(size) * depth;
     final rect = whole.translate(0, travel);
     final radius = math.min(f.radius, math.min(size.width, size.height) / 2);
@@ -876,7 +878,7 @@ class _ClayPainter extends CustomPainter {
       kind: raised ? ClaySpriteKind.insetStart : ClaySpriteKind.insetEnd,
       rect: rect,
       radius: radius,
-      blur: inner * 1.1 * soft * (matte ? 1.5 : 1),
+      blur: inner * 1.1 * seam * (matte ? 1.5 : 1),
       offset: inner,
       color: f.light.withValues(alpha: lightAlpha),
       pixelRatio: pixelRatio,
@@ -890,7 +892,7 @@ class _ClayPainter extends CustomPainter {
       kind: raised ? ClaySpriteKind.insetEnd : ClaySpriteKind.insetStart,
       rect: rect,
       radius: radius,
-      blur: inner * (raised ? 1.25 : 0.9) * soft,
+      blur: inner * (raised ? 1.25 : 0.9) * seam,
       offset: inner * (raised ? 1.1 : 0.8),
       color: f.shade.withValues(alpha: shadeAlpha),
       pixelRatio: pixelRatio,
@@ -911,7 +913,7 @@ class _ClayPainter extends CustomPainter {
         kind: ClaySpriteKind.insetStart,
         rect: rect,
         radius: radius,
-        blur: inner * 0.9 * soft,
+        blur: inner * 0.9 * seam,
         offset: inner * 1.1,
         color: f.shade.withValues(
           alpha:
@@ -931,7 +933,7 @@ class _ClayPainter extends CustomPainter {
         kind: ClaySpriteKind.insetEnd,
         rect: rect,
         radius: radius,
-        blur: inner * 0.9 * soft,
+        blur: inner * 0.9 * seam,
         offset: inner * 0.8,
         color: f.light.withValues(
           alpha:

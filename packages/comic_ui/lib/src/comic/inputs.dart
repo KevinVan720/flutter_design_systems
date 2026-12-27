@@ -1328,8 +1328,9 @@ class ComicRangeSlider extends StatelessWidget {
   /// Its width in a row that gives it none.
   final double rowWidth;
 
-  String _words(double value) =>
-      valueLabel?.call(value) ?? value.round().toString();
+  String _words(BuildContext context, double value) =>
+      valueLabel?.call(value) ??
+      RawWidgetsLocalizations.of(context).formatDecimal(value.round());
 
   @override
   Widget build(BuildContext context) {
@@ -1346,7 +1347,7 @@ class ComicRangeSlider extends StatelessWidget {
       min: min,
       max: max,
       divisions: divisions,
-      semanticFormatterCallback: _words,
+      semanticFormatterCallback: (value) => _words(context, value),
       startLabel: startLabel ?? ComicLocalizations.of(context).rangeFrom(label),
       endLabel: endLabel ?? ComicLocalizations.of(context).rangeTo(label),
       trackBuilder: (context, track) => SizedBox(
@@ -1396,7 +1397,7 @@ class ComicRangeSlider extends StatelessWidget {
                       Text(label, style: t.type.title.merge(look.textStyle)),
                       ExcludeSemantics(
                         child: Text(
-                          '${_words(values.start)} – ${_words(values.end)}',
+                          '${_words(context, values.start)} – ${_words(context, values.end)}',
                           // A numeric interval reads from its lower to its upper endpoint.
                           textDirection: TextDirection.ltr,
                           style: t.type.body.merge(look.textStyle),

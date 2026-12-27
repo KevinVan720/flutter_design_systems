@@ -870,7 +870,7 @@ class Fluent2AvatarGroup extends StatelessWidget {
               ),
               child: fluent2CapCentred(
                 Text(
-                  '+$rest',
+                  '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
                   // "+2" in either direction.
                   textDirection: TextDirection.ltr,
                   maxLines: 1,

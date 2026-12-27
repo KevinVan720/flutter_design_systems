@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show avatarGroupStep;
+import 'package:ui_core/ui_core.dart'
+    show RawWidgetsLocalizations, avatarGroupStep;
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
@@ -395,7 +396,11 @@ class FrostedProfileHero extends StatelessWidget {
                       child: Column(
                         spacing: FrostedChromeMetrics.keyValueLineGap,
                         children: [
-                          Text('${c.count}', style: t.textTheme.stat),
+                          Text(
+                            RawWidgetsLocalizations.of(context)
+                                .formatDecimal(c.count),
+                            style: t.textTheme.stat,
+                          ),
                           Text(
                             c.label,
                             textAlign: TextAlign.center,
@@ -596,7 +601,7 @@ class FrostedAvatarGroup extends StatelessWidget {
                         edge: t.glass.edge,
                         child: Center(
                           child: Text(
-                            '+$more',
+                            '+${RawWidgetsLocalizations.of(context).formatDecimal(more)}',
                             maxLines: 1,
                             // "+5" in any language, never "5+".
                             textDirection: TextDirection.ltr,

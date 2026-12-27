@@ -14,8 +14,12 @@ import 'parts/styled.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
-String _plain(double v) =>
-    v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
+/// A value as a screen reader hears it, in the reader's digits.
+String Function(double value) _plain(BuildContext context) {
+  final words = RawWidgetsLocalizations.of(context);
+  return (v) =>
+      words.formatDecimal(v, fractionDigits: v == v.roundToDouble() ? 0 : 1);
+}
 
 /// A slider: a pencil line from the least value to the most, the stretch
 /// up to the value drawn over it in thick colour, a round inked thumb on it.
@@ -249,7 +253,8 @@ class _SketchSliderState extends State<SketchSlider> {
                             thumb: true,
                           ),
                           semanticLabel: widget.semanticLabel,
-                          semanticFormatterCallback: widget.valueText ?? _plain,
+                          semanticFormatterCallback:
+                              widget.valueText ?? _plain(context),
                           focusNode: widget.focusNode,
                           autofocus: widget.autofocus,
                           minimumSize: Size(_reach, height),
@@ -524,7 +529,7 @@ class SketchRangeSlider extends StatelessWidget {
       step: divisions == null ? (max - min) / 100 : null,
       startLabel: startLabel,
       endLabel: endLabel,
-      semanticFormatterCallback: valueText ?? _plain,
+      semanticFormatterCallback: valueText ?? _plain(context),
       onChangeStart: onChangeStart,
       onChangeEnd: onChangeEnd,
       thumbSize: Size(40, height),

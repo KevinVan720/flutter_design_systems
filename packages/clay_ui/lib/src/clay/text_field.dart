@@ -636,9 +636,12 @@ class _ClayTextFieldState extends State<ClayTextField> {
         // A count belongs to free text with a limit: under a number '1/2'
         // reads as a half, so a number field keeps its limit and shows none.
         final number = widget.keyboardType?.index == TextInputType.number.index;
-        final count = widget.maxLength == null || number
+        final most = number ? null : widget.maxLength;
+        final numbers = RawWidgetsLocalizations.of(context);
+        final count = most == null
             ? null
-            : '${_controller.text.characters.length}/${widget.maxLength}';
+            : '${numbers.formatDecimal(_controller.text.characters.length)}'
+                  '/${numbers.formatDecimal(most)}';
         return ClayFieldDecorator(
           labelText: widget.labelText,
           label: widget.label,

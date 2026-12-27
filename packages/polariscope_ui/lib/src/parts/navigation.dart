@@ -1014,8 +1014,9 @@ class PolariscopePagination extends StatelessWidget {
     final figures = theme.textTheme.label.copyWith(
       fontFeatures: const [FontFeature.tabularFigures()],
     );
+    final words = RawWidgetsLocalizations.of(context);
     final widest = TextPainter(
-      text: TextSpan(text: '$count', style: figures),
+      text: TextSpan(text: words.formatDecimal(count), style: figures),
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
@@ -1044,7 +1045,7 @@ class PolariscopePagination extends StatelessWidget {
             );
           }
           final label = Text(
-            '${details.item.first + 1}',
+            words.formatDecimal(details.item.first + 1),
             style: figures.copyWith(
               color: off ? c.inkFaint : (on ? c.onKey : c.ink),
             ),
@@ -1227,7 +1228,7 @@ class PolariscopeStepProgress extends StatelessWidget {
                 ),
               )
             : ReliefText(
-                '${i + 1}',
+                RawWidgetsLocalizations.of(context).formatDecimal(i + 1),
                 style: theme.textTheme.caption.copyWith(color: c.inkSoft),
               ),
       ),

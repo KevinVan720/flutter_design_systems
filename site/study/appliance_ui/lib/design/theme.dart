@@ -8,6 +8,29 @@ final sitePalettes = <RawNamedPalette>[
   for (final entry in colors.appliancePalettes) entry.named,
 ];
 final _styles = {for (final p in recipes.appliancePresets) p.id: p};
+
+/// The palettes drawn for one style, by the style's id: they stand in place
+/// of [sitePalettes] there. The style's own colours come before them.
+final siteStylePalettes = <String, List<RawNamedPalette>>{
+  for (final MapEntry(key: id, value: style) in _styles.entries)
+    if (style.palettes.isNotEmpty)
+      id: [
+        for (final palette in style.palettes.skip(1))
+          RawNamedPalette(
+            id: palette.id,
+            label: palette.name,
+            swatches: _swatches(palette.colors(Brightness.light)),
+            darkSwatches: _swatches(palette.colors(Brightness.dark)),
+          ),
+      ],
+};
+
+// The palettes of one style differ in the housing: its chips show that.
+List<Color> _swatches(ApplianceColors colors) => [
+  colors.signal,
+  colors.housingTop,
+];
+
 final siteStyles = <String, String>{
   'default': 'Default',
   for (final MapEntry(key: id, value: p) in _styles.entries.skip(1)) id: p.name,
@@ -19,13 +42,17 @@ ApplianceThemeData siteTheme(
   Brightness brightness,
 ) {
   final p = siteStyles.containsKey(style) ? _styles[style] : null;
-  if (!sitePalettes.any((entry) => entry.id == palette)) {
+  final own = siteStylePalettes[style];
+  if (!(own ?? sitePalettes).any((entry) => entry.id == palette)) {
     return p == null
         ? ApplianceThemeData.fromPalette(
             ApplianceThemeData.defaultPalette,
             brightness,
           )
         : p.theme(brightness);
+  }
+  if (own != null) {
+    return p!.style(recipes.appliancePresetPalette(palette!, brightness));
   }
   final base = colors.appliancePalettes
       .firstWhere((entry) => entry.id == palette)
@@ -40,6 +67,8 @@ List<Color> siteSwatches(
   String? palette,
   Brightness brightness,
 ) {
-  final theme = siteTheme(style, palette, brightness);
-  return [theme.colors.signal, theme.colors.surface];
+  final colors = siteTheme(style, palette, brightness).colors;
+  return siteStylePalettes.containsKey(style)
+      ? _swatches(colors)
+      : [colors.signal, colors.surface];
 }

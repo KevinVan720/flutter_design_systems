@@ -1234,7 +1234,7 @@ class LacquerAvatarGroup extends StatelessWidget {
                         ),
                         child: Center(
                           child: Text(
-                            '+$rest',
+                            '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
                             // "+2" in either direction.
                             textDirection: TextDirection.ltr,
                             textScaler: TextScaler.noScaling,
@@ -1701,7 +1701,8 @@ class LacquerMeter extends StatelessWidget {
     // A scale with no top reads empty.
     final t = max <= 0 ? 0.0 : (value / max).clamp(0.0, 1.0);
     final over = high != null && value > high!;
-    final said = valueText ?? '${(t * 100).round()}%';
+    final said =
+        valueText ?? RawWidgetsLocalizations.of(context).formatPercent(t);
     // The scale's track: 8 high and the row's width, or the style's size.
     final track = lacquerSizeOf(layered, const Size(double.infinity, 8));
     return Semantics(

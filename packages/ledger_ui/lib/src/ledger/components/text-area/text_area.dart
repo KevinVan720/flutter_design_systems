@@ -251,7 +251,7 @@ class _LedgerTextAreaState extends State<LedgerTextArea> {
                   foregroundColor: left <= 0 ? t.danger : t.textTertiary,
                 ),
                 builder: (context, s, _) => Text(
-                  '$left',
+                  RawWidgetsLocalizations.of(context).formatDecimal(left),
                   style: t.meta.colored(s.foregroundColor),
                   // Material's counted words ("1 character remaining"), in
                   // the app's language with its plural forms.

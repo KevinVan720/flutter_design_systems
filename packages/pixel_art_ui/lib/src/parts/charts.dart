@@ -434,7 +434,13 @@ class _Plot extends StatelessWidget {
 
     final names = labels;
     final count = names?.length ?? 0;
-    final lineArt = grid.ceil(_measure(context, '0', axis).height);
+    final lineArt = grid.ceil(
+      _measure(
+        context,
+        RawWidgetsLocalizations.of(context).formatDecimal(0),
+        axis,
+      ).height,
+    );
     final line = grid.art(lineArt);
     // Bars as rows: their names stand in a column at the reading start.
     final nameArt = horizontal && names != null
@@ -1899,7 +1905,13 @@ class PixelHeatmap extends StatelessWidget {
     final axis = look
         .text(theme.textTheme.caption)
         .copyWith(color: look.words(c.textMuted));
-    final lineArt = grid.ceil(_measure(context, '0', axis).height);
+    final lineArt = grid.ceil(
+      _measure(
+        context,
+        RawWidgetsLocalizations.of(context).formatDecimal(0),
+        axis,
+      ).height,
+    );
     final line = grid.art(lineArt);
     final nameArt =
         rowLabels.fold<int>(

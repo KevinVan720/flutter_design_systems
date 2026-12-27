@@ -73,7 +73,10 @@ const double _dayHeight = 44;
 double _dayHeightOf(BuildContext context) {
   final theme = ApplianceTheme.of(context);
   final painter = TextPainter(
-    text: TextSpan(text: '28', style: theme.textTheme.body),
+    text: TextSpan(
+      text: RawWidgetsLocalizations.of(context).formatDecimal(28),
+      style: theme.textTheme.body,
+    ),
     textDirection: TextDirection.ltr,
     textScaler: MediaQuery.textScalerOf(context),
     maxLines: 1,
@@ -1379,7 +1382,10 @@ class _TimeDigits extends StatelessWidget {
     // The cell holds two figures whole as the text grows, so the keys over
     // and under it stay clear of them.
     final painter = TextPainter(
-      text: TextSpan(text: '00', style: figure),
+      text: TextSpan(
+        text: RawWidgetsLocalizations.of(context).formatDecimal(0) * 2,
+        style: figure,
+      ),
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
