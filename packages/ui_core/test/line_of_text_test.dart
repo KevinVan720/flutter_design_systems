@@ -24,6 +24,81 @@ int _number(WidgetTester tester) =>
     tester.state<_CountedState>(find.byType(_Counted)).number;
 
 void main() {
+  const tall = Padding(
+    padding: EdgeInsets.only(top: 20, bottom: 6),
+    child: Text('One'),
+  );
+  final groups = <String, Widget Function(Axis direction)>{
+    'RawChipGroup': (direction) =>
+        RawChipGroup(direction: direction, children: const [tall, Text('Two')]),
+    'RawToolbarOverflow': (direction) => RawToolbarOverflow(
+      direction: direction,
+      overflowBuilder: (_, _) => const SizedBox(),
+      children: const [tall, Text('Two')],
+    ),
+    // Side by side, and stacked.
+    'RawActionBar': (direction) => SizedBox(
+      width: direction == Axis.horizontal ? 300 : 40,
+      child: const RawActionBar(children: [tall, Text('Two')]),
+    ),
+    'RawAnimatedRows': (_) => RawAnimatedRows<Widget>(
+      items: const [tall, Text('Two')],
+      itemBuilder: (_, item) => item,
+      transitionBuilder: (_, _, child) => child,
+    ),
+  };
+  for (final MapEntry(key: name, value: group) in groups.entries) {
+    for (final direction in Axis.values) {
+      testWidgets('$name stands on the line of a text, ${direction.name}', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          harness(
+            Center(
+              child: IntrinsicHeight(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [const Text('Tags'), group(direction)],
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        // The highest line of text in it, as a Wrap's.
+        final highest = [
+          for (final text in ['One', 'Two'])
+            tester.getTopLeft(find.text(text)).dy,
+        ].reduce((a, b) => a < b ? a : b);
+        expect(tester.getTopLeft(find.text('Tags')).dy, highest);
+      });
+    }
+  }
+
+  testWidgets('RawToolbarOverflow: a tool with a key keeps its state as one '
+      'comes before it', (tester) async {
+    Widget tools({required bool more}) => harness(
+      SizedBox(
+        width: 400,
+        child: RawToolbarOverflow(
+          overflowBuilder: (_, _) => const SizedBox(),
+          children: [
+            if (more) const SizedBox(key: ValueKey('new'), width: 40),
+            const _Counted(key: ValueKey('b')),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpWidget(tools(more: false));
+    final first = _number(tester);
+    await tester.pumpWidget(tools(more: true));
+    expect(_number(tester), first);
+    await tester.pumpWidget(tools(more: false));
+    expect(_number(tester), first);
+  });
+
   testWidgets('RawButton: what is in it keeps its state as its semantics and '
       'keys change', (tester) async {
     Widget button({
