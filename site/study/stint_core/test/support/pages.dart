@@ -320,14 +320,16 @@ void checkPages({
         (w.assignee, ['Maya Reed', 'Sam Okafor']),
         (w.labels, [w.labelName(Label.review)]),
       ]) {
+        var opened = false;
         for (final option in options) {
-          // A phone has them in a field that opens.
+          // A phone may have them in a field that opens.
           if (control(option).evaluate().isEmpty) {
             await press(tester, starting(field));
+            opened = true;
           }
           await press(tester, option);
         }
-        if (width == phone) await escape(tester);
+        if (opened) await escape(tester);
       }
       // A wide window's change the tasks as they go.
       width == phone ? await press(tester, w.apply) : await escape(tester);
