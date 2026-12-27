@@ -36,12 +36,17 @@ class StudioMenuItem {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.semanticLabel,
     this.shortcut,
     this.isDestructiveAction = false,
   });
 
-  /// Its text.
+  /// Its words: a [Text], or your own widget.
   final Widget label;
+
+  /// What a screen reader says and typing finds; null: the text of [label].
+  /// Give it where [label] is no [Text].
+  final String? semanticLabel;
 
   /// What it does; null disables it.
   final VoidCallback? onPressed;
@@ -54,6 +59,8 @@ class StudioMenuItem {
 
   /// Whether it destroys something: its text in the danger colour.
   final bool isDestructiveAction;
+
+  String? get _said => semanticLabel ?? studioPlainText(label);
 }
 
 /// A menu: [builder] draws what opens it (a key, given `toggle` and
@@ -144,6 +151,7 @@ class StudioMenu extends StatelessWidget {
                 StudioMenuEntry(
                   value: i,
                   label: item.label,
+                  semanticLabel: item.semanticLabel,
                   icon: item.icon,
                   shortcut: item.shortcut,
                   enabled: item.onPressed != null,
@@ -177,10 +185,14 @@ class StudioMenu extends StatelessWidget {
 @immutable
 class StudioMenuBarMenu {
   /// A menu titled [label].
-  const StudioMenuBarMenu(this.label, this.items);
+  const StudioMenuBarMenu(this.label, this.items, {this.semanticLabel});
 
-  /// Its title in the bar.
+  /// Its title in the bar: a [Text], or your own widget.
   final Widget label;
+
+  /// What a screen reader says and typing finds; null: the text of [label].
+  /// Give it where [label] is no [Text].
+  final String? semanticLabel;
 
   /// Its actions.
   final List<StudioMenuItem> items;
@@ -231,11 +243,13 @@ class StudioMenuBar extends StatelessWidget {
       menus: [
         for (final menu in menus)
           RawMenuEntry(
-            label: (studioPlainText(menu.label) ?? ''),
+            label: menu.semanticLabel ?? studioPlainText(menu.label) ?? '',
+            labelWidget: menu.label,
             children: [
               for (final item in menu.items)
                 RawMenuEntry(
-                  label: (studioPlainText(item.label) ?? ''),
+                  label: item._said ?? '',
+                  labelWidget: item.label,
                   onPressed: item.onPressed,
                   shortcut: item.shortcut,
                   isDestructiveAction: item.isDestructiveAction,
@@ -280,7 +294,7 @@ class StudioMenuBar extends StatelessWidget {
         if (level == RawMenuLevel.menu) {
           final item = entry.data as StudioMenuItem?;
           return StudioMenuRow(
-            label: Text(entry.label),
+            label: entry.labelWidget ?? Text(entry.label),
             icon: item?.icon,
             isDestructiveAction: entry.isDestructiveAction,
             states: states,
@@ -309,13 +323,16 @@ class StudioMenuBar extends StatelessWidget {
               widthFactor: 1,
               child: RawCapCenter(
                 capHeightFactor: theme.capHeightFactor,
-                child: Text(
-                  entry.label,
-                  maxLines: 1,
-                  style: layered.text(
-                    theme.textTheme.label.copyWith(
-                      color: ink,
-                      fontWeight: FontWeight.w500,
+                child: IconTheme.merge(
+                  data: IconThemeData(color: ink),
+                  child: StudioSlotText(
+                    entry.labelWidget ?? Text(entry.label),
+                    maxLines: 1,
+                    style: layered.text(
+                      theme.textTheme.label.copyWith(
+                        color: ink,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),

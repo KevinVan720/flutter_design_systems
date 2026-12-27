@@ -369,6 +369,7 @@ class StudioMenuEntry<T> {
   const StudioMenuEntry({
     required this.value,
     required this.label,
+    this.semanticLabel,
     this.enabled = true,
     this.icon,
     this.shortcut,
@@ -381,6 +382,9 @@ class StudioMenuEntry<T> {
   /// What it says.
   final Widget label;
 
+  /// What a screen reader says and typing finds; null: the text of [label].
+  final String? semanticLabel;
+
   /// Whether it can be chosen.
   final bool enabled;
 
@@ -392,6 +396,8 @@ class StudioMenuEntry<T> {
 
   /// Whether it destroys something: its text in the danger colour.
   final bool isDestructiveAction;
+
+  String? get _said => semanticLabel ?? studioPlainText(label);
 }
 
 /// The list an open select or menu shows: rows on glass in a raised bezel,
@@ -446,8 +452,7 @@ class StudioMenuList<T> extends StatefulWidget {
 
 class _StudioMenuListState<T> extends State<StudioMenuList<T>> {
   late final List<FocusNode> _nodes = [
-    for (final item in widget.items)
-      FocusNode(debugLabel: studioPlainText(item.label)),
+    for (final item in widget.items) FocusNode(debugLabel: item._said),
   ];
 
   bool _pointer = false;
@@ -494,9 +499,7 @@ class _StudioMenuListState<T> extends State<StudioMenuList<T>> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(inset),
           child: StudioTypeAhead(
-            labels: [
-              for (final item in items) studioPlainText(item.label) ?? '',
-            ],
+            labels: [for (final item in items) item._said ?? ''],
             nodes: [
               for (final (i, item) in items.indexed)
                 item.enabled ? _nodes[i] : null,
@@ -536,7 +539,8 @@ class _StudioMenuListState<T> extends State<StudioMenuList<T>> {
       autofocus: i == _first,
       selected: isChosen,
       semanticSelected: widget.showLamps ? isChosen : null,
-      semanticLabel: studioPlainText(item.label),
+      semanticLabel: item._said,
+      excludeSemantics: item.semanticLabel != null,
       // The pointer's row takes the focus, so the keys go on from it, and stays lit when the pointer leaves the
       // list: the row hears its own node, which a builder's context (above the key's focus) can't read.
       builder: (context, states, _) => ListenableBuilder(
