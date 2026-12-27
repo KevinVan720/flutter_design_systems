@@ -23,6 +23,8 @@
 
 - A tooltip in a `RawTooltipPlacement` or round a `RawTooltipFocusTrigger` stays down while the menu or panel of its
   control is open, also where a screen reader pressed the control. It lay over the menu and took the first Escape.
+- `RawBesideOrUnder` measures words that are laid out in device pixels as large as they are drawn. On a sharp screen it
+  took a pixel font's words for two or three times as wide and put the end under them.
 
 ## 3.17.0
 

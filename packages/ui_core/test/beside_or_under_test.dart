@@ -1,6 +1,7 @@
 // RawBesideOrUnder: a row's words and what the row ends in. The end stands
 // beside the words while their longest word keeps its room, else under them,
 // whole, and nothing runs off the row.
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -395,6 +396,38 @@ void main() {
     });
   });
 
+  // Type set in device pixels, as a pixel font is: the words' own box is three
+  // times as wide as what is drawn.
+  testWidgets('words laid out larger than they are drawn need what is drawn', (
+    tester,
+  ) async {
+    for (final lines in [null, 1]) {
+      Future<void> at(double width) => show(
+        tester,
+        RawBesideOrUnder(
+          spacing: 12,
+          end: const SizedBox(key: ValueKey('end'), width: 60, height: 10),
+          child: _Drawn(
+            1 / 3,
+            child: Text(
+              'Appearance',
+              key: const ValueKey('title'),
+              maxLines: lines,
+              overflow: lines == null ? null : TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 30, height: 1),
+            ),
+          ),
+        ),
+        width: width,
+      );
+      // Ten letters, ten wide each as they are drawn.
+      await at(173);
+      expect(tester.getTopLeft(end).dx, 113, reason: 'beside, $lines');
+      await at(171);
+      expect(tester.getTopLeft(end), const Offset(0, 10), reason: '$lines');
+    }
+  });
+
   testWidgets('a control under the words takes its taps', (tester) async {
     var taps = 0;
     await show(
@@ -423,4 +456,53 @@ void main() {
     }
     semantics.dispose();
   });
+}
+
+/// Draws its child [scale] as large as it lays it out.
+class _Drawn extends SingleChildRenderObjectWidget {
+  const _Drawn(this.scale, {super.child});
+
+  final double scale;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderDrawn(scale);
+}
+
+class _RenderDrawn extends RenderProxyBox {
+  _RenderDrawn(this.scale);
+
+  final double scale;
+
+  BoxConstraints _own(BoxConstraints c) =>
+      BoxConstraints(maxWidth: c.maxWidth / scale);
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      super.computeMinIntrinsicWidth(double.infinity) * scale;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      super.computeMaxIntrinsicWidth(double.infinity) * scale;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      constraints.constrain(child!.getDryLayout(_own(constraints)) * scale);
+
+  @override
+  void performLayout() {
+    child!.layout(_own(constraints), parentUsesSize: true);
+    size = constraints.constrain(child!.size * scale);
+  }
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) =>
+      transform.scaleByDouble(scale, scale, 1, 1);
+
+  @override
+  void paint(PaintingContext context, Offset offset) => context.pushTransform(
+    needsCompositing,
+    offset,
+    Matrix4.diagonal3Values(scale, scale, 1),
+    super.paint,
+  );
 }
