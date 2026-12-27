@@ -863,7 +863,7 @@ class PixelAvatarGroup extends StatelessWidget {
         pixelAvatarLetters(
           grid,
           n,
-          '+$rest',
+          '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
           look.text(theme.textTheme.caption),
         ).$2,
       );
@@ -882,7 +882,10 @@ class PixelAvatarGroup extends StatelessWidget {
           child: Center(
             child: pixelLabel(
               // "+2" in either direction.
-              Text('+$rest', textDirection: TextDirection.ltr),
+              Text(
+                '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
+                textDirection: TextDirection.ltr,
+              ),
               style: look.text(theme.textTheme.caption),
               color: look.words(ramp.onFace),
               alignment: Alignment.center,
