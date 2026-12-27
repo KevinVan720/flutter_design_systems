@@ -20,6 +20,16 @@ environment:
 
 resolution: workspace
 
+screenshots:
+  - description: "Stint in the Adobe Spectrum look on a light desktop: a project's talk on a white sheet over a grey workspace, a field with a faint coloured light at its foot, and what the project is about on a second sheet."
+    path: screenshots/desktop_light.webp
+  - description: "Today on a light phone: the greeting, the running timer on a grey card with a black Stop button, and the questions that wait, over a bar of five places."
+    path: screenshots/phone_light.webp
+  - description: "The same project in the dark look: near-black sheets on a dark grey workspace, with the coloured light in the field."
+    path: screenshots/desktop_dark.webp
+  - description: "The project's talk on a dark phone, with the coloured light in the field at the foot."
+    path: screenshots/phone_dark.webp
+
 dependencies:
   flutter:
     sdk: flutter
