@@ -8,6 +8,13 @@
   more, as if its avatars did not overlap.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- On a sharp screen, as every phone has, the value of a `PixelListTile` stands beside its title while there is room. It
+  went under it too soon.
+- A `PixelTabBar` whose tabs scroll is still heard as one bar of tabs. It lost its role, and its name with it.
+- `PixelTabBar.expand` may change while the bar shows, as a window is resized: its tabs keep their place. It failed an
+  assertion.
+- `PixelSlider.semanticFormatterCallback`: a slider says its value in your words, as `PixelRangeSlider` does. It could
+  only say a percentage.
 
 ## 5.5.0
 

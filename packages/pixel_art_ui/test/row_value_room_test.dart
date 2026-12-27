@@ -13,10 +13,11 @@ Future<void> _show(
   String value, {
   required double width,
   double scale = 1,
+  double sharp = 1,
   TextDirection direction = TextDirection.ltr,
 }) async {
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = Size(width, 900);
+  tester.view.devicePixelRatio = sharp;
+  tester.view.physicalSize = Size(width, 900) * sharp;
   tester.platformDispatcher.textScaleFactorTestValue = scale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -67,6 +68,18 @@ List<Rect> _lines(WidgetTester tester, String words) {
 }
 
 void main() {
+  testWidgets('a value stands beside its title on a sharp screen too', (
+    tester,
+  ) async {
+    for (final sharp in [1.0, 2.0, 3.0]) {
+      await _show(tester, 'Appearance', 'System', width: 280, sharp: sharp);
+      final title = tester.getRect(find.text('Appearance'));
+      final end = tester.getRect(find.text('System'));
+      expect(end.left, greaterThan(title.left + 40), reason: '$sharp');
+      expect(end.center.dy, closeTo(title.center.dy, 4), reason: '$sharp');
+    }
+  });
+
   for (final direction in TextDirection.values) {
     final ltr = direction == TextDirection.ltr;
 

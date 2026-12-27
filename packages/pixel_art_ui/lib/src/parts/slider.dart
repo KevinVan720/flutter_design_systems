@@ -31,6 +31,7 @@ class PixelSlider extends StatelessWidget {
     this.divisions,
     this.label,
     this.semanticLabel,
+    this.semanticFormatterCallback,
     this.onChangeStart,
     this.onChangeEnd,
     this.focusNode,
@@ -59,6 +60,10 @@ class PixelSlider extends StatelessWidget {
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// A value in a screen reader's words, as [PixelRangeSlider]'s; null: a whole
+  /// percentage of the way.
+  final String Function(double value)? semanticFormatterCallback;
 
   /// Called when a drag starts.
   final ValueChanged<double>? onChangeStart;
@@ -99,6 +104,7 @@ class PixelSlider extends StatelessWidget {
         max: max,
         divisions: divisions,
         semanticLabel: semanticLabel,
+        semanticFormatterCallback: semanticFormatterCallback,
         onChangeStart: onChangeStart,
         onChangeEnd: onChangeEnd,
         focusNode: focusNode,
