@@ -23,6 +23,7 @@ final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
 const across = {
   'ant',
   'civic',
+  'gloss',
   'retro_desktop',
   'spectrum',
   'studio',
