@@ -121,7 +121,7 @@ class _Toast extends StatelessWidget {
                   style: part.text(part.words, ink),
                   icon: part.iconInk(ink),
                   iconSize: part.look.iconSize ?? part.px(20),
-                  child: Wrap(
+                  child: RawWrap(
                     spacing: 24,
                     runSpacing: 8,
                     alignment: WrapAlignment.spaceBetween,

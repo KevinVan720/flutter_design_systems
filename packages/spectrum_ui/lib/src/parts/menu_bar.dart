@@ -57,7 +57,7 @@ class SpectrumMenuBar extends StatelessWidget {
     return RawMenuBar(
       semanticLabel: semanticLabel,
       menus: menus,
-      barBuilder: (context, items) => Wrap(spacing: 2, children: items),
+      barBuilder: (context, items) => RawWrap(spacing: 2, children: items),
       itemBuilder: (context, entry, level, states) => level == RawMenuLevel.bar
           ? _place(context, entry, states)
           : _row(entry, states, columns[entry]),

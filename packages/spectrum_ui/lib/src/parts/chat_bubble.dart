@@ -168,7 +168,7 @@ class SpectrumChatBubble extends StatelessWidget {
         if (details.closesRun && (about.isNotEmpty || retry != null))
           Padding(
             padding: beside.copyWith(top: 4),
-            child: Wrap(
+            child: RawWrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 6,
               children: [

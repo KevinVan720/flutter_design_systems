@@ -133,7 +133,7 @@ class SpectrumStat extends StatelessWidget {
               ),
               if (moved != null || s.comparison != null) ...[
                 const SizedBox(height: 5),
-                Wrap(
+                RawWrap(
                   spacing: 6,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [

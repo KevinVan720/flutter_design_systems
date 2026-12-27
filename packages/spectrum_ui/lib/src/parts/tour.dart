@@ -249,7 +249,7 @@ class _Card extends StatelessWidget {
           ),
           bottom: Padding(
             padding: const EdgeInsets.only(top: 20),
-            child: Wrap(
+            child: RawWrap(
               alignment: WrapAlignment.end,
               spacing: 8,
               runSpacing: 8,

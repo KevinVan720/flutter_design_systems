@@ -146,4 +146,27 @@ void main() {
       semantics.dispose();
     });
   }
+
+  testWidgets('tags stay on one line where they are asked how wide they are', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      SpectrumApp(
+        home: Center(
+          child: IntrinsicWidth(
+            child: SpectrumTagGroup(
+              children: [
+                for (final name in ['Planning', 'Review', 'Fieldwork'])
+                  SpectrumTag(label: Text(name)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(
+      tester.getCenter(find.text('Fieldwork')).dy,
+      tester.getCenter(find.text('Planning')).dy,
+    );
+  });
 }

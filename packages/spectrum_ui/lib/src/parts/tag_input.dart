@@ -237,7 +237,7 @@ class _SpectrumTagInputState<T extends Object>
               ),
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: room),
-                child: Wrap(
+                child: RawWrap(
                   spacing: 4,
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,

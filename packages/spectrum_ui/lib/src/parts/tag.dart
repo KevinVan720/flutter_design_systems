@@ -332,7 +332,7 @@ class SpectrumTagGroup extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: labelText == null ? 0 : 4),
         child: children.isEmpty && none != null
             ? Text(none, style: part.words.copyWith(color: part.colors.body))
-            : Wrap(
+            : RawWrap(
                 spacing: 8,
                 runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,

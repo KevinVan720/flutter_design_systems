@@ -125,7 +125,7 @@ class SpectrumDonutChart extends StatelessWidget {
       ),
     );
     if (!legend) return ring;
-    return Wrap(
+    return RawWrap(
       spacing: 28,
       runSpacing: 18,
       crossAxisAlignment: WrapCrossAlignment.center,

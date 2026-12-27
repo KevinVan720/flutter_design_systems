@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawWrap;
 
 import '../icons/icons.dart';
 import '../surface/face.dart';
@@ -179,7 +180,7 @@ class SpectrumInlineAlert extends StatelessWidget {
                   ],
                   if (actions.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    Wrap(spacing: 12, runSpacing: 12, children: actions),
+                    RawWrap(spacing: 12, runSpacing: 12, children: actions),
                   ],
                 ],
               ),

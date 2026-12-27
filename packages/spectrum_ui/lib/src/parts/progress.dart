@@ -347,7 +347,7 @@ class SpectrumBar extends StatelessWidget {
               children: [
                 ExcludeSemantics(
                   // The value goes under the name where both have no room.
-                  child: Wrap(
+                  child: RawWrap(
                     alignment: WrapAlignment.spaceBetween,
                     spacing: 12,
                     children: [

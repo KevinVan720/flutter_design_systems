@@ -356,7 +356,7 @@ class _SpectrumPromptFieldState extends State<SpectrumPromptField> {
       children: [
         // Large text goes on under itself.
         Expanded(
-          child: Wrap(
+          child: RawWrap(
             spacing: 4,
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,

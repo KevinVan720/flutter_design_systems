@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawWrap;
 
 import '../theme/scale.dart';
 import '../theme/style.dart';
@@ -102,7 +103,7 @@ class SpectrumIllustratedMessage extends StatelessWidget {
         ],
         if (actions.isNotEmpty) ...[
           const SizedBox(height: 16),
-          Wrap(
+          RawWrap(
             alignment: down ? WrapAlignment.center : WrapAlignment.start,
             spacing: 12,
             runSpacing: 12,

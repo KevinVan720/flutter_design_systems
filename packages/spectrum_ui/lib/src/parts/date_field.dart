@@ -449,7 +449,7 @@ class SpectrumDatePicker extends StatelessWidget {
           ],
         ),
         child: showsTime
-            ? Wrap(
+            ? RawWrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 6,
                 children: [days, time()],
@@ -649,7 +649,7 @@ class _SpectrumDateRangePickerState extends State<SpectrumDateRangePicker> {
                 },
         ),
         // Both days on one line, or under one another where that is too long.
-        child: Wrap(
+        child: RawWrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             _days(

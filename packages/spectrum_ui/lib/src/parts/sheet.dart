@@ -119,7 +119,7 @@ Widget _body(
       ? null
       : Padding(
           padding: const EdgeInsets.only(top: 20),
-          child: Wrap(
+          child: RawWrap(
             alignment: WrapAlignment.end,
             spacing: 12,
             runSpacing: 12,

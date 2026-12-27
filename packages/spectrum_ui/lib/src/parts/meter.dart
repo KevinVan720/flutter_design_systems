@@ -380,7 +380,7 @@ class _PartsMeter extends StatelessWidget {
                   const SizedBox(width: 8),
                   // The value goes under its name where both have no room.
                   Expanded(
-                    child: Wrap(
+                    child: RawWrap(
                       alignment: WrapAlignment.spaceBetween,
                       spacing: 8,
                       children: [
@@ -414,7 +414,7 @@ class _PartsMeter extends StatelessWidget {
         return OverflowBox(
           maxWidth: wide,
           fit: OverflowBoxFit.deferToChild,
-          child: Wrap(
+          child: RawWrap(
             spacing: gap,
             children: [
               for (var i = 0; i < all.length; i++)

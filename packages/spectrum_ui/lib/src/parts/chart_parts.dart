@@ -276,7 +276,7 @@ class SpectrumChartLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: Wrap(
+    child: RawWrap(
       spacing: 20,
       runSpacing: 8,
       children: [
