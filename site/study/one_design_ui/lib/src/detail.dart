@@ -283,7 +283,7 @@ class _EditorState extends State<_Editor> {
               spacing: 12,
               children: [
                 SizedBox(
-                  width: 36,
+                  width: OneAvatar.sizeAt(context, 36),
                   child: opens
                       ? widget.studio.face(item.comment.person, size: 36)
                       : null,
@@ -340,6 +340,10 @@ class _EditorState extends State<_Editor> {
                 hintText: w.title,
                 semanticLabel: w.title,
                 errorText: errors['title'],
+                minLines: 1,
+                maxLines: 4,
+                keyboardType: TextInputType.text,
+                textInputAction: TextInputAction.done,
                 style: const OneStyle(
                   textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 20)),
                 ),
