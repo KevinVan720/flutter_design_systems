@@ -11,6 +11,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stint_ant_design/design/theme.dart' as ant;
 import 'package:stint_appliance/design/theme.dart' as appliance;
 import 'package:stint_backlit/design/theme.dart' as backlit;
 import 'package:stint_brutal/design/theme.dart' as brutal;
@@ -64,6 +65,11 @@ final looks =
         Map<String, String> styles,
       })
     >{
+      'ant': (
+        swatches: ant.siteSwatches,
+        palettes: ant.sitePalettes,
+        styles: ant.siteStyles,
+      ),
       'appliance': (
         swatches: appliance.siteSwatches,
         palettes: appliance.sitePalettes,

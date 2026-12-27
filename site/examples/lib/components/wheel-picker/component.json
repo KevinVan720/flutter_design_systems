@@ -4,6 +4,10 @@
   "title": "Wheel picker",
   "previewHeight": 300,
   "lookPreviewHeights": {
+    "ant": {
+      "previewHeight": 320,
+      "phonePreviewHeight": 320
+    },
     "hyper": {
       "previewHeight": 320,
       "phonePreviewHeight": 320

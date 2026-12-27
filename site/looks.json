@@ -1,4 +1,125 @@
 {
+  "ant": {
+    "name": "Ant Design",
+    "group": "general",
+    "package": "ant_design_ui",
+    "swatch": "#1677ff",
+    "fontLoader": "loadAntDesignSiteFonts",
+    "theme": "AntThemeData",
+    "sheetOnBar": true,
+    "note": "An independent Flutter version of the open-source Ant Design, not affiliated with or endorsed by Ant Group.",
+    "version": "0.1.0",
+    "styles": {
+      "default": "Default"
+    },
+    "shipsPalettes": true,
+    "paletteOptions": [
+      {
+        "id": "blue",
+        "name": "Daybreak Blue",
+        "day": [
+          "#1677ff",
+          "#f5f5f5",
+          "#001529"
+        ],
+        "night": [
+          "#1668dc",
+          "#000000",
+          "#001529"
+        ]
+      },
+      {
+        "id": "geekblue",
+        "name": "Geek Blue",
+        "day": [
+          "#2f54eb",
+          "#f5f5f5",
+          "#001529"
+        ],
+        "night": [
+          "#2b4acb",
+          "#000000",
+          "#001529"
+        ]
+      },
+      {
+        "id": "purple",
+        "name": "Golden Purple",
+        "day": [
+          "#722ed1",
+          "#f5f5f5",
+          "#001529"
+        ],
+        "night": [
+          "#642ab5",
+          "#000000",
+          "#001529"
+        ]
+      },
+      {
+        "id": "magenta",
+        "name": "Magenta",
+        "day": [
+          "#eb2f96",
+          "#f5f5f5",
+          "#001529"
+        ],
+        "night": [
+          "#cb2b83",
+          "#000000",
+          "#001529"
+        ]
+      },
+      {
+        "id": "cyan",
+        "name": "Cyan",
+        "day": [
+          "#13c2c2",
+          "#f5f5f5",
+          "#001529"
+        ],
+        "night": [
+          "#13a8a8",
+          "#000000",
+          "#001529"
+        ]
+      },
+      {
+        "id": "volcano",
+        "name": "Volcano",
+        "day": [
+          "#fa541c",
+          "#f5f5f5",
+          "#001529"
+        ],
+        "night": [
+          "#d84a1b",
+          "#000000",
+          "#001529"
+        ]
+      }
+    ],
+    "settings": {
+      "primary": "the main colour: one of Ant Design’s hues, such as AntHue.purple.color, or your own. Its ten steps are worked out from it. Blue by default.",
+      "density": "how close things stand on a computer. AntDensity.compact is Ant Design’s own compact look.",
+      "formFactor": "whether the parts are the computer’s or the phone’s. Without it the width of the window decides, at 600.",
+      "borderRadius": "the corner of a button, 6 by default. The other corners follow.",
+      "controlHeight": "the height of a button, 32 by default. The other sizes follow.",
+      "fontSize": "the size of words, 14 by default. The headings follow.",
+      "typeface": "the typeface of every word. The device’s own by default.",
+      "buttonStyle": "the colours, corners, edge, padding and text of every button. Each other kind of part has such a style too, such as cardStyle and menuStyle."
+    },
+    "parts": {
+      "AntActionBar": "ant_design_ui/AntActionBar-class.html",
+      "AntForm": "ant_design_ui/AntForm-class.html",
+      "AntLayout": "ant_design_ui/AntLayout-class.html",
+      "AntMenu": "ant_design_ui/AntMenu-class.html",
+      "AntSender": "ant_design_ui/AntSender-class.html",
+      "AntStyle": "ant_design_ui/AntStyle-class.html",
+      "AntUploadPictures": "ant_design_ui/AntUploadPictures-class.html"
+    },
+    "recipeSources": {}
+  },
   "appliance": {
     "name": "Appliance",
     "group": "distinctive",

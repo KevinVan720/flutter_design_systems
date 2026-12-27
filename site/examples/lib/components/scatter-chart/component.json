@@ -4,6 +4,10 @@
   "title": "Scatter chart",
   "previewHeight": 330,
   "lookPreviewHeights": {
+    "ant": {
+      "previewHeight": 372,
+      "phonePreviewHeight": 372
+    },
     "spectrum": {
       "previewHeight": 372,
       "phonePreviewHeight": 372

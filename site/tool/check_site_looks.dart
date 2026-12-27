@@ -12,6 +12,7 @@ const references = {'material': 'Material', 'cupertino': 'Cupertino'};
 /// The design systems the site shows, named here as well as in looks.json,
 /// so that dropping one from looks.json fails this check too.
 const designSystems = [
+  'ant',
   'appliance',
   'backlit',
   'brutal',

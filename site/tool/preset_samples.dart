@@ -26,6 +26,7 @@ String presetSample(String id, Json look, String style, String palette) {
     return stylePaletteSample(id, look, style, palette);
   }
   if (id == 'carbon') return carbonSample(look, style, palette);
+  if (id == 'ant') return antSample(look, palette);
   if (id == 'backlit') return backlitSample(style, palette);
   if (recipeStyles[id]?.contains(style) ?? false) {
     return recipeStyleSample(look, style, palette);
@@ -609,6 +610,23 @@ void main() => runApp(
   OneApp(
     theme: ${theme('light')},
     darkTheme: ${theme('dark')},
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+// Ant Design: a site palette is one of its hues, as the main colour.
+String antSample(Json look, String palette) {
+  final first = ((look['paletteOptions'] as List).first as Map)['id'];
+  final given = palette == 'preset' || palette == first
+      ? '()'
+      : '(primary: AntHue.$palette.color)';
+  return '''import 'package:ant_design_ui/ant_design_ui.dart';
+
+void main() => runApp(
+  AntApp(
+    theme: AntThemeData.light$given,
+    darkTheme: AntThemeData.dark$given,
     home: const Center(child: Text('Hello')),
   ),
 );''';
