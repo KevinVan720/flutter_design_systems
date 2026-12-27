@@ -54,7 +54,7 @@ class HologramTooltip extends StatelessWidget {
     final c = theme.colors;
     final look = RawStyleOf([style, theme.tooltipStyle], const {});
     final shown = richMessage ?? Text(message!);
-    return MergeSemantics(
+    return RawTooltipSemantics(
       child: RawTooltipPlacement(
         placement: const RawPopoverPlacement(
           side: RawPopoverSide.above,

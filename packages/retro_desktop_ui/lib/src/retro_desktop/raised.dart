@@ -2129,7 +2129,7 @@ class RetroDesktopTooltip extends StatelessWidget {
   final RetroDesktopStyle? style;
 
   @override
-  Widget build(BuildContext context) => MergeSemantics(
+  Widget build(BuildContext context) => RawTooltipSemantics(
     // ui_core's placement: above the control, centred on it, below where there is no room.
     child: RawTooltipPlacement(
       builder: (context, positionDelegate) => RawTooltip(

@@ -1,10 +1,12 @@
 /// A design system's tooltip on Flutter's [RawTooltip]: shown on keyboard
-/// focus, and told which side of the control its tip took.
+/// focus, told which side of the control its tip took, and heard once with the
+/// control.
 library;
 
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -22,13 +24,12 @@ import 'internal/placement.dart';
 /// control: when the control takes keyboard focus (a Tab, not a tap), the
 /// tip shows at once; when the focus leaves, the tip it showed goes, and a
 /// Tab from one tipped control to the next shows the next one's. Escape hides
-/// it (a hovered tip too, from Flutter 3.50).
+/// it (a hovered tip too, from Flutter 3.50), and a tip that shows goes as its
+/// control opens a [RawPopover], a menu or a panel: pressed by a screen reader,
+/// the control has no pointer come down that would hide it.
 ///
-/// Put the [RawTooltip] in a [MergeSemantics]. [RawTooltip] says its
-/// `semanticsTooltip` on a [Semantics] round the control, and a control with
-/// a node of its own (a button, a link) leaves it outside that node, so a
-/// screen reader hears the tip apart from the control. Merged, the tip is on
-/// the control's own node, and a screen reader hears it with the control.
+/// Put the [RawTooltip] in a [RawTooltipSemantics], so that a screen reader
+/// hears the tip with the control, and a control's own name once.
 ///
 /// ```dart
 /// RawTooltip(
@@ -60,6 +61,24 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
 
   // Whether the control has the focus, as last told.
   bool _focused = false;
+
+  // Whether the control opened a popover that still shows.
+  bool _open = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final open = RawPopover.isOpenRound(context);
+    if (open == _open) return;
+    _open = open;
+    if (!open) return;
+    // An open tip also takes the first Escape from what the control opened.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_open) return;
+      if (_shown) _hide();
+      RawTooltip.dismissAllToolTips();
+    }, debugLabel: 'RawTooltipFocusTrigger.open');
+  }
 
   // The input, heard while it stands: the keys' focus shows the tip, a
   // pointer's does not.
@@ -103,7 +122,11 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
     // opened, its safe action focused; a click on the web, which focuses
     // the node before the press), as for :focus-visible, nor focus given
     // back as a dialog closes.
-    if (!mounted || !_focused || _shown || !RawFocusVisible.keyboardArrival) {
+    if (!mounted ||
+        !_focused ||
+        _shown ||
+        _open ||
+        !RawFocusVisible.keyboardArrival) {
       return;
     }
     final tooltip = context.findAncestorStateOfType<RawTooltipState>();
@@ -128,6 +151,95 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
     onFocusChange: _focusChanged,
     child: widget.child,
   );
+}
+
+/// Says a tooltip with the control it tips, and leaves it out where it only
+/// repeats the control's name.
+///
+/// Put it round the [RawTooltip]. [RawTooltip] says its `semanticsTooltip` on a
+/// [Semantics] round the control, and a control with a node of its own (a
+/// button, a link) leaves it outside that node: a screen reader hears the tip
+/// apart from the control. Here the two are one node, as in a
+/// [MergeSemantics].
+///
+/// An icon button's tooltip is often the button's own name. A screen reader
+/// hears a node's name and its tooltip, so it would hear "Save, Save"; here it
+/// hears "Save". A tooltip with words of its own ("Copy the link" on "Share")
+/// is heard after the name, and one on a control without a name is its name.
+///
+/// ```dart
+/// RawTooltipSemantics(
+///   child: RawTooltip(
+///     semanticsTooltip: 'Save',
+///     tooltipBuilder: (context, animation) => const Text('Save'),
+///     child: Semantics(button: true, label: 'Save', child: const Text('S')),
+///   ),
+/// )
+/// ```
+///
+/// {@category Overlays & routes}
+class RawTooltipSemantics extends SingleChildRenderObjectWidget {
+  /// Merges the tooltip [child] with the control under it.
+  const RawTooltipSemantics({super.key, required Widget super.child});
+
+  /// The words of the nearest [RawTooltip] round [context], its
+  /// `semanticsTooltip`; null without one.
+  ///
+  /// A control that shows its own name as a tooltip asks here whether an app
+  /// has put a tooltip with the same words round it already, and then shows no
+  /// second one.
+  ///
+  /// ```dart
+  /// Widget build(BuildContext context) =>
+  ///     RawTooltipSemantics.wordsRound(context) == name
+  ///     ? button
+  ///     : PlannerTooltip(message: name, child: button);
+  /// ```
+  static String? wordsRound(BuildContext context) =>
+      context.findAncestorWidgetOfExactType<RawTooltip>()?.semanticsTooltip;
+
+  @override
+  RenderMergeSemantics createRenderObject(BuildContext context) =>
+      _RenderTooltipSemantics();
+}
+
+class _RenderTooltipSemantics extends RenderMergeSemantics {
+  @override
+  void assembleSemanticsNode(
+    SemanticsNode node,
+    SemanticsConfiguration config,
+    Iterable<SemanticsNode> children,
+  ) {
+    final tooltip = config.tooltip.trim();
+    super.assembleSemanticsNode(
+      node,
+      tooltip.isNotEmpty && _says(tooltip, config, children)
+          ? (config.copy()..tooltip = '')
+          : config,
+      children,
+    );
+  }
+
+  // Whether the merged node says [words] as its label or as one of the labels
+  // in it: its own, or those of the nodes merged into it (a control with a node
+  // of its own keeps its label there).
+  static bool _says(
+    String words,
+    SemanticsConfiguration config,
+    Iterable<SemanticsNode> children,
+  ) {
+    final labels = <String>[config.label.trim()];
+    bool visit(SemanticsNode node) {
+      labels.add(node.label.trim());
+      node.visitChildren(visit);
+      return true;
+    }
+
+    children.forEach(visit);
+    return labels.contains(words) ||
+        labels.where((label) => label.isNotEmpty).join('\n') == words ||
+        labels.any((label) => label.split('\n').contains(words));
+  }
 }
 
 /// Places a [RawTooltip]'s tip as ui_core places a popover, and tells the

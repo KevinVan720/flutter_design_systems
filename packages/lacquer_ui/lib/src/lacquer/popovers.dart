@@ -673,7 +673,7 @@ class LacquerTooltip extends StatelessWidget {
   Widget build(BuildContext context) {
     final message = richMessage?.toPlainText() ?? this.message ?? '';
     if (Overlay.maybeOf(context) == null) {
-      return MergeSemantics(
+      return RawTooltipSemantics(
         child: Semantics(tooltip: message, child: child),
       );
     }
@@ -685,9 +685,7 @@ class LacquerTooltip extends StatelessWidget {
         margin: LacquerSpacing.small,
         matchAnchorWidth: false,
       ),
-      // One node with the control: a screen reader hears the control and its
-      // tip together.
-      builder: (context, positionDelegate) => MergeSemantics(
+      builder: (context, positionDelegate) => RawTooltipSemantics(
         child: _LacquerTipGuard(
           builder: (context, hidden) => RawTooltip(
             semanticsTooltip: message,

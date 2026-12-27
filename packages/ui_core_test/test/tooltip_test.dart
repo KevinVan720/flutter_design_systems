@@ -1,12 +1,36 @@
-// testTooltip on Flutter's own RawTooltip: a design system that adds nothing passes.
+// testTooltip on Flutter's own RawTooltip with ui_core's parts round it: a
+// design system that adds nothing passes.
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/tooltip.dart';
 
-Widget _tooltip(Widget words, Widget child, {String? message}) => RawTooltip(
-  semanticsTooltip: message,
-  tooltipBuilder: (context, animation) => words,
-  child: child,
-);
+Widget _tooltip(Widget words, Widget child, {String? message}) =>
+    RawTooltipSemantics(
+      child: RawTooltip(
+        semanticsTooltip: message,
+        tooltipBuilder: (context, animation) => ExcludeSemantics(child: words),
+        child: RawTooltipFocusTrigger(child: child),
+      ),
+    );
+
+// An icon button that shows its name by itself, unless a tooltip round it does.
+class _IconButton extends StatelessWidget {
+  const _IconButton(this.name);
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = RawButton(
+      semanticLabel: name,
+      onPressed: () {},
+      builder: (context, states, _) => const SizedBox.square(dimension: 48),
+    );
+    return RawTooltipSemantics.wordsRound(context) == name
+        ? button
+        : _tooltip(Text(name), button, message: name);
+  }
+}
 
 void main() {
   testTooltip(
@@ -19,13 +43,7 @@ void main() {
     tooltip: (message, child) =>
         _tooltip(Text(message), child, message: message),
     richTooltip: (words, child) => _tooltip(Text(words), child),
-    iconButton: (name) => _tooltip(
-      Text(name),
-      Semantics(
-        button: true,
-        label: name,
-        child: const SizedBox.square(dimension: 48),
-      ),
-    ),
+    iconButton: _IconButton.new,
+    iconButtonShowsName: true,
   );
 }

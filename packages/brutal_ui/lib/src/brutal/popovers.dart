@@ -270,7 +270,7 @@ class BrutalTooltip extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tooltipStyle], const {});
-    return MergeSemantics(
+    return RawTooltipSemantics(
       child: RawTooltipPlacement(
         placement: _placement,
         builder: (context, positionDelegate) => RawTooltip(

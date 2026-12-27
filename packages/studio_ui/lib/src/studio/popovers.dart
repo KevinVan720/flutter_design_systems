@@ -283,10 +283,7 @@ class StudioTooltip extends StatelessWidget {
         preferredExtent: 48,
         matchAnchorWidth: false,
       ),
-      builder: (context, positionDelegate) => MergeSemantics(
-        // One node for the control and its tip, as the published tooltip
-        // made: a screen reader hears the tip with the control. RawTooltip's
-        // own tooltip semantics do not merge, and went to the node above.
+      builder: (context, positionDelegate) => RawTooltipSemantics(
         child: RawTooltip(
           semanticsTooltip: message,
           hoverDelay: const Duration(milliseconds: 500),

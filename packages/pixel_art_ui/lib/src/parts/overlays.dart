@@ -298,7 +298,7 @@ class PixelTooltip extends StatelessWidget {
     final plate = look.backgroundColor ?? c.text;
     final words = look.words(c.background);
     final shown = richMessage ?? Text(message!);
-    return MergeSemantics(
+    return RawTooltipSemantics(
       child: RawTooltipPlacement(
         placement: RawPopoverPlacement(
           side: RawPopoverSide.above,

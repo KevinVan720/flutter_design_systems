@@ -636,6 +636,31 @@ class RawPopover extends StatefulWidget {
     this.positionDelegate,
   }) : assert(dampingRatio > 0 && stiffness > 0);
 
+  /// Whether [context] is in the anchor of a popover that is open: a menu's
+  /// key while its menu shows. False in the surface itself. [context] builds
+  /// again when it changes.
+  ///
+  /// A tooltip asks here, and stays down over what its control opened. It must
+  /// be gone at once: an open tip, even an empty one, takes the first Escape.
+  ///
+  /// ```dart
+  /// Widget build(BuildContext context) {
+  ///   final open = RawPopover.isOpenRound(context);
+  ///   return RawTooltip(
+  ///     semanticsTooltip: 'More',
+  ///     hoverDelay: open ? const Duration(days: 1) : Duration.zero,
+  ///     animationStyle: open
+  ///         ? AnimationStyle.noAnimation
+  ///         : const AnimationStyle(duration: Duration(milliseconds: 150)),
+  ///     tooltipBuilder: (context, animation) =>
+  ///         open ? const SizedBox.shrink() : const Text('More'),
+  ///     child: RawTooltipFocusTrigger(child: key),
+  ///   );
+  /// }
+  /// ```
+  static bool isOpenRound(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_AnchorOpen>()?.open ?? false;
+
   /// Paints the anchor; a press trigger calls [RawOverlayAnchor.toggle].
   final RawOverlayAnchorBuilder anchorBuilder;
 
@@ -1918,6 +1943,10 @@ class _RawAnchoredOverlayState extends State<RawPopover>
             child: anchor,
           );
         }
+        anchor = _AnchorOpen(
+          open: _open || RawPopover.isOpenRound(context),
+          child: anchor,
+        );
         final intent = _intent;
         if (intent != null) {
           anchor = MouseRegion(
@@ -1994,6 +2023,16 @@ class _RenderPageBlock extends RenderBlockSemantics {
       if (identical(node, overlay)) break;
     }
   }
+}
+
+// Tells an anchor's subtree whether its surface is open.
+class _AnchorOpen extends InheritedWidget {
+  const _AnchorOpen({required this.open, required super.child});
+
+  final bool open;
+
+  @override
+  bool updateShouldNotify(_AnchorOpen oldWidget) => open != oldWidget.open;
 }
 
 // Marks a surface's subtree: a popover opened from inside it is a submenu,

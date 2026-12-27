@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart'
-    show RenderMergeSemantics, SemanticsConfiguration, SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -519,9 +517,7 @@ class FrostedTooltip extends StatelessWidget {
       FrostedStyleLayers.stockMedium,
       8,
     );
-    // One node, the tooltip on its control, as the published look read; a
-    // tooltip that repeats the control's label leaves it.
-    return _SaidOnce(
+    return RawTooltipSemantics(
       child: RawTooltipPlacement(
         placement: _placement,
         builder: (context, positionDelegate) => RawTooltip(
@@ -572,52 +568,6 @@ class FrostedTooltip extends StatelessWidget {
       ..add(
         DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
       );
-  }
-}
-
-/// Merges a tooltip's control and its text into one node, as
-/// [MergeSemantics] does, and drops the tooltip when it says the merged label
-/// again: "Back" heard once, not "Back, Back".
-class _SaidOnce extends SingleChildRenderObjectWidget {
-  const _SaidOnce({required super.child});
-
-  @override
-  RenderMergeSemantics createRenderObject(BuildContext context) =>
-      _RenderSaidOnce();
-}
-
-class _RenderSaidOnce extends RenderMergeSemantics {
-  @override
-  void assembleSemanticsNode(
-    SemanticsNode node,
-    SemanticsConfiguration config,
-    Iterable<SemanticsNode> children,
-  ) {
-    final tooltip = config.tooltip.trim();
-    super.assembleSemanticsNode(
-      node,
-      tooltip.isNotEmpty && tooltip == _label(config, children)
-          ? (config.copy()..tooltip = '')
-          : config,
-      children,
-    );
-  }
-
-  /// The label the node is heard with: its own and those of the nodes merged
-  /// into it (a control that stands a node of its own keeps its label there).
-  static String _label(
-    SemanticsConfiguration config,
-    Iterable<SemanticsNode> children,
-  ) {
-    final words = <String>[config.label.trim()];
-    bool visit(SemanticsNode node) {
-      words.add(node.label.trim());
-      node.visitChildren(visit);
-      return true;
-    }
-
-    children.forEach(visit);
-    return words.where((w) => w.isNotEmpty).join('\n');
   }
 }
 

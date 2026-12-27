@@ -1578,7 +1578,7 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
   // link's), as Compose's TooltipBox sets it on its anchor: a screen reader
   // hears the control's name with its tip, not the tip on a node above it.
   @override
-  Widget build(BuildContext context) => MergeSemantics(
+  Widget build(BuildContext context) => RawTooltipSemantics(
     child: Semantics(
       tooltip: expressiveChildText(widget.message ?? widget.text),
       onLongPress: _showByUser,

@@ -119,7 +119,7 @@ class PolariscopeTooltip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
-    return MergeSemantics(
+    return RawTooltipSemantics(
       child: RawTooltipPlacement(
         placement: const RawPopoverPlacement(
           side: RawPopoverSide.above,

@@ -54,7 +54,7 @@ class AuroraTooltip extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => MergeSemantics(
+  Widget build(BuildContext context) => RawTooltipSemantics(
     child: RawTooltipPlacement(
       placement: const RawPopoverPlacement(
         side: RawPopoverSide.above,

@@ -1015,12 +1015,11 @@ class _KeycapTooltipState extends State<_KeycapTooltipBody> {
     // anything else hears it), so an empty one would keep the menu open.
     // The key's name is still said.
     if (_bare) {
-      return MergeSemantics(
+      return RawTooltipSemantics(
         child: Semantics(tooltip: message, child: control),
       );
     }
-    // One node, the tooltip on its control, as the published look read.
-    return MergeSemantics(
+    return RawTooltipSemantics(
       child: RawTooltipPlacement(
         placement: RawPopoverPlacement(
           side: RawPopoverSide.above,

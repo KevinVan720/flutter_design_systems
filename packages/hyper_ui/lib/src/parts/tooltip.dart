@@ -41,8 +41,8 @@ class HyperTooltip extends StatelessWidget {
          'A tooltip needs a message or a richMessage.',
        );
 
-  /// The words; a screen reader reads them too, unless they are the name that
-  /// a [HyperIconButton] in it has already.
+  /// The words; a screen reader reads them too, unless they only repeat the
+  /// name of [child].
   final String? message;
 
   /// What is shown in place of [message]: words in several styles, a key.
@@ -55,14 +55,8 @@ class HyperTooltip extends StatelessWidget {
   /// What it is about.
   final Widget child;
 
-  // Whether the message only says the button's name again.
-  bool get _repeatsName => switch (child) {
-    HyperIconButton(:final semanticLabel) => semanticLabel == message,
-    _ => false,
-  };
-
   @override
-  Widget build(BuildContext context) => MergeSemantics(
+  Widget build(BuildContext context) => RawTooltipSemantics(
     child: RawTooltipPlacement(
       placement: const RawPopoverPlacement(
         side: RawPopoverSide.above,
@@ -73,7 +67,7 @@ class HyperTooltip extends StatelessWidget {
         preferredExtent: 48,
       ),
       builder: (context, position) => RawTooltip(
-        semanticsTooltip: _repeatsName ? null : message,
+        semanticsTooltip: message,
         hoverDelay: const Duration(milliseconds: 500),
         positionDelegate: position,
         tooltipBuilder: _build,
