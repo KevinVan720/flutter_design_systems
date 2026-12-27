@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'readme_looks.dart' show readmeLooks;
+import 'readme_looks.dart' show byName, readmeLooks;
 import 'version.dart';
 
 /// Flutter's own libraries, shown beside the design systems for comparison.
@@ -93,7 +93,7 @@ void main(List<String> args) {
       group['name'] as String: [
         for (final look in ours)
           if (looks[look]!['group'] == id) look,
-      ],
+      ]..sort((a, b) => byName(looks[a]!, looks[b]!)),
   };
   for (final MapEntry(key: name, value: members) in grouped.entries) {
     if (members.isEmpty) problems.add('no look is in the group $name');
