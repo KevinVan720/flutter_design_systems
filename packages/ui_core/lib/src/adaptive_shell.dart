@@ -15,6 +15,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'above_keyboard.dart';
 import 'internal/kept_clear.dart';
 import 'internal/panes.dart';
 import 'internal/roving_focus.dart';
@@ -493,6 +494,9 @@ enum RawBranchBackBehavior {
 ///   a popover prefers the side of its anchor clear of the bar.
 /// * [extendBody] runs the body under the navigation, for a bar or a header
 ///   that floats over the page; the body's padding keeps its content clear.
+/// * A phone's keyboard comes up over the bar. The body is told how much of it
+///   reaches into the body, for a page that makes room for it itself; with
+///   [resizeToAvoidBottomInset] the shell makes that room.
 /// * [navigatorKeys] push onto a branch from outside (a notification
 ///   opening a detail); a page pushed on the app's own navigator covers the
 ///   whole shell (a full-screen editor).
@@ -539,6 +543,7 @@ class RawAdaptiveShell extends StatefulWidget {
     this.stiffness = 700,
     this.mouseCursor,
     this.extendBody = false,
+    this.resizeToAvoidBottomInset = false,
   }) : branches = null,
        navigatorKeys = null,
        backBehavior = RawBranchBackBehavior.firstDestination,
@@ -610,6 +615,7 @@ class RawAdaptiveShell extends StatefulWidget {
     this.stiffness = 700,
     this.mouseCursor,
     this.extendBody = false,
+    this.resizeToAvoidBottomInset = false,
   }) : body = null,
        assert(dampingRatio > 0 && stiffness > 0);
 
@@ -739,6 +745,17 @@ class RawAdaptiveShell extends StatefulWidget {
   /// the navigation, the navigation taking the safe inset on its side.
   final bool extendBody;
 
+  /// Whether the body stands over the on-screen keyboard, as with Material's
+  /// `Scaffold.resizeToAvoidBottomInset`: it ends at the keyboard's top, and
+  /// inside it [MediaQueryData.viewInsets] tells of no keyboard. The
+  /// navigation stays where it is, the keyboard over a bar.
+  ///
+  /// Defaults to false, for a design system whose page makes this room itself:
+  /// the body keeps its height, and its [MediaQueryData.viewInsets] is as much
+  /// of the keyboard as reaches into it, less a bar's height where the body
+  /// stands on the bar.
+  final bool resizeToAvoidBottomInset;
+
   RawMotion get _token =>
       navigationMotion ??
       RawMotion.spring(dampingRatio: dampingRatio, stiffness: stiffness);
@@ -845,6 +862,14 @@ class RawAdaptiveShell extends StatefulWidget {
           'extendBody',
           value: extendBody,
           ifTrue: 'body under the navigation',
+          defaultValue: false,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'resizeToAvoidBottomInset',
+          value: resizeToAvoidBottomInset,
+          ifTrue: 'body over the keyboard',
           defaultValue: false,
         ),
       );
@@ -1409,6 +1434,9 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
         ),
       ),
     );
+    final keyboard = widget.resizeToAvoidBottomInset
+        ? MediaQuery.viewInsetsOf(context).bottom
+        : 0.0;
     // Under the navigation, the body takes the whole shell and the
     // navigation is painted over it. The keyed body moves between the two
     // frames and keeps its state.
@@ -1420,22 +1448,33 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
             rtl ? TextDirection.rtl : TextDirection.ltr,
             _over,
             barHasRoom: _over.barHasRoom,
+            keyboard: keyboard,
           ),
           children: [
             LayoutId(
               id: _BarSlot.body,
-              child: _UnderNavigation(child: body),
+              child: _BodyMedia(child: body),
             ),
             LayoutId(id: _BarSlot.bar, child: navigation),
           ],
         ),
       );
     }
+    final Widget beside = widget.resizeToAvoidBottomInset
+        ? RawAboveKeyboard(child: body)
+        : body;
     final Widget frame = switch (mode) {
       RawNavigationMode.bar => CustomMultiChildLayout(
-        delegate: _BarLayout(_over, barHasRoom: _over.barHasRoom),
+        delegate: _BarLayout(
+          _over,
+          barHasRoom: _over.barHasRoom,
+          keyboard: keyboard,
+        ),
         children: [
-          LayoutId(id: _BarSlot.body, child: body),
+          LayoutId(
+            id: _BarSlot.body,
+            child: _BodyMedia(child: body),
+          ),
           LayoutId(id: _BarSlot.bar, child: navigation),
         ],
       ),
@@ -1443,14 +1482,14 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           navigation,
-          Expanded(child: body),
+          Expanded(child: beside),
         ],
       ),
       RawNavigationMode.rail || RawNavigationMode.sidebar => Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           navigation,
-          Expanded(child: body),
+          Expanded(child: beside),
         ],
       ),
     };
@@ -1462,13 +1501,15 @@ enum _BarSlot { body, bar }
 
 // The body above the bar, the bar along the bottom at its own height. The
 // body takes the bar's room as soon as the bar starts to leave, and gives it
-// back once the bar has come in, so no empty strip shows under either.
+// back once the bar has come in, so no empty strip shows under either. It
+// ends at the top of a [keyboard] taller than the bar.
 class _BarLayout extends MultiChildLayoutDelegate {
-  _BarLayout(this.over, {required this.barHasRoom})
+  _BarLayout(this.over, {required this.barHasRoom, required this.keyboard})
     : super(relayout: over.visibility);
 
   final BarOverPage over;
   final bool barHasRoom;
+  final double keyboard;
 
   @override
   void performLayout(Size size) {
@@ -1481,10 +1522,13 @@ class _BarLayout extends MultiChildLayoutDelegate {
       ),
     );
     over.barHeight = bar.height;
-    final room = barHasRoom ? bar.height : 0.0;
+    final room = math.min(
+      math.max(barHasRoom ? bar.height : 0.0, keyboard),
+      size.height,
+    );
     layoutChild(
       _BarSlot.body,
-      BoxConstraints.tight(Size(size.width, size.height - room)),
+      _BodyConstraints(Size(size.width, size.height - room), below: room),
     );
     positionChild(_BarSlot.body, Offset.zero);
     positionChild(
@@ -1495,25 +1539,29 @@ class _BarLayout extends MultiChildLayoutDelegate {
 
   @override
   bool shouldRelayout(_BarLayout oldDelegate) =>
-      over != oldDelegate.over || barHasRoom != oldDelegate.barHasRoom;
+      over != oldDelegate.over ||
+      barHasRoom != oldDelegate.barHasRoom ||
+      keyboard != oldDelegate.keyboard;
 }
 
 // The navigation over the body, laid out as beside it (a bar along the
 // bottom at its own height, a header across the top, a rail or a sidebar
 // along the reading start at its own width); the body takes the whole shell,
-// told the navigation's extent on its side.
+// down to a [keyboard], told the navigation's extent on its side.
 class _UnderLayout extends MultiChildLayoutDelegate {
   _UnderLayout(
     this.mode,
     this.textDirection,
     this.over, {
     required this.barHasRoom,
+    required this.keyboard,
   }) : super(relayout: over.visibility);
 
   final RawNavigationMode mode;
   final TextDirection textDirection;
   final BarOverPage over;
   final bool barHasRoom;
+  final double keyboard;
 
   @override
   void performLayout(Size size) {
@@ -1555,7 +1603,15 @@ class _UnderLayout extends MultiChildLayoutDelegate {
             ? EdgeInsets.only(left: rail.width)
             : EdgeInsets.only(right: rail.width);
     }
-    layoutChild(_BarSlot.body, _UnderConstraints(size, inset));
+    final below = math.min(keyboard, size.height);
+    layoutChild(
+      _BarSlot.body,
+      _BodyConstraints(
+        Size(size.width, size.height - below),
+        inset: inset,
+        below: below,
+      ),
+    );
     positionChild(_BarSlot.body, Offset.zero);
   }
 
@@ -1564,47 +1620,59 @@ class _UnderLayout extends MultiChildLayoutDelegate {
       mode != oldDelegate.mode ||
       textDirection != oldDelegate.textDirection ||
       over != oldDelegate.over ||
-      barHasRoom != oldDelegate.barHasRoom;
+      barHasRoom != oldDelegate.barHasRoom ||
+      keyboard != oldDelegate.keyboard;
 }
 
-// The body's tight size, and the navigation's extent over it. Equal only
-// with the same extent, so the body lays out again (and its padding
-// follows) as the bar leaves and once it is back.
-class _UnderConstraints extends BoxConstraints {
-  _UnderConstraints(super.size, this.inset) : super.tight();
+// The body's tight size, the navigation's extent over it, and the room the
+// shell has left below it (the bar's, or the keyboard's). Equal only with the
+// same of both, so the body lays out again (and its padding follows) as the
+// bar leaves and once it is back.
+class _BodyConstraints extends BoxConstraints {
+  _BodyConstraints(super.size, {this.inset = EdgeInsets.zero, this.below = 0})
+    : super.tight();
 
   final EdgeInsets inset;
+  final double below;
 
   @override
   bool operator ==(Object other) =>
-      super == other && other is _UnderConstraints && other.inset == inset;
+      super == other &&
+      other is _BodyConstraints &&
+      other.inset == inset &&
+      other.below == below;
 
   @override
-  int get hashCode => Object.hash(super.hashCode, inset);
+  int get hashCode => Object.hash(super.hashCode, inset, below);
 }
 
-// The body under the navigation: its padding is the safe inset, or the
-// navigation's extent where that is more.
-class _UnderNavigation extends StatelessWidget {
-  const _UnderNavigation({required this.child});
+// What the body hears of the window. Its padding is the safe inset, or the
+// extent of the navigation over it where that is more, less what a keyboard
+// covers; its view inset is as much of the keyboard as reaches into it.
+class _BodyMedia extends StatelessWidget {
+  const _BodyMedia({required this.child});
 
   final Widget child;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final inset = constraints is _UnderConstraints
-          ? constraints.inset
-          : EdgeInsets.zero;
+      final (inset, below) = constraints is _BodyConstraints
+          ? (constraints.inset, constraints.below)
+          : (EdgeInsets.zero, 0.0);
       final metrics = MediaQuery.of(context);
       final safe = metrics.padding;
+      final keyboard = metrics.viewInsets.bottom;
       return MediaQuery(
         data: metrics.copyWith(
           padding: EdgeInsets.fromLTRB(
             math.max(safe.left, inset.left),
             math.max(safe.top, inset.top),
             math.max(safe.right, inset.right),
-            math.max(safe.bottom, inset.bottom),
+            math.max(safe.bottom, inset.bottom - keyboard),
+          ),
+          viewInsets: metrics.viewInsets.copyWith(
+            bottom: math.max(0, keyboard - below),
           ),
         ),
         child: child,

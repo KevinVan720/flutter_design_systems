@@ -304,6 +304,8 @@ class _WorkspaceState extends State<_Workspace> {
                       : BorderDirectional(end: t.rule),
                 ),
                 child: SafeArea(
+                  // A phone's tabs stand at the foot, far from the status bar.
+                  top: !bar,
                   child: bar
                       ? Row(
                           children: [

@@ -281,6 +281,8 @@ Future<void> showBacklitActionSheet({
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<BacklitSheetAction>(
         RawBottomSheetRoute<BacklitSheetAction>(
+          // Clear of a phone's status bar.
+          useSafeArea: true,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           builder: (context, details) => BacklitTheme(

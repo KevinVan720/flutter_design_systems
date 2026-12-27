@@ -8,6 +8,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter/rendering.dart' show RenderProxyBox;
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:ui_core/ui_core.dart';
 
 import 'acts.dart';
@@ -29,6 +30,7 @@ import 'tokens.dart';
 import 'parts/words.dart';
 import 'component_themes.dart' show RetroDesktopStyle;
 import 'parts/face.dart' show retroDesktopPartStyled;
+import 'parts/status_bar.dart';
 
 /// A menu's panel under its anchor, there at once as it opens and gone at once
 /// as it closes (the motion's raise and leave, zero by default).
@@ -55,7 +57,8 @@ Widget _panel(
 
 /// The desktop's menu bar: its titles along the top of a window, each opening its menu; the arrows walk the bar and the
 /// menus, Escape closes them. A title whose menu is open is lit, as is the keyboard's row in a menu. ui_core's menubar
-/// carries the menus, their keys and their semantics. Across the top of an app's screen it is the app's own bar:
+/// carries the menus, their keys and their semantics. Across the top of an app's screen it is the app's own bar, under a
+/// phone's status bar:
 /// [leading] (the app's mark) stands before the titles and [trailing] at the bar's end.
 ///
 /// ```dart
@@ -110,6 +113,12 @@ class RetroDesktopMenuBar extends StatelessWidget {
     RetroDesktopThemeData t,
     RetroDesktopColors c,
   ) {
+    final ground = t.chisel ? c.platinum : c.paper;
+    // Across the top of a phone's screen it stands under the status bar, its paper behind it; in a window it stands
+    // where the window has it.
+    final under = RetroDesktopWindowScope.maybeOf(context) == null
+        ? MediaQuery.paddingOf(context).top
+        : 0.0;
     return RawMenuBar(
       menus: menus,
       // One row lit, the keys' or the pointer's, whichever moved last (retroDesktopMenuRowLit,
@@ -121,45 +130,51 @@ class RetroDesktopMenuBar extends StatelessWidget {
           semanticLabel ?? RawWidgetsLocalizations.of(context).menuBarLabel,
       // An alert stands below the bar, however many rows it wraps to.
       barBuilder: (context, items) => RetroDesktopBarFoot(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: t.chisel ? c.platinum : c.paper,
-            border: Border(bottom: BorderSide(color: c.control)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: RetroDesktopSpacing.s4,
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: retroDesktopStatusBarOver(ground),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: ground,
+              border: Border(bottom: BorderSide(color: c.control)),
             ),
-            // Where the titles outrun the bar (large text on a phone), they wrap onto a second row between the mark
-            // and the trailing action, as a narrow window's menu bar did: scrolled across, the last titles stood out of
-            // sight with nothing to say they were there.
-            child: LayoutBuilder(
-              builder: (context, box) => Row(
-                children: [
-                  if (leading case final leading?)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: RetroDesktopSpacing.s6,
-                        end: RetroDesktopSpacing.s6,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                RetroDesktopSpacing.s4,
+                under,
+                RetroDesktopSpacing.s4,
+                0,
+              ),
+              // Where the titles outrun the bar (large text on a phone), they wrap onto a second row between the mark
+              // and the trailing action, as a narrow window's menu bar did: scrolled across, the last titles stood out of
+              // sight with nothing to say they were there.
+              child: LayoutBuilder(
+                builder: (context, box) => Row(
+                  children: [
+                    if (leading case final leading?)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: RetroDesktopSpacing.s6,
+                          end: RetroDesktopSpacing.s6,
+                        ),
+                        child: leading,
                       ),
-                      child: leading,
-                    ),
-                  if (box.hasBoundedWidth)
-                    Expanded(child: Wrap(children: items))
-                  else
-                    ...items,
-                  // A button in the bar stands off its edges, whatever the text size,
-                  // as far in from its end as the mark stands from its start.
-                  if (trailing case final trailing?)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        top: RetroDesktopSpacing.s2,
-                        bottom: RetroDesktopSpacing.s2,
-                        end: RetroDesktopSpacing.s6,
+                    if (box.hasBoundedWidth)
+                      Expanded(child: Wrap(children: items))
+                    else
+                      ...items,
+                    // A button in the bar stands off its edges, whatever the text size,
+                    // as far in from its end as the mark stands from its start.
+                    if (trailing case final trailing?)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          top: RetroDesktopSpacing.s2,
+                          bottom: RetroDesktopSpacing.s2,
+                          end: RetroDesktopSpacing.s6,
+                        ),
+                        child: trailing,
                       ),
-                      child: trailing,
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

@@ -29,6 +29,8 @@
   are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
   grouped: 1,284. A one-time code can be typed in the reader's digits.
 - A date typed into a picker may be in the reader's own digits, which are written as 0 to 9. They were dropped.
+- `ExpressiveScaffold` stands over a phone's keyboard with its footer, so a field at the foot of the page stays in
+  sight. An app that padded the page for the keyboard itself has the room twice until it takes that out.
 
 ## 5.4.0
 

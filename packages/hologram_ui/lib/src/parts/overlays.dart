@@ -637,6 +637,8 @@ Future<T?> _pushSheet<T>(
   final theme = HologramTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       motion: theme.motion.travel,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
@@ -884,64 +886,84 @@ class HologramActionSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              HologramSurface(
-                kind: HologramSurfaceKind.float,
-                color: look.sideColor,
-                effects: look.effects,
-                radius: hologramRadiusOf(look, theme.panelRadius + 2),
-                build: animation,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (heading != null || says != null) ...[
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (heading != null)
-                                Semantics(
-                                  header: true,
-                                  child: DefaultTextStyle(
-                                    style: theme.textTheme.label
-                                        .copyWith(
-                                          color: look.foregroundColor ?? c.ink,
-                                        )
-                                        .merge(look.textStyle),
-                                    child: heading,
+              // More actions than fit scroll under the title.
+              Flexible(
+                child: HologramSurface(
+                  kind: HologramSurfaceKind.float,
+                  color: look.sideColor,
+                  effects: look.effects,
+                  radius: hologramRadiusOf(look, theme.panelRadius + 2),
+                  build: animation,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: RawScrollingBody(
+                      minChildHeight: hologramFieldRoom(context),
+                      top: heading == null && says == null
+                          ? null
+                          : Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    8,
+                                    16,
+                                    4,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      if (heading != null)
+                                        Semantics(
+                                          header: true,
+                                          child: DefaultTextStyle(
+                                            style: theme.textTheme.label
+                                                .copyWith(
+                                                  color:
+                                                      look.foregroundColor ??
+                                                      c.ink,
+                                                )
+                                                .merge(look.textStyle),
+                                            child: heading,
+                                          ),
+                                        ),
+                                      if (says != null) ...[
+                                        if (heading != null)
+                                          const SizedBox(height: 4),
+                                        DefaultTextStyle(
+                                          style: theme.textTheme.caption
+                                              .copyWith(color: c.inkMuted),
+                                          child: says,
+                                        ),
+                                      ],
+                                    ],
                                   ),
                                 ),
-                              if (says != null) ...[
-                                if (heading != null) const SizedBox(height: 4),
-                                DefaultTextStyle(
-                                  style: theme.textTheme.caption.copyWith(
-                                    color: c.inkMuted,
-                                  ),
-                                  child: says,
-                                ),
+                                const MenuRule(),
                               ],
-                            ],
-                          ),
-                        ),
-                        const MenuRule(),
-                      ],
-                      for (final action in actions)
-                        RawButton(
-                          onPressed: action.onPressed,
-                          semanticLabel: action.semanticLabel,
-                          builder: (context, states, _) => HologramMenuRow(
-                            label: action.label,
-                            states: states,
-                            leading: action.icon,
-                            isDestructiveAction: action.isDestructiveAction,
-                            style: style,
-                          ),
-                        ),
-                    ],
+                            ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final action in actions)
+                            RawButton(
+                              onPressed: action.onPressed,
+                              semanticLabel: action.semanticLabel,
+                              builder: (context, states, _) => HologramMenuRow(
+                                label: action.label,
+                                states: states,
+                                leading: action.icon,
+                                isDestructiveAction: action.isDestructiveAction,
+                                style: style,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -983,27 +1005,38 @@ Future<void> showHologramActionSheet({
   barrierDismissible: true,
   semanticLabel: semanticLabel,
   maxWidth: 464,
-  panel: (sheetContext, details) => HologramActionSheet(
-    title: title,
-    message: message,
-    cancelLabel: cancelLabel,
-    animation: details.animation,
-    onCancel: () => Navigator.of(sheetContext).pop(),
-    actions: [
-      for (final a in actions)
-        HologramSheetAction(
-          a.label,
-          isDestructiveAction: a.isDestructiveAction,
-          icon: a.icon,
-          semanticLabel: a.semanticLabel,
-          onPressed: () {
-            Navigator.of(sheetContext).pop();
-            a.onPressed();
-          },
-        ),
-    ],
+  panel: (sheetContext, details) => _handsDrags(
+    details,
+    HologramActionSheet(
+      title: title,
+      message: message,
+      cancelLabel: cancelLabel,
+      animation: details.animation,
+      onCancel: () => Navigator.of(sheetContext).pop(),
+      actions: [
+        for (final a in actions)
+          HologramSheetAction(
+            a.label,
+            isDestructiveAction: a.isDestructiveAction,
+            icon: a.icon,
+            semanticLabel: a.semanticLabel,
+            onPressed: () {
+              Navigator.of(sheetContext).pop();
+              a.onPressed();
+            },
+          ),
+      ],
+    ),
   ),
 );
+
+// What scrolls in [child] hands a drag at its top to the sheet.
+Widget _handsDrags(RawBottomSheetDetails details, Widget child) =>
+    PrimaryScrollController(
+      controller: details.scrollController,
+      automaticallyInheritForPlatforms: TargetPlatform.values.toSet(),
+      child: child,
+    );
 
 /// A step of a [HologramTour]: what it shows and where.
 ///

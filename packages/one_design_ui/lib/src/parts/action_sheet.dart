@@ -213,6 +213,7 @@ Future<void> showOneActionSheet({
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<OneSheetAction>(
         OneBottomRoute<OneSheetAction>(
+          useSafeArea: true,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           builder: (context, details) => OneTheme(

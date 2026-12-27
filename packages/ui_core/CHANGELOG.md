@@ -1,5 +1,10 @@
 ## 3.17.0
 
+### Added
+
+- `RawAdaptiveShell.resizeToAvoidBottomInset`: the shell's body stands over the on-screen keyboard, as with Material's
+  `Scaffold`, for a design system whose shell is the page's frame.
+
 ### Changed
 
 - `RawSlideToConfirm`: a press on the track beside the knob is answered. The knob looks pressed for a moment and moves a
@@ -16,6 +21,9 @@
   as 0 to 9, and the boxes show the reader's digits.
 - `RawRating`: the number keys work in another script's digits too (٢ sets two).
 - `RawPicker`: a typed digit finds its row in whichever script the row and the digit are.
+- A page over `RawAdaptiveShell`'s bar hears how much of the on-screen keyboard reaches into it, not how high the
+  keyboard is: a page that made that room stood the bar's height too high. A page that took the bar's height off itself
+  takes it off twice until it stops. A page under the bar (`extendBody`) hears of no bar while the keyboard covers it.
 
 ## 3.16.0
 

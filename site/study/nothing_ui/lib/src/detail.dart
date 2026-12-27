@@ -49,11 +49,9 @@ class _EditorState extends State<_Editor> {
       if (here) {
         _last = ListenableBuilder(
           listenable: d,
-          builder: (ctx, _) => PopScope<Object?>(
-            canPop: _pushed && !d.dirty,
-            onPopInvokedWithResult: (didPop, _) {
-              if (!didPop) close();
-            },
+          builder: (ctx, _) => StintBack(
+            asks: d.dirty,
+            onBack: close,
             child: LayoutBuilder(builder: (ctx, box) => _page(ctx, d, box)),
           ),
         );

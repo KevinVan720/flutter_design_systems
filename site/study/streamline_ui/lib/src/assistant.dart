@@ -1,32 +1,30 @@
 part of '../stint_streamline.dart';
 
 extension _Assistant on _WorkspaceState {
-  Widget assistant() => AboveKeyboard(
-    child: screen(
-      w.assistant,
-      actions: [
-        ListenableBuilder(
-          listenable: c.assistant,
-          builder: (context, _) => c.assistant.entries.isEmpty
-              ? const SizedBox.shrink()
-              : glyphKey(
-                  _Glyphs.newChat,
-                  w.newChat,
-                  c.assistant.newChat,
-                  flat: true,
-                ),
-        ),
-        command,
-      ],
-      c.state == DataState.ready
-          ? AssistantPage(model: c, kit: const _StreamlineAssistant())
-          : Padding(
-              padding:
-                  _StreamlineAssistant.sides(context) +
-                  const EdgeInsets.symmetric(vertical: 24),
-              child: dataBody(() => const SizedBox.shrink()),
-            ),
-    ),
+  Widget assistant() => screen(
+    w.assistant,
+    actions: [
+      ListenableBuilder(
+        listenable: c.assistant,
+        builder: (context, _) => c.assistant.entries.isEmpty
+            ? const SizedBox.shrink()
+            : glyphKey(
+                _Glyphs.newChat,
+                w.newChat,
+                c.assistant.newChat,
+                flat: true,
+              ),
+      ),
+      command,
+    ],
+    c.state == DataState.ready
+        ? AssistantPage(model: c, kit: const _StreamlineAssistant())
+        : Padding(
+            padding:
+                _StreamlineAssistant.sides(context) +
+                const EdgeInsets.symmetric(vertical: 24),
+            child: dataBody(() => const SizedBox.shrink()),
+          ),
   );
 }
 

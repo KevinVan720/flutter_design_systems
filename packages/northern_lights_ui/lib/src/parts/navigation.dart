@@ -53,6 +53,9 @@ class AuroraDestination {
 /// [AuroraScaffold.branches] keeps a navigator for each place, so that a page
 /// opened in one is still there after a visit to another.
 ///
+/// While a phone's keyboard is up the page ends at its top. The bar stays
+/// where it is, under the keyboard.
+///
 /// ```dart
 /// AuroraScaffold(
 ///   destinations: const [
@@ -201,6 +204,7 @@ class AuroraScaffold extends StatelessWidget {
         final pages = branches;
         if (pages == null) {
           return RawAdaptiveShell(
+            resizeToAvoidBottomInset: true,
             modeForWidth: modeForWidth,
             showNavigation: showNavigation,
             extendBody: under,
@@ -214,6 +218,7 @@ class AuroraScaffold extends StatelessWidget {
           );
         }
         return RawAdaptiveShell.branches(
+          resizeToAvoidBottomInset: true,
           modeForWidth: modeForWidth,
           showNavigation: showNavigation,
           extendBody: under,

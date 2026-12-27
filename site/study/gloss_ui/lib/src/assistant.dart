@@ -1,40 +1,33 @@
 part of '../stint_gloss.dart';
 
 extension _Assistant on _WorkspaceState {
-  // The page ends above the keyboard, so the screen needn't.
-  Widget assistant() => AboveKeyboard(
-    child: MediaQuery.removeViewInsets(
-      context: context,
-      removeBottom: true,
-      child: GlossScreen(
-        topBar: WideBar(
-          strip: const GlossTopBar(title: SizedBox.shrink()),
-          child: ListenableBuilder(
-            listenable: c.assistant,
-            builder: (_, _) => GlossTopBar(
-              title: Text(w.assistant),
-              actions: [
-                if (c.assistant.entries.isNotEmpty)
-                  GlossIconButton(
-                    tooltip: w.newChat,
-                    icon: const Icon(LucideIcons.squarePen, size: 18),
-                    onPressed: c.assistant.newChat,
-                  ),
-                command,
-              ],
-            ),
-          ),
-        ),
-        scroll: false,
-        fullBleed: true,
-        body: c.state == DataState.ready
-            ? AssistantPage(model: c, kit: const _GlossAssistant())
-            : Padding(
-                padding: EdgeInsets.all(_GlossAssistant.margin(context)),
-                child: dataBody(SizedBox.shrink),
+  Widget assistant() => GlossScreen(
+    topBar: WideBar(
+      strip: const GlossTopBar(title: SizedBox.shrink()),
+      child: ListenableBuilder(
+        listenable: c.assistant,
+        builder: (_, _) => GlossTopBar(
+          title: Text(w.assistant),
+          actions: [
+            if (c.assistant.entries.isNotEmpty)
+              GlossIconButton(
+                tooltip: w.newChat,
+                icon: const Icon(LucideIcons.squarePen, size: 18),
+                onPressed: c.assistant.newChat,
               ),
+            command,
+          ],
+        ),
       ),
     ),
+    scroll: false,
+    fullBleed: true,
+    body: c.state == DataState.ready
+        ? AssistantPage(model: c, kit: const _GlossAssistant())
+        : Padding(
+            padding: EdgeInsets.all(_GlossAssistant.margin(context)),
+            child: dataBody(SizedBox.shrink),
+          ),
   );
 }
 

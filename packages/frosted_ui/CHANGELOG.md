@@ -38,6 +38,8 @@
   1,000 or more is grouped: 1,284. A one-time code can be typed in the reader's digits.
 - `FrostedAmountField` takes the reader's own digits and decimal sign (٤٢٫٥ or 42,5) and writes them as 0 to 9 and a
   point. They were dropped.
+- A `showFrostedActionSheet` with more actions than fit scrolls between its title and Cancel. It ran off the screen,
+  with Cancel out of reach and its title behind the clock.
 
 ## 5.8.0
 

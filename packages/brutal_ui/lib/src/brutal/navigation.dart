@@ -1132,11 +1132,18 @@ class BrutalScaffold extends StatelessWidget {
     // beside it or the bar over it. Its children keep nodes of their own: a
     // route's node there forms only when a list opens over it otherwise, and
     // on the web that moves the field's input and blurs the tap's focus.
-    final content0 = MediaQuery.removePadding(
-      context: context,
-      removeTop: appBar != null,
-      removeBottom: under,
-      child: Semantics(container: true, explicitChildNodes: true, child: body),
+    // Read under the shell, which tells the body what the keyboard takes of it.
+    final content0 = Builder(
+      builder: (context) => MediaQuery.removePadding(
+        context: context,
+        removeTop: appBar != null,
+        removeBottom: under,
+        child: Semantics(
+          container: true,
+          explicitChildNodes: true,
+          child: body,
+        ),
+      ),
     );
     final fab = floatingButton;
     final margin = BrutalSpacing.pageMargin(width);

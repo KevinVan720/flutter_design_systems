@@ -289,11 +289,9 @@ class _EditorState extends State<_TaskEditor> {
           final errors = draft.submitted
               ? draft.errors(w)
               : const <String, String>{};
-          return PopScope<Object?>(
-            canPop: false,
-            onPopInvokedWithResult: (didPop, _) {
-              if (!didPop) close();
-            },
+          return StintBack(
+            asks: draft.dirty,
+            onBack: close,
             child: _Page(
               // The column's measure, so the footer's hairline is the
               // column's width, as the sheet's is the card's.

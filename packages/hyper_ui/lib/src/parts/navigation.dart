@@ -91,7 +91,8 @@ class HyperScaffold extends StatefulWidget {
   final ValueChanged<int> onDestinationSelected;
 
   /// The open page. Under a phone's bar it runs on, with the bar's height in
-  /// its [MediaQueryData.padding].
+  /// its [MediaQueryData.padding]. It stands over a phone's keyboard, which
+  /// covers the bar.
   final Widget body;
 
   /// The app's main action, beside a phone's bar: a
@@ -213,7 +214,7 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                     child: HyperGrounded(
                       backdrop: widget.backdrop,
                       place: widget.selectedIndex,
-                      child: widget.body,
+                      child: RawAboveKeyboard(child: widget.body),
                     ),
                   ),
           );
@@ -244,7 +245,7 @@ class _HyperScaffoldState extends State<HyperScaffold> {
       );
       final page = MediaQuery(
         data: media.copyWith(padding: padding),
-        child: widget.body,
+        child: RawAboveKeyboard(child: widget.body),
       );
       return HyperSprung(
         value: open ? 1 : 0,

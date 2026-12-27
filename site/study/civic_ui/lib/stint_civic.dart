@@ -4,7 +4,7 @@ import 'package:civic_ui/civic_parts.dart'
     show CivicFrameScope, CivicSpinnerArc;
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:flutter/rendering.dart' show RenderProxyBox;
+import 'package:flutter/rendering.dart' show RenderProxyBox, ScrollDirection;
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:stint_core/stint_core.dart';

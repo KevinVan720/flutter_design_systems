@@ -20,6 +20,12 @@
 - The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
   are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
   grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A page in `TermScaffold` and a `TermScreen` end at the top of a phone's keyboard, so a field at the foot stays in
+  sight. An app that padded the page for the keyboard itself has the room twice until it takes that out.
+- `TermTopBar` keeps clear of a phone's status bar, its background behind it, and a page under one hears that the room
+  is taken. An app that padded the bar for it takes that out; one in a `SafeArea` stays as it is.
+- A `TermPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in a
+  preview. It asked the device alone.
 
 ## 5.6.0
 

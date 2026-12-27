@@ -560,15 +560,22 @@ class _PageHead extends StatelessWidget {
   final Widget? end;
 
   @override
-  Widget build(BuildContext context) => NothingAppBar(
-    automaticallyImplyLeading: false,
-    leading: NothingIconButton.plain(
-      icon: NothingIcon(pushed ? NothingIcons.back : NothingIcons.close),
-      semanticLabel: RawWidgetsLocalizations.of(context).backButtonTooltip,
-      onPressed: onClose,
+  Widget build(BuildContext context) => MediaQuery.removePadding(
+    context: context,
+    // The page round it keeps the status bar's room.
+    removeTop: true,
+    child: NothingAppBar(
+      automaticallyImplyLeading: false,
+      leading: NothingIconButton.plain(
+        icon: NothingIcon(pushed ? NothingIcons.back : NothingIcons.close),
+        semanticLabel: RawWidgetsLocalizations.of(context).backButtonTooltip,
+        onPressed: onClose,
+      ),
+      title: title == null ? null : Text(title!),
+      actions: [?end],
+      style: const NothingStyle(
+        padding: WidgetStatePropertyAll(EdgeInsets.zero),
+      ),
     ),
-    title: title == null ? null : Text(title!),
-    actions: [?end],
-    style: const NothingStyle(padding: WidgetStatePropertyAll(EdgeInsets.zero)),
   );
 }

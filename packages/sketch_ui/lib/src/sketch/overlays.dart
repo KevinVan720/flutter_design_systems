@@ -590,6 +590,8 @@ Future<T?> _showSheet<T>({
       SketchMotion.of(context).sheetSpring;
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       motion: RawMotion.spring(
         dampingRatio: spring.dampingRatio,
         stiffness: spring.stiffness,

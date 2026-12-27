@@ -2,8 +2,17 @@
 
 ### Added
 
-- `package:ui_core_test/figures.dart`: `testFigures` draws a design system's parts in Arabic and checks that the figures
-  they write themselves are in the reader's digits, and that a number field and a one-time code can be typed in them.
+- `figures.dart` with `testFigures`: it draws a design system's parts in Arabic and checks that the figures they write
+  themselves are in the reader's digits, and that a number field and a one-time code can be typed in them.
+- `page_keyboard.dart` with `testPageKeyboard`: a field at the foot of a page, and the page's footer, stand over a
+  phone's keyboard, with a tab bar under the page and without, and the field keeps the focus and the text as the
+  keyboard comes and goes. `testSheetKeyboard`: a bottom sheet with a long form keeps clear of the status bar, at rest
+  and over the keyboard.
+- `swipe_back.dart` with `testSwipeBack`: an iPhone's swipe from the screen's start edge takes a page back, the page
+  under the finger, on the device and where `RawPlatformScope` says the app stands on one.
+- `action_sheet.dart` with `testActionSheet`: an action sheet with more actions than fit ends under a phone's status bar
+  and scrolls, and its last row and its Cancel keep clear of the home bar, in text of 100 % and 200 %. `testMenuSheet`
+  does the same for a select whose choices come up as a sheet.
 
 ### Changed
 

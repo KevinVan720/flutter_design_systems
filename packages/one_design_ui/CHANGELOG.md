@@ -14,6 +14,10 @@
 - The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
   are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
   grouped: 1,284. A one-time code can be typed in the reader's digits.
+- An `OnePage` stands over a phone's keyboard, with the bar under it and without, and its foot no longer covers the line
+  being typed on.
+- On an iPhone the swipe back takes the page with the finger, from the edge it came in at. On Android it is as it was.
+- A long `OneActionSheet` ends under the status bar and scrolls.
 
 ## 0.1.0
 

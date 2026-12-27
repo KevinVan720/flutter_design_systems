@@ -114,6 +114,19 @@ covers a letter of its neighbour, whatever the letters, the size, the text size 
 `package:ui_core_test/status_bar.dart` tests what an app tells the phone about its status bar: `testStatusBar` holds that
 the signs up there read over the page, in light and dark, on iOS and Android, whatever mode the phone is in.
 
+`package:ui_core_test/page_keyboard.dart` tests a page while a phone's keyboard is up: `testPageKeyboard` holds that a
+field at the foot of the page, and the page's footer, stand over it, with a tab bar under the page and without, and that
+the field keeps the focus and the text. `testSheetKeyboard` holds that a bottom sheet with a long form keeps clear of the
+status bar, at rest and over the keyboard.
+
+`package:ui_core_test/swipe_back.dart` tests a design system's page route: `testSwipeBack` holds that an iPhone's swipe
+from the screen's start edge takes a page back, from either side, and that a page that may not be left stays.
+
+`package:ui_core_test/action_sheet.dart` tests an action sheet with more actions than a phone has room for:
+`testActionSheet` holds that it ends under the status bar and scrolls, and that its last row and its Cancel keep clear
+of the home bar, in text of 100 % and 200 %. `testMenuSheet` holds the same for a select whose choices come up as a
+sheet.
+
 ## A design system's large parts
 
 `package:ui_core_test/large_parts.dart` does the same for confirming by a slide or a hold, mentions, the image viewer,

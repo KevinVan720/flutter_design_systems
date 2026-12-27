@@ -1017,6 +1017,8 @@ class _ShellSide extends StatelessWidget {
 /// `ComicAppBar(title: ...)` too: a phone letters it in the bar, a desktop sets it at the head of the column under the
 /// masthead.
 ///
+/// While a phone's keyboard is up the page and its footer stand over it.
+///
 /// ```dart
 /// ComicScaffold(topBar: ComicAppBar(title: Text('Your stay')), body: ComicSections(children: [ComicTier(children: [a, b])]))
 /// ```
@@ -1181,68 +1183,70 @@ class ComicScaffold extends StatelessWidget {
         builder: (footerKey) => ComicBurstLedger(
           child: ColoredBox(
             color: ground,
-            child: Column(
-              mainAxisSize: sheet ? MainAxisSize.min : MainAxisSize.max,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (bar != null && head == null)
-                  _PageMeasure(measure: measure, child: bar),
-                sheet ? Flexible(child: page) : Expanded(child: page),
-                // The tab bar draws its own rule and keeps clear of the home indicator: it stands bare. The app's toasts
-                // stand above the footer.
-                if (footer is ComicNavigationBar)
-                  RawToasterKeepClear(
-                    child: KeyedSubtree(key: footerKey, child: footer!),
-                  )
-                else if (footer != null)
-                  RawToasterKeepClear(
-                    child: DecoratedBox(
-                      key: footerKey,
-                      decoration: comicBarDecoration(
-                        look,
-                        t,
-                        BoxDecoration(
-                          color: c.card,
-                          border: Border(
-                            top:
-                                look.side ??
-                                BorderSide(
-                                  color: look.sideColor ?? c.darkModeLine,
-                                  width: t.borderWidth(3),
-                                ),
+            child: RawAboveKeyboard(
+              child: Column(
+                mainAxisSize: sheet ? MainAxisSize.min : MainAxisSize.max,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (bar != null && head == null)
+                    _PageMeasure(measure: measure, child: bar),
+                  sheet ? Flexible(child: page) : Expanded(child: page),
+                  // The tab bar draws its own rule and keeps clear of the home indicator: it stands bare. The app's toasts
+                  // stand above the footer.
+                  if (footer is ComicNavigationBar)
+                    RawToasterKeepClear(
+                      child: KeyedSubtree(key: footerKey, child: footer!),
+                    )
+                  else if (footer != null)
+                    RawToasterKeepClear(
+                      child: DecoratedBox(
+                        key: footerKey,
+                        decoration: comicBarDecoration(
+                          look,
+                          t,
+                          BoxDecoration(
+                            color: c.card,
+                            border: Border(
+                              top:
+                                  look.side ??
+                                  BorderSide(
+                                    color: look.sideColor ?? c.darkModeLine,
+                                    width: t.borderWidth(3),
+                                  ),
+                            ),
                           ),
                         ),
-                      ),
-                      child: SafeArea(
-                        top: false,
-                        // On a desktop the act ends where the page's column ends.
-                        child: _OnMeasure(
-                          measure: sheet ? double.infinity : measure,
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: t.desk && !sheet
-                                  ? ComicSpace.tier
-                                  : ComicSpace.near,
-                              vertical: ComicSpace.near,
-                            ),
-                            child: t.desk && !sheet
-                                ? Align(
-                                    alignment: AlignmentDirectional.centerEnd,
-                                    heightFactor: 1,
-                                    child: ConstrainedBox(
-                                      constraints: const BoxConstraints(
-                                        maxWidth: 360,
+                        child: SafeArea(
+                          top: false,
+                          // On a desktop the act ends where the page's column ends.
+                          child: _OnMeasure(
+                            measure: sheet ? double.infinity : measure,
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: t.desk && !sheet
+                                    ? ComicSpace.tier
+                                    : ComicSpace.near,
+                                vertical: ComicSpace.near,
+                              ),
+                              child: t.desk && !sheet
+                                  ? Align(
+                                      alignment: AlignmentDirectional.centerEnd,
+                                      heightFactor: 1,
+                                      child: ConstrainedBox(
+                                        constraints: const BoxConstraints(
+                                          maxWidth: 360,
+                                        ),
+                                        child: footer!,
                                       ),
-                                      child: footer!,
-                                    ),
-                                  )
-                                : footer!,
+                                    )
+                                  : footer!,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -226,11 +226,8 @@ extension _Projects on _WorkspaceState {
         currentDate: studyToday,
         onChanged: (range) => c.setDates(id, range.start, range.end),
       );
-      return PopScope<Object?>(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) c.openProject(null);
-        },
+      return StintBack(
+        onBack: () => c.openProject(null),
         child: _Page(
           topBar: ClayTopBar(
             title: Text(c.projectName(id)),

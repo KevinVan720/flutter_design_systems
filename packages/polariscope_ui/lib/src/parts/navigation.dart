@@ -575,6 +575,9 @@ class _RailColumn extends StatelessWidget {
 /// tablet and a sidebar on a desktop (by [modeForWidth]), round the current
 /// [body]. [PolariscopeScaffold.branches] keeps a navigator for each place.
 ///
+/// While a phone's keyboard is up the page ends at its top. The bar stays
+/// where it is, under the keyboard.
+///
 /// ```dart
 /// PolariscopeScaffold(
 ///   destinations: const [
@@ -776,6 +779,7 @@ class _ScaffoldState extends State<PolariscopeScaffold> {
     final pages = widget.branches;
     if (pages != null) {
       return RawAdaptiveShell.branches(
+        resizeToAvoidBottomInset: true,
         modeForWidth: widget.modeForWidth,
         showNavigation: widget.showNavigation,
         backBehavior: widget.backBehavior,
@@ -790,6 +794,7 @@ class _ScaffoldState extends State<PolariscopeScaffold> {
       );
     }
     return RawAdaptiveShell(
+      resizeToAvoidBottomInset: true,
       modeForWidth: widget.modeForWidth,
       showNavigation: widget.showNavigation,
       destinations: places,
