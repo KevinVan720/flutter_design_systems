@@ -1,0 +1,301 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../surface/face.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'common.dart';
+import 'opening.dart';
+
+/// One choice of a [NothingActionSheet].
+///
+/// {@category Overlays}
+@immutable
+class NothingSheetAction {
+  /// A choice that reads [label] and does [onPressed].
+  const NothingSheetAction(
+    this.label, {
+    required this.onPressed,
+    this.icon,
+    this.isDestructiveAction = false,
+  });
+
+  /// Its words.
+  final String label;
+
+  /// What it does, once the sheet has closed; null turns it off.
+  final VoidCallback? onPressed;
+
+  /// An icon before its words.
+  final Widget? icon;
+
+  /// Whether it destroys something: its words are red.
+  final bool isDestructiveAction;
+}
+
+/// A short list of things to do with one thing, at the window's foot, with
+/// Cancel under it. [showNothingActionSheet] shows one.
+///
+/// It is a phone's: beside a button on a wide window, take a [NothingMenu].
+///
+/// {@category Overlays}
+class NothingActionSheet extends StatelessWidget {
+  /// A sheet of [actions].
+  const NothingActionSheet({
+    super.key,
+    required this.actions,
+    required this.onCancel,
+    this.title,
+    this.message,
+    this.cancelLabel,
+    this.style,
+  });
+
+  /// The choices.
+  final List<NothingSheetAction> actions;
+
+  /// Closes it without a choice.
+  final VoidCallback onCancel;
+
+  /// What the choices are about.
+  final Widget? title;
+
+  /// More about it.
+  final Widget? message;
+
+  /// The words on Cancel; the reader's language's when null.
+  final Widget? cancelLabel;
+
+  /// Its look over [NothingThemeData.sheetStyle]: the
+  /// faces, the words and the corner.
+  final NothingStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, NothingTheme.of(context).sheetStyle];
+    final part = NothingPart(context, layers, const {});
+    final c = part.colors;
+    final type = part.type;
+    Widget piece(List<Widget> rows) => part.surface(
+      NothingFace(fill: c.panel, radius: part.corners.sheet),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: rows,
+        ),
+      ),
+    );
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.all(12),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: piece([
+                if (title != null || message != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                    child: Column(
+                      children: [
+                        if (title case final words?)
+                          Semantics(
+                            header: true,
+                            child: nothingWords(
+                              words,
+                              style: type.body,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        if (message case final words?)
+                          nothingWords(
+                            words,
+                            style: type.secondary,
+                            textAlign: TextAlign.center,
+                          ),
+                      ],
+                    ),
+                  ),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final action in actions)
+                          _Row(
+                            label: Text(action.label),
+                            icon: action.icon,
+                            isDestructiveAction: action.isDestructiveAction,
+                            onPressed: action.onPressed,
+                            layers: layers,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 8),
+            piece([
+              _Row(
+                label:
+                    cancelLabel ??
+                    Text(RawWidgetsLocalizations.of(context).cancelButtonLabel),
+                strong: true,
+                onPressed: onCancel,
+                layers: layers,
+              ),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('actions', actions.length))
+      ..add(
+        DiagnosticsProperty<NothingStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.label,
+    required this.onPressed,
+    required this.layers,
+    this.icon,
+    this.strong = false,
+    this.isDestructiveAction = false,
+  });
+
+  final Widget label;
+  final Widget? icon;
+  final VoidCallback? onPressed;
+  final List<NothingStyle?> layers;
+  final bool strong;
+  final bool isDestructiveAction;
+
+  @override
+  Widget build(BuildContext context) => RawButton(
+    onPressed: onPressed,
+    builder: (context, states, _) {
+      final part = NothingPart(context, [
+        for (final layer in layers) nothingItemStyle(layer),
+      ], states);
+      final type = part.type;
+      final ink = part.ink(isDestructiveAction ? part.danger : part.colors.ink);
+      return NothingPressable(
+        child: part.surface(
+          NothingFace(fill: part.veil, radius: 0, focusGap: -4),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              child: nothingWords(
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (icon case final glyph?) ...[
+                      glyph,
+                      const SizedBox(width: 12),
+                    ],
+                    Flexible(child: label),
+                  ],
+                ),
+                style: part.text(
+                  strong
+                      ? type.body.copyWith(
+                          fontWeight: FontWeight.w500,
+                          fontVariations: const [FontVariation.weight(500)],
+                        )
+                      : type.body,
+                  ink,
+                ),
+                iconSize: 22,
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// Shows a [NothingActionSheet] of [actions] at the window's foot. The one
+/// chosen is done once the sheet has closed.
+///
+/// ```dart
+/// showNothingActionSheet(
+///   context: context,
+///   title: const Text('Proof the studio map'),
+///   actions: [
+///     NothingSheetAction('Duplicate', onPressed: duplicate),
+///     NothingSheetAction(
+///       'Delete',
+///       isDestructiveAction: true,
+///       onPressed: delete,
+///     ),
+///   ],
+/// );
+/// ```
+///
+/// {@category Overlays}
+Future<void> showNothingActionSheet({
+  required BuildContext context,
+  required List<NothingSheetAction> actions,
+  Widget? title,
+  Widget? message,
+  Widget? cancelLabel,
+  String? semanticLabel,
+  NothingStyle? style,
+}) async {
+  final theme = NothingOverPage.themeOf(context);
+  final chosen = await Navigator.of(context, rootNavigator: true)
+      .push<NothingSheetAction>(
+        RawBottomSheetRoute<NothingSheetAction>(
+          motion: nothingSheetMotion,
+          closeMotion: nothingSheetMotion,
+          barrierColor: theme.colors.scrim,
+          semanticLabel: semanticLabel,
+          builder: (context, details) => NothingTheme(
+            data: theme,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              heightFactor: 1,
+              child: NothingActionSheet(
+                title: title,
+                message: message,
+                cancelLabel: cancelLabel,
+                onCancel: details.close,
+                style: style,
+                actions: [
+                  for (final action in actions)
+                    NothingSheetAction(
+                      action.label,
+                      icon: action.icon,
+                      isDestructiveAction: action.isDestructiveAction,
+                      onPressed: action.onPressed == null
+                          ? null
+                          : () => Navigator.of(context).pop(action),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+  chosen?.onPressed?.call();
+}

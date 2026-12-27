@@ -154,9 +154,11 @@ void main() {
                       wrong.add('$text stands ${by.round()} on');
                     }
                   // A list beside its detail keeps its edge, and so do the tabs
-                  // that turn it into the team.
+                  // that turn it into the team. In a look's own frame the two
+                  // stand in the middle together, a little wider at most.
                   case StintPaneKind.list:
-                    if (!near(0) && !(ownFrame && near(more / 2))) {
+                    if (!near(0) &&
+                        !(ownFrame && (by - more / 2).abs() <= 60)) {
                       wrong.add('$text left the edge by ${by.round()}');
                     }
                   case StintPaneKind.body || StintPaneKind.detail:

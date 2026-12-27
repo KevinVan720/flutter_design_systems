@@ -31,6 +31,7 @@ const designSystems = [
   'minimal',
   'neumorphism',
   'northern_lights',
+  'nothing',
   'pixel_art',
   'polariscope',
   'retro_desktop',

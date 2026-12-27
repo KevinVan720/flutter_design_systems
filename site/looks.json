@@ -2159,6 +2159,137 @@
     "parts": {},
     "recipeSources": {}
   },
+  "nothing": {
+    "name": "Nothing",
+    "group": "general",
+    "package": "nothing_ui",
+    "swatch": "#1c1c1c",
+    "fontLoader": "nothingLoadFonts",
+    "theme": "NothingThemeData",
+    "sheetOnBar": true,
+    "note": "An independent Flutter look after Nothing OS 5, not affiliated with or endorsed by Nothing Technology.",
+    "version": "0.1.0",
+    "styles": {
+      "default": "Dots and slab",
+      "plain": "Plain",
+      "square": "Square"
+    },
+    "paletteOptions": [
+      {
+        "id": "yellow",
+        "name": "Yellow",
+        "day": [
+          "#fec700",
+          "#000000",
+          "#fcfcfc",
+          "#f1f1f1"
+        ],
+        "night": [
+          "#fec700",
+          "#ffffff",
+          "#303030",
+          "#1b1b1b"
+        ]
+      },
+      {
+        "id": "red",
+        "name": "Red",
+        "day": [
+          "#d71921",
+          "#000000",
+          "#fcfcfc",
+          "#f1f1f1"
+        ],
+        "night": [
+          "#d71921",
+          "#ffffff",
+          "#303030",
+          "#1b1b1b"
+        ]
+      },
+      {
+        "id": "orange",
+        "name": "Orange",
+        "day": [
+          "#ff7a1a",
+          "#000000",
+          "#fcfcfc",
+          "#f1f1f1"
+        ],
+        "night": [
+          "#ff7a1a",
+          "#ffffff",
+          "#303030",
+          "#1b1b1b"
+        ]
+      },
+      {
+        "id": "green",
+        "name": "Green",
+        "day": [
+          "#7bc96f",
+          "#000000",
+          "#fcfcfc",
+          "#f1f1f1"
+        ],
+        "night": [
+          "#7bc96f",
+          "#ffffff",
+          "#303030",
+          "#1b1b1b"
+        ]
+      },
+      {
+        "id": "blue",
+        "name": "Blue",
+        "day": [
+          "#8fb6f0",
+          "#000000",
+          "#fcfcfc",
+          "#f1f1f1"
+        ],
+        "night": [
+          "#8fb6f0",
+          "#ffffff",
+          "#303030",
+          "#1b1b1b"
+        ]
+      },
+      {
+        "id": "violet",
+        "name": "Violet",
+        "day": [
+          "#b69cf0",
+          "#000000",
+          "#fcfcfc",
+          "#f1f1f1"
+        ],
+        "night": [
+          "#b69cf0",
+          "#ffffff",
+          "#303030",
+          "#1b1b1b"
+        ]
+      }
+    ],
+    "settings": {
+      "accent": "the one colour. The hand of a timer, the bar that plays now, a new badge and the button of NothingButton.accent have it. Words and icons on it turn black or white, whichever is easier to read.",
+      "titles": "the typeface of page names. A narrow slab serif by default, or the typeface of all other words.",
+      "figures": "the typeface of large figures. Dots by default, or the typeface of all other words.",
+      "corners": "how round each kind of part is: buttons, fields, groups of rows, cards, dialogs, menus and sheets. NothingCorners.all gives them all one radius.",
+      "density": "how large everything is. comfortable has rows of 52 and words of 18, compact rows of 44 and words of 15. Without it a phone and a tablet get the first and a desktop window from 900 wide the second.",
+      "typeface": "the typeface of every word but page names. Geist by default.",
+      "glyphs": "the small icons that the parts draw themselves: arrows, ticks, crosses.",
+      "buttonStyle": "the colours, corners, edge, padding and text of every button. Each other kind of part has such a style too, such as cardStyle and menuStyle."
+    },
+    "parts": {
+      "NothingDotPicture": "nothing_ui/NothingDotPicture-class.html",
+      "NothingSliverAppBar": "nothing_ui/NothingSliverAppBar-class.html",
+      "NothingSliverPage": "nothing_ui/NothingSliverPage-class.html",
+      "NothingStyle": "nothing_ui/NothingStyle-class.html"
+    },
+    "recipeSources": {}
+  },
   "pixel_art": {
     "name": "Pixel",
     "group": "themed",
