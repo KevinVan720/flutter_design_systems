@@ -211,10 +211,10 @@ class TwoColumns extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final kit = context.kit, gap = context.isPhone ? 14.0 : 20.0;
+      final kit = context.kit;
       Widget column(List<Widget> children) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: kit.down(gap),
+        spacing: kit.down(context.isPhone ? 14 : 20),
         children: children,
       );
       if (box.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 760) {
@@ -222,7 +222,7 @@ class TwoColumns extends StatelessWidget {
       }
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: kit.along(gap),
+        spacing: kit.gutter,
         children: [
           Expanded(child: column(first)),
           Expanded(child: column(second)),

@@ -12,7 +12,7 @@ class _SideList extends StatelessWidget {
     final needs = crew.needs.length;
     Widget place(Place place, {int count = 0, String? counted}) => _SideRow(
       label: w.nameOf(place),
-      lead: Icon(_placeIcons[place]),
+      lead: context.kit.sign(signOfPlace(place)),
       selected: c.place == place,
       count: count,
       counted: counted,
@@ -78,7 +78,7 @@ class _SideList extends StatelessWidget {
               key: context.frosted.commandSpot,
               child: FrostedSearchLink(
                 hintText: w.searchOrAsk,
-                onPressed: context.frosted.commands,
+                onPressed: context.frosted.openSearch,
               ),
             ),
           ),

@@ -203,7 +203,7 @@ class _TaskPageState extends State<TaskPage> {
             else if (wide)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: kit.along(20),
+                spacing: kit.gutter,
                 children: [
                   Expanded(
                     child: Column(
@@ -216,7 +216,7 @@ class _TaskPageState extends State<TaskPage> {
                     ),
                   ),
                   SizedBox(
-                    width: 340,
+                    width: kit.fieldsWidth,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: kit.down(16),

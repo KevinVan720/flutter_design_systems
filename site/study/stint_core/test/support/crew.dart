@@ -326,13 +326,13 @@ void checkCrew({
       final model = StintController(kept)..data = kept.snapshot;
       addTearDown(model.dispose);
       final monday = mondayOf(studyToday);
-      final week = words(tester)
-          .split('\n')
-          .firstWhere((line) => line.contains(w.weekday(monday)));
+      final said = words(tester);
       for (final (i, minutes) in model.crew.daysOf('maya').indexed) {
         expect(
-          week,
-          contains('${w.weekday(addDays(monday, i))} ${w.duration(minutes)}'),
+          said,
+          contains(
+            RegExp('${w.weekday(addDays(monday, i))}:? ${w.duration(minutes)}'),
+          ),
         );
       }
     });

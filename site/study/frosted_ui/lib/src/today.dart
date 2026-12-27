@@ -45,7 +45,7 @@ extension _Today on _WorkspaceState {
                     key: commandSpot,
                     child: FrostedSearchLink(
                       hintText: w.searchOrAsk,
-                      onPressed: commands,
+                      onPressed: openSearch,
                     ),
                   ),
                 needs,

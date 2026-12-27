@@ -116,7 +116,7 @@ class _StintFrostedState extends State<StintFrosted> {
                   : TextScaler.linear(s.scale!),
             ),
             child: RawCommandShortcut(
-              onOpen: () => workspace.currentState?.commands(),
+              onOpen: () => workspace.currentState?.openSearch(),
               child: CallbackShortcuts(
                 bindings: {
                   for (final meta in [false, true])

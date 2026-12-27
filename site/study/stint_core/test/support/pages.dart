@@ -433,7 +433,8 @@ void checkPages({
       final tabs = control(RegExp('^${w.tasks}')).evaluate().toList()
         ..sort((a, b) => placeOf(a).top.compareTo(placeOf(b).top));
       final tab = tabs.firstWhere(
-        (n) => width == phone || placeOf(n).left > 400,
+        // Not the place of that name in the list beside the page.
+        (n) => width == phone || placeOf(n).left > 240,
       );
       tester.semantics.tap(find.semantics.byPredicate((n) => n == tab));
       await settle(tester);

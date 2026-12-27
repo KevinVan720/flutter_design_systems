@@ -35,6 +35,45 @@ enum StudioSign {
   map,
   picture,
   sheet,
+
+  // The places, and an open task.
+  today,
+  tasks,
+  projects,
+  time,
+  chats,
+  settings,
+  open,
+
+  // The two sides of the appearance.
+  light,
+  dark,
+}
+
+/// The sign of a place.
+StudioSign signOfPlace(Place place) => switch (place) {
+  Place.today => StudioSign.today,
+  Place.tasks => StudioSign.tasks,
+  Place.projects => StudioSign.projects,
+  Place.time => StudioSign.time,
+  Place.settings => StudioSign.settings,
+  _ => StudioSign.chats,
+};
+
+/// Something Search finds: a page to open or a thing to do.
+class StudioCommand {
+  const StudioCommand(
+    this.label,
+    this.run, {
+    required this.group,
+    required this.leading,
+    this.keywords = const [],
+  });
+
+  final String label, group;
+  final Widget leading;
+  final List<String> keywords;
+  final VoidCallback run;
 }
 
 /// What a card holds.
@@ -199,6 +238,16 @@ abstract class StudioKit {
 
   /// The room between two things side by side.
   double along(double gap) => gap;
+
+  /// The room between two columns of a wide page.
+  double get gutter => 20;
+
+  /// How far words without a card stand in from the edge of the cards round
+  /// them.
+  double get bare => 4;
+
+  /// How wide the fields beside a task's words are.
+  double get fieldsWidth => 340;
 
   // Words and marks.
 
@@ -410,22 +459,22 @@ abstract class StudioKit {
     ),
   );
 
+  /// Small buttons beside each other, as many to a line as there is room for.
+  Widget run(List<Widget> buttons) =>
+      Wrap(spacing: along(8), runSpacing: down(8), children: buttons);
+
   /// The answers to a question, the first the one an agent would give.
   Widget answers(BuildContext context, List<(String, VoidCallback)> answers) =>
-      Wrap(
-        spacing: along(8),
-        runSpacing: down(8),
-        children: [
-          for (final (i, (label, answer)) in answers.indexed)
-            button(
-              context,
-              label,
-              answer,
-              act: i == 0 ? StudioAct.main : StudioAct.plain,
-              small: true,
-            ),
-        ],
-      );
+      run([
+        for (final (i, (label, answer)) in answers.indexed)
+          button(
+            context,
+            label,
+            answer,
+            act: i == 0 ? StudioAct.main : StudioAct.plain,
+            small: true,
+          ),
+      ]);
 
   /// The two ways out of a form.
   Widget ways(
@@ -685,6 +734,7 @@ abstract class StudioKit {
   Widget change(BuildContext context, List<RawCodeLine> lines);
 
   /// Whose minutes went into something, in one bar, and what is [left] of it.
+  /// The [label] is heard: over the bar the page says it in its own words.
   Widget hours(
     BuildContext context, {
     required String label,
@@ -717,12 +767,11 @@ abstract class StudioKit {
     required int today,
   });
 
-  /// How far a project is: [now] of [count] steps, and the step's [name].
+  /// How far a project is: [now] of its steps, by their [names].
   Widget steps(
     BuildContext context, {
-    required int count,
+    required List<String> names,
     required int now,
-    required String name,
   });
 
   /// One of [pictures], small; a press opens them all.

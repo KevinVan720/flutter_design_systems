@@ -4,6 +4,7 @@ library;
 
 export 'src/studio/cards.dart';
 export 'src/studio/chats.dart';
+export 'src/studio/entry.dart';
 export 'src/studio/faces.dart';
 export 'src/studio/filters.dart';
 export 'src/studio/kit.dart';

@@ -30,6 +30,15 @@ const _signs = {
   StudioSign.map: LucideIcons.map,
   StudioSign.picture: LucideIcons.image,
   StudioSign.sheet: LucideIcons.fileSpreadsheet,
+  StudioSign.today: LucideIcons.sunMedium,
+  StudioSign.tasks: LucideIcons.listChecks,
+  StudioSign.projects: LucideIcons.folderKanban,
+  StudioSign.time: LucideIcons.clock3,
+  StudioSign.chats: LucideIcons.messagesSquare,
+  StudioSign.settings: LucideIcons.settings,
+  StudioSign.open: LucideIcons.circleDashed,
+  StudioSign.light: LucideIcons.sun,
+  StudioSign.dark: LucideIcons.moon,
 };
 
 /// Stint's pages in Frosted's parts.
@@ -1259,10 +1268,13 @@ class _FrostedKit extends StudioKit {
   @override
   Widget steps(
     BuildContext context, {
-    required int count,
+    required List<String> names,
     required int now,
-    required String name,
-  }) => FrostedStepProgress(count: count, currentStep: now, name: Text(name));
+  }) => FrostedStepProgress(
+    count: names.length,
+    currentStep: now,
+    name: Text(names[now]),
+  );
 
   @override
   Widget picture(BuildContext context, List<RawViewerImage> pictures, int i) =>

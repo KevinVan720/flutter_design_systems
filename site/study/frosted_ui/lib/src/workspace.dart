@@ -1,13 +1,5 @@
 part of '../stint_frosted.dart';
 
-const _placeIcons = {
-  Place.today: LucideIcons.sunMedium,
-  Place.tasks: LucideIcons.listChecks,
-  Place.projects: LucideIcons.folderKanban,
-  Place.time: LucideIcons.clock3,
-  Place.chats: LucideIcons.messagesSquare,
-  Place.settings: LucideIcons.settings,
-};
 const _projectIcons = [
   LucideIcons.panelsTopLeft,
   LucideIcons.bookOpen,
@@ -32,10 +24,6 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       timerSpot = GlobalKey(),
       planSpot = GlobalKey(),
       commandSpot = GlobalKey();
-
-  // The task Today's stopped timer would start, once the reader chooses one.
-  String? queued;
-  void queue(String id) => setState(() => queued = id);
 
   String shortcut(LogicalKeyboardKey key) {
     final platform = defaultTargetPlatform;
@@ -75,80 +63,20 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     if (mounted && saved == true) kit.notice(context, w.entrySaved);
   }
 
-  /// Search: the agents' offers, then everything there is to open or to do.
-  Future<void> commands() async {
-    if (!c.signedIn || asking || c.tourStep != null) return;
+  /// Search, over any page.
+  Future<void> openSearch() async {
+    if (!maySearch) return;
     await FrostedCommand.show(
       context,
       commands: [
-        if (c.draft != null) RawCommand(label: w.save, onPressed: save),
-        for (final agent in agents)
-          for (final thing in agent.good)
-            RawCommand(
-              label: w.text(thing.$2),
-              group: w.askAnAgent,
-              keywords: [agent.name, w.text(agent.job)],
-              leading: _Face(agent.id, size: 22),
-              onPressed: () async {
-                if (!await mayLeave() || !mounted) return;
-                c.navigate(Place.chats);
-                crew.askFor(agent, thing);
-              },
-            ),
-        for (final (:sign, short: _, :name, :act) in beginnings)
+        for (final command in commands)
           RawCommand(
-            label: name,
-            group: w.startNew,
-            leading: kit.sign(sign),
-            onPressed: act,
+            label: command.label,
+            group: command.group,
+            keywords: command.keywords,
+            leading: command.leading,
+            onPressed: command.run,
           ),
-        for (final place in [...Place.tabs, Place.settings])
-          RawCommand(
-            label: w.nameOf(place),
-            group: w.goTo,
-            leading: Icon(_placeIcons[place]),
-            onPressed: () => go(place),
-          ),
-        for (final project in c.projects)
-          RawCommand(
-            label: c.projectName(project.id),
-            group: w.projects,
-            leading: Builder(
-              builder: (context) => Icon(_signOf(context, project.id).$1),
-            ),
-            onPressed: () => openRoom(project.id),
-          ),
-        for (final talk in crew.chats)
-          RawCommand(
-            label: crew.titleOf(talk),
-            group: w.nameOf(Place.chats),
-            leading: TalkFace(talk, size: 22),
-            onPressed: () => openTalk(talk.id),
-          ),
-        for (final task in c.openTasks)
-          RawCommand(
-            label: w.text(task.title),
-            group: w.tasks,
-            keywords: [task.id, c.projectName(task.project)],
-            leading: const Icon(LucideIcons.circleDashed),
-            onPressed: () => open(task),
-          ),
-        for (final look in [Appearance.light, Appearance.dark])
-          RawCommand(
-            label: w.appearanceName(look),
-            group: w.appearance,
-            leading: Icon(
-              look == Appearance.dark ? LucideIcons.moon : LucideIcons.sun,
-            ),
-            onPressed: () =>
-                c.settings.update(() => c.settings.appearance = look),
-          ),
-        RawCommand(
-          label: w.takeTour,
-          group: w.about,
-          leading: const Icon(LucideIcons.signpost),
-          onPressed: takeTour,
-        ),
       ],
       hintText: w.searchOrAsk,
     );
@@ -166,7 +94,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     label: MediaQuery.sizeOf(context).width < 600
         ? w.search
         : '${w.search}${w.dot}${shortcut(LogicalKeyboardKey.keyK)}',
-    act: commands,
+    act: openSearch,
   );
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -235,9 +163,9 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                     // What the dot stands for is said.
                     label: [
                       w.nameOf(p),
-                      if (bar && waitingIn(p) > 0) _waiting(p),
+                      if (bar && waitingIn(p) > 0) waitingWords(p),
                     ].join(w.listSeparator),
-                    icon: Icon(_placeIcons[p]),
+                    icon: kit.sign(signOfPlace(p)),
                   ),
               ],
               destinationBuilder: (ctx, d, state) {
@@ -250,7 +178,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                 // A dot is enough here: the page says what and how many.
                 final icon = FrostedBadge.dot(
                   isLabelVisible: waiting > 0,
-                  label: _waiting(places[state.index]),
+                  label: waitingWords(places[state.index]),
                   child: IconTheme(
                     data: IconThemeData(size: bar ? 19 : 21, color: ink),
                     child: d.icon,
@@ -419,20 +347,6 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       );
     },
   );
-
-  /// Whether a page stands over its place's list.
-  bool get opened => switch (c.place) {
-    Place.tasks => c.draft != null,
-    Place.projects => c.openedProject != null,
-    Place.chats => c.openedChat != null,
-    Place.settings => true,
-    _ => false,
-  };
-
-  /// What waits in [place], in words.
-  String _waiting(Place place) => place == Place.today
-      ? w.questionCount(waitingIn(place))
-      : w.unreadCount(waitingIn(place));
 
   /// A page: [footer] on the footer's glass.
   Widget page(

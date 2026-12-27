@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import '../../stint_core.dart';
+import 'entry.dart';
+import 'faces.dart';
 import 'kit.dart';
 import 'new_project.dart';
 import 'rooms.dart';
@@ -48,7 +50,14 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
   Widget? get searchAct;
 
   /// Adds an entry to the time sheet.
-  Future<void> addTime();
+  Future<void> addTime() async {
+    final saved = await kit.sheet<bool>(
+      context,
+      title: w.addEntry,
+      builder: (_) => [EntryForm(c)],
+    );
+    if (mounted && saved == true) kit.notice(context, w.entrySaved);
+  }
 
   /// The look's own lines among those of Display in Settings.
   List<Widget> get ownDisplay => const [];
@@ -79,6 +88,20 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
       },
     ),
     _ => 0,
+  };
+
+  /// What waits in [place], in words.
+  String waitingWords(Place place) => place == Place.today
+      ? w.questionCount(waitingIn(place))
+      : w.unreadCount(waitingIn(place));
+
+  /// Whether a page stands over its place's list.
+  bool get opened => switch (c.place) {
+    Place.tasks => c.draft != null,
+    Place.projects => c.openedProject != null,
+    Place.chats => c.openedChat != null,
+    Place.settings => true,
+    _ => false,
   };
 
   /// The view each project's room was left in: a task opened from it leads back
@@ -254,6 +277,111 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
     (sign: StudioSign.task, short: w.aTask, name: w.newTask, act: create),
     (sign: StudioSign.entry, short: w.anEntry, name: w.addEntry, act: addTime),
   ];
+
+  /// Whether Search may open: not over a question, the tour or the way back in.
+  bool get maySearch => c.signedIn && !asking && c.tourStep == null;
+
+  /// All that Search finds: the agents' offers, then everything there is to open
+  /// or to do.
+  List<StudioCommand> get commands => [
+    if (c.draft != null)
+      StudioCommand(
+        w.save,
+        save,
+        group: w.actions,
+        leading: kit.sign(StudioSign.check),
+      ),
+    for (final agent in agents)
+      for (final thing in agent.good)
+        StudioCommand(
+          w.text(thing.$2),
+          () async {
+            if (!await mayLeave() || !mounted) return;
+            c.navigate(Place.chats);
+            crew.askFor(agent, thing);
+          },
+          group: w.askAnAgent,
+          keywords: [agent.name, w.text(agent.job)],
+          leading: Builder(
+            builder: (context) => kit.face(context, agent.id, size: 22),
+          ),
+        ),
+    for (final (:sign, short: _, :name, :act) in beginnings)
+      StudioCommand(name, act, group: w.startNew, leading: kit.sign(sign)),
+    for (final place in [...Place.tabs, Place.settings])
+      StudioCommand(
+        w.nameOf(place),
+        () => go(place),
+        group: w.goTo,
+        leading: kit.sign(signOfPlace(place)),
+      ),
+    for (final project in c.projects)
+      StudioCommand(
+        c.projectName(project.id),
+        () => openRoom(project.id),
+        group: w.projects,
+        leading: Builder(
+          builder: (context) =>
+              kit.projectMark(context, project.id, small: true),
+        ),
+      ),
+    for (final talk in crew.chats)
+      StudioCommand(
+        crew.titleOf(talk),
+        () => openTalk(talk.id),
+        group: w.nameOf(Place.chats),
+        leading: TalkFace(talk, size: 22),
+      ),
+    for (final task in c.openTasks)
+      StudioCommand(
+        w.text(task.title),
+        () => open(task),
+        group: w.tasks,
+        keywords: [task.id, c.projectName(task.project)],
+        leading: kit.sign(StudioSign.open),
+      ),
+    for (final look in [Appearance.light, Appearance.dark])
+      StudioCommand(
+        w.appearanceName(look),
+        () => c.settings.update(() => c.settings.appearance = look),
+        group: w.appearance,
+        leading: kit.sign(
+          look == Appearance.dark ? StudioSign.dark : StudioSign.light,
+        ),
+      ),
+    StudioCommand(
+      w.takeTour,
+      takeTour,
+      group: w.about,
+      leading: kit.sign(StudioSign.tour),
+    ),
+  ];
+
+  /// The task Today's stopped timer would start, once Maya chooses one.
+  String? queued;
+  void queue(String task) => setState(() => queued = task);
+
+  /// The task Maya's timer runs on, the ones it could run on instead, and the
+  /// one a stopped timer would start: the chosen one, else the plan's first open
+  /// one.
+  ({Task? task, List<Task> choices, Task? next}) get timer {
+    final running = c.data.timer?.taskId;
+    final choices = [
+      for (final task in c.openTasks)
+        if (task.id != running) task,
+    ];
+    final byId = {for (final task in choices) task.id: task};
+    return (
+      task: running == null ? null : c.currentTask('maya'),
+      choices: choices,
+      next:
+          byId[queued] ??
+          c.todayTasks
+              .where((t) => !t.done && byId.containsKey(t.id))
+              .firstOrNull ??
+          choices.firstOrNull,
+    );
+  }
 
   /// The way to begin one of them, from [anchor].
   Future<void> startNew(BuildContext anchor) async {

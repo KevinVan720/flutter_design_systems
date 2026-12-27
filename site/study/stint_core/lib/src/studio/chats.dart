@@ -221,7 +221,7 @@ class _AgentAbout extends StatelessWidget {
     return TwoColumns(
       [
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: kit.along(4)),
+          padding: EdgeInsets.symmetric(horizontal: kit.along(kit.bare)),
           child: Text(w.text(agent.about), style: text.body),
         ),
         kit.section(
@@ -491,19 +491,15 @@ class _AgentOffer extends StatelessWidget {
                 Text(agent.name, style: text.name),
                 Text(w.text(agent.about), style: text.quiet),
                 SizedBox(height: kit.down(12)),
-                Wrap(
-                  spacing: kit.along(8),
-                  runSpacing: kit.down(8),
-                  children: [
-                    for (final thing in agent.good)
-                      kit.button(
-                        context,
-                        w.text(thing.$2),
-                        () => context.host.crew.askFor(agent, thing),
-                        small: true,
-                      ),
-                  ],
-                ),
+                kit.run([
+                  for (final thing in agent.good)
+                    kit.button(
+                      context,
+                      w.text(thing.$2),
+                      () => context.host.crew.askFor(agent, thing),
+                      small: true,
+                    ),
+                ]),
               ],
             ),
           ),
@@ -579,7 +575,7 @@ class TeamList extends StatelessWidget {
     }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: kit.along(20),
+      spacing: kit.gutter,
       children: [
         Expanded(child: people),
         Expanded(child: helpers),

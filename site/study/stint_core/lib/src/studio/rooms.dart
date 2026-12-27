@@ -184,9 +184,10 @@ class RoomFacts extends StatelessWidget {
           SizedBox(height: kit.down(20)),
           kit.steps(
             context,
-            count: ProjectStage.values.length,
+            names: [
+              for (final stage in ProjectStage.values) w.stageName(stage),
+            ],
             now: plan.stage.index,
-            name: w.stageName(plan.stage),
           ),
           SizedBox(height: kit.down(6)),
           Facts([w.daySpan(plan.start, plan.end)]),
@@ -386,7 +387,7 @@ class _RoomFilesState extends State<_RoomFiles> {
     if (wide) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: kit.along(20),
+        spacing: kit.gutter,
         children: [
           SizedBox(
             width: 360,
