@@ -235,7 +235,7 @@ class _Board extends StatelessWidget {
   final ValueChanged<Task> onOpen;
   final Widget Function(Task task) card;
 
-  static const _least = 260.0, _side = 16.0;
+  static const _least = 260.0, _side = 16.0, _foot = 24.0;
 
   @override
   Widget build(BuildContext context) {
@@ -255,7 +255,8 @@ class _Board extends StatelessWidget {
               left: -over,
               right: -over,
               top: 0,
-              bottom: 0,
+              // On to the window's edge: no column ends over it.
+              bottom: -_foot,
               child: RawBoard<Task>(
                 padding: EdgeInsets.symmetric(horizontal: over - _side),
                 semanticLabel: label,
@@ -268,7 +269,12 @@ class _Board extends StatelessWidget {
                 canMove: canMove,
                 onMove: onMove,
                 onActivate: onOpen,
-                itemsPadding: const EdgeInsets.fromLTRB(_side, 14, _side, 32),
+                itemsPadding: const EdgeInsets.fromLTRB(
+                  _side,
+                  14,
+                  _side,
+                  32 + _foot,
+                ),
                 slotBuilder: (_) => BacklitSurface(
                   effects: theme.effects,
                   face: BacklitFace.opening(fill: c.open, radius: 18, touch: 0),
