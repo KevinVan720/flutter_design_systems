@@ -6,6 +6,9 @@
   `excludeFromSemantics`.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- `CivicAppShell` shows a place's `labelWidget` in place of its `label`, as `CivicNavigationBar` and
+  `CivicSideNavigation` do. It showed the `label`.
+- A toast is as wide as its words. A short one stood in a wide band with its action far from it.
 
 ## 5.6.0
 

@@ -50,11 +50,7 @@ class CivicToaster extends StatelessWidget {
         : SingleChildScrollView(
             primary: false,
             reverse: true,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: toasts,
-            ),
+            child: Column(mainAxisSize: MainAxisSize.min, children: toasts),
           ),
     toastBuilder: (context, details) =>
         _CivicToastView(details: details, style: style),
@@ -172,9 +168,11 @@ class _CivicToastView extends StatelessWidget {
             child: IconTheme.merge(
               data: IconThemeData(color: onBand, size: so.iconSize),
               child: Row(
+                // As wide as its words.
+                mainAxisSize: MainAxisSize.min,
                 spacing: CivicSpacing.s12,
                 children: [
-                  Expanded(child: Text(details.toast.message, style: words)),
+                  Flexible(child: Text(details.toast.message, style: words)),
                   if (run != null && details.toast.actionLabel != null)
                     CivicLink(
                       onPressed: run,
