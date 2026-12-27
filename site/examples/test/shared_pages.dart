@@ -8,6 +8,7 @@ const sharedPages = {
   'cupertino',
   'frosted',
   'hologram',
+  'keycap',
   'material',
   'minimal',
   'neumorphism',

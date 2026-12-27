@@ -1,441 +1,226 @@
 part of '../stint_keycap.dart';
 
 extension _Projects on _WorkspaceState {
-  /// Projects: the projects by client and, side by side on a wide window,
-  /// the one open; or the team.
-  Widget projectsPlace() => NavigatorPopHandler<void>(
-    onPopWithResult: (_) => projectNavigator.currentState?.maybePop(),
-    child: Semantics(
-      explicitChildNodes: true,
-      child: Navigator(
-        key: projectNavigator,
-        onGenerateRoute: (_) => PageRouteBuilder<void>(
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-          pageBuilder: (ctx, _, _) => ListenableBuilder(
-            listenable: c,
-            builder: (ctx, _) => LayoutBuilder(
-              builder: (_, panes) {
-                if (c.projectView == ProjectView.team) {
-                  return _teamPage(panes.maxWidth);
-                }
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
-                return RawListDetail<String>(
-                  sideBySide: sideBySide,
-                  selectedItem: c.openedProject,
-                  onSelectedItemChanged: (id) {
-                    if (id == null) c.openProject(null);
-                  },
-                  listWidth: 400,
-                  listBuilder: (_) => _listPane(
-                    sideBySide,
-                    sideBySide
-                        ? StintPane.list(child: _projectList(tree: true))
-                        : _projectList(tree: false),
-                  ),
-                  detailRouteBuilder: (builder) =>
-                      KeycapPageRoute<void>(builder: builder),
-                  detailBuilder: (_, id) => sideBySide
-                      ? StintPane.detail(child: _projectPage(id, pushed: false))
-                      : _projectPage(id, pushed: true),
-                  emptyDetailBuilder: (_) => _Page(
-                    topBar: KeycapAppBar(title: Text(w.projectDetail)),
-                    scroll: false,
-                    body: _centred(
-                      Visibility(
-                        visible: c.state == DataState.ready,
-                        child: KeycapStatusView(
-                          status: KeycapStatus.empty,
-                          icon: const Icon(LucideIcons.folderOpen),
-                          title: Text(w.chooseProject),
-                          message: Text(w.chooseProjectHelp),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
+  /// The projects, a big key for each, or the team.
+  Widget overview() => _Page(
+    topBar: _barOf(
+      context,
+      title: w.projects,
+      acts: [
+        ?searchAct,
+        if (context.isPhone)
+          _Key(LucideIcons.plus, label: w.newProject, onPressed: newProject)
+        else
+          kit.button(
+            context,
+            w.newProject,
+            newProject,
+            sign: kit.sign(StudioSign.add),
+            small: true,
           ),
-        ),
+      ],
+      under: _Switch(
+        key: projectTabs,
+        open: c.projectView.index,
+        onChanged: (i) => c.showProjects(ProjectView.values[i]),
+        tabs: [(Text(w.projects), null), (Text(w.team), null)],
       ),
     ),
+    body: WhenReady(
+      this,
+      builder: (_) => c.projectView == ProjectView.team
+          ? const TeamList()
+          : const _ProjectKeys(),
+    ),
   );
+}
 
-  /// The place's two views, under its bar.
-  Widget get _projectTabs => KeycapTabBar<ProjectView>(
-    key: projectTabs,
-    semanticLabel: w.projects,
-    value: c.projectView,
-    onChanged: c.showProjects,
-    tabs: [
-      KeycapSegment(value: ProjectView.projects, label: Text(w.projects)),
-      KeycapSegment(value: ProjectView.team, label: Text(w.team)),
-    ],
-  );
+/// The projects under way, a key for each; the ones delivered in a list under
+/// them.
+class _ProjectKeys extends StatelessWidget {
+  const _ProjectKeys();
 
-  /// The place's bar.
-  Widget get _projectsBar =>
-      KeycapAppBar(title: Text(w.projects), actions: [command]);
-
-  /// The list pane, as the task list's stands.
-  Widget _listPane(bool sideBySide, Widget child) => child;
-
-  /// The projects under their clients: a tree on a wide window, a group of
-  /// rows for each client on a phone.
-  Widget _projectList({required bool tree}) => _Page(
-    topBar: _projectsBar,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: KeycapSpacing.regular,
-      children: [
-        _projectTabs,
-        dataBody(
-          () => tree
-              ? KeycapTree<String>(
-                  controller: projectTree.controller,
-                  labelOf: projectTree.labelOf,
-                  onActivate: projectTree.activate,
-                  semanticLabel: w.projectsByClient,
-                  iconOf: (node, _) => Icon(
-                    projectTree.controller.hasChildren(node)
-                        ? LucideIcons.building2
-                        : LucideIcons.folder,
-                  ),
-                )
-              : Column(
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, kit = context.kit;
+    final plans = [
+      for (final project in c.everyProject) ?c.data.plans[project.id],
+    ];
+    if (plans.isEmpty) {
+      return kit.empty(
+        context,
+        title: w.nothingHere,
+        act: w.newProject,
+        sign: StudioSign.project,
+        onAct: context.host.newProject,
+      );
+    }
+    final under = plans.where((plan) => !plan.delivered).toList();
+    final delivered = plans.where((plan) => plan.delivered).toList();
+    return LayoutBuilder(
+      builder: (context, box) {
+        final scale = MediaQuery.textScalerOf(context).scale(1);
+        final across = (box.maxWidth ~/ (300 * scale)).clamp(1, 3);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: KeycapSpacing.regular,
+          children: [
+            for (var from = 0; from < under.length; from += across)
+              IntrinsicHeight(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: KeycapSpacing.large,
+                  spacing: KeycapSpacing.regular,
                   children: [
-                    for (final client in c.clientsWithWork)
-                      _clientGroup(client.id, [
-                        for (final plan in c.projectsFor(client.id))
-                          KeycapListTile(
-                            title: Text(
-                              c.projectName(plan.project),
-                              maxLines: 2,
-                            ),
-                            maxSubtitleLines: 2,
-                            subtitle: Text(_projectLine(plan)),
-                            // In large text the row is its words'; the project's page
-                            // shows its people.
-                            trailing: largeText(context)
-                                ? null
-                                : _people(plan, most: 3),
-                            onTap: () => c.openProject(plan.project),
-                          ),
-                      ]),
+                    for (var i = from; i < from + across; i++)
+                      Expanded(
+                        child: i < under.length
+                            ? _ProjectKey(under[i])
+                            : const SizedBox.shrink(),
+                      ),
                   ],
                 ),
-        ),
-      ],
-    ),
-  );
-
-  /// A client's projects under its name.
-  Widget _clientGroup(String client, List<Widget> rows) =>
-      KeycapListGroup(header: Text(c.clientName(client)), children: rows);
-
-  /// The line under a project's name: its stage and its hours of the budget.
-  String _projectLine(ProjectPlan plan) => w.metaLine([
-    w.stageName(plan.stage),
-    w.usedOfBudget(c.minutesOn(plan.project), plan.budget),
-  ]);
-
-  /// The people on [plan], their avatars overlapping, the lead first.
-  Widget _people(ProjectPlan plan, {int most = 4}) => Semantics(
-    label: w.peopleOn(c.peopleOn(plan.project)),
-    child: ExcludeSemantics(
-      child: KeycapAvatarGroup(
-        max: most,
-        names: [for (final person in plan.members) c.personName(person)],
-      ),
-    ),
-  );
-
-  /// [child], with [person]'s facts in a card as a pointer rests on it.
-  Widget _personCard(String person, Widget child) => KeyedSubtree(
-    key: ValueKey('person-$person'),
-    child: KeycapHoverCard(card: (_) => _personFacts(person), child: child),
-  );
-
-  /// Who [person] is, what they are on now and their week so far.
-  Widget _personFacts(String person) {
-    final theme = KeycapTheme.of(context);
-    final type = theme.textTheme, colors = theme.colors;
-    final task = c.currentTask(person);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      spacing: KeycapSpacing.tight,
-      children: [
-        Text(c.personName(person), style: type.label),
-        Text(
-          c.roleOf(person),
-          style: type.secondary.copyWith(color: colors.textMuted),
-        ),
-        Text(
-          task == null ? w.noTimerRunning : w.nowOn(w.text(task.title)),
-          style: type.body,
-        ),
-        Text(
-          w.weekHours(c.weekMinutesOf(person)),
-          style: type.secondary.copyWith(color: colors.textMuted),
-        ),
-      ],
+              ),
+            if (delivered.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: KeycapSpacing.regular),
+                child: kit.list(
+                  context,
+                  title: w.stageName(ProjectStage.delivered),
+                  rows: [for (final plan in delivered) ProjectRow(plan)],
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
+}
 
-  /// A section's name on a project's page.
-  Widget _heading(String text) => Semantics(
-    header: true,
-    child: Text(text, style: KeycapTheme.of(context).textTheme.heading),
-  );
+/// A project at a glance on a big key: whose it is, how far, its hours, who is
+/// on it, and how much in it waits for Maya.
+class _ProjectKey extends StatelessWidget {
+  const _ProjectKey(this.plan);
 
-  /// A project's page: its client and stage, its budget against the hours
-  /// used, its dates, its hours week by week, its people and its tasks.
-  /// [pushed]: a page over the list, with a key back to it.
-  Widget _projectPage(String id, {required bool pushed}) => ListenableBuilder(
-    listenable: budget,
-    builder: (ctx, _) {
-      if (c.data.plans[id] == null) return const SizedBox.shrink();
-      final plan = c.planOf(id), used = c.minutesOn(id);
-      final theme = KeycapTheme.of(ctx);
-      final type = theme.textTheme, colors = theme.colors;
-      final next = plan.stage.next;
-      final chart = c.chartOf(id);
-      final wide = MediaQuery.sizeOf(ctx).width >= 600;
-      final budgetField = KeycapInputGroup(
-        controller: budget.showing(id),
-        labelText: w.budget,
-        suffixText: w.hoursUnit,
-        keyboardType: TextInputType.number,
-        errorText: budget.error,
-        onChanged: budget.changed,
-      );
-      final meter = KeycapMeter(
-        label: Text(w.hoursUsed),
-        value: used / plan.budget,
-        high: 1,
-        valueLabel: Text(w.usedOfBudget(used, plan.budget)),
-      );
-      final dates = KeycapDateRangePicker(
-        labelText: w.dates,
-        value: RawDateRange(plan.start, plan.end),
-        firstDate: DateTime(2026),
-        lastDate: DateTime(2027, 12, 31),
-        currentDate: studyToday,
-        // A range half chosen waits for its end.
-        onChanged: (range) {
-          if (range.end case final end?) c.setDates(id, range.start, end);
-        },
-      );
-      return StintBack(
-        onBack: () => c.openProject(null),
-        child: _Page(
-          topBar: KeycapAppBar(
-            title: Text(c.projectName(id)),
-            onBack: pushed ? () => c.openProject(null) : null,
-            actions: [if (pushed) command],
-          ),
-          maxWidth: KeycapMetrics.readingWidth,
-          body: Column(
+  final ProjectPlan plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final kit = context.kit, text = kit.text(context);
+    final theme = context.keycapTheme;
+    final crew = context.crew, c = crew.c, w = c.words, id = plan.project;
+    final used = c.minutesOn(id), needs = crew.needsIn(id);
+    return RawButton(
+      onPressed: () => context.host.openRoom(id),
+      semanticLabel: [
+        c.projectName(id),
+        w.stageName(plan.stage),
+        w.usedOfBudget(used, plan.budget),
+        if (needs > 0) w.waitingForYou(needs),
+      ].join(w.listSeparator),
+      excludeSemantics: true,
+      builder: (context, states, _) => AnimatedKeycapCap(
+        decoration: keycapKeyDecoration(
+          theme,
+          KeycapKind.alpha,
+          states,
+          corner: RawCorner.medium,
+        ),
+        // A big key is no thicker than the others.
+        walls: theme.profile.walls(48),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: KeycapSpacing.large,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: KeycapSpacing.regular,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: KeycapSpacing.medium,
                 children: [
-                  Row(
-                    spacing: KeycapSpacing.regular,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          c.clientName(plan.client),
-                          style: type.label.copyWith(color: colors.textMuted),
-                        ),
-                      ),
-                      _people(plan),
-                    ],
-                  ),
-                  KeycapStepProgress(
-                    steps: [
-                      for (final stage in ProjectStage.values)
-                        Text(w.stageName(stage)),
-                    ],
-                    currentStep: plan.stage.index,
-                  ),
-                  if (next != null)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: KeycapButton(
-                        icon: const Icon(LucideIcons.arrowRightDir),
-                        onPressed: () => c.advanceStage(id),
-                        child: Text(w.moveTo(next)),
-                      ),
-                    ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: KeycapSpacing.regular,
-                children: [
-                  _heading(w.brief),
-                  Text(c.briefOf(id), style: type.body),
-                ],
-              ),
-              if (wide)
-                // Budget and Dates side by side, level, and the hours used under
-                // them across the whole width: nothing stands alone in a half.
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: KeycapSpacing.regular,
-                  children: [
-                    Row(
+                  _ProjectMark(id),
+                  Expanded(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: KeycapSpacing.large,
                       children: [
-                        Expanded(child: budgetField),
-                        Expanded(child: dates),
+                        Text(c.projectName(id), style: text.title),
+                        Text(c.clientName(plan.client), style: text.quiet),
                       ],
                     ),
-                    meter,
-                  ],
-                )
-              else
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: KeycapSpacing.regular,
-                  children: [budgetField, dates, meter],
-                ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: KeycapSpacing.regular,
-                children: [
-                  _heading(w.hoursToDate),
-                  KeycapAreaChart(
-                    height: 220,
-                    labels: chart.labels,
-                    series: [
-                      // The budget behind, the hours to date in front of it.
-                      KeycapChartSeries(
-                        w.budget,
-                        chart.budget,
-                        color: colors.textMuted,
-                      ),
-                      KeycapChartSeries(
-                        w.hoursSeries,
-                        chart.hours,
-                        color: colors.accentText,
-                      ),
-                    ],
-                    valueText: (hours) => w.wholeHours((hours * 60).round()),
-                    semanticLabel: w.hoursToDate,
                   ),
+                  if (needs > 0) kit.badge(needs, w.waitingForYou(needs)),
                 ],
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: KeycapSpacing.regular,
-                children: [
-                  _heading(w.team),
-                  Wrap(
-                    spacing: KeycapSpacing.large,
-                    runSpacing: KeycapSpacing.small,
-                    children: [
-                      for (final (i, person) in plan.members.indexed)
-                        _personCard(
-                          person,
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            spacing: KeycapSpacing.small,
-                            children: [
-                              ExcludeSemantics(
-                                child: KeycapAvatar(
-                                  name: c.personName(person),
-                                  size: 32,
-                                ),
-                              ),
-                              Flexible(
-                                child: Text(
-                                  i == 0
-                                      ? w.metaLine([
-                                          c.personName(person),
-                                          w.lead,
-                                        ])
-                                      : c.personName(person),
-                                  style: type.body,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
+              const SizedBox(height: KeycapSpacing.regular),
+              Text(w.usedOfBudget(used, plan.budget), style: text.row),
+              const SizedBox(height: KeycapSpacing.small),
+              KeycapProgressBar(
+                value: plan.budget == 0
+                    ? 0
+                    : (used / plan.budget).clamp(0.0, 1.0),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: KeycapSpacing.regular,
+              const SizedBox(height: KeycapSpacing.regular),
+              const Spacer(),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: KeycapSpacing.medium,
                 children: [
-                  _heading(w.tasks),
-                  Text(w.openTaskCount(c.openTasksIn(id)), style: type.body),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: KeycapButton(
-                      icon: const Icon(LucideIcons.listChecks),
-                      onPressed: () => c.showProjectTasks(id),
-                      child: Text(w.showTasks),
+                  Expanded(
+                    child: Text(
+                      '${w.stageName(plan.stage)}\n'
+                      '${w.due} ${w.shortDate(plan.end)}',
+                      style: text.quiet,
                     ),
                   ),
+                  _Hands(['maya', ...crew.roomOf(id).members]),
                 ],
               ),
             ],
           ),
         ),
-      );
-    },
-  );
-
-  /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage(double place) => KeycapScreen(
-    topBar: _projectsBar,
-    maxWidth: place,
-    body: TabbedPage(
-      place: place,
-      spacing: KeycapSpacing.regular,
-      measure: _measure,
-      tabs: _projectTabs,
-      body: dataBody(
-        () => KeycapListGroup(
-          children: [
-            for (final person in team)
-              KeycapListTile(
-                leading: ExcludeSemantics(
-                  child: KeycapAvatar(name: c.personName(person.id), size: 36),
-                ),
-                title: Text(c.personName(person.id)),
-                maxSubtitleLines: 2,
-                subtitle: Text(
-                  [
-                    w.metaLine([
-                      c.roleOf(person.id),
-                      w.weekHours(c.weekMinutesOf(person.id)),
-                    ]),
-                    _nowOf(person.id),
-                  ].join('\n'),
-                ),
-              ),
-          ],
-        ),
       ),
-    ),
-  );
+    );
+  }
+}
 
-  /// What [person] is on now.
-  String _nowOf(String person) => switch (c.currentTask(person)) {
-    final task? => w.nowOn(w.text(task.title)),
-    null => w.noTimerRunning,
-  };
+/// The people and agents on something, one after the other; of many, the first
+/// few and how many more.
+class _Hands extends StatelessWidget {
+  const _Hands(this.who);
+
+  final List<String> who;
+
+  static const _size = 28.0, _step = 24.0, _most = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = who.length > _most ? who.take(_most - 1).toList() : who;
+    final more = who.length - shown.length;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        SizedBox(
+          width: _size + _step * (shown.length - 1),
+          height: _size,
+          child: Stack(
+            children: [
+              // The first lies over the next.
+              for (final (i, one) in shown.indexed.toList().reversed)
+                PositionedDirectional(
+                  start: i * _step,
+                  child: _Face(one, size: _size),
+                ),
+            ],
+          ),
+        ),
+        if (more > 0)
+          Text(
+            '+${context.words.number(more)}',
+            style: context.kit
+                .text(context)
+                .small
+                .copyWith(color: DefaultTextStyle.of(context).style.color),
+          ),
+      ],
+    );
+  }
 }
