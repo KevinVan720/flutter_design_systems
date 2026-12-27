@@ -1398,7 +1398,7 @@
   "hyper": {
     "name": "HyperOS",
     "group": "general",
-    "package": "hyper_ui",
+    "package": "hyper_design_ui",
     "swatch": "#3482ff",
     "fontLoader": "hyperLoadFonts",
     "theme": "HyperThemeData",

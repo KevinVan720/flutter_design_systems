@@ -25,7 +25,7 @@ import 'package:stint_fluent2_design/design/theme.dart' as fluent2;
 import 'package:stint_frosted/design/theme.dart' as frosted;
 import 'package:stint_gloss/design/theme.dart' as gloss;
 import 'package:stint_hologram/design/theme.dart' as hologram;
-import 'package:stint_hyper/design/theme.dart' as hyper;
+import 'package:stint_hyper_design/design/theme.dart' as hyper;
 import 'package:stint_keycap/design/theme.dart' as keycap;
 import 'package:stint_lacquer/design/theme.dart' as lacquer;
 import 'package:stint_ledger/design/theme.dart' as ledger;

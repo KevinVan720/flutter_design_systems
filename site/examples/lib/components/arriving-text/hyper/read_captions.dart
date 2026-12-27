@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:hyper_ui/hyper_ui.dart';
+import 'package:hyper_design_ui/hyper_design_ui.dart';
 
 class ReadCaptions extends StatefulWidget {
   const ReadCaptions({super.key});

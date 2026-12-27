@@ -1,4 +1,4 @@
-import 'package:hyper_ui/hyper_ui.dart';
+import 'package:hyper_design_ui/hyper_design_ui.dart';
 
 class SwitchReviewer extends StatefulWidget {
   const SwitchReviewer({super.key});
