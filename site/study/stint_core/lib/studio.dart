@@ -5,6 +5,7 @@ library;
 export 'src/studio/anchored.dart';
 export 'src/studio/cards.dart';
 export 'src/studio/chats.dart';
+export 'src/studio/edges.dart' show PageEdges;
 export 'src/studio/entry.dart';
 export 'src/studio/faces.dart';
 export 'src/studio/filters.dart';

@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart'
         RawFocusShown,
         RawMotion,
         RawPopover,
+        RawPopoverInfo,
         RawPopoverPadding,
         RawPopoverPlacement,
         RawPopoverTrigger;
@@ -20,8 +21,10 @@ import 'concentric.dart';
 import 'dim.dart';
 import 'enter.dart';
 import 'glass.dart';
+import 'ground.dart';
 import 'laws.dart';
 import 'motion.dart';
+import 'over_all.dart';
 import 'resize.dart';
 import 'run.dart';
 import 'sizes.dart';
@@ -354,8 +357,7 @@ class _GlassPopoverState extends State<GlassPopover>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final safe =
-            MediaQuery.paddingOf(context) + MediaQuery.viewInsetsOf(context),
+    final safe = paddingOver(context) + insetsOver(context),
         more = RawPopoverPadding.of(context);
     _inset = Offset(safe.left + more.left, safe.top + more.top);
     if (!_begun && widget.open) _go();
@@ -498,6 +500,7 @@ class _GlassPopoverState extends State<GlassPopover>
 
   Widget _popover(BuildContext context) => RawPopover(
     controller: _menu,
+    useRootOverlay: goesOver(context),
     trigger: RawPopoverTrigger.manual,
     motion: RawMotion.none,
     focusOnOpen: !_stays,
@@ -531,53 +534,53 @@ class _GlassPopoverState extends State<GlassPopover>
     },
     overlayBuilder: (context, info) => !_there
         ? const SizedBox.shrink()
-        : IgnorePointer(
-            ignoring: !widget.open,
-            child: SizedBox.expand(
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned.fill(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      excludeFromSemantics: true,
-                      onTap: () => widget.onOpenChanged?.call(false),
-                    ),
-                  ),
-                  // The glass is laid out where the safe area of what it points at starts.
-                  Positioned.fromRect(
-                    rect: (_inset - overlayOrigin(context)) & info.maxSize,
-                    child: _flows
-                        ? _poured(context)
-                        : PopoverPlace(
-                            motion: _motion,
-                            tail: _tail,
-                            at: info.anchorRect.shift(-_inset),
-                            margin: EdgeInsets.all(widget.margin),
-                            place: widget.place,
-                            typing: MediaQuery.viewInsetsOf(context).bottom > 0,
-                            child: GlassPanel(
-                              thin: 1,
-                              child: Glass(
-                                kind: widget.kind,
-                                shape:
-                                    alone(widget.shape) ??
-                                    popoverShapeAt(context),
-                                brightness: widget.brightness,
-                                tail: _tail,
-                                child: _held,
-                              ),
-                            ),
-                          ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        : OverScreen(builder: (context) => _stage(context, info)),
     anchorBuilder: (context, _) => Focus(
       focusNode: _anchor,
       includeSemantics: false,
       child: Opener(opened: _motion.opened, child: widget.child),
+    ),
+  );
+
+  Widget _stage(BuildContext context, RawPopoverInfo info) => IgnorePointer(
+    ignoring: !widget.open,
+    child: SizedBox.expand(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: () => widget.onOpenChanged?.call(false),
+            ),
+          ),
+          // The glass is laid out where the safe area of what it points at starts.
+          Positioned.fromRect(
+            rect: (_inset - overlayOrigin(context)) & info.maxSize,
+            child: _flows
+                ? _poured(context)
+                : PopoverPlace(
+                    motion: _motion,
+                    tail: _tail,
+                    at: info.anchorRect.shift(-_inset),
+                    margin: EdgeInsets.all(widget.margin),
+                    place: widget.place,
+                    typing: MediaQuery.viewInsetsOf(context).bottom > 0,
+                    child: GlassPanel(
+                      thin: 1,
+                      child: Glass(
+                        kind: widget.kind,
+                        shape: alone(widget.shape) ?? popoverShapeAt(context),
+                        brightness: widget.brightness,
+                        tail: _tail,
+                        child: _held,
+                      ),
+                    ),
+                  ),
+          ),
+        ],
+      ),
     ),
   );
 
@@ -605,8 +608,10 @@ class _GlassPopoverState extends State<GlassPopover>
                       child: _Held(
                         child: ShapeHolder(
                           shape: shape,
-                          child: PageOrder(
-                            child: Builder(builder: widget.content),
+                          child: Ground.unknown(
+                            child: PageOrder(
+                              child: Builder(builder: widget.content),
+                            ),
                           ),
                         ),
                       ),
@@ -1107,7 +1112,7 @@ class _RenderHeld extends RenderProxyBox {
 /// overlay, as ui_core works it out: past the overlay's safe area or keyboard, whichever is larger, and a [RawPopoverPadding].
 Offset overlayOrigin(BuildContext context) {
   final view =
-          Overlay.maybeOf(context)?.context
+          maybeOverlayOver(context)?.context
               .getInheritedWidgetOfExactType<MediaQuery>()
               ?.data ??
           MediaQuery.maybeOf(context),

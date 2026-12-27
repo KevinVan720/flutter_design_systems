@@ -29,6 +29,7 @@ import 'menu.dart' show GlassMenu;
 import 'menu_item.dart';
 import 'motion.dart';
 import 'page_follow.dart';
+import 'press_reach.dart';
 import 'ring.dart';
 import 'run.dart';
 import 'scroll_edge.dart';
@@ -316,18 +317,36 @@ class OnSharedGlass extends InheritedWidget {
   bool updateShouldNotify(OnSharedGlass old) => false;
 }
 
-// The place of the bar around a group, when it is in one.
-class _Place extends InheritedWidget {
-  const _Place({required this.place, required super.child});
+// The place of the bar around a group, when it is in one. A finger keeps the press of what is in a bar's row as far as a bar's buttons
+// keep it (barReach), and of what opens over the page from a bar as far as a page's buttons do.
+class _Place extends StatelessWidget {
+  const _Place({required this.place, required this.child});
 
   // Null in what opens over the page from a bar.
   final GlassBarPlace? place;
 
+  final Widget child;
+
   static GlassBarPlace? of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_Place>()?.place;
+      context.dependOnInheritedWidgetOfExactType<_PlaceScope>()?.place;
 
   @override
-  bool updateShouldNotify(_Place old) => old.place != place;
+  Widget build(BuildContext context) => _PlaceScope(
+    place: place,
+    child: RawPressReachScope(
+      reach: place == null ? buttonReach : barReach,
+      child: child,
+    ),
+  );
+}
+
+class _PlaceScope extends InheritedWidget {
+  const _PlaceScope({required this.place, required super.child});
+
+  final GlassBarPlace? place;
+
+  @override
+  bool updateShouldNotify(_PlaceScope old) => old.place != place;
 }
 
 /// Whether [context] lies in a bar's row of buttons ([GlassNavigationBar], [GlassToolbar]): what is there keeps the bar's size. Not exported.
@@ -412,21 +431,38 @@ double glassToolbarFoot(BuildContext context, double safe) {
 bool _isPad(BuildContext context) =>
     MediaQuery.sizeOf(context).shortestSide >= 600;
 
+// Whether a page's bar has an iPad's row, 64 high with its buttons 10 in: on an iPad, and with a Mac's sizes in every window, since a low or a
+// narrow one is no phone.
+bool _padRow(BuildContext context) =>
+    _isPad(context) || GlassSizes.isDesktopOf(context);
+
 /// The same, asked once by something else on the page, which doesn't hear when that changes. Not exported.
 bool liesInGlassBar(BuildContext context) =>
-    context.getInheritedWidgetOfExactType<_Place>()?.place != null;
+    context.getInheritedWidgetOfExactType<_PlaceScope>()?.place != null;
 
 /// [child], which opens over the page from a bar, as in no bar: its parts have a page's sizes. Not exported.
 Widget outOfGlassBar(Widget child) => _Place(place: null, child: child);
 
 /// A row of buttons where a bar's would be, as in a sidebar's head: off glass ([GlassSettings.glass]) they have no background, as a bar's
-/// buttons there. Not exported.
-class BarButtons extends InheritedWidget {
+/// buttons there, and a finger keeps their press as far as on a bar. Not exported.
+class BarButtons extends StatelessWidget {
   /// Makes the buttons in [child] a bar's.
-  const BarButtons({super.key, required super.child});
+  const BarButtons({super.key, required this.child});
+
+  /// The buttons.
+  final Widget child;
 
   @override
-  bool updateShouldNotify(BarButtons oldWidget) => false;
+  Widget build(BuildContext context) => _BarButtons(
+    child: RawPressReachScope(reach: barReach, child: child),
+  );
+}
+
+class _BarButtons extends InheritedWidget {
+  const _BarButtons({required super.child});
+
+  @override
+  bool updateShouldNotify(_BarButtons oldWidget) => false;
 }
 
 /// Whether a button in [context] is a bar's while the parts are off glass ([GlassSettings.glass]): it has no background then, as Apple's
@@ -434,15 +470,13 @@ class BarButtons extends InheritedWidget {
 bool bareInBar(BuildContext context) =>
     !isGlass(context) &&
     (inGlassBar(context) ||
-        context.dependOnInheritedWidgetOfExactType<BarButtons>() != null);
+        context.dependOnInheritedWidgetOfExactType<_BarButtons>() != null);
 
 /// How far down a sidebar's head starts, 64 points high: where the row of the buttons of a page's [GlassNavigationBar] beside it is in its
 /// middle, so that their titles stand on one line. Not exported.
 double glassHeadTop(BuildContext context) {
   final top = GlassNavigationBar.topOf(context);
-  return MediaQuery.sizeOf(context).shortestSide >= 600
-      ? math.max(top - 10, 0)
-      : top - 10;
+  return _padRow(context) ? math.max(top - 10, 0) : top - 10;
 }
 
 /// [child] with its words and symbols no larger than a bar's grow. Not exported.
@@ -858,14 +892,14 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
       ),
     );
     // Off glass (GlassSettings.glass), the buttons have no background, as Apple's hidesSharedBackground leaves them; in a colour of
-    // their own they keep it, flat, as deep as their sign needs to be read on it.
+    // their own they keep it, flat and opaque and as deep as it is, as Apple's .borderedProminent does: deeper only for more contrast.
     final glassy = isGlass(context);
     final strongest = GlassScope.highContrastOf(context),
         dye = tint == null
             ? null
             : !on
             ? _faded(tint, dark: dark, darker: darker)
-            : strongest || !glassy
+            : strongest
             ? strongTint(tint, ink)
             : tint,
         fade = tint == null || !on
@@ -907,6 +941,12 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
         brightness: widget.brightness,
         tint: dye,
         fade: fade,
+        face: glassy || dye == null
+            ? null
+            : Color.alphaBlend(
+                dye,
+                dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
+              ),
         touch: on ? const GlassTouch() : null,
         child: row,
       );
@@ -2383,17 +2423,13 @@ class GlassNavigationBar extends StatefulWidget {
   /// room for the bar takes its top from here.
   static double topOf(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
-    return top > 0 || MediaQuery.sizeOf(context).shortestSide >= 600
-        ? top
-        : bareTop;
+    return top > 0 || _padRow(context) ? top : bareTop;
   }
 
   // Measured on Apple's, on a phone and on an iPad: a page starts 10 points under the buttons' row of 44 (122 under a safe area of 68, 86 under
   // 32), and 52 further down under a large title (174 and 138). An iPad's bar has 10 points over its buttons where there is no safe area.
-  static double _buttonsTop(BuildContext context) => math.max(
-    topOf(context),
-    MediaQuery.sizeOf(context).shortestSide >= 600 ? 10 : 0,
-  );
+  static double _buttonsTop(BuildContext context) =>
+      math.max(topOf(context), _padRow(context) ? 10 : 0);
   double _roomIn(BuildContext context) =>
       _buttonsTop(context) +
       54 +
@@ -2786,7 +2822,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     // On an iPad the bar is 64 high, its buttons 10 from the top and from the sides, its title in the middle (circles 9.5 to 54.5 and 9.5
     // in, the title's ink 26 to 38). Under a status bar it starts 10 points higher, its buttons at the safe area's top, and all under it
     // with them (circles 31.5 to 76 under a safe area of 32). On a phone they and the large title keep the phone's side margin.
-    final pad = MediaQuery.sizeOf(context).shortestSide >= 600,
+    final pad = _padRow(context),
         high = pad ? 64.0 : GlassBarPlace.top.height,
         side = pad ? 10.0 : sideMargin(context);
     if (pad) safe = safe.copyWith(top: math.max(safe.top - 10, 0));
@@ -3093,9 +3129,10 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
-                          if (under > 0
-                              ? bar.scrollEdge || dense || contrast
-                              : !large && (dense || contrast))
+                          if (!NoScrollEdge.of(context) &&
+                              (under > 0
+                                  ? bar.scrollEdge || dense || contrast
+                                  : !large && (dense || contrast)))
                             Positioned(
                               left: 0,
                               right: 0,
@@ -3767,7 +3804,7 @@ class SidebarToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     // As a page's bar lays out its first button (see GlassNavigationBar's build).
     final media = MediaQuery.of(context),
-        pad = media.size.shortestSide >= 600,
+        pad = _padRow(context),
         side = pad ? 10.0 : sideMargin(context),
         top = pad
             ? math.max(GlassNavigationBar.topOf(context) - 10, 0.0)
@@ -4736,7 +4773,10 @@ class GlassToolbar extends StatelessWidget {
         end: BarEnd.foot,
         // With less transparency, what lies under the toolbar is blurred all but flat, from 12 points over its glass to the foot (868 to
         // 956); with more contrast alone it is left as it is.
-        child: GlassScope.reduceTransparencyOf(context) && !onKeys
+        child:
+            GlassScope.reduceTransparencyOf(context) &&
+                !onKeys &&
+                !NoScrollEdge.of(context)
             ? Stack(
                 clipBehavior: Clip.none,
                 children: [

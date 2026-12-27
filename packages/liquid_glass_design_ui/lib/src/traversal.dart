@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart' show RenderSliver;
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show rawFocusInView;
 
 /// Tab's way over a page of glass: the bar, the page from top to bottom, and what is at its foot. [GlassHost] gives it to every page on it,
 /// so an app writes nothing for it.
@@ -9,7 +10,7 @@ import 'package:flutter/widgets.dart';
 /// A page scrolls under its bars, so where things lie on the screen doesn't tell their order there: what has gone under a bar would come
 /// between the bar's buttons, and Shift+Tab would jump from the page to the bar and back. Here a scroll view is walked as a whole, after
 /// what lies over its top and before what lies over its foot, and so is a [FocusTraversalGroup] on the page. Everything else is in the
-/// reading order.
+/// reading order. What Tab goes to comes into view, whichever way the page was scrolled away from it.
 ///
 /// A [FocusTraversalGroup] has a way of its own inside it. Give it this one where a page with its bars is in it:
 ///
@@ -17,8 +18,9 @@ import 'package:flutter/widgets.dart';
 /// FocusTraversalGroup(policy: GlassTraversalPolicy(), child: page)
 /// ```
 class GlassTraversalPolicy extends ReadingOrderTraversalPolicy {
-  /// Creates it.
-  GlassTraversalPolicy({super.requestFocusCallback});
+  /// Creates it. [requestFocusCallback] moves the focus; null: with [rawFocusInView], which scrolls either way.
+  GlassTraversalPolicy({TraversalRequestFocusCallback? requestFocusCallback})
+    : super(requestFocusCallback: requestFocusCallback ?? rawFocusInView);
 
   @override
   Iterable<FocusNode> sortDescendants(

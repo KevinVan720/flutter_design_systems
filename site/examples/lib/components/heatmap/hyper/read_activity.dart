@@ -1,4 +1,4 @@
-import 'package:hyper_ui/hyper_ui.dart';
+import 'package:hyper_design_ui/hyper_design_ui.dart';
 
 // Commits per two hours, Monday to Friday; Friday at 5 PM has no data.
 const _commits = <List<double?>>[

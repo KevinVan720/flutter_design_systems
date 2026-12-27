@@ -1,0 +1,48 @@
+import 'package:flutter/widgets.dart';
+
+import '../theme/theme.dart';
+
+/// How the scroll views of a [AntApp] scroll: with a thin grey bar on a
+/// desktop, which shows while the page moves, and with Android's stretch at
+/// its ends.
+///
+/// {@category App}
+class AntScrollBehavior extends ScrollBehavior {
+  /// The look's own way to scroll.
+  const AntScrollBehavior();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => switch (getPlatform(context)) {
+    TargetPlatform.macOS ||
+    TargetPlatform.windows ||
+    TargetPlatform.linux => RawScrollbar(
+      controller: details.controller,
+      thumbColor: AntTheme.of(context).colors.textQuaternary,
+      thickness: 6,
+      radius: const Radius.circular(3),
+      crossAxisMargin: 3,
+      mainAxisMargin: 3,
+      minThumbLength: 32,
+      child: child,
+    ),
+    _ => child,
+  };
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => switch (getPlatform(context)) {
+    TargetPlatform.android => StretchingOverscrollIndicator(
+      axisDirection: details.direction,
+      clipBehavior: details.decorationClipBehavior ?? Clip.hardEdge,
+      child: child,
+    ),
+    _ => child,
+  };
+}

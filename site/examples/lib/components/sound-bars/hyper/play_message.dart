@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:hyper_ui/hyper_ui.dart';
+import 'package:hyper_design_ui/hyper_design_ui.dart';
 
 class PlayMessage extends StatefulWidget {
   const PlayMessage({super.key});

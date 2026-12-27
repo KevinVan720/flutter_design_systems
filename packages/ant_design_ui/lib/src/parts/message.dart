@@ -1,0 +1,275 @@
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../icons/icons.dart';
+import '../surface/face.dart';
+import '../surface/surface.dart';
+import '../theme/colors.dart';
+import '../theme/metrics.dart';
+import '../theme/shape.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'button.dart';
+import 'common.dart';
+import 'opening.dart';
+import 'spin.dart';
+import 'status.dart';
+
+/// What a message says: its sign.
+///
+/// {@category Feedback}
+enum AntMessageType {
+  /// Something to know; blue.
+  info,
+
+  /// Something that worked; green.
+  success,
+
+  /// Something that needs care; orange.
+  warning,
+
+  /// Something that went wrong; red.
+  error,
+
+  /// Something that goes on; it turns.
+  loading;
+
+  AntTone _tone(AntColors c) => switch (this) {
+    success => c.success,
+    warning => c.warning,
+    error => c.error,
+    _ => c.info,
+  };
+
+  Widget get _sign => switch (this) {
+    info => const AntIcon(AntIcons.infoCircleFilled),
+    success => const AntIcon(AntIcons.checkCircleFilled),
+    warning => const AntIcon(AntIcons.exclamationCircleFilled),
+    error => const AntIcon(AntIcons.closeCircleFilled),
+    loading => const AntLoadingIcon(),
+  };
+
+  // A phone shows a large sign over the words, or words alone.
+  AntIconData? get _large => switch (this) {
+    success => AntIcons.checkOutlined,
+    error => AntIcons.closeOutlined,
+    _ => null,
+  };
+}
+
+/// The place messages show in: at the top of an app's window, and in the middle
+/// of a phone's. [AntApp] brings one.
+///
+/// {@category Feedback}
+class AntMessenger extends StatelessWidget {
+  /// Shows messages over [child].
+  const AntMessenger({super.key, required this.child, this.style});
+
+  /// The app's pages.
+  final Widget child;
+
+  /// Each message's look over [AntThemeData.messageStyle]: the box, the words,
+  /// the corner and the padding.
+  final AntStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final phone = AntTheme.of(context).isMobile;
+    return RawToaster(
+      alignment: phone ? Alignment.center : Alignment.topCenter,
+      maxVisible: phone ? 1 : 5,
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 24),
+      swipeDirection: phone ? DismissDirection.none : DismissDirection.up,
+      motion: antPopoverMotion,
+      constraints: BoxConstraints(maxWidth: phone ? 204 : 640),
+      toastBuilder: (context, details) => _Message(details, style),
+      child: child,
+    );
+  }
+}
+
+class _Message extends StatelessWidget {
+  const _Message(this.details, this.style);
+
+  final RawToastDetails details;
+  final AntStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final toast = details.toast;
+    final part = AntPart(
+      context,
+      [style, AntTheme.of(context).messageStyle],
+      {if (details.focused) WidgetState.focused},
+    );
+    final type = switch (toast.data) {
+      final AntMessageType own => own,
+      _ => AntMessageType.info,
+    };
+    final still = rawReduceMotionOf(context);
+    final phone = part.isMobile;
+    return AntEased(
+      animation: details.animation,
+      curve: antEaseInOut,
+      child: Center(
+        heightFactor: 1,
+        child: phone ? _large(part, type) : _box(part, type),
+      ),
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, still || phone ? 0 : -64 * (1 - t)),
+          child: child,
+        ),
+      ),
+    );
+  }
+
+  Widget? get _action {
+    final toast = details.toast;
+    return toast.actionWidget ??
+        (toast.actionLabel == null ? null : Text(toast.actionLabel!));
+  }
+
+  Widget _box(AntPart part, AntMessageType type) {
+    final c = part.colors;
+    final action = _action;
+    return part.surface(
+      AntFace(
+        fill: c.elevated,
+        radius: part.corners.lg,
+        shadows: AntElevation.floating.shadows(isDark: c.isDark),
+      ),
+      child: Padding(
+        padding: part.padding(
+          EdgeInsets.symmetric(
+            horizontal: part.metrics.sm,
+            vertical:
+                (part.metrics.controlHeightLarge -
+                    part.type.base.fontSize! * part.type.base.height!) /
+                2,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: part.metrics.xs,
+          children: [
+            IconTheme.merge(
+              data: IconThemeData(
+                color: part.look.iconColor ?? type._tone(c).base,
+                size: part.look.iconSize ?? part.type.large.fontSize,
+              ),
+              child: type._sign,
+            ),
+            Flexible(
+              child: DefaultTextStyle(
+                style: part.text(part.type.base, part.ink(c.text)),
+                child:
+                    details.toast.messageWidget ?? Text(details.toast.message),
+              ),
+            ),
+            if (action != null)
+              AntButton(
+                type: AntButtonType.link,
+                size: AntSize.small,
+                onPressed: details.runAction,
+                style: const AntStyle(
+                  padding: WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(horizontal: 4),
+                  ),
+                ),
+                child: action,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _large(AntPart part, AntMessageType type) {
+    const white = Color(0xFFFFFFFF);
+    final ink = part.ink(white);
+    final sign = type == AntMessageType.loading
+        ? AntRing(size: 48, color: ink)
+        : type._large == null
+        ? null
+        : AntIcon(type._large!, size: 36, color: part.iconInk(ink));
+    final action = _action;
+    final words = DefaultTextStyle(
+      style: part.text(part.type.base.copyWith(height: 1.5), ink),
+      textAlign: sign == null ? TextAlign.start : TextAlign.center,
+      child: details.toast.messageWidget ?? Text(details.toast.message),
+    );
+    return part.surface(
+      AntFace(
+        fill: const Color.fromRGBO(0, 0, 0, 0.7),
+        radius: part.corners.lg,
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minWidth: sign == null ? 0 : 150),
+        child: Padding(
+          padding: part.padding(
+            EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: sign == null ? 12 : 35,
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              ?sign,
+              words,
+              if (action != null)
+                AntButton(
+                  size: AntSize.small,
+                  ghost: true,
+                  onPressed: details.runAction,
+                  child: action,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shows [message] at the top of the window, or in the middle of a phone's, and
+/// says it to a screen reader.
+///
+/// It goes after three seconds, or after [duration]. One with an action, or one
+/// that is to [persist], stays until it is closed: the controller this gives
+/// back does that.
+///
+/// ```dart
+/// showAntMessage(
+///   context,
+///   const Text('The film is published'),
+///   type: AntMessageType.success,
+/// );
+/// ```
+///
+/// {@category Feedback}
+RawToastController showAntMessage(
+  BuildContext context,
+  Widget message, {
+  AntMessageType type = AntMessageType.info,
+  Widget? actionLabel,
+  String? semanticLabel,
+  VoidCallback? onAction,
+  Duration? duration,
+  bool persist = false,
+}) => RawToaster.of(context).show(
+  RawToast(
+    message: semanticLabel ?? antWordsOf(message) ?? '',
+    actionLabel: actionLabel == null ? null : antWordsOf(actionLabel) ?? '',
+    onAction: onAction,
+    duration: persist
+        ? null
+        : duration ?? (actionLabel == null ? const Duration(seconds: 3) : null),
+    data: type,
+    messageWidget: message,
+    actionWidget: actionLabel,
+  ),
+);

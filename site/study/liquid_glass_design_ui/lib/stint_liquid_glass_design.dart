@@ -26,6 +26,7 @@ import 'design/theme.dart';
 
 part 'src/detail.dart';
 part 'src/mac.dart';
+part 'src/phone_pages.dart';
 part 'src/projects.dart';
 part 'src/settings.dart';
 part 'src/tasks.dart';
@@ -334,7 +335,7 @@ class _Desk extends State<_Workspace> {
 
   final detailScroll = ScrollController();
   // The task's Details and Comments: one control over both, so that it moves when the page under it changes.
-  final taskViews = GlobalKey(debugLabel: 'task views');
+  GlobalKey taskViews = GlobalKey(debugLabel: 'task views');
   // The task table's row that Tab comes to.
   final taskRow = ValueNotifier(0);
   final search = TextEditingController();
@@ -525,14 +526,39 @@ class _Desk extends State<_Workspace> {
 
   // Back to where the task was opened from: Today, a project's page, Tasks.
   Future<void> back() async {
-    final id = c.draft?.task.id;
-    if (!await mayLeave() || !mounted) return;
-    _comeBack(id, () {
+    if (await mayLeave() && mounted) _leaveTask();
+  }
+
+  void _leaveTask() {
+    _comeBack(c.draft?.task.id, () {
       if (_from == Place.tasks) return c.openTask(null);
       c.navigate(_from);
       if (_fromProject case final project?) c.openProject(project);
     });
   }
+
+  /// The pages open over a phone's tabs: the project, and the task, which may have been opened from it. A task with changes on it stays under a
+  /// finger, since leaving it asks first.
+  List<GlassPage<void>> _opened() {
+    final task = c.place == Place.tasks ? c.draft : null, project = task != null ? _fromProject : (projectPushed(context) ? openPlan : null);
+    return [
+      if (project != null) GlassPage(key: const ValueKey('project'), child: _grounded(_project(project))),
+      if (task != null)
+        GlassPage(
+          key: const ValueKey('task'),
+          child: ListenableBuilder(
+            listenable: task,
+            builder: (context, page) => PopScope(canPop: !task.dirty, child: page!),
+            child: _grounded(taskDetail()),
+          ),
+        ),
+    ];
+  }
+
+  // A page that lies over another has a ground of its own.
+  Widget _grounded(Widget page) => ColoredBox(color: _groundOf(context), child: page);
+
+  void _takenBack(LocalKey? page) => page == const ValueKey('task') ? _leaveTask() : closeProject();
 
   void openProject(String id) => _goIn(() => c.openProject(id));
   void closeProject() => _comeBack(c.openedProject, () => c.openProject(null));
@@ -541,6 +567,9 @@ class _Desk extends State<_Workspace> {
   // it: at the back key, then at the row.
   static const _backKey = 'back';
   double _listWas = 0, listStart = 0;
+
+  // Whether a page lay over a phone's tabs as they were last built.
+  bool _covered = false;
   Object? _leads;
 
   // Where the task open now was opened from, which its Back goes back to: a place, and the project whose page it was on.
@@ -562,6 +591,8 @@ class _Desk extends State<_Workspace> {
   void _goIn(VoidCallback change) {
     // From a page rather than from another task: what Back comes back to, where it was.
     if (c.draft == null) {
+      // The page of a task just left may still be on its way out.
+      taskViews = GlobalKey(debugLabel: 'task views');
       _from = c.place;
       _fromProject = c.place == Place.projects ? c.openedProject : null;
       _listWas = _scrolledOf(_shownScroll);
@@ -974,9 +1005,10 @@ class _Desk extends State<_Workspace> {
     ],
   ));
 
-  /// Brings one page in after another, whatever is on them fading as one; [key] tells them apart.
-  Widget _fade(Object? key, Widget page) => AnimatedSwitcher(
-    duration: _turn(context),
+  /// Brings one page in after another, whatever is on them fading as one; [key] tells them apart. Under a page that has [covered] them it is
+  /// there at once.
+  Widget _fade(Object? key, Widget page, {bool covered = false}) => AnimatedSwitcher(
+    duration: covered ? Duration.zero : _turn(context),
     switchInCurve: Curves.easeOutCubic,
     transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: child),
     child: KeyedSubtree(key: ValueKey(key), child: page),
@@ -988,30 +1020,35 @@ class _Desk extends State<_Workspace> {
     builder: (context, _) {
       if (!c.signedIn) return signedOut();
       final detail = c.place == Place.tasks && c.draft != null, pushed = detail || projectPushed(context);
-      final body = switch (c.place) {
+      final tabs = _tabsFor(context), phone = tabs == _Tabs.bar;
+      // On a phone an open task or project comes over the page it was opened from, which stays as it was left.
+      final place = phone ? shownPlace : c.place;
+      final body = switch (place) {
         // Without the parts of a talk, the Assistant isn't among the places.
         Place.today || Place.assistant => _mac(context) ? macToday() : today(),
-        Place.tasks => detail ? (_mac(context) ? macTask() : taskDetail()) : (_mac(context) ? macTasks() : tasks()),
+        Place.tasks => detail && !phone ? (_mac(context) ? macTask() : taskDetail()) : (_mac(context) ? macTasks() : tasks()),
         Place.projects => projectsPlace(),
         Place.time => _mac(context) ? macTime() : time(),
         Place.settings => _mac(context) ? macSettings() : settings(),
       };
       final selecting = c.place == Place.tasks && c.selecting && !detail;
-      final tabs = _tabsFor(context), strip = stripShows(context) && !_tabsWait;
-      final foot = pushed ? null : (selecting ? (_mac(context) ? null : selectBar()) : (tabs == _Tabs.bar ? tabBar() : null));
+      final strip = stripShows(context) && !_tabsWait;
+      final foot = pushed && !phone ? null : (selecting ? (_mac(context) ? null : selectBar()) : (phone ? tabBar() : null));
       final safe = MediaQuery.paddingOf(context);
+      final feet = foot == null ? null : (selecting ? _PageWide(child: foot) : Padding(padding: EdgeInsets.fromLTRB(21, 0, 21, _footGap(safe)), child: foot));
+      final covered = pushed || _covered;
+      _covered = pushed;
       Widget screen = Stack(
         children: [
           Positioned.fill(
-            child: StintPane.body(policy: GlassTraversalPolicy(), child: _fade((c.place, pushed), body)),
-          ),
-          if (foot != null)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: selecting ? _PageWide(child: foot) : Padding(padding: EdgeInsets.fromLTRB(21, 0, 21, _footGap(safe)), child: foot),
+            child: StintPane.body(
+              policy: GlassTraversalPolicy(),
+              child: phone
+                  ? _PhonePages(places: _fade(place, body, covered: covered), foot: feet!, opened: _opened(), onBack: _takenBack)
+                  : _fade((c.place, pushed), body),
             ),
+          ),
+          if (feet != null && !phone) Positioned(left: 0, right: 0, bottom: 0, child: feet),
           // In the bar's row of buttons, in its middle (44 high, 10 from the top).
           // Where Tasks' keys leave too little room in the middle, at the bar's start (a window under about 800 points).
           if (strip && !(c.place == Place.tasks && searchOpen(context)))
@@ -1072,7 +1109,7 @@ class _Desk extends State<_Workspace> {
             // its tip stands over it, as a popover's does.
             child: MediaQuery(
               data: MediaQuery.of(context)
-                  .copyWith(padding: MediaQuery.paddingOf(context).copyWith(bottom: foot == null || selecting ? safe.bottom : math.max(safe.bottom, _footRoom(context)))),
+                  .copyWith(padding: MediaQuery.paddingOf(context).copyWith(bottom: foot == null || pushed || selecting ? safe.bottom : math.max(safe.bottom, _footRoom(context)))),
               child: GlassTour(
                 index: c.place == Place.today ? c.tourStep : null,
                 onChanged: c.showTourStep,

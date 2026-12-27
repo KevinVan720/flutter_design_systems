@@ -24,6 +24,8 @@ typedef GlassLook = ({
   bool glass,
   // How tinted it is where a GlassSettings says so; null where it is as its page has it.
   double? amount,
+  // Off glass, what it is filled with instead of the colours of glass, with no rim and no shadow (see Glass.face).
+  Color? face,
 });
 
 /// The look of glass at [context]. It takes the page's [GlassStyle.optics] unless they are Apple's, or it has a [tint] of its own, or Reduce
@@ -38,12 +40,13 @@ GlassLook lookOf(
   Color? tint,
   double? panel,
   GlassFade? fade,
+  Color? face,
 ]) {
   final needs = Needs.of(context),
       style = pageStyle(context),
       glass = isGlass(context);
-  // A part that isn't glass has the colours of glass with Reduce Transparency. Apple's buttons without glass have faces of their own
-  // (.bordered, and .borderedProminent in a colour), which aren't measured yet: until then a button has this one too.
+  // A part that isn't glass has the colours of glass with Reduce Transparency; a button draws a face of its own, Apple's .bordered or
+  // .borderedProminent (see GlassButton).
   final dense = needs.dense || !glass,
       material = style.optics != GlassOptics.standard,
       // Glass with a colour of its own is Apple's glass in that colour: a style leaves it as it is.
@@ -71,6 +74,7 @@ GlassLook lookOf(
     thin: thin,
     glass: glass,
     amount: settingsAmount(context),
+    face: glass ? null : face,
   );
 }
 
@@ -151,6 +155,7 @@ class GlassFromBar extends InheritedWidget {
         thin: 0.0,
         glass: look.glass,
         amount: look.amount,
+        face: null,
       ),
       share: math.max(from.share, 0),
     );

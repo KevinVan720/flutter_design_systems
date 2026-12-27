@@ -1,0 +1,52 @@
+name: spectrum_ui
+description: >-
+  Flutter controls after Adobe's Spectrum 2: grey frames round white panels, black headings, pills that decide and
+  boxes that work. Not affiliated with or endorsed by Adobe.
+version: 0.1.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/spectrum/
+documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum/
+repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/spectrum_ui
+issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
+topics:
+  - design-system
+  - widgets
+  - ui
+  - theme
+  - components
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+screenshots:
+  - description: "Stint on a light desktop: a project's talk on a white sheet over a grey workspace, a faint coloured light in its field, its facts on a second sheet."
+    path: screenshots/desktop_light.webp
+  - description: "Today on a light phone: the greeting, the running timer on a grey card with a black Stop button, and the questions that wait, over a bar of five places."
+    path: screenshots/phone_light.webp
+  - description: "The same project in the dark look: near-black sheets on a dark grey workspace, with the coloured light in the field."
+    path: screenshots/desktop_dark.webp
+  - description: "The project's talk on a dark phone, with the coloured light in the field at the foot."
+    path: screenshots/phone_dark.webp
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ui_core: ^3.18.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  leak_tracker_flutter_testing: any
+  ui_core_test: ^2.9.0
+
+flutter:
+  fonts:
+    - family: Frame Sans
+      fonts:
+        - asset: assets/fonts/FrameSans.ttf
+    - family: Frame Code
+      fonts:
+        - asset: assets/fonts/FrameCode.ttf

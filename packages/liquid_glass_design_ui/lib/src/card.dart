@@ -6,6 +6,7 @@ import 'card_shape.dart';
 import 'concentric.dart';
 import 'faint.dart';
 import 'glass.dart';
+import 'ground.dart';
 import 'hover.dart';
 import 'ring.dart';
 import 'run.dart';
@@ -121,13 +122,20 @@ class _GlassCardState extends State<GlassCard>
     final calm = Moves.of(context) == Moves.none,
         presses = widget.onPressed != null,
         desk = GlassSizes.isDesktopOf(context);
+    final own =
+            (widget.brightness ?? MediaQuery.platformBrightnessOf(context)) ==
+            Brightness.dark,
+        more = GlassScope.highContrastOf(context);
     final content = ClipPath(
       clipper: _Outline(shape),
       child: ShapeHolder(
         shape: shape,
         child: Padding(
           padding: widget.padding ?? EdgeInsets.all(desk ? 12 : 16),
-          child: Faint(off: !widget.enabled, child: widget.child),
+          child: Ground(
+            color: _fill.at(own ? 1 : 0, more ? 1 : 0),
+            child: Faint(off: !widget.enabled, child: widget.child),
+          ),
         ),
       ),
     );
