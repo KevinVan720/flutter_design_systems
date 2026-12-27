@@ -215,9 +215,13 @@ typedef RawDateFieldFrameBuilder = Widget Function(
 /// or the Tab pressed next belongs to that segment: "06/20/2026", "06202026"
 /// and 06 Tab 20 Tab 2026 are the same day. [onChanged] hears of nothing half
 /// typed: no month 0, no year 202, and no 31 April on the way from 30 April to
-/// 31 March where the day comes first. A year of two digits is that year, as
-/// in a browser's date input. A pasted date is taken where all of it fits the
-/// segments, else not at all.
+/// 31 March where the day comes first. A pasted date is taken where all of it
+/// fits the segments, else not at all.
+///
+/// A year typed in two digits is the one within 80 years back and 19 ahead of
+/// [currentDate] as the segment is left: "6/20/27" is in 2027 and "6/20/64" in
+/// 1964 (in 2026). Where only another century lies between [firstDate] and
+/// [lastDate], it is that one. Typed in four digits, 0027 is the year 27.
 ///
 /// A pointer over the field shows the text cursor while it takes input, as over
 /// Material's date field (a text field); a segment's visible box that wants
@@ -244,6 +248,7 @@ class RawDateField extends StatefulWidget {
     this.frameBuilder,
     this.firstDate,
     this.lastDate,
+    this.currentDate,
     this.semanticLabel,
     this.autofocus = false,
     this.onEditingComplete,
@@ -277,6 +282,10 @@ class RawDateField extends StatefulWidget {
 
   /// The last day in range; null: none after is out of range.
   final DateTime? lastDate;
+
+  /// Today, which a year typed in two digits is read from; null:
+  /// [DateTime.now].
+  final DateTime? currentDate;
 
   /// What a screen reader calls the field ("Date of birth"); null: nothing.
   final String? semanticLabel;
@@ -339,6 +348,13 @@ class RawDateField extends StatefulWidget {
       )
       ..add(
         DiagnosticsProperty<DateTime>('lastDate', lastDate, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
       )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
@@ -542,6 +558,7 @@ class _RawDateFieldState extends _SegmentedFieldState<RawDateField> {
     final day = v == null ? null : dateOnly(v);
     // Not what the field sent itself: more may have been typed since.
     if (oldWidget.value != v && day != sent) {
+      if (_at == RawDateSegmentType.year) _typed = '';
       load();
       sent = day;
     }
@@ -562,6 +579,21 @@ class _RawDateFieldState extends _SegmentedFieldState<RawDateField> {
 
   @override
   void send(Object? value) => widget.onChanged?.call(value as DateTime?);
+
+  // ICU's window for a year of two digits: 80 years back to 19 ahead.
+  @override
+  int yearOf(int digits) {
+    final first = (widget.currentDate ?? DateTime.now()).year - 80;
+    final usual = first + (digits - first) % 100;
+    bool inRange(int year) =>
+        year >= (widget.firstDate?.year ?? year) &&
+        year <= (widget.lastDate?.year ?? year);
+    return [
+      usual,
+      usual - 100,
+      usual + 100,
+    ].firstWhere(inRange, orElse: () => usual);
+  }
 
   @override
   int maxOf(PatternPart part) => segmentMax(
@@ -930,6 +962,9 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
   void load();
   Object? compose();
   void send(Object? value);
+
+  /// The year meant by two [digits].
+  int yearOf(int digits) => digits;
   int maxOf(PatternPart part);
   int stepFrom(PatternPart part, int delta);
 
@@ -1070,8 +1105,12 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
     updateKeepAlive();
   }
 
-  // Typing is at [type], the text [gap] typed before it.
+  // Typing is at [type], the text [gap] typed before it. A year it leaves with
+  // two digits is the one meant by them.
   void _reach(RawDateSegmentType? type, [String? gap]) {
+    if (_at == RawDateSegmentType.year && _typed.length == 2) {
+      values[RawDateSegmentType.year] = yearOf(int.parse(_typed));
+    }
     _at = type;
     _typed = '';
     _gap = gap;
@@ -1085,10 +1124,13 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
     if (_at == type) _reach(type);
   }
 
-  // Whether [type] holds a value, a month's first "0" not being one.
+  // Whether [type] holds a value, a month's first "0" not being one (a year's
+  // "00" is 2000).
   bool _holds(RawDateSegmentType type) {
     final v = values[type];
-    return v != null && v >= segmentMin(_part(type).letter);
+    if (v == null) return false;
+    return v >= segmentMin(_part(type).letter) ||
+        (type == RawDateSegmentType.year && _at == type && _typed == '00');
   }
 
   // Whether the digits typed so far are the start of a number: a month's "0",
@@ -1099,8 +1141,8 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
     return !_holds(at) || (at == RawDateSegmentType.year && _typed.length < 4);
   }
 
-  // A segment left with a number below its least (a month's "0") is empty;
-  // a year typed in part is taken as typed, as browsers take it.
+  // A segment left with a number below its least (a month's "0") is empty; a
+  // year of one or three digits is taken as typed, as browsers take it.
   void _commit(RawDateSegmentType type, {bool more = false}) {
     final part = _segments.where((p) => p.type == type).firstOrNull;
     if (part == null) return;
@@ -1359,8 +1401,8 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
       _typedIn.add(at);
       _typed = typed.typed;
       if (!_holds(at)) {
-        // "00" is no month: still the start of one.
-        _typed = '0';
+        // "00" is no month: still the start of one. It is a year, 2000.
+        if (at != RawDateSegmentType.year) _typed = '0';
       } else if (typed.advance) {
         _goOn(at, '');
       }
@@ -1486,10 +1528,8 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
   String? _enterAll(String text) {
     final l = RawWidgetsLocalizations.of(context);
     var ended = false;
-    bool yearInPart() =>
-        _at == RawDateSegmentType.year &&
-        _typed.isNotEmpty &&
-        _typed.length < 4;
+    // One digit, or three; two are a year too.
+    bool yearInPart() => _at == RawDateSegmentType.year && _typed.length.isOdd;
     for (var i = 0; i < text.length; i++) {
       final at = _at!;
       final isDigit = _digit(text[i], l) != null;
@@ -1505,10 +1545,20 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
       }
       if (typed.anew) return null;
       if (typed.changed case final changed?) settle(changed, more: true);
-      if (_beyond != null) return text.substring(i + 1);
+      if (_beyond case final beyond?) {
+        // "26-06-20" is no date with an hour after it; Korean's date ends with
+        // a full stop.
+        final gap = beyond.trim();
+        return gap == ',' || _textBeside(_part(at), 1).contains(gap)
+            ? text.substring(i + 1)
+            : null;
+      }
       ended = typed.changed != null && _typed.isEmpty && _beside(at, 1) == null;
     }
-    return yearInPart() && text.length > _typed.length ? null : '';
+    if (text.length <= _typed.length) return '';
+    if (yearInPart()) return null;
+    if (_at == RawDateSegmentType.year) _reach(_at);
+    return '';
   }
 
   // ---- Joined with the field beside it (a day and its time).

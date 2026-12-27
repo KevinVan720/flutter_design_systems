@@ -694,7 +694,7 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
     super.initState();
     _focus = RawFocusShown((on) => setState(() => _keyboard = on));
     widget.controller.addListener(_changed);
-    _node.addListener(_changed);
+    _node.addListener(_focusMoved);
   }
 
   @override
@@ -705,21 +705,34 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
       widget.controller.addListener(_changed);
     }
     if (oldWidget.focusNode != widget.focusNode) {
-      (oldWidget.focusNode ?? _own)?.removeListener(_changed);
-      _node.addListener(_changed);
+      (oldWidget.focusNode ?? _own)?.removeListener(_focusMoved);
+      _node.addListener(_focusMoved);
     }
   }
 
   @override
   void dispose() {
     widget.controller.removeListener(_changed);
-    (widget.focusNode ?? _own)?.removeListener(_changed);
+    (widget.focusNode ?? _own)?.removeListener(_focusMoved);
     _focus.dispose();
     _own?.dispose();
     super.dispose();
   }
 
   void _changed() => setState(() {});
+
+  // Whether the days hold the focus themselves, not a part inside (a header's
+  // arrow, which a screen reader reads by itself).
+  bool _onDays = false;
+
+  void _focusMoved() {
+    final onDays = _node.hasPrimaryFocus;
+    if (onDays && !_onDays) {
+      rawAnnounce(context, _dayLabel(widget.controller.focusedDay));
+    }
+    _onDays = onDays;
+    _changed();
+  }
 
   void _select(DateTime day) {
     widget.controller.select(day);
@@ -927,12 +940,7 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
           focusNode: _node,
           autofocus: widget.autofocus,
           onKeyEvent: _key,
-          onFocusChange: (focused) {
-            _focus.onFocusChange(focused);
-            if (focused) {
-              rawAnnounce(context, _dayLabel(widget.controller.focusedDay));
-            }
-          },
+          onFocusChange: _focus.onFocusChange,
           child: MouseRegion(
             onExit: (_) => widget.controller._hover(null),
             child: body,

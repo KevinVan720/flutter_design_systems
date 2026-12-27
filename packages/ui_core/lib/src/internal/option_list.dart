@@ -752,6 +752,8 @@ class RawSearchRun<T extends Object> extends ChangeNotifier {
   RawOptionSearch<T>? _search;
   bool _dropped = false;
   bool _disposed = false;
+  // The latest search, for the same words asked for again.
+  Future<List<T>?>? _latest;
 
   /// The text of the latest search.
   String get query => _query;
@@ -780,7 +782,24 @@ class RawSearchRun<T extends Object> extends ChangeNotifier {
   /// later run, or [drop], drops this one. What it found, or null when it
   /// was dropped or failed (then [error]; with [report] also
   /// [FlutterError.reportError]).
+  ///
+  /// The words of the latest search again, while it is under way or once it
+  /// has found: that search. The caret moved in them, or an input method ended
+  /// a word.
   Future<List<T>?> run(
+    String query,
+    RawOptionSearch<T> search, {
+    Duration? debounce,
+    bool report = false,
+  }) {
+    final latest = _latest;
+    if (latest != null && query == _query && !_dropped && _error == null) {
+      return latest;
+    }
+    return _latest = _start(query, search, debounce: debounce, report: report);
+  }
+
+  Future<List<T>?> _start(
     String query,
     RawOptionSearch<T> search, {
     Duration? debounce,
@@ -826,6 +845,7 @@ class RawSearchRun<T extends Object> extends ChangeNotifier {
     final search = _search;
     if (search == null || _disposed) return;
     _retries++;
+    _latest = null;
     unawaited(run(_query, search));
   }
 

@@ -17,6 +17,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -473,7 +474,8 @@ class _RawWheelPickerState extends State<RawPicker> {
   final List<FixedExtentScrollController> _controllers = [];
   final List<FocusNode> _nodes = [];
   // Per column: the row at the centre now, where a spring is heading, the
-  // way it last turned, and its states.
+  // way it was last turned (by a finger, a wheel or a key, not by its own way
+  // to a row), and its states.
   final List<int> _centre = [];
   final List<int?> _heading = [];
   final List<BallisticScrollActivity?> _springs = [];
@@ -553,20 +555,47 @@ class _RawWheelPickerState extends State<RawPicker> {
     super.didUpdateWidget(oldWidget);
     _columns = _columnsFor(widget.selection);
     _sizeTo(widget.selection);
+    final resized = oldWidget.itemExtent != widget.itemExtent;
+    for (var c = 0; c < _columns.length; c++) {
+      final position = _positionOf(c);
+      if (resized && position != null) {
+        // On its row in rows of another height.
+        position.correctPixels(
+          position.pixels * widget.itemExtent / oldWidget.itemExtent,
+        );
+      }
+      // Fewer rows: it stands on the last one left.
+      final last = _columns[c].itemCount - 1;
+      if (_centre[c] > last) _centre[c] = last < 0 ? 0 : last;
+    }
     // After layout: a column whose row count changed applies it first, and
     // a spring started before that would give way to the physics. A column
     // a finger holds or a fling turns is left to come to rest.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       for (var c = 0; c < widget.selection.length; c++) {
-        final controller = _controllers[c];
-        if (_dragged[c] || !controller.hasClients) continue;
-        final flung =
-            controller.position.isScrollingNotifier.value &&
-            _heading[c] == null;
-        if (!flung) _turnTo(c, widget.selection[c]);
+        final position = _positionOf(c);
+        if (_dragged[c] || position == null) continue;
+        final flung = position.isScrollingNotifier.value && _heading[c] == null;
+        if (resized && position.isScrollingNotifier.value) {
+          // What turned it was on its way in the old rows.
+          _heading[c] = null;
+          _springs[c] = null;
+          if (flung) position.goBallistic(0);
+        }
+        if (!flung) {
+          _turnTo(c, widget.selection[c]);
+          _onCentre(c, _rowOf(c), feedback: false);
+        }
       }
     });
+  }
+
+  ScrollPositionWithSingleContext? _positionOf(int c) {
+    final controller = _controllers[c];
+    if (!controller.hasClients) return null;
+    final position = controller.position;
+    return position is ScrollPositionWithSingleContext ? position : null;
   }
 
   @override
@@ -594,10 +623,8 @@ class _RawWheelPickerState extends State<RawPicker> {
 
   // Turns [c]'s wheel to [row] on the spring.
   void _turnTo(int c, int row) {
-    final controller = _controllers[c];
-    if (!controller.hasClients) return;
-    final position = controller.position;
-    if (position is! ScrollPositionWithSingleContext) return;
+    final position = _positionOf(c);
+    if (position == null) return;
     final column = _columns[c];
     final count = column.itemCount;
     final extent = widget.itemExtent;
@@ -613,6 +640,11 @@ class _RawWheelPickerState extends State<RawPicker> {
     }
     final pixels = target * extent;
     if ((position.pixels - pixels).abs() < precisionErrorTolerance) {
+      // There already, or about to leave it for a row that is no longer meant.
+      if (_heading[c] != null && _heading[c] != target) {
+        _springs[c] = null;
+        position.goIdle();
+      }
       _heading[c] = null;
       return;
     }
@@ -639,6 +671,7 @@ class _RawWheelPickerState extends State<RawPicker> {
   // [c] comes to rest on [row] (a fling, a drag, a key): a disabled row
   // turns on to the nearest live one; a live one is picked.
   void _settle(int c) {
+    if (!_enabled) return _turnTo(c, widget.selection[c]);
     final row = _rowOf(c);
     final column = _columns[c];
     final live = column.nearestEnabled(row, forward: _forward[c]);
@@ -676,6 +709,15 @@ class _RawWheelPickerState extends State<RawPicker> {
       return;
     }
     onChanged(next);
+    // A row the app did not take: back to its own, once it has built.
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!mounted || c >= _controllers.length || _dragged[c]) return;
+        if (_heading[c] != null || _rowOf(c) != widget.selection[c]) {
+          _turnTo(c, widget.selection[c]);
+        }
+      })
+      ..ensureVisualUpdate();
   }
 
   // A key's or a screen reader's move to [row] in [c]: picked at once, and
@@ -687,10 +729,23 @@ class _RawWheelPickerState extends State<RawPicker> {
     _pick(c, row);
   }
 
-  void _onCentre(int c, int row) {
+  void _onCentre(int c, int row, {bool feedback = true}) {
     if (_centre[c] == row) return;
-    setState(() => _centre[c] = row);
-    RawHaptics.of(context).selectionChanged?.call();
+    _put(() => _centre[c] = row);
+    if (feedback) RawHaptics.of(context).selectionChanged?.call();
+  }
+
+  // A setState that may come during layout: a wheel left with one row, or
+  // disabled, lets go of the finger there.
+  void _put(VoidCallback change) {
+    if (SchedulerBinding.instance.schedulerPhase !=
+        SchedulerPhase.persistentCallbacks) {
+      return setState(change);
+    }
+    change();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   bool _onScroll(int c, ScrollNotification n) {
@@ -698,12 +753,15 @@ class _RawWheelPickerState extends State<RawPicker> {
     if (n is ScrollStartNotification && n.dragDetails != null) {
       _heading[c] = null;
       _springs[c] = null;
-      setState(() => _dragged[c] = true);
+      _put(() => _dragged[c] = true);
     } else if (n is ScrollUpdateNotification) {
+      // Let go past a disabled row, it turns back to that one first.
       final delta = n.scrollDelta ?? 0;
-      if (delta != 0) _forward[c] = delta > 0;
+      if (delta != 0 && (n.dragDetails != null || !_dragged[c])) {
+        _forward[c] = delta > 0;
+      }
     } else if (n is ScrollEndNotification) {
-      if (_dragged[c]) setState(() => _dragged[c] = false);
+      if (_dragged[c]) _put(() => _dragged[c] = false);
       _heading[c] = null;
       _springs[c] = null;
       // The end is told inside the scroll's own frame work: settle after.

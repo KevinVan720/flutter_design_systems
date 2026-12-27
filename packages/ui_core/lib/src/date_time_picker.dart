@@ -321,6 +321,7 @@ class RawDateTimeField extends StatefulWidget {
     this.frameBuilder,
     this.firstDate,
     this.lastDate,
+    this.currentDate,
     this.showSeconds = false,
     this.alwaysUse24HourFormat,
     this.semanticLabel,
@@ -356,6 +357,9 @@ class RawDateTimeField extends StatefulWidget {
 
   /// The latest day it takes without an error.
   final DateTime? lastDate;
+
+  /// Today, as [RawDateField.currentDate]; null: [DateTime.now].
+  final DateTime? currentDate;
 
   /// Whether the time has a seconds segment. Defaults to false.
   final bool showSeconds;
@@ -424,6 +428,13 @@ class RawDateTimeField extends StatefulWidget {
       )
       ..add(
         DiagnosticsProperty<DateTime>('lastDate', lastDate, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
       )
       ..add(
         FlagProperty(
@@ -552,6 +563,7 @@ class _RawDateTimeFieldState extends State<RawDateTimeField> {
                 literalBuilder: widget.literalBuilder,
                 firstDate: widget.firstDate,
                 lastDate: widget.lastDate,
+                currentDate: widget.currentDate,
                 autofocus: widget.autofocus,
                 onEditingComplete: widget.onEditingComplete,
                 mouseCursor: widget.mouseCursor,

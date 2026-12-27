@@ -4,7 +4,11 @@
 /// in another for three or more panes.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -160,6 +164,10 @@ class _RawSplitViewState extends State<RawSplitView> {
   late double _own = widget.initialFraction;
   double? _restore;
   bool _dragging = false;
+  // Where the pointer went down along the run, and how long the first pane is
+  // by it, past a limit too: the divider waits there for the pointer.
+  double _pressed = 0;
+  double _reach = 0;
 
   double get _fraction => widget.fraction ?? _own;
 
@@ -186,33 +194,29 @@ class _RawSplitViewState extends State<RawSplitView> {
         final d = widget.dividerThickness;
         final hit = widget.hitExtent < d ? d : widget.hitExtent;
 
-        // Places a child along the run from [start] for [extent] (mirrored
-        // right to left).
-        Widget place(double start, double extent, Widget child) {
-          final from = rtl ? total + d - start - extent : start;
-          return horizontal
-              ? Positioned(
-                  left: from,
-                  width: extent,
-                  top: 0,
-                  bottom: 0,
-                  child: child,
-                )
-              : Positioned(
-                  top: start,
-                  height: extent,
-                  left: 0,
-                  right: 0,
-                  child: child,
-                );
+        double along(Offset at) => horizontal ? (rtl ? -at.dx : at.dx) : at.dy;
+
+        void down(DragDownDetails details) =>
+            _pressed = along(details.localPosition);
+
+        void start(DragStartDetails details) {
+          // A mouse has moved a little by now. A finger has by more, which
+          // would be a jump.
+          _reach = a;
+          if (details.kind == PointerDeviceKind.mouse) {
+            _reach += along(details.localPosition) - _pressed;
+          }
+          setState(() => _dragging = true);
         }
 
         void drag(DragUpdateDetails details) {
           if (total <= 0) return;
-          var delta = details.primaryDelta ?? 0;
-          if (rtl) delta = -delta;
-          _set((_fraction.clamp(lo, hi) + delta / total).clamp(lo, hi));
+          _reach += along(details.delta);
+          final next = (_reach / total).clamp(lo, hi);
+          if (next != f) _set(next);
         }
+
+        void end([DragEndDetails? _]) => setState(() => _dragging = false);
 
         final resize = horizontal
             ? SystemMouseCursors.resizeLeftRight
@@ -264,38 +268,41 @@ class _RawSplitViewState extends State<RawSplitView> {
           ),
         );
 
+        final grip = GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragDown: horizontal ? down : null,
+          onHorizontalDragStart: horizontal ? start : null,
+          onHorizontalDragUpdate: horizontal ? drag : null,
+          onHorizontalDragEnd: horizontal ? end : null,
+          onHorizontalDragCancel: horizontal ? end : null,
+          onVerticalDragDown: horizontal ? null : down,
+          onVerticalDragStart: horizontal ? null : start,
+          onVerticalDragUpdate: horizontal ? null : drag,
+          onVerticalDragEnd: horizontal ? null : end,
+          onVerticalDragCancel: horizontal ? null : end,
+          child: handle,
+        );
+        final at = a + d / 2 - hit / 2;
+
         return Stack(
           children: [
-            place(0, a, widget.first),
-            place(a + d, total - a, widget.second),
-            place(
-              a + d / 2 - hit / 2,
-              hit,
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onHorizontalDragStart: horizontal
-                    ? (_) => setState(() => _dragging = true)
-                    : null,
-                onHorizontalDragUpdate: horizontal ? drag : null,
-                onHorizontalDragEnd: horizontal
-                    ? (_) => setState(() => _dragging = false)
-                    : null,
-                onHorizontalDragCancel: horizontal
-                    ? () => setState(() => _dragging = false)
-                    : null,
-                onVerticalDragStart: horizontal
-                    ? null
-                    : (_) => setState(() => _dragging = true),
-                onVerticalDragUpdate: horizontal ? null : drag,
-                onVerticalDragEnd: horizontal
-                    ? null
-                    : (_) => setState(() => _dragging = false),
-                onVerticalDragCancel: horizontal
-                    ? null
-                    : () => setState(() => _dragging = false),
-                child: handle,
-              ),
+            _Panes(
+              axis: widget.axis,
+              rtl: rtl,
+              extent: a,
+              gap: d,
+              children: [widget.first, widget.second],
             ),
+            if (horizontal)
+              Positioned(
+                left: rtl ? total + d - at - hit : at,
+                width: hit,
+                top: 0,
+                bottom: 0,
+                child: grip,
+              )
+            else
+              Positioned(top: at, height: hit, left: 0, right: 0, child: grip),
             // While the divider is dragged, the resize cursor over both
             // panes too: a quick hand is past the divider until a frame
             // brings it, and the cursor holds, as RawRangeSlider's track
@@ -312,4 +319,143 @@ class _RawSplitViewState extends State<RawSplitView> {
       },
     );
   }
+}
+
+// The two panes, the first [extent] long along [axis] and the second after a
+// [gap]. Both fill the room across; where there is no end to it (a page that
+// scrolls), both are as tall as the taller.
+class _Panes extends MultiChildRenderObjectWidget {
+  const _Panes({
+    required this.axis,
+    required this.rtl,
+    required this.extent,
+    required this.gap,
+    required super.children,
+  });
+
+  final Axis axis;
+  final bool rtl;
+  final double extent;
+  final double gap;
+
+  @override
+  _RenderPanes createRenderObject(BuildContext context) =>
+      _RenderPanes(axis, rtl: rtl, extent: extent, gap: gap);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderPanes renderObject) =>
+      renderObject.split(axis, rtl: rtl, extent: extent, gap: gap);
+}
+
+class _PaneParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderPanes extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _PaneParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _PaneParentData> {
+  _RenderPanes(
+    this._axis, {
+    required this._rtl,
+    required this._extent,
+    required this._gap,
+  });
+
+  Axis _axis;
+  bool _rtl;
+  double _extent;
+  double _gap;
+
+  void split(
+    Axis axis, {
+    required bool rtl,
+    required double extent,
+    required double gap,
+  }) {
+    if (axis == _axis && rtl == _rtl && extent == _extent && gap == _gap) {
+      return;
+    }
+    _axis = axis;
+    _rtl = rtl;
+    _extent = extent;
+    _gap = gap;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _PaneParentData) {
+      child.parentData = _PaneParentData();
+    }
+  }
+
+  @override
+  void performLayout() {
+    final horizontal = _axis == Axis.horizontal;
+    final run = horizontal ? constraints.maxWidth : constraints.maxHeight;
+    final first = firstChild!;
+    final second = childAfter(first)!;
+    final panes = [
+      (first, 0.0, _extent),
+      (second, _extent + _gap, math.max(0.0, run - _gap - _extent)),
+    ];
+    var across = horizontal ? constraints.maxHeight : constraints.maxWidth;
+    if (!across.isFinite) {
+      across = 0;
+      for (final (pane, _, extent) in panes) {
+        pane.layout(
+          horizontal
+              ? BoxConstraints.tightFor(width: extent)
+              : BoxConstraints.tightFor(height: extent),
+          parentUsesSize: true,
+        );
+        across = math.max(
+          across,
+          horizontal ? pane.size.height : pane.size.width,
+        );
+      }
+    }
+    for (final (pane, start, extent) in panes) {
+      pane.layout(
+        BoxConstraints.tight(
+          horizontal ? Size(extent, across) : Size(across, extent),
+        ),
+      );
+      (pane.parentData! as _PaneParentData).offset = horizontal
+          ? Offset(_rtl ? run - start - extent : start, 0)
+          : Offset(0, start);
+    }
+    size = horizontal ? Size(run, across) : Size(across, run);
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    if (constraints.hasBoundedWidth && constraints.hasBoundedHeight) {
+      return constraints.biggest;
+    }
+    final horizontal = _axis == Axis.horizontal;
+    final run = horizontal ? constraints.maxWidth : constraints.maxHeight;
+    double across(RenderBox pane, double extent) {
+      final size = pane.getDryLayout(
+        horizontal
+            ? BoxConstraints.tightFor(width: extent)
+            : BoxConstraints.tightFor(height: extent),
+      );
+      return horizontal ? size.height : size.width;
+    }
+
+    final first = firstChild!;
+    final most = math.max(
+      across(first, _extent),
+      across(childAfter(first)!, math.max(0, run - _gap - _extent)),
+    );
+    return horizontal ? Size(run, most) : Size(most, run);
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 }

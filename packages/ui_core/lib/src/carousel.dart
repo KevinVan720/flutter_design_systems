@@ -12,6 +12,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -465,16 +466,17 @@ class _RawCarouselState extends State<RawCarousel> {
       (widget.slideLabel ??
       RawWidgetsLocalizations.of(context).carouselSlideLabel)(index, count);
 
-  // A carousel that loops runs on pages without end: page p shows slide
-  // p mod count, starting this many rounds in so it can go back as far.
+  // A carousel that loops runs on pages without end: its first slide stands on
+  // the page [_origin], this many rounds in so it can go back as far.
   static const _rounds = 10000;
+  late int _origin = _rounds * widget.itemCount;
 
   bool get _looping => widget.loop && widget.itemCount > 1;
 
-  int _pageFor(int slide) =>
-      _looping ? _rounds * widget.itemCount + slide : slide;
+  int _pageFor(int slide) => _looping ? _origin + slide : slide;
 
-  int _slideOf(int page) => _looping ? page % widget.itemCount : page;
+  int _slideOf(int page) =>
+      _looping ? (page - _origin) % widget.itemCount : page;
 
   late final PageController _pages = PageController(
     initialPage: _pageFor(_page),
@@ -577,11 +579,33 @@ class _RawCarouselState extends State<RawCarousel> {
     }
     if (oldWidget.loop != widget.loop ||
         oldWidget.itemCount != widget.itemCount) {
-      // Pages and slides now pair differently: stay on the slide shown.
-      _page = widget.itemCount == 0 ? 0 : _page.clamp(0, widget.itemCount - 1);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _pages.hasClients) _pages.jumpToPage(_pageFor(_page));
-      });
+      final n = widget.itemCount;
+      final page = n == 0 ? 0 : _page.clamp(0, n - 1);
+      final gone = page != _page;
+      final looped = oldWidget.loop && oldWidget.itemCount > 1;
+      // Where it loops, pages and slides now pair differently: it stays on the
+      // slide shown. A swipe goes on, its page paired with that slide.
+      if (_looping && looped && _dragging && !gone) {
+        _origin = _at - page;
+      } else {
+        _origin = _rounds * n;
+        if (_looping || looped || gone) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _pages.hasClients) {
+              _pages.jumpToPage(_pageFor(_page));
+            }
+          });
+        }
+      }
+      if (gone) {
+        // The slide shown went: another one is.
+        _page = page;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || n == 0 || _page != page) return;
+          widget.controller?._show(page);
+          widget.onPageChanged?.call(page);
+        });
+      }
     }
     _schedule();
   }
@@ -606,6 +630,16 @@ class _RawCarouselState extends State<RawCarousel> {
   }
 
   void _update(VoidCallback change) {
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      // Told during layout: with one slide left, nothing is there to swipe,
+      // and the PageView lets go of the finger.
+      change();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(_schedule);
+      });
+      return;
+    }
     setState(change);
     _schedule();
   }
@@ -614,7 +648,7 @@ class _RawCarouselState extends State<RawCarousel> {
     if (!_pages.hasClients || !_pages.position.haveDimensions) return;
     final p = _pages.page;
     if (p == null) return;
-    _position.value = _looping ? p % widget.itemCount : p;
+    _position.value = _looping ? (p - _origin) % widget.itemCount : p;
     widget.controller?._position.value = _position.value;
   }
 
@@ -677,8 +711,19 @@ class _RawCarouselState extends State<RawCarousel> {
   // (none once it has settled or a swipe took over).
   _SpringTurn? _turning;
 
+  // Whether a turn past the last slide waits for the next frame.
+  bool _awaitsSlides = false;
+
   Future<void> _goTo(int slide, {RawMotion? motion}) {
     final n = widget.itemCount;
+    if (slide >= n && !_awaitsSlides) {
+      // The app may have added the slide just now: ask again once it is built.
+      _awaitsSlides = true;
+      return WidgetsBinding.instance.endOfFrame.then((_) async {
+        if (mounted) await _goTo(slide, motion: motion);
+      });
+    }
+    _awaitsSlides = false;
     if (n == 0) return Future<void>.value();
     final to = slide.clamp(0, n - 1);
     if (!_looping) return _show(to, motion: motion);
@@ -710,7 +755,7 @@ class _RawCarouselState extends State<RawCarousel> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
-    if (isShortcutHeld) return KeyEventResult.ignored;
+    if (isShortcutHeld || isTextFocused) return KeyEventResult.ignored;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.arrowRight) {
@@ -724,6 +769,9 @@ class _RawCarouselState extends State<RawCarousel> {
     } else {
       return KeyEventResult.ignored;
     }
+    // The slide goes with the control in it that has the focus: the focus
+    // stays here, not on what had it before, outside.
+    if (!node.hasPrimaryFocus) node.requestFocus();
     return KeyEventResult.handled;
   }
 
@@ -738,7 +786,6 @@ class _RawCarouselState extends State<RawCarousel> {
     final viewport = Focus(
       focusNode: _slides,
       autofocus: widget.autofocus && widget.focusable,
-      canRequestFocus: widget.focusable,
       skipTraversal: !widget.focusable,
       includeSemantics: false,
       onKeyEvent: _key,
@@ -775,6 +822,8 @@ class _RawCarouselState extends State<RawCarousel> {
                 ),
           onPageChanged: (page) {
             final p = _slideOf(page);
+            // The same slide on another page: the slides were paired anew.
+            if (p == _page) return;
             if (!_autoplayTurn) rawAnnounce(context, _slideLabel(p, n));
             setState(() => _page = p);
             widget.controller?._show(p);
@@ -808,7 +857,7 @@ class _RawCarouselState extends State<RawCarousel> {
               _playChosen = true;
               _playing = !_playing;
             }),
-      focused: _focused,
+      focused: _focused && widget.focusable,
     );
     return Semantics(
       container: true,
@@ -911,11 +960,22 @@ class _SlidePhysics extends ScrollPhysics {
 
 class _SpringTurn extends BallisticScrollActivity {
   _SpringTurn(
-    super.delegate,
+    ScrollPositionWithSingleContext super.delegate,
     super.simulation,
     super.vsync,
     super.shouldIgnorePointer,
-  );
+  ) : _position = delegate,
+      _viewport = delegate.viewportDimension;
+
+  final ScrollPosition _position;
+  final double _viewport;
+
+  // A slide added on the way, which the PageView counts as it comes by, ends
+  // no turn. In another size the pages stand elsewhere: the physics takes over.
+  @override
+  void applyNewDimensions() {
+    if (_position.viewportDimension != _viewport) super.applyNewDimensions();
+  }
 
   final Completer<void> _ended = Completer<void>();
 
