@@ -266,6 +266,10 @@ void main() => testLargeParts(
           Row(
             children: [
               Expanded(child: Text(details.column.label)),
+              Text(
+                RawWidgetsLocalizations.of(context)
+                    .formatDecimal(details.count),
+              ),
               ?details.column.trailing,
             ],
           ),

@@ -875,6 +875,19 @@ class _Tests {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
     });
 
+    testWidgets("board: the counts in Arabic stand in the reader's digits", (
+      tester,
+    ) async {
+      sized(tester, _desk);
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(page(live(lists()), locale: _ar));
+      await tester.pumpAndSettle();
+      final latin = RegExp('[0-9]');
+      expect(find.textContaining(latin), findsNothing);
+      expect(find.bySemanticsLabel(latin), findsNothing);
+      semantics.dispose();
+    });
+
     testWidgets('board: on a phone a column takes most of the width', (
       tester,
     ) async {
