@@ -1,4 +1,4 @@
-import 'package:hyper_ui/hyper_ui.dart';
+import 'package:hyper_design_ui/hyper_design_ui.dart';
 
 const _questions = [
   ('Delivery times', 'Orders placed before noon ship the same day.'),

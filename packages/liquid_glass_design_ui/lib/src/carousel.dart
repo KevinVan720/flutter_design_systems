@@ -221,7 +221,7 @@ class _GlassCarouselState extends State<GlassCarousel> {
                             semanticLabel: next
                                 ? words.nextPageTooltip
                                 : words.previousPageTooltip,
-                            icon: _Chevron(next: next),
+                            icon: PageChevron(next: next),
                           ),
                         ),
                       ),
@@ -297,10 +297,12 @@ class _GlassCarouselState extends State<GlassCarousel> {
   }
 }
 
-// A chevron towards the end ([next]) or the start, in the button's ink.
-class _Chevron extends StatelessWidget {
-  const _Chevron({required this.next});
+/// A chevron towards the end ([next]) or the start, in the button's ink.
+class PageChevron extends StatelessWidget {
+  /// Points on, or back.
+  const PageChevron({super.key, required this.next});
 
+  /// Whether it points on.
   final bool next;
 
   @override

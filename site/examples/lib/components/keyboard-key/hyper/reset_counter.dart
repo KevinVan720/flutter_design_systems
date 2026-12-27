@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:hyper_ui/hyper_ui.dart';
+import 'package:hyper_design_ui/hyper_design_ui.dart';
 
 class ResetCounter extends StatefulWidget {
   const ResetCounter({super.key});

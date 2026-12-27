@@ -1,0 +1,223 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../icons/icons.dart';
+import '../icons/marks.dart';
+import '../surface/surface.dart';
+import '../theme/scale.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'button.dart';
+import 'common.dart';
+import 'menu.dart';
+import 'opening.dart';
+
+/// One action in the menu of a [SpectrumSplitButton].
+///
+/// {@category Actions}
+typedef SpectrumSplitAction = RawSplitAction;
+
+/// A button for the usual action, and an arrow at its end for the others of its
+/// kind.
+///
+/// The arrow key down opens the menu from the button too.
+///
+/// ```dart
+/// SpectrumSplitButton(
+///   label: 'Export',
+///   onPressed: exportPdf,
+///   actions: [
+///     SpectrumSplitAction(label: 'As a picture', onPressed: exportPicture),
+///     SpectrumSplitAction(label: 'As a table', onPressed: exportTable),
+///   ],
+/// )
+/// ```
+///
+/// {@category Actions}
+class SpectrumSplitButton extends StatelessWidget {
+  /// A button that reads [label], with [actions] behind its arrow.
+  const SpectrumSplitButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    required this.actions,
+    this.icon,
+    this.variant = SpectrumButtonVariant.primary,
+    this.fillStyle = SpectrumFillStyle.fill,
+    this.size = SpectrumSize.m,
+    this.menuLabel,
+    this.style,
+    this.menuStyle,
+  });
+
+  /// Its words.
+  final String label;
+
+  /// Called on a press of the words; null turns that half off.
+  final VoidCallback? onPressed;
+
+  /// What the menu holds.
+  final List<SpectrumSplitAction> actions;
+
+  /// An icon before the words.
+  final Widget? icon;
+
+  /// Its colour, as a [SpectrumButton]'s.
+  final SpectrumButtonVariant variant;
+
+  /// Filled, or an edge.
+  final SpectrumFillStyle fillStyle;
+
+  /// How large it is.
+  final SpectrumSize size;
+
+  /// What a screen reader calls the arrow.
+  final String? menuLabel;
+
+  /// Its look over [SpectrumThemeData.buttonStyle]: both halves.
+  final SpectrumStyle? style;
+
+  /// The menu's look over [SpectrumThemeData.menuStyle].
+  final SpectrumStyle? menuStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, SpectrumTheme.of(context).buttonStyle];
+    return RawSplitButton(
+      label: label,
+      onPressed: onPressed,
+      actions: actions,
+      menuLabel: menuLabel,
+      minimumSize: Size.zero,
+      placement: const RawPopoverPlacement(
+        align: RawPopoverAlign.end,
+        gap: 8,
+        margin: 12,
+        matchAnchorWidth: false,
+        maxWidth: spectrumMenuWidth,
+      ),
+      layoutBuilder: (context, main, arrow) => IntrinsicHeight(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          // The page shows between the two halves.
+          spacing: _isOutline ? 0 : 1,
+          children: [
+            Flexible(child: _target(context, main)),
+            _target(context, arrow),
+          ],
+        ),
+      ),
+      buttonBuilder: (context, details) => _half(
+        context,
+        SpectrumPart(context, layers, {
+          ...details.states,
+          if (details.isOpen) WidgetState.hovered,
+        }, size: size),
+        details,
+      ),
+      itemBuilder: (context, action, states) => SpectrumMenuRow(
+        label: Text(action.label),
+        leading: action.leading,
+        states: states,
+        columns: SpectrumMenuColumns(
+          icons: actions.any((action) => action.leading != null),
+        ),
+        size: size,
+        style: menuStyle,
+      ),
+      surfaceBuilder: (context, info, items) => SpectrumFloating(
+        info: info,
+        layers: [menuStyle, SpectrumTheme.of(context).menuStyle],
+        padding: const EdgeInsets.all(8),
+        child: SingleChildScrollView(
+          child: IntrinsicWidth(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: items,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Each half is as high as a finger needs.
+  Widget _target(BuildContext context, Widget half) => SpectrumPressable(
+    minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
+    child: half,
+  );
+
+  bool get _isOutline => fillStyle == SpectrumFillStyle.outline;
+
+  Widget _half(
+    BuildContext context,
+    SpectrumPart part,
+    RawSplitButtonDetails details,
+  ) {
+    final main = details.part == RawSplitPart.main;
+    final (:face, :ink) = spectrumButtonFace(
+      part,
+      variant: variant,
+      fillStyle: fillStyle,
+    );
+    final round = Radius.circular(part.heightOf(context) / 2);
+    final corners = BorderRadiusDirectional.horizontal(
+      start: main ? round : Radius.zero,
+      end: main ? Radius.zero : round,
+    ).resolve(part.direction);
+    final words = part.text(spectrumWeight(part.words, 700), part.ink(ink));
+    final half = SpectrumSurface(
+      face: part.face(face).copyWith(corners: corners),
+      child: main
+          ? spectrumLabel(
+              part,
+              icon: icon,
+              words: Text(label),
+              style: words,
+              iconColor: part.iconInk(ink),
+              inset: part.height / 2,
+            )
+          : SizedBox(
+              width: part.height + (_isOutline ? 4 : 2),
+              height: part.heightOf(context),
+              child: Center(
+                child: RotatedBox(
+                  quarterTurns: 1,
+                  child: SpectrumMark(
+                    SpectrumMarks.chevron100,
+                    width: part.px(10),
+                    color: part.iconInk(ink),
+                  ),
+                ),
+              ),
+            ),
+    );
+    if (main || !_isOutline) return half;
+    // Its edge lies on the other half's: one line between the two.
+    return SizedBox(
+      width: part.height + 2,
+      child: OverflowBox(
+        alignment: AlignmentDirectional.centerEnd,
+        maxWidth: part.height + 4,
+        child: half,
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
+      ..add(IntProperty('actions', actions.length))
+      ..add(EnumProperty<SpectrumSize>('size', size, defaultValue: null))
+      ..add(StringProperty('menuLabel', menuLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
+      );
+  }
+}

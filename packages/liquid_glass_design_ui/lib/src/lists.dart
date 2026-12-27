@@ -17,6 +17,7 @@ import 'faint.dart';
 import 'fields.dart' show firstLetterWay;
 import 'float.dart' show MenuChevron;
 import 'glass.dart';
+import 'ground.dart';
 import 'margin.dart';
 import 'bar.dart' show ColumnRows, RenderBadgeRoom, inGlassBar;
 import 'fonts.dart';
@@ -1367,7 +1368,7 @@ mixin _Passing<W extends StatefulWidget>
                         e.first ? look.radius : 0,
                         bottom: e.last ? look.radius : 0,
                       ),
-                      child: row,
+                      child: Ground(color: look.color, child: row),
                     ),
             ),
           ),
@@ -3506,6 +3507,9 @@ class GlassTableRow {
     required this.cells,
     this.selected = false,
     this.onSelectChanged,
+    this.detail,
+    this.expanded = false,
+    this.onExpansionChanged,
   });
 
   /// Keeps the row's state with its data when the rows change order.
@@ -3519,6 +3523,16 @@ class GlassTableRow {
 
   /// Called with the new state when the row is tapped, or pressed with Enter or Space; null when it can't be chosen.
   final ValueChanged<bool>? onSelectChanged;
+
+  /// What is inside the row, anything at all: it shows under it over the table's width while the row is [expanded]. Null: nothing is.
+  final Widget? detail;
+
+  /// Whether the row is open.
+  final bool expanded;
+
+  /// Called with the new state when the row's arrow is pressed, or the arrow key that opens or closes it, and in a row that can't be chosen
+  /// when the row is; null when it doesn't open, and then it has no arrow.
+  final ValueChanged<bool>? onExpansionChanged;
 }
 
 /// A table, as iPadOS draws SwiftUI's Table: titles in the accent colour over columns of equal width, rows of words with a separator under
@@ -3535,6 +3549,10 @@ class GlassTableRow {
 /// The table sorts nothing itself: a tap on a sorting title calls its [GlassTableColumn.onSort], and the app gives the rows in their new
 /// order with [sortColumnIndex] and [sortAscending] set; a chevron by that title points up or down. A tap on a row calls its
 /// [GlassTableRow.onSelectChanged] as the finger lifts, and the app chooses it, as a tap chooses a row of SwiftUI's at once.
+///
+/// A row with a [GlassTableRow.detail] opens: an arrow stands before its words, or on a phone at its end, and what is inside comes out under
+/// it, a little further in, as the rows under it move down. The right arrow key opens the row that has the keyboard and the left one closes
+/// it, the other way round where the page runs right to left. The app keeps which are open, as it keeps which is chosen.
 ///
 /// ```dart
 /// GlassTable(
@@ -3600,6 +3618,8 @@ class GlassTable extends StatelessWidget {
             s = MediaQuery.textScalerOf(context).scale(sizes.body);
         final tint = accentTone(context, dark, strong),
             chosen = accentRow(context, dark, strong);
+        // Where one row opens, the words of all stand clear of its arrow.
+        final opens = rows.any((row) => row.onExpansionChanged != null);
         // Up and down choose the row before or after, as a Mac's table does, and the keyboard goes with the choice.
         bool step(int from, int by) {
           final to = from + by;
@@ -3623,6 +3643,7 @@ class GlassTable extends StatelessWidget {
                   (i + 1 < rows.length && rows[i + 1].selected) ||
                   (compact && i == rows.length - 1)),
           enabled: enabled,
+          opens: opens,
           tint: chosen,
           dark: dark,
           strong: strong,
@@ -3991,6 +4012,7 @@ class _TableRow extends StatefulWidget {
     required this.s,
     required this.ruled,
     required this.enabled,
+    required this.opens,
     required this.tint,
     required this.dark,
     required this.strong,
@@ -4000,6 +4022,8 @@ class _TableRow extends StatefulWidget {
   // Chooses the row so many rows on; false where there is none to choose.
   final bool Function(int by) step;
   final bool compact, ruled, enabled;
+  // Whether a row of the table opens: the words of each leave room for an arrow.
+  final bool opens;
   final double s, dark, strong;
   // The chosen row's capsule, under white words.
   final Color tint;
@@ -4008,11 +4032,220 @@ class _TableRow extends StatefulWidget {
   State<_TableRow> createState() => _TableRowState();
 }
 
-class _TableRowState extends State<_TableRow> {
+class _TableRowState extends State<_TableRow>
+    with SingleTickerProviderStateMixin {
+  // SwiftUI's on an iPhone, critically damped: 259 ms to open and 300 to close, and as an iPhone's disclosures also with Reduce Motion.
+  static final _comes = spring(259, 0), _goes = spring(300, 0);
+
   bool _focused = false;
+  // How far what is inside is out.
+  late final _out = AnimationController(
+    vsync: this,
+    value: widget.row.expanded ? 1 : 0,
+  )..addStatusListener((_) => setState(() {}));
+
+  @override
+  void didUpdateWidget(_TableRow old) {
+    super.didUpdateWidget(old);
+    final open = widget.row.expanded;
+    if (open == old.row.expanded) return;
+    if (Moves.of(context) == Moves.none) {
+      _out.value = open ? 1 : 0;
+    } else {
+      _out.animateWith(
+        SpringSimulation(
+          open ? _comes : _goes,
+          _out.value,
+          open ? 1 : 0,
+          _out.velocity,
+          tolerance: const Tolerance(distance: .002, velocity: .02),
+          snapToEnd: true,
+        ),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _out.dispose();
+    super.dispose();
+  }
+
+  // How much further in the words stand in a wide table whose rows open: an arrow as wide as its room and 9 after it.
+  double _arrowRoom(BuildContext context) =>
+      GlassSizes.isDesktopOf(context) ? 18 : 28;
+
+  void _turn() => widget.row.onExpansionChanged?.call(!widget.row.expanded);
 
   @override
   Widget build(BuildContext context) {
+    final row = widget.row, line = _face(context);
+    if (row.onExpansionChanged == null && row.detail == null) return line;
+    final desk = GlassSizes.isDesktopOf(context),
+        rtl = Directionality.of(context) == TextDirection.rtl,
+        sizes = Sizes.of(context),
+        compact = widget.compact,
+        side = desk ? _deskSide : sizes.inset,
+        room = _arrowRoom(context);
+    // A row that only opens is one button; the arrow of a row that can be chosen too is one of its own.
+    final alone = row.onSelectChanged == null;
+    // An iPhone's arrow turns once the rows are still, a Mac's at once.
+    final turned = desk || !_out.isAnimating ? row.expanded : !row.expanded;
+    final second = row.selected && !compact
+        ? _white
+        : _half.at(widget.dark, widget.strong);
+    final words = RawWidgetsLocalizations.of(context);
+    // An iPhone's is a disclosure's: as large as the words, in their ink, and it ends where they would.
+    final glyph = compact
+        ? _Glyph.disclosure(
+            widget.s,
+            pageInk(context).at(widget.dark, widget.strong),
+            AlwaysStoppedAnimation(turned ? 1 : 0),
+            Directionality.of(context),
+          )
+        : null;
+    final reach = glyph == null
+        ? side + 8 + room
+        : side + glyph.size.width + 20;
+    final arrow = row.onExpansionChanged == null
+        ? null
+        : PositionedDirectional(
+            // Its press reaches from the row's edge to its words.
+            start: compact ? null : 0,
+            end: compact ? 0 : null,
+            top: 0,
+            bottom: 0,
+            width: reach,
+            child: Semantics(
+              container: !alone,
+              button: alone ? null : true,
+              enabled: alone ? null : widget.enabled,
+              expanded: alone ? null : row.expanded,
+              label: alone
+                  ? null
+                  : row.expanded
+                  ? words.expandedIconTapHint
+                  : words.collapsedIconTapHint,
+              onTap: widget.enabled && !alone ? _turn : null,
+              child: MouseRegion(
+                cursor: widget.enabled
+                    ? SystemMouseCursors.click
+                    : MouseCursor.defer,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  onTap: widget.enabled ? _turn : null,
+                  child: Align(
+                    alignment: compact
+                        ? AlignmentDirectional.centerEnd
+                        : AlignmentDirectional.centerStart,
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: compact ? 0 : side + 8,
+                        end: glyph == null ? 0 : side - glyph.overhang,
+                      ),
+                      child:
+                          glyph ??
+                          SizedBox(
+                            width: desk ? 9 : 14,
+                            child: Center(
+                              child: Transform.rotate(
+                                angle: turned
+                                    ? math.pi / 2 * (rtl ? -1 : 1)
+                                    : 0,
+                                child: MenuChevron(
+                                  way: AxisDirection.right,
+                                  color: second,
+                                  height: desk ? 7 : 11,
+                                  weight: desk ? 1.7 : 2,
+                                ),
+                              ),
+                            ),
+                          ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Stack(
+          children: [
+            if (arrow == null || alone)
+              line
+            else
+              _Beside(
+                left: compact == rtl ? reach : 0,
+                right: compact == rtl ? 0 : reach,
+                child: line,
+              ),
+            ?arrow,
+          ],
+        ),
+        if (row.detail case final detail? when row.expanded || _out.value > 0)
+          AnimatedBuilder(
+            animation: _out,
+            builder: (context, child) {
+              final shown = clampDouble(_out.value, 0, 1);
+              return ClipRect(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  heightFactor: shown,
+                  child: Opacity(opacity: shown, child: child),
+                ),
+              );
+            },
+            child: _inside(context, detail, desk: desk, side: side, room: room),
+          ),
+      ],
+    );
+  }
+
+  // What is inside, a level further in than the row's words, with the row's line at its foot.
+  Widget _inside(
+    BuildContext context,
+    Widget detail, {
+    required bool desk,
+    required double side,
+    required double room,
+  }) {
+    final w = widget, sizes = Sizes.of(context);
+    return CustomPaint(
+      painter: _TableRowPainter(
+        rule: w.ruled ? _tableRule.at(w.dark, w.strong) : null,
+        inset: w.compact ? side : side + 8,
+        fill: null,
+        shape: const RoundedRectangleBorder(),
+        side: 0,
+      ),
+      child: Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          w.compact ? side + 20 : side + 8 + room + (desk ? 13 : 20),
+          desk ? 2 : 12,
+          w.compact ? side : side + 8,
+          desk ? 10 : 14,
+        ),
+        child: Align(
+          alignment: AlignmentDirectional.topStart,
+          heightFactor: 1,
+          child: DefaultTextStyle.merge(
+            style: _lines(
+              sizes.body,
+              w.s,
+              desk: desk,
+            ).copyWith(color: pageInk(context).at(w.dark, w.strong)),
+            child: detail,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // The row itself.
+  Widget _face(BuildContext context) {
     final w = widget,
         s = w.s,
         row = w.row,
@@ -4060,7 +4293,14 @@ class _TableRowState extends State<_TableRow> {
             ),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: row.cells.isEmpty ? null : cell(0, row.cells.first),
+              child: row.cells.isEmpty
+                  ? null
+                  : Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        end: row.onExpansionChanged == null ? 0 : .706 * s + 12,
+                      ),
+                      child: cell(0, row.cells.first),
+                    ),
             ),
           ),
         ),
@@ -4090,7 +4330,12 @@ class _TableRowState extends State<_TableRow> {
                       for (var i = 0; i < row.cells.length; i++)
                         Expanded(
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            padding: EdgeInsetsDirectional.only(
+                              start: i == 0 && w.opens
+                                  ? 8 + _arrowRoom(context)
+                                  : 8,
+                              end: 8,
+                            ),
                             child: cell(i, row.cells[i]),
                           ),
                         ),
@@ -4102,7 +4347,16 @@ class _TableRowState extends State<_TableRow> {
                       children: [
                         for (var i = 0; i < row.cells.length; i++) ...[
                           if (i > 0) const SizedBox(width: 8),
-                          Expanded(child: cell(i, row.cells[i])),
+                          Expanded(
+                            child: i == 0 && w.opens
+                                ? Padding(
+                                    padding: EdgeInsetsDirectional.only(
+                                      start: _arrowRoom(context),
+                                    ),
+                                    child: cell(i, row.cells[i]),
+                                  )
+                                : cell(i, row.cells[i]),
+                          ),
                         ],
                       ],
                     ),
@@ -4121,7 +4375,9 @@ class _TableRowState extends State<_TableRow> {
       ),
       child: content,
     );
-    final tap = row.onSelectChanged;
+    // A row that can't be chosen but opens does that at a press anywhere.
+    final turn = row.onExpansionChanged,
+        tap = row.onSelectChanged ?? (turn == null ? null : (_) => _turn());
     if (tap == null || !w.enabled) {
       return MergeSemantics(
         child: Semantics(selected: chosen, enabled: w.enabled, child: painted),
@@ -4132,6 +4388,9 @@ class _TableRowState extends State<_TableRow> {
       onPressed: () => tap(!chosen),
       selected: chosen,
       semanticSelected: chosen,
+      expanded: turn != null && row.onSelectChanged == null
+          ? row.expanded
+          : null,
       onStatesChanged: (states) {
         final focused = states.contains(WidgetState.focused);
         if (focused != _focused) setState(() => _focused = focused);
@@ -4143,9 +4402,21 @@ class _TableRowState extends State<_TableRow> {
       shortcuts: const {
         SingleActivator(LogicalKeyboardKey.arrowDown): _TableStep(1),
         SingleActivator(LogicalKeyboardKey.arrowUp): _TableStep(-1),
+        SingleActivator(LogicalKeyboardKey.arrowRight): _TableOpen(right: true),
+        SingleActivator(LogicalKeyboardKey.arrowLeft): _TableOpen(right: false),
       },
       child: Actions(
         actions: {
+          if (turn != null)
+            _TableOpen: CallbackAction<_TableOpen>(
+              onInvoke: (intent) {
+                final open =
+                    intent.right ==
+                    (Directionality.of(context) == TextDirection.ltr);
+                if (open != row.expanded) turn(open);
+                return null;
+              },
+            ),
           _TableStep: CallbackAction<_TableStep>(
             onInvoke: (intent) {
               if (!w.step(intent.by)) return null;
@@ -4161,6 +4432,48 @@ class _TableRowState extends State<_TableRow> {
       ),
     );
   }
+}
+
+// A row beside a control that lies on its end: a screen reader outlines, and a tap reaches, the row without the control's [left] or [right].
+class _Beside extends SingleChildRenderObjectWidget {
+  const _Beside({required this.left, required this.right, super.child});
+
+  final double left, right;
+
+  @override
+  _RenderBeside createRenderObject(BuildContext context) =>
+      _RenderBeside(left, right);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderBeside render) {
+    if (render.left == left && render.right == right) return;
+    render
+      ..left = left
+      ..right = right
+      ..markNeedsSemanticsUpdate();
+  }
+}
+
+class _RenderBeside extends RenderProxyBox {
+  _RenderBeside(this.left, this.right);
+
+  double left, right;
+
+  Rect get _own => Rect.fromLTRB(left, 0, size.width - right, size.height);
+
+  @override
+  Rect describeSemanticsClip(RenderObject? child) => _own;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      _own.contains(position) && super.hitTest(result, position: position);
+}
+
+// A table's right or left arrow: opens the row, or closes it.
+class _TableOpen extends Intent {
+  const _TableOpen({required this.right});
+
+  final bool right;
 }
 
 // A table's arrows: the row [by] rows on.

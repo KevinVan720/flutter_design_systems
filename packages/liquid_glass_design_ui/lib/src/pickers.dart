@@ -20,6 +20,7 @@ import 'glass.dart';
 import 'grip.dart';
 import 'laws.dart' show GlassKind;
 import 'on_glass.dart' show OnSheet;
+import 'over_all.dart' show placeOver;
 import 'page.dart';
 import 'programs.dart' show GlassProgram;
 import 'popover.dart';
@@ -3359,7 +3360,8 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                     style: _words(17, ink),
                   ),
                 );
-            int byte(double x) => (x * 255).round();
+            final figures = RawWidgetsLocalizations.of(context);
+            String byte(double x) => figures.formatDecimal((x * 255).round());
             // A channel each 72 down, its name's ink 3.33 under the top, its track 21 under.
             Widget channel(
               String name,
@@ -3382,7 +3384,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                           value: v,
                           onChanged: on ? (x) => _pick(at(x)) : null,
                           label: name,
-                          spoken: (x) => '${byte(x)}',
+                          spoken: byte,
                           knob: value,
                           track: DecoratedBox(
                             decoration: BoxDecoration(
@@ -3399,7 +3401,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                         ),
                       ),
                       const SizedBox(width: 15.33),
-                      box('${byte(v)}'),
+                      box(byte(v)),
                     ],
                   ),
                   const SizedBox(height: 17.34),
@@ -3610,7 +3612,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                                     ? (x) => _pick(value.withValues(alpha: x))
                                     : null,
                                 label: opacity,
-                                spoken: (x) => '${(x * 100).round()}%',
+                                spoken: figures.formatPercent,
                                 knob: value,
                                 track: CustomPaint(
                                   painter: _CheckerPainter(
@@ -3634,7 +3636,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                             ),
                             SizedBox(width: pop ? 16 : 15.33),
                             box(
-                              '${(value.a * 100).round()}%',
+                              figures.formatPercent(value.a),
                               width: pop ? 76 : 73,
                               height: pop ? 36 : 34.33,
                             ),
@@ -4227,6 +4229,7 @@ class _GlassEyedropperState extends State<GlassEyedropper> {
   @override
   Widget build(BuildContext context) => OverlayPortal(
     controller: _portal,
+    overlayLocation: placeOver(context),
     overlayChildBuilder: (context) => _Loupe(
       onPicked: widget.onPicked,
       onCancelled: widget.onCancelled,

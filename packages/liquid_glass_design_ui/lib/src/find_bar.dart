@@ -27,6 +27,7 @@ import 'group.dart';
 import 'menu.dart';
 import 'menu_item.dart';
 import 'motion.dart';
+import 'over_all.dart';
 import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
@@ -687,9 +688,10 @@ class _GlassFindBarState extends State<GlassFindBar>
       },
       child: OverlayPortal(
         controller: _portal,
+        overlayLocation: placeOver(context),
         overlayChildBuilder: _desk
             ? (_) => const SizedBox.shrink()
-            : _overKeyboard,
+            : (_) => OverScreen(builder: _overKeyboard),
         child: _desk ? _overText(marked) : marked,
       ),
     );

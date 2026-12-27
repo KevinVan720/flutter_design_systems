@@ -1,0 +1,13 @@
+{
+  "widget": "showAntDrawer",
+  "parameters": {
+    "context": "The context of the page it opens over.",
+    "builder": "Builds what is in it.",
+    "title": "Its name, at the top.",
+    "extra": "What stands at the end of the title: a button.",
+    "footer": "What stands at its foot and does not scroll.",
+    "edge": "The edge of the window it comes from.",
+    "width": "How wide it is on a computer.",
+    "barrierDismissible": "Whether a press outside closes it."
+  }
+}

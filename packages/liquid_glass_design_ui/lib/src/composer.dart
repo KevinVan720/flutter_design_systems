@@ -56,6 +56,7 @@ class GlassComposer extends StatefulWidget {
     this.addLabel,
     this.sendLabel,
     this.semanticLabel,
+    this.suggestion,
     this.brightness,
   });
 
@@ -98,6 +99,9 @@ class GlassComposer extends StatefulWidget {
 
   /// What a screen reader calls the field; it hears the [hintText] as its hint.
   final String? semanticLabel;
+
+  /// How the message could read, with what is written so far; Tab takes it. See [GlassTextField.suggestion].
+  final String? suggestion;
 
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
@@ -263,6 +267,7 @@ class _GlassComposerState extends State<GlassComposer> {
             maxLines: widget.maxLines,
             minLines: 1,
             semanticLabel: widget.semanticLabel,
+            suggestion: widget.suggestion,
             brightness: widget.brightness,
             trailing: _sends
                 ? _SendKey(

@@ -4,6 +4,9 @@
   "title": "Status view",
   "previewHeight": 320,
   "lookPreviewHeights": {
+    "ant": {
+      "previewHeight": 360
+    },
     "streamline": {
       "previewHeight": 340
     }

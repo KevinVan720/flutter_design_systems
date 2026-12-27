@@ -133,7 +133,7 @@ class GlassToolbarSearch extends StatelessWidget {
   /// Called by the keyboard's search key.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called as the search begins and as it ends.
+  /// Called as the search begins and as it ends. On a phone it begins as the keyboard sets off, so that what your page does then goes with it.
   final ValueChanged<bool>? onOpenChanged;
 
   /// What a screen reader calls the round button that ends the search; "Close", in the app's language, when null.
@@ -1735,6 +1735,15 @@ class _SearchRowState extends State<SearchRow>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _aim();
+    if (!_move.awaits || MediaQuery.viewInsetsOf(context).bottom == 0) return;
+    // The keyboard has set off, and the field with it in this frame. The app hears of it after the frame, in which it can't change.
+    _move.awaitNone();
+    _open = true;
+    _aim();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _open) _search.onOpenChanged?.call(true);
+    });
+    _tellScopes();
   }
 
   @override
@@ -1769,7 +1778,21 @@ class _SearchRowState extends State<SearchRow>
 
   @override
   void _focusChanged(bool on) {
-    setState(() => _focused = on);
+    _focused = on;
+    // The search, the page with it ([GlassToolbarSearch.onOpenChanged]) and the keyboard set off as one, as Apple's do. A phone stands still for
+    // some seventy milliseconds as its keyboard comes: what set off before that would stop on its way.
+    final phone =
+        defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.android;
+    if (on &&
+        phone &&
+        !_open &&
+        _move.closed &&
+        Moves.of(context) != Moves.none &&
+        MediaQuery.viewInsetsOf(context).bottom == 0) {
+      return _move.await(() => super._focusChanged(true));
+    }
+    _move.awaitNone();
     super._focusChanged(on);
     _aim();
   }
@@ -2123,8 +2146,9 @@ class _Move extends ChangeNotifier implements _Way {
   double _beside = 28, _foot = 28;
   bool _swells = false, _open = false, _button = false, _held = false;
 
-  // How long it still waits for the keyboard to set off, in seconds.
+  // How long it still waits for the keyboard to set off, in seconds, and what opens it then.
   double _wait = 0;
+  VoidCallback? _opens;
 
   // Where the round button stays as the search ends.
   ({double under, double near})? _stays;
@@ -2181,8 +2205,32 @@ class _Move extends ChangeNotifier implements _Way {
   @override
   bool get caret => true;
 
-  // The search and the keyboard set off as one, as Apple's do; one that hasn't moved within this time isn't coming, or late.
-  static const _patience = .08;
+  // The search and the keyboard set off as one, as Apple's do; one that hasn't moved within this time isn't coming, or late. A picture that
+  // took longer than two of a 60 a second screen counts as those: the phone stood still.
+  static const _patience = .08, _picture = 1 / 30;
+
+  /// Whether it is to open and waits for the keyboard.
+  bool get awaits => _opens != null;
+
+  /// Calls [open] once no keyboard is to be expected any more, unless [awaitNone] comes first.
+  void await(VoidCallback open) {
+    _opens = open;
+    _wait = _patience;
+    _start();
+  }
+
+  /// Forgets what waits.
+  void awaitNone() {
+    if (_opens == null) return;
+    _opens = null;
+    _wait = 0;
+  }
+
+  void _start() {
+    if (_ticker.isActive) return;
+    _last = Duration.zero;
+    _ticker.start();
+  }
 
   // Measured on Apple's: the finger's light stays on the field until this much of its way, and is gone from one frame to the next.
   static const _dark = .97;
@@ -2213,11 +2261,7 @@ class _Move extends ChangeNotifier implements _Way {
       if (_out.still) _ride.put(_ride.goal);
     }
     if (open != _open) {
-      final awaited = open
-          ? defaultTargetPlatform == TargetPlatform.iOS ||
-                defaultTargetPlatform == TargetPlatform.android
-          : keyboard > 0;
-      _wait = _out.still && awaited ? _patience : 0;
+      _wait = !open && _out.still && keyboard > 0 ? _patience : 0;
     }
     if (open != _open) _glows = open && moves != Moves.none;
     _open = open;
@@ -2237,10 +2281,7 @@ class _Move extends ChangeNotifier implements _Way {
       _cross.put(0);
     }
     _lift.follow(to, moves: moves != Moves.none);
-    if (!_still && !_ticker.isActive) {
-      _last = Duration.zero;
-      _ticker.start();
-    }
+    if (!_still) _start();
     notifyListeners();
   }
 
@@ -2253,9 +2294,14 @@ class _Move extends ChangeNotifier implements _Way {
     final dt = math.min((now - _last).inMicroseconds / 1e6, .1);
     _last = now;
     if (_wait > 0) {
-      _wait -= dt;
+      _wait -= math.min(dt, _picture);
+      if (_wait > 0) return;
+      final open = _opens;
+      _opens = null;
+      open?.call();
       return;
     }
+    if (_still) return _ticker.stop();
     // 9.6 points at most.
     for (var left = dt; left > 1e-9; left -= .001) {
       final h = math.min(left, .001);

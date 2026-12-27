@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart'
-    show RawTooltipFocusTrigger, RawTooltipSemantics;
+import 'package:ui_core/ui_core.dart' show RawTooltipFocusTrigger;
 
 import 'hover.dart' show presentsAsPhone;
+import 'over_all.dart' show DrawnOver;
 import 'tones.dart';
 
 // Apple's tooltip, measured on a Mac: 21 high, its words 11 points with about 6 either side; its leading edge at the pointer and its top 26
@@ -110,11 +110,11 @@ class _GlassTooltipState extends State<GlassTooltip> {
   Widget build(BuildContext context) {
     // An iPhone shows no tips: it has no pointer to rest on a part.
     if (!widget.enabled || presentsAsPhone(context)) {
-      return RawTooltipSemantics(
+      return MergeSemantics(
         child: Semantics(tooltip: widget.message, child: widget.child),
       );
     }
-    return RawTooltipSemantics(
+    return MergeSemantics(
       child: RawTooltip(
         semanticsTooltip: widget.message,
         hoverDelay: GlassTooltip.wait,
@@ -127,7 +127,7 @@ class _GlassTooltipState extends State<GlassTooltip> {
           reverseDuration: Duration(milliseconds: 100),
         ),
         positionDelegate: _place,
-        tooltipBuilder: (context, animation) => ExcludeSemantics(
+        tooltipBuilder: (context, animation) => DrawnOver(
           child: FadeTransition(
             opacity: animation,
             child: _Plate(
