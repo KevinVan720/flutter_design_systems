@@ -1097,7 +1097,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     future.whenComplete(() {
       if (!_holds.remove(hold) || !mounted || _heldUnder) return;
       // Done, with another route over the anchor's: closed, as under any.
-      if (!_routeCurrent || _focusLeftRoute) _closeCovered();
+      if (!_routeCurrent || _focusLeftRoute || _hidden) _closeCovered();
     }).ignore();
   }
 
@@ -1236,6 +1236,10 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   // Closing because a route covers the anchor: focus is the new route's,
   // never sent back to the anchor under it.
   bool _covered = false;
+  // The anchor is kept but not shown (a tab behind another, a Visibility that
+  // maintains its state): nothing moves there, so the surface can't play its
+  // way out and goes at once.
+  bool _hidden = false;
 
   @override
   void didChangeDependencies() {
@@ -1245,7 +1249,10 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     final current = ModalRoute.isCurrentOf(context) ?? true;
     final pushedOver = _routeCurrent && !current;
     _routeCurrent = current;
-    if (pushedOver) _closeCovered();
+    final hidden = !TickerMode.valuesOf(context).enabled;
+    final tookAway = hidden && !_hidden;
+    _hidden = hidden;
+    if (pushedOver || tookAway) _closeCovered();
   }
 
   // The scope a route puts round its page, which holds the anchor and the
@@ -1286,13 +1293,14 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   }
 
   // Left open, the surface stays drawn in its own route, under the new
-  // one, and keeps the focus. Closed once this frame is built.
+  // one, or over the tab shown now, and keeps the focus. Closed once this
+  // frame is built.
   void _closeCovered() {
     if (!_controller.isOpen) return;
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
         if (!mounted || !_controller.isOpen || _heldUnder) return;
-        if (_routeCurrent && !_focusLeftRoute) return;
+        if (_routeCurrent && !_focusLeftRoute && !_hidden) return;
         _covered = true;
         _controller.close();
       })
@@ -1430,7 +1438,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   void _onCloseRequested(VoidCallback hideOverlay) {
     // A menu that opens asks all its group's menus to close, itself among
     // them, before it shows: that request is not a close.
-    if (!_controller.isOpen || _closing) return;
+    if (!_controller.isOpen || (_closing && !_hidden)) return;
     // Under a route a widget in it pushed, only its own close closes it: a
     // press in that route reaches the menus round it as a press outside
     // theirs, and they ask theirs to close.
@@ -1445,7 +1453,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     _syncStandIn();
     _restoreFocus();
     _intent?.closeNow();
-    if (!_presence.isAnimating && _presence.value <= 0) {
+    if (_hidden || (!_presence.isAnimating && _presence.value <= 0)) {
       hideOverlay();
       return;
     }

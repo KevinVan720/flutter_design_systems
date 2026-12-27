@@ -5,6 +5,8 @@
 - `RawSideSheetRoute` and `RawBottomSheetRoute`: a sheet that Back or the app closes while a finger holds it goes. It
   came back and covered the page, with no way to close it, or a fast finger closed the page below as well. A route that
   opens over a held sheet or a pulled picture (`RawImageViewerRoute`) stays; the finger closed it.
+- `RawPopover`, and with it every menu, select and hover card: it goes when its button gets hidden, on another tab of
+  the app or behind a `Visibility`. It stayed over the app for good, and with `consumeOutsideTaps` it took every tap.
 
 ## 3.17.0
 
