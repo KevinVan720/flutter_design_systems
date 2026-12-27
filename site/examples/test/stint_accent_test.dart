@@ -113,7 +113,9 @@ final paletteIds = <String, List<String>>{
 
 /// The palettes drawn for one style alone, by look and style.
 final stylePalettes = <String, Map<String, List<RawNamedPalette>>>{
+  'ledger': ledger.siteStylePalettes,
   'minimal': minimal.siteStylePalettes,
+  'sketch': sketch.siteStylePalettes,
 };
 
 /// The palette ids [look] offers in [style], after the style's own colours.

@@ -1532,7 +1532,15 @@
       "accountant": "Accountant's ledger",
       "till": "Till roll",
       "banknote": "Banknote",
-      "plain": "Plain finance"
+      "plain": "Plain finance",
+      "parcel": "Parcel"
+    },
+    "styleCredits": {
+      "parcel": {
+        "after": "Ephemera’s Kraft theme",
+        "url": "https://ephemera.kerrshift.com",
+        "licence": "MIT"
+      }
     },
     "paletteOptions": [
       {
@@ -1608,6 +1616,34 @@
         ]
       }
     ],
+    "stylePalettes": {
+      "parcel": [
+        {
+          "id": "parcel_manila",
+          "name": "Manila",
+          "day": [
+            "#24457f",
+            "#ebd28e"
+          ],
+          "night": [
+            "#9dbbf0",
+            "#1d1a10"
+          ]
+        },
+        {
+          "id": "parcel_board",
+          "name": "Grey board",
+          "day": [
+            "#1d523f",
+            "#c3c0b7"
+          ],
+          "night": [
+            "#8ccdb0",
+            "#1a1b1a"
+          ]
+        }
+      ]
+    },
     "parts": {
       "LedgerSeal": "ledger_ui/LedgerSeal-class.html",
       "LedgerMonthRule": "ledger_ui/LedgerMonthRule-class.html"
@@ -1616,7 +1652,8 @@
       "accountant": "ledger_presets.dart#accountantStyle",
       "till": "ledger_presets.dart#tillRollStyle",
       "banknote": "ledger_presets.dart#banknoteStyle",
-      "plain": "ledger_presets.dart#plainStyle"
+      "plain": "ledger_presets.dart#plainStyle",
+      "parcel": "ledger_presets.dart#parcelStyle"
     }
   },
   "liquid_glass": {
@@ -2675,7 +2712,15 @@
       "print_hand": "Print hand",
       "notebook": "Notebook",
       "blueprint": "Blueprint",
-      "charcoal": "Charcoal"
+      "charcoal": "Charcoal",
+      "screen_print": "Screen print"
+    },
+    "styleCredits": {
+      "screen_print": {
+        "after": "PlopUI",
+        "url": "https://plopui.com",
+        "licence": "MIT"
+      }
     },
     "paletteOptions": [
       {
@@ -2763,6 +2808,38 @@
         ]
       }
     ],
+    "stylePalettes": {
+      "screen_print": [
+        {
+          "id": "screen_print_pine",
+          "name": "Pine",
+          "day": [
+            "#1b6b52",
+            "#1b6b52",
+            "#fbf8f0"
+          ],
+          "night": [
+            "#8fddb6",
+            "#8fddb6",
+            "#0f1c17"
+          ]
+        },
+        {
+          "id": "screen_print_violet",
+          "name": "Violet",
+          "day": [
+            "#6a35c9",
+            "#6a35c9",
+            "#fbf8f0"
+          ],
+          "night": [
+            "#c3a8ff",
+            "#c3a8ff",
+            "#18122b"
+          ]
+        }
+      ]
+    },
     "parts": {
       "SketchDecoration": "sketch_ui/SketchDecoration-class.html",
       "SketchFrame": "sketch_ui/SketchFrame-class.html"
@@ -2773,7 +2850,8 @@
       "print_hand": "sketch_presets.dart#printHandStyle",
       "notebook": "sketch_presets.dart#notebookStyle",
       "blueprint": "sketch_presets.dart#blueprintStyle",
-      "charcoal": "sketch_presets.dart#charcoalStyle"
+      "charcoal": "sketch_presets.dart#charcoalStyle",
+      "screen_print": "sketch_presets.dart#screenPrintStyle"
     }
   },
   "streamline": {

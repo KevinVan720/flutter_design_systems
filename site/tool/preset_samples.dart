@@ -40,9 +40,7 @@ String presetSample(String id, Json look, String style, String palette) {
   final custom = palette != 'preset' && palette != first && !own;
   final source = (look['recipeSources'] as Map)[style] as String?;
   final named = palette != 'preset';
-  final base = named && own
-      ? stylePaletteSample(id, palette)
-      : custom
+  final base = custom
       ? paletteSample(id, palette)
       : defaultThemeSample(id, theme);
   var expression = base;
@@ -51,10 +49,12 @@ String presetSample(String id, Json look, String style, String palette) {
     final symbol = ref.length == 2
         ? ref.last
         : style.replaceAllMapped(RegExp(r'_(.)'), (m) => m[1]!.toUpperCase());
-    expression = styleSample(id, style, symbol, named ? 'base' : null);
+    expression = named && own
+        ? 'preset.$symbol(${stylePaletteSample(id, palette)})'
+        : styleSample(id, style, symbol, named ? 'base' : null);
   }
 
-  final helper = source != null && named
+  final helper = source != null && named && !own
       ? '$theme themeFor(Brightness brightness) {\n  final base = $base;\n  return $expression;\n}'
       : '$theme themeFor(Brightness brightness) =>\n    $expression;';
 
@@ -131,7 +131,9 @@ String paletteSample(String id, String palette) {
 
 // A palette drawn for one style comes from the style's own file.
 String stylePaletteSample(String id, String palette) => switch (id) {
+  'ledger' => "preset.ledgerPresetPalette('$palette', brightness)",
   'minimal' => "preset.minimalPresetPalette('$palette', brightness)",
+  'sketch' => "preset.sketchPresetPalette('$palette', brightness)",
   _ => throw StateError('Missing style palette sample for $id'),
 };
 
