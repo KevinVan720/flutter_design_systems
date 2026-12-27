@@ -1,10 +1,8 @@
 part of '../stint_frosted.dart';
 
-// Today on glass: the running timer is the record's hero tile, its wash in the
-// tracked project's hue; the week's figures and days stand on a plain tile
-// beside it; every list stands on one leading slot of the look's 32 marks, so
-// project marks, monograms, the timeline's dots and the one icon share a
-// centre down a tile and across the page.
+// Today: what waits for an answer and who is at work, people and agents in one
+// list; beside them the running timer in the tracked project's hue, and the
+// day's plan.
 
 /// The gap after the leading slot every Today list stands on.
 const double _slotGap = 12;
@@ -13,82 +11,76 @@ const double _slotGap = 12;
 double _slotOf(BuildContext context) =>
     32 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 2);
 
-/// The columns of the wide page: the timer and the plan on the start side.
-const _columns = [6, 5];
 const double _columnGap = 20;
 
 extension _Today on _WorkspaceState {
+  /// The day: what waits for Maya and who is at work, beside her own timer
+  /// and her plan.
   Widget today() {
-    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final phone = context.isPhone;
     return page(
       w.greeting,
       data(
         () => LayoutBuilder(
           builder: (_, box) {
-            final width = box.maxWidth / scale;
-            final columns = width >= 900 ? _columns : const [1, 1];
+            final gap = phone ? 14.0 : _columnGap;
+            final needs = KeyedSubtree(
+              key: needsSpot,
+              child: const _NeedsYou(),
+            );
             final timer = KeyedSubtree(key: timerSpot, child: _timerTile());
-            final plan = KeyedSubtree(key: planSpot, child: _planTile()),
-                team = _teamTile();
-            final blocks = _blocksTile(), feed = _feedTile();
-            final later = _laterTile();
+            final plan = KeyedSubtree(key: planSpot, child: _planTile());
             Widget stack(List<Widget> children) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: _columnGap,
+              spacing: gap,
               children: children,
             );
-            if (width < 600) {
-              // One column in the wide page's reading order: the plan and
-              // the days ahead, then the day's blocks, the team and the feed.
+            if (box.maxWidth / MediaQuery.textScalerOf(context).scale(1) <
+                840) {
               return stack([
+                if (phone)
+                  KeyedSubtree(
+                    key: commandSpot,
+                    child: FrostedSearchLink(
+                      hintText: 'Search or ask',
+                      onPressed: commands,
+                    ),
+                  ),
+                needs,
                 timer,
-                KeyedSubtree(key: weekSpot, child: _weekTile()),
                 plan,
-                later,
-                blocks,
-                team,
-                feed,
+                const _AtWorkNow(),
               ]);
             }
-            return stack([
-              // The timer beside the week, one plate's height: the reading and
-              // the figures on one top line, the acts and the days on one foot.
-              _EvenRow(
-                flex: columns,
-                gap: _columnGap,
-                children: [
-                  timer,
-                  KeyedSubtree(key: weekSpot, child: _weekTile(beside: true)),
-                ],
-              ),
-              // Today's tasks beside the days ahead at one height, so the
-              // tiles under them start on one line.
-              _EvenRow(flex: columns, gap: _columnGap, children: [plan, later]),
-              // Under them two columns, each at its own height: the day's
-              // blocks and who is on what; the feed.
-              _EvenRow(
-                flex: columns,
-                gap: _columnGap,
-                even: false,
-                children: [
-                  stack([blocks, team]),
-                  feed,
-                ],
-              ),
-            ]);
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: gap,
+              children: [
+                Expanded(flex: 7, child: stack([needs, const _AtWorkNow()])),
+                Expanded(flex: 5, child: stack([timer, plan])),
+              ],
+            );
           },
         ),
       ),
       caption: '${w.today}${_dot(w)}${w.shortDate(studyToday)}',
       actions: [
-        // A phone's bar has no place for Settings.
-        if (MediaQuery.sizeOf(context).width < 600)
+        // A phone's bar has no place for New and for Settings.
+        if (phone) ...[
+          Builder(
+            builder: (anchor) => _IconAct(
+              icon: LucideIcons.plus,
+              label: 'New',
+              act: () => startNew(anchor),
+            ),
+          ),
           _IconAct(
             icon: LucideIcons.settings,
             label: w.settings,
             act: () => go(Place.settings),
           ),
-        KeyedSubtree(key: commandSpot, child: command),
+        ] else if (!beside)
+          KeyedSubtree(key: commandSpot, child: command),
       ],
     );
   }
@@ -426,87 +418,6 @@ extension _Today on _WorkspaceState {
     );
   }
 
-  // The week: the open tasks and the hours as two equal figures over the
-  // days, which take the height left.
-  Widget _weekTile({bool beside = false}) {
-    final t = glass, type = t.textTheme;
-    final week = mondayOf(studyToday);
-    Widget figure(String key, String label, String value) => Expanded(
-      child: Semantics(
-        container: true,
-        label: '$label, $value',
-        excludeSemantics: true,
-        child: _Well(
-          key: ValueKey(key),
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 2,
-            children: [
-              Text(label, style: type.labelMedium),
-              Text(value, style: type.titleLarge.tabular),
-            ],
-          ),
-        ),
-      ),
-    );
-    final count = w.number(c.openTasks.length);
-    final hours = w.duration(c.totalMinutes(week));
-    final figures = [
-      figure('today-stat-tasks', w.openTasks, count),
-      figure('today-stat-hours', w.hoursThisWeek, hours),
-    ];
-    // The widest word a figure holds, with its padding.
-    double need(BuildContext ctx) {
-      double measure(String text, TextStyle style) => TextPainter.computeWidth(
-        text: TextSpan(text: text, style: style),
-        textDirection: Directionality.of(ctx),
-        textScaler: MediaQuery.textScalerOf(ctx),
-      );
-      return [
-            measure(w.openTasks, type.labelMedium),
-            measure(w.hoursThisWeek, type.labelMedium),
-            measure(count, type.titleLarge.tabular),
-            measure(hours, type.titleLarge.tabular),
-          ].reduce(math.max) +
-          28;
-    }
-
-    return FrostedCard(
-      key: const ValueKey('today-week'),
-      child: _Fill(
-        spacing: 12,
-        grow: 1,
-        children: [
-          LayoutBuilder(
-            // Side by side, each wrapping inside its own face; stacked only
-            // when enlarged type would cut one.
-            builder: (ctx, box) =>
-                MediaQuery.textScalerOf(ctx).scale(1) > 1 &&
-                    (box.maxWidth - 12) / 2 < need(ctx)
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12,
-                    children: [
-                      for (final f in figures) Row(children: [f]),
-                    ],
-                  )
-                : Row(spacing: 12, children: figures),
-          ),
-          _DayBars(
-            key: const ValueKey('today-chart'),
-            minutes: c.dailyMinutes(week),
-            days: [for (var i = 0; i < 7; i++) addDays(week, i)],
-            today: studyToday.weekday - 1,
-            words: w,
-            hue: t.hues.iris,
-            natural: beside ? 96 : 150,
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _tile(String key, String title, Widget body, {Widget? end}) =>
       FrostedCard(
         key: ValueKey(key),
@@ -612,130 +523,6 @@ extension _Today on _WorkspaceState {
       ),
     );
   }
-
-  Widget _teamTile() => _tile(
-    'today-team',
-    w.teamActivity,
-    Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, person) in team.indexed)
-          Builder(
-            builder: (_) {
-              final name = w.text(person.name), task = c.currentTask(person.id);
-              return _Line(
-                lead: FrostedMonogram(
-                  name,
-                  key: ValueKey('today-team-lead-${person.id}'),
-                  hue: glass.hue(i + 2),
-                  size: FrostedMarkSize.small,
-                ),
-                title: name,
-                meta: task == null ? w.notTracking : w.text(task.title),
-              );
-            },
-          ),
-      ],
-    ),
-  );
-
-  Widget _blocksTile() {
-    final blocks = c.todayBlocks;
-    return _tile(
-      'today-blocks',
-      w.timeBlocks,
-      blocks.isEmpty
-          ? Text(w.noBlocks, style: glass.textTheme.bodyMedium)
-          : _Timeline(
-              section: 'blocks',
-              label: w.timeBlocks,
-              stops: [
-                for (final e in blocks)
-                  (
-                    title: w.text(e.note),
-                    meta:
-                        '${c.projectName(e.project)}${_dot(w)}${w.duration(e.end - e.start)}',
-                    time: w.timeRange(e),
-                    hue: glass.hue(projectIndex(e.project)),
-                    current: false,
-                  ),
-              ],
-            ),
-    );
-  }
-
-  Widget _feedTile() => _tile(
-    'today-activity',
-    w.recentActivity,
-    StreamBuilder<DateTime>(
-      stream: c.ticks(const Duration(minutes: 1)),
-      initialData: c.repository.now(),
-      builder: (ctx, now) {
-        final large = largeText(ctx);
-        return c.data.activity.isEmpty
-            ? Text(w.noActivity, style: glass.textTheme.bodyMedium)
-            : FrostedTimeline(
-                key: const ValueKey('today-feed'),
-                entries: [
-                  for (final (i, e) in c.data.activity.indexed)
-                    FrostedTimelineEntry(
-                      title: Text(w.eventAction(e, c.personName(e.person))),
-                      // Large text sets the time under the subject: the kit
-                      // keeps it whole beside the words, which it would push
-                      // past the row's end.
-                      meta: Text(
-                        large
-                            ? '${w.text(e.subject)}\n${w.timeAgo(e.at, now.data!)}'
-                            : w.text(e.subject),
-                      ),
-                      time: large ? null : Text(w.timeAgo(e.at, now.data!)),
-                      hue: glass.hue(
-                        team.indexWhere((p) => p.id == e.person) + 2,
-                      ),
-                      current: i == 0,
-                    ),
-                ],
-              );
-      },
-    ),
-  );
-
-  Widget _laterTile() {
-    final later = c.laterThisWeek;
-    return _tile(
-      'today-later',
-      w.laterThisWeek,
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (later.isEmpty)
-            _Line(
-              lead: FrostedIconMark(
-                Icon(LucideIcons.calendarCheck),
-                size: FrostedMarkSize.small,
-                quiet: true,
-              ),
-              title: w.allClear,
-            ),
-          for (final task in later)
-            _Line(
-              lead: KeyedSubtree(
-                key: ValueKey('today-later-lead-${task.id}'),
-                child: projectMark(task.project),
-              ),
-              title: w.text(task.title),
-              meta: c.projectName(task.project),
-              end: Text(
-                w.weekday(task.due),
-                style: glass.textTheme.bodySmall.tabular,
-              ),
-              endFolds: true,
-              onPressed: () => open(task),
-            ),
-        ],
-      ),
-    );
-  }
 }
 
 /// A column whose [grow] child takes the height left when the column is
@@ -782,7 +569,6 @@ class _Line extends StatelessWidget {
     this.onPressed,
     this.checked,
     this.done = false,
-    this.endFolds = false,
     this.beside,
   });
   final Widget lead;
@@ -797,10 +583,6 @@ class _Line extends StatelessWidget {
   /// What [end] or [live] says to a screen reader, after the words.
   final String? spoken;
 
-  /// Whether large type folds [end] under the words, so the title keeps the
-  /// row's width.
-  final bool endFolds;
-
   /// In a list moved by grips, the width the list keeps beside the row: its
   /// fill runs over it, under the grip.
   final double? beside;
@@ -813,10 +595,6 @@ class _Line extends StatelessWidget {
     final t = context.frostedTheme, ink = t.colorScheme;
     final motion = FrostedMotion.of(context);
     final checked = this.checked;
-    final folds =
-        end != null &&
-        endFolds &&
-        MediaQuery.textScalerOf(context).scale(1) >= 1.6;
     // The list's own inset before its rows, and the grip at their end.
     final reach = beside == null
         ? null
@@ -868,11 +646,10 @@ class _Line extends StatelessWidget {
                     )
                   else if (meta != null)
                     Text(meta!, style: t.textTheme.bodyMedium),
-                  if (folds) end!,
                 ],
               ),
             ),
-            if (end != null && !folds) ...[const SizedBox(width: 12), end!],
+            if (end != null) ...[const SizedBox(width: 12), end!],
             if (checked != null) ...[
               const SizedBox(width: 12),
               // The check is the row's picture: the row is the control.
@@ -959,548 +736,6 @@ class _LiveMark extends StatelessWidget {
   }
 }
 
-typedef _Stop = ({
-  String title,
-  String meta,
-  String time,
-  FrostedHue hue,
-  bool current,
-});
-
-/// The look's timeline on Today's leading slot and in its rows' rhythm: a
-/// hairline down the slot's middle joining a dot in each moment's hue, the
-/// words after it on the title edge and the time at the row's end. The
-/// current moment's words stand a weight heavier.
-class _Timeline extends StatelessWidget {
-  const _Timeline({
-    required this.section,
-    required this.label,
-    required this.stops,
-  });
-  final String section, label;
-  final List<_Stop> stops;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme, type = t.textTheme;
-    const dot = 10.0;
-    final slot = _slotOf(context);
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: label,
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final under = _timesUnder(
-            context,
-            box.maxWidth,
-            [for (final stop in stops) (stop.title, stop.time)],
-            type.titleMedium.semibold,
-            type.bodySmall.tabular,
-          );
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, stop) in stops.indexed)
-                Semantics(
-                  container: true,
-                  label: [stop.title, stop.meta, stop.time].join(', '),
-                  selected: stop.current,
-                  excludeSemantics: true,
-                  child: CustomPaint(
-                    painter: _RailPainter(
-                      slot: slot,
-                      line: t.colorScheme.border,
-                      above: i > 0,
-                      below: i < stops.length - 1,
-                      clear: dot / 2 + 3,
-                      rtl: Directionality.of(context) == TextDirection.rtl,
-                    ),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 56),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Row(
-                          children: [
-                            SizedBox(
-                              width: slot,
-                              child: Center(
-                                child: SizedBox.square(
-                                  key: ValueKey('today-$section-lead-$i'),
-                                  dimension: dot,
-                                  child: DecoratedBox(
-                                    decoration: ShapeDecoration(
-                                      shape: const CircleBorder(),
-                                      color: _figure(stop.hue, .6),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: _slotGap),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    stop.title,
-                                    style: stop.current
-                                        ? type.titleMedium.semibold
-                                        : type.titleMedium,
-                                  ),
-                                  Text(stop.meta, style: type.bodyMedium),
-                                  if (under)
-                                    Text(
-                                      stop.time,
-                                      style: type.bodySmall.tabular,
-                                    ),
-                                ],
-                              ),
-                            ),
-                            if (!under) ...[
-                              const SizedBox(width: 12),
-                              Text(stop.time, style: type.bodySmall.tabular),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// Whether a timeline's times stand under its words: when a title would
-/// wrap only because its time stands beside it, every time goes under, so
-/// the rows keep one shape.
-bool _timesUnder(
-  BuildContext context,
-  double width,
-  Iterable<(String, String)> rows,
-  TextStyle title,
-  TextStyle time,
-) {
-  final scaler = MediaQuery.textScalerOf(context);
-  final direction = Directionality.of(context);
-  double measure(String text, TextStyle style) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: direction,
-      textScaler: scaler,
-      maxLines: 1,
-    )..layout();
-    final size = painter.width;
-    painter.dispose();
-    return size;
-  }
-
-  final words = width - _slotOf(context) - _slotGap;
-  return rows.any(
-    (row) => measure(row.$1, title) + 12 + measure(row.$2, time) > words,
-  );
-}
-
-class _RailPainter extends CustomPainter {
-  const _RailPainter({
-    required this.slot,
-    required this.line,
-    required this.above,
-    required this.below,
-    required this.clear,
-    required this.rtl,
-  });
-  final Color line;
-  final bool above, below, rtl;
-  final double slot, clear;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final x = (rtl ? size.width - slot / 2 : slot / 2).roundToDouble() + .5;
-    final mid = size.height / 2;
-    final paint = Paint()
-      ..color = line
-      ..strokeWidth = 1;
-    if (above) canvas.drawLine(Offset(x, 0), Offset(x, mid - clear), paint);
-    if (below) {
-      canvas.drawLine(Offset(x, mid + clear), Offset(x, size.height), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_RailPainter old) =>
-      old.slot != slot ||
-      old.line != line ||
-      old.above != above ||
-      old.below != below ||
-      old.clear != clear ||
-      old.rtl != rtl;
-}
-
-/// The week's days as pill bars of one hue's light: today's in its full light,
-/// the days before at less, the days to come a faint dot on the floor. Every
-/// day keeps its slot, its name centred under it: the short name while it
-/// fits, its letter when it doesn't. Unbounded, it stands [natural] tall;
-/// given a height, it fills it.
-class _DayBars extends StatefulWidget {
-  const _DayBars({
-    super.key,
-    required this.minutes,
-    required this.days,
-    required this.today,
-    required this.words,
-    required this.hue,
-    required this.natural,
-  });
-  final List<int> minutes;
-  final List<DateTime> days;
-  final int today;
-  final StintWords words;
-  final FrostedHue hue;
-  final double natural;
-
-  @override
-  State<_DayBars> createState() => _DayBarsState();
-}
-
-class _DayBarsState extends State<_DayBars>
-    with SingleTickerProviderStateMixin {
-  late final grow = AnimationController(vsync: this, value: 1);
-  late List<double> from = _values, to = _values;
-  List<double> get _values => [for (final m in widget.minutes) m / 60];
-
-  @override
-  void didUpdateWidget(_DayBars old) {
-    super.didUpdateWidget(old);
-    if (!listEquals(old.minutes, widget.minutes)) {
-      final motion = FrostedMotion.of(context);
-      from = [
-        for (var i = 0; i < 7; i++)
-          lerpDouble(from[i], to[i], motion.curve.transform(grow.value))!,
-      ];
-      to = _values;
-      grow
-        ..duration = motion.slow
-        ..forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    grow.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme, w = widget.words;
-    final scaler = MediaQuery.textScalerOf(context);
-    final style = t.textTheme.labelSmall;
-    final motion = FrostedMotion.of(context);
-    const inset = EdgeInsets.fromLTRB(10, 14, 10, 10);
-    return LayoutBuilder(
-      builder: (ctx, box) {
-        final slot = (box.maxWidth - inset.horizontal - 2) / 7;
-        double measure(String text) => TextPainter.computeWidth(
-          text: TextSpan(text: text, style: style),
-          textDirection: Directionality.of(ctx),
-          textScaler: scaler,
-        );
-        final narrow = widget.days.any(
-          (d) => measure(w.weekdayShort(d)) > slot - 6,
-        );
-        final labels = [
-          for (final d in widget.days)
-            narrow ? w.weekdayNarrow(d) : w.weekdayShort(d),
-        ];
-        final height = box.hasBoundedHeight
-            ? box.maxHeight
-            : widget.natural * scaler.scale(1).clamp(1.0, 1.4);
-        return Semantics(
-          container: true,
-          label: [
-            w.hoursThisWeek,
-            for (var i = 0; i < 7; i++)
-              '${w.weekday(widget.days[i])} ${w.duration(widget.minutes[i])}',
-          ].join(', '),
-          excludeSemantics: true,
-          child: SizedBox(
-            height: height,
-            child: _Well(
-              padding: inset,
-              child: AnimatedBuilder(
-                animation: grow,
-                builder: (_, _) {
-                  final values = [
-                    for (var i = 0; i < 7; i++)
-                      lerpDouble(
-                        from[i],
-                        to[i],
-                        motion.curve.transform(grow.value),
-                      )!,
-                  ];
-                  final top = values.fold<double>(1, math.max);
-                  // Each day a slot of its own, its mark over its name, so
-                  // the two share a centre in either direction.
-                  return Row(
-                    children: [
-                      for (var i = 0; i < 7; i++)
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: 8,
-                            children: [
-                              Expanded(
-                                child: CustomPaint(
-                                  key: ValueKey('today-day-slot-$i'),
-                                  size: Size.infinite,
-                                  painter: _BarPainter(
-                                    hue: widget.hue,
-                                    floor: t.colorScheme.border,
-                                    empty: t.colorScheme.textTertiary,
-                                    value: values[i],
-                                    top: top,
-                                    lit: i == widget.today,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                labels[i],
-                                key: ValueKey('today-day-label-$i'),
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                style: i == widget.today
-                                    ? style.copyWith(
-                                        color: t.colorScheme.textPrimary,
-                                        fontWeight: FontWeight.w700,
-                                      )
-                                    : style,
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// One day's mark: a pill bar of the hue's light (today's in full, the days
-/// before at half) or, with nothing logged, a faint dot, over its share of
-/// the floor's hairline.
-class _BarPainter extends CustomPainter {
-  const _BarPainter({
-    required this.hue,
-    required this.floor,
-    required this.empty,
-    required this.value,
-    required this.top,
-    required this.lit,
-  });
-  final FrostedHue hue;
-  final Color floor, empty;
-  final double value, top;
-  final bool lit;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final bar = math.min(size.width * .46, 22.0);
-    final cx = size.width / 2;
-    canvas.drawLine(
-      Offset(0, size.height - .5),
-      Offset(size.width, size.height - .5),
-      Paint()..color = floor,
-    );
-    if (value <= 0) {
-      canvas.drawCircle(
-        Offset(cx, size.height - 4),
-        2.5,
-        Paint()..color = empty.withValues(alpha: .45),
-      );
-      return;
-    }
-    final h = math.max(bar, (size.height - 2) * value / top);
-    final rect = Rect.fromLTWH(cx - bar / 2, size.height - 2 - h, bar, h);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, Radius.circular(bar / 2)),
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: lit
-              ? [_figure(hue, .8), hue.foreground]
-              : [_figure(hue, .55), _figure(hue, .6)],
-        ).createShader(rect),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_BarPainter old) =>
-      old.hue != hue ||
-      old.floor != floor ||
-      old.empty != empty ||
-      old.value != value ||
-      old.top != top ||
-      old.lit != lit;
-}
-
-/// Tiles side by side on the page's columns. Each is laid out at its column's
-/// width, and with [even] all of them then take the tallest one's height, so a
-/// row of tiles shares a top and a foot. A tile given that height can hand the
-/// slack to a part of its own (the timer's words, the week's days).
-class _EvenRow extends MultiChildRenderObjectWidget {
-  const _EvenRow({
-    required this.flex,
-    required this.gap,
-    this.even = true,
-    required super.children,
-  });
-  final List<int> flex;
-  final double gap;
-  final bool even;
-
-  @override
-  _RenderEvenRow createRenderObject(BuildContext context) =>
-      _RenderEvenRow(flex, gap, even, Directionality.of(context));
-
-  // A card given the row's height lays out as its own boundary, so a card
-  // that grows (a new time block) never tells the row. Each rebuild of the
-  // page measures the row again.
-  @override
-  void updateRenderObject(BuildContext context, _RenderEvenRow row) => row
-    ..flex = flex
-    ..gap = gap
-    ..even = even
-    ..direction = Directionality.of(context)
-    ..markNeedsLayout();
-}
-
-class _EvenRowData extends ContainerBoxParentData<RenderBox> {}
-
-class _RenderEvenRow extends RenderBox
-    with
-        ContainerRenderObjectMixin<RenderBox, _EvenRowData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _EvenRowData> {
-  _RenderEvenRow(this._flex, this._gap, this._even, this._direction);
-
-  List<int> _flex;
-  set flex(List<int> value) {
-    if (listEquals(value, _flex)) return;
-    _flex = value;
-    markNeedsLayout();
-  }
-
-  double _gap;
-  set gap(double value) {
-    if (value == _gap) return;
-    _gap = value;
-    markNeedsLayout();
-  }
-
-  bool _even;
-  set even(bool value) {
-    if (value == _even) return;
-    _even = value;
-    markNeedsLayout();
-  }
-
-  TextDirection _direction;
-  set direction(TextDirection value) {
-    if (value == _direction) return;
-    _direction = value;
-    markNeedsLayout();
-  }
-
-  @override
-  void setupParentData(RenderBox child) {
-    if (child.parentData is! _EvenRowData) child.parentData = _EvenRowData();
-  }
-
-  List<double> _widths(double width) {
-    final total = _flex.fold<int>(0, (a, b) => a + b);
-    final room = width - _gap * (_flex.length - 1);
-    // Whole pixels, so a tile's edge never lands between two.
-    final widths = [for (final f in _flex) (room * f / total).floorToDouble()];
-    widths[0] += room - widths.fold<double>(0, (a, b) => a + b);
-    return widths;
-  }
-
-  @override
-  double computeMinIntrinsicHeight(double width) {
-    final widths = _widths(width);
-    var tallest = 0.0, i = 0;
-    for (var child = firstChild; child != null; child = childAfter(child)) {
-      tallest = math.max(tallest, child.getMinIntrinsicHeight(widths[i++]));
-    }
-    return tallest;
-  }
-
-  @override
-  double computeMaxIntrinsicHeight(double width) =>
-      computeMinIntrinsicHeight(width);
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) {
-    final widths = _widths(constraints.maxWidth);
-    var tallest = 0.0, i = 0;
-    for (var child = firstChild; child != null; child = childAfter(child)) {
-      tallest = math.max(
-        tallest,
-        child.getDryLayout(BoxConstraints.tightFor(width: widths[i++])).height,
-      );
-    }
-    return constraints.constrain(Size(constraints.maxWidth, tallest));
-  }
-
-  @override
-  void performLayout() {
-    final width = constraints.maxWidth;
-    final widths = _widths(width);
-    var tallest = 0.0, i = 0;
-    for (var child = firstChild; child != null; child = childAfter(child)) {
-      child.layout(
-        BoxConstraints.tightFor(width: widths[i++]),
-        parentUsesSize: true,
-      );
-      tallest = math.max(tallest, child.size.height);
-    }
-    var x = 0.0;
-    i = 0;
-    for (var child = firstChild; child != null; child = childAfter(child)) {
-      if (_even) {
-        child.layout(
-          BoxConstraints.tightFor(width: widths[i], height: tallest),
-          parentUsesSize: true,
-        );
-      }
-      (child.parentData! as _EvenRowData).offset = Offset(
-        _direction == TextDirection.rtl ? width - x - widths[i] : x,
-        0,
-      );
-      x += widths[i++] + _gap;
-    }
-    size = constraints.constrain(Size(width, tallest));
-  }
-
-  @override
-  void paint(PaintingContext context, Offset offset) =>
-      defaultPaint(context, offset);
-
-  @override
-  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
-      defaultHitTestChildren(result, position: position);
-}
-
 /// A figure's well: the look's recessed glass pressed into its card, a step
 /// darker than it with a shade along its top inside edge. No rim of its own:
 /// a well is cut into the card, not a pane laid on it.
@@ -1516,10 +751,6 @@ class _Well extends StatelessWidget {
     child: child,
   );
 }
-
-/// A hue's mark as a figure: [ink] of the way from its pastel to its ink.
-Color _figure(FrostedHue hue, double ink) =>
-    Color.lerp(hue.a, hue.foreground, ink)!;
 
 /// The mark between two facts on one line: a middle dot, or in Arabic the
 /// comma, as a dot beside Arabic figures reads as a zero.
@@ -1540,4 +771,253 @@ class _RenderWholeWords extends RenderProxyBox {
   @override
   double computeMaxIntrinsicWidth(double height) =>
       super.computeMinIntrinsicWidth(height);
+}
+
+/// The questions nobody has answered, each to be answered on the spot.
+class _NeedsYou extends StatelessWidget {
+  const _NeedsYou();
+
+  @override
+  Widget build(BuildContext context) {
+    final needs = context.crew.needs;
+    return _Section(
+      title: 'Needs you',
+      trailing: needs.isEmpty
+          ? null
+          : FrostedCounter.number(
+              needs.length,
+              textStyle: context.type.bodyLarge.copyWith(
+                color: context.ink.textSecondary,
+              ),
+            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FrostedAnimatedRows<Need>(
+            items: needs,
+            keyOf: (need) => need.id,
+            itemBuilder: (context, need) => _NeedRow(
+              need,
+              first: needs.isEmpty || needs.first.id == need.id,
+              last: needs.isEmpty || needs.last.id == need.id,
+            ),
+          ),
+          if (needs.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 10),
+              child: _Settled('Nothing needs you right now'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What an agent asks, in its words or by the task it came back with.
+String _askOf(BuildContext context, Need need) {
+  final c = context.crew.c;
+  return switch (need) {
+    TaskNeed(:final task) => c.words.text(task.title),
+    CardNeed(:final message) => switch (message.card!) {
+      CardKind.names => 'Keep three new plant names?',
+      CardKind.print => 'Send the guide to the printer?',
+      CardKind.intro => 'Keep the shorter introduction?',
+      CardKind.brief => 'Keep the shorter brief?',
+      CardKind.plan => 'Add these tasks?',
+      CardKind.entries => 'Two entries without a project',
+      CardKind.reminder => 'Send this reminder?',
+      _ => 'Have a look?',
+    },
+  };
+}
+
+class _NeedRow extends StatelessWidget {
+  const _NeedRow(this.need, {required this.first, required this.last});
+  final Need need;
+  final bool first, last;
+
+  @override
+  Widget build(BuildContext context) {
+    final crew = context.crew, need = this.need, phone = context.isPhone;
+    final talk = switch (need) {
+      CardNeed(:final talk) => talk,
+      TaskNeed(:final task) => crew.roomOf(task.project),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!first) const _Hairline(),
+        Padding(
+          padding: EdgeInsets.only(top: first ? 10 : 16, bottom: last ? 2 : 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 12,
+                children: [
+                  _Face(need.agent),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 1,
+                      children: [
+                        Text(
+                          _askOf(context, need),
+                          style: context.type.titleMedium,
+                        ),
+                        _Facts([
+                          crew.shortName(need.agent),
+                          // A chat is called by the agent's own name.
+                          if (talk.isRoom) crew.titleOf(talk),
+                          crew.stamp(need.at),
+                        ]),
+                      ],
+                    ),
+                  ),
+                  FrostedTooltip(
+                    message: 'Open the talk',
+                    child: FrostedIconButton(
+                      const Icon(LucideIcons.messagesSquare),
+                      size: FrostedIconButtonSize.small,
+                      semanticLabel: 'Open the talk in ${crew.titleOf(talk)}',
+                      onPressed: () => switch (talk.project) {
+                        final project? => context.host.openRoom(project),
+                        null => context.host.openTalk(talk.id),
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: phone ? 0 : 48,
+                  top: 14,
+                ),
+                child: _NeedBody(need),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The question itself with its answers: a card from a talk, or what an agent
+/// came back with.
+class _NeedBody extends StatelessWidget {
+  const _NeedBody(this.need, {this.onDone});
+  final Need need;
+
+  /// Called once a task was accepted.
+  final VoidCallback? onDone;
+
+  @override
+  Widget build(BuildContext context) => switch (need) {
+    CardNeed(:final message) => _MessageCard(message, bare: true),
+    TaskNeed(:final task) => Builder(
+      builder: (context) {
+        final crew = context.crew, outcome = crew.outcomeOf(task);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            Text(outcome.words, style: context.type.bodyLarge),
+            FrostedButton(
+              size: FrostedButtonSize.small,
+              onPressed: () {
+                crew.accept(task);
+                FrostedToast.show(
+                  context,
+                  Text(outcome.done),
+                  actionLabel: Text(crew.c.words.undo),
+                  onAction: () => crew.reopen(task),
+                );
+                onDone?.call();
+              },
+              child: Text(outcome.button),
+            ),
+          ],
+        );
+      },
+    ),
+  };
+}
+
+/// Everybody at work right now, people and agents in one list; a press opens
+/// what they are at.
+class _AtWorkNow extends StatelessWidget {
+  const _AtWorkNow();
+
+  @override
+  Widget build(BuildContext context) {
+    final crew = context.crew, c = crew.c, w = c.words, now = crew.atWork;
+    return _Section(
+      title: 'At work now',
+      child: FrostedAnimatedRows<AtWork>(
+        items: now,
+        keyOf: (n) => n.who,
+        itemBuilder: (context, n) {
+          final task = c.data.tasks.firstWhere((t) => t.id == n.task);
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            child: FrostedPressable(
+              radius: FrostedCorners.r12,
+              ringInsets: const EdgeInsets.symmetric(
+                horizontal: -8,
+                vertical: -5,
+              ),
+              ringInside: true,
+              role: FrostedPressRole.link,
+              semanticLabel:
+                  '${c.personName(n.who)}: ${w.text(task.title)}, '
+                  '${c.projectName(task.project)}',
+              onPressed: () => context.host.open(task),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 12,
+                children: [
+                  _Face(n.who),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 1,
+                      children: [
+                        Text(w.text(task.title), style: context.rowStyle),
+                        _Facts([
+                          crew.shortName(n.who),
+                          c.projectName(task.project),
+                          if (n.of case final of?) '${n.done} of $of',
+                        ]),
+                        if (n.of case final of?)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 7, bottom: 3),
+                            child: FrostedMeter(
+                              n.done! / of,
+                              size: FrostedMeterSize.small,
+                              hue: _hueOf(context, n.who),
+                              label: w.text(task.title),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  ValueListenableBuilder(
+                    valueListenable: crew.seconds,
+                    builder: (context, _, _) => Text(
+                      w.duration(
+                        math.max(1, crew.now.difference(n.since).inMinutes),
+                      ),
+                      style: context.type.bodySmall.tabular,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
 }

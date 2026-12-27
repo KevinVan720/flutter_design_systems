@@ -8,6 +8,7 @@ export 'src/assistant_page.dart';
 export 'src/assistant_words.dart';
 export 'src/attachments.dart';
 export 'src/controller.dart';
+export 'src/crew.dart';
 export 'src/files.dart';
 export 'src/fit.dart';
 export 'src/focus.dart';

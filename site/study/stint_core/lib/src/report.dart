@@ -3,7 +3,6 @@ import 'dart:math' show max;
 import 'package:ui_core/ui_core.dart' show RawChartPoint, RawChartSeries;
 
 import 'controller.dart';
-import 'fixtures.dart';
 import 'models.dart';
 
 /// The open week as the Time page's parts read it: its figures, the values
@@ -61,7 +60,9 @@ extension StintReport on StintController {
   List<RawChartSeries> get estimateSeries {
     final measured = measuredTasks;
     if (measured.isEmpty) return const [];
-    final shown = projects.where((p) => measured.any((t) => t.project == p.id));
+    final shown = this.projects.where(
+      (p) => measured.any((t) => t.project == p.id),
+    );
     return [
       for (final p in shown)
         RawChartSeries(

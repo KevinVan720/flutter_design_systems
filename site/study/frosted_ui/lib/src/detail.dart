@@ -13,11 +13,34 @@ class _EditorState extends State<_Editor> {
   StintWords get w => c.words;
   late final title = TextEditingController(text: w.text(c.draft!.task.title)),
       notes = TextEditingController(text: w.text(c.draft!.task.notes));
+
+  /// Saves what was changed, a moment after the last change.
+  Timer? _saves;
+
   @override
   void dispose() {
+    _saves?.cancel();
     title.dispose();
     notes.dispose();
     super.dispose();
+  }
+
+  void _edit(TaskDraft d, Task task) {
+    d.edit(task);
+    _keep(d);
+  }
+
+  /// A task there already keeps every change by itself; a new one waits for
+  /// its button.
+  void _keep(TaskDraft d) {
+    if (d.isNew) return;
+    _saves?.cancel();
+    _saves = Timer(const Duration(milliseconds: 600), () {
+      final open = c.draft;
+      if (open?.task.id == widget.id && open!.dirty && open.errors(w).isEmpty) {
+        c.saveTask();
+      }
+    });
   }
 
   Widget _comments() {
@@ -57,14 +80,7 @@ class _EditorState extends State<_Editor> {
   );
 
   Future<void> close() async {
-    if (await widget.host.mayLeave() && mounted) c.openTask(null);
-  }
-
-  /// Up from the task, as its breadcrumb goes: to Projects, or with
-  /// [project] to that project's page.
-  Future<void> up([String? project]) async {
-    if (!await widget.host.mayLeave() || !mounted) return;
-    project == null ? c.navigate(Place.projects) : c.showProject(project);
+    if (await widget.host.mayLeave() && mounted) widget.host.leaveTask();
   }
 
   /// A file's thumbnail, and while it is on its way, how far it has got over it.
@@ -223,275 +239,355 @@ class _EditorState extends State<_Editor> {
       if (d == null) return const SizedBox.shrink();
       return ListenableBuilder(
         listenable: d,
-        builder: (ctx, _) {
-          final task = d.task,
-              errors = d.submitted ? d.errors(w) : const <String, String>{};
-          final theme = ctx.frostedTheme;
-          final unread = c.unread(d.task.id);
-          final wide = MediaQuery.sizeOf(ctx).width >= 600;
-          final commenting = !d.isNew && c.taskView == TaskView.comments;
-          return PopScope<Object?>(
-            canPop: false,
-            onPopInvokedWithResult: (didPop, _) {
-              if (!didPop) close();
-            },
-            // Beside the list the task is a pane of its own: its title on the
-            // line of the list's, its close at the bar's end. A phone pushes
-            // it, the way back at the bar's start.
-            child: RawRoutePresentationScope(
-              presentation: wide
-                  ? RawRoutePresentation.root
-                  : RawRoutePresentation.pushed,
-              child: _Page(
-                topBar: FrostedAppBar(
-                  title: Text(d.isNew ? w.newTask : w.taskDetail),
-                  leading: wide
-                      ? null
-                      : _IconAct(
-                          icon: LucideIcons.chevronLeftDir,
-                          label: w.back,
-                          act: close,
-                        ),
-                  actions: [
-                    if (wide)
-                      _IconAct(icon: LucideIcons.x, label: w.close, act: close),
-                  ],
-                ),
-                body: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 16,
-                  children: [
-                    if (!d.isNew && wide)
-                      FrostedBreadcrumb(
-                        semanticLabel: w.breadcrumb,
-                        items: [
-                          FrostedBreadcrumbItem(
-                            Text(w.projects),
-                            onPressed: up,
-                          ),
-                          FrostedBreadcrumbItem(
-                            Text(c.projectName(d.original.project)),
-                            onPressed: () => up(d.original.project),
-                          ),
-                          FrostedBreadcrumbItem(Text(w.text(d.original.title))),
-                        ],
-                      ),
-                    if (!d.isNew)
-                      FrostedTabBar(
-                        selectedIndex: c.taskView.index,
-                        expand: true,
-                        onChanged: (i) => c.showTask(TaskView.values[i]),
-                        tabs: [Text(w.details), Text(w.comments)],
-                        badges: {
-                          if (unread > 0)
-                            1: FrostedBadge(
-                              unread,
-                              label: w.unreadCount(unread),
-                            ),
-                        },
-                      ),
-                    if (commenting)
-                      _comments()
-                    else ...[
-                      FrostedCard.record(
-                        hue: theme.hue(widget.host.projectIndex(task.project)),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 14,
-                          children: [
-                            Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: _Tag(task.id),
-                            ),
-                            FrostedTextField(
-                              labelText: w.title,
-                              controller: title,
-                              minLines: 1,
-                              maxLines: 3,
-                              textInputAction: TextInputAction.done,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.singleLineFormatter,
-                              ],
-                              errorText: errors['title'],
-                              onChanged: (v) => d.title(v, w.language),
-                            ),
-                            Semantics(
-                              container: true,
-                              child: FrostedTextArea(
-                                labelText: w.notes,
-                                controller: notes,
-                                errorText: errors['notes'],
-                                minLines: 3,
-                                maxLines: 9,
-                                onChanged: (v) => d.notes(v, w.language),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      FrostedCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 16,
-                          children: [
-                            LayoutBuilder(
-                              builder: (context, bounds) {
-                                final project = FrostedCombobox<String>(
-                                  labelText: w.project,
-                                  options: [for (final p in projects) p.id],
-                                  displayStringForOption: c.projectName,
-                                  value: task.project,
-                                  requireSelection: true,
-                                  errorText: errors['project'],
-                                  onSelected: (p) =>
-                                      d.edit(task.copyWith(project: p)),
-                                );
-                                final assignee = FrostedCombobox<String>(
-                                  labelText: w.assignee,
-                                  hintText: w.selectPerson,
-                                  options: [
-                                    for (final person in team) person.id,
-                                  ],
-                                  displayStringForOption: c.personName,
-                                  value: task.assignee,
-                                  errorText: errors['assignee'],
-                                  onSelected: (p) =>
-                                      d.edit(task.copyWith(assignee: p)),
-                                );
-                                // The form can be a narrow pane inside a desktop window.
-                                if (bounds.maxWidth /
-                                        MediaQuery.textScalerOf(context)
-                                            .scale(1) >=
-                                    520) {
-                                  return Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    spacing: 16,
-                                    children: [
-                                      Expanded(child: project),
-                                      Expanded(child: assignee),
-                                    ],
-                                  );
-                                }
-                                return Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  spacing: 16,
-                                  children: [project, assignee],
-                                );
-                              },
-                            ),
-                            FrostedDateField(
-                              labelText: w.due,
-                              value: task.due,
-                              firstDate: DateTime(2020),
-                              lastDate: DateTime(2040, 12, 31),
-                              onChanged: (chosen) {
-                                if (mounted && identical(d, c.draft)) {
-                                  d.setDue(chosen);
-                                }
-                              },
-                            ),
-                            FrostedFormField(
-                              labelText: w.estimate,
-                              errorText: errors['estimate'],
-                              child: FrostedNumberField(
-                                value: task.estimate.clamp(5, 480),
-                                min: 5,
-                                max: 480,
-                                step: 5,
-                                labelText: w.estimate,
-                                onChanged: (v) =>
-                                    d.edit(task.copyWith(estimate: v)),
-                              ),
-                            ),
-                            FrostedFormField(
-                              labelText: w.priority,
-                              child: FrostedSegmentedButton<Priority>(
-                                label: w.priority,
-                                value: task.priority,
-                                fill: true,
-                                segments: [
-                                  for (final p in Priority.values)
-                                    FrostedButtonSegment(
-                                      p,
-                                      Text(w.priorityName(p)),
-                                    ),
-                                ],
-                                onChanged: (v) =>
-                                    d.edit(task.copyWith(priority: v)),
-                              ),
-                            ),
-                            FrostedFormField(
-                              labelText: w.labels,
-                              // A group: each chip keeps its own node.
-                              mergeSemantics: false,
-                              child: RawChipGroup(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: [
-                                  for (final l in Label.values)
-                                    FrostedChip(
-                                      Text(w.labelName(l)),
-                                      selected: task.labels.contains(l),
-                                      onPressed: () => d.toggle(l),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      FrostedSettingsGroup(
-                        children: [
-                          // A yes-or-no setting in a settings group is a
-                          // switch row here, as Reminder beside it is.
-                          FrostedSwitchRow(
-                            label: Text(w.done),
-                            value: task.done,
-                            onChanged: (v) => d.edit(task.copyWith(done: v)),
-                          ),
-                          FrostedSwitchRow(
-                            label: Text(w.reminder),
-                            value: task.reminder,
-                            onChanged: (v) =>
-                                d.edit(task.copyWith(reminder: v)),
-                          ),
-                          if (task.reminder)
-                            _TimeRow(
-                              label: w.reminderTime,
-                              minute: task.reminderMinute,
-                              words: w,
-                              changed: (v) =>
-                                  d.edit(d.task.copyWith(reminderMinute: v)),
-                            ),
-                        ],
-                      ),
-                      if (!d.isNew) ...[
-                        _attachments(d.original, phone: !wide),
-                        _facts(d.original),
-                      ],
-                    ],
-                  ],
-                ),
-                footer: commenting
-                    ? _writeComment()
-                    : FrostedTooltip(
-                        message: widget.host.shortcut(LogicalKeyboardKey.keyS),
-                        child: FrostedButton(
-                          icon: Icon(LucideIcons.check),
-                          expand: true,
-                          onPressed: d.dirty ? widget.host.save : null,
-                          child: Text(w.save),
-                        ),
-                      ),
-              ),
-            ),
-          );
-        },
+        builder: (ctx, _) => LayoutBuilder(
+          builder: (ctx, box) => _page(
+            ctx,
+            d,
+            // Over the board there is room for its facts beside the task.
+            wide: box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 860,
+          ),
+        ),
       );
     },
   );
+
+  Widget _page(BuildContext ctx, TaskDraft d, {required bool wide}) {
+    final phone = ctx.isPhone;
+    final unread = c.unread(d.task.id);
+    // Side by side the talk stands under the task: no second view.
+    final commenting = !d.isNew && !wide && c.taskView == TaskView.comments;
+    final task = d.task;
+    final views = !d.isNew && !wide;
+    return PopScope<Object?>(
+      // Nothing to lose, a finger from the edge takes the page out.
+      canPop: !d.isNew || !d.dirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) close();
+      },
+      // Beside the list the task is a pane of its own: its title on the line
+      // of the list's, its close at the bar's end. A phone pushes it, the way
+      // back at the bar's start.
+      child: RawRoutePresentationScope(
+        presentation: phone
+            ? RawRoutePresentation.pushed
+            : RawRoutePresentation.root,
+        child: _Page(
+          topBar: FrostedAppBar(
+            title: Text(d.isNew ? w.newTask : w.taskDetail),
+            leading: phone
+                ? _IconAct(
+                    icon: LucideIcons.chevronLeftDir,
+                    label: w.back,
+                    act: close,
+                  )
+                : null,
+            actions: [
+              if (!d.isNew)
+                phone
+                    ? _IconAct(
+                        icon: task.done
+                            ? LucideIcons.rotateCcw
+                            : LucideIcons.check,
+                        label: task.done ? w.reopen : w.complete,
+                        act: () => _finish(d),
+                      )
+                    : FrostedButton.glass(
+                        icon: Icon(
+                          task.done ? LucideIcons.rotateCcw : LucideIcons.check,
+                        ),
+                        onPressed: () => _finish(d),
+                        child: Text(task.done ? w.reopen : w.complete),
+                      ),
+              if (!phone)
+                _IconAct(icon: LucideIcons.x, label: w.close, act: close),
+            ],
+          ),
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: [
+              if (views)
+                FrostedTabBar(
+                  selectedIndex: c.taskView.index,
+                  expand: true,
+                  onChanged: (i) => c.showTask(TaskView.values[i]),
+                  tabs: [Text(w.details), Text(w.comments)],
+                  badges: {
+                    if (unread > 0)
+                      1: FrostedBadge(unread, label: w.unreadCount(unread)),
+                  },
+                ),
+              if (commenting)
+                _comments()
+              else if (wide)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 20,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 16,
+                        children: [
+                          ..._work(d, phone: phone),
+                          if (!d.isNew) _talk(),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      width: 340,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 16,
+                        children: _about(d),
+                      ),
+                    ),
+                  ],
+                )
+              else ...[
+                ..._work(d, phone: phone, facts: _about(d)),
+              ],
+            ],
+          ),
+          footer: commenting
+              ? _writeComment()
+              : d.isNew
+              ? FrostedButton(
+                  icon: const Icon(LucideIcons.check),
+                  expand: true,
+                  onPressed: d.dirty ? _create : null,
+                  child: const Text('Create task'),
+                )
+              : null,
+        ),
+      ),
+    );
+  }
+
+  void _create() {
+    final task = c.draft?.task;
+    if (task == null || !c.saveTask()) return;
+    FrostedToast.show(context, Text('“${w.text(task.title)}” is on the list'));
+    widget.host.leaveTask();
+  }
+
+  /// Marks the task as done, or takes that back.
+  void _finish(TaskDraft d) {
+    final done = !d.task.done;
+    _saves?.cancel();
+    if (d.dirty && d.errors(w).isEmpty) c.saveTask();
+    c.changeTasks([d.task.id], done: done);
+    if (!done) return;
+    FrostedToast.show(
+      context,
+      Text('“${w.text(d.task.title)}” is done'),
+      actionLabel: Text(w.undo),
+      onAction: () => c.changeTasks([d.task.id], done: false),
+    );
+  }
+
+  /// The task itself: what its agent is at, its words and its files.
+  /// In one column its [facts] stand before the files.
+  List<Widget> _work(
+    TaskDraft d, {
+    required bool phone,
+    List<Widget> facts = const [],
+  }) {
+    final errors = d.submitted ? d.errors(w) : const <String, String>{};
+    return [
+      if (!d.isNew && _AgentOnIt.shows(c, d.original.id))
+        _AgentOnIt(d.original.id),
+      FrostedCard.record(
+        hue: context.frostedTheme.hue(widget.host.projectIndex(d.task.project)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 14,
+          children: [
+            FrostedTextField(
+              labelText: w.title,
+              controller: title,
+              minLines: 1,
+              maxLines: 3,
+              autofocus: d.isNew,
+              textInputAction: TextInputAction.done,
+              inputFormatters: [
+                FilteringTextInputFormatter.singleLineFormatter,
+              ],
+              errorText: errors['title'],
+              onChanged: (v) {
+                d.title(v, w.language);
+                _keep(d);
+              },
+            ),
+            Semantics(
+              container: true,
+              child: FrostedTextArea(
+                labelText: w.notes,
+                controller: notes,
+                errorText: errors['notes'],
+                minLines: 3,
+                maxLines: 9,
+                onChanged: (v) {
+                  d.notes(v, w.language);
+                  _keep(d);
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+      ...facts,
+      if (!d.isNew) _attachments(d.original, phone: phone),
+    ];
+  }
+
+  /// What was written about it, and the field to add to that.
+  Widget _talk() => _Section(
+    title: w.comments,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        if (c.thread(widget.id).isEmpty)
+          Text(w.noComments, style: context.quietStyle)
+        else
+          _comments(),
+        _writeComment(),
+      ],
+    ),
+  );
+
+  /// Who does it, for which project, until when and for how long.
+  List<Widget> _about(TaskDraft d) {
+    final errors = d.submitted ? d.errors(w) : const <String, String>{};
+    final task = d.task;
+    const minutes = [5, 10, 15, 30, 45, 60, 90, 120, 180, 240, 300, 360, 480];
+    return [
+      FrostedCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 16,
+          children: [
+            if (!d.isNew)
+              FrostedSelect<Stage>(
+                labelText: 'Stage',
+                value: c.crew.stageOf(d.original),
+                options: [
+                  for (final stage in Stage.values)
+                    if (stage != Stage.needsYou ||
+                        stage == c.crew.stageOf(d.original))
+                      FrostedSelectOption(stage, Text(_stageName(stage))),
+                ],
+                onChanged: (stage) {
+                  _saves?.cancel();
+                  if (d.dirty && d.errors(w).isEmpty) c.saveTask();
+                  widget.host.moveTo(c.draft!.task, stage);
+                },
+              ),
+            FrostedCombobox<String>(
+              labelText: w.assignee,
+              hintText: w.selectPerson,
+              options: _everybody,
+              displayStringForOption: c.personName,
+              value: task.assignee,
+              requireSelection: true,
+              errorText: errors['assignee'],
+              onSelected: (who) => _give(d, who),
+            ),
+            FrostedCombobox<String>(
+              labelText: w.project,
+              options: [for (final p in c.projects) p.id],
+              displayStringForOption: c.projectName,
+              value: task.project,
+              requireSelection: true,
+              errorText: errors['project'],
+              onSelected: (p) => _edit(d, d.task.copyWith(project: p)),
+            ),
+            FrostedDateField(
+              labelText: w.due,
+              value: task.due,
+              firstDate: DateTime(2020),
+              lastDate: DateTime(2040, 12, 31),
+              onChanged: (chosen) {
+                if (!mounted || !identical(d, c.draft)) return;
+                d.setDue(chosen);
+                _keep(d);
+              },
+            ),
+            FrostedSelect<int>(
+              labelText: 'Estimate',
+              value: task.estimate,
+              errorText: errors['estimate'],
+              options: [
+                for (final n in {...minutes, task.estimate}.toList()..sort())
+                  FrostedSelectOption(n, Text(w.duration(n))),
+              ],
+              onChanged: (n) => _edit(d, d.task.copyWith(estimate: n)),
+            ),
+            FrostedFormField(
+              labelText: w.priority,
+              child: FrostedSegmentedButton<Priority>(
+                label: w.priority,
+                value: task.priority,
+                fill: true,
+                segments: [
+                  for (final p in Priority.values)
+                    FrostedButtonSegment(p, Text(w.priorityName(p))),
+                ],
+                onChanged: (v) => _edit(d, d.task.copyWith(priority: v)),
+              ),
+            ),
+            FrostedFormField(
+              labelText: w.labels,
+              // A group: each chip keeps its own node.
+              mergeSemantics: false,
+              child: RawChipGroup(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final l in Label.values)
+                    FrostedChip(
+                      Text(w.labelName(l)),
+                      selected: task.labels.contains(l),
+                      onPressed: () {
+                        d.toggle(l);
+                        _keep(d);
+                      },
+                    ),
+                ],
+              ),
+            ),
+            _Lines([
+              FrostedSwitchRow(
+                label: Text(w.reminder),
+                value: task.reminder,
+                onChanged: (v) => _edit(d, d.task.copyWith(reminder: v)),
+              ),
+              if (task.reminder)
+                _TimeRow(
+                  label: w.reminderTime,
+                  minute: task.reminderMinute,
+                  words: w,
+                  changed: (v) => _edit(d, d.task.copyWith(reminderMinute: v)),
+                ),
+            ]),
+          ],
+        ),
+      ),
+      if (!d.isNew) _facts(d.original),
+    ];
+  }
+
+  /// Gives the task to [who]; an agent starts on it.
+  void _give(TaskDraft d, String who) {
+    if (d.isNew) {
+      d.edit(d.task.copyWith(assignee: who));
+    } else if (who != d.task.assignee) {
+      _saves?.cancel();
+      d.edit(d.task.copyWith(assignee: who));
+      if (d.errors(w).isEmpty && c.saveTask()) c.crew.give(c.draft!.task, who);
+    }
+  }
 }
 
 class _TimeRow extends StatelessWidget {
@@ -715,6 +811,70 @@ class _ViewerState extends State<_Viewer> {
             actions: phone ? const [] : [removeKey, closeKey],
           );
         },
+      ),
+    );
+  }
+}
+
+/// What the agent that does the task is at, or its question with the answers
+/// to it. Nothing for a person's task.
+class _AgentOnIt extends StatelessWidget {
+  const _AgentOnIt(this.id);
+  final String id;
+
+  /// Whether an agent is at the task [id], or came back with a question.
+  static bool shows(StintController c, String id) {
+    final task = c.data.tasks.where((t) => t.id == id).firstOrNull;
+    if (task == null || agentOf(task.assignee) == null) return false;
+    final stage = c.crew.stageOf(task);
+    return stage == Stage.working || stage == Stage.needsYou;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final crew = context.crew, host = context.host;
+    if (!shows(crew.c, id)) return const SizedBox.shrink();
+    final task = crew.c.data.tasks.firstWhere((t) => t.id == id);
+    final agent = agentOf(task.assignee)!, stage = crew.stageOf(task);
+    final need = stage == Stage.needsYou
+        ? crew.questionOf(id) ??
+              crew.needs
+                  .whereType<TaskNeed>()
+                  .where((need) => need.task.id == id)
+                  .firstOrNull
+        : null;
+    final asks = need != null;
+    return FrostedCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          Row(
+            spacing: 12,
+            children: [
+              _Face(agent.id),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      asks
+                          ? '${agent.name} has a question'
+                          : '${agent.name} is on it',
+                      style: context.type.titleMedium,
+                    ),
+                    if (crew.doingOf(id) case final doing?) _Facts([doing]),
+                  ],
+                ),
+              ),
+              FrostedWorkMark(
+                state: asks ? RawWorkState.needsYou : RawWorkState.working,
+              ),
+            ],
+          ),
+          if (need != null) _NeedBody(need, onDone: host.leaveTask),
+        ],
       ),
     );
   }

@@ -104,11 +104,32 @@ const teamRoles = <String, TeamText>{
 
 /// The minutes each teammate has logged this week so far. Maya's own come
 /// from her timesheet.
-const teammateWeek = <String, int>{
-  'sam': 25 * 60 + 30,
-  'noor': 21 * 60,
-  'inez': 27 * 60 + 45,
-  'leo': 17 * 60 + 45,
+final teammateWeek = <String, int>{
+  for (final MapEntry(:key, :value) in teammateDays.entries)
+    key: value.fold(0, (sum, day) => sum + day),
+};
+
+/// The same, day by day from Monday to Friday, the agents' too.
+const teammateDays = <String, List<int>>{
+  'sam': [465, 450, 480, 435, 75],
+  'noor': [420, 405, 450, 435, 56],
+  'inez': [480, 465, 450, 480, 143],
+  'leo': [300, 330, 315, 345, 50],
+  'quill': [12, 25, 18, 21, 18],
+  'tally': [8, 6, 9, 11, 18],
+  'pin': [5, 4, 6, 3, 5],
+};
+
+/// And by project, the largest first: a project's people add up to the last
+/// week of its plan ([ProjectPlan.logged]).
+const teammateProjects = <String, List<(String, int)>>{
+  'sam': [('guide', 1080), ('studio', 825)],
+  'noor': [('guide', 1126), ('workshops', 640)],
+  'inez': [('studio', 975), ('guide', 593), ('workshops', 450)],
+  'leo': [('guide', 1110), ('workshops', 230)],
+  'quill': [('guide', 73), ('workshops', 21)],
+  'tally': [('guide', 24), ('studio', 16), ('workshops', 12)],
+  'pin': [('guide', 11), ('studio', 9), ('workshops', 3)],
 };
 
 /// The workshops' brief with what it says twice taken out, line for line.
@@ -145,9 +166,9 @@ List<ProjectPlan> seedPlans() => [
     stage: ProjectStage.review,
     start: DateTime(2026, 10, 12),
     end: DateTime(2026, 11, 28),
-    budget: 80 * 60,
+    budget: 140 * 60,
     members: const ['maya', 'inez', 'sam'],
-    logged: const [360, 540, 720, 900, 960, 720],
+    logged: const [900, 1080, 1260, 1440, 1620, 1800],
     brief: const (
       'An open day in the studio, with a map to follow from room to room.\n'
           'Visitors walk the route, meet the team and see how the work is made.\n'
@@ -169,9 +190,11 @@ List<ProjectPlan> seedPlans() => [
     stage: ProjectStage.fieldwork,
     start: DateTime(2026, 9, 7),
     end: DateTime(2026, 12, 18),
-    budget: 160 * 60,
-    members: const ['sam', 'maya', 'leo', 'noor'],
-    logged: const [420, 540, 660, 720, 600, 780, 660, 720, 540, 600, 390],
+    budget: 680 * 60,
+    members: const ['leo', 'sam', 'noor', 'inez', 'maya'],
+    logged: const [
+      1200, 1500, 1800, 2100, 2400, 2700, 2700, 3000, 3300, 3600, 3909, //
+    ],
     brief: const (
       'A pocket guide to the plants and paths along the river.\n'
           'A foldout map shows the walking route, with a number at every stop.\n'
@@ -193,9 +216,9 @@ List<ProjectPlan> seedPlans() => [
     stage: ProjectStage.planning,
     start: DateTime(2026, 11, 2),
     end: DateTime(2027, 2, 26),
-    budget: 120 * 60,
+    budget: 420 * 60,
     members: const ['noor', 'inez', 'maya', 'leo', 'sam'],
-    logged: const [300, 360, 255],
+    logged: const [780, 1020, 1320],
     brief: const (
       'Six evening workshops for Northgate Arts Centre, from printing to clay.\n'
           'Each of the workshops is led by a guest tutor, and every guest tutor leads the workshop that was given to them.\n'
@@ -542,7 +565,87 @@ const _notes = <TeamText>[
   ),
 ];
 
-List<Task> seedTasks() => [..._planned(), ..._finished()];
+List<Task> seedTasks() => [..._planned(), ..._finished(), ..._withAgents()];
+
+/// The tasks the agents have, and one of them made.
+List<Task> _withAgents() => [
+  for (final (i, (title, notes, project, assignee, day, estimate, from, minute))
+      in const [
+        (
+          'Describe the pictures',
+          'All 36, for readers who can’t see them. One or two sentences each.',
+          'guide',
+          'quill',
+          1,
+          45,
+          'leo',
+          9 * 60 + 15,
+        ),
+        (
+          'Check the plant names',
+          'Against the county list of 2026.',
+          'guide',
+          'quill',
+          0,
+          15,
+          'leo',
+          9 * 60 + 12,
+        ),
+        (
+          'Send the guide to the printer',
+          'The 24 pages and the map, for the proof at Millrace Press.',
+          'guide',
+          'pin',
+          0,
+          15,
+          'inez',
+          9 * 60 + 40,
+        ),
+        (
+          'Add up November',
+          'Everyone’s hours on the Field guide, up to today.',
+          'guide',
+          'tally',
+          0,
+          10,
+          'maya',
+          9 * 60 + 50,
+        ),
+        (
+          'Set up a second table',
+          'By the entrance, for coats and bags.',
+          'studio',
+          'inez',
+          3,
+          30,
+          'pin',
+          -(7 * 60 + 28),
+        ),
+      ].indexed)
+    Task(
+      id: 'ST-${141 + i}',
+      title: TranslatedText.asEntered(title),
+      notes: TranslatedText.asEntered(notes),
+      project: project,
+      assignee: assignee,
+      due: addDays(studyToday, day),
+      estimate: estimate,
+      priority: Priority.normal,
+      labels: Set.unmodifiable({Label.review}),
+      done: false,
+      reminder: false,
+      reminderMinute: 9 * 60 + 30,
+      createdBy: from,
+      created: atMinute(
+        addDays(studyToday, minute < 0 ? -1 : 0),
+        minute < 0 ? minute + 1440 : minute,
+      ),
+      edited: atMinute(
+        addDays(studyToday, minute < 0 ? -1 : 0),
+        minute < 0 ? minute + 1440 : minute,
+      ),
+    ),
+];
 
 List<Task> _planned() => List.generate(_titles.length, (i) {
   final due = i == 38
@@ -821,11 +924,12 @@ List<Comment> seedComments() => [
     ),
 ];
 
+/// What each teammate's timer runs on, and the minute of the day it began.
 const teammateTimers = {
-  'sam': 'ST-102',
-  'noor': 'ST-103',
-  'inez': 'ST-104',
-  'leo': 'ST-105',
+  'sam': ('ST-102', 8 * 60 + 45),
+  'noor': ('ST-103', 9 * 60 + 4),
+  'inez': ('ST-104', 9 * 60 + 37),
+  'leo': ('ST-105', 9 * 60 + 10),
 };
 
 List<StudioEvent> seedActivity() => [

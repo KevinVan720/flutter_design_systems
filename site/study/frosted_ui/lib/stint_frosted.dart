@@ -1,9 +1,13 @@
+import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' show lerpDouble;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart';
+import 'package:frosted_ui/frosted_parts.dart'
+    show FrostedFocusRing, FrostedPresence;
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:stint_core/stint_core.dart';
@@ -12,12 +16,20 @@ import 'package:ui_core/ui_core.dart';
 import 'design/theme.dart';
 
 part 'src/workspace.dart';
-part 'src/assistant.dart';
+part 'src/side.dart';
+part 'src/crew_look.dart';
+part 'src/cards.dart';
+part 'src/pictures.dart';
+part 'src/talk.dart';
+part 'src/rooms.dart';
+part 'src/chats.dart';
 part 'src/today.dart';
 part 'src/tasks.dart';
+part 'src/stages.dart';
 part 'src/projects.dart';
 part 'src/detail.dart';
-part 'src/time_settings.dart';
+part 'src/time.dart';
+part 'src/settings.dart';
 part 'src/localizations.dart';
 part 'src/report.dart';
 
@@ -123,7 +135,11 @@ class _StintFrostedState extends State<StintFrosted> {
                     ): () =>
                         workspace.currentState?.save(),
                 },
-                child: child!,
+                child: _CrewScope(
+                  crew: c.crew,
+                  workspace: workspace,
+                  child: child!,
+                ),
               ),
             ),
           ),

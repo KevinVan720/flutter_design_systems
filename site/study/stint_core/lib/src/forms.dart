@@ -52,8 +52,8 @@ class TaskDraft extends ChangeNotifier {
   Map<String, String> errors(StintWords w) => {
     if (dueIncomplete) 'due': w.dateError,
     if (w.text(task.title).trim().isEmpty) 'title': w.titleError,
-    if (!projects.any((p) => p.id == task.project)) 'project': w.projectError,
-    if (!team.any((p) => p.id == task.assignee)) 'assignee': w.assigneeError,
+    if (task.project.isEmpty) 'project': w.projectError,
+    if (task.assignee.isEmpty) 'assignee': w.assigneeError,
     if (task.estimate < 5 || task.estimate > 480) 'estimate': w.estimateError,
   };
   bool validate(StintWords w) {
@@ -97,7 +97,7 @@ class EntryDraft extends ChangeNotifier {
       'start': w.startError
     else if (start < 0 || end >= 1440 || end <= start)
       'end': w.entryError,
-    if (!projects.any((p) => p.id == project)) 'project': w.projectError,
+    if (project.isEmpty) 'project': w.projectError,
     if (note.trim().isEmpty) 'note': w.noteError,
   };
   bool validate(StintWords w) {

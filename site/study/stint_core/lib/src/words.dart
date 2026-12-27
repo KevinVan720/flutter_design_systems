@@ -64,6 +64,7 @@ class StintWords {
   String get time => _w('Time', 'الوقت', '工时', 'Horas');
 
   String get assistant => _w('Assistant', 'المساعد', '助手', 'Asistente');
+  String get chats => _w('Chats', 'المحادثات', '聊天', 'Chats');
   String get settings => _w('Settings', 'الإعدادات', '设置', 'Ajustes');
 
   /// [settings] for a navigation slot too narrow for Arabic's 'الإعدادات'.
@@ -656,12 +657,12 @@ class StintWords {
       _w('Preferences', 'التفضيلات', '偏好设置', 'Preferencias');
 
   String place(Place value) =>
-      [today, tasks, projects, time, assistant, settings][value.index];
+      [today, tasks, projects, time, chats, settings][value.index];
 
   /// [place] where five names share a phone's width in a wide face: Arabic
   /// drops the article, all but today's, which needs it.
   String placeShort(Place value) => arabic
-      ? ['اليوم', 'مهام', 'مشاريع', 'وقت', 'مساعد', 'ضبط'][value.index]
+      ? ['اليوم', 'مهام', 'مشاريع', 'وقت', 'محادثات', 'ضبط'][value.index]
       : place(value);
   String priorityName(Priority p) => [low, normal, high][p.index];
   String labelName(Label l) => [planning, review, fieldwork][l.index];
@@ -671,7 +672,8 @@ class StintWords {
   String statusName(TaskStatus s) =>
       [all, open, _w('Done', 'مكتملة', '已完成', 'Completadas')][s.index];
   String sortName(TaskSort s) => [due, priority, title][s.index];
-  String layoutName(TaskLayout l) => [list, table][l.index];
+  String layoutName(TaskLayout l) =>
+      [_w('Board', 'اللوحة', '看板', 'Tablero'), list][l.index];
   String appearanceName(Appearance a) => [system, light, dark][a.index];
 
   /// [value] in the language's digits: Arabic-Indic in Arabic, and a decimal
@@ -1275,9 +1277,18 @@ class StintWords {
   String get takeTour =>
       _w('Take the tour', 'بدء الجولة', '开始导览', 'Hacer el recorrido');
 
-  /// The tour's steps over Today, a title and a line each: the timer, the
-  /// day's plan, the week and the commands key.
+  /// The tour's steps over Today, a title and a line each: what waits for an
+  /// answer, the timer, the day's plan and the search.
   List<(String, String)> get tour => [
+    (
+      _w('Needs you', 'بانتظار ردّك', '等你答复', 'Te necesita'),
+      _w(
+        'What an agent can’t settle by itself waits here. Answer it on the spot, or open the talk it comes from.',
+        'هنا ينتظر ما لا يستطيع الوكيل حسمه وحده. أجب مباشرة أو افتح المحادثة التي جاء منها.',
+        '助手无法自行决定的事会在这里等你。可以当场答复，也可以打开它所在的对话。',
+        'Aquí espera lo que un agente no puede resolver solo. Responde en el momento o abre la conversación de la que viene.',
+      ),
+    ),
     (
       _w('Track your time', 'سجّل وقتك', '记录工时', 'Registra tu tiempo'),
       _w(
@@ -1297,21 +1308,12 @@ class StintWords {
       ),
     ),
     (
-      _w('Your week', 'أسبوعك', '你的一周', 'Tu semana'),
-      _w(
-        'Open tasks and logged hours so far. Press one to see what’s behind it.',
-        'المهام المفتوحة والساعات المسجّلة حتى الآن. اضغط على أي منهما لعرض التفاصيل.',
-        '这里是目前未完成的任务和已记录的工时。点按任意一项，可查看详情。',
-        'Tareas pendientes y horas registradas hasta ahora. Pulsa una de las cifras para ver los detalles.',
-      ),
-    ),
-    (
       _w('Go anywhere', 'انتقل إلى أي مكان', '快速跳转', 'Ve a donde quieras'),
       _w(
-        'This key lists every place and command. The tour is there too, should you want it again.',
-        'يعرض هذا الزر كل الأماكن والأوامر، ومنها هذه الجولة إن أردتها مجددًا.',
-        '这个按钮列出所有页面和命令。想再看一遍导览，也可以从这里开始。',
-        'Este botón muestra todas las secciones y todos los comandos. El recorrido también está ahí, por si quieres repetirlo.',
+        'Search finds every place, task and talk, and asks an agent for you. The tour is there too, should you want it again.',
+        'يعثر البحث على كل مكان ومهمة ومحادثة، ويسأل وكيلًا نيابة عنك. والجولة هناك أيضًا إن أردتها مجددًا.',
+        '搜索可以找到所有页面、任务和对话，也能替你询问助手。想再看一遍导览，也可以从这里开始。',
+        'La búsqueda encuentra cualquier sección, tarea o conversación, y pregunta a un agente por ti. El recorrido también está ahí, por si quieres repetirlo.',
       ),
     ),
   ];

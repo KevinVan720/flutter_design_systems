@@ -1,17 +1,19 @@
 part of '../stint_frosted.dart';
 
-const _places = [
-  LucideIcons.sunMedium,
-  LucideIcons.listChecks,
-  LucideIcons.folderKanban,
-  LucideIcons.clock3,
-  LucideIcons.sparkles,
-  LucideIcons.settings,
-];
+const _placeIcons = {
+  Place.today: LucideIcons.sunMedium,
+  Place.tasks: LucideIcons.listChecks,
+  Place.projects: LucideIcons.folderKanban,
+  Place.time: LucideIcons.clock3,
+  Place.chats: LucideIcons.messagesSquare,
+  Place.settings: LucideIcons.settings,
+};
 const _projectIcons = [
   LucideIcons.panelsTopLeft,
   LucideIcons.bookOpen,
   LucideIcons.shapes,
+  LucideIcons.signpost,
+  LucideIcons.printer,
 ];
 
 class _WorkspaceState extends State<_Workspace> {
@@ -21,26 +23,45 @@ class _WorkspaceState extends State<_Workspace> {
   final search = TextEditingController();
   final taskNavigator = GlobalKey<NavigatorState>();
   final projectNavigator = GlobalKey<NavigatorState>();
+  final chatNavigator = GlobalKey<NavigatorState>();
+  final settingsNavigator = GlobalKey<NavigatorState>();
 
   /// Projects and Team are two pages with one control over them: under this key
   /// it goes from one to the other, so its mark moves rather than starts anew.
   final projectTabs = GlobalKey();
-  late final projectTree = ProjectTree(c, RawTreeController<String>.new);
+
+  /// The same for Board and List.
+  final taskViews = GlobalKey();
   late final budget = BudgetText(c);
   bool asking = false;
 
   // What the tour points at on Today.
-  final timerSpot = GlobalKey(),
+  final needsSpot = GlobalKey(),
+      timerSpot = GlobalKey(),
       planSpot = GlobalKey(),
-      weekSpot = GlobalKey(),
       commandSpot = GlobalKey();
+
+  /// The stage Tasks shows on a phone.
+  Stage stage = Stage.todo;
+
+  /// The view each project's room was left in: a task opened from it leads
+  /// back there.
+  final roomViews = <String, _RoomTab>{};
+
+  /// The agent whose page opens with what it may do, rather than the talk.
+  String? about;
+
+  /// What Settings tells Maya of, by its line.
+  final told = {0, 1, 2};
+  void tell(int notice, {required bool on}) =>
+      setState(() => on ? told.add(notice) : told.remove(notice));
+
   // The task Today's stopped timer would start, once the reader chooses one.
   String? queued;
   void queue(String id) => setState(() => queued = id);
   @override
   void dispose() {
     search.dispose();
-    projectTree.dispose();
     budget.dispose();
     super.dispose();
   }
@@ -58,6 +79,12 @@ class _WorkspaceState extends State<_Workspace> {
 
   Future<bool> mayLeave() async {
     if (c.draft?.dirty != true) return true;
+    // A task there already keeps its changes by itself; what can't be kept,
+    // an empty title, goes back to what it was.
+    if (!c.draft!.isNew) {
+      if (c.draft!.errors(w).isEmpty) c.saveTask();
+      return true;
+    }
     if (asking) return false;
     asking = true;
     try {
@@ -101,10 +128,22 @@ class _WorkspaceState extends State<_Workspace> {
     if (mounted) c.navigate(p);
   }
 
-  Future<void> open(Task task) async {
+  /// The project whose room the open task was opened from: closed, it leads
+  /// back there.
+  String? cameFrom;
+
+  Future<void> open(Task task, {String? from}) async {
     if (c.draft?.task.id != task.id && await mayLeave() && mounted) {
+      cameFrom = from;
       c.openTask(task);
     }
+  }
+
+  /// Leaves the open task for the page it was opened from.
+  void leaveTask() {
+    final from = cameFrom;
+    cameFrom = null;
+    from == null ? c.openTask(null) : c.showProject(from);
   }
 
   void save() {
@@ -119,30 +158,103 @@ class _WorkspaceState extends State<_Workspace> {
     if (mounted && c.place == Place.today) c.startTour();
   }
 
+  /// Search: the agents' offers, then everything there is to open or to do.
   Future<void> commands() async {
     if (!c.signedIn || asking || c.tourStep != null) return;
+    final crew = c.crew;
     await FrostedCommand.show(
       context,
       commands: [
-        for (final p in Place.values)
-          RawCommand(label: w.place(p), onPressed: () => go(p)),
-        RawCommand(label: w.addEntry, onPressed: addTime),
-        RawCommand(label: w.takeTour, onPressed: takeTour),
         if (c.draft != null) RawCommand(label: w.save, onPressed: save),
+        for (final agent in agents)
+          for (final thing in agent.good)
+            RawCommand(
+              label: thing,
+              group: 'Ask an agent',
+              keywords: [agent.name, agent.job],
+              leading: _Face(agent.id, size: 22),
+              onPressed: () async {
+                if (!await mayLeave() || !mounted) return;
+                c.navigate(Place.chats);
+                crew.chatWith([agent.id], text: thing);
+              },
+            ),
+        for (final (icon, label, act) in [
+          (LucideIcons.messageSquare, 'New chat', newChat),
+          (LucideIcons.folderPlus, 'New project', newProject),
+          (LucideIcons.listChecks, w.newTask, create),
+          (LucideIcons.clock3, w.addEntry, addTime),
+        ])
+          RawCommand(
+            label: label,
+            group: 'New',
+            leading: Icon(icon),
+            onPressed: act,
+          ),
+        for (final place in [...Place.bar, Place.settings])
+          RawCommand(
+            label: w.place(place),
+            group: 'Go to',
+            leading: Icon(_placeIcons[place]),
+            onPressed: () => go(place),
+          ),
+        for (final project in c.projects)
+          RawCommand(
+            label: c.projectName(project.id),
+            group: w.projects,
+            leading: Builder(
+              builder: (context) => Icon(_signOf(context, project.id).$1),
+            ),
+            onPressed: () => openRoom(project.id),
+          ),
+        for (final talk in crew.chats)
+          RawCommand(
+            label: crew.titleOf(talk),
+            group: w.place(Place.chats),
+            leading: _TalkFace(talk, size: 22),
+            onPressed: () => openTalk(talk.id),
+          ),
+        for (final task in c.openTasks)
+          RawCommand(
+            label: w.text(task.title),
+            group: w.tasks,
+            keywords: [task.id, c.projectName(task.project)],
+            leading: const Icon(LucideIcons.circleDashed),
+            onPressed: () => open(task),
+          ),
+        for (final look in [Appearance.light, Appearance.dark])
+          RawCommand(
+            label: w.appearanceName(look),
+            group: w.appearance,
+            leading: Icon(
+              look == Appearance.dark ? LucideIcons.moon : LucideIcons.sun,
+            ),
+            onPressed: () =>
+                c.settings.update(() => c.settings.appearance = look),
+          ),
+        RawCommand(
+          label: w.takeTour,
+          group: w.about,
+          leading: const Icon(LucideIcons.signpost),
+          onPressed: takeTour,
+        ),
       ],
-      hintText: w.findCommand,
+      hintText: 'Search or ask',
     );
   }
 
-  // A phone has no keyboard to press K on: the key shows the look's search
-  // glyph there, as the palette searches the app's commands.
-  Widget get command => MediaQuery.sizeOf(context).width < 600
-      ? _IconAct(icon: LucideIcons.search, label: w.commands, act: commands)
-      : _IconAct(
-          icon: LucideIcons.command,
-          label: '${w.commands}${w.dot}${shortcut(LogicalKeyboardKey.keyK)}',
-          act: commands,
-        );
+  /// Whether the side list with its search stands beside the page.
+  bool get beside => FrostedBreakpoints.isWide(context);
+
+  /// Search, for a page without the side list. A phone has no keyboard to
+  /// press K on.
+  Widget get command => _IconAct(
+    icon: LucideIcons.search,
+    label: MediaQuery.sizeOf(context).width < 600
+        ? w.search
+        : '${w.search}${w.dot}${shortcut(LogicalKeyboardKey.keyK)}',
+    act: commands,
+  );
   Widget data(Widget Function() ready) => switch (c.state) {
     DataState.ready => ready(),
     DataState.error => FrostedErrorState(
@@ -160,7 +272,7 @@ class _WorkspaceState extends State<_Workspace> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: c,
+    listenable: c.crew,
     builder: (ctx, _) {
       if (!c.signedIn) {
         return FrostedScaffold(
@@ -180,7 +292,7 @@ class _WorkspaceState extends State<_Workspace> {
           : RawNavigationMode.sidebar;
       final bar = mode == RawNavigationMode.bar,
           rail = mode == RawNavigationMode.rail;
-      final places = bar ? Place.bar : Place.values;
+      final places = [...Place.bar, if (!bar) Place.settings];
       final theme = glass, colors = theme.colorScheme;
       final pane = StintPane.body(
         child: switch (c.place) {
@@ -188,16 +300,16 @@ class _WorkspaceState extends State<_Workspace> {
           Place.tasks => tasks(),
           Place.projects => projectsPlace(),
           Place.time => time(),
-          Place.assistant => assistant(),
+          Place.chats => chatsPlace(),
           Place.settings => settings(),
         },
       );
       return FrostedTour(
         steps: [
           for (final (i, (spot, side)) in [
+            (needsSpot, RawPopoverSide.below),
             (timerSpot, RawPopoverSide.below),
             (planSpot, RawPopoverSide.above),
-            (weekSpot, RawPopoverSide.above),
             (commandSpot, RawPopoverSide.below),
           ].indexed)
             FrostedTourStep(
@@ -216,13 +328,13 @@ class _WorkspaceState extends State<_Workspace> {
             RawAdaptiveShell(
               mode: mode,
               selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
-              showNavigation: !bar || c.draft == null,
+              showNavigation: !bar || !opened,
               onDestinationSelected: (i) => go(places[i]),
               destinations: [
                 for (final p in places)
                   RawNavigationDestination(
                     label: w.place(p),
-                    icon: Icon(_places[p.index]),
+                    icon: Icon(_placeIcons[p]),
                   ),
               ],
               destinationBuilder: (ctx, d, state) {
@@ -231,9 +343,15 @@ class _WorkspaceState extends State<_Workspace> {
                         ? colors.textPrimary
                         : colors.textSecondary,
                     focus = state.states.contains(WidgetState.focused);
-                final icon = IconTheme(
-                  data: IconThemeData(size: bar ? 19 : 21, color: ink),
-                  child: d.icon,
+                final news = newAt(places[state.index]);
+                // A dot is enough here: the page says what and how many.
+                final icon = FrostedBadge.dot(
+                  isLabelVisible: news > 0,
+                  label: w.unreadCount(news),
+                  child: IconTheme(
+                    data: IconThemeData(size: bar ? 19 : 21, color: ink),
+                    child: d.icon,
+                  ),
                 );
                 final label = StintTitle(
                   d.label,
@@ -357,42 +475,30 @@ class _WorkspaceState extends State<_Workspace> {
                     ),
                   );
                 }
+                if (!rail) return const _SideList();
                 return Container(
-                  width: rail ? 76 : 232,
+                  width: 76,
                   color: theme.glass.sidebar,
-                  padding: EdgeInsets.fromLTRB(
-                    rail ? 8 : 14,
-                    0,
-                    rail ? 8 : 14,
-                    26,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 26),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 5,
                     children: [
                       Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: rail ? 0 : 12,
-                          bottom: 18,
-                        ),
+                        padding: const EdgeInsets.only(bottom: 14),
                         // On the page title's line: the bar's row stands 32
                         // down, as tall as its 44 acts.
                         child: StintSideName(
                           middle: 32 + 44 / 2,
-                          child: rail
-                              ? const Icon(LucideIcons.layers3)
-                              : Row(
-                                  spacing: 10,
-                                  children: [
-                                    const Icon(LucideIcons.layers3),
-                                    Flexible(
-                                      child: Text(
-                                        'Stint',
-                                        style: theme.textTheme.titleLarge,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                          child: Builder(
+                            builder: (anchor) => Center(
+                              child: _IconAct(
+                                icon: LucideIcons.plus,
+                                label: 'New',
+                                act: () => startNew(anchor),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                       ...n.destinations,
@@ -407,6 +513,72 @@ class _WorkspaceState extends State<_Workspace> {
       );
     },
   );
+
+  /// Whether a page stands over its place's list.
+  bool get opened => switch (c.place) {
+    Place.tasks => c.draft != null,
+    Place.projects => c.openedProject != null,
+    Place.chats => c.openedChat != null,
+    Place.settings => true,
+    _ => false,
+  };
+
+  /// How much is new in a place: questions, or messages.
+  int newAt(Place place) => switch (place) {
+    Place.today => c.crew.needs.length,
+    Place.projects => c.crew.rooms.values.fold(0, (n, t) => n + t.unread),
+    Place.chats => c.crew.chats.fold(0, (n, t) => n + t.unread),
+    _ => 0,
+  };
+
+  /// A place whose list opens pages. Beside the side list, which holds the
+  /// same names, the opened page stands in the place itself; elsewhere it
+  /// comes in over the list, and a finger from the edge takes it out again.
+  Widget _opens({
+    required GlobalKey<NavigatorState> navigator,
+    required String? Function() opened,
+    required VoidCallback close,
+    required Widget Function() list,
+    required Widget Function(String id, VoidCallback? back) page,
+  }) {
+    if (beside) {
+      return switch (opened()) {
+        final id? => KeyedSubtree(key: ValueKey(id), child: page(id, null)),
+        null => list(),
+      };
+    }
+    return NavigatorPopHandler<void>(
+      onPopWithResult: (_) => navigator.currentState?.maybePop(),
+      child: Semantics(
+        explicitChildNodes: true,
+        child: Navigator(
+          key: navigator,
+          onGenerateRoute: (_) => PageRouteBuilder<void>(
+            transitionDuration: Duration.zero,
+            reverseTransitionDuration: Duration.zero,
+            pageBuilder: (_, _, _) => ListenableBuilder(
+              listenable: c.crew,
+              builder: (_, _) => RawListDetail<bool>(
+                sideBySide: false,
+                selectedItem: opened() == null ? null : true,
+                onSelectedItemChanged: (open) {
+                  if (open == null) close();
+                },
+                listBuilder: (_) => list(),
+                detailRouteBuilder: (builder) =>
+                    FrostedPageRoute<void>(builder: builder),
+                detailBuilder: (_, _) => _OpenedPage(
+                  crew: c.crew,
+                  opened: opened,
+                  builder: (id) => page(id, close),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   /// A page: [footer] on the footer's glass.
   Widget page(
@@ -423,13 +595,13 @@ class _WorkspaceState extends State<_Workspace> {
             // Large type gives the reader's name a line of its own.
             title: Text(title, maxLines: 4),
             subtitle: stintText(caption),
-            actions: actions ?? [command],
+            actions: actions ?? [if (!beside) command],
           )
         : FrostedAppBar(
             title: Text(title),
             leading: leading,
             caption: stintText(caption),
-            actions: actions ?? [command],
+            actions: actions ?? [if (!beside) command],
           ),
     body: Align(
       alignment: Alignment.topCenter,
@@ -440,45 +612,48 @@ class _WorkspaceState extends State<_Workspace> {
       ),
     ),
   );
-  int projectIndex(String id) {
-    final i = projects.indexWhere((p) => p.id == id);
-    return i < 0 ? 0 : i;
-  }
+  int projectIndex(String id) =>
+      c.crew.signOf(id)?.hue ??
+      math.max(0, projects.indexWhere((p) => p.id == id));
 
-  Widget projectMark(String id) {
-    final i = projectIndex(id);
-    return FrostedIconMark(
-      Icon(_projectIcons[i]),
-      hue: glass.hue(i),
-      size: FrostedMarkSize.small,
-    );
-  }
+  Widget projectMark(String id) => _ProjectMark(id, small: true);
 }
 
-class _Tag extends StatelessWidget {
-  const _Tag(this.label);
-  final String label;
+/// The page opened over its place's list. While it leaves it still shows what
+/// it showed.
+class _OpenedPage extends StatefulWidget {
+  const _OpenedPage({
+    required this.crew,
+    required this.opened,
+    required this.builder,
+  });
+  final StintCrew crew;
+  final String? Function() opened;
+  final Widget Function(String id) builder;
+
   @override
-  Widget build(BuildContext context) {
-    if (MediaQuery.textScalerOf(context).scale(1) <= 1) {
-      return FrostedTag(Text(label));
-    }
-    final t = context.frostedTheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: t.glass.tint,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        child: Text(label, style: t.textTheme.labelSmall),
-      ),
-    );
-  }
+  State<_OpenedPage> createState() => _OpenedPageState();
+}
+
+class _OpenedPageState extends State<_OpenedPage> {
+  String? id;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.crew,
+    builder: (_, _) {
+      id = widget.opened() ?? id;
+      return switch (id) {
+        final id? => KeyedSubtree(key: ValueKey(id), child: widget.builder(id)),
+        null => const SizedBox.shrink(),
+      };
+    },
+  );
 }
 
 class _RecordRow extends StatelessWidget {
   const _RecordRow({
+    super.key,
     required this.title,
     required this.meta,
     required this.leading,

@@ -27,6 +27,10 @@ typedef WorkspaceData = ({
 
   /// Each project's plan, by the project's ID.
   Map<String, ProjectPlan> plans,
+
+  /// The projects and clients added since the studio's own.
+  List<Project> newProjects,
+  List<Client> newClients,
 });
 
 /// A single in-memory source of truth. Empty starts a writable, empty workspace.
@@ -72,6 +76,8 @@ class StintRepository {
   final List<Attachment> _attachments;
   final Map<String, DateTime> _readAt;
   final Map<String, ProjectPlan> _plans;
+  final List<Project> _newProjects = [];
+  final List<Client> _newClients = [];
   int _nextEntry = 1, _nextFile = 1;
 
   WorkspaceData get snapshot => (
@@ -85,6 +91,8 @@ class StintRepository {
     attachments: List.unmodifiable(_attachments),
     readAt: Map.unmodifiable(_readAt),
     plans: Map.unmodifiable(_plans),
+    newProjects: List.unmodifiable(_newProjects),
+    newClients: List.unmodifiable(_newClients),
   );
 
   Future<WorkspaceData> load() async {
@@ -144,6 +152,20 @@ class StintRepository {
     if (_attachments.any((a) => a.id == attachment.id)) return;
     final at = _attachments.indexWhere((a) => a.at.isAfter(attachment.at));
     _attachments.insert(at < 0 ? _attachments.length : at, attachment);
+  }
+
+  /// Adds [project] with its [plan], and its [client] if the studio has none
+  /// of that ID yet.
+  void addProject(Project project, ProjectPlan plan, {Client? client}) {
+    if (client != null) _newClients.add(client);
+    _newProjects.add(project);
+    _plans[project.id] = plan;
+  }
+
+  /// Takes a project added since the studio's own away again.
+  void removeProject(String id) {
+    _newProjects.removeWhere((p) => p.id == id);
+    _plans.remove(id);
   }
 
   /// Saves a project's [plan] over the one it had.
@@ -263,6 +285,29 @@ class StintRepository {
   }) {
     _appendBlock(date, start, end, project, note);
     _record(ActivityKind.logged, note, now(), end - start);
+  }
+
+  /// Takes the entries [ids] off the timesheet.
+  void unlog(Set<String> ids) =>
+      _entries.removeWhere((entry) => ids.contains(entry.id));
+
+  /// Writes entries onto the timesheet without a word in the team's activity,
+  /// and returns their IDs, for [unlog].
+  Set<String> enter(
+    Iterable<({DateTime date, int start, int end, String project, String note})>
+    entries,
+  ) {
+    final from = _entries.length;
+    for (final e in entries) {
+      _appendBlock(
+        e.date,
+        e.start,
+        e.end,
+        e.project,
+        TranslatedText.asEntered(e.note),
+      );
+    }
+    return {for (final entry in _entries.skip(from)) entry.id};
   }
 
   void _appendBlock(

@@ -1,63 +1,13 @@
 part of '../stint_frosted.dart';
 
 extension _Projects on _WorkspaceState {
-  /// Projects: the projects by client and, side by side on a wide window,
-  /// the one open; or the team.
-  Widget projectsPlace() => NavigatorPopHandler<void>(
-    onPopWithResult: (_) => projectNavigator.currentState?.maybePop(),
-    child: Semantics(
-      explicitChildNodes: true,
-      child: Navigator(
-        key: projectNavigator,
-        onGenerateRoute: (_) => PageRouteBuilder<void>(
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-          pageBuilder: (ctx, _, _) => ListenableBuilder(
-            listenable: c,
-            builder: (ctx, _) => LayoutBuilder(
-              builder: (_, panes) {
-                if (c.projectView == ProjectView.team) {
-                  return _teamPage(panes.maxWidth);
-                }
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
-                return RawListDetail<String>(
-                  sideBySide: sideBySide,
-                  selectedItem: c.openedProject,
-                  onSelectedItemChanged: (id) {
-                    if (id == null) c.openProject(null);
-                  },
-                  listWidth: 400,
-                  listBuilder: (_) => _listPane(
-                    sideBySide,
-                    sideBySide
-                        ? StintPane.list(child: _projectList(tree: true))
-                        : _projectList(tree: false),
-                  ),
-                  detailRouteBuilder: (builder) =>
-                      FrostedPageRoute<void>(builder: builder),
-                  detailBuilder: (_, id) => sideBySide
-                      ? StintPane.detail(child: _projectPage(id, pushed: false))
-                      : _projectPage(id, pushed: true),
-                  emptyDetailBuilder: (_) => _Page(
-                    topBar: FrostedAppBar(title: Text(w.projects)),
-                    scroll: false,
-                    body: _centred(
-                      Visibility(
-                        visible: c.state == DataState.ready,
-                        child: FrostedEmptyState(
-                          title: Text(w.chooseProject),
-                          body: Text(w.chooseProjectHelp),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    ),
+  /// Projects: each project is a room, and the overview shows them all.
+  Widget projectsPlace() => _opens(
+    navigator: projectNavigator,
+    opened: () => c.openedProject,
+    close: () => c.openProject(null),
+    list: _overview,
+    page: (id, back) => _RoomPage(id, onBack: back),
   );
 
   /// The place's two views, under its bar.
@@ -66,425 +16,316 @@ extension _Projects on _WorkspaceState {
     selectedIndex: c.projectView.index,
     onChanged: (i) => c.showProjects(ProjectView.values[i]),
     semanticLabel: w.projects,
+    expand: context.isPhone,
     tabs: [Text(w.projects), Text(w.team)],
   );
 
-  /// The place's bar.
-  Widget get _projectsBar =>
-      FrostedAppBar(title: Text(w.projects), actions: [command]);
-
-  /// The list pane: Frosted's panes stand side by side with no seam.
-  Widget _listPane(bool sideBySide, Widget child) => child;
-
-  /// [child] at most [width] wide, in the middle of the page.
-  Widget _measured(double width, Widget child) => Align(
-    alignment: Alignment.topCenter,
-    child: ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: width),
-      child: child,
-    ),
-  );
-
-  /// The projects under their clients: a tree on a wide window, a group of
-  /// rows for each client on a phone.
-  Widget _projectList({required bool tree}) => _Page(
-    topBar: _projectsBar,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12.0,
-      children: [
-        _projectTabs,
-        data(
-          () => tree
-              ? FrostedTreeView<String>(
-                  controller: projectTree.controller,
-                  labelOf: projectTree.labelOf,
-                  onActivate: projectTree.activate,
-                  semanticLabel: w.projectsByClient,
-                  leadingOf: (node) => Icon(
-                    projectTree.controller.hasChildren(node)
-                        ? LucideIcons.building2
-                        : LucideIcons.folder,
-                  ),
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 24.0,
-                  children: [
-                    for (final client in c.clientsWithWork)
-                      _clientGroup(client.id, [
-                        for (final plan in c.projectsFor(client.id))
-                          FrostedListTile(
-                            title: Text(
-                              c.projectName(plan.project),
-                              maxLines: 2,
-                            ),
-                            meta: Text(_projectLine(plan), maxLines: 2),
-                            // In large text the row is its words'; the project's page
-                            // shows its people.
-                            trailing: largeText(context)
-                                ? null
-                                : _people(plan, most: 3),
-                            onPressed: () => c.openProject(plan.project),
-                          ),
-                      ]),
-                  ],
-                ),
-        ),
-      ],
-    ),
-  );
-
-  /// A client's projects under its name.
-  Widget _clientGroup(String client, List<Widget> rows) =>
-      FrostedListSection(title: Text(c.clientName(client)), rows: rows);
-
-  /// The line under a project's name: its stage and its hours of the budget.
-  String _projectLine(ProjectPlan plan) => w.metaLine([
-    w.stageName(plan.stage),
-    w.usedOfBudget(c.minutesOn(plan.project), plan.budget),
-  ]);
-
-  /// The people on [plan], their avatars overlapping, the lead first.
-  Widget _people(ProjectPlan plan, {int most = 4}) => Semantics(
-    label: w.peopleOn(c.peopleOn(plan.project)),
-    child: ExcludeSemantics(
-      child: FrostedAvatarGroup(
-        [for (final person in plan.members) w.avatarName(c.personName(person))],
-        max: most,
-        size: 32,
+  /// The projects by client, or the team.
+  Widget _overview() {
+    final team = c.projectView == ProjectView.team;
+    return page(
+      w.projects,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 20,
+        children: [
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SizedBox(
+              width: context.isPhone ? double.infinity : null,
+              child: _projectTabs,
+            ),
+          ),
+          data(() => team ? const _TeamList() : const _ProjectCards()),
+        ],
       ),
-    ),
-  );
-
-  /// [child], with [person]'s facts in a card as a pointer rests on it.
-  Widget _personCard(String person, Widget child) => KeyedSubtree(
-    key: ValueKey('person-$person'),
-    child: FrostedHoverCard(content: _personFacts(person), child: child),
-  );
-
-  /// Who [person] is, what they are on now and their week so far.
-  Widget _personFacts(String person) {
-    final t = context.frostedTheme;
-    final type = t.textTheme, colors = t.colorScheme;
-    final task = c.currentTask(person);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      spacing: 8.0,
-      children: [
-        Text(c.personName(person), style: type.titleMedium),
-        Text(
-          c.roleOf(person),
-          style: type.bodySmall.copyWith(color: colors.textSecondary),
-        ),
-        Text(
-          task == null ? w.noTimerRunning : w.nowOn(w.text(task.title)),
-          style: type.bodyMedium,
-        ),
-        Text(
-          w.weekHours(c.weekMinutesOf(person)),
-          style: type.bodySmall.copyWith(color: colors.textSecondary),
-        ),
+      actions: [
+        if (context.isPhone)
+          _IconAct(
+            icon: LucideIcons.plus,
+            label: 'New project',
+            act: newProject,
+          )
+        else
+          FrostedButton.glass(
+            icon: const Icon(LucideIcons.plus),
+            onPressed: newProject,
+            child: const Text('New project'),
+          ),
+        if (!beside) command,
       ],
     );
   }
+}
 
-  /// A section's name on a project's page.
-  Widget _heading(String text) => Semantics(
-    header: true,
-    child: Text(text, style: context.frostedTheme.textTheme.titleMedium),
-  );
+/// The projects under way, a card for each or a row on a phone; the ones
+/// delivered fold away.
+class _ProjectCards extends StatelessWidget {
+  const _ProjectCards();
 
-  /// A project's page: its client and stage, its budget against the hours
-  /// used, its dates, its hours week by week, its people and its tasks.
-  /// [pushed]: a page over the list, with a key back to it.
-  Widget _projectPage(String id, {required bool pushed}) => ListenableBuilder(
-    listenable: budget,
-    builder: (ctx, _) {
-      if (c.data.plans[id] == null) return const SizedBox.shrink();
-      final plan = c.planOf(id), used = c.minutesOn(id);
-      final t = ctx.frostedTheme;
-      final type = t.textTheme, colors = t.colorScheme;
-      final next = plan.stage.next;
-      final chart = c.chartOf(id);
-      final wide = MediaQuery.sizeOf(ctx).width >= 600;
-      final budgetField = FrostedInputGroup(
-        controller: budget.showing(id),
-        labelText: w.budget,
-        suffix: Text(w.hoursUnit),
-        keyboardType: TextInputType.number,
-        errorText: budget.error,
-        onChanged: budget.changed,
-      );
-      final page = FrostedTheme.pageOf(ctx);
-      final meter = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8.0,
-        children: [
-          // The name and the figure on one baseline, at the line's ends.
-          ExcludeSemantics(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              spacing: 12.0,
-              children: [
-                // In a field's label's type and ink, on the page.
-                Flexible(
-                  child: Text(
-                    w.hoursUsed,
-                    style: page.textTheme.labelSmall.copyWith(
-                      color:
-                          page.textTheme.labelSmall.color ??
-                          page.colorScheme.textSecondary,
-                    ),
-                  ),
-                ),
-                Flexible(
-                  child: Text(
-                    w.usedOfBudget(used, plan.budget),
-                    style: type.bodySmall.copyWith(color: colors.textSecondary),
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          FrostedMeter(
-            plan.budget == 0 ? 0 : used / plan.budget,
-            hue: glass.hue(1),
-            over: used > plan.budget,
-            label: '${w.hoursUsed}, ${w.usedOfBudget(used, plan.budget)}',
-          ),
-        ],
-      );
-      final dates = FrostedDateRangeField(
-        labelText: w.dates,
-        value: RawDateRange(plan.start, plan.end),
-        firstDate: DateTime(2026),
-        lastDate: DateTime(2027, 12, 31),
-        currentDate: studyToday,
-        onChanged: (span) {
-          if (span.end case final end?) c.setDates(id, span.start, end);
-        },
-      );
-      return PopScope<Object?>(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) c.openProject(null);
-        },
-        child: _Page(
-          topBar: FrostedAppBar(
-            title: Text(c.projectName(id)),
-            leading: pushed
-                ? _IconAct(
-                    icon: LucideIcons.chevronLeftDir,
-                    label: w.back,
-                    act: () => c.openProject(null),
-                  )
-                : null,
-            actions: [if (pushed) command],
-          ),
-          body: _measured(
-            720,
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 24.0,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 12.0,
-                  children: [
-                    Row(
-                      spacing: 12.0,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            c.clientName(plan.client),
-                            style: type.bodySmall.copyWith(
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                        ),
-                        _people(plan),
-                      ],
-                    ),
-                    FrostedStepProgress(
-                      count: ProjectStage.values.length,
-                      currentStep: plan.stage.index,
-                      name: Text(w.stageName(plan.stage)),
-                    ),
-                    if (next != null)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: FrostedButton(
-                          icon: const Icon(LucideIcons.arrowRightDir),
-                          onPressed: () => c.advanceStage(id),
-                          child: Text(w.moveTo(next)),
-                        ),
-                      ),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 12.0,
-                  children: [
-                    _heading(w.brief),
-                    Text(c.briefOf(id), style: type.bodyMedium),
-                  ],
-                ),
-                if (wide)
-                  // Budget and Dates side by side, level, and the hours used under
-                  // them across the whole width: nothing stands alone in a half.
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12.0,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 24.0,
+  @override
+  Widget build(BuildContext context) {
+    final crew = context.crew, c = crew.c, w = c.words;
+    final under = [
+      for (final project in c.everyProject)
+        if (!c.planOf(project.id).delivered) c.planOf(project.id),
+    ];
+    final delivered = [
+      for (final project in c.everyProject)
+        if (c.planOf(project.id).delivered) c.planOf(project.id),
+    ];
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = box.maxWidth / MediaQuery.textScalerOf(context).scale(1);
+        const gap = 16.0;
+        final across = width >= 960
+            ? 3
+            : width >= 640
+            ? 2
+            : 1;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 24,
+          children: [
+            if (across == 1)
+              FrostedListSection(
+                hairlines: true,
+                rows: [for (final plan in under) _ProjectRow(plan)],
+              )
+            else
+              Column(
+                spacing: gap,
+                children: [
+                  for (var i = 0; i < under.length; i += across)
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: gap,
                         children: [
-                          Expanded(child: budgetField),
-                          Expanded(child: dates),
+                          for (var j = i; j < i + across; j++)
+                            Expanded(
+                              child: j < under.length
+                                  ? _ProjectCard(under[j])
+                                  : const SizedBox.shrink(),
+                            ),
                         ],
                       ),
-                      meter,
-                    ],
-                  )
-                else
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12.0,
-                    children: [budgetField, dates, meter],
-                  ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 12.0,
-                  children: [
-                    _heading(w.hoursToDate),
-                    FrostedAreaChart(
-                      height: 220,
-                      label: w.hoursToDate,
-                      labels: chart.labels,
-                      series: [
-                        FrostedChartSeries(w.hoursSeries, chart.hours),
-                        FrostedChartSeries(w.budget, chart.budget),
-                      ],
-                      format: (hours) => w.wholeHoursFormat.format(
-                        hours,
-                        RawWidgetsLocalizations.of(ctx),
-                      ),
                     ),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 12.0,
-                  children: [
-                    _heading(w.team),
-                    Wrap(
-                      spacing: 24.0,
-                      runSpacing: 8.0,
-                      children: [
-                        for (final (i, person) in plan.members.indexed)
-                          _personCard(
-                            person,
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              spacing: 8.0,
-                              children: [
-                                ExcludeSemantics(
-                                  child: FrostedAvatar(
-                                    _initials(c.personName(person)),
-                                    size: FrostedAvatarSize.small,
-                                  ),
-                                ),
-                                Flexible(
-                                  child: Text(
-                                    i == 0
-                                        ? w.metaLine([
-                                            c.personName(person),
-                                            w.lead,
-                                          ])
-                                        : c.personName(person),
-                                    style: type.bodyMedium,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 12.0,
-                  children: [
-                    _heading(w.tasks),
-                    Text(
-                      w.openTaskCount(c.openTasksIn(id)),
-                      style: type.bodyMedium,
-                    ),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: FrostedButton(
-                        icon: const Icon(LucideIcons.listChecks),
-                        onPressed: () => c.showProjectTasks(id),
-                        child: Text(w.showTasks),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    },
-  );
+                ],
+              ),
+            if (delivered.isNotEmpty)
+              FrostedListSection(
+                title: Text(w.stageName(ProjectStage.delivered)),
+                hairlines: true,
+                rows: [for (final plan in delivered) _ProjectRow(plan)],
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
 
-  /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage(double place) => FrostedScaffold(
-    lights: true,
-    topBar: _projectsBar,
-    body: TabbedPage(
-      place: place,
-      spacing: 12.0,
-      measure: 720,
-      tabs: _projectTabs,
-      body: data(
-        () => FrostedListSection(
-          rows: [
-            for (final person in team)
-              FrostedListTile(
-                leading: ExcludeSemantics(
-                  child: FrostedAvatar(
-                    _initials(c.personName(person.id)),
-                    size: FrostedAvatarSize.small,
-                  ),
-                ),
-                title: Text(c.personName(person.id)),
-                meta: Column(
+/// A project at a glance: how far it is, its hours, who is on it, and what
+/// waits for Maya in it.
+class _ProjectCard extends StatelessWidget {
+  const _ProjectCard(this.plan);
+  final ProjectPlan plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final crew = context.crew, c = crew.c, w = c.words, id = plan.project;
+    final used = c.minutesOn(id);
+    final needs = crew.needs
+        .where(
+          (need) => switch (need) {
+            CardNeed(:final talk) => talk.project == id,
+            TaskNeed(:final task) => task.project == id,
+          },
+        )
+        .length;
+    return FrostedCard(
+      onPressed: () => context.host.openRoom(id),
+      semanticLabel: [
+        c.projectName(id),
+        w.stageName(plan.stage),
+        if (needs > 0) '$needs waiting for you',
+      ].join(', '),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: [
+          Row(
+            spacing: 14,
+            children: [
+              _ProjectMark(id),
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      w.metaLine([
-                        c.roleOf(person.id),
-                        w.weekHours(c.weekMinutesOf(person.id)),
-                      ]),
-                    ),
-                    Text(_nowOf(person.id)),
+                    Text(c.projectName(id), style: context.type.titleLarge),
+                    _Facts([c.clientName(plan.client)]),
                   ],
                 ),
               ),
-          ],
-        ),
+              if (needs > 0)
+                FrostedBadge(needs, label: '$needs waiting for you'),
+            ],
+          ),
+          _Facts([
+            w.stageName(plan.stage),
+            'until ${StintCrew.dayOf(plan.end)}',
+            w.openTaskCount(c.openTasksIn(id)),
+          ]),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 6,
+            children: [
+              FrostedMeter(
+                plan.budget == 0 ? 0 : used / plan.budget,
+                hue: _signOf(context, id).$2,
+                over: used > plan.budget,
+                label: w.usedOfBudget(used, plan.budget),
+              ),
+              _Facts([w.usedOfBudget(used, plan.budget)]),
+            ],
+          ),
+          _Crowd(crew.roomOf(id).members),
+        ],
       ),
+    );
+  }
+}
+
+/// The people and agents on something, side by side.
+class _Crowd extends StatelessWidget {
+  const _Crowd(this.members);
+  final List<String> members;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final id in ['maya', ...members]) _Face(id, size: 28),
+      ],
     ),
   );
+}
 
+class _ProjectRow extends StatelessWidget {
+  const _ProjectRow(this.plan);
+  final ProjectPlan plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final crew = context.crew, c = crew.c, w = c.words, id = plan.project;
+    final unread = crew.roomOf(id).unread;
+    return FrostedListTile(
+      leading: _ProjectMark(id, small: true),
+      title: Text(c.projectName(id)),
+      meta: Text(
+        w.metaLine([
+          if (plan.delivered)
+            StintCrew.dayOf(plan.end)
+          else
+            w.stageName(plan.stage),
+          w.usedOfBudget(c.minutesOn(id), plan.budget),
+        ]),
+      ),
+      trailing: unread > 0
+          ? FrostedBadge(unread, label: w.unreadCount(unread))
+          : null,
+      onPressed: () => context.host.openRoom(id),
+    );
+  }
+}
+
+/// The team, people and agents alike: what they do, what they are on now and
+/// their week. A press opens the talk with them.
+class _TeamList extends StatelessWidget {
+  const _TeamList();
+
+  @override
+  Widget build(BuildContext context) {
+    final crew = context.crew, c = crew.c, w = c.words, host = context.host;
+    final cards =
+        MediaQuery.sizeOf(context).width >= 900 && !largeText(context);
+    final people = FrostedListSection(
+      title: const Text('People'),
+      hairlines: true,
+      rows: [
+        for (final person in team)
+          FrostedListTile(
+            leading: _Face(person.id),
+            title: Text(c.personName(person.id)),
+            meta: Text(
+              [
+                w.metaLine([
+                  c.roleOf(person.id),
+                  w.weekHours(crew.weekOf(person.id)),
+                ]),
+                host._nowOf(person.id),
+              ].join('\n'),
+              maxLines: 3,
+            ),
+            onPressed: person.id == 'maya'
+                ? null
+                : () => host.message(person.id),
+          ),
+      ],
+    );
+    final helpers = FrostedListSection(
+      title: const Text('Agents'),
+      hairlines: true,
+      rows: [
+        for (final agent in agents)
+          FrostedListTile(
+            leading: _Face(agent.id),
+            title: Text(agent.name),
+            meta: Text(
+              [
+                w.metaLine([agent.job, w.weekHours(crew.weekOf(agent.id))]),
+                switch (crew.atWork
+                    .where((run) => run.who == agent.id)
+                    .firstOrNull) {
+                  final run? => w.nowOn(
+                    w.text(
+                      c.data.tasks.firstWhere((t) => t.id == run.task).title,
+                    ),
+                  ),
+                  null => _stateWords(crew.stateOf(agent.id)),
+                },
+              ].join('\n'),
+              maxLines: 3,
+            ),
+            trailing: crew.stateOf(agent.id) == RawWorkState.waiting
+                ? null
+                : FrostedWorkMark(state: crew.stateOf(agent.id)),
+            onPressed: () => host.message(agent.id),
+          ),
+      ],
+    );
+    if (!cards) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 24,
+        children: [people, helpers],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 20,
+      children: [
+        Expanded(child: people),
+        Expanded(child: helpers),
+      ],
+    );
+  }
+}
+
+extension on _WorkspaceState {
   /// What [person] is on now.
   String _nowOf(String person) => switch (c.currentTask(person)) {
     final task? => w.nowOn(w.text(task.title)),
