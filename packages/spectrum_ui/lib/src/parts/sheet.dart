@@ -52,14 +52,21 @@ class _Grip extends StatelessWidget {
 // round, rather than on a phone's.
 bool _floats(BuildContext context) => MediaQuery.sizeOf(context).width >= 900;
 
-// A sheet's title at the start, as a dialog's, and its button to close at the
-// end.
-Widget? _head(SpectrumPart part, Widget? title, VoidCallback? onClose) {
+// A sheet's title and its button to close at the end: a sheet at the foot has
+// its title in the middle, one at the side at the start, as a dialog.
+Widget? _head(
+  SpectrumPart part,
+  Widget? title,
+  VoidCallback? onClose, {
+  required bool centered,
+}) {
   if (title == null && onClose == null) return null;
   return Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: Row(
       children: [
+        // The title keeps the middle of the sheet.
+        if (centered && onClose != null) SizedBox(width: part.height + 8),
         Expanded(
           child: title == null
               ? const SizedBox.shrink()
@@ -70,6 +77,7 @@ Widget? _head(SpectrumPart part, Widget? title, VoidCallback? onClose) {
                       part.type.title.l,
                       part.ink(part.colors.heading),
                     ),
+                    textAlign: centered ? TextAlign.center : null,
                     child: title,
                   ),
                 ),
@@ -93,6 +101,7 @@ Widget _body(
   required EdgeInsets padding,
   ScrollController? controller,
   bool expand = false,
+  bool centered = false,
 }) => RawScrollingBody(
   // Room for a field and its name while the keyboard is up.
   minChildHeight: MediaQuery.textScalerOf(context).scale(40) + 40,
@@ -100,7 +109,7 @@ Widget _body(
   controller: controller,
   expand: expand,
   padding: padding,
-  top: _head(part, title, onClose),
+  top: _head(part, title, onClose, centered: centered),
   bottom: actions.isEmpty
       ? null
       : Padding(
@@ -194,6 +203,7 @@ class SpectrumSheet extends StatelessWidget {
                 onClose: onClose,
                 actions: actions,
                 controller: scrollController,
+                centered: true,
                 padding: padding.copyWith(bottom: 0),
                 child: child,
               ),
