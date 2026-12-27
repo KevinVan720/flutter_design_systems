@@ -197,6 +197,7 @@ Widget retroDesktopSurface({
   RetroDesktopStyle? style,
   RetroDesktopSurfaceScale scale = RetroDesktopSurfaceScale.control,
   bool sunken = false,
+  bool choose = false,
   bool bevel = true,
   bool dashed = false,
   bool openBottom = false,
@@ -221,6 +222,7 @@ Widget retroDesktopSurface({
   scale: scale,
   padding: padding,
   sunken: sunken,
+  choose: choose,
   bevel: bevel,
   dashed: dashed,
   openBottom: openBottom,
@@ -492,17 +494,20 @@ void retroDesktopPaintChiselRect(
 
 /// The two colours of each step of a Chisel bevel, outer step first:
 /// raised (light above and toward the start), sunken (a field) or pressed
-/// (inverted).
+/// (inverted). In dark mode a sunken box to [choose] with, a checkbox or a radio,
+/// has the control line itself for its light step: nothing else tells the empty
+/// box from a page.
 ({Color outerLight, Color outerShade, Color innerLight, Color innerShade})
 retroDesktopChiselEdge(
   RetroDesktopColors c, {
   bool sunken = false,
   bool pressed = false,
+  bool choose = false,
 }) {
   // In dark mode hi sits barely above the grey, and a Chisel button read
   // as a flat slab; its light step leans halfway to the control line instead.
   final light = c.brightness == Brightness.dark
-      ? Color.lerp(c.bevelLight, c.control, .5)!
+      ? Color.lerp(c.bevelLight, c.control, choose ? 1 : .5)!
       : c.bevelLight;
   return sunken
       ? (
@@ -534,6 +539,7 @@ class _Face extends StatelessWidget {
     required this.scale,
     required this.padding,
     required this.sunken,
+    this.choose = false,
     required this.bevel,
     required this.dashed,
     required this.openBottom,
@@ -563,7 +569,7 @@ class _Face extends StatelessWidget {
   final List<BoxShadow>? shadows;
   // A row flush in a group rings its focus inside its outline: outside, the
   // ring would cross the next row and the group's edge.
-  final bool sunken, bevel, dashed, openBottom, ringInside;
+  final bool sunken, choose, bevel, dashed, openBottom, ringInside;
   final double openDepth;
   final Widget child;
   final Set<WidgetState> states;
@@ -616,7 +622,12 @@ class _Face extends StatelessWidget {
     // A coloured edge (an error, an app's own) stands in for Chisel's outer step.
     final chiselEdge = !chisel
         ? null
-        : retroDesktopChiselEdge(c, sunken: sunken, pressed: down && !sunken);
+        : retroDesktopChiselEdge(
+            c,
+            sunken: sunken,
+            pressed: down && !sunken,
+            choose: choose,
+          );
     final keepSide =
         slot((s) => s.side) != null || (edge != null && edge != c.control);
     final shape = theme.shapes
