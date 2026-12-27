@@ -8,8 +8,5 @@
     "fit": "How the image fits inside its frame.",
     "width": "Sets the width of the media frame.",
     "bare": "Draws the image without its usual frame."
-  },
-  "without": {
-    "compare-edit": "It comes with the next version."
   }
 }

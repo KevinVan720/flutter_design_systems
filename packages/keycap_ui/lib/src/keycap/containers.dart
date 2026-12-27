@@ -710,19 +710,23 @@ class KeycapDataTable<R> extends StatelessWidget {
           detailRowBuilder: (context, row, detail, animation) => SizeTransition(
             sizeFactor: animation,
             alignment: Alignment.topCenter,
-            child: Padding(
-              padding: const EdgeInsets.all(KeycapSpacing.tight),
-              child: KeycapWell(
-                radius: BorderRadius.circular(theme.radius(RawCorner.small)),
-                padding: const EdgeInsetsDirectional.only(
-                  start: _opener - KeycapSpacing.tight,
-                  end: KeycapSpacing.regular,
-                  top: KeycapSpacing.medium,
-                  bottom: KeycapSpacing.medium,
-                ),
-                child: keycapText(
-                  detail,
-                  style: theme.textTheme.secondary.copyWith(color: c.text),
+            child: SizedBox(
+              width: double.infinity,
+              child: Padding(
+                padding: const EdgeInsets.all(KeycapSpacing.tight),
+                child: KeycapWell(
+                  radius: BorderRadius.circular(theme.radius(RawCorner.small)),
+                  padding: const EdgeInsetsDirectional.only(
+                    // In line with the first cell's words.
+                    start: _opener - KeycapSpacing.tight + KeycapSpacing.small,
+                    end: KeycapSpacing.regular,
+                    top: KeycapSpacing.medium,
+                    bottom: KeycapSpacing.medium,
+                  ),
+                  child: keycapText(
+                    detail,
+                    style: theme.textTheme.secondary.copyWith(color: c.text),
+                  ),
                 ),
               ),
             ),

@@ -14,7 +14,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `FrostedMenu<T>(…)`
 
-- `required List<FrostedMenuItem<T>> items`: Commands and their return values.
+- `required List<FrostedMenuItem<T>> items`: Commands and their return values. Each draws the widget you give it, with a sign before it as `leading`.
 - `required ValueChanged<T> onSelected`: Called with the chosen item's value.
 - `Widget? title`: Optional heading above the commands.
 - `String? semanticLabel`: Accessible name for the menu.
@@ -23,7 +23,7 @@ A menu is a list of commands or choices that opens from a button.
 `FrostedMenu.show<T>(context, …)` gives `Future<T?>`: Opens a menu under the control `context` belongs to, over the whole app: the context of a `Builder` round that control, never the page's (whose box is the whole screen, so the menu would drop from nowhere).
 
 - `BuildContext context`
-- `required List<FrostedMenuItem<T>> items`: Commands and their return values.
+- `required List<FrostedMenuItem<T>> items`: Commands and their return values. Each draws the widget you give it, with a sign before it as `leading`.
 - `String? title`: Optional heading above the commands.
 - `String? semanticLabel`: Accessible name for the menu.
 - `BuildContext? anchor`
@@ -34,8 +34,10 @@ A menu is a list of commands or choices that opens from a button.
 `FrostedMenuItem<T>(value, label, …)`
 
 - `T value`: What choosing it hands back.
-- `Widget label`: The item's words.
+- `Widget label`: The item's words: a `Text`, or your own widget.
+- `Widget? leading`: A sign before the words: an icon, a small picture, a face.
 - `Color? hue`: A dot of this colour before the text.
+- `String? semanticLabel`: What a screen reader says and typing finds; null: the text of `label`.
 - `Widget? trailing`: What stands at the item's end.
 - `bool checked = false`: Whether it carries the check.
 - `bool enabled = true`: Whether it can be chosen.

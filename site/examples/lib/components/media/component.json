@@ -7,7 +7,7 @@
     "compare-edit": "Before and after"
   },
   "examplePreviewHeights": {
-    "compare-edit": { "previewHeight": 335 },
+    "compare-edit": { "previewHeight": 350 },
     "civic/compare-edit": { "previewHeight": 400 }
   }
 }

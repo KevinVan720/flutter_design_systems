@@ -328,7 +328,8 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
 ///
 /// [builder] draws the track, the words ([RawConfirmDetails.label]) and the
 /// knob, [thumbExtent] wide with the room round it, at
-/// [RawConfirmDetails.progress] of its way.
+/// [RawConfirmDetails.progress] of its way. The track takes the width it is
+/// given, or 320 where nothing limits it, as in a [Row].
 ///
 /// ## Confirming
 ///
@@ -473,6 +474,8 @@ class _RawSlideToConfirmState extends State<RawSlideToConfirm>
   static const double _near = .93;
   static const double _throwSpeed = 900;
   static const double _step = .1;
+  // Its width where nothing limits it, as in a row.
+  static const double _wide = 320;
 
   @override
   RawConfirmCallback? get onConfirm => widget.onConfirm;
@@ -601,7 +604,14 @@ class _RawSlideToConfirmState extends State<RawSlideToConfirm>
     autofocus: widget.autofocus,
     endExtent: widget.thumbExtent,
     cursor: MouseCursor.defer,
-    face: widget.builder(context, detailsAt(_at.value)),
+    // As wide as it may be, for the knob's way is measured by it.
+    face: LimitedBox(
+      maxWidth: _wide,
+      child: SizedBox(
+        width: double.infinity,
+        child: widget.builder(context, detailsAt(_at.value)),
+      ),
+    ),
     controls: Align(
       alignment: AlignmentDirectional(_at.value.clamp(0, 1) * 2 - 1, 0),
       child: SizedBox(

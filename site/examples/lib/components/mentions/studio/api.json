@@ -1,3 +1,8 @@
 {
-  "gap": "It comes with the next version."
+  "widget": "StudioMentions",
+  "parameters": {
+    "triggers": "The signs people type, and what each one finds: a list, or a search that may take a while.",
+    "colorOf": "The colour of a mention in the text.",
+    "child": "The text field, with a RawMentionsController."
+  }
 }

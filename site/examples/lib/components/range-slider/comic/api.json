@@ -7,8 +7,5 @@
     "label": "Names the price range.",
     "onChanged": "Receives the updated bounds."
   },
-  "keyboardNote": "The sentence below the range gives both price endpoints.",
-  "without": {
-    "show-prices": "It comes with the next version."
-  }
+  "keyboardNote": "The sentence below the range gives both price endpoints."
 }
