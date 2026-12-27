@@ -407,12 +407,9 @@ class _PartsMeter extends StatelessWidget {
       builder: (context, box) {
         const between = 20.0;
         final least = MediaQuery.textScalerOf(context).scale(190);
-        final across = math.max(
-          1,
-          math.min(
-            math.min(3, all.length),
-            (box.maxWidth + between) ~/ (least + between),
-          ),
+        final across = _columns(
+          all.length,
+          math.min(3, (box.maxWidth + between) ~/ (least + between)),
         );
         final width = (box.maxWidth - between * (across - 1)) / across;
         // They reach past the bar at both sides, so that the first name stands
@@ -499,4 +496,15 @@ class _Share extends StatelessWidget {
       },
     ),
   );
+}
+
+// As many columns as there is room for, but fewer where that leaves less of the
+// last row empty: six go in three and three, not in four and two.
+int _columns(int count, int room) {
+  var best = 1, empty = count;
+  for (var n = 2; n <= math.min(count, room); n++) {
+    final left = -count % n;
+    if (left <= empty) (best, empty) = (n, left);
+  }
+  return best;
 }

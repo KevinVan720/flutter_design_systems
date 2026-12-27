@@ -211,6 +211,7 @@ Future<int?> showNothingImageViewer(
       ),
     ),
   );
+  final theme = NothingTheme.of(context);
   return navigator.push(
     RawImageViewerRoute(
       images: images,
@@ -218,7 +219,7 @@ Future<int?> showNothingImageViewer(
       onIndexChanged: onIndexChanged,
       spacing: 20,
       paddingOf: (context, size) =>
-          _paddingOf(context, size, hasActions: actionsBuilder != null),
+          _paddingOf(context, size, theme, hasActions: actionsBuilder != null),
       loadingBuilder: (context, progress) => own(
         (context) => NothingDotsAtWork(
           dot: 6,
@@ -240,15 +241,26 @@ Future<int?> showNothingImageViewer(
 
 const Color _black = Color(0xFF000000);
 
-// The row at the top, the room round the small pictures, and the buttons under
-// them.
-const double _top = 64, _row = 48, _actions = 56;
+// The room round the small pictures, and the buttons under them.
+const double _row = 48, _actions = 56;
+
+// The row at the top: its words grow with the reader's text.
+double _topHeight(BuildContext context, NothingThemeData theme) {
+  final scaler = MediaQuery.textScalerOf(context);
+  double line(TextStyle style) =>
+      scaler.scale(style.fontSize!) * (style.height ?? 1.3);
+  return math.max(
+    64,
+    line(theme.textTheme.body) + line(theme.textTheme.secondary) + 20,
+  );
+}
 
 // On a phone a picture has the whole screen, and the words lie over a tall one.
 // In a wide window it stands between them.
 EdgeInsets _paddingOf(
   BuildContext context,
-  Size size, {
+  Size size,
+  NothingThemeData theme, {
   required bool hasActions,
 }) {
   final edge = MediaQuery.paddingOf(context);
@@ -257,7 +269,7 @@ EdgeInsets _paddingOf(
   }
   return EdgeInsets.fromLTRB(
     math.max(84, edge.left),
-    edge.top + _top + 8,
+    edge.top + _topHeight(context, theme) + 8,
     math.max(84, edge.right),
     edge.bottom +
         _Strip.heightIn(size.width) +
@@ -375,7 +387,9 @@ class _Layout extends StatelessWidget {
                       ),
                     ),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: _top),
+                  constraints: BoxConstraints(
+                    minHeight: _topHeight(context, theme),
+                  ),
                   child: Row(
                     children: [
                       Expanded(
