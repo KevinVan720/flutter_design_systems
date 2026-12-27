@@ -1499,7 +1499,13 @@ class _BrutalTabBarState extends State<BrutalTabBar>
     double boldRoom(int i) {
       final painter = TextPainter(
         text: TextSpan(
-          text: brutalTextOf(tabs[i]) ?? '',
+          text: switch (tabs[i]) {
+            // As it is drawn, not as it is heard.
+            Text(:final InlineSpan textSpan) => textSpan.toPlainText(
+              includeSemanticsLabels: false,
+            ),
+            final tab => brutalTextOf(tab) ?? '',
+          },
           style: base.merge(
             boldLayer.text(
               theme.textTheme.label.copyWith(fontWeight: FontWeight.w700),

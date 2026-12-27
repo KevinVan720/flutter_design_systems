@@ -13,6 +13,8 @@
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
 - An empty `BrutalTagInput` shows its whole hint. It was cut after a few letters.
+- A tab of `BrutalTabBar` is as wide as the words it shows. Where a screen reader hears more than that (`semanticsLabel`
+  of a `TextSpan`), it was as wide as those.
 
 ## 5.5.0
 
