@@ -660,6 +660,8 @@ class TermTopBar extends StatelessWidget {
 /// Give a desk's form [formCols], so its labels stay near their fields and
 /// a book's title near its status; a list or a table takes the width.
 ///
+/// While a phone's keyboard is up the screen ends at its top.
+///
 /// ```dart
 /// TermScreen(
 ///   title: Text('Middlemarch'),
@@ -730,33 +732,35 @@ class TermScreen extends StatelessWidget {
       }
     }
     final cap = maxCols;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TermTopBar(
-          leading: lead,
-          title: title,
-          subtitle: subtitle,
-          actions: actions,
-        ),
-        Expanded(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: grid.cellWidth,
-              vertical: grid.lineHeight / 2,
-            ),
-            child: cap == null
-                ? body
-                : Align(
-                    alignment: AlignmentDirectional.topStart,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: grid.cols(cap)),
-                      child: body,
-                    ),
-                  ),
+    return RawAboveKeyboard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TermTopBar(
+            leading: lead,
+            title: title,
+            subtitle: subtitle,
+            actions: actions,
           ),
-        ),
-      ],
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: grid.cellWidth,
+                vertical: grid.lineHeight / 2,
+              ),
+              child: cap == null
+                  ? body
+                  : Align(
+                      alignment: AlignmentDirectional.topStart,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: grid.cols(cap)),
+                        child: body,
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

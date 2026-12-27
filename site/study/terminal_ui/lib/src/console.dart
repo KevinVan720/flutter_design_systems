@@ -310,93 +310,103 @@ class _ConsoleState extends State<_Console> {
                   ],
                 ),
           body: reflow
-              ? RawAdaptiveShell(
-                  mode: RawNavigationMode.bar,
-                  selectedIndex: at,
-                  onDestinationSelected: (i) => go(places[i]),
-                  destinations: [
-                    for (final p in places)
-                      RawNavigationDestination(
-                        label: w.place(p),
-                        icon: Icon(const IconData(0x20)),
-                      ),
-                  ],
-                  navigationBuilder: (ctx, nav) => ColoredBox(
-                    color: ink.surface,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (
-                          var i = 0;
-                          i < nav.destinations.length;
-                          i += across
-                        )
-                          Row(
-                            children: [
-                              for (final cell
-                                  in nav.destinations.skip(i).take(across))
-                                Expanded(child: cell),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ),
-                  destinationBuilder: (ctx, dest, state) {
-                    final selected = state.states.contains(
-                      WidgetState.selected,
-                    );
-                    final focused = state.states.contains(WidgetState.focused);
-                    final fg = selected ? ink.background : ink.foreground;
-                    return Container(
-                      constraints: const BoxConstraints(minHeight: 44),
-                      alignment: AlignmentDirectional.centerStart,
-                      decoration: BoxDecoration(
-                        color: selected ? ink.foreground : ink.surface,
-                        border: Border.all(
-                          color: focused ? ink.accent : ink.rule,
+              // The page makes room for the keyboard; the windows stand aside then.
+              ? WithKeyboard(
+                  builder: (_, keyboard) => RawAdaptiveShell(
+                    mode: RawNavigationMode.bar,
+                    showNavigation: keyboard == 0,
+                    selectedIndex: at,
+                    onDestinationSelected: (i) => go(places[i]),
+                    destinations: [
+                      for (final p in places)
+                        RawNavigationDestination(
+                          label: w.place(p),
+                          icon: Icon(const IconData(0x20)),
                         ),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 2,
-                        ),
-                        child: LayoutBuilder(
-                          builder: (ctx, box) {
-                            final number = w.number(state.index + 1);
-                            final gap = ctx.termGrid.cellWidth / 2;
-                            // As the native bar does, the number goes
-                            // before the name would break.
-                            final numbered =
-                                textWidth(ctx, number, ink.textStyle) +
-                                    gap +
-                                    textWidth(ctx, dest.label, ink.textStyle) <=
-                                box.maxWidth;
-                            return Row(
+                    ],
+                    navigationBuilder: (ctx, nav) => ColoredBox(
+                      color: ink.surface,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (
+                            var i = 0;
+                            i < nav.destinations.length;
+                            i += across
+                          )
+                            Row(
                               children: [
-                                if (numbered) ...[
-                                  Text(
-                                    number,
-                                    style: ink.textStyle.copyWith(
-                                      color: selected ? fg : ink.accent,
+                                for (final cell
+                                    in nav.destinations.skip(i).take(across))
+                                  Expanded(child: cell),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ),
+                    destinationBuilder: (ctx, dest, state) {
+                      final selected = state.states.contains(
+                        WidgetState.selected,
+                      );
+                      final focused = state.states.contains(
+                        WidgetState.focused,
+                      );
+                      final fg = selected ? ink.background : ink.foreground;
+                      return Container(
+                        constraints: const BoxConstraints(minHeight: 44),
+                        alignment: AlignmentDirectional.centerStart,
+                        decoration: BoxDecoration(
+                          color: selected ? ink.foreground : ink.surface,
+                          border: Border.all(
+                            color: focused ? ink.accent : ink.rule,
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 2,
+                          ),
+                          child: LayoutBuilder(
+                            builder: (ctx, box) {
+                              final number = w.number(state.index + 1);
+                              final gap = ctx.termGrid.cellWidth / 2;
+                              // As the native bar does, the number goes
+                              // before the name would break.
+                              final numbered =
+                                  textWidth(ctx, number, ink.textStyle) +
+                                      gap +
+                                      textWidth(
+                                        ctx,
+                                        dest.label,
+                                        ink.textStyle,
+                                      ) <=
+                                  box.maxWidth;
+                              return Row(
+                                children: [
+                                  if (numbered) ...[
+                                    Text(
+                                      number,
+                                      style: ink.textStyle.copyWith(
+                                        color: selected ? fg : ink.accent,
+                                      ),
+                                    ),
+                                    SizedBox(width: gap),
+                                  ],
+                                  Flexible(
+                                    child: Text(
+                                      dest.label,
+                                      style: ink.textStyle.copyWith(color: fg),
                                     ),
                                   ),
-                                  SizedBox(width: gap),
                                 ],
-                                Flexible(
-                                  child: Text(
-                                    dest.label,
-                                    style: ink.textStyle.copyWith(color: fg),
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
+                              );
+                            },
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                  body: body,
+                      );
+                    },
+                    body: body,
+                  ),
                 )
               : body,
         ),
