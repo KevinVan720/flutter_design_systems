@@ -14,6 +14,22 @@ RawDateRange _range(String text) {
   return RawDateRange(DateTime.parse(start), DateTime.parse(end));
 }
 
+// Its name, with * while it is chosen, < while it has the focus and - while it
+// is disabled.
+Widget _button(BuildContext context, RawNamedDateRangeDetails range) =>
+    RawButton(
+      focusNode: range.focusNode,
+      onPressed: range.onPressed,
+      semanticLabel: range.label,
+      semanticSelected: range.selected,
+      excludeSemantics: true,
+      builder: (context, states, _) => Text(
+        '${range.label}${range.selected ? ' *' : ''}'
+        '${states.contains(WidgetState.focused) ? ' <' : ''}'
+        '${states.contains(WidgetState.disabled) ? ' -' : ''}',
+      ),
+    );
+
 void main() {
   // A Wednesday.
   final today = DateTime(2026, 11, 18);
@@ -116,11 +132,7 @@ void main() {
             months: months,
             onChanged: told.add,
             namedRanges: ranges ?? named,
-            namedRangeBuilder: (_, range, states) => Text(
-              '${range.label}${range.selected ? ' *' : ''}'
-              '${states.contains(WidgetState.focused) ? ' <' : ''}'
-              '${states.contains(WidgetState.disabled) ? ' -' : ''}',
-            ),
+            namedRangeBuilder: _button,
             dayBuilder: (_, day, _) => Text('${day.date.day}'),
           ),
         ),
@@ -308,10 +320,7 @@ void main() {
                 onChanged: enabled
                     ? (range) => setState(() => value = range)
                     : null,
-                rangeBuilder: (_, range, states) => Text(
-                  '${range.label}${range.selected ? ' *' : ''}'
-                  '${states.contains(WidgetState.disabled) ? ' -' : ''}',
-                ),
+                rangeBuilder: _button,
               );
             },
           ),
@@ -336,11 +345,12 @@ void main() {
       await tester.tap(find.text('Last 7 days'));
       await tester.pump();
       SemanticsData data(String label) =>
-          find.semantics.byLabel(label).evaluate().single.getSemanticsData();
+          tester.getSemantics(find.textContaining(label)).getSemanticsData();
       final last = data('Last 7 days');
       expect(last.hint, contains('November 12, 2026'));
       expect(last.hint, contains('November 18, 2026'));
       expect(last.flagsCollection.isSelected, Tristate.isTrue);
+      expect(last.label, 'Last 7 days');
       expect(last.flagsCollection.isButton, isTrue);
       expect(data('Today').flagsCollection.isSelected, Tristate.isFalse);
       expect('November 18'.allMatches(data('Today').hint), hasLength(1));

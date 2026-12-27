@@ -213,7 +213,7 @@ class RawNamedDateRange {
       _months(today.year - 1, 1, 12);
 }
 
-/// A range with a name as [RawCalendarDatePicker.namedRangeBuilder] paints it.
+/// A range with a name as [RawCalendarDatePicker.namedRangeBuilder] builds it.
 ///
 /// {@category Forms & fields}
 @immutable
@@ -223,6 +223,8 @@ class RawNamedDateRangeDetails {
     required this.label,
     required this.range,
     required this.selected,
+    required this.onPressed,
+    required this.focusNode,
   });
 
   /// Its name ([RawNamedDateRange.label]).
@@ -235,16 +237,23 @@ class RawNamedDateRangeDetails {
   /// Whether it is the range chosen now, by a press here or on its days. Where
   /// two have the same days, the one pressed.
   final bool selected;
+
+  /// Chooses it; null while it is disabled.
+  final VoidCallback? onPressed;
+
+  /// The focus node its button takes, with which the arrow keys reach it.
+  final FocusNode focusNode;
 }
 
-/// Paints a range with a name for its [states] ([WidgetState.selected] while
-/// it is the range chosen, focused, hovered, pressed, disabled).
+/// Builds the button of a range with a name, such as a design system's chip or
+/// list row: it takes the details' [RawNamedDateRangeDetails.onPressed] and
+/// [RawNamedDateRangeDetails.focusNode], and shows and says whether it is
+/// selected.
 ///
 /// {@category Forms & fields}
 typedef RawNamedDateRangeBuilder = Widget Function(
   BuildContext context,
   RawNamedDateRangeDetails range,
-  Set<WidgetState> states,
 );
 
 // [range] cut to the days from [firstDate] to [lastDate]; null where nothing is
@@ -340,7 +349,7 @@ class RawNamedDateRanges extends StatefulWidget {
   /// {@macro design.mouseCursor}
   final MouseCursor? mouseCursor;
 
-  /// Paints one range, in a tap target; null shows its name.
+  /// Builds one range's button; null shows its name.
   final RawNamedDateRangeBuilder? rangeBuilder;
 
   /// Lays the ranges out, one under the other or in a row that scrolls; null
@@ -439,6 +448,16 @@ class _RawNamedDateRangesState extends State<RawNamedDateRanges> {
     }
   }
 
+  Widget _button(BuildContext context, RawNamedDateRangeDetails range) =>
+      RawButton(
+        focusNode: range.focusNode,
+        onPressed: range.onPressed,
+        mouseCursor: widget.mouseCursor,
+        selected: range.selected,
+        semanticSelected: range.selected,
+        builder: (context, states, _) => Text(range.label),
+      );
+
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
@@ -476,6 +495,8 @@ class _RawNamedDateRangesState extends State<RawNamedDateRanges> {
         label: label,
         range: range,
         selected: i == marked,
+        onPressed: enabled ? () => _press(i, range) : null,
+        focusNode: node,
       );
       return RawRovingFocusItem(
         focusNode: node,
@@ -483,14 +504,10 @@ class _RawNamedDateRangesState extends State<RawNamedDateRanges> {
         selected: i == marked,
         order: i,
         onMovedTo: () => _reveal(node),
-        child: RawTapTargetPadding(
-          child: RawButton(
-            focusNode: node,
-            onPressed: enabled ? () => _press(i, range) : null,
-            mouseCursor: widget.mouseCursor,
-            selected: i == marked,
-            semanticLabel: label,
-            semanticHint: range == null
+        // The days join what the button says.
+        child: MergeSemantics(
+          child: Semantics(
+            hint: range == null
                 ? null
                 : range.start == range.end
                 ? dayLabel(range.start)
@@ -498,11 +515,9 @@ class _RawNamedDateRangesState extends State<RawNamedDateRanges> {
                     dayLabel(range.start),
                     dayLabel(range.end!),
                   ),
-            semanticSelected: i == marked,
-            excludeSemantics: true,
-            builder: (context, states, _) =>
-                widget.rangeBuilder?.call(context, details, states) ??
-                Text(label),
+            child:
+                widget.rangeBuilder?.call(context, details) ??
+                _button(context, details),
           ),
         ),
       );
@@ -1049,8 +1064,7 @@ class RawCalendarDatePicker extends StatefulWidget {
   /// [RawCalendarMode.range].
   final List<RawNamedDateRange> namedRanges;
 
-  /// Paints one of [namedRanges], in a tap target as a day's; null shows its
-  /// name.
+  /// Builds the button of one of [namedRanges]; null shows its name.
   final RawNamedDateRangeBuilder? namedRangeBuilder;
 
   /// Lays [namedRanges] out, one under the other or in a row that scrolls;
