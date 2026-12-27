@@ -98,69 +98,64 @@ class _ProjectCard extends StatelessWidget {
     final text = context.kit.text(context), type = context.type;
     final crew = context.crew, c = crew.c, w = c.words, id = plan.project;
     final used = c.minutesOn(id), needs = crew.needsIn(id);
-    return Semantics(
-      button: true,
-      label: [
-        c.projectName(id),
-        w.stageName(plan.stage),
-        w.usedOfBudget(used, plan.budget),
-        if (needs > 0) w.waitingForYou(needs),
-      ].join(w.listSeparator),
-      onTap: () => context.host.openRoom(id),
-      excludeSemantics: true,
-      child: Card(
-        child: InkWell(
-          onTap: () => context.host.openRoom(id),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  spacing: 12,
-                  children: [
-                    _ProjectMark(id),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(c.projectName(id), style: type.titleMedium),
-                          Facts([c.clientName(plan.client)]),
-                        ],
-                      ),
+    return Card(
+      child: _Told(
+        label: [
+          c.projectName(id),
+          w.stageName(plan.stage),
+          w.usedOfBudget(used, plan.budget),
+          if (needs > 0) w.waitingForYou(needs),
+        ].join(w.listSeparator),
+        onTap: () => context.host.openRoom(id),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                spacing: 12,
+                children: [
+                  _ProjectMark(id),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(c.projectName(id), style: type.titleMedium),
+                        Facts([c.clientName(plan.client)]),
+                      ],
                     ),
-                    if (needs > 0)
-                      context.kit.badge(needs, w.waitingForYou(needs)),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        w.stageName(plan.stage),
-                        style: type.labelLarge,
-                      ),
+                  ),
+                  if (needs > 0)
+                    context.kit.badge(needs, w.waitingForYou(needs)),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      w.stageName(plan.stage),
+                      style: type.labelLarge,
                     ),
-                    Text(w.shortDate(plan.end), style: text.small),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                _Spent(used, of: plan.budget),
-                const SizedBox(height: 8),
-                Text(w.usedOfBudget(used, plan.budget), style: text.small),
-                const Spacer(),
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 4,
-                  runSpacing: 4,
-                  children: [
-                    for (final who in ['maya', ...crew.roomOf(id).members])
-                      _Face(who, size: 28),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                  Text(w.shortDate(plan.end), style: text.small),
+                ],
+              ),
+              const SizedBox(height: 8),
+              _Spent(used, of: plan.budget),
+              const SizedBox(height: 8),
+              Text(w.usedOfBudget(used, plan.budget), style: text.small),
+              const Spacer(),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                children: [
+                  for (final who in ['maya', ...crew.roomOf(id).members])
+                    _Face(who, size: 28),
+                ],
+              ),
+            ],
           ),
         ),
       ),

@@ -137,7 +137,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         );
       }
       final phone = context.isPhone;
-      final places = phone ? Place.bar : const [...Place.tabs, Place.settings];
+      final places = phone ? Place.tabs : const [...Place.tabs, Place.settings];
       final page = Semantics(
         container: true,
         child: StintPane.body(
@@ -288,6 +288,16 @@ class _Panes extends StatelessWidget {
   static double widthOf(BuildContext context) =>
       320 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.3);
 
+  /// How wide a page gets beside the list: as wide as it is where the window is
+  /// as wide as the pages are drawn for. Null where there is no list beside it.
+  static double? widestOf(BuildContext context) =>
+      context.findAncestorWidgetOfExactType<_Panes>() == null
+      ? null
+      : WideWindow.widest -
+            _WorkspaceState.railWidth -
+            widthOf(context) -
+            2 * _Page.marginOf(context);
+
   @override
   Widget build(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -296,10 +306,12 @@ class _Panes extends StatelessWidget {
         width: widthOf(context),
         child: ColoredBox(
           color: context.colors.surfaceContainerLow,
-          child: PagePart(child: list),
+          child: StintPane.list(side: 0, child: PagePart(child: list)),
         ),
       ),
-      Expanded(child: PagePart(child: page)),
+      Expanded(
+        child: StintPane.detail(child: PagePart(child: page)),
+      ),
     ],
   );
 }
@@ -475,8 +487,6 @@ class _ProjectPane extends StatelessWidget {
 
 /// One of Stint's pages on a scaffold of its own. In a wide window it stands in
 /// the middle of its room, the words of its bar with it.
-///
-/// A [whole] page takes all its room: a talk beside its list.
 class _Page extends StatelessWidget {
   const _Page({
     required this.title,
@@ -486,7 +496,6 @@ class _Page extends StatelessWidget {
     this.acts = const [],
     this.under,
     this.scroll = true,
-    this.whole = false,
     this.footer,
     required this.body,
   });
@@ -499,7 +508,7 @@ class _Page extends StatelessWidget {
 
   /// The views of the page, under its title.
   final Widget? under;
-  final bool scroll, whole;
+  final bool scroll;
 
   final Widget? footer;
   final Widget body;
@@ -530,9 +539,11 @@ class _Page extends StatelessWidget {
     ];
     return LayoutBuilder(
       builder: (context, box) {
-        final centred = whole
-            ? margin
-            : math.max(margin, ((box.maxWidth - widest) / 2).floorToDouble());
+        final most = math.min(widest, _Panes.widestOf(context) ?? widest);
+        final centred = math.max(
+          margin,
+          ((box.maxWidth - most) / 2).floorToDouble(),
+        );
         // A list that makes room for the task that opens beside it keeps its
         // start, so its rows stay where they were pressed.
         final list = StintPane.of(context) == StintPaneKind.list && !phone;
@@ -635,11 +646,16 @@ class _Page extends StatelessWidget {
   /// Where the list of tasks begins: in the middle of the window, and closer to
   /// the rail while a task is open.
   static double _listStart(BuildContext context, double margin) {
-    final room =
-        math.min(MediaQuery.sizeOf(context).width, WideWindow.widest) -
-        _WorkspaceState.railWidth;
-    return WideWindow.beside(context) +
-        math.max(margin, ((room - widest) / 2).floorToDouble());
+    double startIn(double window) => math.max(
+      margin,
+      ((window - _WorkspaceState.railWidth - widest) / 2).floorToDouble(),
+    );
+    final window = MediaQuery.sizeOf(context).width;
+    final near = startIn(math.min(window, WideWindow.widest));
+    // What is left of the room beside the pages, as the task comes.
+    final side = WideWindow.sideOf(context);
+    final share = side == 0 ? 0.0 : WideWindow.beside(context) / side;
+    return near + (startIn(window) - near) * share;
   }
 
   Widget _title(BuildContext context) {

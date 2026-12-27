@@ -1,350 +1,152 @@
 part of '../stint_cupertino.dart';
 
-/// The list of projects beside the open one.
-const double _listWidth = 342;
+extension _Projects on _WorkspaceState {
+  /// The projects as a list, or the team.
+  Widget overview() => _Page(
+    title: w.projects,
+    acts: [_SignAct(StudioSign.add, w.newProject, newProject), ?searchAct],
+    under: kit.views(
+      context,
+      StudioViews(
+        label: w.projects,
+        names: [w.projects, w.team],
+        open: c.projectView.index,
+        onChanged: (i) => c.showProjects(ProjectView.values[i]),
+      ),
+    ),
+    body: WhenReady(
+      this,
+      builder: (_) => c.projectView == ProjectView.team
+          ? const TeamList()
+          : const _ProjectList(),
+    ),
+  );
+}
 
-extension _Projects on _Desk {
-  /// Projects: the projects by client and, on a wide window, the one open
-  /// beside them, each column under its own bar; or the team.
-  Widget projectsPlace(bool wide) {
-    if (c.projectView == ProjectView.team) return _teamPage(wide);
-    final id = c.openedProject;
-    final open = id != null && c.data.plans[id] != null;
-    final page = open
-        ? _projectPage(id)
-        : Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(
-                w.chooseProject,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: _secondaryInk(context)),
-              ),
-            ),
-          );
-    if (!wide) return open ? page : _projectList();
-    return Row(
+/// The projects under way, each with its hours in its own colour, as Settings
+/// shows what an app takes; the ones delivered under them.
+class _ProjectList extends StatelessWidget {
+  const _ProjectList();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, kit = context.kit;
+    final plans = [
+      for (final project in c.everyProject) ?c.data.plans[project.id],
+    ];
+    if (plans.isEmpty) {
+      return kit.empty(
+        context,
+        title: w.nothingHere,
+        act: w.newProject,
+        sign: StudioSign.project,
+        onAct: context.host.newProject,
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 28,
       children: [
-        SizedBox(
-          width: _listWidth,
-          child: StintPane.list(
-            child: barred(
-              columnBar(title: w.place(Place.projects)),
-              _projectList(wide: true),
-            ),
-          ),
-        ),
-        Expanded(
-          child: StintPane.detail(
-            child: barred(
-              columnBar(
-                side: WideWindow.sideOf(context),
-                title: open ? c.projectName(id) : null,
-                trailing: [commandsKey()],
-              ),
-              page,
-            ),
-          ),
-        ),
+        for (final delivered in [false, true])
+          if (plans.where((plan) => plan.delivered == delivered).toList()
+              case final some when some.isNotEmpty)
+            delivered
+                ? kit.list(
+                    context,
+                    title: w.stageName(ProjectStage.delivered),
+                    rows: [for (final plan in some) ProjectRow(plan)],
+                  )
+                : Column(
+                    spacing: 12,
+                    children: [for (final plan in some) _ProjectGroup(plan)],
+                  ),
       ],
     );
   }
+}
 
-  /// The place's two views, as a segmented control under the bar.
-  Widget _projectTabs() => Padding(
-    padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 4),
-    child: SizedBox(
-      width: double.infinity,
-      child: _Segments<ProjectView>(
-        key: projectTabs,
-        groupValue: c.projectView,
-        onValueChanged: (view) {
-          if (view != null) c.showProjects(view);
-        },
-        children: {
-          ProjectView.projects: Text(w.projects),
-          ProjectView.team: Text(w.team),
-        },
-      ),
-    ),
-  );
+/// A project at a glance: how far it is, its hours, until when, who is on it,
+/// and what waits for Maya in it.
+class _ProjectGroup extends StatelessWidget {
+  const _ProjectGroup(this.plan);
 
-  /// A section's name, said as a heading.
-  Widget _header(String text) =>
-      Semantics(header: true, container: true, child: Text(text));
+  final ProjectPlan plan;
 
-  /// Whether text is set at an accessibility size, where iOS stacks a row's
-  /// value under its label.
-  bool get _stacked => MediaQuery.textScalerOf(context).scale(17) > 17 * 1.3;
-
-  /// A label with its value: on one line, the value at the end; at large
-  /// text, the value under it.
-  _RowTile _valueRow(String label, String value, {VoidCallback? onTap}) =>
-      _stacked
-      ? _RowTile(title: Text(label), subtitle: Text(value), onTap: onTap)
-      : _RowTile(title: Text(label), additionalInfo: Text(value), onTap: onTap);
-
-  /// The projects in a section for each client. Cupertino has no tree: the
-  /// client names the section, as a grouped list does.
-  Widget _projectList({bool wide = false}) => ListView(
-    padding: const EdgeInsets.only(bottom: 12),
-    children: [
-      _projectTabs(),
-      for (final client in c.clientsWithWork)
-        CupertinoListSection.insetGrouped(
-          header: _header(c.clientName(client.id)),
-          separatorColor: const Color(0x00000000),
-          children: _ruledRows([
-            for (final plan in c.projectsFor(client.id))
-              _RowTile(
-                title: Text(c.projectName(plan.project)),
-                subtitle: Text(
-                  w.metaLine([
-                    w.stageName(plan.stage),
-                    w.usedOfBudget(c.minutesOn(plan.project), plan.budget),
-                  ]),
+  @override
+  Widget build(BuildContext context) {
+    final crew = context.crew, c = crew.c, w = c.words, id = plan.project;
+    final used = c.minutesOn(id), needs = crew.needsIn(id);
+    final quiet = context.type(14).copyWith(color: context.quiet);
+    final (_, hue) = _ProjectMark.of(context, id);
+    return _Press(
+      label: [
+        c.projectName(id),
+        w.stageName(plan.stage),
+        w.usedOfBudget(used, plan.budget),
+        if (needs > 0) w.waitingForYou(needs),
+      ].join(w.listSeparator),
+      onPressed: () => context.host.openRoom(id),
+      builder: (context, pressed) => _Group(
+        color: pressed
+            ? Color.alphaBlend(
+                context.ios(CupertinoColors.systemFill),
+                context.ios(CupertinoColors.secondarySystemGroupedBackground),
+              )
+            : null,
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              spacing: 12,
+              children: [
+                _ProjectMark(id, size: 40),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        c.projectName(id),
+                        style: context.type(17, FontWeight.w600),
+                      ),
+                      Text(
+                        [
+                          c.clientName(plan.client),
+                          w.stageName(plan.stage),
+                        ].join(w.dot),
+                        style: quiet,
+                      ),
+                    ],
+                  ),
                 ),
-                trailing: wide ? null : const CupertinoListTileChevron(),
-                selected: wide && plan.project == c.openedProject,
-                onTap: () => c.openProject(plan.project),
-              ),
-          ]),
-        ),
-    ],
-  );
-
-  /// A project's page: its stage, its budget against the hours used, its
-  /// dates, its people and its tasks, in grouped sections.
-  Widget _projectPage(String id) => ListenableBuilder(
-    listenable: budget,
-    builder: (context, _) {
-      final plan = c.planOf(id), used = c.minutesOn(id);
-      final next = plan.stage.next;
-      final over = used > plan.budget;
-      final accent = CupertinoTheme.of(context).primaryColor;
-      final alert = CupertinoColors.systemRed.resolveFrom(context);
-      // Each end on the date wheel; an end set past the other moves it too.
-      Future<void> pickDate(bool first) async {
-        final picked = await _pick(context, w, first ? plan.start : plan.end);
-        if (picked == null || !mounted) return;
-        var start = plan.start, end = plan.end;
-        if (first) {
-          start = picked;
-          if (end.isBefore(start)) end = start;
-        } else {
-          end = picked;
-          if (end.isBefore(start)) start = end;
-        }
-        c.setDates(id, start, end);
-      }
-
-      Widget budgetField(TextAlign align) => CupertinoTextField.borderless(
-        controller: budget.showing(id),
-        keyboardType: TextInputType.number,
-        textAlign: align,
-        onChanged: budget.changed,
-        padding: const EdgeInsetsDirectional.fromSTEB(0, 7, 6, 7),
-        suffix: Padding(
-          padding: const EdgeInsetsDirectional.only(end: 14),
-          child: Text(
-            w.hoursUnit,
-            style: TextStyle(color: _secondaryInk(context)),
-          ),
-        ),
-      );
-
-      return ListView(
-        key: PageStorageKey('project-$id'),
-        padding: WideWindow.padding(context, const EdgeInsets.only(bottom: 24)),
-        children: [
-          Align(
-            alignment: AlignmentDirectional.topStart,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  CupertinoListSection.insetGrouped(
-                    header: _header(c.clientName(plan.client)),
-                    children: [
-                      _valueRow(w.stage, w.stageName(plan.stage)),
-                      if (next != null)
-                        _RowTile(
-                          title: Text(
-                            w.moveTo(next),
-                            style: TextStyle(color: accent),
-                          ),
-                          onTap: () => c.advanceStage(id),
-                        ),
-                    ],
-                  ),
-                  CupertinoListSection.insetGrouped(
-                    children: [
-                      // The field takes its name from the row, as a
-                      // Settings form row's field does; at large text the
-                      // field stands under its name.
-                      MergeSemantics(
-                        child: _stacked
-                            ? Padding(
-                                padding: const EdgeInsetsDirectional.fromSTEB(
-                                  20,
-                                  10,
-                                  14,
-                                  6,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(w.budget),
-                                    budgetField(TextAlign.start),
-                                    if (budget.error case final error?)
-                                      Text(
-                                        error,
-                                        style: TextStyle(color: alert),
-                                      ),
-                                  ],
-                                ),
-                              )
-                            : CupertinoFormRow(
-                                prefix: Text(w.budget),
-                                error: budget.error == null
-                                    ? null
-                                    : Text(budget.error!),
-                                child: budgetField(TextAlign.end),
-                              ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          20,
-                          10,
-                          14,
-                          12,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 8,
-                          children: [
-                            Wrap(
-                              alignment: WrapAlignment.spaceBetween,
-                              spacing: 12,
-                              children: [
-                                Text(w.hoursUsed),
-                                Text(
-                                  w.usedOfBudget(used, plan.budget),
-                                  style: TextStyle(
-                                    color: over
-                                        ? alert
-                                        : _secondaryInk(context),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            ExcludeSemantics(
-                              child: CupertinoLinearActivityIndicator(
-                                progress: math.min(1, used / plan.budget),
-                                color: over ? alert : null,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  CupertinoListSection.insetGrouped(
-                    header: _header(w.dates),
-                    children: [
-                      _valueRow(
-                        w.startDate,
-                        w.dueDate(plan.start),
-                        onTap: () => pickDate(true),
-                      ),
-                      _valueRow(
-                        w.endDate,
-                        w.dueDate(plan.end),
-                        onTap: () => pickDate(false),
-                      ),
-                    ],
-                  ),
-                  CupertinoListSection.insetGrouped(
-                    header: _header(w.team),
-                    children: [
-                      for (final (i, person) in plan.members.indexed)
-                        _RowTile(
-                          title: Text(c.personName(person)),
-                          subtitle: Text(
-                            i == 0
-                                ? w.metaLine([c.roleOf(person), w.lead])
-                                : c.roleOf(person),
-                          ),
-                        ),
-                    ],
-                  ),
-                  CupertinoListSection.insetGrouped(
-                    header: _header(w.tasks),
-                    children: [
-                      _RowTile(title: Text(w.openTaskCount(c.openTasksIn(id)))),
-                      _RowTile(
-                        title: Text(
-                          w.showTasks,
-                          style: TextStyle(color: accent),
-                        ),
-                        onTap: () => c.showProjectTasks(id),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                if (needs > 0) _Count(needs, waits: true),
+                const CupertinoListTileChevron(),
+              ],
             ),
-          ),
-        ],
-      );
-    },
-  );
-
-  /// The team: each teammate's role, their week and what they are on now.
-  /// On a wide window the control stands as it does over the list, so it stays
-  /// under the pointer that pressed it.
-  Widget _teamPage(bool wide) => Builder(
-    builder: (context) {
-      final side = WideWindow.beside(context);
-      return Align(
-        alignment: AlignmentDirectional.topStart,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: wide ? side + 760 : double.infinity,
-          ),
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: 12),
-            children: [
-              Align(
-                alignment: AlignmentDirectional.topStart,
-                child: SizedBox(
-                  width: wide ? _listWidth : null,
-                  child: _projectTabs(),
+            const SizedBox(height: 14),
+            _Spent(used, of: plan.budget, hue: context.ios(hue)),
+            const SizedBox(height: 8),
+            Row(
+              spacing: 12,
+              children: [
+                Expanded(
+                  child: Text(w.usedOfBudget(used, plan.budget), style: quiet),
                 ),
-              ),
-              Padding(
-                padding: EdgeInsetsDirectional.only(start: side),
-                child: CupertinoListSection.insetGrouped(
-                  children: [
-                    for (final person in team)
-                      _RowTile(
-                        title: Text(c.personName(person.id)),
-                        subtitle: Text(
-                          '${w.metaLine([c.roleOf(person.id), w.weekHours(c.weekMinutesOf(person.id))])}\n'
-                          '${switch (c.currentTask(person.id)) {
-                            final task? => w.nowOn(w.text(task.title)),
-                            null => w.noTimerRunning,
-                          }}',
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+                Text(w.shortDate(plan.end), style: quiet),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 4,
+              runSpacing: 4,
+              children: [
+                for (final who in ['maya', ...crew.roomOf(id).members])
+                  _Face(who, size: 28),
+              ],
+            ),
+          ],
         ),
-      );
-    },
-  );
+      ),
+    );
+  }
 }

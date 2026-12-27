@@ -3,6 +3,7 @@
 /// its comments stand under its words rather than behind a tab.
 const sharedPages = {
   'ant',
+  'cupertino',
   'frosted',
   'hyper',
   'material',

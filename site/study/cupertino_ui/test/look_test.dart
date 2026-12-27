@@ -1,0 +1,85 @@
+import 'dart:ui' show Tristate;
+
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stint_core/stint_core.dart';
+import 'package:stint_cupertino/stint_cupertino.dart';
+
+import '../../stint_core/test/support/screen.dart';
+import 'fonts.dart';
+
+// What is Cupertino's own on the pages: an iPhone's large titles in the row of
+// their buttons, and an iPad's side list with a tile for each place.
+void main() {
+  const w = StintWords();
+  final studio = StudioTester(
+    (launch, repository) =>
+        StintCupertino(launch: launch, repository: repository),
+    loadFonts: loadSystemFont,
+  );
+
+  Finder large(String title) => find
+      .byWidgetPredicate(
+        (v) =>
+            v is RichText &&
+            v.text.toPlainText() == title &&
+            (v.text.style?.fontSize ?? 0) >= 28,
+      )
+      .first;
+
+  testWidgets("a phone's large title stands in the row of its buttons", (
+    tester,
+  ) async {
+    for (final place in Place.tabs) {
+      await studio.open(tester, 'page=${place.name}');
+      final name = tester.getRect(large(w.nameOf(place)));
+      final button = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(CupertinoButton),
+              matching: find.byType(Icon),
+            )
+            .first,
+      );
+      expect(button.top, lessThan(name.bottom), reason: place.name);
+      expect(button.bottom, greaterThan(name.top), reason: place.name);
+    }
+  });
+
+  testWidgets('an iPad has a tile for each place, and lists what is in it', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=today', width: 1440, height: 1200);
+    for (final place in Place.values) {
+      final tile = RegExp('^${w.nameOf(place)}(,|\$)');
+      await press(tester, tile);
+      expect(
+        control(tile).evaluate().any(
+          (node) =>
+              node.getSemanticsData().flagsCollection.isSelected ==
+              Tristate.isTrue,
+        ),
+        isTrue,
+        reason: place.name,
+      );
+    }
+    // The chats and the projects are there beside the one that is open.
+    await press(tester, starting('Tally'));
+    expect(control(starting('Quill')), findsAtLeast(1));
+    await press(tester, starting('Field guide'));
+    expect(control(starting('Workshop series')), findsAtLeast(1));
+  });
+
+  testWidgets('a page stands in the middle of a wide window', (tester) async {
+    for (final place in [...Place.tabs, Place.settings]) {
+      if (place == Place.chats) continue;
+      await studio.open(tester, 'page=${place.name}', width: 1920);
+      // As wide as at 1440, in the room beside the side list, which is 300 wide.
+      expect(
+        tester.getRect(large(w.nameOf(place))).left,
+        300 + (1620 - 1092) / 2,
+        reason: place.name,
+      );
+    }
+  });
+}
