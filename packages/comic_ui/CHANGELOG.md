@@ -11,6 +11,8 @@
   fetched a font for them.
 - A `ComicTabBar` with a `padding` of its own is measured with it: four tabs that fit a phone stand still there, where
   they scrolled as if they kept Comic's 16.
+- An oval, a cloud and a shout hold what they say on any number of lines: the body squares its corners round the words,
+  which ran over its edge from the second line on. A short line is drawn as before.
 
 ## 5.8.0
 

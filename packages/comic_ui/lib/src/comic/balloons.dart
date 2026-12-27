@@ -86,6 +86,7 @@ Path _balloonBody(
   double r,
   ComicBalloonForm form,
   int seed,
+  Size? words,
 ) {
   final box = Rect.fromLTWH(0, 0, w, h).deflate(1.25);
   switch (form) {
@@ -94,14 +95,35 @@ Path _balloonBody(
         RRect.fromRectAndRadius(box, Radius.circular(math.max(0, r - 1.25))),
       );
     case ComicBalloonForm.oval:
-      return Path()..addOval(box);
+      final squareness = _squareness(words, box.width / 2, box.height / 2);
+      if (squareness == 2) return Path()..addOval(box);
+      return Path()..addPolygon([
+        for (var i = 0; i < 120; i++)
+          box.center +
+              _onRound(
+                box.width / 2,
+                box.height / 2,
+                math.pi * i / 60,
+                squareness,
+              ),
+      ], true);
     case ComicBalloonForm.cloud:
       final puff = (math.min(w, h) * .18).clamp(5.0, 16.0);
       final rx = math.max(1.0, box.width / 2 - puff),
           ry = math.max(1.0, box.height / 2 - puff);
       final c = box.center;
-      var cloud = Path()
-        ..addOval(Rect.fromCenter(center: c, width: 2 * rx, height: 2 * ry));
+      final squareness = _squareness(words, rx, ry);
+      var cloud = Path();
+      if (squareness == 2) {
+        cloud.addOval(
+          Rect.fromCenter(center: c, width: 2 * rx, height: 2 * ry),
+        );
+      } else {
+        cloud.addPolygon([
+          for (var i = 0; i < 120; i++)
+            c + _onRound(rx, ry, math.pi * i / 60, squareness),
+        ], true);
+      }
       final around =
           math.pi * (3 * (rx + ry) - math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
       final n = math.max(8, (around / (puff * 1.5)).round());
@@ -114,7 +136,7 @@ Path _balloonBody(
           cloud,
           Path()..addOval(
             Rect.fromCircle(
-              center: c + Offset(rx * math.cos(a), ry * math.sin(a)),
+              center: c + _onRound(rx, ry, a, squareness),
               radius: math.min(k, puff),
             ),
           ),
@@ -128,21 +150,51 @@ Path _balloonBody(
       final n = math.max(10, (around / 26).round());
       final rand = ComicRand(seed);
       final deep = math.min(9.0, math.min(rx, ry) * .3);
+      final squareness = _squareness(words, rx - 1.2 * deep, ry - 1.2 * deep);
       return comicPolyPath([
         for (var i = 0; i < 2 * n; i++)
           () {
             final a = math.pi * (i + rand.range(-.15, .15)) / n;
             final d = i.isEven ? 0.0 : deep * rand.range(.8, 1.2);
-            return c + Offset((rx - d) * math.cos(a), (ry - d) * math.sin(a));
+            return c + _onRound(rx - d, ry - d, a, squareness);
           }(),
       ]);
   }
 }
 
+/// How square a round body of the radii [rx] and [ry] is, so that [words] keep inside it at their corners: 2 is an
+/// ellipse, which holds a line of them, and more lines need more.
+double _squareness(Size? words, double rx, double ry) {
+  if (words == null) return 2;
+  // Lettering stands clear of its lines' own top and foot.
+  final x = words.width / 2 / rx, y = (words.height / 2 - 3) / ry;
+  if (y <= 0) return 2;
+  var n = 2.0;
+  while (n < 12 && math.pow(x, n) + math.pow(y, n) > .94) {
+    n += .1;
+  }
+  return n;
+}
+
+/// The point [angle] round a body of the radii [rx] and [ry], as square as [squareness] says.
+Offset _onRound(double rx, double ry, double angle, double squareness) {
+  final x = math.cos(angle), y = math.sin(angle);
+  if (squareness == 2) return Offset(rx * x, ry * y);
+  // Out along the angle until the edge: the points stay evenly set, where a power of each would crowd them in the
+  // corners.
+  final out = math
+      .pow(
+        math.pow(x.abs(), squareness) + math.pow(y.abs(), squareness),
+        -1 / squareness,
+      )
+      .toDouble();
+  return Offset(rx * x * out, ry * y * out);
+}
+
 /// A balloon's whole outline for a body of [w] by [h]: [form]'s body (a box rounded at [radius], Comic's own) and its
 /// tail, one path. [at] places the tail's tip: how far along its edge, 0 to 1, or the usual distance from the start if
 /// null. A tail's base stays on the straight of the edge, or deep in a curved body. [seed] moves a cloud's puffs and a
-/// shout's points.
+/// shout's points. [words] is the room the words take in its middle: a round body squares its corners to hold them.
 Path comicBalloonPath(
   double w,
   double h,
@@ -153,9 +205,10 @@ Path comicBalloonPath(
   double scale = 1,
   ComicBalloonForm form = ComicBalloonForm.rounded,
   int seed = 0,
+  Size? words,
 }) {
   final r = math.min(radius, math.min(w, h) / 2);
-  final body = _balloonBody(w, h, r, form, seed);
+  final body = _balloonBody(w, h, r, form, seed, words);
   if (tail == ComicTail.none) return body;
   final boxy = form == ComicBalloonForm.rounded;
   final t = Path();
@@ -349,8 +402,12 @@ class _BalloonPainter extends CustomPainter {
     this.shape,
     this.form = ComicBalloonForm.rounded,
     this.pen = ComicPen.technical,
+    this.inset = EdgeInsets.zero,
   });
   final OutlinedBorder? shape;
+
+  /// What the body keeps free round its words.
+  final EdgeInsets inset;
   final ComicBalloonForm form;
   final ComicPen pen;
 
@@ -392,6 +449,11 @@ class _BalloonPainter extends CustomPainter {
       rtl: rtl,
       scale: tailScale,
       form: form,
+      // Round the middle, so the nearer of the two edges counts.
+      words: Size(
+        w - 2 * math.min(inset.left, inset.right),
+        h - 2 * math.min(inset.top, inset.bottom),
+      ),
     );
     canvas.save();
     canvas.translate(rtl ? 0 : side, above);
@@ -417,7 +479,8 @@ class _BalloonPainter extends CustomPainter {
       o.width != width ||
       o.shape != shape ||
       o.form != form ||
-      o.pen != pen;
+      o.pen != pen ||
+      o.inset != inset;
 }
 
 /// A speech balloon: paper at any hour, its text in caps, a by-line under them. It sizes itself to its text at any width,
@@ -546,6 +609,9 @@ class ComicBalloon extends StatelessWidget {
             ComicTail.none => EdgeInsetsDirectional.zero,
             _ => const EdgeInsetsDirectional.only(bottom: _tailBelow),
           };
+    final room = (look.padding(Directionality.of(context)) ?? inset).resolve(
+      Directionality.of(context),
+    );
     final shape = AnimatedComicShape(
       shape: themed is ComicBalloonBorder ? null : themed,
       builder: (context, outline) => CustomPaint(
@@ -562,11 +628,10 @@ class ComicBalloon extends StatelessWidget {
           shape: outline,
           form: form,
           pen: t.pen,
+          inset: room,
         ),
         child: Padding(
-          padding: (look.padding(Directionality.of(context)) ?? inset).add(
-            outline?.dimensions ?? extra,
-          ),
+          padding: room.add(outline?.dimensions ?? extra),
           child: DefaultTextStyle.merge(style: textStyle, child: content),
         ),
       ),
