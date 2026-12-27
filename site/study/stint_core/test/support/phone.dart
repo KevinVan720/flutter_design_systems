@@ -22,6 +22,10 @@ void checkPhone({
   Future<void> Function()? loadFonts,
   String talk = 'assistant',
   bool keepsChanges = false,
+
+  /// How a finger leaves a new task that isn't a page: by default a swipe from
+  /// the edge.
+  Future<void> Function(WidgetTester tester)? leaveNew,
   List<String> pages = const [
     'today',
     'tasks',
@@ -311,13 +315,15 @@ void checkPhone({
       await open(tester, 'tasks');
       await begin(tester, w.newTask, w.aTask);
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(EditableText).first, 'Proof the map');
+      // The first a finger reaches: a form on a sheet has others behind it.
+      final title = find.byType(EditableText).hitTestable().first;
+      await tester.enterText(title, 'Proof the map');
     } else {
       await open(tester, 'detail');
       await tester.enterText(typed('Proof the studio map'), 'Proof the map');
     }
     await tester.pumpAndSettle();
-    await swipe(tester);
+    await (leaveNew ?? swipe)(tester);
     expect(typed('Proof the map'), findsOneWidget);
     expect(
       words(tester).map((word) => word.toLowerCase()),
