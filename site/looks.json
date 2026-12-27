@@ -12,7 +12,15 @@
       "lab": "Lab bench",
       "toy": "Toy radio",
       "desk": "Mixing desk",
-      "calculator": "Pocket calculator"
+      "calculator": "Pocket calculator",
+      "bakelite": "Bakelite"
+    },
+    "styleCredits": {
+      "bakelite": {
+        "after": "Bevel",
+        "url": "https://bevel-ui.vercel.app",
+        "licence": "MIT"
+      }
     },
     "paletteOptions": [
       {
@@ -88,6 +96,22 @@
         ]
       }
     ],
+    "stylePalettes": {
+      "bakelite": [
+        {
+          "id": "bakelite_green",
+          "name": "Jade",
+          "day": [
+            "#c4401f",
+            "#9dbe94"
+          ],
+          "night": [
+            "#f2a73b",
+            "#17291e"
+          ]
+        }
+      ]
+    },
     "parts": {
       "ApplianceHousing": "appliance_ui/ApplianceHousing-class.html",
       "ApplianceKnob": "appliance_ui/ApplianceKnob-class.html",
@@ -97,7 +121,8 @@
       "lab": "appliance_presets.dart#labStyle",
       "toy": "appliance_presets.dart#toyStyle",
       "desk": "appliance_presets.dart#deskStyle",
-      "calculator": "appliance_presets.dart#calculatorStyle"
+      "calculator": "appliance_presets.dart#calculatorStyle",
+      "bakelite": "appliance_presets.dart#bakeliteStyle"
     }
   },
   "backlit": {
@@ -592,7 +617,15 @@
       "toy": "Puffy toy",
       "studio": "Studio lavender",
       "candy": "Glossy candy",
-      "paper": "Paper cut"
+      "paper": "Paper cut",
+      "cushion": "Cushion"
+    },
+    "styleCredits": {
+      "cushion": {
+        "after": "1st-Pouf",
+        "url": "https://1st-pouf.worksonmy.dev",
+        "licence": "MIT"
+      }
     },
     "paletteOptions": [
       {
@@ -668,6 +701,34 @@
         ]
       }
     ],
+    "stylePalettes": {
+      "cushion": [
+        {
+          "id": "cushion_mint",
+          "name": "Mint",
+          "day": [
+            "#9be3c0",
+            "#e4f6ed"
+          ],
+          "night": [
+            "#9be3c0",
+            "#101815"
+          ]
+        },
+        {
+          "id": "cushion_peach",
+          "name": "Peach",
+          "day": [
+            "#ffb690",
+            "#ffeee4"
+          ],
+          "night": [
+            "#ffb690",
+            "#1b1411"
+          ]
+        }
+      ]
+    },
     "parts": {
       "ClaySurface": "clay_ui/ClaySurface-class.html",
       "ClayWell": "clay_ui/ClayWell-class.html"
@@ -677,7 +738,8 @@
       "toy": "clay_presets.dart#toyStyle",
       "studio": "clay_presets.dart#studioStyle",
       "candy": "clay_presets.dart#candyStyle",
-      "paper": "clay_presets.dart#paperStyle"
+      "paper": "clay_presets.dart#paperStyle",
+      "cushion": "clay_presets.dart#cushionStyle"
     }
   },
   "comic": {

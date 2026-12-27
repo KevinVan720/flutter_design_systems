@@ -113,7 +113,9 @@ final paletteIds = <String, List<String>>{
 
 /// The palettes drawn for one style alone, by look and style.
 final stylePalettes = <String, Map<String, List<RawNamedPalette>>>{
+  'appliance': appliance.siteStylePalettes,
   'brutal': brutal.siteStylePalettes,
+  'clay': clay.siteStylePalettes,
   'ledger': ledger.siteStylePalettes,
   'minimal': minimal.siteStylePalettes,
   'pixel_art': pixel_art.siteStylePalettes,
