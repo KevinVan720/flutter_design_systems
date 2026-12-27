@@ -1,4 +1,9 @@
-## 5.8.1
+## 5.9.0
+
+### Added
+
+- `NeumorphicTap.mergeSemantics`: false lets a control inside a press keep a place of its own for a screen reader, such as
+  a button in a row.
 
 ### Fixed
 
@@ -10,7 +15,7 @@
 - The figure of a `NeumorphicStatTile` stands alone, so it no longer has the even widths of a column, which left a gap
   round every 1.
 - A screen reader hears every cell of a `NeumorphicTable`'s row that can be pressed. It passed by a cell that is a widget,
-  and a button in one could not be reached. `NeumorphicTap.mergeSemantics` lets a control inside keep its own place.
+  and a button in one could not be reached.
 - A screen reader hears a control's name once where its `NeumorphicTooltip` says the same. On the web it heard it twice.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
