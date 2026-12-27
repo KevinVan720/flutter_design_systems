@@ -113,6 +113,16 @@ Future<void> press(WidgetTester tester, Pattern label) async {
   await settle(tester);
 }
 
+/// Begins a task from the page of tasks: from its head, or, where a phone has the
+/// button for what can be begun beside its bar, from there.
+Future<void> beginTask(WidgetTester tester, StintWords w) async {
+  if (control(w.newTask).evaluate().isNotEmpty) {
+    return press(tester, w.newTask);
+  }
+  await press(tester, w.startNew);
+  await press(tester, w.aTask);
+}
+
 /// Takes [option] from the list that has opened: a press on it, or a turn of the
 /// wheel it is on and then its Done.
 Future<void> choose(WidgetTester tester, Pattern option) async {
