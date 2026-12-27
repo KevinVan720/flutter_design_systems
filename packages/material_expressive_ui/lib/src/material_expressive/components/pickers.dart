@@ -40,7 +40,9 @@ import '../states.dart';
 import '../strings.dart';
 import '../theme.dart';
 import 'buttons.dart';
+import 'chips.dart';
 import 'icon_buttons.dart';
+import 'lists.dart';
 import 'menus.dart';
 import 'overlays.dart';
 import 'text_fields.dart';
@@ -2613,6 +2615,7 @@ class ExpressiveDateRangePicker extends StatefulWidget {
     this.firstDate,
     this.lastDate,
     this.selectableDayPredicate,
+    this.namedRanges = const [],
     this.firstYear,
     this.lastYear,
     this.initialMonth,
@@ -2642,6 +2645,11 @@ class ExpressiveDateRangePicker extends StatefulWidget {
 
   /// As [ExpressiveDatePicker.selectableDayPredicate].
   final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// As [ExpressiveDatePicker.firstYear].
   final int? firstYear;
@@ -2716,6 +2724,11 @@ class ExpressiveDateRangePicker extends StatefulWidget {
           selectableDayPredicate,
         ),
       )
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(IntProperty('firstYear', firstYear, defaultValue: null))
       ..add(IntProperty('lastYear', lastYear, defaultValue: null))
       ..add(
@@ -2764,6 +2777,125 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
   // The list keeps its place, and the fields their text, as the dialog turns
   // sideways with the phone and back.
   final GlobalKey _content = GlobalKey();
+  final GlobalKey<_RangeCalendarState> _months = GlobalKey();
+
+  // The [ExpressiveDateRangePicker.namedRanges] choose in this one; the days
+  // are the picker's own list.
+  RawCalendarController? _named;
+
+  _Selectable get _selectable => _selectableOf(
+    firstYear: widget.firstYear,
+    lastYear: widget.lastYear,
+    firstDate: widget.firstDate,
+    lastDate: widget.lastDate,
+    predicate: widget.selectableDayPredicate,
+  );
+
+  RawCalendarController _makeNamed() {
+    final offered = _selectable;
+    final start = widget.start;
+    return RawCalendarController(
+      firstDate: offered.firstDate ?? DateTime(offered.firstYear),
+      lastDate: offered.lastDate ?? DateTime(offered.lastYear + 1, 1, 0),
+      mode: RawCalendarMode.range,
+      selectedRange: start == null ? null : RawDateRange(start, widget.end),
+      currentDate: widget.currentDate,
+      selectable: (day) => widget.onChanged != null && _selectable.day(day),
+    );
+  }
+
+  @override
+  void didUpdateWidget(ExpressiveDateRangePicker old) {
+    super.didUpdateWidget(old);
+    final chosen = _named?.selectedRange;
+    if (chosen?.start != widget.start ||
+        chosen?.end != widget.end ||
+        old.firstDate != widget.firstDate ||
+        old.lastDate != widget.lastDate ||
+        old.firstYear != widget.firstYear ||
+        old.lastYear != widget.lastYear ||
+        old.currentDate != widget.currentDate) {
+      _named?.dispose();
+      _named = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _named?.dispose();
+    super.dispose();
+  }
+
+  // [calendar] with the ranges beside it, or over it where it is too narrow.
+  Widget _withNamedRanges(Widget calendar, {required bool sideways}) {
+    if (widget.namedRanges.isEmpty) return calendar;
+    const day = ExpressiveDatePickerBehavior.cellSize;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final beside =
+            !sideways &&
+            box.maxWidth >=
+                ExpressiveDatePickerModalTokens.containerWidth +
+                    _NamedRanges.width;
+        final named = _named ??= _makeNamed();
+        final list = _NamedRanges(
+          controller: named,
+          ranges: widget.namedRanges,
+          firstDayOfWeek: widget.firstDayOfWeek,
+          beside: beside,
+          onChanged: (range) {
+            _months.currentState?.show(named.month);
+            widget.onChanged?.call(range.start, range.end);
+          },
+        );
+        if (beside) {
+          return SizedBox(
+            // The weekdays and seven rows, as the calendar has alone.
+            height: day * (ExpressiveDatePickerBehavior.maxCalendarRows + 2),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                SizedBox(
+                  width: _NamedRanges.width,
+                  child: SingleChildScrollView(
+                    primary: false,
+                    padding: const EdgeInsetsDirectional.only(
+                      start: ExpressiveDatePickerBehavior.horizontalPadding,
+                    ),
+                    child: list,
+                  ),
+                ),
+                Expanded(child: calendar),
+              ],
+            ),
+          );
+        }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.only(
+                left: ExpressiveDatePickerBehavior.horizontalPadding,
+                right: ExpressiveDatePickerBehavior.horizontalPadding,
+                top: ExpressiveSpacing.s4,
+              ),
+              child: list,
+            ),
+            // A row less than it has alone.
+            if (box.hasBoundedHeight)
+              Flexible(child: calendar)
+            else
+              SizedBox(
+                height:
+                    day * (ExpressiveDatePickerBehavior.maxCalendarRows + 1),
+                child: calendar,
+              ),
+          ],
+        );
+      },
+    );
+  }
 
   DateTime get _today => _dayOf(widget.currentDate ?? DateTime.now());
 
@@ -2812,13 +2944,7 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
       t,
       error: RawInputDecorator.isErrorOf(context),
     );
-    final selectable = _selectableOf(
-      firstYear: widget.firstYear,
-      lastYear: widget.lastYear,
-      firstDate: widget.firstDate,
-      lastDate: widget.lastDate,
-      predicate: widget.selectableDayPredicate,
-    );
+    final selectable = _selectable;
     final start = widget.start;
     final end = widget.end;
     final typing = _mode == ExpressiveDatePickerMode.input;
@@ -2874,17 +3000,21 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
         key: _content,
         mode: _mode,
         child: switch (_mode) {
-          ExpressiveDatePickerMode.picker => _RangeCalendar(
-            start: start,
-            end: end,
-            onTap: onChanged == null ? null : _tap,
-            selectable: selectable,
-            today: _today,
-            initialMonth: widget.initialMonth ?? start ?? _today,
-            firstDayOfWeek:
-                widget.firstDayOfWeek ??
-                ExpressiveLocalizations.of(context).firstDayOfWeek,
-            colors: colors,
+          ExpressiveDatePickerMode.picker => _withNamedRanges(
+            _RangeCalendar(
+              key: _months,
+              start: start,
+              end: end,
+              onTap: onChanged == null ? null : _tap,
+              selectable: selectable,
+              today: _today,
+              initialMonth: widget.initialMonth ?? start ?? _today,
+              firstDayOfWeek:
+                  widget.firstDayOfWeek ??
+                  ExpressiveLocalizations.of(context).firstDayOfWeek,
+              colors: colors,
+            ),
+            sideways: sides != null,
           ),
           ExpressiveDatePickerMode.input => Padding(
             padding: const EdgeInsets.only(
@@ -2941,6 +3071,7 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
 /// scrolling months, each under its subhead.
 class _RangeCalendar extends StatefulWidget {
   const _RangeCalendar({
+    super.key,
     required this.start,
     required this.end,
     required this.onTap,
@@ -2976,6 +3107,18 @@ class _RangeCalendarState extends State<_RangeCalendar> {
   void dispose() {
     _scroll?.dispose();
     super.dispose();
+  }
+
+  /// Brings [month] under the weekdays.
+  void show(DateTime month) {
+    final scroll = _scroll;
+    if (scroll == null || !scroll.hasClients) return;
+    scroll.jumpTo(
+      math.min(
+        widget.selectable.indexOf(month) * _extent,
+        scroll.position.maxScrollExtent,
+      ),
+    );
   }
 
   // At most Material's range calendar scale (its weekday letters, month
@@ -3084,6 +3227,68 @@ class _RangeCalendarState extends State<_RangeCalendar> {
       ),
     );
   }
+}
+
+/// Ranges to choose by their names: list items under one another [beside] a
+/// calendar, or a row of filter chips over it.
+class _NamedRanges extends StatelessWidget {
+  const _NamedRanges({
+    required this.controller,
+    required this.ranges,
+    this.months = 1,
+    required this.firstDayOfWeek,
+    required this.beside,
+    required this.onChanged,
+  });
+
+  final RawCalendarController controller;
+  final List<RawNamedDateRange> ranges;
+  final int months;
+  final int? firstDayOfWeek;
+  final bool beside;
+  final ValueChanged<RawDateRange> onChanged;
+
+  /// The room the list takes.
+  static const double width = 184;
+
+  // As high as a week, and on the calendar's own surface unless it is chosen.
+  static final _row = ExpressiveComponentThemeData(
+    minimumSize: const WidgetStatePropertyAll<Size>(
+      Size(0, ExpressiveDatePickerBehavior.cellSize),
+    ),
+    backgroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.selected)
+          ? null
+          : const Color(0x00000000),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => RawNamedDateRanges(
+    controller: controller,
+    ranges: ranges,
+    months: months,
+    firstWeekday:
+        firstDayOfWeek ?? ExpressiveLocalizations.of(context).firstDayOfWeek,
+    onChanged: onChanged,
+    direction: beside ? Axis.vertical : Axis.horizontal,
+    spacing: beside ? 0 : ExpressiveSpacing.s8,
+    rangeBuilder: (context, range) => beside
+        ? ExpressiveListTile.selectable(
+            title: Text(range.label),
+            selected: range.selected,
+            enabled: range.onPressed != null,
+            onTap: range.onPressed,
+            focusNode: range.focusNode,
+            style: _row,
+          )
+        : ExpressiveChip.filter(
+            Text(range.label),
+            selected: range.selected,
+            onPressed: range.onPressed,
+            focusNode: range.focusNode,
+          ),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -3762,6 +3967,16 @@ class _ExpressiveDatePickerDialogState
         _ => false,
       };
 
+  // A range picker's list of ranges with a name, where the window has room.
+  double _namedRoom(BoxConstraints room) => switch (widget.child) {
+    ExpressiveDateRangePicker(namedRanges: [_, ...])
+        when room.maxWidth >=
+            ExpressiveDatePickerModalTokens.containerWidth +
+                _NamedRanges.width =>
+      _NamedRanges.width,
+    _ => 0,
+  };
+
   Widget _buildDialog(BuildContext context, BoxConstraints constraints) {
     final t = context.expressiveTheme;
     final sideways = _sideways(constraints);
@@ -3787,7 +4002,8 @@ class _ExpressiveDatePickerDialogState
       constraints: BoxConstraints(
         maxWidth: sideways
             ? _sidesWidth
-            : ExpressiveDatePickerModalTokens.containerWidth,
+            : ExpressiveDatePickerModalTokens.containerWidth +
+                  _namedRoom(constraints),
         maxHeight: ExpressiveDatePickerModalTokens.containerHeight,
       ),
       child: ExpressiveSurface(
@@ -3896,7 +4112,8 @@ Future<DateTime?> showExpressiveDatePicker({
 
 /// Raises an [ExpressiveDateRangePicker] in an [ExpressiveDatePickerDialog]
 /// and resolves to the range confirmed with OK (OK waits for both ends), or
-/// null when cancelled.
+/// null when cancelled. [namedRanges] are ranges to choose by their names,
+/// such as "Last 7 days".
 Future<({DateTime start, DateTime end})?> showExpressiveDateRangePicker({
   required BuildContext context,
   ExpressiveComponentThemeData? style,
@@ -3905,6 +4122,7 @@ Future<({DateTime start, DateTime end})?> showExpressiveDateRangePicker({
   DateTime? firstDate,
   DateTime? lastDate,
   bool Function(DateTime day)? selectableDay,
+  List<RawNamedDateRange> namedRanges = const [],
   String? title,
   DateTime? currentDate,
   int? firstDayOfWeek,
@@ -3943,6 +4161,7 @@ Future<({DateTime start, DateTime end})?> showExpressiveDateRangePicker({
             firstDate: firstDate,
             lastDate: lastDate,
             selectableDayPredicate: selectableDay,
+            namedRanges: namedRanges,
             title: title == null ? null : Text(title),
             currentDate: currentDate,
             firstDayOfWeek: firstDayOfWeek,
@@ -7754,6 +7973,7 @@ class ExpressiveCalendar extends StatefulWidget {
     super.key,
   }) : start = null,
        end = null,
+       namedRanges = const [],
        _onRange = null,
        _range = false;
 
@@ -7767,6 +7987,7 @@ class ExpressiveCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.months = 1,
+    this.namedRanges = const [],
     this.firstDayOfWeek,
     this.focusNode,
     this.autofocus = false,
@@ -7791,6 +8012,11 @@ class ExpressiveCalendar extends StatefulWidget {
 
   /// How many months stand side by side.
   final int months;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// The week's first day (`DateTime.monday` … `DateTime.sunday`); the
   /// locale's ([ExpressiveLocalizations.firstDayOfWeek]) when null.
@@ -7848,6 +8074,11 @@ class ExpressiveCalendar extends StatefulWidget {
         ),
       )
       ..add(IntProperty('months', months, defaultValue: 1))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(IntProperty('firstDayOfWeek', firstDayOfWeek, defaultValue: null))
       ..add(DiagnosticsProperty<DateTime?>('start', start, defaultValue: null))
       ..add(DiagnosticsProperty<DateTime?>('end', end, defaultValue: null))
@@ -7870,6 +8101,10 @@ class ExpressiveCalendar extends StatefulWidget {
 }
 
 class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
+  // A month's seven days.
+  static const double _month =
+      DateTime.daysPerWeek * ExpressiveDatePickerBehavior.cellSize;
+
   late RawCalendarController _controller = _make();
 
   RawCalendarController _make() => RawCalendarController(
@@ -7919,7 +8154,43 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => widget.namedRanges.isEmpty
+      ? _buildMonths(context)
+      : LayoutBuilder(builder: _buildWithNamedRanges);
+
+  // The ranges beside the months, or over them where they are too narrow.
+  Widget _buildWithNamedRanges(BuildContext context, BoxConstraints box) {
+    const gap = ExpressiveSpacing.s24;
+    final months = widget.months;
+    final width = months * _month + (months - 1) * gap;
+    final beside = box.maxWidth >= _NamedRanges.width + gap + width;
+    final list = _NamedRanges(
+      controller: _controller,
+      ranges: widget.namedRanges,
+      months: months,
+      firstDayOfWeek: widget.firstDayOfWeek,
+      beside: beside,
+      onChanged: (range) => _changed(range.end!),
+    );
+    return beside
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: gap,
+            children: <Widget>[
+              SizedBox(width: _NamedRanges.width, child: list),
+              Flexible(child: _buildMonths(context)),
+            ],
+          )
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: ExpressiveSpacing.s4,
+            children: <Widget>[list, _buildMonths(context)],
+          );
+  }
+
+  Widget _buildMonths(BuildContext context) {
     final t = context.expressiveTheme;
     final colors = _DateColors.of(
       t,
@@ -7940,10 +8211,22 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       onChanged: enabled ? _changed : null,
-      monthsBuilder: (context, months) => Wrap(
-        spacing: ExpressiveSpacing.s24,
-        runSpacing: ExpressiveSpacing.s16,
-        children: months,
+      monthsBuilder: (context, months) => LayoutBuilder(
+        builder: (context, box) {
+          const gap = ExpressiveSpacing.s24;
+          // Side by side at their own width; one under the other as wide as
+          // there is room.
+          final width = months.length > 1 && box.maxWidth >= 2 * _month + gap
+              ? _month
+              : box.maxWidth;
+          return Wrap(
+            spacing: gap,
+            runSpacing: ExpressiveSpacing.s16,
+            children: <Widget>[
+              for (final month in months) SizedBox(width: width, child: month),
+            ],
+          );
+        },
       ),
       // The month's width is its grid's: the arrows stand on the columns of
       // the week's last two days. At large text a long month takes a second

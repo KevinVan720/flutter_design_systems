@@ -1,7 +1,15 @@
-## 5.5.1
+## 5.6.0
+
+### Added
+
+- `namedRanges` on `ExpressiveDateRangePicker`, `showExpressiveDateRangePicker` and `ExpressiveCalendar.range`: ranges
+  to choose by their names, "Last 7 days" or "This month", each a `RawNamedDateRange`. One press chooses both days,
+  and the one with the days chosen is marked. They stand beside the calendar, and on a phone in a row over it.
 
 ### Fixed
 
+- `ExpressiveCalendar` with two months shows them side by side where there is room. They stood one under the other
+  however wide it was.
 - A screen reader hears a control's name once where its tooltip says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
