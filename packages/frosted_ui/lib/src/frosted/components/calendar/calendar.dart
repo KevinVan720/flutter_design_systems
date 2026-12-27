@@ -529,7 +529,7 @@ class _FrostedMonths extends StatelessWidget {
     );
     // A month stands at most 400 wide, at the start of a wider field: on a
     // desktop column its days keep together rather than spread 100 apart.
-    const monthMax = 400.0;
+    final monthsMax = months * 400.0 + (months - 1) * FrostedSpacing.s24;
     final calendar = RawCalendarDatePicker(
       controller: controller,
       months: months,
@@ -568,7 +568,17 @@ class _FrostedMonths extends StatelessWidget {
               spacing: FrostedSpacing.s24,
               children: [
                 SizedBox(width: _namedWidth, child: ranges),
-                Expanded(child: months),
+                // At their widest in the middle of a wider panel.
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    heightFactor: 1,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: monthsMax),
+                      child: months,
+                    ),
+                  ),
+                ),
               ],
             )
           : Column(
@@ -756,16 +766,12 @@ class _FrostedMonths extends StatelessWidget {
           ? sides.lay(context, head: aside(), days: calendar)
           : calendar;
     }
+    if (namedRanges.isNotEmpty && beside) return calendar;
     return Align(
       alignment: AlignmentDirectional.centerStart,
       heightFactor: 1,
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth:
-              months * monthMax +
-              (months - 1) * FrostedSpacing.s24 +
-              (namedRanges.isNotEmpty && beside ? frostedNamedRangesRoom : 0),
-        ),
+        constraints: BoxConstraints(maxWidth: monthsMax),
         child: calendar,
       ),
     );

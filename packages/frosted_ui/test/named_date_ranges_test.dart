@@ -120,6 +120,12 @@ void main() {
         names.first.center.dy,
         moreOrLessEquals(month.center.dy, epsilon: 1),
       );
+      // The months at their widest stand in the middle of the room beside them.
+      final october = tester.getRect(find.text('October 2026'));
+      expect(
+        (october.center.dx + month.center.dx) / 2,
+        moreOrLessEquals(rtl ? 16 + 976 / 2 : 1184 - 976 / 2, epsilon: 1),
+      );
       expect(_chosen('Last 7 days'), isTrue);
       expect(_chosen('Last month'), isFalse);
       await tester.tap(find.text('Last month'));
