@@ -715,10 +715,14 @@ void checkParts({
       await open(tester, 'page=tasks');
       expect(control(w.settings), findsNothing);
       for (final back in [
-        // Ledger says where back goes.
+        // Ledger says where back goes; Retro Desktop's Settings is a window,
+        // which its box closes.
         () => tap(
           tester,
-          control(w.back).evaluate().isEmpty ? w.backTo(w.today) : w.back,
+          [w.back, w.backTo(w.today), w.close].firstWhere(
+            (name) => control(name).evaluate().isNotEmpty,
+            orElse: () => w.back,
+          ),
         ),
         () async {
           await tester.binding.handlePopRoute();
