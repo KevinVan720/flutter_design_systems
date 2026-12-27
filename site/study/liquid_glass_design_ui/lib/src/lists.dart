@@ -44,7 +44,7 @@ class _Row extends StatelessWidget implements _Bleeds {
           ? null
           : Padding(
               padding: const EdgeInsetsDirectional.only(end: 12),
-              child: selected && GlassSizes.isDesktopOf(context) ? _OnAccent(child: act!) : act,
+              child: selected && !context.isPhone ? _OnAccent(child: act!) : act,
             ),
       row: GlassListRow(
         // Part of the row to a screen reader, as its words are.
@@ -172,8 +172,11 @@ EdgeInsets _inset(BuildContext context) =>
 /// [child] as something in a list's card: with a row's room beside it, unless it has that of its own.
 Widget _inCard(BuildContext context, Widget child) => switch (child) {
   _Bleeds() => child,
-  // A Mac's settings are rows like the others, whatever sets them.
-  SettingLine(:final name, :final control) when GlassSizes.isDesktopOf(context) && !largeText(context) => GlassListRow(title: Text(name), trailing: control),
+  // A Mac's settings are rows like the others, whatever sets them; that says the name too.
+  SettingLine(:final name, :final control) when GlassSizes.isDesktopOf(context) && !largeText(context) => GlassListRow(
+    title: ExcludeSemantics(child: Text(name)),
+    trailing: control,
+  ),
   _ => Padding(
     padding: EdgeInsets.symmetric(horizontal: _inset(context).left),
     child: _HasRoom(child: child),

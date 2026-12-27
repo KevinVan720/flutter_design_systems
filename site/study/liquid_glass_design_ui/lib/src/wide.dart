@@ -60,7 +60,8 @@ class _Sidebar extends StatelessWidget {
       badge: count == 0 ? null : Text(w.number(count)),
       semanticLabel: count == 0 || counted == null ? null : [name, counted].join(w.listSeparator),
     );
-    return GlassSidebar<String>.tabs(
+    // A name keeps its words whole in the largest text.
+    return MediaQuery.withClampedTextScaling(maxScaleFactor: 1.5, child: GlassSidebar<String>.tabs(
       semanticLabel: w.workspace,
       value: switch (host.shown) {
         Place.projects => c.openedProject == null ? 'projects' : 'project:${c.openedProject}',
@@ -115,7 +116,7 @@ class _Sidebar extends StatelessWidget {
           ],
         ),
       ],
-    );
+    ));
   }
 
   Widget _sign(BuildContext context, String project) {
@@ -170,6 +171,14 @@ class _Pill extends StatelessWidget {
   }
 }
 
+/// From one place of the timer to the next.
+class _PlaceTween extends Tween<({double start, double wide})> {
+  _PlaceTween({required super.end});
+
+  @override
+  ({double start, double wide}) lerp(double t) => (start: lerpDouble(begin!.start, end!.start, t)!, wide: lerpDouble(begin!.wide, end!.wide, t)!);
+}
+
 /// A page and, on a Mac, what belongs to it in an inspector at the window's end, as a mail or a note has one. A key of the page's bar takes it
 /// away and brings it back.
 class _Sided extends StatefulWidget {
@@ -177,6 +186,9 @@ class _Sided extends StatefulWidget {
 
   final Widget? side;
   final Widget page;
+
+  /// How wide an inspector is.
+  static const wide = 280.0;
 
   /// Whether the page at [context] has an inspector.
   static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_HasSide>()?.has ?? false;
@@ -194,15 +206,35 @@ class _SidedState extends State<_Sided> {
   /// What it showed last: a page whose other views say nothing of it keeps it.
   Widget? _last;
 
+  late final _host = context.workspace;
+
+  /// Says after this frame whether its inspector is open.
+  void _tell({required bool open}) => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!_host.mounted) return;
+    if (open && mounted) {
+      _host.inspected.value = this;
+    } else if (_host.inspected.value == this) {
+      _host.inspected.value = null;
+    }
+  });
+
+  @override
+  void dispose() {
+    _tell(open: false);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final fits = _Sided.fits(context, box.maxWidth);
       _last = fits ? widget.side ?? _last : null;
       final page = _HasSide(has: _last != null, child: KeyedSubtree(key: _page, child: widget.page));
+      final open = _last != null && context.workspace.inspects;
+      _tell(open: open);
       if (context.isPhone) return page;
       return GlassInspector(
-        open: _last != null && context.workspace.inspects,
+        open: open,
         onOpenChanged: (_) => context.workspace.inspect(),
         semanticLabel: context.words.details,
         inspector: StintPane.side(child: _Inspected(_last ?? const SizedBox.shrink())),

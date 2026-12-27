@@ -249,7 +249,17 @@ class _PlainKey extends StatelessWidget {
   );
 }
 
-/// Round what stands on a Mac's chosen row, whose signs are white like its words.
+/// A switch as wide as its words; on a line of its own in the middle of it, where every page has its own.
+class _Switch extends StatelessWidget {
+  const _Switch(this.control);
+
+  final Widget control;
+
+  @override
+  Widget build(BuildContext context) => Align(widthFactor: 1, heightFactor: 1, child: control);
+}
+
+/// Round what stands on a chosen row, whose signs are white like its words.
 class _OnAccent extends InheritedWidget {
   const _OnAccent({required super.child});
 

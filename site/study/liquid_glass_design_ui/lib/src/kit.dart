@@ -387,7 +387,7 @@ class _GlassKit extends StudioKit {
       onChanged: onChanged,
       children: {for (final (option, name) in options) option: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis)},
     );
-    return wide && context.isPhone ? SizedBox(width: double.infinity, child: control) : control;
+    return wide && context.isPhone ? SizedBox(width: double.infinity, child: control) : _Switch(control);
   }
 
   @override
@@ -746,7 +746,7 @@ class _GlassKit extends StudioKit {
     builder: (context, box) => Padding(padding: const EdgeInsets.only(top: 16), child: GlassBoard<Task>(
       semanticLabel: label,
       columns: columns,
-      columnWidth: math.max(220, ((box.maxWidth - 60) / 4).floorToDouble()),
+      columnWidth: math.max(largeText(context) ? 260 : 176, ((box.maxWidth - 60) / 4).floorToDouble()),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,
@@ -872,7 +872,9 @@ class _Button extends StatelessWidget implements _OnBar {
   Widget build(BuildContext context) {
     final icon = sign == null ? null : ExcludeSemantics(child: sign);
     if (_InBar.of(context)) return GlassButtonGroup(items: [item(context)]);
-    if (act == StudioAct.quiet) return GlassLink(onPressed: onPressed, child: Text(label));
+    // In an inspector, which is grey itself, a grey button would not be seen.
+    final inside = StintPane.of(context) == StintPaneKind.side && act == StudioAct.plain;
+    if (act == StudioAct.quiet || inside) return GlassLink(onPressed: onPressed, child: Text(label));
     final button = GlassButton(
       onPressed: onPressed,
       size: wide

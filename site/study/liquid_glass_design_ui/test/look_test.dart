@@ -134,7 +134,7 @@ void main() {
     testWidgets('the timer keeps off the name and the keys of $page at ${width.round()}', (tester) async {
       await studio.open(tester, 'page=$page', width: width, height: 900);
       if (page.endsWith('list')) await press(tester, RegExp('^Edit the walking route'));
-      final timer = tester.getRect(find.ancestor(of: find.bySemanticsLabel(RegExp('^${w.runningTimer}')).first, matching: find.byType(Glass)).first);
+      final timer = tester.getRect(find.ancestor(of: find.bySemanticsLabel(RegExp('^${w.runningTimer}')).first, matching: find.byType(Glass)).first).inflate(4);
       for (final bar in find.byType(GlassNavigationBar).evaluate()) {
         final said = find.descendant(of: find.byWidget(bar.widget), matching: find.byType(Text));
         final keys = find.descendant(of: find.byWidget(bar.widget), matching: find.byType(GlassButtonGroup));

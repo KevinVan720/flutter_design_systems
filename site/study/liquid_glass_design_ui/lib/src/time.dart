@@ -231,14 +231,10 @@ class _Figures extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
+                  RawBesideOrUnder(
                     spacing: 12,
-                    children: [
-                      Expanded(child: Text(figure.label, style: text.row)),
-                      Text(figure.value ?? w.duration(figure.minutes!), style: text.title),
-                    ],
+                    end: Text(figure.value ?? w.duration(figure.minutes!), style: text.title),
+                    child: Text(figure.label, style: text.row),
                   ),
                   if (figure.change != 0)
                     Text('${figure.change > 0 ? '+' : '−'}${w.duration(figure.change.abs())} ${w.weekBefore}', textAlign: TextAlign.end, style: text.quiet),

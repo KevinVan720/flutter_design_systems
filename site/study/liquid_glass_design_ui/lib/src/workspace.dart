@@ -58,6 +58,9 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   bool inspects = true;
   void inspect() => setState(() => inspects = !inspects);
 
+  /// The page whose inspector is open, if one is.
+  final inspected = ValueNotifier<Object?>(null);
+
   _Frame frameOf(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     // A Mac without its sidebar keeps its bar; on an iPad the places come back to the top.
@@ -182,6 +185,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   void dispose() {
     c.removeListener(_follow);
     toTop.dispose();
+    inspected.dispose();
     super.dispose();
   }
 
@@ -267,20 +271,28 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
           Positioned.fill(
             top: top + (GlassSizes.isDesktopOf(context) ? 14 : 10),
             child: LayoutBuilder(
-              builder: (context, box) => TweenAnimationBuilder<double>(
-                tween: Tween(end: splitsAt(box.maxWidth) ? 1 : 0),
-                duration: still ? Duration.zero : const Duration(milliseconds: 280),
-                curve: Curves.easeOutCubic,
-                builder: (context, aside, _) {
-                  final wide = _Pill.wideIn(context), most = math.min(wide, math.max(160.0, box.maxWidth - _listWide - 132));
-                  return Stack(
-                    children: [
-                      PositionedDirectional(
-                        start: lerpDouble((box.maxWidth - wide) / 2, _listWide + 16, aside),
-                        top: 0,
-                        child: _Pill(key: timerSpot, inBar: true, wide: lerpDouble(wide, most, aside)!),
-                      ),
-                    ],
+              builder: (context, box) => ValueListenableBuilder(
+                valueListenable: inspected,
+                builder: (context, side, child) {
+                  // Over what one reads: beside an inspector the rest of the page is that.
+                  final wide = _Pill.wideIn(context), splits = splitsAt(box.maxWidth);
+                  return TweenAnimationBuilder(
+                    tween: _PlaceTween(
+                      end: splits
+                          ? (start: _listWide + 16, wide: math.min(wide, math.max(160.0, box.maxWidth - _listWide - 142)))
+                          : (start: (box.maxWidth - (side == null ? 0 : _Sided.wide) - wide) / 2, wide: wide),
+                    ),
+                    duration: still ? Duration.zero : const Duration(milliseconds: 280),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, place, _) => Stack(
+                      children: [
+                        PositionedDirectional(
+                          start: place.start,
+                          top: 0,
+                          child: _Pill(key: timerSpot, inBar: true, wide: place.wide),
+                        ),
+                      ],
+                    ),
                   );
                 },
               ),

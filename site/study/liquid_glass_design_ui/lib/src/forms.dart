@@ -97,13 +97,13 @@ class _Under extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = context.kit.text(context), name = Text(label, style: text.row);
     // Beyond a phone a switch is as wide as its words, and has room at the end of the line.
-    if (control is GlassSegmentedControl && !context.isPhone && !GlassSizes.isDesktopOf(context)) return _Field(label, control);
+    if (control case _Switch(:final control) when !context.isPhone && !GlassSizes.isDesktopOf(context)) return _Field(label, control);
     return Padding(
       padding: EdgeInsets.symmetric(vertical: GlassSizes.isDesktopOf(context) ? 6 : 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: GlassSizes.isDesktopOf(context) ? 6 : 10,
-        children: [name, control is GlassSegmentedControl ? Align(alignment: AlignmentDirectional.centerStart, child: control) : control],
+        children: [name, if (control case _Switch(:final control)) Align(alignment: AlignmentDirectional.centerStart, child: control) else control],
       ),
     );
   }
