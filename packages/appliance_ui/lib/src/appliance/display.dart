@@ -298,7 +298,7 @@ class ApplianceAvatarGroup extends StatelessWidget {
                         ),
                         child: Center(
                           child: Text(
-                            '+$rest',
+                            '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
                             // "+2" in either direction.
                             textDirection: TextDirection.ltr,
                             style: member.text(

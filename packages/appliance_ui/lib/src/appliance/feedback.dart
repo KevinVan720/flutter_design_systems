@@ -112,7 +112,9 @@ class _ApplianceProgressBarState extends State<ApplianceProgressBar>
     final box = layered.sizeOf(Size(double.infinity, widget.height));
     return Semantics(
       label: widget.semanticLabel,
-      value: value == null ? null : '${(value * 100).round()}%',
+      value: value == null
+          ? null
+          : RawWidgetsLocalizations.of(context).formatPercent(value),
       child: LimitedBox(
         maxWidth: box.width.isFinite ? box.width : 160,
         child: SizedBox(
@@ -296,7 +298,9 @@ class _ApplianceProgressRingState extends State<ApplianceProgressRing>
     final value = widget.value;
     return Semantics(
       label: widget.semanticLabel,
-      value: value == null ? null : '${(value * 100).round()}%',
+      value: value == null
+          ? null
+          : RawWidgetsLocalizations.of(context).formatPercent(value),
       child: SizedBox.square(
         dimension: layered.squareOf(widget.size),
         child: AnimatedBuilder(
@@ -803,7 +807,8 @@ class ApplianceMeter extends StatelessWidget {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
-    final words = valueText ?? '${(value * 100).round()}%';
+    final words =
+        valueText ?? RawWidgetsLocalizations.of(context).formatPercent(value);
     final layered = RawStyleOf([style, theme.displayStyle], const {});
     final named = applianceTextOf(label);
     final window = SizedBox.fromSize(
