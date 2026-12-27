@@ -1,360 +1,250 @@
 part of '../stint_cupertino.dart';
 
-class _WeekChart extends StatelessWidget {
-  const _WeekChart(this.c, this.week);
-  final StintController c;
-  final DateTime week;
-  @override
-  Widget build(BuildContext context) {
-    final w = c.words, totals = c.dailyMinutes(week);
-    final max = totals.fold(1, (a, b) => a > b ? a : b);
-    final label = CupertinoTheme.of(context).textTheme.tabLabelTextStyle;
-    final figure = label.copyWith(
-      color: CupertinoColors.label.resolveFrom(context),
-    );
-    return LayoutBuilder(
-      builder: (context, box) {
-        // One form for the week: each day's hours in full where every one
-        // fits over its bar, else all as h:mm under a caption naming them.
-        final readings = WeekReadings.fit(
-          context,
-          words: w,
-          minutes: totals,
-          style: figure,
-          slot: box.maxWidth / totals.length - 2,
-        );
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          spacing: 8,
-          children: [
-            if (readings.compact)
-              ExcludeSemantics(child: Text(w.logged, style: label)),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+extension _Time on _WorkspaceState {
+  Widget time() {
+    final view = c.timeView;
+    return _Page(
+      title: w.time,
+      acts: [_SignAct(StudioSign.add, w.addEntry, addTime), ?searchAct],
+      under: kit.views(
+        context,
+        StudioViews(
+          label: w.time,
+          names: [for (final view in TimeView.values) w.timeView(view)],
+          open: view.index,
+          onChanged: (i) => c.showTime(TimeView.values[i]),
+        ),
+      ),
+      body: WhenReady(
+        this,
+        builder: (_) => LayoutBuilder(
+          builder: (context, box) {
+            final wide =
+                box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 760;
+            const week = _WeekGroup(), days = _EntryDays();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
               children: [
-                for (final (i, total) in totals.indexed)
-                  Expanded(
-                    child: Semantics(
-                      label: w.shortDate(addDays(week, i)),
-                      value: w.duration(total),
-                      child: ExcludeSemantics(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              readings.labels[i],
-                              textAlign: TextAlign.center,
-                              style: figure,
-                            ),
-                            const SizedBox(height: 4),
-                            SizedBox(
-                              height: 52,
-                              child: Align(
-                                alignment: Alignment.bottomCenter,
-                                child: Container(
-                                  height: total == 0 ? 1 : 52 * total / max,
-                                  width: 16,
-                                  decoration: BoxDecoration(
-                                    color: total == 0
-                                        ? CupertinoColors.systemGrey4
-                                              .resolveFrom(context)
-                                        : CupertinoTheme.of(context)
-                                              .primaryColor,
-                                    borderRadius: BorderRadius.circular(3),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              w.weekdayShort(addDays(week, i)),
-                              style: label,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                _weekLine(),
+                switch (view) {
+                  TimeView.report => WeekReport(c.week, wide: wide),
+                  TimeView.timesheet when wide => const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 24,
+                    children: [
+                      Expanded(flex: 5, child: week),
+                      Expanded(flex: 7, child: days),
+                    ],
                   ),
+                  TimeView.timesheet => const Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 28,
+                    children: [week, days],
+                  ),
+                },
               ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  /// The week in view, and the ways to the one before and the one after.
+  Widget _weekLine() {
+    Widget turn(IconData icon, String label, int by) => _Plain(
+      least: const Size.square(44),
+      onPressed: () => c.shiftWeek(by),
+      child: Icon(icon, size: 22, semanticLabel: label),
+    );
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              w.weekRange(c.week),
+              style: context.type(20, FontWeight.w600),
             ),
-          ],
-        );
-      },
+          ),
+        ),
+        turn(CupertinoIcons.chevron_back, w.previousWeek, -1),
+        turn(CupertinoIcons.chevron_forward, w.nextWeek, 1),
+      ],
     );
   }
 }
 
-Future<DateTime?> _pick(
-  BuildContext context,
-  StintWords w,
-  DateTime initial, {
-  CupertinoDatePickerMode mode = CupertinoDatePickerMode.date,
-}) {
-  var value = initial;
-  Widget picker(BuildContext ctx) => ColoredBox(
-    color: CupertinoColors.systemBackground.resolveFrom(ctx),
-    child: SafeArea(
-      top: false,
+/// The week's hours as one figure against its target, and each day's under it, as
+/// Screen Time sets them.
+class _WeekGroup extends StatefulWidget {
+  const _WeekGroup();
+
+  @override
+  State<_WeekGroup> createState() => _WeekGroupState();
+}
+
+class _WeekGroupState extends State<_WeekGroup> {
+  /// The day whose bar was pressed, in the week it was.
+  (DateTime, int)? pressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words;
+    final week = c.week, daily = c.dailyMinutes(week);
+    final total = c.totalMinutes(week), target = c.settings.weekTarget;
+    // One day is read out: the one pressed, else today, else the week's longest.
+    final lit = switch (pressed) {
+      (final of, final day) when of == week => day,
+      _ when week == mondayOf(studyToday) => studyToday.weekday - 1,
+      _ => daily.indexOf(daily.reduce(math.max)),
+    };
+    final quiet = context.type(15).copyWith(color: context.quiet);
+    return _Group(
+      padding: const EdgeInsets.all(16),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              CupertinoButton(
-                child: Text(w.cancel),
-                onPressed: () => Navigator.pop(ctx),
-              ),
-              CupertinoButton(
-                child: Text(w.apply),
-                onPressed: () => Navigator.pop(ctx, value),
-              ),
-            ],
-          ),
-          SizedBox(
-            height: 216,
-            child: CupertinoDatePicker(
-              mode: mode,
-              initialDateTime: initial,
-              use24hFormat: true,
-              onDateTimeChanged: (v) => value = v,
+          MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(w.weekTotal, style: quiet),
+                Text(
+                  w.duration(total),
+                  style: context.type(34, FontWeight.w500),
+                ),
+              ],
             ),
+          ),
+          const SizedBox(height: 8),
+          Semantics(
+            label: w.ofTarget(total, target),
+            child: _Spent(math.min(total, target), of: target),
+          ),
+          const SizedBox(height: 8),
+          Facts([
+            '${w.weekTarget} ${w.duration(target)}',
+            w.toTarget(total, target),
+          ]),
+          const SizedBox(height: 24),
+          Text(
+            '${w.weekday(addDays(week, lit))}${w.dot}${w.duration(daily[lit])}',
+            style: context.type(17, FontWeight.w600),
+          ),
+          const SizedBox(height: 12),
+          _Days(
+            label: w.logged,
+            names: [
+              for (var i = 0; i < 7; i++) w.weekdayShort(addDays(week, i)),
+            ],
+            spoken: [for (var i = 0; i < 7; i++) w.weekday(addDays(week, i))],
+            minutes: daily,
+            lit: lit,
+            onPressed: (day) => setState(() => pressed = (week, day)),
           ),
         ],
       ),
-    ),
-  );
-  // A phone takes the wheel from the screen's foot; a wide window, as an iPad
-  // does, in a form sheet over the app.
-  return showCupertinoModalPopup<DateTime>(
-    context: context,
-    builder: (ctx) => _wide(ctx)
-        ? _FormSheet(height: 216 + 48 + 16, child: picker(ctx))
-        : picker(ctx),
-  );
-}
-
-extension _Time on _Desk {
-  Widget time() {
-    final week = c.week, entries = c.entriesFor(week), rtl = w.arabic;
-    final large = largeText(context);
-    return groupedOverview(
-      summary: [
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
-          child: Row(
-            children: [
-              _IconButton(
-                w.previousWeek,
-                rtl
-                    ? CupertinoIcons.chevron_right
-                    : CupertinoIcons.chevron_left,
-                () => c.shiftWeek(-1),
-              ),
-              Expanded(
-                child: Text(
-                  w.weekRange(week, compact: true),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              _IconButton(
-                w.nextWeek,
-                rtl
-                    ? CupertinoIcons.chevron_left
-                    : CupertinoIcons.chevron_right,
-                () => c.shiftWeek(1),
-              ),
-            ],
-          ),
-        ),
-        CupertinoListSection.insetGrouped(
-          hasLeading: false,
-          header: Text(w.weekTotal),
-          children: [
-            _RowTile(
-              title: Text(w.duration(c.totalMinutes(week))),
-              subtitle: Text(
-                w.toTarget(c.totalMinutes(week), c.settings.weekTarget),
-              ),
-              additionalInfo: Text(w.duration(c.settings.weekTarget)),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: _WeekChart(c, week),
-            ),
-          ],
-        ),
-        // On the inset groups' 20 pt margins, so its edges meet theirs.
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: CupertinoButton.filled(
-            onPressed: addTime,
-            child: Text(w.addEntry),
-          ),
-        ),
-      ],
-      records: [
-        if (entries.isEmpty)
-          CupertinoListSection.insetGrouped(
-            hasLeading: false,
-            header: Text(w.entries),
-            children: [_RowTile(title: Text(w.noEntries))],
-          ),
-        for (final day in c.daysWorked(week))
-          CupertinoListSection.insetGrouped(
-            hasLeading: false,
-            header: Flex(
-              direction: large ? Axis.vertical : Axis.horizontal,
-              crossAxisAlignment: large
-                  ? CrossAxisAlignment.start
-                  : CrossAxisAlignment.center,
-              mainAxisSize: large ? MainAxisSize.min : MainAxisSize.max,
-              children: [
-                Expanded(flex: large ? 0 : 1, child: Text(w.dayHeading(day))),
-                Text(
-                  w.duration(c.dailyMinutes(week)[day.weekday - 1]),
-                  style: CupertinoTheme.of(context).textTheme.textStyle
-                      .copyWith(color: _secondaryInk(context)),
-                ),
-              ],
-            ),
-            children: [
-              // An iOS subtitle row: the work as the title, its hours and
-              // project as one secondary line, the duration as the row's
-              // value.
-              for (final e in entries.where((e) => e.date == day))
-                _RowTile(
-                  title: Text(w.text(e.note)),
-                  subtitle: Text(
-                    '${w.clock(e.start)} – ${w.clock(e.end)}${w.dot}${c.projectName(e.project)}${large ? '\n${w.duration(e.end - e.start)}' : ''}',
-                  ),
-                  additionalInfo: large
-                      ? null
-                      : Text(w.duration(e.end - e.start)),
-                ),
-            ],
-          ),
-      ],
-    );
-  }
-
-  Future<void> addTime() async {
-    await _present<void>(
-      context,
-      height: 480,
-      (ctx, scroll) => _Entry(this, scroll),
     );
   }
 }
 
-class _Entry extends StatefulWidget {
-  const _Entry(this.desk, this.scroll);
-  final _Desk desk;
-  final ScrollController? scroll;
-  @override
-  State<_Entry> createState() => _EntryState();
-}
-
-class _EntryState extends State<_Entry> {
-  late final d = EntryDraft(
-    addDays(widget.desk.c.week, studyToday.weekday - 1),
-  );
-  @override
-  void dispose() {
-    d.dispose();
-    super.dispose();
-  }
+/// The week's entries, a group for each day with its hours. A press on a day's
+/// name folds its group, as in a side list of iOS.
+class _EntryDays extends StatelessWidget {
+  const _EntryDays();
 
   @override
   Widget build(BuildContext context) {
-    final w = widget.desk.w,
-        c = widget.desk.c,
-        errors = d.submitted ? d.errors(w) : const <String, String>{};
-    Future<void> chooseStart() async {
-      final v = await _pick(
-        context,
-        w,
-        d.startsAt ?? d.date,
-        mode: CupertinoDatePickerMode.dateAndTime,
-      );
-      if (mounted && v != null) setState(() => d.setStart(v));
-    }
-
-    Future<void> chooseEnd() async {
-      final v = await _pick(
-        context,
-        w,
-        d.date.add(Duration(minutes: d.end)),
-        mode: CupertinoDatePickerMode.time,
-      );
-      if (mounted && v != null) {
-        setState(() => d.end = v.hour * 60 + v.minute);
-      }
-    }
-
-    return CupertinoPageScaffold(
-      backgroundColor: CupertinoColors.systemGroupedBackground,
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(w.addEntry),
-        leading: CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: () => Navigator.pop(context),
-          child: Text(w.cancel),
-        ),
-      ),
-      child: SafeArea(
-        child: ListView(
-          controller: widget.scroll,
-          children: [
-            CupertinoListSection.insetGrouped(
-              hasLeading: false,
-              children: [
-                _SettingRow(
-                  w.starts,
-                  '${w.shortDate(d.date)}${w.dot}${w.clock(d.start)}',
-                  chooseStart,
-                ),
-                _SettingRow(w.ends, w.clock(d.end), chooseEnd),
-                if (errors['end'] case final error?)
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Text(
-                      error,
-                      style: const TextStyle(color: CupertinoColors.systemRed),
-                    ),
+    final c = context.crew.c, w = c.words, kit = context.kit;
+    final week = c.week, entries = c.entriesFor(week);
+    if (entries.isEmpty) return kit.empty(context, title: w.noEntries);
+    final minutes = c.dailyMinutes(week);
+    return RawAccordion<DateTime>(
+      expanded: c.openDays(week, all: !context.isPhone),
+      onExpansionChanged: (days) => c.unfoldDays(week, days),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final day in c.daysWorked(week))
+            RawDisclosure(
+              value: day,
+              heading: true,
+              motion: const RawMotion.timed(
+                duration: Duration(milliseconds: 260),
+                curve: Curves.easeInOut,
+              ),
+              headerBuilder: (context, details) => _Press(
+                label: [
+                  w.dayHeading(day),
+                  w.duration(minutes[day.weekday - 1]),
+                ].join(w.listSeparator),
+                onPressed: details.toggle,
+                builder: (context, pressed) => Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
                   ),
-                _SettingRow(w.project, c.projectName(d.project), () async {
-                  final v = await widget.desk.choose(w.project, {
-                    for (final p in projects) p.id: w.text(p.name),
-                  }, value: d.project);
-                  if (mounted && v != null) setState(() => d.project = v);
-                }),
-                _Input(
-                  w.note,
-                  '',
-                  (v) => setState(() => d.note = v),
-                  lines: 2,
-                  error: errors['note'],
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _Heading(
+                          w.dayHeading(day),
+                          small: true,
+                          trailing: Text(
+                            w.duration(minutes[day.weekday - 1]),
+                            style: context
+                                .type(15)
+                                .copyWith(color: context.quiet),
+                          ),
+                        ),
+                      ),
+                      AnimatedRotation(
+                        turns: details.isExpanded ? .25 : 0,
+                        duration: context.still
+                            ? Duration.zero
+                            : const Duration(milliseconds: 260),
+                        child: Icon(
+                          CupertinoIcons.chevron_forward,
+                          size: 16,
+                          color: context.accent,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
-            // On the inset group's 20 pt margins, as the page's own key.
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              child: CupertinoButton.filled(
-                child: Text(w.addEntry),
-                onPressed: () {
-                  if (c.addEntry(d)) {
-                    Navigator.pop(context);
-                  } else {
-                    setState(() {});
-                  }
-                },
+              ),
+              bodyBuilder: (context, details) => SizeTransition(
+                sizeFactor: details.animation,
+                alignment: Alignment.topCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _Rows([
+                    for (final entry in entries.where((e) => e.date == day))
+                      MergeSemantics(
+                        child: _Row(
+                          leading: ExcludeSemantics(
+                            child: _ProjectMark(entry.project),
+                          ),
+                          title: w.text(entry.note),
+                          facts: [
+                            c.projectName(entry.project),
+                            w.timeRange(entry),
+                          ].join(w.dot),
+                          trailing: Text(
+                            w.duration(entry.end - entry.start),
+                            style: context
+                                .type(17)
+                                .copyWith(color: context.quiet),
+                          ),
+                        ),
+                      ),
+                  ]),
+                ),
               ),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
