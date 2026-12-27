@@ -204,6 +204,7 @@ class SpectrumScaffold extends StatelessWidget {
           );
     if (branches case final pages?) {
       return RawAdaptiveShell.branches(
+        resizeToAvoidBottomInset: true,
         modeForWidth: modeForWidth,
         showNavigation: showNavigation,
         navigatorKeys: navigatorKeys,
@@ -221,6 +222,7 @@ class SpectrumScaffold extends StatelessWidget {
       );
     }
     return RawAdaptiveShell(
+      resizeToAvoidBottomInset: true,
       modeForWidth: modeForWidth,
       showNavigation: showNavigation,
       destinations: places,

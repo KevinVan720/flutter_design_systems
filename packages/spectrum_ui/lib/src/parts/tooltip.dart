@@ -69,7 +69,7 @@ class SpectrumTooltip extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => MergeSemantics(
+  Widget build(BuildContext context) => RawTooltipSemantics(
     child: RawTooltipPlacement(
       placement: RawPopoverPlacement(
         side: spectrumSideOf(placement),
@@ -84,7 +84,11 @@ class SpectrumTooltip extends StatelessWidget {
         semanticsTooltip: message,
         hoverDelay: wait,
         positionDelegate: position,
-        tooltipBuilder: _build,
+        // Heard with the control.
+        tooltipBuilder: (context, animation) => ExcludeSemantics(
+          excluding: message != null,
+          child: Builder(builder: (context) => _build(context, animation)),
+        ),
         animationStyle: _motion,
         child: RawTooltipFocusTrigger(child: child),
       ),
