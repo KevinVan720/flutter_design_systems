@@ -423,7 +423,62 @@ void main() {
       expect(times, 1);
     });
   });
-}
+
+  // Each of the two round it moves by the same arrows.
+  for (final (name, around) in <(String, Widget Function(Widget child))>[
+    (
+      'an item of a RawRovingFocusGroup',
+      (child) => RawRovingFocusGroup(child: _Item(child: child)),
+    ),
+    (
+      'an open section of a RawAccordion',
+      (child) => RawAccordion<int>(
+        initiallyExpanded: const {1},
+        child: RawDisclosure(
+          value: 1,
+          headerBuilder: (_, _) => const SizedBox(height: 40, width: 200),
+          bodyBuilder: (_, _) => child,
+        ),
+      ),
+    ),
+  ]) {
+    testWidgets('RawSegmentedButton in $name: the arrows choose', (
+      tester,
+    ) async {
+      var chosen = {1};
+      await tester.pumpWidget(
+        harness(
+          around(
+            StatefulBuilder(
+              builder: (context, setState) => RawSegmentedButton<int>(
+                options: const [1, 2, 3],
+                selected: chosen,
+                onSelectionChanged: (now) => setState(() => chosen = now),
+                itemBuilder: (_, option, states) => Text(
+                  '$option${states.contains(WidgetState.focused) ? ' <' : ''}',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      for (var i = 0; i < 5 && find.text('1 <').evaluate().isEmpty; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('1 <'), findsOne);
+      for (final (key, option) in [
+        (LogicalKeyboardKey.arrowRight, 2),
+        (LogicalKeyboardKey.end, 3),
+        (LogicalKeyboardKey.arrowLeft, 2),
+      ]) {
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+        expect(chosen, {option});
+        expect(find.text('$option <'), findsOne);
+      }
+    });
+  }}
 
 class _Item extends StatefulWidget {
   const _Item({required this.child});
