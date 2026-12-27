@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
-import 'screen.dart' show begin, letWork, settle;
+import 'screen.dart' show letWork, settle;
 
 /// Holds an edition's Stint against an iPhone: 402 by 874, 62 of it under the
 /// status bar and 34 under the home bar, with a keyboard of 328.
@@ -96,6 +96,16 @@ void checkPhone({
         return data.hasAction(SemanticsAction.tap) && said.startsWith(label);
       }, describeMatch: (_) => 'control "$label"');
 
+  // Begins a [thing] from its page's head, or, where the button for that stands
+  // beside the bar, from there by its [short] name.
+  Future<void> begin(WidgetTester tester, String thing, String short) async {
+    final there = control(thing).evaluate().isNotEmpty;
+    for (final label in there ? [thing] : [w.startNew, short]) {
+      tester.semantics.tap(control(label).first);
+      await tester.pumpAndSettle();
+    }
+  }
+
   Finder typed(String text) => find.byWidgetPredicate(
     (widget) => widget is EditableText && widget.controller.text == text,
     description: 'a field with "$text"',
@@ -164,7 +174,7 @@ void checkPhone({
     tester,
   ) async {
     await open(tester, 'time');
-    await begin(tester, w, w.addEntry, w.anEntry);
+    await begin(tester, w.addEntry, w.anEntry);
     await tester.pumpAndSettle();
     final field = find.byType(EditableText).last;
     await tester.ensureVisible(field);
@@ -299,7 +309,7 @@ void checkPhone({
   testWidgets('a swipe asks first where changes would be lost', (tester) async {
     if (keepsChanges) {
       await open(tester, 'tasks');
-      await begin(tester, w, w.newTask, w.aTask);
+      await begin(tester, w.newTask, w.aTask);
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(EditableText).first, 'Proof the map');
     } else {
