@@ -1,0 +1,117 @@
+import 'dart:typed_data';
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart';
+
+import 'screen.dart';
+
+/// Where what is painted round [words] begins and ends on their line, whatever
+/// a look draws a field with: the outermost places by [column]'s two sides
+/// where the picture changes from one pixel to the next. A shadow changes
+/// little by little, and doesn't count.
+Future<(double, double)> paintedRound(
+  WidgetTester tester,
+  Rect words,
+  Rect column,
+) async {
+  final view = tester.binding.renderViews.first, size = view.size;
+  final wide = size.width.toInt(), y = words.center.dy.round();
+  final data = await tester.runAsync(() async {
+    // The layer the frame just painted, as a golden file's matcher takes it.
+    // ignore: invalid_use_of_protected_member
+    final layer = view.debugLayer! as OffsetLayer;
+    final image = await layer.toImage(Offset.zero & size);
+    final bytes = await image.toByteData();
+    image.dispose();
+    return bytes!;
+  });
+  final pixels = Uint8List.sublistView(data!);
+  bool changes(int x) {
+    if (x < 1 || x >= wide) return false;
+    final at = (y * wide + x) * 4;
+    return [
+      for (var i = 0; i < 3; i++) (pixels[at + i] - pixels[at - 4 + i]).abs(),
+    ].any((step) => step >= 6);
+  }
+
+  // Further out may stand what divides the talk from its neighbour.
+  const beyond = 10;
+  var left = column.left.round() - beyond;
+  while (left < words.left && !changes(left)) {
+    left++;
+  }
+  var right = column.right.round() + beyond;
+  while (right > words.right && !changes(right)) {
+    right--;
+  }
+  return (left.toDouble(), right.toDouble());
+}
+
+/// The column of the talk on the page: that of its messages, not that of its
+/// field.
+Rect talkColumn(WidgetTester tester) {
+  final columns = find.byType(TalkColumn);
+  for (var i = 0; i < columns.evaluate().length; i++) {
+    final column = columns.at(i);
+    if (find
+        .descendant(of: column, matching: find.byType(EditableText))
+        .evaluate()
+        .isNotEmpty) {
+      continue;
+    }
+    return tester.getRect(
+      find.descendant(of: column, matching: find.byType(ConstrainedBox)).first,
+    );
+  }
+  throw StateError('no talk on the page');
+}
+
+/// The field begins and ends where what is said over it does: in a chat, in a
+/// project's room and under a task. [inset] holds the widths at which a look's
+/// stands further in, by how much, and why.
+void checkFieldEdges(
+  StudioTester studio, {
+  Map<int, (double by, String why)> inset = const {},
+}) {
+  const w = StintWords();
+  testWidgets('a field is as wide as what is said over it', (tester) async {
+    final faults = <String>[];
+    for (final width in [402.0, 834.0, 1440.0, 1920.0]) {
+      final (by, why) = inset[width.round()] ?? (0.0, '');
+      for (final page in ['chat&id=quill', 'project&id=guide', 'comments']) {
+        final task = page == 'comments';
+        await studio.open(
+          tester,
+          'page=$page',
+          width: width,
+          height: task ? 2400 : 900,
+        );
+        final field = task
+            ? find.descendant(
+                of: find.bySemanticsLabel(starting(w.writeComment)).last,
+                matching: find.byType(EditableText),
+              )
+            : find.byType(EditableText).last;
+        final column = task
+            ? tester.getRect(find.byWidgetPredicate((w) => w is TaskThread))
+            : talkColumn(tester);
+        final (left, right) = await paintedRound(
+          tester,
+          tester.getRect(field),
+          column,
+        );
+        final (before, after) = (left - column.left, column.right - right);
+        if ((before - by).abs() > 1 || (after - by).abs() > 1) {
+          faults.add(
+            '$page at ${width.round()}: $before in at its start and $after at '
+            'its end${by == 0 ? '' : ', not $by ($why)'}',
+          );
+        }
+      }
+    }
+    expect(faults, isEmpty, reason: faults.join('\n'));
+  });
+}
