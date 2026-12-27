@@ -101,7 +101,7 @@ class SpectrumFloatingActionButton extends StatelessWidget {
                 constraints: BoxConstraints(minWidth: size, minHeight: size),
                 child: Padding(
                   padding: words == null
-                      ? EdgeInsets.zero
+                      ? EdgeInsets.all(part.px(12))
                       : part.padding(
                           const EdgeInsetsDirectional.fromSTEB(18, 10, 24, 10),
                         ),

@@ -129,8 +129,19 @@ class SpectrumCommandPalette extends StatelessWidget {
               prefix: const SpectrumIcon(SpectrumIcons.search),
               onSubmitted: (_) => field.submit(),
             ),
+            // The ring round the field stays clear of the first row.
+            layoutBuilder: (context, field, results) => RawScrollingBody(
+              // A row at least; with less, the field scrolls away with them.
+              minChildHeight: part.heightOf(context) + 16,
+              childMayScroll: true,
+              top: Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: field,
+              ),
+              child: results,
+            ),
             groupBuilder: (context, group) => Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 4),
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 4),
               child: Text(group, style: theme.textTheme.title.s),
             ),
             itemBuilder: (context, command, states) => SpectrumMenuRow(

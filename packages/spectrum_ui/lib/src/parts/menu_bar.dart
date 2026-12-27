@@ -100,7 +100,7 @@ class SpectrumMenuBar extends StatelessWidget {
           radius: part.corners.control,
         ),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: part.height),
+          constraints: BoxConstraints(minHeight: part.heightOf(context)),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             child: Center(

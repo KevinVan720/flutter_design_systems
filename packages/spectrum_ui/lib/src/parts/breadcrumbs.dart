@@ -84,7 +84,7 @@ class SpectrumBreadcrumbs extends StatelessWidget {
         return Padding(
           padding: EdgeInsetsDirectional.only(start: gap),
           child: SizedBox(
-            height: part.height,
+            height: part.heightOf(context),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               spacing: gap,

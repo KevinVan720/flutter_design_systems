@@ -728,7 +728,7 @@ class _Look {
     final here = segment.states.contains(WidgetState.focused);
     return SizedBox(
       // As high as the field to press.
-      height: math.max(part.height - 4, 0),
+      height: math.max(part.heightOf(context) - 4, 0),
       child: Center(
         widthFactor: 1,
         child: DecoratedBox(

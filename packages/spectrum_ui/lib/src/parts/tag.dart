@@ -195,7 +195,7 @@ class SpectrumTag extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: part.look.minimumSize?.width ?? part.height,
-          minHeight: part.look.minimumSize?.height ?? part.height,
+          minHeight: part.look.minimumSize?.height ?? part.heightOf(context),
         ),
         child: Padding(
           padding: part.padding(

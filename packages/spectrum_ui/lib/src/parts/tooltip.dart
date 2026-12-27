@@ -138,7 +138,7 @@ class SpectrumTooltip extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 maxWidth: part.px(160),
-                minHeight: part.height,
+                minHeight: part.heightOf(context),
               ),
               child: Padding(
                 padding: part.padding(

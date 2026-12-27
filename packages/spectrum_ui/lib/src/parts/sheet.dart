@@ -52,16 +52,14 @@ class _Grip extends StatelessWidget {
 // round, rather than on a phone's.
 bool _floats(BuildContext context) => MediaQuery.sizeOf(context).width >= 900;
 
-// A sheet's title in the middle and its button to close at the end.
+// A sheet's title at the start, as a dialog's, and its button to close at the
+// end.
 Widget? _head(SpectrumPart part, Widget? title, VoidCallback? onClose) {
   if (title == null && onClose == null) return null;
-  final side = part.height;
   return Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: Row(
       children: [
-        // The title keeps the middle of the sheet.
-        SizedBox(width: onClose == null ? 0 : side + 8),
         Expanded(
           child: title == null
               ? const SizedBox.shrink()
@@ -72,7 +70,6 @@ Widget? _head(SpectrumPart part, Widget? title, VoidCallback? onClose) {
                       part.type.title.l,
                       part.ink(part.colors.heading),
                     ),
-                    textAlign: TextAlign.center,
                     child: title,
                   ),
                 ),

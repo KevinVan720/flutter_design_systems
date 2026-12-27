@@ -579,7 +579,7 @@ class _SpectrumFieldBoxState extends State<SpectrumFieldBox> {
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: part.look.minimumSize?.width ?? part.height,
-          minHeight: part.look.minimumSize?.height ?? part.height,
+          minHeight: part.look.minimumSize?.height ?? part.heightOf(context),
         ),
         child: Padding(
           padding: widget.isMultiline

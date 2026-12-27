@@ -1,4 +1,4 @@
-// The large parts as Northern Lights draws them: they behave as in every design system.
+// The large parts behave as in every design system.
 
 import 'package:spectrum_ui/spectrum_ui.dart';
 import 'package:ui_core_test/large_parts.dart';

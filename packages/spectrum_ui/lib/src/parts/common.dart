@@ -98,6 +98,10 @@ class SpectrumPart {
   /// How high a button or a field of this size is.
   double get height => px(size.height);
 
+  /// How high it is round words as large as the reader asked for at [context].
+  double heightOf(BuildContext context) =>
+      height + math.max(0, MediaQuery.textScalerOf(context).scale(line) - line);
+
   /// How large the box of a check box of this size is.
   double get box => px(size.box);
 

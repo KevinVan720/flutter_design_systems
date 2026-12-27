@@ -449,6 +449,13 @@ Widget spectrumLabel(
           );
   }
   final height = least?.height ?? part.height;
+  final over = (part.height - part.line) / 2;
+  // An icon alone has the same room on all sides.
+  final before = words == null
+      ? over
+      : sign == null
+      ? inset
+      : inset - part.iconInset;
   return ConstrainedBox(
     constraints: BoxConstraints(
       minWidth: least?.width ?? height,
@@ -457,10 +464,10 @@ Widget spectrumLabel(
     child: Padding(
       padding: part.padding(
         EdgeInsetsDirectional.fromSTEB(
-          words != null && sign != null ? inset - part.iconInset : inset,
-          (part.height - part.line) / 2,
-          inset,
-          (part.height - part.line) / 2,
+          before,
+          over,
+          words == null ? over : inset,
+          over,
         ),
       ),
       child: Center(

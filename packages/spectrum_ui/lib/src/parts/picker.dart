@@ -352,7 +352,7 @@ Widget spectrumPickerFace(
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: part.look.minimumSize?.width ?? 0,
-          minHeight: part.look.minimumSize?.height ?? part.height,
+          minHeight: part.look.minimumSize?.height ?? part.heightOf(context),
         ),
         child: body,
       ),

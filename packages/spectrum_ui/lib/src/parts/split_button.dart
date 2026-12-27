@@ -110,6 +110,7 @@ class SpectrumSplitButton extends StatelessWidget {
         ),
       ),
       buttonBuilder: (context, details) => _half(
+        context,
         SpectrumPart(context, layers, {
           ...details.states,
           if (details.isOpen) WidgetState.hovered,
@@ -151,14 +152,18 @@ class SpectrumSplitButton extends StatelessWidget {
 
   bool get _isOutline => fillStyle == SpectrumFillStyle.outline;
 
-  Widget _half(SpectrumPart part, RawSplitButtonDetails details) {
+  Widget _half(
+    BuildContext context,
+    SpectrumPart part,
+    RawSplitButtonDetails details,
+  ) {
     final main = details.part == RawSplitPart.main;
     final (:face, :ink) = spectrumButtonFace(
       part,
       variant: variant,
       fillStyle: fillStyle,
     );
-    final round = Radius.circular(part.height / 2);
+    final round = Radius.circular(part.heightOf(context) / 2);
     final corners = BorderRadiusDirectional.horizontal(
       start: main ? round : Radius.zero,
       end: main ? Radius.zero : round,
@@ -177,7 +182,7 @@ class SpectrumSplitButton extends StatelessWidget {
             )
           : SizedBox(
               width: part.height + (_isOutline ? 4 : 2),
-              height: part.height,
+              height: part.heightOf(context),
               child: Center(
                 child: RotatedBox(
                   quarterTurns: 1,

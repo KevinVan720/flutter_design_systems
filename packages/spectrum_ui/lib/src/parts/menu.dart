@@ -577,7 +577,8 @@ class SpectrumMenuRow extends StatelessWidget {
           : part.inkOwn,
     );
     final more = description;
-    final sign = part.look.iconSize ?? part.line;
+    final sign = MediaQuery.textScalerOf(context)
+        .scale(part.look.iconSize ?? part.line);
     final room = (part.height - part.line) / 2;
     final tick = part.px(switch (size) {
       SpectrumSize.xl => 14,

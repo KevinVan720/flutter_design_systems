@@ -97,7 +97,7 @@ class SpectrumThumbnail extends StatelessWidget {
       autofocus: autofocus,
       onPressed:
           onPressed ??
-          () => showAuroraImageViewer(
+          () => showSpectrumImageViewer(
             context,
             images: images,
             initialIndex: index,
@@ -195,7 +195,7 @@ class _Picture extends StatelessWidget {
 /// delete) for the image shown.
 ///
 /// ```dart
-/// showAuroraImageViewer(
+/// showSpectrumImageViewer(
 ///   context,
 ///   images: photos,
 ///   actionsBuilder: (context, index) => [
@@ -209,7 +209,7 @@ class _Picture extends StatelessWidget {
 /// ```
 ///
 /// {@category Containers}
-Future<int?> showAuroraImageViewer(
+Future<int?> showSpectrumImageViewer(
   BuildContext context, {
   required List<RawViewerImage> images,
   int initialIndex = 0,

@@ -187,7 +187,7 @@ class _Segment<T> extends StatelessWidget {
       sinks: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minHeight: part.height,
+          minHeight: part.heightOf(context),
           minWidth: part.height,
         ),
         child: Padding(

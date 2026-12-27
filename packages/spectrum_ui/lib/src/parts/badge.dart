@@ -111,7 +111,7 @@ class SpectrumBadge extends StatelessWidget {
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minHeight: part.look.minimumSize?.height ?? part.height,
+          minHeight: part.look.minimumSize?.height ?? part.heightOf(context),
           minWidth: part.look.minimumSize?.width ?? part.height,
         ),
         child: Padding(

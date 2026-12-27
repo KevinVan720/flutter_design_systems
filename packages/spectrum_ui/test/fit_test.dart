@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectrum_ui/spectrum_ui.dart';
+import 'package:spectrum_ui/src/parts/field.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 import 'every_part.dart';
@@ -399,5 +400,54 @@ void main() {
     expect(long.height, one.height);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('twice as large, words keep the room round them', (tester) async {
+    Future<Size> size(String name, Type of, double scale) async {
+      await _show(tester, Center(child: everyPart[name]!()), scale: scale);
+      final found = tester.getSize(find.byType(of).first);
+      await tester.pumpWidget(const SizedBox());
+      return found;
+    }
+
+    for (final name in [
+      'text field',
+      'picker',
+      'number field',
+      'combo box',
+      'date field',
+      'time field',
+      'date picker',
+    ]) {
+      final box = name == 'picker' ? SpectrumSurface : SpectrumFieldBox;
+      final once = await size(name, box, 1);
+      final twice = await size(name, box, 2);
+      // 14 a line at first, and 28 then, at the scale of a finger or more.
+      expect(twice.height - once.height, greaterThan(16), reason: name);
+    }
+    for (final icon in [
+      SpectrumButton.icon(
+        onPressed: () {},
+        icon: const SpectrumIcon(SpectrumIcons.add),
+        semanticLabel: 'Add',
+      ),
+      SpectrumActionButton.icon(
+        onPressed: () {},
+        icon: const SpectrumIcon(SpectrumIcons.add),
+        semanticLabel: 'Add',
+      ),
+      SpectrumFloatingActionButton(
+        onPressed: () {},
+        icon: const SpectrumIcon(SpectrumIcons.add),
+        semanticLabel: 'Add',
+      ),
+    ]) {
+      await _show(tester, Center(child: icon), scale: 2);
+      final box = tester.getSize(find.byType(SpectrumSurface).first);
+      expect(box.width, box.height, reason: '${icon.runtimeType}');
+      final sign = tester.getSize(find.byType(SpectrumIcon).first);
+      expect(box.width - sign.width, greaterThan(12));
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 }
