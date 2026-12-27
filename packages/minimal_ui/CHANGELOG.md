@@ -22,6 +22,8 @@
 
 - What is inside a part keeps its state as the part is pointed at, pressed and focused.
 - A data table's words go on to the next line in large text; they were cut after a few letters.
+- The hint of an empty `MinimalMultiSelect` stands whole; it was cut after a few letters.
+- The numbers of `MinimalStepProgress` and `MinimalPagination` stand in the reader's digits.
 
 ## 5.4.0
 
