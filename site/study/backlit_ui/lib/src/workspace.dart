@@ -23,20 +23,6 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       planSpot = GlobalKey(),
       commandSpot = GlobalKey();
 
-  @override
-  List<Widget> get ownDisplay => [
-    SettingLine(
-      w.density,
-      kit.pick<bool>(
-        context,
-        label: w.density,
-        value: c.settings.compact,
-        options: [(false, w.standard), (true, w.compact)],
-        onChanged: (v) => c.settings.update(() => c.settings.compact = v),
-      ),
-    ),
-  ];
-
   /// Search, over any page.
   void openSearch() {
     if (!maySearch) return;
