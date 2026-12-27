@@ -6,6 +6,8 @@
   sight. An app that padded the page for the keyboard itself has the room twice until it takes that out.
 - `RetroDesktopMenuBar` at the top of a phone's screen keeps clear of the status bar, its paper behind it, and asks for
   signs that read on it. A page under a bar hears that the room is taken.
+- A long bottom sheet or action sheet ends under a phone's status bar. Its edge stood in it.
+- A field in a bottom sheet keeps the focus and its text when the keyboard leaves the sheet little room.
 
 ## 5.6.0
 

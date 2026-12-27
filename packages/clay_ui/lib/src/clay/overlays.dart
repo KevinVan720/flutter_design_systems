@@ -971,6 +971,7 @@ Future<T?> showClayActionSheet<T>({
             message: message,
             actions: actions,
             cancelLabel: cancelLabel ?? words.cancelButtonLabel,
+            scrollController: details.scrollController,
           ),
         ),
       ),
@@ -984,12 +985,16 @@ class _ActionSheet<T> extends StatelessWidget {
     required this.message,
     required this.actions,
     required this.cancelLabel,
+    required this.scrollController,
   });
 
   final String? title;
   final String? message;
   final List<ClaySheetAction<T>> actions;
   final String cancelLabel;
+
+  // The route's: a drag on the keys at their top moves the sheet.
+  final ScrollController scrollController;
 
   @override
   Widget build(BuildContext context) {
@@ -1017,47 +1022,84 @@ class _ActionSheet<T> extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ClaySurface(
-                decoration: face,
-                child: Padding(
-                  padding: const EdgeInsets.all(ClaySpacing.regular),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (title != null)
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            title!,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.label.copyWith(
-                              color: c.textSecondary,
+              // More keys than fit scroll under the title, to the slab's edge.
+              Flexible(
+                child: ClaySurface(
+                  decoration: face,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(
+                      theme.shapeScheme.corners.extraLarge,
+                    ),
+                    child: RawScrollingBody(
+                      controller: scrollController,
+                      minChildHeight: clayFieldRoom(context),
+                      top: title == null && message == null
+                          ? null
+                          : Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                ClaySpacing.regular,
+                                ClaySpacing.regular,
+                                ClaySpacing.regular,
+                                ClaySpacing.small,
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (title != null)
+                                    Semantics(
+                                      header: true,
+                                      child: Text(
+                                        title!,
+                                        textAlign: TextAlign.center,
+                                        style: theme.textTheme.label.copyWith(
+                                          color: c.textSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                  if (message != null) ...[
+                                    const SizedBox(height: ClaySpacing.tight),
+                                    Text(
+                                      message!,
+                                      textAlign: TextAlign.center,
+                                      style: theme.textTheme.secondary,
+                                    ),
+                                  ],
+                                ],
+                              ),
                             ),
-                          ),
+                      child: Padding(
+                        // The rest of the gap to the title scrolls: there the first
+                        // key's shadow falls.
+                        padding: EdgeInsets.fromLTRB(
+                          ClaySpacing.regular,
+                          ClaySpacing.regular -
+                              (title == null && message == null
+                                  ? 0
+                                  : ClaySpacing.small),
+                          ClaySpacing.regular,
+                          ClaySpacing.regular,
                         ),
-                      if (message != null) ...[
-                        const SizedBox(height: ClaySpacing.tight),
-                        Text(
-                          message!,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.secondary,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final (i, a) in actions.indexed) ...[
+                              if (i > 0)
+                                const SizedBox(height: ClaySpacing.small),
+                              ClayButton(
+                                icon: a.icon,
+                                isDestructiveAction: a.isDestructiveAction,
+                                onPressed: a.enabled
+                                    ? () => navigator.pop<T>(a.value)
+                                    : null,
+                                child: a.label,
+                              ),
+                            ],
+                          ],
                         ),
-                      ],
-                      if (title != null || message != null)
-                        const SizedBox(height: ClaySpacing.regular),
-                      for (final (i, a) in actions.indexed) ...[
-                        if (i > 0) const SizedBox(height: ClaySpacing.small),
-                        ClayButton(
-                          icon: a.icon,
-                          isDestructiveAction: a.isDestructiveAction,
-                          onPressed: a.enabled
-                              ? () => navigator.pop<T>(a.value)
-                              : null,
-                          child: a.label,
-                        ),
-                      ],
-                    ],
+                      ),
+                    ),
                   ),
                 ),
               ),

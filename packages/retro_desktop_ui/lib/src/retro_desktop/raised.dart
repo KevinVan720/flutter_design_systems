@@ -322,6 +322,7 @@ class _RaisedSheetRoute<T> extends RawBottomSheetRoute<T>
   }) : retroDesktopTime = carried.motion.raise,
        super(
          barrierColor: const Color(0x00000000),
+         useSafeArea: true,
          motion: RawMotion.spring(
            dampingRatio: 1,
            stiffness: retroDesktopRouteStiffness(carried.motion.raise),
@@ -1097,6 +1098,12 @@ class _SheetLayoutState extends State<_SheetLayout> {
   double _pinned = 0;
   bool _checking = false;
 
+  // A body that may flow goes from one layout to the other with its state: a field in it keeps the focus and its text.
+  final _body = GlobalKey();
+  List<Widget> get _bodySlivers => widget.mayFlow
+      ? [KeyedSubtree(key: _body, child: widget.bodySlivers.single)]
+      : widget.bodySlivers;
+
   @override
   void didUpdateWidget(_SheetLayout old) {
     super.didUpdateWidget(old);
@@ -1112,8 +1119,23 @@ class _SheetLayoutState extends State<_SheetLayout> {
       _checking = false;
       if (!mounted || _flow) return;
       final height = widget.room.maxHeight;
-      if (height - _pinned < height / 3) setState(() => _flow = true);
+      if (height - _pinned >= height / 3) return;
+      setState(() => _flow = true);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showTyped());
     });
+  }
+
+  // The line being typed in comes back into view in the other layout.
+  void _showTyped() {
+    final typed = FocusManager.instance.primaryFocus?.context;
+    if (!mounted || typed == null || !typed.mounted) return;
+    if (typed.findAncestorStateOfType<_SheetLayoutState>() != this) return;
+    final editor = typed.findAncestorStateOfType<EditableTextState>();
+    final selection = editor?.textEditingValue.selection;
+    if (editor == null || selection == null) return;
+    editor.bringIntoView(
+      selection.isValid ? selection.extent : const TextPosition(offset: 0),
+    );
   }
 
   @override
@@ -1138,7 +1160,7 @@ class _SheetLayoutState extends State<_SheetLayout> {
                 child: flowHeading,
               ),
             ),
-          ...widget.bodySlivers,
+          ..._bodySlivers,
           if (footer != null) SliverToBoxAdapter(child: footer),
         ],
       );
@@ -1146,7 +1168,7 @@ class _SheetLayoutState extends State<_SheetLayout> {
     final body = CustomScrollView(
       controller: widget.controller,
       shrinkWrap: !widget.inPlace || !bounded,
-      slivers: widget.bodySlivers,
+      slivers: _bodySlivers,
     );
     if (!bounded) {
       return Column(

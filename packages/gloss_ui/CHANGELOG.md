@@ -4,6 +4,8 @@
 
 - A `GlossPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in a
   preview. It asked the device alone.
+- A `showGlossActionSheet` with more actions than fit scrolls between its title and Cancel. It ran off the screen, with
+  Cancel out of reach and its title behind the clock.
 
 ## 5.4.0
 

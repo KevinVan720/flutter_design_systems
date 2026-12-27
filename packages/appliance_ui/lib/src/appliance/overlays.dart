@@ -1226,7 +1226,10 @@ class ApplianceActionSheet extends StatelessWidget {
         child: _Lid(
           top: false,
           look: look,
-          child: Padding(
+          child: RawScrollingBody(
+            controller: _SheetScroll.of(context),
+            // A choice at least.
+            minChildHeight: applianceFieldRoom(context),
             // A style's padding, above the screen's foot.
             padding: switch (look.padding(Directionality.of(context))) {
               final p? => p.copyWith(bottom: p.bottom + media.padding.bottom),
@@ -1237,38 +1240,57 @@ class ApplianceActionSheet extends StatelessWidget {
                 ApplianceSpacing.regular + media.padding.bottom,
               ),
             },
+            top: title == null && message == null
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (title != null)
+                        Semantics(
+                          header: true,
+                          child: applianceSlot(
+                            title!,
+                            look.text(t.label).copyWith(color: c.textMuted),
+                            (words, style) => Text(
+                              words,
+                              textAlign: TextAlign.center,
+                              style: style,
+                            ),
+                          ),
+                        ),
+                      if (message != null)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            top: ApplianceSpacing.tight,
+                          ),
+                          child: applianceSlot(
+                            message!,
+                            t.secondary.copyWith(color: c.textMuted),
+                            (words, style) => Text(
+                              words,
+                              textAlign: TextAlign.center,
+                              style: style,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: ApplianceSpacing.small),
+                    ],
+                  ),
+            bottom: Padding(
+              padding: const EdgeInsets.only(top: ApplianceSpacing.regular),
+              child: ApplianceButton(
+                onPressed: onCancel,
+                child: Text(
+                  cancelLabel ??
+                      RawWidgetsLocalizations.of(context).cancelButtonLabel,
+                ),
+              ),
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (title != null)
-                  Semantics(
-                    header: true,
-                    child: applianceSlot(
-                      title!,
-                      look.text(t.label).copyWith(color: c.textMuted),
-                      (words, style) => Text(
-                        words,
-                        textAlign: TextAlign.center,
-                        style: style,
-                      ),
-                    ),
-                  ),
-                if (message != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: ApplianceSpacing.tight),
-                    child: applianceSlot(
-                      message!,
-                      t.secondary.copyWith(color: c.textMuted),
-                      (words, style) => Text(
-                        words,
-                        textAlign: TextAlign.center,
-                        style: style,
-                      ),
-                    ),
-                  ),
-                if (title != null || message != null)
-                  const SizedBox(height: ApplianceSpacing.small),
                 for (final a in actions)
                   RawButton(
                     onPressed: a.onPressed,
@@ -1280,14 +1302,6 @@ class ApplianceActionSheet extends StatelessWidget {
                       isDestructiveAction: a.isDestructiveAction,
                     ),
                   ),
-                const SizedBox(height: ApplianceSpacing.regular),
-                ApplianceButton(
-                  onPressed: onCancel,
-                  child: Text(
-                    cancelLabel ??
-                        RawWidgetsLocalizations.of(context).cancelButtonLabel,
-                  ),
-                ),
               ],
             ),
           ),

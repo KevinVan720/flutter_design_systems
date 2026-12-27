@@ -1339,62 +1339,77 @@ class PixelActionSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              PixelPaint(
-                painter: (canvas) => canvas.window(
-                  colors: c,
-                  effects: look.relief(theme.relief),
-                  ramp: look.ramp(c.surface),
-                  edge: look.sideColor,
-                  corner: PixelCorners.medium,
-                ),
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    top: grid.art(3),
-                    bottom: grid.art(3 + drop),
+              // More commands than fit scroll under the title.
+              Flexible(
+                child: PixelPaint(
+                  painter: (canvas) => canvas.window(
+                    colors: c,
+                    effects: look.relief(theme.relief),
+                    ramp: look.ramp(c.surface),
+                    edge: look.sideColor,
+                    corner: PixelCorners.medium,
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (heading != null || says != null) ...[
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            grid.art(6),
-                            grid.art(2),
-                            grid.art(6),
-                            0,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (heading != null)
-                                Semantics(
-                                  header: true,
-                                  child: pixelLabel(
-                                    heading,
-                                    style: look.text(theme.textTheme.label),
-                                    color: look.words(c.text),
-                                    maxLines: null,
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      top: grid.art(3),
+                      bottom: grid.art(3 + drop),
+                    ),
+                    child: RawScrollingBody(
+                      minChildHeight: pixelFieldRoom(context),
+                      top: heading == null && says == null
+                          ? null
+                          : Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Padding(
+                                  padding: EdgeInsets.fromLTRB(
+                                    grid.art(6),
+                                    grid.art(2),
+                                    grid.art(6),
+                                    0,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      if (heading != null)
+                                        Semantics(
+                                          header: true,
+                                          child: pixelLabel(
+                                            heading,
+                                            style: look.text(
+                                              theme.textTheme.label,
+                                            ),
+                                            color: look.words(c.text),
+                                            maxLines: null,
+                                          ),
+                                        ),
+                                      if (says != null) ...[
+                                        if (heading != null) const PixelGapY(2),
+                                        pixelLabel(
+                                          says,
+                                          style: theme.textTheme.caption,
+                                          color: c.textMuted,
+                                          maxLines: null,
+                                        ),
+                                      ],
+                                    ],
                                   ),
                                 ),
-                              if (says != null) ...[
-                                if (heading != null) const PixelGapY(2),
-                                pixelLabel(
-                                  says,
-                                  style: theme.textTheme.caption,
-                                  color: c.textMuted,
-                                  maxLines: null,
-                                ),
+                                pixelMenuDivider(context),
                               ],
-                            ],
-                          ),
-                        ),
-                        pixelMenuDivider(context),
-                      ],
-                      for (final action in actions)
-                        _ActionRow(action: action, style: style),
-                    ],
+                            ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final action in actions)
+                            _ActionRow(action: action, style: style),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -1462,26 +1477,37 @@ Future<void> showPixelActionSheet({
   barrierDismissible: true,
   semanticLabel: semanticLabel,
   maxWidth: 200,
-  panel: (sheetContext, details) => PixelActionSheet(
-    title: title,
-    message: message,
-    cancelLabel: cancelLabel,
-    onCancel: () => Navigator.of(sheetContext).pop(),
-    actions: [
-      for (final a in actions)
-        PixelSheetAction(
-          a.label,
-          isDestructiveAction: a.isDestructiveAction,
-          icon: a.icon,
-          semanticLabel: a.semanticLabel,
-          onPressed: () {
-            Navigator.of(sheetContext).pop();
-            a.onPressed();
-          },
-        ),
-    ],
+  panel: (sheetContext, details) => _handsDrags(
+    details,
+    PixelActionSheet(
+      title: title,
+      message: message,
+      cancelLabel: cancelLabel,
+      onCancel: () => Navigator.of(sheetContext).pop(),
+      actions: [
+        for (final a in actions)
+          PixelSheetAction(
+            a.label,
+            isDestructiveAction: a.isDestructiveAction,
+            icon: a.icon,
+            semanticLabel: a.semanticLabel,
+            onPressed: () {
+              Navigator.of(sheetContext).pop();
+              a.onPressed();
+            },
+          ),
+      ],
+    ),
   ),
 );
+
+// What scrolls in [child] hands a drag at its top to the sheet.
+Widget _handsDrags(RawBottomSheetDetails details, Widget child) =>
+    PrimaryScrollController(
+      controller: details.scrollController,
+      automaticallyInheritForPlatforms: TargetPlatform.values.toSet(),
+      child: child,
+    );
 
 /// One stop of a [PixelTour]: the part it points at ([target]'s widget),
 /// what its card says, and the side the card takes. A stop with no target

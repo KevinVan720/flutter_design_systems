@@ -7,6 +7,8 @@
 - An iPhone's swipe from the screen's start edge goes back from a `PolariscopePageRoute`.
 - A bottom sheet with a long content, or over the keyboard, keeps clear of a phone's status bar. Its title went behind
   the clock.
+- A `showPolariscopeActionSheet` with more actions than fit scrolls between its title and Cancel. It ran off the screen,
+  with Cancel out of reach.
 
 ## 5.3.0
 

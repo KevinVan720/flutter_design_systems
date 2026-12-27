@@ -1,3 +1,10 @@
+## 5.5.0
+
+### Fixed
+
+- A `showMinimalActionSheet` with more actions than fit scrolls between its title and Cancel. It ran off the screen,
+  with Cancel out of reach and its title behind the clock.
+
 ## 5.4.0
 
 ### Added

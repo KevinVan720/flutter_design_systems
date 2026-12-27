@@ -43,7 +43,7 @@ export 'keycap/fonts.dart'
 export 'keycap/lists.dart' hide KeycapValueCap;
 export 'keycap/menus.dart';
 export 'keycap/navigation.dart';
-export 'keycap/overlays.dart' hide showKeycapSheet;
+export 'keycap/overlays.dart' hide keycapSheetScroll, showKeycapSheet;
 export 'keycap/page_transitions.dart';
 export 'keycap/palette_swatch.dart';
 export 'keycap/pickers.dart';

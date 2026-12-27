@@ -7,6 +7,8 @@
 - A long bottom sheet keeps clear of a phone's status bar over a tall keyboard too.
 - A `ClayPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in a
   preview. It asked the device alone.
+- A `showClayActionSheet` with more actions than fit scrolls between its title and Cancel. It ran off the screen, with
+  Cancel out of reach.
 
 ## 5.5.0
 

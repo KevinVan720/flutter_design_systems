@@ -199,6 +199,11 @@ class _SetDown extends StatelessWidget {
   );
 }
 
+/// The scroll controller of the sheet round [context], for what scrolls on it:
+/// a drag down at its top moves the sheet. Null on none.
+ScrollController? keycapSheetScroll(BuildContext context) =>
+    _SheetScroll.of(context);
+
 class _SheetScroll extends InheritedWidget {
   const _SheetScroll({required this.controller, required super.child});
 

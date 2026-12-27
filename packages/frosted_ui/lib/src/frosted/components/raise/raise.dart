@@ -9,6 +9,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../parts/face.dart';
+import '../../parts/field_room.dart';
 import '../../parts/soft_routes.dart';
 import '../../parts/styled.dart';
 import '../../theme.dart';
@@ -296,43 +297,55 @@ class FrostedActionSheet<T> extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: FrostedSpacing.s8,
               children: [
-                card(
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (head.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            FrostedSpacing.s16,
-                            FrostedSpacing.s14,
-                            FrostedSpacing.s16,
-                            FrostedSpacing.s14,
-                          ),
-                          child: Column(
-                            spacing: FrostedSpacing.s4,
-                            children: head,
-                          ),
-                        ),
-                      for (final (i, act) in actions.indexed)
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            border: i == 0 && head.isEmpty
-                                ? null
-                                : Border(top: rule),
-                          ),
-                          child: row(
-                            act.label,
-                            act.isDestructiveAction
-                                ? t.textTheme.bodyLarge.c(t.colorScheme.over)
-                                : t.textTheme.bodyLarge.c(
-                                    t.colorScheme.textPrimary,
-                                  ),
-                            () => choose(act),
-                            key: act.key,
-                          ),
-                        ),
-                    ],
+                // More acts than fit scroll under the title.
+                Flexible(
+                  child: card(
+                    RawScrollingBody(
+                      minChildHeight: frostedFieldRoom(context),
+                      top: head.isEmpty
+                          ? null
+                          : DecoratedBox(
+                              decoration: BoxDecoration(
+                                border: Border(bottom: rule),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  FrostedSpacing.s16,
+                                  FrostedSpacing.s14,
+                                  FrostedSpacing.s16,
+                                  FrostedSpacing.s14,
+                                ),
+                                child: Column(
+                                  spacing: FrostedSpacing.s4,
+                                  children: head,
+                                ),
+                              ),
+                            ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final (i, act) in actions.indexed)
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                border: i == 0 ? null : Border(top: rule),
+                              ),
+                              child: row(
+                                act.label,
+                                act.isDestructiveAction
+                                    ? t.textTheme.bodyLarge.c(
+                                        t.colorScheme.over,
+                                      )
+                                    : t.textTheme.bodyLarge.c(
+                                        t.colorScheme.textPrimary,
+                                      ),
+                                () => choose(act),
+                                key: act.key,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
                 card(
@@ -409,9 +422,15 @@ Future<T?> showFrostedActionSheet<T>(
       pageBuilder: (sheetContext, _, _) => themes.wrap(
         RawRoutePresentationScope(
           presentation: RawRoutePresentation.sheet,
-          child: Align(
-            alignment: wide ? Alignment.center : Alignment.bottomCenter,
-            child: Builder(builder: builder),
+          // However many acts, it ends under a phone's status bar.
+          child: SafeArea(
+            left: false,
+            right: false,
+            bottom: false,
+            child: Align(
+              alignment: wide ? Alignment.center : Alignment.bottomCenter,
+              child: Builder(builder: builder),
+            ),
           ),
         ),
       ),

@@ -9,6 +9,8 @@
   the clock.
 - A page of a `PixelPageRoute` stands on the app's ground: the page under it no longer shows through while one comes or
   goes.
+- A `showPixelActionSheet` with more actions than fit scrolls between its title and Cancel. It ran off the screen, with
+  Cancel out of reach.
 
 ## 5.4.0
 

@@ -6,6 +6,8 @@
   the clock.
 - A `LacquerPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in
   a preview. It asked the device alone.
+- A `showLacquerActionSheet` with more actions than fit scrolls between its title and Cancel. It ran off the screen,
+  with Cancel out of reach.
 
 ## 5.6.0
 
