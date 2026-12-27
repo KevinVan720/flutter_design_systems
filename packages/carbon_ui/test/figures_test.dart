@@ -14,6 +14,7 @@ void main() {
     ),
     loadFonts: carbonLoadFonts,
     parts: {
+      'one-time code': () => const CarbonOtpField(semanticLabel: 'Code'),
       'line chart': () => const CarbonLineChart(
         series: [
           RawChartSeries(
