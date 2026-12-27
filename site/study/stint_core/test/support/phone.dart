@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,8 +8,8 @@ import 'package:stint_core/stint_core.dart';
 /// Holds an edition's Stint against an iPhone: 402 by 874, 62 of it under the
 /// status bar and 34 under the home bar, with a keyboard of 328.
 ///
-/// Nothing stands under the two bars, what is typed in stands over the
-/// keyboard, a sheet keeps clear of the status bar with the keyboard up, and a
+/// Nothing stands under the two bars, a page keeps the status bar's room once,
+/// what is typed in stands over the keyboard, a sheet keeps clear of the status bar with the keyboard up, and a
 /// swipe from the edge goes back from a task and a project.
 ///
 /// [pages] are the pages looked at for the first of these.
@@ -32,12 +34,16 @@ void checkPhone({
   const top = 62.0, home = 34.0, keyboard = 328.0;
   const phone = TargetPlatformVariant({TargetPlatform.iOS});
 
-  Future<void> open(WidgetTester tester, String page) async {
+  Future<void> open(
+    WidgetTester tester,
+    String page, {
+    double status = top,
+  }) async {
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = window
-      ..padding = const FakeViewPadding(top: top, bottom: home)
-      ..viewPadding = const FakeViewPadding(top: top, bottom: home);
+      ..padding = FakeViewPadding(top: status, bottom: home)
+      ..viewPadding = FakeViewPadding(top: status, bottom: home);
     addTearDown(tester.view.reset);
     if (loadFonts != null) await tester.runAsync(loadFonts);
     final launch = StintLaunch.fromUri(
@@ -110,6 +116,21 @@ void checkPhone({
       }
     }, variant: phone);
   }
+
+  testWidgets("a page keeps the status bar's room once", (tester) async {
+    for (final page in pages) {
+      Future<double> first(double status) async {
+        await open(tester, page, status: status);
+        return drawn(tester).map((words) => words.$2.top).reduce(math.min);
+      }
+
+      expect(
+        await first(top) - await first(0),
+        lessThanOrEqualTo(top + 2),
+        reason: 'The first words of $page stand too low.',
+      );
+    }
+  }, variant: phone);
 
   for (final page in ['comments', 'assistant']) {
     testWidgets('the field of $page stands over a phone\'s keyboard', (

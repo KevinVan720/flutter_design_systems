@@ -6,7 +6,7 @@ extension _Assistant on _WorkspaceState {
       builder: (ctx, box) => Padding(
         padding: EdgeInsets.fromLTRB(
           margin,
-          MediaQuery.paddingOf(ctx).top,
+          0,
           margin,
           MediaQuery.paddingOf(ctx).bottom,
         ),
