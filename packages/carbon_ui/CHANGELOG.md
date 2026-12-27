@@ -1,3 +1,12 @@
+## 5.6.0
+
+### Fixed
+
+- A bottom sheet with a long content, or over the keyboard, keeps clear of a phone's status bar. Its title went behind
+  the clock.
+- The keys along a dialog's or a sheet's foot stand one under the other, the confirming one on top, where a share of its
+  width would break a word: three keys on a phone, or large text.
+
 ## 5.5.0
 
 ### Added
