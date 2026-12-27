@@ -4,6 +4,7 @@
 const sharedPages = {
   'ant',
   'cupertino',
+  'fluent2',
   'frosted',
   'material',
   'material_expressive',
