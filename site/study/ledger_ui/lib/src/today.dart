@@ -12,8 +12,8 @@ extension _Today on _WorkspaceState {
       w.shortDate(studyToday),
     ].join(w.dot);
     return _Page(
-      title: phone ? w.today : w.greeting,
-      facts: phone ? null : date,
+      title: w.greeting,
+      facts: date,
       acts: [
         if (searchAct case final search?)
           KeyedSubtree(key: commandSpot, child: search),
@@ -66,28 +66,7 @@ extension _Today on _WorkspaceState {
                 column([needs, const AtWorkNow()]),
               );
             }
-            return column([
-              if (phone)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: LedgerSpacing.s4,
-                  children: [
-                    Text(
-                      _capitals(context, date),
-                      semanticsLabel: date,
-                      style: t.meta.copyWith(color: t.textSecondary),
-                    ),
-                    Semantics(
-                      header: true,
-                      child: Text(w.greeting, style: t.title),
-                    ),
-                  ],
-                ),
-              day,
-              needs,
-              plan,
-              const AtWorkNow(),
-            ]);
+            return column([day, needs, plan, const AtWorkNow()]);
           },
         ),
       ),
@@ -96,7 +75,7 @@ extension _Today on _WorkspaceState {
 }
 
 /// What the day holds so far: the entry the timer writes, the ones that are done
-/// under it, and what they come to. [brief] leaves the done ones to the sum.
+/// under it, and what they come to. [brief] sets the done ones in one line.
 class _Day extends StatelessWidget {
   const _Day({required this.brief});
 
@@ -114,7 +93,8 @@ class _Day extends StatelessWidget {
           _HoursHead(w.hoursSeries),
           const _Running(),
           if (!brief)
-            for (final entry in entries) ...[const _Rule(), _EntryLine(entry)],
+            for (final entry in entries) ...[const _Rule(), _EntryLine(entry)]
+          else if (done > 0) ...[const _Rule(), _Earlier(done)],
           StreamBuilder<DateTime>(
             stream: c.ticks(const Duration(minutes: 1)),
             initialData: c.repository.now(),
@@ -131,6 +111,32 @@ class _Day extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The entries of the day that are done, in one line.
+class _Earlier extends StatelessWidget {
+  const _Earlier(this.minutes);
+
+  final int minutes;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              context.words.earlierToday,
+              style: context.kit.text(context).row,
+            ),
+          ),
+          _HoursCell(minutes),
+        ],
+      ),
+    ),
+  );
 }
 
 /// An entry: what it was for, its project, and its hours in their column.

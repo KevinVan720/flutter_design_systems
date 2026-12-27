@@ -104,7 +104,11 @@ class _AccountsTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme, c = context.crew.c, w = c.words;
     final quiet = t.bodySmall.copyWith(color: t.textSecondary);
-    final used = plans.fold(0, (sum, plan) => sum + c.minutesOn(plan.project));
+    // The lines show whole hours, and what they come to is the sum of those.
+    final used = plans.fold(
+      0,
+      (sum, plan) => sum + _whole(c.minutesOn(plan.project)),
+    );
     final agreed = plans.fold(0, (sum, plan) => sum + plan.budget);
     final column = _columnOf(context);
     return _ColumnRules(
@@ -221,7 +225,7 @@ class _AccountLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme, crew = context.crew, c = crew.c;
     final w = c.words, id = plan.project;
-    final used = c.minutesOn(id), left = plan.budget - used;
+    final used = _whole(c.minutesOn(id)), left = plan.budget - used;
     final needs = crew.needsIn(id);
     return StintRow(
       reach: const EdgeInsets.symmetric(horizontal: _Line.reach, vertical: 1),

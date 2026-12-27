@@ -560,19 +560,20 @@ class _Facing extends StatelessWidget {
 
   /// [child] on the first of two pages, and its [line] on to the end where the
   /// two are one.
-  static Widget onFirst(Widget child, {Color? line}) => DecoratedBox(
-    decoration: BoxDecoration(
-      border: line == null ? null : Border(bottom: BorderSide(color: line)),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  static Widget onFirst(Widget child, {Color? line}) {
+    final rest = SizedBox(
+      height: 1,
+      child: line == null ? null : ColoredBox(color: line),
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Expanded(child: child),
-        const SizedBox(width: 2 * fold),
-        const Expanded(child: SizedBox.shrink()),
+        SizedBox(width: 2 * fold, child: rest),
+        Expanded(child: rest),
       ],
-    ),
-  );
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

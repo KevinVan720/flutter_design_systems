@@ -55,6 +55,32 @@ void main() {
     }
   });
 
+  testWidgets('every sum is the sum of what stands over it', (tester) async {
+    int hours(String text) => int.parse(text.replaceAll(RegExp('[^0-9-]'), ''));
+    // The projects, then the delivered ones: hours, budget and what is left.
+    await studio.open(tester, 'page=projects', width: 1440, height: 1200);
+    final figures = [
+      for (final text in tester.widgetList<Text>(find.byType(Text)))
+        if (RegExp(r'^-?[\d,]+h$').hasMatch(text.data ?? '')) hours(text.data!),
+    ];
+    expect(figures, hasLength(3 * (3 + 1) + 3 * (2 + 1)));
+    for (final table in [figures.sublist(0, 12), figures.sublist(12)]) {
+      final lines = table.length ~/ 3 - 1;
+      for (var column = 0; column < 3; column++) {
+        final over = [
+          for (var line = 0; line < lines; line++) table[3 * line + column],
+        ];
+        expect(over.reduce((a, b) => a + b), table[3 * lines + column]);
+      }
+    }
+    // The phone's day: the entry that runs, the earlier ones, and the day.
+    await studio.open(tester, 'page=today', width: 402, height: 1200);
+    expect(words(tester), contains(w.earlierToday));
+    for (final minutes in ['42', '45', '27']) {
+      expect(find.text(minutes), findsWidgets);
+    }
+  });
+
   testWidgets('what an agent wrote is in its ink until Maya has signed it', (
     tester,
   ) async {
