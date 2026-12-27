@@ -101,7 +101,9 @@ class OneScaffold extends StatefulWidget {
   final ValueChanged<int> onDestinationSelected;
 
   /// The open page. Under a phone's bar it runs on, with the bar's height in
-  /// its [MediaQueryData.padding].
+  /// its [MediaQueryData.padding]. An `OnePage` stands over a phone's keyboard;
+  /// a page of another make has the keyboard's height in its
+  /// [MediaQueryData.viewInsets].
   final Widget body;
 
   /// The app's main action, beside a phone's bar: a

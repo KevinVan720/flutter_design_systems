@@ -20,7 +20,8 @@ import 'toolbar.dart' show OneToolbar;
 /// [forms] is for what is read or filled in line by line. The whole window still
 /// scrolls.
 ///
-/// The foot fades into the page. The content ends clear of [foot].
+/// The foot fades into the page. The content ends clear of [foot], and both
+/// stand over a phone's keyboard.
 ///
 /// ```dart
 /// OnePage(
@@ -176,6 +177,9 @@ class _OnePageState extends State<OnePage> {
 
   Widget _page(BuildContext context) {
     final media = MediaQuery.of(context);
+    final keyboard = media.viewInsets.bottom;
+    // What stands over the keyboard: all but the ground, which keeps its size.
+    final over = media.removeViewInsets(removeBottom: true);
     final foot = widget.foot;
     final side = media.size.width >= oneWideWidth ? 20.0 : 10.0;
     final under = math.max(22.0, media.padding.bottom);
@@ -183,33 +187,40 @@ class _OnePageState extends State<OnePage> {
     // with nothing at its foot shows all of it.
     final fades =
         foot != null ||
-        media.padding.bottom < 60 && media.size.width < oneWideWidth;
+        media.padding.bottom + keyboard < 60 && media.size.width < oneWideWidth;
     final fade = foot == null ? 104.0 : under + _height + 90;
     return Stack(
       fit: StackFit.expand,
       children: [
-        MediaQuery(
-          data: foot == null
-              ? media
-              : media.copyWith(
-                  padding: media.padding.copyWith(bottom: under + _height + 16),
-                ),
-          child: _PageWidth(
-            width: widget.maxWidth,
-            child: widget.child ?? Builder(builder: _scrolls),
+        RawAboveKeyboard(
+          child: MediaQuery(
+            data: foot == null
+                ? over
+                : over.copyWith(
+                    padding: over.padding.copyWith(
+                      bottom: under + _height + 16,
+                    ),
+                  ),
+            child: _PageWidth(
+              width: widget.maxWidth,
+              child: widget.child ?? Builder(builder: _scrolls),
+            ),
           ),
         ),
         if (fades)
           Positioned(
             left: 0,
             right: 0,
-            bottom: 0,
+            // With what floats there it goes up over a keyboard; by itself the
+            // keyboard covers it.
+            bottom: foot == null ? 0 : keyboard,
             height: fade,
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: OneFootFade(
                   OneGroundScope.of(context),
                   share: (fade / media.size.height).clamp(0.0, 1.0),
+                  under: foot == null ? 0 : keyboard / media.size.height,
                 ),
               ),
             ),

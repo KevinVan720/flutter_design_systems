@@ -294,6 +294,7 @@ class _OneTextFieldState extends State<OneTextField> {
       onEditingComplete: widget.onEditingComplete,
       contextMenuBuilder: widget.contextMenuBuilder,
       scrollController: _scroll,
+      scrollPadding: oneRoomRoundLine(context),
       style: words,
       cursorColor: steady.accent,
       cursorWidth: 2,

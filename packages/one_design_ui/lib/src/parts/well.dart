@@ -282,6 +282,7 @@ class _OneEntryState extends State<OneEntry> {
       onEditingComplete: widget.onEditingComplete,
       onSubmitted: widget.onSubmitted,
       scrollController: _scroll,
+      scrollPadding: oneRoomRoundLine(context),
       style: words,
       cursorColor: part.accent,
       cursorWidth: 2,
