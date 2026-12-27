@@ -16,6 +16,7 @@ import 'common.dart';
 import 'compact.dart';
 import 'field.dart';
 import 'link.dart';
+import 'named_ranges.dart';
 import 'opening.dart';
 import 'picker.dart';
 import 'popup.dart';
@@ -347,6 +348,7 @@ class AntDateRangePicker extends StatefulWidget {
     required this.lastDate,
     this.currentDate,
     this.selectableDayPredicate,
+    this.namedRanges = const [],
     this.labelText,
     this.hintText,
     this.helperText,
@@ -377,6 +379,11 @@ class AntDateRangePicker extends StatefulWidget {
 
   /// Whether a day can be chosen; all can when null.
   final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// Its name, over it.
   final String? labelText;
@@ -419,6 +426,11 @@ class AntDateRangePicker extends StatefulWidget {
     properties
       ..add(DiagnosticsProperty<AntDateRange>('value', value))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(
         ObjectFlagProperty<ValueChanged<AntDateRange>>.has(
           'onChanged',
@@ -463,6 +475,7 @@ class _AntDateRangePickerState extends State<AntDateRangePicker> {
     currentDate: widget.currentDate,
     selectableDayPredicate: widget.selectableDayPredicate,
     months: months,
+    namedRanges: widget.namedRanges,
     autofocus: autofocus,
     onRangeChanged: onChanged,
   );
@@ -510,7 +523,8 @@ class _AntDateRangePickerState extends State<AntDateRangePicker> {
         ),
       );
     }
-    final months = MediaQuery.sizeOf(context).width < 640 ? 1 : 2;
+    final list = widget.namedRanges.isEmpty ? 0 : AntNamedRanges.room;
+    final months = MediaQuery.sizeOf(context).width < 640 + list ? 1 : 2;
     return antField(
       size: entry.size,
       labelText: widget.labelText,
@@ -1021,7 +1035,8 @@ class _OpensState extends State<_Opens> {
         margin: 8,
         align: RawPopoverAlign.start,
         matchAnchorWidth: false,
-        maxWidth: 720,
+        // Two months at the largest text, and ranges with a name beside them.
+        maxWidth: 960,
         fit: RawPopoverFit.whole,
       ),
       anchorBuilder: (context, anchor) {
