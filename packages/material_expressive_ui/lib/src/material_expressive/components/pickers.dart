@@ -8375,10 +8375,13 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
                   bottom: inset,
                   left: (ltr ? day.isRangeStart : day.isRangeEnd) ? half : 0,
                   right: (ltr ? day.isRangeEnd : day.isRangeStart) ? half : 0,
+                  // Its edges on whole pixels, so that a week's band is one
+                  // piece.
                   child: ColoredBox(
                     color: day.inRange
                         ? rangeColor
                         : rangeColor.withValues(alpha: 0.5),
+                    isAntiAlias: false,
                   ),
                 ),
               face,
@@ -8414,10 +8417,22 @@ class _PreviewEndPainter extends CustomPainter {
         : Rect.fromLTRB(centre.dx, centre.dy - r, size.width, centre.dy + r);
     final shape = Path.combine(
       PathOperation.union,
-      Path()..addRect(band),
+      // On past the day before's edge, and cut there on a whole pixel.
+      Path()..addRect(
+        Rect.fromLTRB(
+          band.left - (ltr ? 1 : 0),
+          band.top,
+          band.right + (ltr ? 0 : 1),
+          band.bottom,
+        ),
+      ),
       Path()..addOval(Rect.fromCircle(center: centre, radius: r)),
     );
-    canvas.drawPath(shape, Paint()..color = color);
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size, doAntiAlias: false)
+      ..drawPath(shape, Paint()..color = color)
+      ..restore();
   }
 
   @override

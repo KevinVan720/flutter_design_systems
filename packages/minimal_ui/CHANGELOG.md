@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- The band behind a range of days is one piece in each week. On many phones a fine seam showed between two days.
 - A screen reader hears a control's name once where its `MinimalTooltip` says the same. On the web it heard it twice.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.

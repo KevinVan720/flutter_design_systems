@@ -136,11 +136,14 @@ class _Grid extends StatelessWidget {
                     Expanded(
                       child: ColoredBox(
                         color: towardStart ? band : const Color(0x00000000),
+                        // On whole pixels, so that a week's band is one piece.
+                        isAntiAlias: false,
                       ),
                     ),
                     Expanded(
                       child: ColoredBox(
                         color: towardEnd ? band : const Color(0x00000000),
+                        isAntiAlias: false,
                       ),
                     ),
                   ],

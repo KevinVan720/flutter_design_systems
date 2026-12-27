@@ -386,7 +386,8 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
                       start: bandFrom ? dayHeight / 2 : 0,
                       end: bandTo && !bandFrom ? dayHeight / 2 : 0,
                     ),
-                    child: ColoredBox(color: wash),
+                    // Its edges on whole pixels, so that a week's band is one piece.
+                    child: ColoredBox(color: wash, isAntiAlias: false),
                   ),
                 Center(
                   child: SizedBox.fromSize(

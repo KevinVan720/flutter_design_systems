@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- The band behind a range of days is one piece in each week. On many phones a fine seam showed between two days.
 - On a phone `CarbonCalendar` is as wide as the page. It left room at one side.
 - Months side by side share one pair of arrows, back over the first and on over the last. Each had its own, the second
   always dead.

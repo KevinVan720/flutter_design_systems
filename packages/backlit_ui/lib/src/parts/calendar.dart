@@ -422,7 +422,12 @@ class BacklitMonths extends StatelessWidget {
                   for (final through in [before, after])
                     Expanded(
                       child: through
-                          ? ColoredBox(color: c.raised.withValues(alpha: 0.6))
+                          // Its edges on whole pixels, so that a week's band
+                          // is one piece.
+                          ? ColoredBox(
+                              color: c.raised.withValues(alpha: 0.6),
+                              isAntiAlias: false,
+                            )
                           : const SizedBox.expand(),
                     ),
                 ],

@@ -10,6 +10,7 @@
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
 - On a phone `BacklitCalendar` is as wide as the page. It left room at one side.
+- The band behind a range of days is one piece in each week. On many phones a fine seam showed between two days.
 
 ## 0.2.0
 

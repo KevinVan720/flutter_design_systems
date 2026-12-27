@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- The band behind a range of days is one piece in each week. On many phones a fine seam showed between two days.
 - Months side by side share one pair of arrows, back over the first and on over the last. Each had its own, the second
   always dead.
 - `ExpressiveCalendar` with two months shows them side by side where there is room. They stood one under the other

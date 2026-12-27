@@ -550,41 +550,38 @@ class _Band extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Past the day where the span goes on, and cut there on a whole pixel, so
+    // that a week's band is one piece.
     final round = Radius.circular(size.height / 2);
+    final inset = isEdge ? 0.5 : 0.0;
     final box = RRect.fromLTRBAndCorners(
-      closesLeft ? 0 : -reach,
-      0,
-      size.width + (closesRight ? 0 : reach),
-      size.height,
+      closesLeft ? inset : -reach - 2,
+      inset,
+      size.width + (closesRight ? -inset : reach + 2),
+      size.height - inset,
       topLeft: closesLeft ? round : Radius.zero,
       bottomLeft: closesLeft ? round : Radius.zero,
       topRight: closesRight ? round : Radius.zero,
       bottomRight: closesRight ? round : Radius.zero,
     );
-    if (!isEdge) {
-      canvas.drawRRect(box, Paint()..color = color);
-      return;
+    final paint = Paint()..color = color;
+    if (isEdge) {
+      paint
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1;
     }
-    // Open where the span goes on: what lies outside the day's share is cut.
     canvas
       ..save()
-      ..clipRect(box.outerRect)
-      ..drawRRect(
-        RRect.fromLTRBAndCorners(
-          box.left + (closesLeft ? 0.5 : -2),
-          0.5,
-          box.right - (closesRight ? 0.5 : -2),
-          size.height - 0.5,
-          topLeft: closesLeft ? round : Radius.zero,
-          bottomLeft: closesLeft ? round : Radius.zero,
-          topRight: closesRight ? round : Radius.zero,
-          bottomRight: closesRight ? round : Radius.zero,
+      ..clipRect(
+        Rect.fromLTRB(
+          closesLeft ? -1 : -reach,
+          -1,
+          size.width + (closesRight ? 1 : reach),
+          size.height + 1,
         ),
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1,
+        doAntiAlias: false,
       )
+      ..drawRRect(box, paint)
       ..restore();
   }
 
