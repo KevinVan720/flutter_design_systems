@@ -116,6 +116,10 @@ class AuroraThemeData with Diagnosticable {
     this.workMarkStyle,
     this.codeBlockStyle,
     this.soundBarsStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.imageViewerStyle,
+    this.boardStyle,
   }) : glyphs = glyphs ?? auroraGlyphs;
 
   /// The dark look, where the colours are light.
@@ -191,6 +195,10 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? workMarkStyle,
     AuroraStyle? codeBlockStyle,
     AuroraStyle? soundBarsStyle,
+    AuroraStyle? confirmStyle,
+    AuroraStyle? mentionsStyle,
+    AuroraStyle? imageViewerStyle,
+    AuroraStyle? boardStyle,
   }) => AuroraThemeData(
     colors: AuroraColors.dark,
     textTheme: AuroraTextTheme.from(AuroraColors.dark, typeface: typeface),
@@ -264,6 +272,10 @@ class AuroraThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle,
     codeBlockStyle: codeBlockStyle,
     soundBarsStyle: soundBarsStyle,
+    confirmStyle: confirmStyle,
+    mentionsStyle: mentionsStyle,
+    imageViewerStyle: imageViewerStyle,
+    boardStyle: boardStyle,
   );
 
   /// The light look: the colours lie on white as pigment.
@@ -339,6 +351,10 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? workMarkStyle,
     AuroraStyle? codeBlockStyle,
     AuroraStyle? soundBarsStyle,
+    AuroraStyle? confirmStyle,
+    AuroraStyle? mentionsStyle,
+    AuroraStyle? imageViewerStyle,
+    AuroraStyle? boardStyle,
   }) => AuroraThemeData(
     colors: AuroraColors.light,
     textTheme: AuroraTextTheme.from(AuroraColors.light, typeface: typeface),
@@ -412,6 +428,10 @@ class AuroraThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle,
     codeBlockStyle: codeBlockStyle,
     soundBarsStyle: soundBarsStyle,
+    confirmStyle: confirmStyle,
+    mentionsStyle: mentionsStyle,
+    imageViewerStyle: imageViewerStyle,
+    boardStyle: boardStyle,
   );
 
   /// The greys and inks.
@@ -509,6 +529,19 @@ class AuroraThemeData with Diagnosticable {
 
   /// Every [AuroraSoundBars]' look.
   final AuroraStyle? soundBarsStyle;
+
+  /// Every [AuroraSlideToConfirm]'s and [AuroraHoldToConfirm]'s look.
+  final AuroraStyle? confirmStyle;
+
+  /// The list of every [AuroraMentions], over [menuStyle], and its pieces'
+  /// light.
+  final AuroraStyle? mentionsStyle;
+
+  /// The buttons of every image viewer ([showAuroraImageViewer]).
+  final AuroraStyle? imageViewerStyle;
+
+  /// The cards of every [AuroraBoard].
+  final AuroraStyle? boardStyle;
 
   /// Every [AuroraDisclosure]'s and [AuroraAccordion]'s look.
   final AuroraStyle? disclosureStyle;
@@ -711,6 +744,10 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? workMarkStyle,
     AuroraStyle? codeBlockStyle,
     AuroraStyle? soundBarsStyle,
+    AuroraStyle? confirmStyle,
+    AuroraStyle? mentionsStyle,
+    AuroraStyle? imageViewerStyle,
+    AuroraStyle? boardStyle,
   }) => AuroraThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -767,6 +804,10 @@ class AuroraThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
     codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
     floatingActionButtonStyle:
         floatingActionButtonStyle ?? this.floatingActionButtonStyle,
     linkStyle: linkStyle ?? this.linkStyle,
@@ -860,6 +901,10 @@ class AuroraThemeData with Diagnosticable {
     workMarkStyle,
     codeBlockStyle,
     soundBarsStyle,
+    confirmStyle,
+    mentionsStyle,
+    imageViewerStyle,
+    boardStyle,
   ];
 
   @override

@@ -3930,6 +3930,7 @@ class NeumorphicTextField extends StatefulWidget {
     this.trailing,
     this.maxLines = 1,
     this.minLines,
+    this.suggestion,
     this.counter,
     this.counterText,
     this.minHeight,
@@ -4017,6 +4018,11 @@ class NeumorphicTextField extends StatefulWidget {
   /// Null: always [maxLines].
   final int? minLines;
 
+  /// How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it,
+  /// quieter. Tab takes it all, Alt (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the same
+  /// letters goes on with it. On a phone a small key beside it takes it. Null: none.
+  final String? suggestion;
+
   /// The maximum number of input characters, when specified.
   final int? maxLength;
 
@@ -4102,6 +4108,7 @@ class NeumorphicTextField extends StatefulWidget {
       )
       ..add(IntProperty('maxLines', maxLines, defaultValue: 1))
       ..add(IntProperty('minLines', minLines, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(IntProperty('maxLength', maxLength, defaultValue: null))
       ..add(DoubleProperty('minHeight', minHeight, defaultValue: null))
       ..add(
@@ -4276,6 +4283,9 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
       ],
       minLines: widget.minLines ?? widget.maxLines,
       maxLines: widget.maxLines,
+      suggestion: widget.suggestion,
+      suggestionStyle: TextStyle(color: t.colors.textTertiary),
+      suggestionButtonBuilder: (context, take) => _TakeKey(take: take),
       cursorColor: t.colors.text,
       cursorWidth: 1.5,
       hintText: own && widget.hint == null ? widget.hintText : null,
@@ -4288,7 +4298,10 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
       ),
       magnifierConfiguration: NeumorphicTextMagnifier.configuration,
       builder: (context, details) {
-        final hint = widget.hint != null
+        // Suggested words stand where the hint would.
+        final hint = details.suggested != null
+            ? null
+            : widget.hint != null
             ? DefaultTextStyle.merge(style: hintStyle, child: widget.hint!)
             : own && widget.hintText != null
             ? Text(
@@ -4539,6 +4552,121 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
       },
     );
   }
+}
+
+// What takes the suggested words, behind them: a cap the size of their line, raised off the field's floor; the Tab key's,
+// or on a phone one in the pigment with an arrow.
+class _TakeKey extends StatelessWidget {
+  const _TakeKey({required this.take});
+
+  final VoidCallback take;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = NeumorphicTheme.of(context);
+    final c = t.colors;
+    final touch = switch (RawPlatformScope.of(context)) {
+      TargetPlatform.iOS || TargetPlatform.android => true,
+      _ => false,
+    };
+    // No taller than a line of the text.
+    final height = math.min(
+      22.0,
+      neumorphicLineHeight(context, t.textTheme.body),
+    );
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: take,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          child: SizedBox(
+            height: height,
+            width: touch ? 38 : null,
+            child: CustomPaint(
+              painter: _TakeKeyPainter(
+                colors: c,
+                elevation: t.reliefDepth,
+                shape: t.shapes.corner(t.shapes.least),
+                fill: touch ? c.mark : null,
+                flat: NeumorphicFlatScope.of(context),
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: touch ? 0 : 7),
+                child: Center(
+                  widthFactor: touch ? null : 1,
+                  child: touch
+                      ? neumorphicGlyph(
+                          context,
+                          RawGlyph.forward,
+                          size: 15,
+                          color: neumorphicForegroundOn(c.mark, c),
+                        )
+                      : Text(
+                          'Tab',
+                          textScaler: TextScaler.noScaling,
+                          style: t.textTheme.micro.copyWith(
+                            fontSize: 11.5,
+                            height: 1,
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TakeKeyPainter extends CustomPainter {
+  const _TakeKeyPainter({
+    required this.colors,
+    required this.elevation,
+    required this.shape,
+    required this.fill,
+    required this.flat,
+  });
+
+  final NeumorphicColors colors;
+  final NeumorphicReliefDepth elevation;
+  final OutlinedBorder shape;
+  final Color? fill;
+  final bool flat;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & size;
+    final path = shape.getOuterPath(box);
+    neumorphicPaintRaised(
+      canvas,
+      path,
+      colors,
+      light: (const Offset(-1.5, -1.5), 3),
+      dark: (const Offset(2, 2), 4),
+      surface: switch (fill) {
+        null => null,
+        final fill => neumorphicLinearGradient(box, colors.litAngle(145), [
+          fill == colors.mark ? colors.markHi : fill,
+          fill,
+        ]),
+      },
+      base: fill,
+      flat: flat,
+      elevation: elevation,
+    );
+    if (flat) canvas.drawPath(path, neumorphicStrokePaint(colors.quiet, 1));
+  }
+
+  @override
+  bool shouldRepaint(_TakeKeyPainter old) =>
+      old.colors != colors ||
+      old.elevation != elevation ||
+      old.shape != shape ||
+      old.fill != fill ||
+      old.flat != flat;
 }
 
 /// The small action at the end of an ask field: a round pigment key. It is an action, so a screen with one has no other.

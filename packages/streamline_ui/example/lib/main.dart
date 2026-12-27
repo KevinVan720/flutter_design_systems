@@ -3,6 +3,7 @@ import 'package:streamline_ui/streamline_ui.dart';
 import 'changes.dart';
 import 'instruments.dart';
 import 'presets/streamline_presets.dart';
+import 'work.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -1119,6 +1120,8 @@ class _GalleryState extends State<Gallery> {
               ], align: WrapCrossAlignment.start),
               for (final (title, sample) in changeSamples)
                 section(title, [SizedBox(width: 440, child: sample)]),
+              for (final (title, width, sample) in workSamples)
+                section(title, [SizedBox(width: width, child: sample)]),
               section('Accordion, disclosure, media, split view, scroll area', [
                 SizedBox(
                   width: 360,

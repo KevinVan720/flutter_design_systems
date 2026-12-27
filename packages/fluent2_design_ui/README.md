@@ -1,16 +1,16 @@
 # fluent2_design_ui
 
-Fluent 2 for Flutter: an independent implementation of Microsoft's Fluent 2 design system, with an app shell, forms,
+Fluent for Flutter: an independent implementation of Microsoft's Fluent 2 design system, with an app shell, forms,
 lists, menus, data grids, charts and dialogs on acrylic surfaces with Fluent's icons, in light and dark mode, in
 Fluent's own colours or your brand's.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/desktop_light.webp" width="72.7%" alt="Fluent 2 on a 1024 × 768 desktop in light mode: the book list with status badges beside the open book's form, with its switch, notes, Cancel and Save.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/phone_light.webp" width="25.2%" alt="Fluent 2 on a 375 × 812 phone in light mode: the book list with status badges and chevrons above the tab bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/desktop_light.webp" width="72.7%" alt="Fluent on a 1024 × 768 desktop in light mode: the book list with status badges beside the open book's form, with its switch, notes, Cancel and Save.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/phone_light.webp" width="25.2%" alt="Fluent on a 375 × 812 phone in light mode: the book list with status badges and chevrons above the tab bar.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Fluent 2 on a 1024 × 768 desktop in dark mode: the same list and form in Fluent's dark theme.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/phone_dark.webp" width="25.2%" alt="Fluent 2 on a 375 × 812 phone in dark mode: the book list and the tab bar in Fluent's dark theme.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Fluent on a 1024 × 768 desktop in dark mode: the same list and form in Fluent's dark theme.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/phone_dark.webp" width="25.2%" alt="Fluent on a 375 × 812 phone in dark mode: the book list and the tab bar in Fluent's dark theme.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/) · [Try it in
@@ -38,7 +38,7 @@ void main() => runApp(
 );
 ```
 
-`Fluent2App` is the whole app: Fluent 2's theme in light and dark mode, its page motion, its thin scroll bar on a
+`Fluent2App` is the whole app: Fluent's theme in light and dark mode, its page motion, its thin scroll bar on a
 desktop, its words and each language's reading direction, with no other import.
 
 `example/lib/main.dart` grows this into Shelf, the app in the pictures.
@@ -56,7 +56,7 @@ desktop, its words and each language's reading direction, with no other import.
 
 ## Colour
 
-Fluent 2's own colours are the default: `Fluent2ThemeData.lapis(brightness)`, Fluent's blue (#0F6CBD) on its neutral
+Fluent's own colours are the default: `Fluent2ThemeData.lapis(brightness)`, Fluent's blue (#0F6CBD) on its neutral
 backgrounds, which `Fluent2App` and `Fluent2Host` use when you give no theme.
 
 ```dart
@@ -75,7 +75,7 @@ Fluent2App(
 
 ## Make it yours
 
-Every value Fluent 2 draws is open.
+Every value Fluent draws is open.
 
 - **Light and dark.** `Fluent2App(brightness:)` left null follows the platform; `Brightness.light` or
   `Brightness.dark` pins it.
@@ -104,7 +104,7 @@ Every value Fluent 2 draws is open.
   and the ui_core types the parts take, so a page needs no other import.
   `package:fluent2_design_ui/fluent2_design_parts.dart` carries what a part is built from, for parts of your own.
 - **Icons.** Fluent draws its own glyphs (`Fluent2Icons`, Fluent's regular and filled icon fonts).
-- **The app and the host.** `Fluent2App` is a `WidgetsApp` with Fluent 2 installed, as `CupertinoApp` is Cupertino's,
+- **The app and the host.** `Fluent2App` is a `WidgetsApp` with Fluent installed, as `CupertinoApp` is Cupertino's,
   with a `.router` constructor for a go_router.
 - **The shell.** `Fluent2AppShell` puts its destinations in a tab bar along the bottom of a phone, in a rail from 640
   wide and in the navigation pane (Fluent's sidebar) from 1024.
@@ -151,6 +151,7 @@ Its Windows flavour is drawn from WinUI's theme resources under the MIT License:
 > COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 > OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-It bundles Fluent2 Text, made from Selawik 1.01 with the boxes of its … and „ corrected, under the SIL Open Font License 1.1, Cascadia Mono for code under the same license, and a subset of Fluent UI System Icons under the MIT License.
-The full texts are in `LICENSE` and `THIRD_PARTY_NOTICES/`. Fluent and the names of Microsoft products are trademarks of
+It bundles Fluent2 Text, made from Selawik 1.01 with the boxes of its … and „ corrected, under the SIL Open Font License
+1.1, Cascadia Mono for code under the same license, and a subset of Fluent UI System Icons under the MIT License. The
+full texts are in `LICENSE` and `THIRD_PARTY_NOTICES/`. Fluent and the names of Microsoft products are trademarks of
 Microsoft Corporation; this package uses the name only to say which design system it implements.

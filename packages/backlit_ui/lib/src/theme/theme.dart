@@ -102,6 +102,10 @@ class BacklitThemeData with Diagnosticable {
     this.workMarkStyle,
     this.codeBlockStyle,
     this.soundBarsStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.imageViewerStyle,
+    this.boardStyle,
   }) : glyphs = glyphs ?? backlitGlyphs;
 
   /// The dark look: light on a dark wall.
@@ -177,6 +181,10 @@ class BacklitThemeData with Diagnosticable {
     BacklitStyle? workMarkStyle,
     BacklitStyle? codeBlockStyle,
     BacklitStyle? soundBarsStyle,
+    BacklitStyle? confirmStyle,
+    BacklitStyle? mentionsStyle,
+    BacklitStyle? imageViewerStyle,
+    BacklitStyle? boardStyle,
   }) => BacklitThemeData(
     colors: BacklitColors.dark,
     textTheme: BacklitTextTheme.from(BacklitColors.dark, typeface: typeface),
@@ -250,6 +258,10 @@ class BacklitThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle,
     codeBlockStyle: codeBlockStyle,
     soundBarsStyle: soundBarsStyle,
+    confirmStyle: confirmStyle,
+    mentionsStyle: mentionsStyle,
+    imageViewerStyle: imageViewerStyle,
+    boardStyle: boardStyle,
   );
 
   /// The light look: light on a pale wall, where it is a tint.
@@ -325,6 +337,10 @@ class BacklitThemeData with Diagnosticable {
     BacklitStyle? workMarkStyle,
     BacklitStyle? codeBlockStyle,
     BacklitStyle? soundBarsStyle,
+    BacklitStyle? confirmStyle,
+    BacklitStyle? mentionsStyle,
+    BacklitStyle? imageViewerStyle,
+    BacklitStyle? boardStyle,
   }) => BacklitThemeData(
     colors: BacklitColors.light,
     textTheme: BacklitTextTheme.from(BacklitColors.light, typeface: typeface),
@@ -398,6 +414,10 @@ class BacklitThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle,
     codeBlockStyle: codeBlockStyle,
     soundBarsStyle: soundBarsStyle,
+    confirmStyle: confirmStyle,
+    mentionsStyle: mentionsStyle,
+    imageViewerStyle: imageViewerStyle,
+    boardStyle: boardStyle,
   );
 
   /// The walls, panels, openings and inks.
@@ -495,6 +515,19 @@ class BacklitThemeData with Diagnosticable {
 
   /// Every [BacklitSoundBars]' look.
   final BacklitStyle? soundBarsStyle;
+
+  /// Every [BacklitSlideToConfirm]'s and [BacklitHoldToConfirm]'s look.
+  final BacklitStyle? confirmStyle;
+
+  /// The list of every [BacklitMentions], over [menuStyle], and its pieces'
+  /// light.
+  final BacklitStyle? mentionsStyle;
+
+  /// The buttons of every image viewer ([showBacklitImageViewer]).
+  final BacklitStyle? imageViewerStyle;
+
+  /// The cards of every [BacklitBoard].
+  final BacklitStyle? boardStyle;
 
   /// Every [BacklitDisclosure]'s and [BacklitAccordion]'s look.
   final BacklitStyle? disclosureStyle;
@@ -697,6 +730,10 @@ class BacklitThemeData with Diagnosticable {
     BacklitStyle? workMarkStyle,
     BacklitStyle? codeBlockStyle,
     BacklitStyle? soundBarsStyle,
+    BacklitStyle? confirmStyle,
+    BacklitStyle? mentionsStyle,
+    BacklitStyle? imageViewerStyle,
+    BacklitStyle? boardStyle,
   }) => BacklitThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -753,6 +790,10 @@ class BacklitThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
     codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
     floatingActionButtonStyle:
         floatingActionButtonStyle ?? this.floatingActionButtonStyle,
     linkStyle: linkStyle ?? this.linkStyle,
@@ -850,6 +891,10 @@ class BacklitThemeData with Diagnosticable {
     workMarkStyle,
     codeBlockStyle,
     soundBarsStyle,
+    confirmStyle,
+    mentionsStyle,
+    imageViewerStyle,
+    boardStyle,
   ];
 
   @override

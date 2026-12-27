@@ -17,6 +17,7 @@
 
 - `Fluent2Composer`: Enter on a computer's keyboard sends in a narrow window too, and on a phone's own keyboard it starts
   a line at every width. `sendOnEnter: false` has Enter start a line for long texts.
+- Its name in the documentation is Fluent now. The package and its classes keep their names.
 
 ## 5.5.0
 

@@ -1,5 +1,5 @@
-/// Lacquer: luxury as a material. Black lacquer inlaid with brass, Art Deco
-/// pattern at three scales.
+/// Art Deco: luxury as a material. Black lacquer inlaid with brass, pattern at
+/// three scales.
 library;
 
 export 'package:flutter/services.dart'

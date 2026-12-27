@@ -1,4 +1,4 @@
-/// Cyberdeck: flat, boxy parts whose corners are cut at 45 degrees, three
+/// Cyberpunk: flat, boxy parts whose corners are cut at 45 degrees, three
 /// text colours with fixed jobs, and the keyboard's focus as corner pips.
 ///
 /// The surfaces, painters and helpers the parts are drawn with, for a part of

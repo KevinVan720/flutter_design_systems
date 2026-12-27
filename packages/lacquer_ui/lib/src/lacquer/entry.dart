@@ -11,12 +11,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
-import 'feedback.dart';
 import 'fonts.dart';
 import 'button_look.dart';
 import 'corners.dart';
 import 'entry_well.dart';
 import 'plate.dart';
+import 'searching.dart';
 import 'spring_value.dart';
 import 'states.dart';
 import 'ornaments.dart';
@@ -68,6 +68,7 @@ class LacquerTextArea extends StatelessWidget {
     this.readOnly = false,
     this.minLines = 3,
     this.maxLines,
+    this.suggestion,
     this.style,
   }) : assert(minLines > 0);
 
@@ -110,6 +111,10 @@ class LacquerTextArea extends StatelessWidget {
   /// The most lines it grows to before it scrolls; null: any.
   final int? maxLines;
 
+  /// How the text could go on, whole, from its first letter
+  /// ([LacquerTextField.suggestion]); null: none.
+  final String? suggestion;
+
   /// Overrides, over [LacquerThemeData.textFieldStyle].
   ///
   /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
@@ -135,6 +140,7 @@ class LacquerTextArea extends StatelessWidget {
     readOnly: readOnly,
     minLines: minLines,
     maxLines: maxLines == null ? null : math.max(maxLines!, minLines),
+    suggestion: suggestion,
     keyboardType: TextInputType.multiline,
     textInputAction: TextInputAction.newline,
     textCapitalization: TextCapitalization.sentences,
@@ -147,7 +153,8 @@ class LacquerTextArea extends StatelessWidget {
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(IntProperty('minLines', minLines, defaultValue: 3))
-      ..add(IntProperty('maxLines', maxLines, defaultValue: null));
+      ..add(IntProperty('maxLines', maxLines, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null));
   }
 }
 
@@ -1052,68 +1059,6 @@ Widget _nothing(BuildContext context) {
   );
 }
 
-// A search on its way: the spinner and its word.
-Widget _searching(BuildContext context) {
-  final theme = LacquerTheme.of(context);
-  return Padding(
-    padding: const EdgeInsets.all(LacquerSpacing.medium),
-    child: Row(
-      children: [
-        const ExcludeSemantics(child: LacquerSpinner(size: 16)),
-        const SizedBox(width: LacquerSpacing.small),
-        Flexible(
-          child: Text(
-            RawWidgetsLocalizations.of(context).loadingLabel,
-            style: theme.textTheme.secondary,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-// A search that failed: what happened, and Try again as an option row, lit
-// while the keys are on it (the focus stays in the field).
-Widget _failed(BuildContext context, RawSearchError error) {
-  final theme = LacquerTheme.of(context);
-  final words = RawWidgetsLocalizations.of(context);
-  return Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(
-          LacquerSpacing.medium,
-          LacquerSpacing.medium,
-          LacquerSpacing.medium,
-          LacquerSpacing.small,
-        ),
-        child: Text(
-          words.searchFailedMessage,
-          style: theme.textTheme.secondary,
-        ),
-      ),
-      Semantics(
-        button: true,
-        label: words.retryButtonLabel,
-        onTap: error.retry,
-        excludeSemantics: true,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: error.retry,
-            child: LacquerMenuRow(
-              label: Text(words.retryButtonLabel),
-              highlighted: error.focused,
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
 LacquerMenuRow _option(String label, Set<WidgetState> states) => LacquerMenuRow(
   label: Text(label),
   chosen: states.contains(WidgetState.selected),
@@ -1283,8 +1228,8 @@ class _LacquerComboboxState<T extends Object>
             _option(words(option), states),
         surfaceBuilder: _optionPanel,
         emptyBuilder: _nothing,
-        loadingBuilder: _searching,
-        errorBuilder: _failed,
+        loadingBuilder: lacquerSearching,
+        errorBuilder: lacquerSearchFailed,
       ),
     );
   }
@@ -1446,8 +1391,8 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
       tagBuilder: (context, value, tag) =>
           _Tag(label: words(value), tag: tag, enabled: enabled),
       surfaceBuilder: _optionPanel,
-      loadingBuilder: _searching,
-      errorBuilder: _failed,
+      loadingBuilder: lacquerSearching,
+      errorBuilder: lacquerSearchFailed,
       layoutBuilder: (context, tags, field) => _TagWell(
         enabled: enabled,
         error: errorText != null || RawInputDecorator.isErrorOf(context),

@@ -6,11 +6,8 @@
     "onChanged": "Called with the text as it changes.",
     "controller": "The text; null keeps its own.",
     "helperText": "Help under the field.",
-    "errorText": "An error under the field; the red jewel at the window's end lights."
+    "errorText": "An error under the field; the red jewel at the window's end lights.",
+    "suggestion": "The whole text as it could go on. The part after the caret shows dimmed."
   },
-  "keyboardNote": "The window is cut into the enamel; focus lights a lamp round the window's rim.",
-  "without": {
-    "take-suggestion": "It comes with the next version.",
-    "edit-in-place": "It comes with the next version."
-  }
+  "keyboardNote": "The window is cut into the enamel; focus lights a lamp round the window's rim."
 }

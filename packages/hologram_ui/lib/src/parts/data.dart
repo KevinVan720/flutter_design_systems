@@ -268,6 +268,7 @@ class HologramDataTable<R> extends StatelessWidget {
     required this.cellBuilder,
     this.selectable = false,
     this.onActivate,
+    this.detailBuilder,
     this.sortedHint,
     this.style,
   });
@@ -289,6 +290,11 @@ class HologramDataTable<R> extends StatelessWidget {
 
   /// A row's Enter, or its press when the table does not select.
   final ValueChanged<R>? onActivate;
+
+  /// What is inside a row; null for a row with nothing inside. A chevron at the
+  /// row's start, or the right and left arrow keys, build it below the row, over
+  /// the table's whole width. The [controller] knows which rows are open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
 
   /// What a screen reader hears after a sorted header's name.
   final String Function(RawSortDirection direction)? sortedHint;
@@ -333,6 +339,17 @@ class HologramDataTable<R> extends StatelessWidget {
           const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         );
     const tick = 18.0;
+    // The chevrons' column, at the rows' start: a finger's width.
+    final chevrons = detailBuilder == null
+        ? 0.0
+        : RawTapTargets.of(context).touch.width;
+    Widget chevron(RawDataRowDetails<R> row) => SizedBox(
+      width: chevrons,
+      child: switch (row.toggleExpanded) {
+        null => null,
+        final toggle => _RowChevron(isOpen: row.isExpanded, onTap: toggle),
+      },
+    );
 
     Widget mark(bool on, Set<WidgetState> states) => ExcludeSemantics(
       child: Padding(
@@ -392,13 +409,16 @@ class HologramDataTable<R> extends StatelessWidget {
       builder: (context, _) => LayoutBuilder(
         builder: (context, box) {
           final columns = controller.columns;
+          // Room for a cell's longest word too, which grows with the text.
+          final word = MediaQuery.textScalerOf(context).scale(96);
           final least = [
             for (final column in columns)
-              math.max(96.0, _nameWidth(context, column.label, names)),
+              math.max(word, _nameWidth(context, column.label, names)),
           ];
           final need =
               least.fold<double>(0, (a, b) => a + b) +
-              (selectable ? tick + 16 : 0);
+              (selectable ? tick + 16 : 0) +
+              chevrons;
           final stacked = box.hasBoundedWidth && need > box.maxWidth + 0.01;
 
           Widget cell(int i, Widget child) => Expanded(
@@ -417,6 +437,39 @@ class HologramDataTable<R> extends StatelessWidget {
             controller: controller,
             selectable: selectable,
             onActivate: onActivate,
+            detailBuilder: detailBuilder,
+            motion: theme.motion.travel,
+            // A pane that builds down from its row, from the row's words on.
+            detailRowBuilder: (context, row, detail, animation) =>
+                SizeTransition(
+                  sizeFactor: animation,
+                  alignment: Alignment.topCenter,
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      // Under blocks it needs the whole width.
+                      start: stacked ? 0 : chevrons,
+                      top: 4,
+                      bottom: 8,
+                    ),
+                    child: HologramSurface(
+                      radius: radius,
+                      build: animation,
+                      buildDown: true,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: DefaultTextStyle.merge(
+                            style: body.copyWith(
+                              color: rest.foregroundColor ?? c.ink,
+                            ),
+                            child: detail,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
             sortedHint: sortedHint,
             mouseCursor: hologramCursor(layers),
             headerRowBuilder: (context, cells) => _LightFrame(
@@ -440,6 +493,7 @@ class HologramDataTable<R> extends StatelessWidget {
                   : Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
+                        if (chevrons > 0) SizedBox(width: chevrons),
                         if (selectable) const SizedBox(width: tick + 16),
                         for (final (i, cell) in cells.indexed)
                           Expanded(
@@ -516,6 +570,8 @@ class HologramDataTable<R> extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          if (chevrons > 0)
+                            SizedBox(height: 24, child: chevron(row)),
                           if (selectable) mark(row.selected, states),
                           Expanded(
                             child: Padding(
@@ -557,6 +613,7 @@ class HologramDataTable<R> extends StatelessWidget {
                     )
                   : Row(
                       children: [
+                        if (chevrons > 0) chevron(row),
                         if (selectable) mark(row.selected, states),
                         for (final (i, child) in cells.indexed) cell(i, child),
                       ],
@@ -604,8 +661,81 @@ class HologramDataTable<R> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      FlagProperty('selectable', value: selectable, ifTrue: 'selectable'),
+    properties
+      ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
+      ..add(ObjectFlagProperty.has('detailBuilder', detailBuilder));
+  }
+}
+
+// The chevron at a row's start, which turns down as the row opens: no light at
+// rest. The row itself says whether it is open, and opens by the arrow keys.
+class _RowChevron extends StatefulWidget {
+  const _RowChevron({required this.isOpen, required this.onTap});
+
+  final bool isOpen;
+  final VoidCallback onTap;
+
+  @override
+  State<_RowChevron> createState() => _RowChevronState();
+}
+
+class _RowChevronState extends State<_RowChevron> {
+  bool _pressed = false;
+
+  void _press(bool pressed) => setState(() => _pressed = pressed);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = HologramTheme.of(context);
+    final turn = Directionality.of(context) == TextDirection.rtl ? -0.25 : 0.25;
+    return ExcludeSemantics(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => _press(true),
+          onTapUp: (_) => _press(false),
+          onTapCancel: () => _press(false),
+          onTap: widget.onTap,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: theme.density.height(44)),
+            child: Center(
+              child: HologramPointed(
+                builder: (context, pointed) => HologramSurface(
+                  kind: HologramSurfaceKind.quiet,
+                  states: {
+                    if (pointed) WidgetState.hovered,
+                    if (_pressed) WidgetState.pressed,
+                  },
+                  radius: 6,
+                  child: SizedBox.square(
+                    dimension: 24,
+                    child: AnimatedRotation(
+                      turns: widget.isOpen ? turn : 0,
+                      duration: RawMotion.durationOf(
+                        theme.motion.state,
+                        mode: RawMotionScope.of(context),
+                      ),
+                      curve: Curves.easeOutCubic,
+                      child: IconTheme.merge(
+                        data: IconThemeData(
+                          color: theme.colors.inkMuted,
+                          size: hologramGlyphSize(context, 16).clamp(16, 24),
+                          applyTextScaling: false,
+                        ),
+                        child: HologramTheme.glyph(
+                          context,
+                          RawGlyph.chevronEnd,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

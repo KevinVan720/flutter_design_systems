@@ -1,3 +1,15 @@
+## 2.8.0
+
+### Changed
+
+- `testLargeParts` reads a slide to confirm with `DesignTapTargetCheck`, `DesignCursorCheck` and
+  `DesignDragCursorCheck`, and holds that a press on its track shows. Asks for ui_core 3.17.0.
+
+### Fixed
+
+- `DesignDragCursorCheck` drags a part that hears a drag one way alone, as a slide's knob does, that way and along its
+  track. A knob as tall as it is wide was dragged up and down.
+
 ## 2.7.0
 
 ### Added

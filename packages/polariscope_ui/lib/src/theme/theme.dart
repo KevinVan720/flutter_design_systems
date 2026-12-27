@@ -238,6 +238,10 @@ class PolariscopeThemeData with Diagnosticable {
     this.workMarkStyle,
     this.codeBlockStyle,
     this.soundBarsStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.imageViewerStyle,
+    this.boardStyle,
     this.mediaStyle,
     this.statStyle,
     this.chatBubbleStyle,
@@ -536,6 +540,18 @@ class PolariscopeThemeData with Diagnosticable {
   /// [PolariscopeSoundBars].
   final PolariscopeStyle? soundBarsStyle;
 
+  /// [PolariscopeSlideToConfirm] and [PolariscopeHoldToConfirm].
+  final PolariscopeStyle? confirmStyle;
+
+  /// The list of [PolariscopeMentions].
+  final PolariscopeStyle? mentionsStyle;
+
+  /// The image viewer ([showPolariscopeImageViewer]).
+  final PolariscopeStyle? imageViewerStyle;
+
+  /// A card of [PolariscopeBoard].
+  final PolariscopeStyle? boardStyle;
+
   /// The style of every [PolariscopeMedia], under its own.
   final PolariscopeStyle? mediaStyle;
 
@@ -764,6 +780,10 @@ class PolariscopeThemeData with Diagnosticable {
     PolariscopeStyle? workMarkStyle,
     PolariscopeStyle? codeBlockStyle,
     PolariscopeStyle? soundBarsStyle,
+    PolariscopeStyle? confirmStyle,
+    PolariscopeStyle? mentionsStyle,
+    PolariscopeStyle? imageViewerStyle,
+    PolariscopeStyle? boardStyle,
     PolariscopeStyle? mediaStyle,
     PolariscopeStyle? statStyle,
     PolariscopeStyle? chatBubbleStyle,
@@ -877,6 +897,10 @@ class PolariscopeThemeData with Diagnosticable {
       workMarkStyle: workMarkStyle ?? this.workMarkStyle,
       codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
       soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+      confirmStyle: confirmStyle ?? this.confirmStyle,
+      mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+      imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
+      boardStyle: boardStyle ?? this.boardStyle,
       mediaStyle: mediaStyle ?? this.mediaStyle,
       statStyle: statStyle ?? this.statStyle,
       chatBubbleStyle: chatBubbleStyle ?? this.chatBubbleStyle,
@@ -1017,6 +1041,10 @@ class PolariscopeThemeData with Diagnosticable {
     workMarkStyle,
     codeBlockStyle,
     soundBarsStyle,
+    confirmStyle,
+    mentionsStyle,
+    imageViewerStyle,
+    boardStyle,
     mediaStyle,
     statStyle,
     chatBubbleStyle,

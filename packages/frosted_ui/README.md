@@ -1,16 +1,16 @@
 # frosted_ui
 
-Frosted is a design system for Flutter made of frosted glass: translucent panes rimmed with light over a pale canvas
-tinted with colour, one solid button for each page's main action, across a full set of navigation, forms, lists,
-overlays, amounts and charts, in Opal's colours in light and dark mode or in a palette built from a colour of your own.
+Frosted Glass is a design system for Flutter made of translucent panes rimmed with light over a pale canvas tinted with
+colour, one solid button for each page's main action, across a full set of navigation, forms, lists, overlays, amounts
+and charts, in Opal's colours in light and dark mode or in a palette built from a colour of your own.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_light.webp" width="72.7%" alt="Frosted on a 1024 × 768 desktop in light mode: the book list in a glass panel beside the open book's form, over a pale canvas tinted with colour.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_light.webp" width="25.2%" alt="Frosted on a 375 × 812 phone in light mode: the book list with status tags in a glass panel, above the floating glass tab bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_light.webp" width="72.7%" alt="Frosted Glass on a 1024 × 768 desktop in light mode: the book list in a glass panel beside the open book's form, over a pale canvas tinted with colour.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_light.webp" width="25.2%" alt="Frosted Glass on a 375 × 812 phone in light mode: the book list with status tags in a glass panel, above the floating glass tab bar.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Frosted on a 1024 × 768 desktop in dark mode: the same list and form as dark glass rimmed with light, designed rather than inverted.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_dark.webp" width="25.2%" alt="Frosted on a 375 × 812 phone in dark mode: the book list and the glass tab bar on the dark canvas.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Frosted Glass on a 1024 × 768 desktop in dark mode: the same list and form as dark glass rimmed with light, designed rather than inverted.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_dark.webp" width="25.2%" alt="Frosted Glass on a 375 × 812 phone in dark mode: the book list and the glass tab bar on the dark canvas.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/) · [Try it in
@@ -23,7 +23,7 @@ reference](https://pub.dev/documentation/frosted_ui/latest/)
 flutter pub add frosted_ui
 ```
 
-The package carries a skill that tells a coding agent which part to use and what makes a screen Frosted:
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Frosted Glass:
 `dart run skills@ get --skill frosted-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
 `--agent claude`, `cursor`, `codex` or another the command lists.
 
@@ -42,7 +42,7 @@ void main() => runApp(
 );
 ```
 
-`FrostedApp` is the whole app: Frosted's theme in light and dark mode, its page motion, its thin scroll bar on a
+`FrostedApp` is the whole app: the look's theme in light and dark mode, its page motion, its thin scroll bar on a
 desktop, its words and each language's reading direction, with no other import.
 
 `example/lib/main.dart` grows this into Shelf, the app in the pictures.
@@ -79,7 +79,7 @@ FrostedApp(
 
 ## Make it yours
 
-Every value Frosted draws is open.
+Every value Frosted Glass draws is open.
 
 - **Light and dark.** `FrostedApp(brightness:)` left null follows the platform; `Brightness.light` or
   `Brightness.dark` pins it.
@@ -142,7 +142,7 @@ FrostedOnGlass(
   all three to one column, in the middle of the window or next to the shell's sidebar.
 - **Forms.** `FrostedTextFormField` is a Flutter `FormField`: in a `Form`, `validate()` shows its error under it, and
   `save()` and `reset()` reach it.
-- **Dates and amounts.** `FrostedDateField` shows its day as "Nov 9, 2026" and opens Frosted's calendar.
+- **Dates and amounts.** `FrostedDateField` shows its day as "Nov 9, 2026" and opens the look's calendar.
 - **Keyboard and focus.** Every control takes a `focusNode` and `autofocus`; Tab moves on, Enter and Space act, the
   arrow keys move a slider and a rating, and a radio group or a one-at-a-time toggle group is one Tab stop whose
   arrows choose.

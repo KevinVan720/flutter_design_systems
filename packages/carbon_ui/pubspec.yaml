@@ -1,6 +1,6 @@
 name: carbon_ui
 description: >-
-  An independent Flutter implementation of IBM's Carbon Design System: Carbon's four themes, layers, IBM Plex type, icons, sizes, focus and components.
+  IBM Carbon for Flutter, an independent implementation of IBM's Carbon Design System: its four themes, layers, IBM Plex type, icons, sizes, focus and components.
 version: 5.6.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/carbon/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/
@@ -13,13 +13,13 @@ topics:
   - theme
   - carbon
 screenshots:
-  - description: "carbon_ui on a 1024 × 768 desktop in Carbon's White theme: Carbon's side nav and header beside the book list in a contained list, with a Blue 60 primary button."
+  - description: "IBM Carbon on a 1024 × 768 desktop in Carbon's White theme: Carbon's side nav and header beside the book list in a contained list, with a Blue 60 primary button."
     path: screenshots/desktop_light.webp
-  - description: "carbon_ui on a 375 × 812 phone in Carbon's White theme: the book list on layer 01, Carbon tags, and a row of places at the foot."
+  - description: "IBM Carbon on a 375 × 812 phone in Carbon's White theme: the book list on layer 01, Carbon tags, and a row of places at the foot."
     path: screenshots/phone_light.webp
-  - description: "carbon_ui on a 1024 × 768 desktop in Carbon's Gray 100 theme: the same side nav, list and open book on Carbon's dark layers."
+  - description: "IBM Carbon on a 1024 × 768 desktop in Carbon's Gray 100 theme: the same side nav, list and open book on Carbon's dark layers."
     path: screenshots/desktop_dark.webp
-  - description: "carbon_ui on a 375 × 812 phone in Carbon's Gray 100 theme: the book list on Carbon's dark layers above its row of places."
+  - description: "IBM Carbon on a 375 × 812 phone in Carbon's Gray 100 theme: the book list on Carbon's dark layers above its row of places."
     path: screenshots/phone_dark.webp
 
 environment:

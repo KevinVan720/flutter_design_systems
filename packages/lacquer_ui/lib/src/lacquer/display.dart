@@ -6,9 +6,11 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'charts.dart' show lacquerSeriesColor;
 import 'feedback.dart' show LacquerSpinner;
 import 'corners.dart';
 import 'paint.dart';
@@ -18,6 +20,8 @@ import 'words_fit.dart';
 import 'lists.dart' show LacquerListGroup;
 import 'theme.dart';
 import 'wide_focus.dart';
+
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
 /// A heading that opens and closes what it holds: its text, a brass
 /// chevron that turns as it opens; a press polishes it, keyboard focus
@@ -1611,7 +1615,57 @@ class LacquerMeter extends StatelessWidget {
     this.high,
     this.valueText,
     this.style,
-  });
+  }) : parts = null,
+       total = null,
+       freeLabel = null,
+       formatValue = null,
+       legend = false,
+       onActivePartChanged = null;
+
+  /// A meter of several [parts], laid one after the other in the track as a
+  /// marquetry of lacquers, and under it a line for each with its name and its
+  /// value.
+  ///
+  /// The pointer, a tap or the arrow keys pick a part, and the others fade.
+  ///
+  /// ```dart
+  /// LacquerMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB')
+  /// ```
+  const LacquerMeter.parts(
+    List<RawMeterPart> this.parts, {
+    super.key,
+    required this.label,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.valueText,
+    this.style,
+  }) : value = 0,
+       max = 1,
+       high = null;
+
+  /// The parts, in order ([LacquerMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their
+  /// sum.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick
+  /// as the others; null: only the empty track.
+  final String? freeLabel;
+
+  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  final String Function(double value)? formatValue;
+
+  /// Whether each part has a line under the track with its name and its value.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what
+  /// is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
 
   /// The reading, from 0 to [max].
   final double value;
@@ -1625,12 +1679,12 @@ class LacquerMeter extends StatelessWidget {
   /// Past this, the reading turns to the danger red; null: never.
   final double? high;
 
-  /// The reading as text; null: a percentage.
+  /// The reading as text; null: a percentage, or of [parts] nothing.
   final String? valueText;
 
   /// Overrides, over [LacquerThemeData.progressStyle]: `fill` the reading (the
   /// danger red past [high] stays), `edge` the track's border, `foreground` the
-  /// label and `textStyle` over its typeface.
+  /// label and `textStyle` over its typeface. [parts] have colours of their own.
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
@@ -1640,6 +1694,7 @@ class LacquerMeter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (parts != null) return _PartsMeter(this);
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.progressStyle], const {});
@@ -1706,10 +1761,262 @@ class LacquerMeter extends StatelessWidget {
     properties
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('max', max))
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'))
       ..add(
         DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
       );
   }
+}
+
+// A meter of several parts: its label and value, the parts inlaid in their track,
+// and a line for each.
+class _PartsMeter extends StatelessWidget {
+  const _PartsMeter(this.meter);
+
+  final LacquerMeter meter;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([meter.style, theme.progressStyle], const {});
+    final track = lacquerSizeOf(layered, const Size(double.infinity, 16));
+    return RawPartsMeter(
+      parts: meter.parts!,
+      total: meter.total,
+      freeLabel: meter.freeLabel,
+      formatValue: meter.formatValue,
+      onActivePartChanged: meter.onActivePartChanged,
+      semanticLabel: lacquerTextOf(meter.label) ?? '',
+      motion: theme.motion.colour,
+      builder: (context, details) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: LacquerSpacing.small,
+            children: [
+              lacquerText(
+                meter.label,
+                style: theme.textTheme.body
+                    .copyWith(color: layered.foregroundColor ?? c.text)
+                    .merge(layered.textStyle),
+              ),
+              if (meter.valueText case final said?)
+                Text(said, style: _figures(theme)),
+            ],
+          ),
+          const SizedBox(height: LacquerSpacing.tight),
+          RawPartsMeterBar(
+            child: Padding(
+              // A little more to point at than the track itself.
+              padding: const EdgeInsets.symmetric(
+                vertical: LacquerSpacing.tight,
+              ),
+              child: SizedBox(
+                width: track.width.isFinite ? track.width : null,
+                height: track.height,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: c.sunk,
+                    border: Border.all(
+                      color: layered.sideColor ?? c.lineStrong,
+                      width: theme.stroke,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(theme.stroke + 1),
+                    child: LayoutBuilder(
+                      builder: (context, box) =>
+                          _inlaid(context, details, box.maxWidth),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (meter.legend) ...[
+            const SizedBox(height: LacquerSpacing.tight),
+            _legend(context, details, layered),
+          ],
+        ],
+      ),
+    );
+  }
+
+  TextStyle _figures(LacquerThemeData theme) => theme.textTheme.secondary
+      .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+
+  Color _colorOf(LacquerColors c, RawPartsMeterDetails details, int i) =>
+      details.parts[i].color ?? lacquerSeriesColor(c, i);
+
+  Widget _inlaid(
+    BuildContext context,
+    RawPartsMeterDetails details,
+    double width,
+  ) {
+    final c = LacquerTheme.of(context).colors;
+    final time = rawReduceMotionOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 160);
+    final children = <Widget>[];
+    var from = 0.0;
+    for (final (i, part) in details.parts.indexed) {
+      if (part.share <= 0) continue;
+      final end = math.min(
+        width,
+        math.max(from + 4, (part.start + part.share) * width),
+      );
+      children.add(
+        PositionedDirectional(
+          start: from,
+          // A joint of the track shows between two parts.
+          width: math.max(0, end - from - 1),
+          top: 0,
+          bottom: 0,
+          child: AnimatedOpacity(
+            opacity: details.active == null || details.active == i ? 1 : 0.35,
+            duration: time,
+            child: ColoredBox(color: _colorOf(c, details, i)),
+          ),
+        ),
+      );
+      from = end;
+    }
+    return Stack(children: children);
+  }
+
+  Widget _legend(
+    BuildContext context,
+    RawPartsMeterDetails details,
+    RawStyleOf layered,
+  ) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final scaler = MediaQuery.textScalerOf(context);
+    final words = theme.textTheme.body
+        .copyWith(color: layered.foregroundColor ?? c.text)
+        .merge(layered.textStyle);
+    final all = [...details.parts, ?details.free];
+    Widget row(int i) {
+      final free = i == details.parts.length;
+      final picked = details.active == i;
+      return RawPartsMeterItem(
+        index: i,
+        child: LacquerStateSprings(
+          states: {
+            if (picked) WidgetState.hovered,
+            if (picked && details.states.contains(WidgetState.focused))
+              WidgetState.focused,
+          },
+          builder: (context, v, child) => CustomPaint(
+            painter: LacquerPlatePainter(
+              LacquerPlate(
+                shape: lacquerShape(theme, RawCorner.extraSmall),
+                colors: c,
+                overlay: lacquerPlateOverlay(v, c.text, metal: c.metal),
+                lines: c.accent,
+                linesT: v.focus,
+                linesInset: 3,
+              ),
+              Directionality.of(context),
+            ),
+            child: child,
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: math.max(
+                36,
+                RawTapTargets.of(context).sizeOn().height,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: LacquerSpacing.small,
+                vertical: LacquerSpacing.tight,
+              ),
+              child: Row(
+                children: [
+                  CustomPaint(
+                    size: Size(scaler.scale(11), scaler.scale(15)),
+                    painter: _PartMark(
+                      free ? c.lineStrong : _colorOf(c, details, i),
+                      // What is free is a line left empty, as in the track.
+                      stroke: free ? 1.2 : null,
+                    ),
+                  ),
+                  const SizedBox(width: LacquerSpacing.small),
+                  // The value goes under its name where both have no room.
+                  Expanded(
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: LacquerSpacing.small,
+                      children: [
+                        Text(all[i].label, style: words),
+                        Text(all[i].valueText, style: _figures(theme)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        // The rows' plates reach past the track at both sides, so that their
+        // marks and values stand in line with its ends.
+        const gap = LacquerSpacing.small, past = LacquerSpacing.small;
+        final wide = box.maxWidth + 2 * past;
+        final two = wide >= scaler.scale(202) * 2 + gap;
+        final across = two ? (wide - gap) / 2 : wide;
+        return OverflowBox(
+          maxWidth: wide,
+          fit: OverflowBoxFit.deferToChild,
+          child: Wrap(
+            spacing: gap,
+            children: [
+              for (var i = 0; i < all.length; i++)
+                SizedBox(width: across, child: row(i)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+// A part's lozenge beside its name.
+class _PartMark extends CustomPainter {
+  const _PartMark(this.color, {this.stroke});
+
+  final Color color;
+  final double? stroke;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawPath(
+    lacquerLozengePath(
+      size.center(Offset.zero),
+      Size(size.width - (stroke ?? 0), size.height - (stroke ?? 0)),
+    ),
+    Paint()
+      ..color = color
+      ..style = stroke == null ? PaintingStyle.fill : PaintingStyle.stroke
+      ..strokeWidth = stroke ?? 0,
+  );
+
+  @override
+  bool shouldRepaint(_PartMark old) =>
+      old.color != color || old.stroke != stroke;
 }
 
 class _MeterPainter extends CustomPainter {

@@ -131,6 +131,18 @@ Widget pixelErrorLine(BuildContext context, String message) {
   );
 }
 
+/// How wide [text] is in [style] on one line, in logical pixels.
+double pixelWordsWidth(BuildContext context, String text, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: Directionality.of(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
+
 /// [children] side by side, each [flexes]' share of the width in whole
 /// art pixels; what is left over goes to the last.
 class PixelFlexRow extends StatelessWidget {

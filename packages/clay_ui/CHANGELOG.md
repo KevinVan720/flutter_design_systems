@@ -12,6 +12,10 @@
 - `ClayMeter.parts`: a meter of several parts, each a piece of clay of its own, picked by a pointer, a tap or the arrow
   keys.
 
+### Changed
+
+- Its name in the documentation is Claymorphism now. The package and its classes keep their names.
+
 ### Fixed
 
 - What a clay surface holds keeps its state when the surface is pressed or comes up under the pointer. A card with a menu

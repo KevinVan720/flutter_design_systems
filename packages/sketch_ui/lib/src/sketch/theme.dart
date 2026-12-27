@@ -1223,6 +1223,10 @@ class SketchThemeData with Diagnosticable {
     this.workMarkStyle,
     this.codeBlockStyle,
     this.soundBarsStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.imageViewerStyle,
+    this.boardStyle,
     this.avatarStyle,
     this.badgeStyle,
     this.mediaStyle,
@@ -1531,6 +1535,18 @@ class SketchThemeData with Diagnosticable {
   /// [SketchSoundBars].
   final SketchStyle? soundBarsStyle;
 
+  /// [SketchSlideToConfirm] and [SketchHoldToConfirm].
+  final SketchStyle? confirmStyle;
+
+  /// [SketchMentions]' list.
+  final SketchStyle? mentionsStyle;
+
+  /// [showSketchImageViewer]'s bar and strip.
+  final SketchStyle? imageViewerStyle;
+
+  /// [SketchBoard]'s cards.
+  final SketchStyle? boardStyle;
+
   /// [SketchAvatar] and [SketchAvatarGroup].
   final SketchStyle? avatarStyle;
 
@@ -1724,6 +1740,10 @@ class SketchThemeData with Diagnosticable {
     SketchStyle? workMarkStyle,
     SketchStyle? codeBlockStyle,
     SketchStyle? soundBarsStyle,
+    SketchStyle? confirmStyle,
+    SketchStyle? mentionsStyle,
+    SketchStyle? imageViewerStyle,
+    SketchStyle? boardStyle,
     SketchStyle? avatarStyle,
     SketchStyle? badgeStyle,
     SketchStyle? mediaStyle,
@@ -1822,6 +1842,10 @@ class SketchThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
     codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
     avatarStyle: avatarStyle ?? this.avatarStyle,
     badgeStyle: badgeStyle ?? this.badgeStyle,
     mediaStyle: mediaStyle ?? this.mediaStyle,
@@ -1943,6 +1967,10 @@ class SketchThemeData with Diagnosticable {
     workMarkStyle,
     codeBlockStyle,
     soundBarsStyle,
+    confirmStyle,
+    mentionsStyle,
+    imageViewerStyle,
+    boardStyle,
     avatarStyle,
     badgeStyle,
     mediaStyle,

@@ -5,9 +5,7 @@
     "cellBuilder": "Builds a cell.",
     "selectable": "Whether rows can be chosen.",
     "onActivate": "Opens a row.",
-    "style": "Overrides, over PixelThemeData.dataTableStyle."
-  },
-  "without": {
-    "open-order": "It comes with the next version."
+    "style": "Overrides, over PixelThemeData.dataTableStyle.",
+    "detailBuilder": "Builds what opens below a row."
   }
 }

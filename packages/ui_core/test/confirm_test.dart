@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart' show RendererBinding;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -148,6 +149,102 @@ void main() {
       await tester.pumpAndSettle();
       expect(confirmed, 0);
       expect(details.progress, 0);
+    });
+
+    testWidgets('a press on the track shows the knob and confirms nothing', (
+      tester,
+    ) async {
+      await tester.pumpWidget(slide());
+      for (final at in [tester.getCenter(track), end(tester)]) {
+        await tester.tapAt(at);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 120));
+        expect(details.states, contains(WidgetState.pressed));
+        expect(details.progress, inExclusiveRange(.02, .13));
+        expect(details.isArmed, isFalse);
+        // A second press follows at once, as a double click's does.
+        await tester.tapAt(at);
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pumpAndSettle();
+        expect(details.states, isNot(contains(WidgetState.pressed)));
+        expect(details.progress, 0);
+        expect(confirmed, 0);
+      }
+      // Taken while it stands out, the knob goes with the hand.
+      await tester.tapAt(tester.getCenter(track));
+      await tester.pump(const Duration(milliseconds: 60));
+      final hand = await tester.startGesture(knob(tester));
+      await hand.moveBy(const Offset(125, 0));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(details.states, contains(WidgetState.pressed));
+      expect(details.progress, greaterThan(.45));
+      await hand.up();
+      await tester.pumpAndSettle();
+      expect(details.progress, 0);
+    });
+
+    testWidgets('a press on the track under Reduce Motion: the knob shows, and '
+        'stays', (tester) async {
+      await tester.pumpWidget(slide(still: true));
+      await tester.tapAt(tester.getCenter(track));
+      await tester.pump();
+      expect(details.states, contains(WidgetState.pressed));
+      expect(details.progress, 0);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(details.progress, 0);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(details.states, isNot(contains(WidgetState.pressed)));
+    });
+
+    testWidgets('a press on the track leaves the knob where the keys have '
+        'brought it', (tester) async {
+      await tester.pumpWidget(slide());
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.end);
+      await tester.pumpAndSettle();
+      final help = details.label;
+      expect(help, isNot('Slide to pay'));
+      await tester.tapAt(tester.getCenter(track));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(details.progress, 1);
+      expect(details.label, help);
+      expect(confirmed, 0);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(confirmed, 1);
+    });
+
+    testWidgets('a mouse sees that the track takes a press and the knob a '
+        'hand, closed from the press to the drop', (tester) async {
+      await tester.pumpWidget(slide());
+      MouseCursor? cursor() =>
+          RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1);
+      final mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+        pointer: 1,
+      );
+      await mouse.addPointer(location: tester.getCenter(track));
+      await tester.pump();
+      expect(cursor(), SystemMouseCursors.click);
+      await mouse.moveTo(knob(tester));
+      await tester.pump();
+      expect(cursor(), SystemMouseCursors.grab);
+      await mouse.down(knob(tester));
+      await tester.pump();
+      expect(cursor(), SystemMouseCursors.grabbing, reason: 'pressed');
+      for (var i = 0; i < 4; i++) {
+        // Off the knob before the frame that brings it there.
+        await mouse.moveBy(const Offset(40, 0));
+        expect(cursor(), SystemMouseCursors.grabbing, reason: 'move $i');
+        await tester.pump();
+        expect(cursor(), SystemMouseCursors.grabbing, reason: 'frame $i');
+      }
+      await mouse.up();
+      await tester.pump();
+      expect(cursor(), isNot(SystemMouseCursors.grabbing));
+      await tester.pumpAndSettle();
+      expect(cursor(), SystemMouseCursors.click);
     });
 
     testWidgets('right to left it starts at the right', (tester) async {

@@ -522,9 +522,14 @@ class PixelSegmentedButton<T> extends StatelessWidget {
         final on = states.contains(WidgetState.selected);
         final off = states.contains(WidgetState.disabled);
         final pressed = states.contains(WidgetState.pressed);
-        final hovered = states.contains(WidgetState.hovered);
+        // The chosen key keeps its face under a pointer: a press on it changes
+        // nothing.
+        final hovered = !on && states.contains(WidgetState.hovered);
         final sink = on && pressed ? band : 0;
-        final look = PixelStyleOf(layers, states);
+        final look = PixelStyleOf(layers, {
+          for (final state in states)
+            if (!on || state != WidgetState.hovered) state,
+        });
         final ramp = on ? look.ramp(c.fill) : c.fill;
         final ink = off
             ? c.textFaint
@@ -557,9 +562,7 @@ class PixelSegmentedButton<T> extends StatelessWidget {
                         ? PixelKeyState.disabled
                         : (pressed
                               ? PixelKeyState.pressed
-                              : (hovered
-                                    ? PixelKeyState.hover
-                                    : PixelKeyState.rest)),
+                              : PixelKeyState.rest),
                   );
                 } else if (!off && (hovered || pressed)) {
                   canvas.ditherShape(

@@ -1,3 +1,16 @@
+## 0.2.0
+
+- `BacklitSlideToConfirm` and `BacklitHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
+  its time and may fail: the part shows both.
+- `BacklitMentions` round a text field: people after @, commands after /, each one piece of the text with light at its rim.
+- `BacklitThumbnail` and `showBacklitImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `BacklitBoard`: columns of cards that move with a mouse, a finger or the keyboard. The card in the hand has a lamp
+  behind it.
+- `suggestion` on `BacklitTextField`: how the text could go on, quieter than what is typed.
+- `BacklitDataTable.detailBuilder`: rows that open.
+- `BacklitMeter.parts`: a meter of several parts, each in its own colour, the one picked full of light.
+- The chosen part of a segmented button keeps its light where it is under a pointer.
+
 ## 0.1.0
 
 The first release of Backlit: buttons and panels in front of a wall with a lamp behind them, and fields, sliders and

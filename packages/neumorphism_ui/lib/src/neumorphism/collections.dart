@@ -95,6 +95,7 @@ class NeumorphicDataTable<R> extends StatelessWidget {
     this.cellBuilder,
     this.selectable = true,
     this.onActivate,
+    this.detailBuilder,
     this.semanticLabel,
   });
 
@@ -114,6 +115,10 @@ class NeumorphicDataTable<R> extends StatelessWidget {
 
   /// Called by Enter or a double press on a row.
   final ValueChanged<R>? onActivate;
+
+  /// What is inside a row; null for a row with nothing inside. A chevron at the row's start, or the right and left arrow
+  /// keys, open it in a groove below the row. The [controller] knows which rows are open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
 
   /// What a screen reader calls the table.
   final String? semanticLabel;
@@ -136,6 +141,10 @@ class NeumorphicDataTable<R> extends StatelessWidget {
     final cellPadding =
         look.padding(Directionality.of(context)) ??
         const EdgeInsets.symmetric(horizontal: 8, vertical: 12);
+    // The chevrons' column, at the rows' start: a finger's width.
+    final target = NeumorphicChromeMetrics.targetOf(context).width;
+    final chevrons = detailBuilder == null ? 0.0 : target;
+    final motion = NeumorphicMotion.of(context);
     Widget box(RawDataColumn<R> column, Widget child) => Expanded(
       flex: column.numeric ? 2 : 3,
       child: Align(
@@ -156,11 +165,51 @@ class NeumorphicDataTable<R> extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Sideways(
-              least: _least(context, t),
-              child: RawDataTable<R>(
+              least: _least(context, t) + chevrons,
+              builder: (context, width) => RawDataTable<R>(
                 controller: controller,
                 selectable: selectable,
                 onActivate: onActivate,
+                detailBuilder: detailBuilder,
+                // Scrolled sideways, what is inside a row stays in view.
+                viewportWidth: width,
+                motion: RawMotion.timed(
+                  duration: motion.raise,
+                  curve: motion.standard,
+                ),
+                // A groove in the table, its words in line with the row's.
+                detailRowBuilder: (context, row, detail, animation) =>
+                    SizeTransition(
+                      sizeFactor: animation,
+                      alignment: Alignment.topCenter,
+                      child: Padding(
+                        padding: EdgeInsetsDirectional.only(
+                          start:
+                              4 +
+                              chevrons +
+                              (selectable ? target : 0) +
+                              cellPadding.left -
+                              _detailInset,
+                          bottom: _detailInset,
+                        ),
+                        child: NeumorphicSurface(
+                          cast: NeumorphicSurfaceLevel.groove,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: _detailInset,
+                            vertical: 8,
+                          ),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: DefaultTextStyle.merge(
+                              style: t.textTheme.body
+                                  .merge(look.textStyle)
+                                  .copyWith(color: look.foregroundColor),
+                              child: detail,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                 headerRowBuilder: (context, cells) => Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -169,6 +218,7 @@ class NeumorphicDataTable<R> extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: Row(
                         children: [
+                          if (chevrons > 0) SizedBox(width: chevrons),
                           if (selectable)
                             NeumorphicCheckbox(
                               value: switch (controller.pageSelection) {
@@ -281,6 +331,17 @@ class NeumorphicDataTable<R> extends StatelessWidget {
                   rule: row.index > 0,
                   child: Row(
                     children: [
+                      if (chevrons > 0)
+                        SizedBox(
+                          width: chevrons,
+                          child: switch (row.toggleExpanded) {
+                            null => null,
+                            final toggle => _RowChevron(
+                              isOpen: row.isExpanded,
+                              onPressed: toggle,
+                            ),
+                          },
+                        ),
                       if (selectable)
                         NeumorphicCheckbox(
                           value: row.selected,
@@ -387,25 +448,93 @@ class NeumorphicDataTable<R> extends StatelessWidget {
         DiagnosticsProperty<bool>('selectable', selectable, defaultValue: true),
       )
       ..add(ObjectFlagProperty<ValueChanged<R>>.has('onActivate', onActivate))
+      ..add(ObjectFlagProperty.has('detailBuilder', detailBuilder))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
 
-/// A table at its [least] width, scrolling sideways when its space is narrower.
+// The room round what is inside a row, in its groove.
+const double _detailInset = 12;
+
+// The chevron at a row's start, which turns down as the row opens and sinks a little under the pointer, as a tree's. The
+// row itself says whether it is open, and opens by the arrow keys.
+class _RowChevron extends StatelessWidget {
+  const _RowChevron({required this.isOpen, required this.onPressed});
+
+  final bool isOpen;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = NeumorphicTheme.of(context);
+    final c = t.colors;
+    final motion = NeumorphicMotion.of(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return ExcludeSemantics(
+      child: ExcludeFocus(
+        child: RawButton(
+          onPressed: onPressed,
+          builder: (context, states, _) => SizedBox(
+            height: NeumorphicChromeMetrics.targetOf(context).height,
+            child: Center(
+              child: SizedBox.square(
+                dimension: 36,
+                child: CustomPaint(
+                  painter: states.contains(WidgetState.pressed)
+                      ? NeumorphicPanelRowRelief(
+                          c,
+                          t.reliefDepth,
+                          null,
+                          t.shapes.circle(36),
+                        )
+                      : states.contains(WidgetState.hovered)
+                      ? NeumorphicPanelRowRaise(
+                          c,
+                          t.reliefDepth,
+                          t.shapes.circle(36),
+                        )
+                      : null,
+                  child: Center(
+                    child: AnimatedRotation(
+                      turns: isOpen ? 0 : (rtl ? .25 : -.25),
+                      duration: motion.state,
+                      curve: motion.standard,
+                      child: neumorphicGlyph(
+                        context,
+                        RawGlyph.expand,
+                        size: 18,
+                        color: isOpen ? c.text : c.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A table at its [least] width, scrolling sideways when its space is narrower: [builder] is given that space then.
 class _Sideways extends StatelessWidget {
-  const _Sideways({required this.least, required this.child});
+  const _Sideways({required this.least, required this.builder});
 
   final double least;
-  final Widget child;
+  final Widget Function(BuildContext context, double? space) builder;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) => box.maxWidth >= least
-        ? child
+        ? builder(context, null)
         // Its ends fade where more columns lie beyond them: cut square, a column past the edge would simply be gone.
         : neumorphicFadedScroll(
             padding: EdgeInsets.zero,
-            child: SizedBox(width: least, child: child),
+            child: SizedBox(
+              width: least,
+              child: builder(context, box.maxWidth),
+            ),
           ),
   );
 }

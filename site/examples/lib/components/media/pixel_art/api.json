@@ -6,8 +6,5 @@
     "child": "The picture; the placeholder shows when there is none.",
     "caption": "A line under the picture.",
     "placeholderIcon": "The glyph on the placeholder."
-  },
-  "without": {
-    "compare-edit": "It comes with the next version."
   }
 }

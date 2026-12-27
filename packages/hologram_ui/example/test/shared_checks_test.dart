@@ -19,6 +19,7 @@ import 'package:hologram_ui_example/sheets/forms.dart';
 import 'package:hologram_ui_example/sheets/navigation.dart';
 import 'package:hologram_ui_example/sheets/overlays.dart';
 import 'package:hologram_ui_example/sheets/pickers.dart';
+import 'package:hologram_ui_example/sheets/work.dart';
 import 'package:hologram_ui/hologram_ui.dart';
 import 'package:hologram_ui_example/stint/today.dart';
 
@@ -39,6 +40,7 @@ final _sheets = <String, Widget Function(bool desk)>{
   'dates': (_) => const DatesSheet(),
   'data': (_) => const DataSheet(),
   'pickers': (_) => const PickersSheet(),
+  'work': (_) => const WorkSheet(),
   'today': (desk) => TodayScreen(desktop: desk),
 };
 final _sheetNames = _sheets.keys;

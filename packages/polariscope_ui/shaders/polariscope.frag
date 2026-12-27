@@ -569,8 +569,9 @@ void main() {
       // Under the focus tint plate the bands calm into the plate's colour,
       // with a trace of their own flow, and no stronger than words can stand
       // on; a load still bends it.
+      // The load is added, not scaled: clear plastic takes the tint too.
       float Fc = mix(flow, uAna.w, 0.8 * slid);
-      float Gf = clamp(G * Fc / max(flow, 1e-3), 0.0, GMAX - 1.0);
+      float Gf = clamp(Fc + max(G - flow, 0.0), 0.0, GMAX - 1.0);
       float row = (uOpt.y < 0.5 ? 9.5 : 8.5) / 16.0;
 #ifdef IMPELLER_TARGET_OPENGLES
       row = 1.0 - row;

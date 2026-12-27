@@ -2,10 +2,7 @@
   "widget": "PixelTextField",
   "parameters": {
     "labelText": "The words over the well.",
-    "onChanged": "Called as the text changes."
-  },
-  "without": {
-    "take-suggestion": "It comes with the next version.",
-    "edit-in-place": "It comes with the next version."
+    "onChanged": "Called as the text changes.",
+    "suggestion": "The whole text as it could go on. The part after the caret shows dimmed."
   }
 }

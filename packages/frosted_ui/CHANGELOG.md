@@ -17,6 +17,7 @@
 
 - `FrostedComposer`: Enter on a computer's keyboard sends and Shift+Enter starts a line, as in a messenger; it started a
   line. `sendOnEnter: false` keeps it so for long texts.
+- Its name in the documentation is Frosted Glass now. The package and its classes keep their names.
 
 ### Fixed
 

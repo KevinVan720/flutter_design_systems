@@ -1,18 +1,18 @@
 # lacquer_ui
 
-Lacquer is a design system for Flutter in Art Deco lacquer, black and red lacquer, eggshell and shagreen strung with
-brass as its only line: cards and dialogs step twice at each corner inside a double brass border that holds their
-ornament, buttons, chips and fields stay square with a brass trim at the edge, and keyboard focus is inlaid in brass
-inside the part rather than a ring, across a full set of navigation, forms, lists, overlays and charts, in dark mode and
-in light mode, in Laque noire or a lacquer of your own.
+Art Deco is a design system for Flutter in black and red lacquer, eggshell and shagreen, strung with brass as its only
+line: cards and dialogs step twice at each corner inside a double brass border that holds their ornament, buttons,
+chips and fields stay square with a brass trim at the edge, and keyboard focus is inlaid in brass inside the part
+rather than a ring, across a full set of navigation, forms, lists, overlays and charts, in dark mode and in light mode,
+in Laque noire or a lacquer of your own.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/desktop_light.webp" width="72.7%" alt="Lacquer on a 1024 × 768 desktop in light mode: Folio's library on sycamore, a side column of places, the book being read framed in brass lines, red tabs.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/phone_light.webp" width="25.2%" alt="Lacquer on a 375 × 812 phone in light mode: the book being read framed in brass lines, red tabs and the reading list, above a bar of places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/desktop_light.webp" width="72.7%" alt="Art Deco on a 1024 × 768 desktop in light mode: Folio's library on sycamore, a side column of places, the book being read framed in brass lines, red tabs.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/phone_light.webp" width="25.2%" alt="Art Deco on a 375 × 812 phone in light mode: the book being read framed in brass lines, red tabs and the reading list, above a bar of places.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Lacquer on a 1024 × 768 desktop in dark mode: the same library in black lacquer, brass lines round its cards, a brass button.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/phone_dark.webp" width="25.2%" alt="Lacquer on a 375 × 812 phone in dark mode: the framed book, the tabs and the list in black lacquer and brass, above a bar of places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Art Deco on a 1024 × 768 desktop in dark mode: the same library in black lacquer, brass lines round its cards, a brass button.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/phone_dark.webp" width="25.2%" alt="Art Deco on a 375 × 812 phone in dark mode: the framed book, the tabs and the list in black lacquer and brass, above a bar of places.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/) · [Try it in
@@ -40,8 +40,8 @@ void main() => runApp(
 );
 ```
 
-`LacquerApp` is the whole app: Lacquer's theme in dark and light mode, its page change, its toasts, its localized strings and each
-language's reading direction, with no other import.
+`LacquerApp` is the whole app: Art Deco's theme in dark and light mode, its page change, its toasts, its localized
+strings and each language's reading direction, with no other import.
 
 `example/lib/main.dart` grows this into a small app of three places to copy from: a list, a book's page, a form with a
 date and a switch row, and settings with Laque noire and a lacquer of the app's own, each with its swatch.
@@ -51,16 +51,16 @@ date and a switch row, and settings with Laque noire and a lacquer of the app's 
 | Group | Parts |
 |---|---|
 | Shell and navigation | app, host, page route, page, scaffold, screen, app bar, navigation bar, navigation rail, navigation drawer, tab bar, breadcrumb, pagination, step progress, page dots, menu bar, toolbar and more |
-| Forms | button, icon button, button group, toggle group, split button, link, kbd, text field, text area, search field, password field, input group, otp field, number field, select, combobox, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | card, list tile, list group, section header, disclosure, disclosure group, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree, accordion, message bubble, animated rows, followed list, code block, sound bars and more |
-| Overlays | dialog, panel, sheet, popover, hover card, tooltip, menu, context menu, tour |
+| Forms | button, icon button, button group, toggle group, split button, link, kbd, text field, text area, search field, password field, input group, otp field, number field, select, combobox, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions and more |
+| Lists and data | card, list tile, list group, section header, disclosure, disclosure group, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree, accordion, message bubble, animated rows, followed list, code block, sound bars, board, thumbnail and more |
+| Overlays | dialog, panel, sheet, popover, hover card, tooltip, menu, context menu, tour, image viewer |
 | Feedback | toaster, banner, badge, tag, progress bar, spinner, skeleton, status view, meter, work mark, swap, counter, arriving text |
 | Theme | theme, animated lacquer theme, theme data, colors, text theme, ornament |
 | Charts | line chart, area chart, bar chart, pie chart, sparkline, scatter chart, heatmap, gauge, stat |
 
 ## Colour
 
-Lacquer ships one lacquer, **Laque noire** (`LacquerThemeData.defaultPalette`): black lacquer in dark mode, sycamore in
+Art Deco ships one lacquer, **Laque noire** (`LacquerThemeData.defaultPalette`): black lacquer in dark mode, sycamore in
 light mode, strung with brass and choosing in red lacquer.
 
 ```dart
@@ -74,7 +74,7 @@ const indigo = RawNamedPalette(
 
 ## Make it yours
 
-Every value Lacquer draws is open.
+Every value Art Deco draws is open.
 
 - **Dark and light mode.** `LacquerApp(brightness:)` (or `LacquerHost(brightness:)`) left null follows the device;
   `Brightness.dark` or `Brightness.light` pins it, and the change moves on a calm spring.
@@ -92,7 +92,7 @@ Every value Lacquer draws is open.
   lerped with it; `LacquerTheme.of(context).extension<MyBrand>()` reads one back.
 - **One part, or one subtree.** Every part takes a `style:`, a `LacquerStyle` (ui_core's `RawStyle`), and each kind
   has a part theme.
-- **Every part honours its style.** As Material's parts read a `ButtonStyle`, each Lacquer part draws everything its
+- **Every part honours its style.** As Material's parts read a `ButtonStyle`, each Art Deco part draws everything its
   style gives.
 - **Words and pictures.** Every label, title and message takes a widget.
 - **Copying a part.** To change a part beyond its style, copy its source into your app, rename it and import
@@ -144,7 +144,7 @@ LacquerGroundScope(
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.16.0
 and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself, as the 5.0.0
 changelog shows.
 

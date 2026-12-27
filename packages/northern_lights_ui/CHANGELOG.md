@@ -1,3 +1,14 @@
+## 0.2.0
+
+- `AuroraSlideToConfirm` and `AuroraHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
+  its time and may fail: the part shows both.
+- `AuroraMentions` round a text field: people after @, commands after /, each one piece of the text, lit from below.
+- `AuroraThumbnail` and `showAuroraImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `AuroraBoard`: columns of cards that move with a mouse, a finger or the keyboard. The card in the hand is lit.
+- `suggestion` on `AuroraTextField`: how the text could go on, quieter than what is typed.
+- `AuroraDataTable.detailBuilder`: rows that open.
+- `AuroraMeter.parts`: a meter of several parts, each in its own grey, the one picked lit.
+
 ## 0.1.0
 
 The first release of Northern Lights: controls in neutral greys, with coloured light where something happens.

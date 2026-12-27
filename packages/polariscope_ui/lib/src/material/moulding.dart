@@ -401,6 +401,17 @@ class _MouldingState extends State<Moulding>
       }
     }
     if (!widget.enabled && old.enabled) _stress.releaseAll();
+    // A card picked up and put down follows the pointer only while it is held.
+    if (widget.followsPointer != old.followsPointer) {
+      final router = GestureBinding.instance.pointerRouter;
+      if (widget.followsPointer) {
+        router.addGlobalRoute(_onCarried);
+      } else {
+        router.removeGlobalRoute(_onCarried);
+        if (_heldId == _carried) _held = null;
+        _stress.release(_carried);
+      }
+    }
   }
 
   @override

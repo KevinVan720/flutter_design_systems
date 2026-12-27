@@ -29,6 +29,14 @@ typedef _Part = (
 );
 
 final Map<String, _Part> _parts = {
+  'slide to confirm': (
+    (style) => AuroraSlideToConfirm(
+      style: style,
+      label: 'Slide to pay',
+      onConfirm: _none,
+    ),
+    (theme, style) => theme.copyWith(confirmStyle: style),
+  ),
   'button group': (
     (style) => AuroraButtonGroup(
       style: style,

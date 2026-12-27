@@ -1542,8 +1542,15 @@ class LacquerChip extends StatelessWidget {
         ),
         edge: bordered ? Color.lerp(c.lineStrong, c.metal, t)! : _clear,
         stroke: theme.stroke,
+        // The chosen one keeps its face under a pointer: polished, it would
+        // read as switched off right after the press that chose it.
         overlay: lacquerPlateOverlay(
-          v,
+          LacquerStateValues(
+            hover: v.hover * (1 - t),
+            press: v.press,
+            focus: v.focus,
+            select: v.select,
+          ),
           ink,
           metal: c.metal,
           sheen: theme.ornament.polish,

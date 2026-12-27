@@ -541,6 +541,7 @@ class LacquerTextField extends StatefulWidget {
     this.autovalidateMode,
     this.maxLines = 1,
     this.minLines,
+    this.suggestion,
     this.leading,
     this.trailing,
     this.style,
@@ -631,6 +632,13 @@ class LacquerTextField extends StatefulWidget {
 
   /// Its fewest lines.
   final int? minLines;
+
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, quieter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small brass key beside it takes
+  /// it. Null: none.
+  final String? suggestion;
 
   /// A glyph at its start.
   final Widget? leading;
@@ -745,6 +753,7 @@ class _LacquerTextFieldState extends State<LacquerTextField> {
         onEditingComplete: widget.onEditingComplete,
         maxLines: widget.maxLines,
         minLines: widget.minLines,
+        suggestion: widget.suggestion,
         leading: widget.leading,
         trailing: widget.trailing,
       ),

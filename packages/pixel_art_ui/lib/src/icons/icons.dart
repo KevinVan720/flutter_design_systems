@@ -150,5 +150,10 @@ const Map<RawGlyph, PixelIconData> pixelGlyphIcons = {
 /// [pixelGlyphIcons] as ui_core glyphs: each a [PixelIcon].
 final RawGlyphs pixelGlyphs = RawGlyphs({
   for (final MapEntry(:key, :value) in pixelGlyphIcons.entries)
-    key: (context) => PixelIcon(value),
+    // The set mirrors a glyph that points along the reading direction, so the
+    // icon itself is drawn left to right and flips once.
+    key: (context) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: PixelIcon(value),
+    ),
 });

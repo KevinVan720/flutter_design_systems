@@ -211,6 +211,7 @@ class NeumorphicPanelRow extends StatelessWidget {
     required this.label,
     required this.states,
     this.icon,
+    this.iconRoom,
     this.checked = false,
     this.danger = false,
     this.trailing,
@@ -245,6 +246,9 @@ class NeumorphicPanelRow extends StatelessWidget {
 
   /// A glyph before its text.
   final Widget? icon;
+
+  /// The widest [icon] may stand, for one that is more than a glyph (a face); null: a glyph's size.
+  final double? iconRoom;
 
   /// Whether it carries the check: a chosen value, a ticked option.
   final bool checked;
@@ -361,8 +365,11 @@ class NeumorphicPanelRow extends StatelessWidget {
           children: [
             if (glyph != null ||
                 (!checkAtEnd && (reserveIconSpace || checked))) ...[
-              SizedBox(
-                width: iconSize,
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: iconSize,
+                  maxWidth: math.max(iconSize, iconRoom ?? 0),
+                ),
                 child: checked && !checkAtEnd
                     ? neumorphicGlyph(
                         context,

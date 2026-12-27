@@ -22,7 +22,13 @@ import 'dart:ui' show CheckedState, SemanticsInputType, Tristate;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart'
-    show PointerAddedEvent, PointerDeviceKind, PointerRemovedEvent;
+    show
+        HorizontalDragGestureRecognizer,
+        PanGestureRecognizer,
+        PointerAddedEvent,
+        PointerDeviceKind,
+        PointerRemovedEvent,
+        VerticalDragGestureRecognizer;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';

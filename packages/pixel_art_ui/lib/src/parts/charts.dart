@@ -95,7 +95,8 @@ class PixelChartSlice {
   final PixelRamp? ramp;
 }
 
-List<PixelRamp> _seriesRamps(PixelColors c) => [
+/// The colours of a chart's series and of a meter's parts, in turn. Internal.
+List<PixelRamp> pixelSeriesRamps(PixelColors c) => [
   c.fill,
   c.success,
   c.warning,
@@ -401,7 +402,7 @@ class _Plot extends StatelessWidget {
         .text(theme.textTheme.caption)
         .copyWith(color: look.words(c.textMuted));
     final ground = c.well.face;
-    final defaults = _seriesRamps(c);
+    final defaults = pixelSeriesRamps(c);
     final colours = [
       for (var i = 0; i < series.length; i++)
         ramps[i] ?? defaults[i % defaults.length],
@@ -1479,7 +1480,7 @@ class PixelDonutChart extends StatelessWidget {
       (sum, s) => sum + math.max(0, s.value),
     );
     String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
-    final defaults = _seriesRamps(c);
+    final defaults = pixelSeriesRamps(c);
     final faces = [
       for (final (i, s) in slices.indexed)
         s.ramp?.face ??

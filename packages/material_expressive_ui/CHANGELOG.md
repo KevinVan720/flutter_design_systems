@@ -16,6 +16,7 @@
 ### Changed
 
 - The fifth part of a donut has a colour of its own, `inverseSurface`; it had the first part's.
+- Its name in the documentation is Material 3 Expressive now. The package and its classes keep their names.
 
 ### Fixed
 

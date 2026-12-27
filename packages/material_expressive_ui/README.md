@@ -4,12 +4,12 @@ Material 3 Expressive for Flutter, after the AndroidX Compose implementation: bu
 fields, pickers, charts and adaptive navigation.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_light.webp" width="72.7%" alt="Material Expressive on a desktop in light mode: a navigation rail, the book list and the open book's form.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_light.webp" width="25.2%" alt="Material Expressive on a phone in light mode: the book list above a navigation bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_light.webp" width="72.7%" alt="Material 3 Expressive on a desktop in light mode: a navigation rail, the book list and the open book's form.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_light.webp" width="25.2%" alt="Material 3 Expressive on a phone in light mode: the book list above a navigation bar.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Material Expressive on a desktop in dark mode: the same rail, list and form.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_dark.webp" width="25.2%" alt="Material Expressive on a phone in dark mode: the book list and the navigation bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Material 3 Expressive on a desktop in dark mode: the same rail, list and form.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_dark.webp" width="25.2%" alt="Material 3 Expressive on a phone in dark mode: the book list and the navigation bar.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/) · [Try it in
@@ -68,8 +68,9 @@ Reader, Monochrome and Vivid); each preset's style goes over any palette.
 
 Each of these is a theme value, set with `copyWith`.
 
-- **Corners.** `shapeScheme: RawShapeScheme(corners: RawCornerScale(...))` sets the five steps and a corner `style`: `round`, `continuous`, `bevel`, `notch`, `step` or `concave`. Pills and circles
-  stay round. `fullMaxRadius` caps a pill's ends, `stroke` scales outlines and `depth` shadows.
+- **Corners.** `shapeScheme: RawShapeScheme(corners: RawCornerScale(...))` sets the five steps and a corner `style`:
+  `round`, `continuous`, `bevel`, `notch`, `step` or `concave`. Pills and circles stay round. `fullMaxRadius` caps a
+  pill's ends, `stroke` scales outlines and `depth` shadows.
 - **Shapes.** Any of Material's 35 shapes goes on a part as a part theme's `shape`:
   `ExpressiveMaterialShapeBorder(ExpressiveMaterialShape.cookie9Sided)`. A press still morphs it.
 - **Motion.** `ExpressiveMotion(scheme:)` is `expressive` (springs that overshoot), `standard` or `none`. A
@@ -80,21 +81,24 @@ Each of these is a theme value, set with `copyWith`.
 - **Type.** `type: theme.type.copyWith(display:, text:, overrides:)` takes a ui_core `RawTypeface` per role group.
   `ExpressiveTextTheme.robotoFlex` and `ExpressiveTextTheme.jost` come with the package; `overrides` lays a
   `TextStyle` over an `ExpressiveTextRole`.
-- **Icons.** `ExpressiveIcon(ExpressiveSymbols.add)` fills its glyph when its part is selected. The theme's `glyphs` maps ui_core's `RawGlyph` roles (back, close, check) to icons.
+- **Icons.** `ExpressiveIcon(ExpressiveSymbols.add)` fills its glyph when its part is selected. The theme's `glyphs`
+  maps ui_core's `RawGlyph` roles (back, close, check) to icons.
 - **One part.** Every part takes a `style` (`ExpressiveComponentThemeData`), read before its part theme
   (`cardTheme`) and then the theme: colours, shape, padding, sizes, text, elevation, motion
   and more, each by `WidgetState`.
 - **Your own values and parts.** `extensions: RawThemeExtensions([...])` carries an app's own tokens on the theme.
-  `ExpressivePressable` gives a widget Expressive's press, and `ExpressiveSpringValue` animates a value on the theme's springs.
+  `ExpressivePressable` gives a widget Expressive's press, and `ExpressiveSpringValue` animates a value on the theme's
+  springs.
 - **Copying a part.** Copy a component's source into your app and import
   `package:material_expressive_ui/material_expressive_parts.dart`: it exports the drawing and animation helpers and
   the token tables a component reads.
 
 ## Good to know
 
-- **The app.** `ExpressiveApp` (and `.router`) is a `WidgetsApp` with Expressive installed. It mounts an `ExpressiveHost`, which `showExpressiveSnackBar` needs; an app that keeps its
-  `MaterialApp` puts `ExpressiveHost` in its `builder:`. Its typefaces come with the package and need no setup;
-  a widget test that draws text in them (a golden, say) calls `setUpAll(expressiveLoadFonts)`.
+- **The app.** `ExpressiveApp` (and `.router`) is a `WidgetsApp` with Expressive installed. It mounts an
+  `ExpressiveHost`, which `showExpressiveSnackBar` needs; an app that keeps its `MaterialApp` puts `ExpressiveHost` in
+  its `builder:`. Its typefaces come with the package and need no setup; a widget test that draws text in them (a
+  golden, say) calls `setUpAll(expressiveLoadFonts)`.
 - **The shell.** `ExpressiveAppShell` puts its destinations in a navigation bar on a phone, a rail from 600 wide and an
   expanded rail from 1200. `ExpressiveAppShell.branches` gives each destination its own navigator, whose pages keep
   their state: clear a form there after a save.
@@ -106,8 +110,8 @@ Each of these is a theme value, set with `copyWith`.
   `errorText` (wrap a picker in `ExpressiveFormField` for it), and after a save clear the controllers and values
   yourself.
 - **Dialogs.** `showExpressiveDialog` returns the chosen `ExpressiveDialogAction`'s `value`, or null when dismissed.
-- **Keyboard and touch.** Give icon-only controls a `semanticLabel`. Touch targets are at least 48 dp, and `RawTapTargetScope` raises them.
-  For an in-app text size, put a `MediaQuery` text scaler in `ExpressiveApp(builder:)`.
+- **Keyboard and touch.** Give icon-only controls a `semanticLabel`. Touch targets are at least 48 dp, and
+  `RawTapTargetScope` raises them. For an in-app text size, put a `MediaQuery` text scaler in `ExpressiveApp(builder:)`.
 - **Languages.** Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`;
   `flutter_localizations` isn't needed. Roboto Flex covers Latin, Greek and Cyrillic; other scripts fall back to the
   platform's fonts or to `ExpressiveTextTheme.fontFamilyFallback`.
@@ -120,8 +124,8 @@ itself (`GlobalMaterialLocalizations.delegates` in `ExpressiveApp(localizationsD
 
 ## Licence and notices
 
-The package uses the BSD 3-Clause License. It is an independent implementation of Material 3 Expressive. Its ripple,
-iOS page slide and predictive back are copied from Flutter's Material and Cupertino libraries, under Flutter's BSD
-license (in `LICENSE`). Roboto Flex, Roboto Mono and Jost use the SIL Open Font License 1.1. Material Symbols Rounded and
-the AndroidX graphics-shapes port use the Apache License 2.0, and the material_new_shapes port the MIT license. Full
-notices are in `THIRD_PARTY_NOTICES/`.
+The package uses the BSD 3-Clause License. It is an independent implementation of Material 3 Expressive. Its ripple, iOS
+page slide and predictive back are copied from Flutter's Material and Cupertino libraries, under Flutter's BSD license
+(in `LICENSE`). Roboto Flex, Roboto Mono and Jost use the SIL Open Font License 1.1. Material Symbols Rounded and the
+AndroidX graphics-shapes port use the Apache License 2.0, and the material_new_shapes port the MIT license. Full notices
+are in `THIRD_PARTY_NOTICES/`.

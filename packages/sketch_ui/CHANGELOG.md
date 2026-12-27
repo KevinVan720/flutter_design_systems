@@ -1,3 +1,21 @@
+## 5.5.0
+
+### Added
+
+- `SketchSlideToConfirm` and `SketchHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
+  its time and may fail: the part shows both.
+- `SketchMentions` round a text field: people after @, commands after /, each one piece of the text.
+- `SketchThumbnail` and `showSketchImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `SketchBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `suggestion` on `SketchTextField`: how the text could go on, quieter than what is typed.
+- `SketchDataTable.detailBuilder`: rows that open.
+- `SketchMeter.parts`: a meter of several parts, each hatched in a colour of its own, picked by a pointer, a tap or the arrow
+  keys.
+
+### Fixed
+
+- The chosen segment of a `SketchSegmentedButton` keeps its face under the pointer.
+
 ## 5.4.0
 
 ### Added

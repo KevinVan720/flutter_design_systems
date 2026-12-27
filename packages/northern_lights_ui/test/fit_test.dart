@@ -126,8 +126,10 @@ void main() {
         );
         final label = '$name, text $scale, ${direction.name}';
         for (final check in [
-          // A ruler's numbers stand under its marks.
-          if (name != 'ruler') DesignLabelCheck(label: label, faces: faces),
+          // A ruler's numbers stand under its marks, and the light in a
+          // slide's knob is stronger at its lower edge.
+          if (name != 'ruler' && name != 'slide to confirm')
+            DesignLabelCheck(label: label, faces: faces),
           DesignFaceInsetCheck(label: label, faces: faces),
           DesignClipCheck(label: label, faces: faces),
           DesignShadowClipCheck(label: label),
@@ -136,6 +138,7 @@ void main() {
             'slider',
             'range slider',
             'reorderable list',
+            'slide to confirm',
             'split view',
           }.contains(name))
             DesignDragCursorCheck(label: label),

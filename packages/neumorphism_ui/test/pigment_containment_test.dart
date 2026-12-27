@@ -95,6 +95,8 @@ void main() {
       found.remove('NeumorphicColorPicker');
       // An app's color is the one the platform shows for it (a task switcher's), not a colour any part is drawn in.
       found.remove('NeumorphicApp');
+      // The colour of a piece of text is the app's own (a person's, a project's), asked for piece by piece.
+      found.remove('NeumorphicMentions');
       expect(found, isEmpty);
     });
 

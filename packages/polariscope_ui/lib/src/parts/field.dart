@@ -351,6 +351,7 @@ class PolariscopeTextField extends StatelessWidget {
     this.maxLines = 1,
     this.minLines,
     this.maxLength,
+    this.suggestion,
     this.inputFormatters,
     this.autofillHints = const <String>[],
     this.leading,
@@ -417,6 +418,13 @@ class PolariscopeTextField extends StatelessWidget {
 
   /// The most characters it takes.
   final int? maxLength;
+
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small key beside it takes it.
+  /// Null: none.
+  final String? suggestion;
 
   /// Formatters of what is typed.
   final List<TextInputFormatter>? inputFormatters;
@@ -497,6 +505,9 @@ class PolariscopeTextField extends StatelessWidget {
         maxLines: maxLines,
         minLines: minLines,
         maxLength: maxLength,
+        suggestion: suggestion,
+        suggestionStyle: TextStyle(color: c.inkFaint),
+        suggestionButtonBuilder: (context, take) => _TakeKey(take: take),
         inputFormatters: inputFormatters,
         autofillHints: autofillHints,
         style: style,
@@ -534,8 +545,9 @@ class PolariscopeTextField extends StatelessWidget {
                           // The hint stands on the editable line's own strut,
                           // so an empty field with a hint is as tall as one
                           // with a value.
+                          // Suggested words stand where it would.
                           hint: ReliefText(
-                            field.hintText ?? '',
+                            field.suggested != null ? '' : field.hintText ?? '',
                             style: TextStyle(color: c.inkSoft),
                             strutStyle: StrutStyle.fromTextStyle(
                               field.style ?? style,
@@ -548,6 +560,64 @@ class PolariscopeTextField extends StatelessWidget {
                   ),
                   if (trailing != null) ...[const Gap(8), trailing!],
                 ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// What takes the suggested words, behind them: the Tab key's cap, or on a phone
+// a small key with an arrow.
+class _TakeKey extends StatelessWidget {
+  const _TakeKey({required this.take});
+
+  final VoidCallback take;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PolariscopeTheme.of(context);
+    final c = theme.colors;
+    final touch = switch (RawPlatformScope.of(context)) {
+      TargetPlatform.iOS || TargetPlatform.android => true,
+      _ => false,
+    };
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: take,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 8),
+          child: SizedBox(
+            // No taller than a line of the text.
+            height: 22,
+            width: touch ? 36 : null,
+            child: Moulding(
+              mould: Mould(ground: groundOf(context), radius: 6),
+              core: 8,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: touch ? 0 : 7),
+                child: Center(
+                  widthFactor: touch ? null : 1,
+                  child: touch
+                      ? IconTheme.merge(
+                          data: IconThemeData(
+                            color: c.ink,
+                            size: 16,
+                            applyTextScaling: false,
+                          ),
+                          child: theme.glyphs.build(context, RawGlyph.forward),
+                        )
+                      : MediaQuery.withNoTextScaling(
+                          child: ReliefText(
+                            'Tab',
+                            style: theme.textTheme.caption,
+                          ),
+                        ),
+                ),
               ),
             ),
           ),
@@ -797,6 +867,7 @@ class PolariscopeMenuItem extends StatelessWidget {
     super.key,
     required this.label,
     required this.states,
+    this.labelWidget,
     this.chosen = false,
     this.selected = false,
     this.icon,
@@ -807,6 +878,9 @@ class PolariscopeMenuItem extends StatelessWidget {
 
   /// Its words.
   final String label;
+
+  /// What it draws in place of [label], in the row's ink; null: [label].
+  final Widget? labelWidget;
 
   /// Its states from the menu.
   final Set<WidgetState> states;
@@ -869,12 +943,21 @@ class PolariscopeMenuItem extends StatelessWidget {
                 children: [
                   if (icon != null) ...[icon!, const Gap(10)],
                   Expanded(
-                    child: ReliefText(
-                      label,
-                      style: theme.textTheme.body.copyWith(color: ink),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    child: switch (labelWidget) {
+                      null => ReliefText(
+                        label,
+                        style: theme.textTheme.body.copyWith(color: ink),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      final own => Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: relieved(
+                          own,
+                          theme.textTheme.body.copyWith(color: ink),
+                        ),
+                      ),
+                    },
                   ),
                   if (keys != null) ...[
                     const Gap(16),

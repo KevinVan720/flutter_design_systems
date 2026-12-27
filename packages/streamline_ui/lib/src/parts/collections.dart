@@ -16,6 +16,7 @@ import '../theme/style.dart';
 import 'card.dart';
 import 'common.dart';
 import 'latch.dart';
+import 'rolled.dart';
 
 /// A column of a [StreamlineTable]: its heading, its share of the width, and
 /// whether its figures line up at the end.
@@ -124,7 +125,7 @@ class StreamlineTable extends StatelessWidget {
       columns: [
         for (final c in columns) (label: c.label, flex: c.flex, extra: 8),
       ],
-      builder: (context, widths) => Semantics(
+      builder: (context, widths, _) => Semantics(
         role: SemanticsRole.table,
         label: semanticLabel,
         explicitChildNodes: true,
@@ -225,6 +226,7 @@ class StreamlineDataTable<R> extends StatelessWidget {
     required this.cellBuilder,
     this.selectable = true,
     this.onActivate,
+    this.detailBuilder,
     this.flexOf,
     this.selectAllLabel,
     this.emptyLabel,
@@ -249,6 +251,11 @@ class StreamlineDataTable<R> extends StatelessWidget {
   /// [selectable].
   final ValueChanged<R>? onActivate;
 
+  /// What is inside a row; null for a row with nothing inside. A chevron at the
+  /// row's start, or the right and left arrow keys, open it in a recess below
+  /// the row. The [controller] knows which rows are open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
+
   /// A column's share of the width; 1 when null.
   final int Function(StreamlineDataColumn<R> column)? flexOf;
 
@@ -260,7 +267,9 @@ class StreamlineDataTable<R> extends StatelessWidget {
   /// when null.
   final String? emptyLabel;
 
-  static const double _latchRoom = 52;
+  static const double _latchRoom = 52, _chevronRoom = 44;
+
+  double get _chevrons => detailBuilder == null ? 0 : _chevronRoom;
 
   /// Its style over [StreamlineThemeData.dataTableStyle]: `backgroundColor`
   /// (its enamel), `foregroundColor` and `textStyle` (its words),
@@ -289,8 +298,8 @@ class StreamlineDataTable<R> extends StatelessWidget {
             extra: c.sortable ? 28 : 8,
           ),
       ],
-      lead: selectable ? _latchRoom : 0,
-      builder: (context, widths) => FocusTraversalGroup(
+      lead: _chevrons + (selectable ? _latchRoom : 0),
+      builder: (context, widths, room) => FocusTraversalGroup(
         // Tab runs through the latch and the headings, then the rows.
         policy: WidgetOrderTraversalPolicy(
           requestFocusCallback: FocusTraversalGroup.maybeOf(context)
@@ -298,19 +307,57 @@ class StreamlineDataTable<R> extends StatelessWidget {
         ),
         child: ListenableBuilder(
           listenable: controller,
-          builder: (context, _) => _ledger(context, m, widths),
+          builder: (context, _) => _ledger(context, m, widths, room),
         ),
       ),
     );
   }
 
-  Widget _ledger(BuildContext context, Metal m, List<double> widths) {
+  Widget _ledger(
+    BuildContext context,
+    Metal m,
+    List<double> widths,
+    double? room,
+  ) {
     final type = m.theme.textTheme;
     final words = RawWidgetsLocalizations.of(context);
     final table = RawDataTable<R>(
       controller: controller,
       selectable: selectable,
       onActivate: onActivate,
+      detailBuilder: detailBuilder,
+      viewportWidth: room,
+      motion: const RawMotion.timed(
+        duration: Duration(milliseconds: 260),
+        curve: Curves.easeInOutCubic,
+      ),
+      // A drawer in the ledger: a recess that opens under its row.
+      detailRowBuilder: (context, row, detail, animation) => Rolled(
+        presence: animation,
+        way: Rolling.open,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 2, bottom: 8),
+          child: InkPaint(
+            painter: _Drawer(m),
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                // In line with the row's own words.
+                _chevrons + _cellPad,
+                14,
+                _cellPad + _endPad,
+                14,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: DefaultTextStyle.merge(
+                  style: type.body,
+                  child: AppContent.orWords(detail),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
       headerRowBuilder: (context, cells) => Padding(
         padding: const EdgeInsets.only(bottom: 3),
         child: InkPaint(
@@ -319,6 +366,7 @@ class StreamlineDataTable<R> extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 52),
             child: Row(
               children: [
+                if (detailBuilder != null) SizedBox(width: _chevrons),
                 if (selectable)
                   SizedBox(
                     width: _latchRoom,
@@ -354,6 +402,18 @@ class StreamlineDataTable<R> extends StatelessWidget {
         selected: row.selected,
         latched: selectable,
         first: row.index == 0,
+        chevron: detailBuilder == null
+            ? null
+            : SizedBox(
+                width: _chevrons,
+                child: switch (row.toggleExpanded) {
+                  null => null,
+                  final toggle => _RowChevron(
+                    isOpen: row.isExpanded,
+                    onTap: toggle,
+                  ),
+                },
+              ),
         child: _cells(widths, cells),
       ),
     );
@@ -378,9 +438,15 @@ class StreamlineDataTable<R> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      FlagProperty('selectable', value: selectable, ifFalse: 'rows not chosen'),
-    );
+    properties
+      ..add(
+        FlagProperty(
+          'selectable',
+          value: selectable,
+          ifFalse: 'rows not chosen',
+        ),
+      )
+      ..add(ObjectFlagProperty.has('detailBuilder', detailBuilder));
   }
 }
 
@@ -443,7 +509,10 @@ class _Sheet extends StatelessWidget {
   /// Room before the first column.
   final double lead;
 
-  final Widget Function(BuildContext context, List<double> widths) builder;
+  /// Builds the ledger at its columns' widths, and in how wide a window it
+  /// slides; null where all of it shows.
+  final Widget Function(BuildContext context, List<double> widths, double? room)
+  builder;
 
   // Each column's least width: its heading, or some five ems of words.
   List<double> _least(BuildContext context) {
@@ -511,7 +580,7 @@ class _Sheet extends StatelessWidget {
         ];
         // Two layouts round to the same pixel.
         if (room.isFinite && room >= need - 0.01) {
-          return framed(builder(context, widths));
+          return framed(builder(context, widths, null));
         }
         if (room.isFinite) {
           // The window shows 4 px of the card's margin past the ledger.
@@ -519,7 +588,7 @@ class _Sheet extends StatelessWidget {
         }
         final held = SizedBox(
           width: widths.fold<double>(lead + _endPad, (sum, w) => sum + w),
-          child: builder(context, widths),
+          child: builder(context, widths, room.isFinite ? room : null),
         );
         if (!room.isFinite) return framed(held);
         if (seated) {
@@ -868,6 +937,7 @@ class _LedgerRow extends StatelessWidget {
     required this.selected,
     required this.latched,
     required this.first,
+    this.chevron,
     required this.child,
   });
 
@@ -875,6 +945,7 @@ class _LedgerRow extends StatelessWidget {
   final bool selected;
   final bool latched;
   final bool first;
+  final Widget? chevron;
   final Widget child;
 
   // A chosen row stays pressed in, not as far as a finger presses it.
@@ -901,6 +972,7 @@ class _LedgerRow extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 46),
             child: Row(
               children: [
+                ?chevron,
                 if (latched)
                   SizedBox(
                     width: StreamlineDataTable._latchRoom,
@@ -924,6 +996,91 @@ class _LedgerRow extends StatelessWidget {
       ),
     );
   }
+}
+
+// The chevron at a row's start, which turns down as the row opens: a flush plate
+// of its own that shows only under the pointer. The row says whether it is open,
+// and opens by the arrow keys.
+class _RowChevron extends StatefulWidget {
+  const _RowChevron({required this.isOpen, required this.onTap});
+
+  final bool isOpen;
+  final VoidCallback onTap;
+
+  @override
+  State<_RowChevron> createState() => _RowChevronState();
+}
+
+class _RowChevronState extends State<_RowChevron> {
+  bool _down = false;
+
+  void _press(bool down) => setState(() => _down = down);
+
+  @override
+  Widget build(BuildContext context) {
+    final m = Metal.of(context);
+    final turn = Directionality.of(context) == TextDirection.rtl ? -0.25 : 0.25;
+    return ExcludeSemantics(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => _press(true),
+          onTapUp: (_) => _press(false),
+          onTapCancel: () => _press(false),
+          onTap: widget.onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Center(
+              child: SizedBox.square(
+                dimension: 30,
+                child: MetalPart(
+                  states: {if (_down) WidgetState.pressed},
+                  paint: (c, s, v) => m.flush(c, stadium(Offset.zero & s), v),
+                  travel: (v) => 1.2 * v.press,
+                  child: AnimatedRotation(
+                    turns: widget.isOpen ? turn : 0,
+                    duration: RawMotion.durationOf(
+                      const RawMotion.timed(
+                        duration: Duration(milliseconds: 220),
+                      ),
+                      mode: RawMotionScope.of(context),
+                    ),
+                    curve: Curves.easeOutCubic,
+                    child: Center(
+                      child: KeyIcon(
+                        size: 18,
+                        most: 22,
+                        color: m.colors.inkSoft,
+                        child: m.theme.glyphs.build(
+                          context,
+                          RawGlyph.chevronEnd,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// The recess under an open row.
+class _Drawer extends CustomPainter {
+  _Drawer(this.m);
+
+  final Metal m;
+
+  @override
+  void paint(Canvas c, Size s) =>
+      m.seat(c, rr(Offset.zero & s, m.theme.shapes.row), depth: 0.3);
+
+  @override
+  bool shouldRepaint(_Drawer old) => old.m != m;
 }
 
 class _RowRule extends CustomPainter {

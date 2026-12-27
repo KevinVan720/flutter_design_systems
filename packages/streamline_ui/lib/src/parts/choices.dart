@@ -57,7 +57,11 @@ class _PianoKey extends StatelessWidget {
     required this.first,
     required this.last,
     required this.size,
+    this.reactive = true,
   });
+
+  /// Whether the pointer's reflection shows in it.
+  final bool reactive;
 
   /// The size of its legend.
   final double size;
@@ -80,6 +84,7 @@ class _PianoKey extends StatelessWidget {
     return MetalPart(
       states: states,
       on: on ? 1 : 0,
+      reactive: reactive,
       onDuration: _down,
       offDuration: _up,
       onCurve: Curves.easeOutCubic,
@@ -302,6 +307,8 @@ class StreamlineSegmentedButton<T> extends StatelessWidget {
                 return _PianoKey(
                   states: {...states, if (!o.enabled) WidgetState.disabled},
                   on: states.contains(WidgetState.selected),
+                  // The key held down has nothing more to do under a pointer.
+                  reactive: !states.contains(WidgetState.selected),
                   label: o.label,
                   icon: o.icon,
                   first: i == 0,

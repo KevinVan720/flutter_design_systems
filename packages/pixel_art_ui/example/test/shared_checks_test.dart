@@ -28,6 +28,7 @@ const _sheetNames = [
   'sliders',
   'charts',
   'navigation',
+  'work',
 ];
 Future<void> _fonts() => pixelLoadFonts();
 const _presetSheet = 'today';

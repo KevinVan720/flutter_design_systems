@@ -20,6 +20,7 @@ import 'package:polariscope_ui_example/sheets/navigation.dart';
 import 'package:polariscope_ui_example/sheets/overlays.dart';
 import 'package:polariscope_ui_example/sheets/parts.dart';
 import 'package:polariscope_ui_example/sheets/pickers.dart';
+import 'package:polariscope_ui_example/sheets/work.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 import 'package:polariscope_ui_example/stint/today.dart';
 
@@ -34,6 +35,7 @@ final _sheets = <String, Widget Function()>{
   'overlays': () => const OverlaysSheet(),
   'feedback': () => const FeedbackSheet(),
   'charts': () => const ChartsSheet(),
+  'work': () => const WorkSheet(),
   'material': () => const MaterialSheet(),
   'langs': () => const LangsSheet(),
   'today': () => const StintToday(),

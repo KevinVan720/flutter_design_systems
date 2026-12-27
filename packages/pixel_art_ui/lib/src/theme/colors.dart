@@ -398,9 +398,17 @@ class PixelColors with Diagnosticable {
   /// Whether it is a dark palette.
   bool get isDark => brightness == Brightness.dark;
 
-  /// Danger's words on the ground: its light in dark mode, its shade in light
-  /// mode.
-  Color get dangerText => isDark ? danger.light : danger.shade;
+  /// Danger's words on the ground and on a key: its shade in light mode; in dark
+  /// mode its face, only as much lighter as a key needs.
+  Color get dangerText {
+    if (!isDark) return danger.shade;
+    // The reddest tone that reads on a key.
+    for (var step = 0; step < 10; step++) {
+      final tone = Color.lerp(danger.face, danger.light, step / 10)!;
+      if (_contrast(tone, key.face) >= 4.5) return tone;
+    }
+    return danger.light;
+  }
 
   /// A link's words on the ground.
   Color get linkText => isDark ? fill.face : fill.shade;
