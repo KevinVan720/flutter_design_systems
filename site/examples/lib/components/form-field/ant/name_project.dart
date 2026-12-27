@@ -14,6 +14,7 @@ class _NameProjectState extends State<NameProject> {
     child: SingleChildScrollView(
       child: AntInput(
         labelText: 'Project name',
+        hintText: 'Name the project',
         helperText: 'For example, Field notes.',
         errorText: tooShort ? 'Use at least two letters.' : null,
         onChanged: (value) =>

@@ -16,6 +16,7 @@ class _WeighParcelState extends State<WeighParcel> {
       children: [
         AntInput(
           labelText: 'Parcel weight in kilograms',
+          hintText: '0.0',
           suffix: const Text('kg'),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           onChanged: (value) => setState(() => weight = value.trim()),

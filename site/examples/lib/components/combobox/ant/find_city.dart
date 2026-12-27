@@ -18,6 +18,7 @@ class _FindCityState extends State<FindCity> {
       children: [
         AntAutoComplete<String>(
           labelText: 'Destination',
+          hintText: 'Lima, Lisbon or Oslo',
           options: const ['Lima', 'Lisbon', 'Oslo'],
           value: city,
           onSelected: (option) => setState(() => city = option),

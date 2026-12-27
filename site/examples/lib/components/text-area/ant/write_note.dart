@@ -16,6 +16,7 @@ class _WriteNoteState extends State<WriteNote> {
       children: [
         AntInput(
           labelText: 'Delivery note',
+          hintText: 'Where to leave the parcel',
           minLines: 2,
           maxLines: 3,
           keyboardType: TextInputType.multiline,

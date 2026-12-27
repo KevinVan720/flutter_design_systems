@@ -18,6 +18,7 @@ class _CheckSecretState extends State<CheckSecret> {
       children: [
         AntPassword(
           labelText: 'Sample password',
+          hintText: 'Any word',
           onChanged: (value) => setState(() => entered = value.isNotEmpty),
         ),
         const SizedBox(height: 12),

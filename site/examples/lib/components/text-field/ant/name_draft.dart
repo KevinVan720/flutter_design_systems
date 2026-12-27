@@ -16,6 +16,7 @@ class _NameDraftState extends State<NameDraft> {
       children: [
         AntInput(
           labelText: 'Draft title',
+          hintText: 'Name the draft',
           onChanged: (value) => setState(() => title = value.trim()),
         ),
         const SizedBox(height: 12),
