@@ -1,3 +1,11 @@
+## 5.5.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `SketchTooltip` says the same. On the web it heard it twice.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
 ## 5.5.0
 
 ### Added

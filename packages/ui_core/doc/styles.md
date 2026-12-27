@@ -88,7 +88,8 @@ app opens each the same way in every design system, and each lerps with the them
   app swaps role by role with `merge`;
 - its typefaces, `RawTypeface` (a family, its package, its fallbacks and its cap height, which
   `RawTypeface.fromAsset` reads from the font), under a `RawTypefaceScope` so every `RawCapCenter` and `RawLabel`
-  centres an app's font by its own capitals;
+  centres an app's font by its own capitals. Few fonts have ⌘ ⇧ ⌥ ⌃: `rawWithKeySigns` puts ui_core's font of these signs
+  behind a style's fallbacks on the web, where the browser has none;
 - its motion tokens, `RawMotion`, run under the mode in force ("Motion");
 - its tap targets, density and spacing, `RawTapTargets`, `RawDensity` and `RawSpacing`;
 - the platform its parts behave as where it is not the device's (a preview's), `RawPlatformScope`, as `ThemeData.platform` is;

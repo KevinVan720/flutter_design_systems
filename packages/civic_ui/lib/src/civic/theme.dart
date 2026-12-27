@@ -209,7 +209,7 @@ final class CivicTextTheme with Diagnosticable {
         TextStyle(
           inherit: false,
           fontFamily: family,
-          fontFamilyFallback: fallback,
+          fontFamilyFallback: rawWithKeySigns(fallback),
           fontSize: size,
           height: height,
           fontWeight: weight,
@@ -234,9 +234,9 @@ final class CivicTextTheme with Diagnosticable {
       code: TextStyle(
         inherit: false,
         fontFamily: civicFontFamily('AtkinsonMono'),
-        fontFamilyFallback: fontFamilyFallback.isEmpty
-            ? null
-            : fontFamilyFallback,
+        fontFamilyFallback: rawWithKeySigns(
+          fontFamilyFallback.isEmpty ? null : fontFamilyFallback,
+        ),
         fontSize: wide ? 22 : 20,
         height: 1.3,
         fontWeight: bold,

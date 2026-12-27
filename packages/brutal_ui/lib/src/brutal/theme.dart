@@ -588,7 +588,9 @@ class BrutalTextTheme with Diagnosticable {
       Color? color,
     }) => TextStyle(
       fontFamily: typeface.fontFamily,
-      fontFamilyFallback: typeface.fallback.isEmpty ? null : typeface.fallback,
+      fontFamilyFallback: rawWithKeySigns(
+        typeface.fallback.isEmpty ? null : typeface.fallback,
+      ),
       fontSize: size,
       height: height / size,
       fontWeight: weight,
@@ -687,7 +689,9 @@ class BrutalTextTheme with Diagnosticable {
       fontFeatures: s.fontFeatures,
       fontVariations: s.fontVariations,
       fontFamily: typeface.fontFamily,
-      fontFamilyFallback: typeface.fallback.isEmpty ? null : typeface.fallback,
+      fontFamilyFallback: rawWithKeySigns(
+        typeface.fallback.isEmpty ? null : typeface.fallback,
+      ),
     );
     final set = f(body);
     if (body.fontFamily == set.fontFamily &&

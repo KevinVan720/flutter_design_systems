@@ -1021,7 +1021,7 @@ class _Tests {
 
     // A browser has no such typeface of its own: the design system brings one.
     if (fonts) {
-      testWidgets('code: letters all as wide, in a typeface that is there', (
+      testWidgets('code: letters of one width, in a typeface that is there', (
         tester,
       ) async {
         await tester.pumpWidget(

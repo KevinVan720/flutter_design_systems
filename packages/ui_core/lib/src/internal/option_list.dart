@@ -4,9 +4,11 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -366,6 +368,7 @@ class RawOptionList<T extends Object> extends StatefulWidget {
     required this.optionBuilder,
     required this.surfaceBuilder,
     required this.maxHeight,
+    required this.padding,
     required this.semanticLabel,
   });
 
@@ -403,8 +406,11 @@ class RawOptionList<T extends Object> extends StatefulWidget {
   /// Paints the surface around the list.
   final RawOptionsSurfaceBuilder? surfaceBuilder;
 
-  /// The list's greatest height.
+  /// The list's greatest height, [padding] counted in.
   final double maxHeight;
+
+  /// The room round the options, inside what scrolls.
+  final EdgeInsetsGeometry padding;
 
   /// What a screen reader calls the list.
   final String? semanticLabel;
@@ -537,7 +543,9 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
       constraints: BoxConstraints(maxHeight: widget.maxHeight),
       child: ListView.builder(
         controller: _reveal.controller,
-        padding: EdgeInsets.zero,
+        padding: _reveal.room = widget.padding.resolve(
+          Directionality.of(context),
+        ),
         shrinkWrap: true,
         itemCount: _count,
         itemBuilder: (context, index) {
@@ -588,11 +596,16 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
 /// row into view whether it is built or not. A lazy list builds no row past
 /// its viewport and cache, so a row cannot reveal itself: an unbuilt row is
 /// first scrolled to where the rows measured so far put it, then shown
-/// exactly once it is built. Only the list moves, not the scrollables
-/// around it (a command palette on a page).
+/// exactly once it is built, with the list's padding ([room]) round it. Only
+/// the list moves, not the scrollables around it (a command palette on a
+/// page).
 class RawRowReveal {
   /// The controller the list scrolls by.
   final ScrollController controller = ScrollController();
+
+  /// The list's padding, which shows round the row that is revealed: a row's
+  /// ring may be drawn there.
+  EdgeInsets room = EdgeInsets.zero;
 
   final Map<int, _RevealRowState> _rows = {};
   final Map<int, double> _extents = {};
@@ -627,18 +640,15 @@ class RawRowReveal {
     }
     final row = _rows[index]?.context.findRenderObject();
     if (row is RenderBox && row.attached && row.hasSize) {
-      position
-          .ensureVisible(
-            row,
-            alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-          )
-          .ignore();
-      position
-          .ensureVisible(
-            row,
-            alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-          )
-          .ignore();
+      final viewport = RenderAbstractViewport.of(row);
+      final rect = room.inflateRect(Offset.zero & row.size);
+      double at(double alignment) =>
+          viewport.getOffsetToReveal(row, alignment, rect: rect).offset;
+      // No further than the row needs; one taller than the list shows its top.
+      final to = math
+          .min(math.max(position.pixels, at(1)), at(0))
+          .clamp(position.minScrollExtent, position.maxScrollExtent);
+      if (to != position.pixels) position.jumpTo(to);
       return;
     }
     if (tries == 0) return;
@@ -656,7 +666,7 @@ class RawRowReveal {
     final mean = _extents.isEmpty
         ? 0.0
         : _extents.values.reduce((a, b) => a + b) / _extents.length;
-    var offset = 0.0;
+    var offset = room.top;
     for (var i = 0; i < index; i++) {
       offset += _extents[i] ?? mean;
     }

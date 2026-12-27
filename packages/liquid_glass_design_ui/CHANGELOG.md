@@ -1,6 +1,6 @@
 ## 0.5.0
 
-It needs ui_core 3.17.
+It needs ui_core 3.18.
 
 - **A mouse doesn't pull a page back from its edge**: a `GlassPageRoute` goes back under a finger, a pen or a trackpad there, and for a mouse
   it has the back button. If your app lets a mouse drag its lists (`ScrollBehavior.dragDevices`), it takes the page back too.

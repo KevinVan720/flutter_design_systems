@@ -128,6 +128,7 @@ class RawTagInput<T extends Object> extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.optionsMaxHeight = 300,
+    this.optionsPadding = EdgeInsets.zero,
     this.semanticLabel,
     this.deleteLabel,
     this.debounceDuration,
@@ -198,6 +199,11 @@ class RawTagInput<T extends Object> extends StatefulWidget {
 
   /// The suggestion list's greatest height.
   final double optionsMaxHeight;
+
+  /// The room round the options inside what scrolls, for a focus ring that is
+  /// drawn outside its row: the option the keyboard is on is scrolled into view
+  /// with it. It counts in [optionsMaxHeight].
+  final EdgeInsetsGeometry optionsPadding;
 
   /// What a screen reader calls the suggestions.
   final String? semanticLabel;
@@ -312,6 +318,13 @@ class RawTagInput<T extends Object> extends StatefulWidget {
       )
       ..add(
         DoubleProperty('optionsMaxHeight', optionsMaxHeight, defaultValue: 300),
+      )
+      ..add(
+        DiagnosticsProperty<EdgeInsetsGeometry>(
+          'optionsPadding',
+          optionsPadding,
+          defaultValue: EdgeInsets.zero,
+        ),
       )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(StringProperty('deleteLabel', deleteLabel, defaultValue: null))
@@ -823,6 +836,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
       optionBuilder: widget.optionBuilder,
       surfaceBuilder: widget.surfaceBuilder,
       maxHeight: widget.optionsMaxHeight,
+      padding: widget.optionsPadding,
       semanticLabel: widget.semanticLabel,
     );
   }

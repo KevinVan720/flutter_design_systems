@@ -1,3 +1,17 @@
+## 2.9.0
+
+### Added
+
+- `key_signs.dart` with `testKeySigns`: whatever shows ⌘ and its like has a font for them in a browser, in the design
+  system's own typefaces and in an app's.
+
+### Changed
+
+- `testTooltip` checks more: an icon button's tooltip shows once, for the keyboard's focus too, and a screen reader
+  hears the name once. `iconButtonShowsName` for a button that shows its name by itself, and `menu` for a menu on such
+  a button, whose tooltip has to go as the menu opens. It needs ui_core 3.18.0.
+- `testAvatarGroup` checks that a group is as wide as it asks for, and takes a group built on a `Wrap`.
+
 ## 2.8.0
 
 ### Added

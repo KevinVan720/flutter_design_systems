@@ -78,7 +78,7 @@ class BacklitTextTheme with Diagnosticable {
       // passes it on to every family merged into it, so that an app's own font
       // would be looked for in this package.
       fontFamily: type.fontFamily,
-      fontFamilyFallback: type.fallback,
+      fontFamilyFallback: rawWithKeySigns(type.fallback),
       fontSize: size,
       height: line / size,
       fontWeight: FontWeight.values[((weight / 100).round() - 1).clamp(0, 8)],

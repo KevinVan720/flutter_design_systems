@@ -1,3 +1,29 @@
+## 3.18.0
+
+### Added
+
+- `RawTooltipSemantics` round a `RawTooltip`: a screen reader hears the tooltip with its control, as in a
+  `MergeSemantics`, and a tooltip that repeats the control's name isn't heard. On the web "Save" on a Save button was
+  "Save Save". `RawTooltipSemantics.isRound` tells a control that shows its own name whether an app has put a tooltip
+  round it.
+- `RawWrap`, a `Wrap` whose gaps count in the width it asks for. Flutter's leaves them out, so in an `IntrinsicWidth`
+  its last child goes to a second line.
+- `RawMotion.timed(exact: true)`: a dialog, a popover, a menu, a sheet or a toast runs for the time and on the curve it
+  is given, there and back. Without it they run on the spring that settles in that time, as before. Use it to follow an
+  original's curve. When a finger or a new target turns the movement on its way, it goes on from there on the spring.
+  `RawMotionPolicy.simulationOf` gives a part of your own the same.
+- The signs of a keyboard, ⌘ ⇧ ⌥ ⌃ ↵ ⌫ ⇪ ⎋ ⇥ and the four arrows, have a font in a browser: 4.6 kB, in every weight, in
+  ui_core (`rawKeySignsFamily`). A browser drew boxes until it had fetched a font for them. `RawTypeface.apply` puts it
+  behind a style's own fallbacks, and `rawWithKeySigns` does so where a design system builds its styles by hand. On a
+  phone and a computer nothing changes.
+- `optionsPadding` on `RawCombobox`, `RawTagInput` and `RawMentions`: room round the options inside what scrolls, so that
+  a focus ring drawn outside a row is whole, at the list's ends too.
+
+### Fixed
+
+- A tooltip in a `RawTooltipPlacement` or round a `RawTooltipFocusTrigger` stays down while the menu or panel of its
+  control is open, also where a screen reader pressed the control. It lay over the menu and took the first Escape.
+
 ## 3.17.0
 
 ### Added

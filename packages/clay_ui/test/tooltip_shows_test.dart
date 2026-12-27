@@ -11,5 +11,14 @@ void main() {
       tooltip: name,
       onPressed: () {},
     ),
+    iconButtonShowsName: true,
+    menu: (name, item) => ClayMenu(
+      items: [ClayMenuItem(label: Text(item), onPressed: () {})],
+      builder: (context, toggle, open) => ClayIconButton(
+        icon: const SizedBox.square(dimension: 20),
+        tooltip: name,
+        onPressed: toggle,
+      ),
+    ),
   );
 }

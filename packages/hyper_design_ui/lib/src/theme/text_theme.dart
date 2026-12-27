@@ -80,7 +80,7 @@ class HyperTextTheme with Diagnosticable {
       // The registered name and no package, which a style laid over this one
       // would take for its own family too.
       fontFamily: type.fontFamily,
-      fontFamilyFallback: type.fallback,
+      fontFamilyFallback: rawWithKeySigns(type.fallback),
       fontSize: size,
       height: line / size,
       fontWeight: FontWeight.values[((weight / 100).round() - 1).clamp(0, 8)],

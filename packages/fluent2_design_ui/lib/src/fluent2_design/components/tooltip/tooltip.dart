@@ -9,8 +9,6 @@ import '../../parts/arrow.dart';
 import '../../parts/corners.dart';
 import '../../styled.dart';
 import '../../theme.dart';
-import '../button/button.dart' show Fluent2IconButton;
-import '../nav_pane.dart' show Fluent2NavigationDrawerItem;
 import 'arrow_placement.dart';
 
 /// A tooltip's space round its text: Fluent's padding (4 11 6 11) inside
@@ -191,8 +189,7 @@ class _ArrowPainter extends CustomPainter {
 /// move onto the bubble, Escape hides it, and one shows at a time. [withArrow] adds the 6 arrow pointing at the
 /// control (Fluent draws none by default), aimed where the bubble landed. The
 /// message is the control's tooltip to a screen reader, unless it repeats
-/// the name the control gives itself (a [Fluent2IconButton]'s
-/// `semanticLabel`), so a screen reader hears "Share" once, as Material's
+/// the control's name, so a screen reader hears "Share" once, as Material's
 /// `IconButton` says it, not "Share, Share"; [excludeFromSemantics] keeps
 /// any message from it. It is Flutter's
 /// [RawTooltip] in Fluent's bubble, with ui_core's [RawTooltipFocusTrigger]
@@ -231,8 +228,7 @@ class Fluent2Tooltip extends StatelessWidget {
 
   /// Whether a screen reader leaves [message] out, as Material's
   /// `Tooltip.excludeFromSemantics` does: for words the control already
-  /// says. A message that repeats a [Fluent2IconButton]'s `semanticLabel`
-  /// is left out without it.
+  /// says. A message that repeats the control's name is left out without it.
   final bool excludeFromSemantics;
 
   /// Fluent's `appearance`: normal or inverted.
@@ -259,13 +255,6 @@ class Fluent2Tooltip extends StatelessWidget {
     matchAnchorWidth: false,
   );
 
-  // Whether [message] only repeats the name [child] gives itself.
-  bool get _repeatsName => switch (child) {
-    Fluent2IconButton(:final semanticLabel) => semanticLabel == message,
-    Fluent2NavigationDrawerItem(:final label) => label == message,
-    _ => false,
-  };
-
   @override
   Widget build(BuildContext context) {
     if (message.isEmpty) return child;
@@ -279,14 +268,11 @@ class Fluent2Tooltip extends StatelessWidget {
     final aim = withArrow && position != Fluent2TooltipPosition.after
         ? _Aim()
         : null;
-    // The message joins the child's node: one control, one node. Words the
-    // child already says stay out of it, so they are heard once.
-    final said = excludeFromSemantics || _repeatsName;
-    return MergeSemantics(
+    return RawTooltipSemantics(
       child: RawTooltipPlacement(
         placement: _placement,
         builder: (context, positionDelegate) => RawTooltip(
-          semanticsTooltip: said ? null : message,
+          semanticsTooltip: excludeFromSemantics ? null : message,
           hoverDelay: const Duration(milliseconds: 250),
           dismissDelay: const Duration(milliseconds: 250),
           animationStyle: AnimationStyle(

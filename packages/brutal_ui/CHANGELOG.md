@@ -1,3 +1,18 @@
+## 5.6.0
+
+### Added
+
+- `BrutalIconButton`, and a `BrutalFloatingButton` without a label, show their `tooltip` over the button while a mouse
+  rests on it or the keyboard is on it. Until now only a screen reader heard it. A `BrutalTooltip` you put round the
+  button shows in its place.
+
+### Fixed
+
+- A screen reader hears a control's name once where its `BrutalTooltip` says the same.
+- A `BrutalTooltip` in a toast no longer fails for want of an overlay: a screen reader hears its words.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
 ## 5.5.0
 
 ### Added

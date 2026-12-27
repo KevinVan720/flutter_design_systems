@@ -1,3 +1,14 @@
+## 5.7.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `RetroDesktopTooltip` says the same. On the web it heard it
+  twice.
+- A `RetroDesktopAvatarGroup` stays on one line in an `IntrinsicWidth` or a column as wide as its content. The last
+  avatar went to a second line.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
 ## 5.7.0
 
 ### Added

@@ -471,7 +471,9 @@ class SketchTextTheme with Diagnosticable {
         handSizeAdjust ?? (handTypeface == null ? sketchHandSizeAdjust : 1.0);
     TextStyle scan(double size, double line, Color color) => TextStyle(
       fontFamily: hand.fontFamily,
-      fontFamilyFallback: hand.fallback.isEmpty ? null : hand.fallback,
+      fontFamilyFallback: rawWithKeySigns(
+        hand.fallback.isEmpty ? null : hand.fallback,
+      ),
       fontSize: (size * adjust * 2).roundToDouble() / 2,
       height: line / (size * adjust),
       fontWeight: FontWeight.w700,
@@ -486,7 +488,9 @@ class SketchTextTheme with Diagnosticable {
       FontWeight w = FontWeight.w400,
     ]) => TextStyle(
       fontFamily: text.fontFamily,
-      fontFamilyFallback: text.fallback.isEmpty ? null : text.fallback,
+      fontFamilyFallback: rawWithKeySigns(
+        text.fallback.isEmpty ? null : text.fallback,
+      ),
       fontSize: size,
       height: line / size,
       fontWeight: w,

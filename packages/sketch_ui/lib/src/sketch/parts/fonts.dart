@@ -29,9 +29,9 @@ const String sketchTextFamily = 'Shantell Sans';
 /// platform's of the moment.
 const String sketchArabicFamily = 'Noto Sans Arabic';
 
-/// The typeface of code, its letters all as wide and as casual as the hands
-/// beside it: Fantasque Sans Mono (OFL), Regular, in a smaller file with
-/// Latin letters and signs. A browser has none of its own to give.
+/// The typeface of code, monospaced and as casual as the hands beside it:
+/// Fantasque Sans Mono (OFL), Regular, in a smaller file with Latin letters and
+/// signs. A browser has none of its own to give.
 const String sketchCodeFamily = 'Fantasque Sans Mono';
 
 /// Caveat's capitals as a fraction of its size (its OS/2 cap height, 610,

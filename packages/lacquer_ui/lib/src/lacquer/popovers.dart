@@ -673,7 +673,7 @@ class LacquerTooltip extends StatelessWidget {
   Widget build(BuildContext context) {
     final message = richMessage?.toPlainText() ?? this.message ?? '';
     if (Overlay.maybeOf(context) == null) {
-      return MergeSemantics(
+      return RawTooltipSemantics(
         child: Semantics(tooltip: message, child: child),
       );
     }
@@ -685,9 +685,7 @@ class LacquerTooltip extends StatelessWidget {
         margin: LacquerSpacing.small,
         matchAnchorWidth: false,
       ),
-      // One node with the control: a screen reader hears the control and its
-      // tip together.
-      builder: (context, positionDelegate) => MergeSemantics(
+      builder: (context, positionDelegate) => RawTooltipSemantics(
         child: _LacquerTipGuard(
           builder: (context, hidden) => RawTooltip(
             semanticsTooltip: message,
@@ -706,26 +704,28 @@ class LacquerTooltip extends StatelessWidget {
                   : const Duration(milliseconds: 300),
             ),
             positionDelegate: positionDelegate,
-            tooltipBuilder: (context, shown) => hidden
-                ? const SizedBox.shrink()
-                : _TipPresence(
-                    shown: shown,
-                    builder: (context, presence) => _TipReveal(
-                      presence: presence,
-                      above:
-                          (RawTooltipPlacement.sideOf(context) ??
-                              RawPopoverSide.above) ==
-                          RawPopoverSide.above,
-                      child: _Tip(
-                        message: message,
-                        rich: richMessage,
-                        style: lacquerStyleOver(
-                          style,
-                          LacquerTheme.of(context).tooltipStyle,
+            tooltipBuilder: (context, shown) => ExcludeSemantics(
+              child: hidden
+                  ? const SizedBox.shrink()
+                  : _TipPresence(
+                      shown: shown,
+                      builder: (context, presence) => _TipReveal(
+                        presence: presence,
+                        above:
+                            (RawTooltipPlacement.sideOf(context) ??
+                                RawPopoverSide.above) ==
+                            RawPopoverSide.above,
+                        child: _Tip(
+                          message: message,
+                          rich: richMessage,
+                          style: lacquerStyleOver(
+                            style,
+                            LacquerTheme.of(context).tooltipStyle,
+                          ),
                         ),
                       ),
                     ),
-                  ),
+            ),
             child: RawTooltipFocusTrigger(child: child),
           ),
         ),

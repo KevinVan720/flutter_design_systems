@@ -1,3 +1,16 @@
+## 5.9.1
+
+### Changed
+
+- Needs ui_core 3.18.0, which has what `FrostedTooltip` did by itself: a tooltip that repeats its control's name is
+  heard once.
+
+### Fixed
+
+- A screen reader no longer finds the words of a `FrostedTooltip` a second time while it shows. The control says them.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
 ## 5.9.0
 
 ### Added

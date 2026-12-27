@@ -18,12 +18,12 @@ export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 /// button over it. A line that a change adds is tinted behind a `+`, one it
 /// takes away behind a `−`.
 ///
-/// It is set in Azeret Mono, a typeface with letters all as wide, that
-/// Polariscope brings along: the web has none. [style] and the theme's slot set
-/// another. Long lines scroll sideways together, by the arrow keys as well, or
-/// [wrap]. A screen reader hears which lines a change adds and takes away. The
-/// copy leaves out the numbers, the signs and the lines taken away. Colouring
-/// the language is the app's, through [RawCodeLine.span].
+/// It is set in Azeret Mono, a monospaced typeface that Polariscope brings
+/// along: the web has none. [style] and the theme's slot set another. Long
+/// lines scroll sideways together, by the arrow keys as well, or [wrap]. A
+/// screen reader hears which lines a change adds and takes away. The copy
+/// leaves out the numbers, the signs and the lines taken away. Colouring the
+/// language is the app's, through [RawCodeLine.span].
 ///
 /// ```dart
 /// PolariscopeCodeBlock('flutter pub add ui_core', label: 'Terminal')

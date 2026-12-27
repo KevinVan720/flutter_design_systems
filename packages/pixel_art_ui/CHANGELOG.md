@@ -1,3 +1,14 @@
+## 5.5.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `PixelTooltip` says the same. On the web it heard it twice.
+- The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
+- A `PixelAvatarGroup` in an `IntrinsicWidth` or a column as wide as its content takes the width it draws. It asked for
+  more, as if its avatars did not overlap.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
 ## 5.5.0
 
 ### Added

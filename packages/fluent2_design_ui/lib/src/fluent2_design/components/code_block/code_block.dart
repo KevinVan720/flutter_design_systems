@@ -14,9 +14,9 @@ export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 /// ([Fluent2CodeBlock.lines]). It lies on a quiet panel with
 /// Fluent's thin stroke, its name and a copy button over it.
 ///
-/// It is set in Cascadia Mono, a typeface with letters all as wide, that the
-/// package brings along: the web has none. The theme's
-/// [Fluent2ThemeData.monoTypeface], its slot and [style] set another.
+/// It is set in Cascadia Mono, a monospaced typeface that the package brings
+/// along: the web has none. The theme's [Fluent2ThemeData.monoTypeface], its
+/// slot and [style] set another.
 ///
 /// Long lines scroll sideways together, by the arrow keys as well, or [wrap].
 /// A line a change adds or

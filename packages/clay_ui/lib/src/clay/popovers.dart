@@ -502,7 +502,7 @@ class ClayTooltip extends StatelessWidget {
     // Over the app's navigator (a toast's key) no overlay stands to show a
     // tip in: the words name the child for a screen reader alone.
     if (Overlay.maybeOf(context) == null) {
-      return MergeSemantics(
+      return RawTooltipSemantics(
         child: Semantics(tooltip: message, child: child),
       );
     }
@@ -517,10 +517,7 @@ class ClayTooltip extends StatelessWidget {
       margin: ClaySpacing.small,
       matchAnchorWidth: false,
     ),
-    // One node with the control: RawTooltip's tooltip doesn't merge, so
-    // without this a screen reader hears the tip on an ancestor and the
-    // control alone ('Save' for 'Save to your recipes, Save').
-    builder: (context, positionDelegate) => MergeSemantics(
+    builder: (context, positionDelegate) => RawTooltipSemantics(
       child: RawTooltip(
         semanticsTooltip: message,
         hoverDelay: const Duration(milliseconds: 500),
@@ -536,19 +533,21 @@ class ClayTooltip extends StatelessWidget {
         // Down while the menu or popover its control opened is open: a
         // click on the web with its semantics on reaches the control as the
         // tree's tap, and the tip hears no pointer go down to hide it.
-        tooltipBuilder: (context, shown) => _Opened.isOpen(context)
-            ? const SizedBox.shrink()
-            : _TipPresence(
-                shown: shown,
-                builder: (context, presence) => _TipReveal(
-                  presence: presence,
-                  above:
-                      (RawTooltipPlacement.sideOf(context) ??
-                          RawPopoverSide.above) ==
-                      RawPopoverSide.above,
-                  child: _Tip(message: message, style: style),
+        tooltipBuilder: (context, shown) => ExcludeSemantics(
+          child: _Opened.isOpen(context)
+              ? const SizedBox.shrink()
+              : _TipPresence(
+                  shown: shown,
+                  builder: (context, presence) => _TipReveal(
+                    presence: presence,
+                    above:
+                        (RawTooltipPlacement.sideOf(context) ??
+                            RawPopoverSide.above) ==
+                        RawPopoverSide.above,
+                    child: _Tip(message: message, style: style),
+                  ),
                 ),
-              ),
+        ),
         child: RawTooltipFocusTrigger(child: child),
       ),
     ),

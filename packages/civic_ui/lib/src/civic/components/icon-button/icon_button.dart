@@ -96,11 +96,7 @@ class CivicIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = tooltip;
     if (words == null || words.isEmpty) return _button(context);
-    return CivicTooltip(
-      message: words,
-      excludeFromSemantics: words == semanticLabel,
-      child: _button(context),
-    );
+    return CivicTooltip(message: words, child: _button(context));
   }
 
   Widget _button(BuildContext context) {

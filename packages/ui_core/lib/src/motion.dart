@@ -280,7 +280,8 @@ class RawMotionPolicy {
   /// A spring token runs as [spatial] (or, for an effect, [effects]) gives
   /// it. A timed token runs as the critically damped spring that settles
   /// within [rawSpringTolerance] in its duration, under this policy too; its
-  /// curve and its way back are a timed part's own ([RawMotion.drive]).
+  /// curve and its way back are a timed part's own ([RawMotion.drive]), or an
+  /// exact token's ([simulationOf]).
   /// [RawMotion.none], a zero duration, or [RawMotionMode.off] lands at
   /// once.
   SpringDescription springOf(RawMotion motion, {bool effects = false}) {
@@ -303,6 +304,47 @@ class RawMotionPolicy {
         : spatial(dampingRatio: dampingRatio, stiffness: stiffness);
   }
 
+  /// The simulation that opens or closes a part on [motion] under this policy:
+  /// its presence goes from [from] to [to], 0 for gone and 1 for there, and
+  /// starts at [velocity] a second.
+  ///
+  /// It runs on [springOf]'s spring. A timed token that is
+  /// [RawTimedMotion.exact] runs for its own time and on its own curve when it
+  /// goes the whole way from rest, and on the spring from anywhere else.
+  Simulation simulationOf(
+    RawMotion motion, {
+    required double from,
+    required double to,
+    double velocity = 0,
+    bool effects = false,
+  }) {
+    if (motion is RawTimedMotion &&
+        motion.exact &&
+        mode != RawMotionMode.off &&
+        velocity == 0 &&
+        (to - from).abs() > 0.999) {
+      final (time, shape) = motion._way(
+        back: to < from,
+        mode: mode,
+        effects: effects,
+      );
+      if (time > Duration.zero) {
+        return _CurveSimulation(
+          from: from,
+          to: to,
+          seconds: time.inMicroseconds / Duration.microsecondsPerSecond,
+          curve: shape,
+        );
+      }
+    }
+    return rawSpringSimulation(
+      springOf(motion, effects: effects),
+      from: from,
+      to: to,
+      velocity: velocity,
+    );
+  }
+
   // ω₀t at which a critically damped spring let go from rest is within
   // 0.001 of its target: (1 + x)e^(−x) = 0.001.
   static const double _criticalSettling = 9.2334;
@@ -313,6 +355,37 @@ class RawMotionPolicy {
 
   @override
   int get hashCode => mode.hashCode;
+}
+
+// A timed token's way from [from] to [to], as [RawMotion.drive] runs it.
+class _CurveSimulation extends Simulation {
+  _CurveSimulation({
+    required this.from,
+    required this.to,
+    required this.seconds,
+    required this.curve,
+  });
+
+  final double from;
+  final double to;
+  final double seconds;
+  final Curve curve;
+
+  @override
+  double x(double time) =>
+      from + (to - from) * curve.transform((time / seconds).clamp(0.0, 1.0));
+
+  // Its speed, for the spring that takes over: over half a millisecond on
+  // either side.
+  @override
+  double dx(double time) {
+    final before = math.max(0.0, time - 0.0005);
+    final after = math.min(seconds, time + 0.0005);
+    return after <= before ? 0 : (x(after) - x(before)) / (after - before);
+  }
+
+  @override
+  bool isDone(double time) => time >= seconds;
 }
 
 // The spring of no motion ([RawMotionMode.off]): [rawSpringSimulation] on it
@@ -423,12 +496,15 @@ sealed class RawMotion with Diagnosticable {
 
   /// A timed token: [duration] for a whole travel on [curve], and
   /// [reverseDuration] / [reverseCurve] back (null: the same), as Flutter's
-  /// `AnimationStyle` holds them.
+  /// `AnimationStyle` holds them. [exact] ([RawTimedMotion.exact]): so in a
+  /// dialog, a popover, a sheet and a toast too, which run on a spring
+  /// otherwise.
   const factory RawMotion.timed({
     required Duration duration,
     Curve curve,
     Duration? reverseDuration,
     Curve? reverseCurve,
+    bool exact,
   }) = RawTimedMotion;
 
   /// No motion: the part lands at its end at once.
@@ -487,22 +563,12 @@ sealed class RawMotion with Diagnosticable {
         return back
             ? controller.animateBackWith(simulation)
             : controller.animateWith(simulation);
-      case RawTimedMotion(
-        :final duration,
-        :final curve,
-        :final reverseDuration,
-        :final reverseCurve,
-      ):
-        var time = back ? reverseDuration ?? duration : duration;
-        // Back, the curve runs as a CurvedAnimation's reverse curve does.
-        var shape = back ? (reverseCurve ?? curve).flipped : curve;
-        if (mode == RawMotionMode.reduced) {
-          if (effects) {
-            time = time < _reducedEffects ? time : _reducedEffects;
-          } else if (_overshoots(shape)) {
-            shape = Curves.easeInOut;
-          }
-        }
+      case final RawTimedMotion timed:
+        final (time, shape) = timed._way(
+          back: back,
+          mode: mode,
+          effects: effects,
+        );
         final range = controller.upperBound - controller.lowerBound;
         final share = range.isFinite && range > 0
             ? (target - from).abs() / range
@@ -563,6 +629,7 @@ sealed class RawMotion with Diagnosticable {
                 b.reverseDuration ?? b.duration,
               ),
         reverseCurve: t < .5 ? a.reverseCurve : b.reverseCurve,
+        exact: t < .5 ? a.exact : b.exact,
       ),
       _ => t < .5 ? a : b,
     };
@@ -757,6 +824,7 @@ final class RawTimedMotion extends RawMotion {
     this.curve = Curves.easeInOut,
     this.reverseDuration,
     this.reverseCurve,
+    this.exact = false,
   });
 
   /// How long a whole travel takes.
@@ -770,6 +838,37 @@ final class RawTimedMotion extends RawMotion {
 
   /// The curve back, as a `CurvedAnimation`'s reverse curve; null: [curve].
   final Curve? reverseCurve;
+
+  /// Whether what opens and closes (a dialog, a popover, a menu, a sheet, a
+  /// toast) runs for this time and on this curve, there and back; false, it
+  /// runs on the spring that settles in [duration].
+  ///
+  /// Set it to follow an original's curve. When a finger or a new target
+  /// turns the movement on its way, it goes on from there on the spring, at
+  /// the speed it has. Under Reduce Motion it runs as [drive] says: a fade ends
+  /// within 150 ms.
+  final bool exact;
+
+  // The time and the curve of a whole travel, there or [back], under [mode].
+  (Duration, Curve) _way({
+    required bool back,
+    required RawMotionMode mode,
+    required bool effects,
+  }) {
+    var time = back ? reverseDuration ?? duration : duration;
+    // Back, the curve runs as a CurvedAnimation's reverse curve does.
+    var shape = back ? (reverseCurve ?? curve).flipped : curve;
+    if (mode == RawMotionMode.reduced) {
+      if (effects) {
+        time = time < RawMotion._reducedEffects
+            ? time
+            : RawMotion._reducedEffects;
+      } else if (RawMotion._overshoots(shape)) {
+        shape = Curves.easeInOut;
+      }
+    }
+    return (time, shape);
+  }
 
   /// As Flutter's [AnimationStyle], for a widget that takes one.
   AnimationStyle get style => AnimationStyle(
@@ -785,11 +884,12 @@ final class RawTimedMotion extends RawMotion {
       other.duration == duration &&
       other.curve == curve &&
       other.reverseDuration == reverseDuration &&
-      other.reverseCurve == reverseCurve;
+      other.reverseCurve == reverseCurve &&
+      other.exact == exact;
 
   @override
   int get hashCode =>
-      Object.hash(duration, curve, reverseDuration, reverseCurve);
+      Object.hash(duration, curve, reverseDuration, reverseCurve, exact);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -810,7 +910,8 @@ final class RawTimedMotion extends RawMotion {
           reverseCurve,
           defaultValue: null,
         ),
-      );
+      )
+      ..add(FlagProperty('exact', value: exact, ifTrue: 'exact'));
   }
 }
 

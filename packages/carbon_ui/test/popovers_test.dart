@@ -3,6 +3,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawTooltipSemantics;
 import 'package:carbon_ui/carbon_ui.dart';
 
 import 'support/host.dart';
@@ -155,7 +156,7 @@ void main() {
         .getSemantics(
           find.descendant(
             of: find.byType(CarbonTooltip),
-            matching: find.byType(MergeSemantics),
+            matching: find.byType(RawTooltipSemantics),
           ),
         )
         .getSemanticsData();
@@ -183,7 +184,7 @@ void main() {
         .getSemantics(
           find.descendant(
             of: find.byType(CarbonTooltip),
-            matching: find.byType(MergeSemantics),
+            matching: find.byType(RawTooltipSemantics),
           ),
         )
         .getSemanticsData();

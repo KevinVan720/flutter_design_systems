@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../face/fading.dart';
 import '../face/face.dart';
 import '../face/ground.dart';
 import '../face/surface.dart';
@@ -429,7 +430,7 @@ Future<T?> showOneSideSheet<T>({
   );
 }
 
-class _SideRoute<T> extends RawSideSheetRoute<T> {
+class _SideRoute<T> extends RawSideSheetRoute<T> with OneRouteFade<T> {
   _SideRoute({
     required super.builder,
     super.edge,

@@ -1123,9 +1123,8 @@ final class Fluent2ThemeData with Diagnosticable {
     final step = given.color == null
         ? given.copyWith(color: colors.neutralForeground1)
         : given;
-    return fontFamilyFallback.isEmpty
-        ? step
-        : _fallingBackOn(step, fontFamilyFallback);
+    final families = rawWithKeySigns(fontFamilyFallback)!;
+    return families.isEmpty ? step : _fallingBackOn(step, families);
   }
 
   /// [step] falling back on [families] after its own fallbacks. TextStyle

@@ -10,6 +10,7 @@ import 'package:ui_core_test/action_sheet.dart';
 import 'package:ui_core_test/avatar_group.dart';
 import 'package:ui_core_test/figures.dart';
 import 'package:ui_core_test/guidelines.dart';
+import 'package:ui_core_test/key_signs.dart';
 import 'package:ui_core_test/large_parts.dart';
 import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/small_parts.dart';
@@ -502,6 +503,7 @@ class PlannerApp extends StatelessWidget {
   /// An app showing [home].
   const PlannerApp({
     super.key,
+    this.typeface,
     this.brightness = Brightness.light,
     this.locale = const Locale('en'),
     this.navigatorKey,
@@ -511,6 +513,9 @@ class PlannerApp extends StatelessWidget {
 
   /// Light or dark.
   final Brightness brightness;
+
+  /// The family its text is set in; null for its own.
+  final String? typeface;
 
   /// Its language.
   final Locale locale;
@@ -845,6 +850,18 @@ void _swipeBack() {
   );
 }
 
+/// A key.
+class PlannerKbd extends StatelessWidget {
+  /// The key [name].
+  const PlannerKbd(this.name, {super.key});
+
+  /// What stands on the key.
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Text(name);
+}
+
 /// A tooltip of the design system.
 class PlannerTooltip extends StatelessWidget {
   /// Words over [child].
@@ -901,6 +918,15 @@ void _tooltip() {
   );
 }
 
+/// The key_signs library's example.
+void _keySigns() {
+  testKeySigns(
+    app: (home) => PlannerApp(home: home),
+    ownTypeface: (home) => PlannerApp(typeface: 'Mine', home: home),
+    parts: () => [const PlannerKbd('⌘')],
+  );
+}
+
 /// The guidelines library's example.
 Future<void> _guideline(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(checkableRoleGuideline));
@@ -946,6 +972,7 @@ void main() {
     expect(_actionSheet, isNotNull);
     expect(_menuSheet, isNotNull);
     expect(_tooltip, isNotNull);
+    expect(_keySigns, isNotNull);
     expect(_testerChecks, isNotNull);
   });
 

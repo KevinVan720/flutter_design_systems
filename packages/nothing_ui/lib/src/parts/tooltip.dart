@@ -54,7 +54,7 @@ class NothingTooltip extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => MergeSemantics(
+  Widget build(BuildContext context) => RawTooltipSemantics(
     child: RawTooltipPlacement(
       placement: const RawPopoverPlacement(
         side: RawPopoverSide.above,
@@ -68,8 +68,12 @@ class NothingTooltip extends StatelessWidget {
         semanticsTooltip: message,
         hoverDelay: const Duration(milliseconds: 500),
         positionDelegate: position,
-        tooltipBuilder: (context, animation) =>
-            NothingOverPage(builder: (context) => _build(context, animation)),
+        tooltipBuilder: (context, animation) => ExcludeSemantics(
+          excluding: message != null,
+          child: NothingOverPage(
+            builder: (context) => _build(context, animation),
+          ),
+        ),
         child: RawTooltipFocusTrigger(child: child),
       ),
     ),

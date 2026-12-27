@@ -650,7 +650,7 @@ class CyberdeckTextTheme with Diagnosticable {
     }) => TextStyle(
       inherit: false,
       fontFamily: fam,
-      fontFamilyFallback: fallback,
+      fontFamilyFallback: rawWithKeySigns(fallback),
       fontSize: size,
       height: height / size,
       fontWeight: FontWeight.values[(weight ~/ 100) - 1],
@@ -703,7 +703,7 @@ class CyberdeckTextTheme with Diagnosticable {
         fontFamily: own
             ? cyberdeckRegisteredFamily(cyberdeckMonoFontFamily)
             : fam,
-        fontFamilyFallback: fallback,
+        fontFamilyFallback: rawWithKeySigns(fallback),
         fontSize: 13.5,
         height: 19 / 13.5,
         color: colors.textMuted,

@@ -119,7 +119,7 @@ class PolariscopeTooltip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
-    return MergeSemantics(
+    return RawTooltipSemantics(
       child: RawTooltipPlacement(
         placement: const RawPopoverPlacement(
           side: RawPopoverSide.above,
@@ -133,21 +133,24 @@ class PolariscopeTooltip extends StatelessWidget {
           semanticsTooltip: message,
           hoverDelay: const Duration(milliseconds: 500),
           positionDelegate: positionDelegate,
-          tooltipBuilder: (context, animation) => _Plate(
-            animation: animation,
-            above: true,
-            radius: theme.shapes.small,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            styles: [style, theme.tooltipStyle],
-            child: Builder(
-              builder: (context) {
-                final own = PolariscopeTheme.of(context);
-                return relieved(
-                  richMessage ?? Text(message!),
-                  own.textTheme.small.copyWith(color: own.colors.ink),
-                  maxLines: 4,
-                );
-              },
+          tooltipBuilder: (context, animation) => ExcludeSemantics(
+            excluding: message != null,
+            child: _Plate(
+              animation: animation,
+              above: true,
+              radius: theme.shapes.small,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              styles: [style, theme.tooltipStyle],
+              child: Builder(
+                builder: (context) {
+                  final own = PolariscopeTheme.of(context);
+                  return relieved(
+                    richMessage ?? Text(message!),
+                    own.textTheme.small.copyWith(color: own.colors.ink),
+                    maxLines: 4,
+                  );
+                },
+              ),
             ),
           ),
           child: RawTooltipFocusTrigger(child: child),

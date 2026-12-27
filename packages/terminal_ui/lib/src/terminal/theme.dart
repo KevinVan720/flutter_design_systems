@@ -455,7 +455,7 @@ class TermThemeData with Diagnosticable {
     );
     return TextStyle(
       fontFamily: names.fontFamily,
-      fontFamilyFallback: names.fontFamilyFallback,
+      fontFamilyFallback: rawWithKeySigns(names.fontFamilyFallback),
       fontSize: grid.fontSize,
       height: grid.heightFactor,
       leadingDistribution: TextLeadingDistribution.even,

@@ -8,12 +8,18 @@ void main() {
     tooltip: (message, child) => StudioTooltip(message: message, child: child),
     richTooltip: (words, child) =>
         StudioTooltip(message: 'Timer', content: Text(words), child: child),
-    iconButton: (name) => StudioTooltip(
-      message: name,
-      child: StudioIconButton(
+    iconButton: (name) => StudioIconButton(
+      icon: const SizedBox.square(dimension: 20),
+      tooltip: name,
+      onPressed: () {},
+    ),
+    iconButtonShowsName: true,
+    menu: (name, item) => StudioMenu(
+      items: [StudioMenuItem(label: Text(item), onPressed: () {})],
+      builder: (context, toggle, open) => StudioIconButton(
         icon: const SizedBox.square(dimension: 20),
         tooltip: name,
-        onPressed: () {},
+        onPressed: toggle,
       ),
     ),
   );
