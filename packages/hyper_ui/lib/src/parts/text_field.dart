@@ -57,6 +57,7 @@ class HyperTextField extends StatefulWidget {
     this.maxLines = 1,
     this.minLines,
     this.maxLength,
+    this.suggestion,
     this.contextMenuBuilder = RawTextField.defaultContextMenuBuilder,
     this.statesController,
     this.style,
@@ -144,6 +145,13 @@ class HyperTextField extends StatefulWidget {
   /// The most characters it takes.
   final int? maxLength;
 
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small button beside it takes it.
+  /// Null: none.
+  final String? suggestion;
+
   /// The menu over a selection.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
@@ -175,6 +183,7 @@ class HyperTextField extends StatefulWidget {
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(FlagProperty('readOnly', value: readOnly, ifTrue: 'read only'))
       ..add(
@@ -270,6 +279,9 @@ class _HyperTextFieldState extends State<HyperTextField> {
       maxLines: widget.maxLines,
       minLines: widget.minLines,
       maxLength: widget.maxLength,
+      suggestion: widget.suggestion,
+      suggestionStyle: TextStyle(color: c.hint),
+      suggestionButtonBuilder: (context, take) => _TakeButton(take: take),
       onChanged: onChanged,
       onSubmitted: widget.onSubmitted,
       onEditingComplete: widget.onEditingComplete,
@@ -416,6 +428,81 @@ class _HyperTextFieldState extends State<HyperTextField> {
   }
 }
 
+// What takes the suggested words, behind them: the Tab key's cap, or on a phone
+// a small button with an arrow.
+class _TakeButton extends StatefulWidget {
+  const _TakeButton({required this.take});
+
+  final VoidCallback take;
+
+  @override
+  State<_TakeButton> createState() => _TakeButtonState();
+}
+
+class _TakeButtonState extends State<_TakeButton> {
+  bool _over = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = HyperPart(context, const [], {if (_over) WidgetState.hovered});
+    final c = part.colors;
+    final touch = switch (RawPlatformScope.of(context)) {
+      TargetPlatform.iOS || TargetPlatform.android => true,
+      _ => false,
+    };
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _over = true),
+      onExit: (_) => setState(() => _over = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.take,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 8),
+          child: part.surface(
+            HyperFace(
+              fill: c.wash.withValues(alpha: c.isDark ? 0.14 : 0.07),
+              radius: 7,
+              smooth: HyperFace.soft,
+            ),
+            child: SizedBox(
+              // No taller than a line of the text.
+              height: 21,
+              width: touch ? 38 : null,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: touch ? 0 : 8),
+                child: Center(
+                  widthFactor: touch ? null : 1,
+                  child: touch
+                      ? IconTheme.merge(
+                          data: IconThemeData(
+                            color: c.ink,
+                            size: 16,
+                            applyTextScaling: false,
+                          ),
+                          child: part.theme.glyphs.build(
+                            context,
+                            RawGlyph.forward,
+                          ),
+                        )
+                      : MediaQuery.withNoTextScaling(
+                          child: Text(
+                            'Tab',
+                            style: part.theme.textTheme.caption.copyWith(
+                              color: c.inkMuted,
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// How high and how round the text field in [child] is: a search field's.
 /// Not exported.
 class HyperFieldShape extends InheritedWidget {
@@ -451,7 +538,8 @@ Widget hyperEntry(
   required bool oneLine,
 }) => Stack(
   children: [
-    if (details.isEmpty && hintText != null)
+    // Suggested words stand where the hint would.
+    if (details.isEmpty && details.suggested == null && hintText != null)
       Positioned.fill(
         child: ExcludeSemantics(
           child: Text(

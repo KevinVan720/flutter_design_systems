@@ -28,7 +28,7 @@ dependencies:
   frosted_ui: ^5.9.0
   gloss_ui: ^5.5.0
   hologram_ui: ^5.4.0
-  hyper_ui: ^0.1.0
+  hyper_ui: ^0.2.0
   keycap_ui: ^5.6.0
   lacquer_ui: ^5.7.0
   ledger_ui: ^5.6.0

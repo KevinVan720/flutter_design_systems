@@ -194,11 +194,21 @@ class HyperSelect<T extends Object> extends StatelessWidget {
 
 /// The piece a menu's rows stand on. Not exported.
 class HyperMenuPanel extends StatelessWidget {
-  /// A piece that grows as [info] says; it is simply there when null.
-  const HyperMenuPanel({super.key, this.info, this.style, required this.child});
+  /// A piece that grows as [info] or [animation] says; it is simply there when
+  /// both are null.
+  const HyperMenuPanel({
+    super.key,
+    this.info,
+    this.animation,
+    this.style,
+    required this.child,
+  });
 
   /// How open it is, and where it opened from.
   final RawPopoverInfo? info;
+
+  /// How open a list at a line of text is.
+  final Animation<double>? animation;
 
   /// Its look over [HyperThemeData.menuStyle].
   final HyperStyle? style;
@@ -228,7 +238,9 @@ class HyperMenuPanel extends StatelessWidget {
       ),
       null => HyperOpening(
         part: part,
-        animation: null,
+        animation: animation,
+        from: Alignment(part.direction == TextDirection.ltr ? -1 : 1, -1),
+        least: 0.86,
         face: face,
         child: child,
       ),
