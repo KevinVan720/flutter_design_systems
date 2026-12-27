@@ -93,7 +93,7 @@ class _ProjectCards extends StatelessWidget {
             if (across == 1)
               FrostedListSection(
                 hairlines: true,
-                rows: [for (final plan in under) _ProjectRow(plan)],
+                rows: [for (final plan in under) ProjectRow(plan)],
               )
             else
               Column(
@@ -120,7 +120,7 @@ class _ProjectCards extends StatelessWidget {
               FrostedListSection(
                 title: Text(w.stageName(ProjectStage.delivered)),
                 hairlines: true,
-                rows: [for (final plan in delivered) _ProjectRow(plan)],
+                rows: [for (final plan in delivered) ProjectRow(plan)],
               ),
           ],
         );
@@ -207,32 +207,4 @@ class _Crowd extends StatelessWidget {
       ],
     ),
   );
-}
-
-class _ProjectRow extends StatelessWidget {
-  const _ProjectRow(this.plan);
-  final ProjectPlan plan;
-
-  @override
-  Widget build(BuildContext context) {
-    final crew = context.crew, c = crew.c, w = c.words, id = plan.project;
-    final unread = crew.roomOf(id).unread;
-    return FrostedListTile(
-      leading: _ProjectMark(id, small: true),
-      title: Text(c.projectName(id)),
-      meta: Text(
-        w.metaLine([
-          if (plan.delivered)
-            w.shortDate(plan.end)
-          else
-            w.stageName(plan.stage),
-          w.usedOfBudget(c.minutesOn(id), plan.budget),
-        ]),
-      ),
-      trailing: unread > 0
-          ? FrostedBadge(unread, label: w.unreadCount(unread))
-          : null,
-      onPressed: () => context.host.openRoom(id),
-    );
-  }
 }

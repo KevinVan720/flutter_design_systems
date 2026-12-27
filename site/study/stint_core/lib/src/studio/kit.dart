@@ -115,6 +115,29 @@ class StudioShare {
   final String? who, project;
 }
 
+/// A figure of the report: what it counts, and its [value] or its [minutes].
+class StudioFigure {
+  const StudioFigure(
+    this.label, {
+    this.minutes,
+    this.value,
+    this.change = 0,
+    this.beside,
+    this.note,
+  });
+
+  final String label;
+  final int? minutes;
+  final String? value;
+
+  /// How many minutes more or fewer than before, and what that is beside.
+  final int change;
+  final String? beside;
+
+  /// What the value is about.
+  final String? note;
+}
+
 /// The words of a page, by what they are.
 class StudioText {
   const StudioText({
@@ -671,6 +694,18 @@ abstract class StudioKit {
 
     /// Whether each part is named under it.
     bool legend = false,
+  });
+
+  /// The report's figures, side by side.
+  Widget figures(BuildContext context, List<StudioFigure> figures);
+
+  /// A line for each teammate, a column for each of the [projects] with the
+  /// minutes on it, and what all of it comes to at the end and at the foot.
+  Widget hoursTable(
+    BuildContext context, {
+    required String label,
+    required List<String> projects,
+    required List<(String who, List<int> minutes)> rows,
   });
 
   /// The minutes of a few days, [today]'s the strongest.

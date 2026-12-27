@@ -1141,6 +1141,102 @@ class _FrostedKit extends StudioKit {
   );
 
   @override
+  Widget figures(BuildContext context, List<StudioFigure> figures) {
+    final w = context.words;
+    return StintColumns(
+      minWidth: 150,
+      spacing: context.isPhone ? 12 : 16,
+      children: [
+        for (final figure in figures)
+          FrostedStat(
+            label: figure.label,
+            value: figure.value ?? w.duration(figure.minutes!),
+            valueParts: switch (figure.minutes) {
+              final minutes? => w.durationParts(minutes),
+              null => null,
+            },
+            change: figure.change == 0 ? null : w.duration(figure.change.abs()),
+            trend: figure.change == 0
+                ? null
+                : figure.change > 0
+                ? RawStatTrend.up
+                : RawStatTrend.down,
+            comparison: figure.change == 0 ? null : figure.beside,
+            footnote: figure.note,
+          ),
+      ],
+    );
+  }
+
+  @override
+  Widget hoursTable(
+    BuildContext context, {
+    required String label,
+    required List<String> projects,
+    required List<(String, List<int>)> rows,
+  }) {
+    final c = context.crew.c, w = c.words, type = context.type.bodyMedium;
+    final strong = type.tabular.copyWith(
+      fontWeight: FontWeight.w600,
+      color: context.ink.textPrimary,
+    );
+    int sum(Iterable<int> minutes) => minutes.fold(0, (a, b) => a + b);
+    Text figure(int minutes, {bool bold = false}) => Text(
+      minutes == 0 ? '–' : w.duration(minutes),
+      style: bold
+          ? strong
+          : type.tabular.copyWith(
+              color: minutes == 0 ? context.ink.textTertiary : null,
+            ),
+    );
+    return FrostedTable(
+      semanticsLabel: label,
+      minColumnWidth: 110,
+      // The section's card is its ground.
+      style: const FrostedStyle(
+        backgroundColor: WidgetStatePropertyAll(Color(0x00000000)),
+        side: WidgetStatePropertyAll(BorderSide.none),
+        shadows: WidgetStatePropertyAll([]),
+        padding: WidgetStatePropertyAll(EdgeInsets.zero),
+      ),
+      columns: [
+        FrostedTableColumn(Text(w.name), flex: 2),
+        for (final project in projects)
+          FrostedTableColumn(Text(c.projectName(project)), numeric: true),
+        FrostedTableColumn(Text(w.total), numeric: true),
+      ],
+      rows: [
+        for (final (who, minutes) in rows)
+          [
+            Row(
+              spacing: 10,
+              children: [
+                _Face(who, size: 28),
+                Expanded(
+                  child: Text(c.personName(who), style: context.rowStyle),
+                ),
+              ],
+            ),
+            for (final minutes in minutes) figure(minutes),
+            figure(sum(minutes), bold: true),
+          ],
+        [
+          Text(w.everybody, style: strong),
+          for (final i in projects.indexed)
+            figure(
+              sum([for (final (_, minutes) in rows) minutes[i.$1]]),
+              bold: true,
+            ),
+          figure(
+            sum([for (final (_, minutes) in rows) sum(minutes)]),
+            bold: true,
+          ),
+        ],
+      ],
+    );
+  }
+
+  @override
   Widget days(
     BuildContext context, {
     required String label,

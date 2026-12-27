@@ -291,6 +291,30 @@ class _RoomTasks extends StatelessWidget {
   }
 }
 
+/// A project in a list: how far it is, or when it was delivered, and its hours.
+class ProjectRow extends StatelessWidget {
+  const ProjectRow(this.plan, {super.key});
+
+  final ProjectPlan plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final kit = context.kit, crew = context.crew, c = crew.c, w = c.words;
+    final id = plan.project, unread = crew.roomOf(id).unread;
+    return kit.row(
+      context,
+      leading: kit.projectMark(context, id, small: true),
+      title: c.projectName(id),
+      facts: w.metaLine([
+        if (plan.delivered) w.shortDate(plan.end) else w.stageName(plan.stage),
+        w.usedOfBudget(c.minutesOn(id), plan.budget),
+      ]),
+      trailing: unread > 0 ? kit.badge(unread, w.unreadCount(unread)) : null,
+      onPressed: () => context.host.openRoom(id),
+    );
+  }
+}
+
 /// The mark of a task in [stage].
 RawWorkState workOf(Stage stage) => switch (stage) {
   Stage.todo => RawWorkState.waiting,

@@ -11,6 +11,7 @@ export 'src/studio/needs.dart';
 export 'src/studio/new_project.dart';
 export 'src/studio/places.dart';
 export 'src/studio/plates.dart';
+export 'src/studio/report.dart';
 export 'src/studio/rooms.dart';
 export 'src/studio/settings.dart';
 export 'src/studio/stages.dart';

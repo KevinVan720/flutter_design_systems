@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../../stint_core.dart';
@@ -42,6 +44,50 @@ class NeedsYou extends StatelessWidget {
               child: Settled(w.nothingNeedsYou),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Everybody at work right now, people and agents in one list; a press opens
+/// what they are at.
+class AtWorkNow extends StatelessWidget {
+  const AtWorkNow({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final kit = context.kit, crew = context.crew, c = crew.c, w = c.words;
+    return kit.section(
+      context,
+      title: w.atWorkNow,
+      child: kit.rows<AtWork>(
+        crew.atWork,
+        keyOf: (now) => now.who,
+        builder: (context, now) {
+          final task = c.data.tasks.where((t) => t.id == now.task).firstOrNull;
+          // Deleted, it has no row to leave with.
+          if (task == null) return const SizedBox.shrink();
+          return kit.row(
+            context,
+            leading: kit.face(context, now.who),
+            title: w.text(task.title),
+            facts: [
+              crew.shortName(now.who),
+              c.projectName(task.project),
+              if (now.of case final of?) w.countOf(now.done!, of),
+            ].join(w.dot),
+            trailing: ValueListenableBuilder(
+              valueListenable: crew.seconds,
+              builder: (context, _, _) => Text(
+                w.duration(
+                  math.max(1, crew.now.difference(now.since).inMinutes),
+                ),
+                style: kit.text(context).small,
+              ),
+            ),
+            onPressed: () => context.host.open(task),
+          );
+        },
       ),
     );
   }

@@ -91,7 +91,7 @@ extension _Timesheet on _WorkspaceState {
                     wide: wide,
                     flex: (5, 6),
                   ),
-                  TimeView.report => _WeekReport(c.week, wide: wide),
+                  TimeView.report => WeekReport(c.week, wide: wide),
                 },
               ],
             );

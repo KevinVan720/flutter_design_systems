@@ -24,7 +24,6 @@ part 'src/today.dart';
 part 'src/projects.dart';
 part 'src/time.dart';
 part 'src/localizations.dart';
-part 'src/report.dart';
 
 final _faces = Future.wait([
   frostedLoadFonts(),
