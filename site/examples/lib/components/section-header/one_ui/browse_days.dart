@@ -19,8 +19,14 @@ class _BrowseDaysState extends State<BrowseDays> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           OneSectionHeader(title: Text(tomorrow ? 'Tomorrow' : 'Today')),
-          const SizedBox(height: 12),
-          Text(tomorrow ? '10 am · Walk' : '2 pm · Workshop'),
+          OneListGroup(
+            children: [
+              OneListTile(
+                title: Text(tomorrow ? 'Walk' : 'Workshop'),
+                trailing: Text(tomorrow ? '10 am' : '2 pm'),
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
           OneButton(
             onPressed: () => setState(() => tomorrow = !tomorrow),

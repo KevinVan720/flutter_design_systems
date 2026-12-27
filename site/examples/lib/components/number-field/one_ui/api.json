@@ -14,7 +14,7 @@
     "labelText": "The label above the field.",
     "hintText": "The hint in an empty field.",
     "helperText": "Help under the field.",
-    "errorText": "An error message under the field. The outline turns red.",
+    "errorText": "An error message under the field. The line under the field turns red.",
     "semanticLabel": "The name of the field, for a screen reader. By default the label.",
     "semanticFormatterCallback": "How a screen reader reads a number."
   }

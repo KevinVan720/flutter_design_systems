@@ -8,7 +8,7 @@
     "labelText": "The label above the field.",
     "hintText": "The hint in an empty field.",
     "helperText": "Help under the field.",
-    "errorText": "An error message under the field. The outline turns red.",
+    "errorText": "An error message under the field. The line under the field turns red.",
     "enabled": "Whether the field can be used.",
     "requireSelection": "Whether only one of the options is accepted. Any other text is removed when you leave the field.",
     "isOptionEnabled": "Decides which options can be chosen.",

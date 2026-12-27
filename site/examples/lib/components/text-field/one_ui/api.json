@@ -6,7 +6,7 @@
     "onChanged": "Called with the text as it changes.",
     "controller": "The controller of the text. By default the field has its own.",
     "helperText": "Help under the field.",
-    "errorText": "An error message under the field. The outline turns red."
+    "errorText": "An error message under the field. The line under the field turns red."
   },
-  "keyboardNote": "While you type, a line in the accent stands round the field."
+  "keyboardNote": "While you type, the line under the field is darker."
 }

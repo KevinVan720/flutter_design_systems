@@ -3,7 +3,6 @@
   "parameters": {
     "children": "The rows, usually `OneListTile`s.",
     "header": "The title above the group.",
-    "footer": "A note under the group.",
-    "divided": "Whether to draw lines between the rows."
+    "footer": "A note under the group."
   }
 }

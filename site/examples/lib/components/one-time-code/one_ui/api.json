@@ -8,7 +8,7 @@
     "onCompleted": "Called with the code when every place is filled.",
     "labelText": "The label above the field.",
     "helperText": "Help under the field.",
-    "errorText": "An error message under the field. The outline turns red.",
+    "errorText": "An error message under the field. The line under the field turns red.",
     "obscureText": "Whether to hide the characters.",
     "enabled": "Whether the field can be used.",
     "autofocus": "Whether it takes the focus when it appears.",
