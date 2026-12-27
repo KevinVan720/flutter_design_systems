@@ -191,13 +191,14 @@ class Strips extends Held {
         by,
       ));
     }
-    _mean([
-      for (final (look, strip, over) in looks) ...[
-        (look.sigma, strip, look.within, look.mirrored),
-        if (over?.whole case (final sigma, final strip, final within))
-          (sigma, strip, within, true),
-      ],
-    ]);
+    final shaders = <ui.FragmentShader>[],
+        here = _mean([
+          for (final (look, strip, over) in looks) ...[
+            (look.sigma, strip, look.within, look.mirrored),
+            if (over?.whole case (final sigma, final strip, final within))
+              (sigma, strip, within, true),
+          ],
+        ], shaders);
     final tones = [
       for (final (i, (_, _, over)) in looks.indexed)
         over?.toneFor(places[i].$2),
@@ -214,7 +215,6 @@ class Strips extends Held {
       c.restore();
     }
 
-    final shaders = <ui.FragmentShader>[];
     final (w, h) = rows.size;
     final blurred = _drawn(w, h, (c) {
       for (final (i, (look, strip, over)) in looks.indexed) {
@@ -258,9 +258,10 @@ class Strips extends Held {
               if (tone != null) inPlace(c, i, (to) => over!.veil(c, to));
             }
           });
+    if (here != null) _means.removeWhere((_, mean) => mean.image == here);
     return Looks._(
       image,
-      [if (image != blurred) blurred],
+      [if (image != blurred) blurred, ?here],
       shaders,
       [for (final (at, part, by) in places) Spot(image, at, part, by)],
     );
@@ -316,7 +317,13 @@ class Strips extends Held {
 
   // Makes the smaller strips that blurs of these take. Two rows of pixels around each carry its edge on: the first still has some of the strip
   // in it. Around a mirrored one there are as many as the blur reaches.
-  void _mean(List<(double, Spot, ui.Rect?, bool)> blurs) {
+  //
+  // They are kept for the next look, but for those made only for where a glass lies now: it lies elsewhere in the next frame, and one would be
+  // left from every place it has been. Gives back the picture of those, which goes with the look, as do the shaders it was drawn with.
+  ui.Image? _mean(
+    List<(double, Spot, ui.Rect?, bool)> blurs,
+    List<ui.FragmentShader> shaders,
+  ) {
     final made = <_Mean, (ui.Rect, ui.Rect)>{},
         rows = Rows(math.max(256, _strips.first.image.width / 4));
     // From the narrowest on: what is made for one does for the next as well, unless that is much wider.
@@ -338,7 +345,9 @@ class Strips extends Held {
           at = rows.add(part.size / all);
       made[(strip, by, within, mirrored)] = (at, part.topLeft & at.size * all);
     }
-    if (made.isEmpty) return;
+    if (made.isEmpty) return null;
+    final passing = made.keys.every((m) => m.$3 != null && !m.$4),
+        drawnBy = passing ? shaders : _shaders;
     final (w, h) = rows.size;
     final image = _drawn(w, h, (c) {
       for (final MapEntry(key: (strip, by, within, mirrored), value: (at, part))
@@ -349,7 +358,7 @@ class Strips extends Held {
           ..translate(at.left, at.top)
           ..scale(1 / all)
           ..translate(-part.left, -part.top);
-        void read(ui.Rect to) => _shaders.add(
+        void read(ui.Rect to) => drawnBy.add(
           _read(c, to, strip, strip.map(within), many: by, fall: -1 / by),
         );
         if (mirrored) {
@@ -400,10 +409,11 @@ class Strips extends Held {
         c.restore();
       }
     });
-    _images.add(image);
+    if (!passing) _images.add(image);
     for (final MapEntry(:key, value: (at, part)) in made.entries) {
       _means[key] = Spot(image, at, part, key.$2 * key.$1.by);
     }
+    return passing ? image : null;
   }
 
   // [fall] is how fast the pixels it reads count for less, as the shader takes it.

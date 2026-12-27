@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'over_all.dart' show goesOver;
+
 /// Keeps what [child] opens over the page open while the window changes size or the page behind it scrolls: a sheet, a popover.
 ///
 /// A [RawMenuAnchor], which those are built on, closes for both, as a menu should. Only the outermost of several does, so this puts one
@@ -21,6 +23,8 @@ class _StaysOpenState extends State<StaysOpen> {
   @override
   Widget build(BuildContext context) => RawMenuAnchor(
     controller: _outermost,
+    // What it holds opens where it does.
+    useRootOverlay: goesOver(context),
     overlayBuilder: (context, info) => const SizedBox.shrink(),
     child: widget.child,
   );

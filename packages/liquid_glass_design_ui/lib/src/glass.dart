@@ -301,6 +301,11 @@ RenderBox? glassPageOf(RenderObject glass) {
   return null;
 }
 
+/// Whether [a] and [b] lie on one page of glass, or both on none.
+bool sameGlassPage(BuildContext a, BuildContext b) =>
+    a.findAncestorRenderObjectOfType<_RenderGlassScope>() ==
+    b.findAncestorRenderObjectOfType<_RenderGlassScope>();
+
 /// [grown] kept inside [room], the page 4 points in from its edges, or no further out than [rest] lies, all three in the same points:
 /// glass of a style that moves in its own way stays on the screen however a finger grows or pulls it, slowing over its last 6 points
 /// before it stops (our own rule). Apple's glass moves as measured.
@@ -468,6 +473,7 @@ class Glass extends StatefulWidget {
     this.from,
     this.union,
     @internal this.name,
+    @internal this.face,
     this.tail,
     this.child,
   });
@@ -521,6 +527,11 @@ class Glass extends StatefulWidget {
   /// The key it goes by in its group where that isn't its own: a [GlassButton]'s.
   @internal
   final Key? name;
+
+  /// Off glass ([GlassSettings.glass]), what it is filled with instead of the colours of glass, with no rim and no shadow: a [GlassButton]'s
+  /// own face, or nothing where the button draws its face itself.
+  @internal
+  final Color? face;
 
   /// Its tail, if any, which comes out of its box. It is read when the glass is painted, so it can be set where the glass is laid out.
   ///
@@ -612,6 +623,7 @@ class _GlassState extends State<Glass> with TickerProviderStateMixin {
           widget.tint,
           null,
           widget.fade,
+          widget.face,
         ),
         before = _look;
     _look = look;
@@ -1295,6 +1307,7 @@ class _RenderGlass extends RenderProxyBox implements GlassSourceBox {
       thin: look.thin,
       glass: look.glass,
       amount: look.amount,
+      face: look.face,
       thickest: _drop?.thick,
     );
     layer

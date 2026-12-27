@@ -467,10 +467,10 @@ void main() {
   });
 
   testWidgets(
-    'on a button that is not glass the words and the sign read well, in light and dark mode, on a grey page and over a photograph',
+    "on a button that is not glass the words and the sign read as on Apple's bordered button, the same over a photograph as on a grey page",
     (t) async {
       await ready(t);
-      final low = <String>[];
+      final reads = <String, double>{};
       for (final brightness in Brightness.values) {
         for (final (ground, over) in [
           ('grey', const SizedBox.expand()),
@@ -497,14 +497,21 @@ void main() {
           );
           await t.pumpAndSettle();
           for (final words in ['Share', '+']) {
-            final reads = await _reads(t, find.text(words));
-            if (reads < 4.5) {
-              low.add('${brightness.name} $ground $words: $reads');
-            }
+            reads['${brightness.name} $ground $words'] = await _reads(
+              t,
+              find.text(words),
+            );
           }
         }
       }
-      expect(low, isEmpty);
+      for (final brightness in Brightness.values) {
+        for (final words in ['Share', '+']) {
+          final reason = '${brightness.name} $words',
+              grey = reads['${brightness.name} grey $words']!,
+              photo = reads['${brightness.name} photograph $words']!;
+          expect(photo, closeTo(grey, .02), reason: reason);
+        }
+      }
     },
   );
 
@@ -556,7 +563,7 @@ void main() {
   );
 
   testWidgets(
-    "a bar's button in a colour of its own keeps it off glass, flat, and its sign reads on it",
+    "a bar's button in a colour of its own keeps it off glass, flat, opaque and as deep as it is, with its sign white on it",
     (t) async {
       await ready(t);
       final low = <String>[];
@@ -593,7 +600,14 @@ void main() {
                 (math.max(disc, sheet) + .05) / (math.min(disc, sheet) + .05),
             reads = await _reads(t, find.text('+'));
         if (apart < 3) low.add('${brightness.name} disc on the sheet: $apart');
-        if (reads < 4.5) low.add('${brightness.name} sign on the disc: $reads');
+        // White on the app's own blue reads at 3.5:1, as on Apple's.
+        if (reads < 3.4) low.add('${brightness.name} sign on the disc: $reads');
+        final colour = seen.colour(group.centerRight - const Offset(6, 0));
+        if ((colour[0] - 0).abs() > 1 ||
+            (colour[1] - 136).abs() > 1 ||
+            (colour[2] - 255).abs() > 1) {
+          low.add('${brightness.name} disc: $colour, not the app\'s own blue');
+        }
       }
       expect(low, isEmpty);
     },

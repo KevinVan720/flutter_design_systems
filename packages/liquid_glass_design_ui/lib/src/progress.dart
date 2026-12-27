@@ -5,13 +5,20 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawButton, RawMeter, RawPartWords, RawWidgetsLocalizations;
+    show
+        RawButton,
+        RawChartFormat,
+        RawMeter,
+        RawMeterPart,
+        RawPartWords,
+        RawWidgetsLocalizations;
 
 import 'built_in_words.dart';
 import 'endless.dart';
 import 'faint.dart';
 import 'glass.dart';
 import 'hover.dart';
+import 'parts_meter.dart';
 import 'press_reach.dart';
 import 'ring.dart';
 import 'run.dart';
@@ -95,7 +102,8 @@ Widget _words(Widget child, double size, Color color) => DefaultTextStyle.merge(
   child: child,
 );
 
-String _percent(double share) => '${(share * 100).round()}%';
+String _percent(BuildContext context, double share) =>
+    RawWidgetsLocalizations.of(context).formatPercent(share);
 
 /// A bar that fills as a task goes on, as iOS shows a ProgressView.
 ///
@@ -179,7 +187,9 @@ class _GlassProgressBarState extends State<GlassProgressBar>
       builder: (context, dark, strong) => Semantics(
         container: true,
         label: widget.semanticLabel,
-        value: widget.valueLabel == null ? _percent(widget.value) : null,
+        value: widget.valueLabel == null
+            ? _percent(context, widget.value)
+            : null,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -708,7 +718,9 @@ class _GlassGaugeState extends State<GlassGauge>
         return Semantics(
           container: true,
           label: widget.semanticLabel,
-          value: widget.valueLabel == null ? _percent(_share(widget)) : null,
+          value: widget.valueLabel == null
+              ? _percent(context, _share(widget))
+              : null,
           child: body,
         );
       },
@@ -1141,6 +1153,48 @@ class GlassMeter extends StatefulWidget {
     this.brightness,
   }) : assert(min < max);
 
+  /// A meter whose level has several [parts], each in a colour of its own: what fills a phone, where a budget goes.
+  ///
+  /// ```dart
+  /// GlassMeter.parts(
+  ///   semanticLabel: 'Storage',
+  ///   parts: const [RawMeterPart('Apps', 62), RawMeterPart('Photos', 61), RawMeterPart('Messages', 15)],
+  ///   total: 256,
+  ///   freeLabel: 'Free',
+  ///   formatValue: (value) => '${value.round()} GB',
+  ///   label: const Text('iPhone'),
+  ///   valueLabel: const Text('138 GB of 256 GB used'),
+  /// )
+  /// ```
+  ///
+  /// It is the bar of an iPhone's storage: the parts side by side, 21 high, their names under it ([legend]), and in what is left how much
+  /// that is. With a Mac's sizes ([GlassSizes]) it is the Finder's for a phone that is plugged in. A part has the colour the app gives it,
+  /// or one of the system's in turn.
+  ///
+  /// A pointer over a part or its name, a tap or a finger along the bar picks it: a callout of glass over it says its name and how much it
+  /// takes, and on a phone and an iPad the others stand back. [onActivePartChanged] hears which, by its place in [parts], or [parts]' length
+  /// for what is free, or null. For the keyboard it is one stop: the arrows go from part to part. A screen reader hears [semanticLabel] and
+  /// every part with its share.
+  ///
+  /// The whole is [total], or the parts together where they are more. [freeLabel] names what is left, which makes it a part to pick as well.
+  /// New values slide there; where nothing may move they are there at once.
+  const factory GlassMeter.parts({
+    Key? key,
+    required List<RawMeterPart> parts,
+    required String semanticLabel,
+    double? total,
+    String? freeLabel,
+    RawChartFormat? formatValue,
+    GlassMeterLegend legend,
+    ValueChanged<int?>? onActivePartChanged,
+    FocusNode? focusNode,
+    bool autofocus,
+    Widget? label,
+    Widget? valueLabel,
+    Widget? caption,
+    Brightness? brightness,
+  }) = PartsMeter;
+
   /// The level, from [min] to [max] (held between them).
   final double value;
 
@@ -1180,6 +1234,8 @@ class GlassMeter extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    // Its parts are its value.
+    if (this is PartsMeter) return;
     properties
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('min', min, defaultValue: 0.0))

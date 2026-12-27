@@ -1,4 +1,4 @@
-import 'package:hyper_ui/hyper_ui.dart';
+import 'package:hyper_design_ui/hyper_design_ui.dart';
 
 // Beside each other while they have room, else under each other.
 class ReadWeeklyFigures extends StatelessWidget {

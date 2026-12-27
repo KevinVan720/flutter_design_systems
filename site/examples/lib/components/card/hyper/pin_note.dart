@@ -1,4 +1,4 @@
-import 'package:hyper_ui/hyper_ui.dart';
+import 'package:hyper_design_ui/hyper_design_ui.dart';
 
 // A picture of the app's own: here the colours of an evening sky.
 const evening = HyperBackdrop(

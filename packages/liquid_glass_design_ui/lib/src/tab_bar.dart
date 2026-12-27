@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart'
 
 import 'bar.dart'
     show SidebarGlyph, SplitBarScope, StripMark, StripSource, StripWords;
+import 'bar_flight.dart' show BarTabs;
 import 'built_in_words.dart';
 import 'choice.dart';
 import 'concentric.dart';
@@ -61,6 +62,31 @@ class GlassTab {
 ///   index: tab,
 ///   onChanged: (i) => setState(() => tab = i),
 ///   tabs: const [GlassTab(label: 'Today', icon: Icon(Symbols.home)), GlassTab(label: 'Search', icon: Icon(Symbols.search))],
+/// )
+/// ```
+///
+/// Where a bar along the bottom lies says which pages have it, as on iOS. On a page, it goes as a [GlassPageRoute] comes over that page: it
+/// stays in its place and fades, and it is there again as soon as that page sets off back or a finger takes it. Where the opened page has the
+/// same bar too, it stands still over both.
+///
+/// To keep one bar on all pages, lay it over a [Navigator] of theirs. The pages pass under it, and what they open, a menu or a sheet, goes over
+/// it:
+///
+/// ```dart
+/// Stack(
+///   children: [
+///     Navigator(
+///       // Those that are open, a List<GlassPage<void>>, over the tab's own.
+///       pages: [GlassPage(key: const ValueKey('tab'), child: places[tab]), ...opened],
+///       onDidRemovePage: (page) => opened.removeWhere((it) => it.key == page.key),
+///     ),
+///     Positioned(
+///       left: 21,
+///       right: 21,
+///       bottom: 21,
+///       child: GlassTabBar(index: tab, onChanged: (i) => setState(() => tab = i), tabs: tabs),
+///     ),
+///   ],
 /// )
 /// ```
 class GlassTabBar extends StatelessWidget {
@@ -496,13 +522,17 @@ class GlassTabBar extends StatelessWidget {
       child: _body(context, index, choose, dark),
     );
     if (compact) {
-      return Center(
-        heightFactor: 1,
-        child: SizedBox(width: _compactWidth(context), child: glass),
+      return BarTabs(
+        child: Center(
+          heightFactor: 1,
+          child: SizedBox(width: _compactWidth(context), child: glass),
+        ),
       );
     }
     // The sidebar of tabs that comes over the page under 1,024 points grows out of a strip's glass, and goes back into it.
-    return _strip ? StripMark(kind: kind, tint: tint, child: glass) : glass;
+    return _strip
+        ? StripMark(kind: kind, tint: tint, child: glass)
+        : BarTabs(child: glass);
   }
 
   // What lies on the glass of a bar along the bottom or a strip, the tab [at] on the mark.
@@ -1888,7 +1918,7 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
             n = bar.tabs.length + (_inBar ? 1 : 0),
             place = rtl ? n - 1 - shown : shown;
         // One group: where pieces cross on their way, their glass runs together, as Apple's does.
-        return RepaintBoundary(
+        return BarTabs(
           child: GlassGroup.melting(
             melt: 4,
             child: CustomMultiChildLayout(

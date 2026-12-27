@@ -37,3 +37,6 @@ flutter:
           weight: 500
         - asset: assets/IBMPlexSans-600.ttf
           weight: 600
+    - family: Plex Mono
+      fonts:
+        - asset: assets/IBMPlexMono-400.ttf
