@@ -4,7 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../icons/icons.dart';
+import '../light/face.dart';
+import '../light/surface.dart';
 import '../light/touch.dart';
+import '../theme/effects.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'choices.dart';
@@ -25,7 +29,8 @@ typedef BacklitDataTableController<R> = RawDataTableController<R>;
 /// A table that sorts by its headings and whose rows can be chosen.
 ///
 /// Rows that are chosen stand a step out of the wall; the light is only in
-/// their boxes. Where the columns have no room, the table goes sideways.
+/// their boxes. A row with something inside ([detailBuilder]) opens into the wall
+/// below it. Where the columns have no room, the table goes sideways.
 ///
 /// ```dart
 /// BacklitDataTable<Item>(
@@ -46,6 +51,7 @@ class BacklitDataTable<R> extends StatelessWidget {
     required this.cellBuilder,
     this.selectable = true,
     this.onActivate,
+    this.detailBuilder,
     this.flexOf,
     this.selectAllLabel,
     this.style,
@@ -68,6 +74,11 @@ class BacklitDataTable<R> extends StatelessWidget {
   /// Called with a row that is opened: by Enter, or a double tap.
   final ValueChanged<R>? onActivate;
 
+  /// What is inside a row; null for a row with nothing inside. The arrow at the
+  /// row's start, or the right and left arrow keys, open it below the row. The
+  /// [controller] knows which rows are open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
+
   /// A column's share of the width; 1 for each when null.
   final int Function(BacklitDataColumn<R> column)? flexOf;
 
@@ -79,7 +90,11 @@ class BacklitDataTable<R> extends StatelessWidget {
   /// light, the cells' words and padding, and the cursor.
   final BacklitStyle? style;
 
-  static const double _box = 48;
+  static const double _box = 48, _arrow = 44;
+
+  // What stands before the first column.
+  double get _before =>
+      (selectable ? _box : 0) + (detailBuilder == null ? 0 : _arrow);
 
   int _flex(BacklitDataColumn<R> column) => flexOf?.call(column) ?? 1;
 
@@ -103,7 +118,7 @@ class BacklitDataTable<R> extends StatelessWidget {
       least = math.max(least, need * all / _flex(column));
     }
     painter.dispose();
-    return least + (selectable ? _box : 0);
+    return least + _before;
   }
 
   Widget _across(List<Widget> cells) => Row(
@@ -122,7 +137,7 @@ class BacklitDataTable<R> extends StatelessWidget {
       fontVariations: const [FontVariation.weight(500)],
     );
     // Tab goes through the box and the headings, then the rows.
-    final table = FocusTraversalGroup(
+    Widget table({double? inView}) => FocusTraversalGroup(
       policy: WidgetOrderTraversalPolicy(
         requestFocusCallback: FocusTraversalGroup.maybeOf(context)
             ?.requestFocusCallback,
@@ -133,6 +148,14 @@ class BacklitDataTable<R> extends StatelessWidget {
           controller: controller,
           selectable: selectable,
           onActivate: onActivate,
+          detailBuilder: detailBuilder,
+          viewportWidth: inView,
+          motion: const RawMotion.timed(
+            duration: Duration(milliseconds: 220),
+            curve: Cubic(0.2, 0.7, 0.2, 1),
+          ),
+          detailRowBuilder: (context, row, detail, animation) =>
+              _detail(context, layers, detail, animation),
           mouseCursor: BacklitPart.cursor(layers),
           headerRowBuilder: (context, cells) => DecoratedBox(
             decoration: BoxDecoration(
@@ -140,6 +163,7 @@ class BacklitDataTable<R> extends StatelessWidget {
             ),
             child: Row(
               children: [
+                if (detailBuilder != null) const SizedBox(width: _arrow),
                 if (selectable)
                   SizedBox(
                     width: _box,
@@ -213,6 +237,17 @@ class BacklitDataTable<R> extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
+                        if (detailBuilder != null)
+                          SizedBox(
+                            width: _arrow,
+                            child: switch (row.toggleExpanded) {
+                              null => null,
+                              final toggle => _RowArrow(
+                                isOpen: row.isExpanded,
+                                onTap: toggle,
+                              ),
+                            },
+                          ),
                         if (selectable)
                           SizedBox(
                             width: _box,
@@ -245,12 +280,48 @@ class BacklitDataTable<R> extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final least = _least(context, head);
-        if (box.maxWidth >= least) return table;
+        if (box.maxWidth >= least) return table();
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: SizedBox(width: least, child: table),
+          child: SizedBox(
+            width: least,
+            child: table(inView: box.maxWidth),
+          ),
         );
       },
+    );
+  }
+
+  // What is inside a row lies in an opening under it, from the row's words on.
+  Widget _detail(
+    BuildContext context,
+    List<BacklitStyle?> layers,
+    Widget detail,
+    Animation<double> animation,
+  ) {
+    final part = BacklitPart(context, layers, const {});
+    final c = part.colors;
+    return SizeTransition(
+      sizeFactor: animation,
+      alignment: Alignment.topCenter,
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(start: _before, top: 3, bottom: 6),
+        child: BacklitSurface(
+          isWall: true,
+          effects: part.effects,
+          face: BacklitFace.opening(fill: c.open, radius: 16, touch: 0),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: SizedBox(
+              width: double.infinity,
+              child: DefaultTextStyle(
+                style: part.text(part.theme.textTheme.body, part.ink(c.ink)),
+                child: detail,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -321,8 +392,84 @@ class BacklitDataTable<R> extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
+      ..add(ObjectFlagProperty.has('detailBuilder', detailBuilder))
       ..add(
         DiagnosticsProperty<BacklitStyle>('style', style, defaultValue: null),
       );
+  }
+}
+
+// The arrow at a row's start, which turns down as the row opens: a small panel
+// under a pointer, no light of its own. The row says whether it is open, and
+// opens by the arrow keys.
+class _RowArrow extends StatefulWidget {
+  const _RowArrow({required this.isOpen, required this.onTap});
+
+  final bool isOpen;
+  final VoidCallback onTap;
+
+  @override
+  State<_RowArrow> createState() => _RowArrowState();
+}
+
+class _RowArrowState extends State<_RowArrow> {
+  bool _over = false, _down = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = BacklitTheme.of(context);
+    final c = theme.colors;
+    final turn = Directionality.of(context) == TextDirection.rtl ? -0.25 : 0.25;
+    return ExcludeSemantics(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _over = true),
+        onExit: (_) => setState(() => _over = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => setState(() => _down = true),
+          onTapUp: (_) => setState(() => _down = false),
+          onTapCancel: () => setState(() => _down = false),
+          onTap: widget.onTap,
+          child: SizedBox(
+            height: 44,
+            child: Center(
+              child: BacklitSurface(
+                effects: BacklitEffects.plain,
+                face: BacklitFace(
+                  fill: _down
+                      ? Color.lerp(c.raisedOver, c.ink, 0.12)!
+                      : c.raisedOver,
+                  radius: 14,
+                  touch: 0,
+                  opacity: _over || _down ? 1 : 0,
+                ),
+                child: SizedBox.square(
+                  dimension: 28,
+                  child: AnimatedRotation(
+                    turns: widget.isOpen ? turn : 0,
+                    duration: RawMotion.durationOf(
+                      const RawMotion.timed(
+                        duration: Duration(milliseconds: 180),
+                      ),
+                      mode: RawMotionScope.of(context),
+                    ),
+                    curve: Curves.easeOutCubic,
+                    child: BacklitIcon(
+                      BacklitIcons.chevronEnd,
+                      size: MediaQuery.textScalerOf(context)
+                          .scale(17)
+                          .clamp(17, 24),
+                      applyTextScaling: false,
+                      color: c.inkMuted,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

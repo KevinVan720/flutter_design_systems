@@ -45,6 +45,7 @@ class _OwnedState<C extends ChangeNotifier> extends State<_Owned<C>> {
 
 /// Each part by its name, as an app writes it.
 final Map<String, Widget Function()> everyPart = {
+  ..._largeParts,
   'buttons': () => const Wrap(
     spacing: 8,
     runSpacing: 8,
@@ -562,4 +563,98 @@ final Map<String, Widget Function()> everyPart = {
     ],
   ),
   'key': () => const BacklitKbd('Esc'),
+};
+
+Widget _picture(BuildContext context) =>
+    const ColoredBox(color: Color(0xFFB05A3C));
+
+const _pictures = [
+  RawViewerImage.builder(
+    _picture,
+    size: Size(1200, 800),
+    title: 'The old studio',
+  ),
+  RawViewerImage.builder(
+    _picture,
+    size: Size(1200, 800),
+    title: 'The new studio',
+  ),
+];
+
+// The parts that hold a piece of work: the large ones.
+final Map<String, Widget Function()> _largeParts = {
+  'slide to confirm': () =>
+      const BacklitSlideToConfirm(label: 'Slide to pay', onConfirm: none),
+  'hold to confirm': () => const BacklitHoldToConfirm(
+    label: 'Hold to delete',
+    isDestructiveAction: true,
+    onConfirm: none,
+  ),
+  'mentions': () => _Owned<RawMentionsController>(
+    create: () => RawMentionsController(
+      text: '@Ana Lee can look at it',
+      mentions: const [RawMention(start: 0, text: '@Ana Lee')],
+    ),
+    builder: (note) => BacklitMentions(
+      triggers: const [
+        RawMentionTrigger(
+          '@',
+          label: 'People',
+          options: [RawMentionOption('@Ana Lee')],
+        ),
+      ],
+      child: BacklitTextField(labelText: 'Comment', controller: note),
+    ),
+  ),
+  'suggested text': () => _Owned<TextEditingController>(
+    create: () => TextEditingController(text: 'Thank you'),
+    builder: (reply) => BacklitTextField(
+      labelText: 'Reply',
+      controller: reply,
+      suggestion: ' for the photos.',
+    ),
+  ),
+  'small picture': () => const SizedBox(
+    width: 160,
+    height: 110,
+    child: BacklitThumbnail(images: _pictures, index: 0),
+  ),
+  'board': () => SizedBox(
+    height: 420,
+    child: BacklitBoard<String>(
+      columns: const [
+        RawBoardColumn(
+          id: 'todo',
+          label: 'To do',
+          items: ['Write the text', 'Book a room'],
+        ),
+        RawBoardColumn(id: 'done', label: 'Done', items: ['Order paper']),
+      ],
+      labelOf: (item) => item,
+      onMove: (move) {},
+      itemBuilder: (context, item) => Text(item),
+    ),
+  ),
+  'data table with more': () => _Owned<BacklitDataTableController<String>>(
+    create: () => BacklitDataTableController(
+      rows: const ['Ink', 'Paper'],
+      rowKey: (item) => item,
+      columns: const [BacklitDataColumn(id: 'item', label: 'Item')],
+    )..toggleExpanded('Ink'),
+    builder: (stock) => BacklitDataTable(
+      controller: stock,
+      cellBuilder: (context, item, column) => Text(item),
+      detailBuilder: (context, item) => Text('$item is on its way.'),
+    ),
+  ),
+  'meter of parts': () => const BacklitMeter.parts(
+    [
+      RawMeterPart('Photos', 84),
+      RawMeterPart('Videos', 61),
+      RawMeterPart('Other', 9),
+    ],
+    total: 256,
+    freeLabel: 'Free',
+    semanticLabel: 'Storage',
+  ),
 };

@@ -379,6 +379,14 @@ final Map<String, _Part> _parts = {
     (style) => BacklitSoundBars.recording(0.7, style: style),
     (theme, style) => theme.copyWith(soundBarsStyle: style),
   ),
+  'slide to confirm': (
+    (style) => BacklitSlideToConfirm(
+      style: style,
+      label: 'Slide to pay',
+      onConfirm: _none,
+    ),
+    (theme, style) => theme.copyWith(confirmStyle: style),
+  ),
   'work mark': (
     (style) => BacklitWorkMark(style: style, state: RawWorkState.working),
     (theme, style) => theme.copyWith(workMarkStyle: style),

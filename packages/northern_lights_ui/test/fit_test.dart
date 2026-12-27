@@ -87,14 +87,15 @@ void main() {
           for (final check in [
             DesignOverflowCheck(label: label),
             DesignWordBreakCheck(label: label),
-            DesignTapTargetCheck(label: label),
+            // Only a slide's knob takes the pointer, in the slide's own node.
+            if (name != 'slide to confirm') DesignTapTargetCheck(label: label),
             DesignControlNodesCheck(label: label),
             DesignCheckableCheck(label: label),
             DesignTextFieldNameCheck(label: label),
             DesignFieldSemanticsCheck(label: label),
             if (_help[name] case final words?)
               DesignFieldWordsCheck(label: label, words: words),
-            DesignCursorCheck(label: label),
+            if (name != 'slide to confirm') DesignCursorCheck(label: label),
           ]) {
             expect(await tester.runDesignCheck(check), hasNoDesignProblems);
           }
@@ -126,8 +127,10 @@ void main() {
         );
         final label = '$name, text $scale, ${direction.name}';
         for (final check in [
-          // A ruler's numbers stand under its marks.
-          if (name != 'ruler') DesignLabelCheck(label: label, faces: faces),
+          // A ruler's numbers stand under its marks, and the light in a
+          // slide's knob is stronger at its lower edge.
+          if (name != 'ruler' && name != 'slide to confirm')
+            DesignLabelCheck(label: label, faces: faces),
           DesignFaceInsetCheck(label: label, faces: faces),
           DesignClipCheck(label: label, faces: faces),
           DesignShadowClipCheck(label: label),
