@@ -10,12 +10,13 @@ import '../theme/theme.dart';
 import 'action_button.dart';
 import 'common.dart';
 
-// A sheet comes up in a quarter of a second and leaves a little faster.
+// A sheet comes up in a quarter of a second and leaves a little faster. A
+// finger may turn it on its way, so it runs as the spring that takes as long.
 const RawMotion _motion = RawMotion.timed(
   duration: Duration(milliseconds: 250),
-  reverseDuration: Duration(milliseconds: 200),
-  curve: spectrumEaseOut,
-  reverseCurve: spectrumEaseIn,
+);
+const RawMotion _closeMotion = RawMotion.timed(
+  duration: Duration(milliseconds: 200),
 );
 
 // The grip at a bottom sheet's top: darker while a finger or a pointer holds
@@ -258,7 +259,7 @@ Future<T?> showSpectrumBottomSheet<T>({
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       motion: _motion,
-      closeMotion: _motion,
+      closeMotion: _closeMotion,
       coversNavigationBar: true,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
@@ -395,6 +396,7 @@ Future<T?> showSpectrumSideSheet<T>({
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: _motion,
+      closeMotion: _closeMotion,
       edge: edge,
       width: width,
       barrierDismissible: barrierDismissible,
