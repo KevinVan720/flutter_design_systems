@@ -341,6 +341,88 @@ void main() {
       }
     }
   });
+
+  group('RawRefreshIndicator', () {
+    var times = 0;
+    Widget refresh(Widget child) => harness(
+      Center(
+        child: SizedBox.square(
+          dimension: 300,
+          child: RawRefreshIndicator(
+            onRefresh: () async => times++,
+            indicatorBuilder: (_, _) => const SizedBox(),
+            child: child,
+          ),
+        ),
+      ),
+    );
+    setUp(() => times = 0);
+
+    for (final physics in const <ScrollPhysics>[
+      ClampingScrollPhysics(),
+      BouncingScrollPhysics(),
+    ]) {
+      testWidgets('a reversed list refreshes at its top, '
+          '${physics.runtimeType}', (tester) async {
+        for (final (isAtTop, by, expected) in [
+          (true, 250.0, 1),
+          (true, -250.0, 0),
+          (false, -250.0, 0),
+          (false, 100.0, 0),
+        ]) {
+          times = 0;
+          final controller = ScrollController();
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(
+            refresh(
+              ListView(
+                controller: controller,
+                reverse: true,
+                physics: physics,
+                children: [
+                  for (var i = 0; i < 20; i++)
+                    SizedBox(height: 40, child: Text('$i')),
+                ],
+              ),
+            ),
+          );
+          if (isAtTop) {
+            controller.jumpTo(controller.position.maxScrollExtent);
+          }
+          await tester.pump();
+          await tester.timedDrag(
+            find.byType(ListView),
+            Offset(0, by),
+            const Duration(milliseconds: 500),
+          );
+          await tester.pumpAndSettle();
+          expect(times, expected, reason: 'at the top: $isAtTop, by $by');
+          controller.dispose();
+        }
+      });
+    }
+
+    testWidgets('a page with little in it fills its room and refreshes from '
+        'below its content', (tester) async {
+      await tester.pumpWidget(
+        refresh(
+          const SingleChildScrollView(
+            physics: AlwaysScrollableScrollPhysics(),
+            child: SizedBox(width: 100, height: 50),
+          ),
+        ),
+      );
+      final page = tester.getRect(find.byType(Scrollable));
+      expect(page.size, const Size(300, 300));
+      await tester.timedDragFrom(
+        page.center,
+        const Offset(0, 140),
+        const Duration(milliseconds: 500),
+      );
+      await tester.pumpAndSettle();
+      expect(times, 1);
+    });
+  });
 }
 
 class _Item extends StatefulWidget {
