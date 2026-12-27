@@ -8,6 +8,8 @@
   fetched a font for them.
 - A menu, a popover and a command list open and close in One UI's own time: 230 ms and 140 ms. They were there sooner,
   and took as long to go as to come.
+- A `OneTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
+  once.
 
 ## 0.2.0
 

@@ -127,13 +127,27 @@ class SpectrumTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: spectrumOpeningMotion,
       barrierBuilder: (context, hole, radius) => SpectrumTheme(
         data: theme,
         child: _Dim(hole: hole, radius: radius, style: style),
       ),
       cardBuilder: (context, details) => SpectrumTheme(
         data: theme,
-        child: _Card(step: steps[details.step], details: details, style: style),
+        child: Builder(
+          builder: (context) => SpectrumOpening(
+            animation: details.animation,
+            from: spectrumOpensAt(
+              details.side ?? RawPopoverSide.below,
+              Directionality.of(context),
+            ),
+            child: _Card(
+              step: steps[details.step],
+              details: details,
+              style: style,
+            ),
+          ),
+        ),
       ),
       child: child,
     );

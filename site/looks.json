@@ -260,6 +260,10 @@
       "quiet": "Quiet",
       "plain": "Plain"
     },
+    "styleLines": {
+      "quiet": "The lamps turned down: less light, and closer to the edge.",
+      "plain": "The lamps switched off: the same parts with no light behind them."
+    },
     "paletteOptions": [
       {
         "id": "daylight",
@@ -517,6 +521,11 @@
       "g10": "Gray 10",
       "g90": "Gray 90",
       "g100": "Gray 100"
+    },
+    "styleLines": {
+      "g10": "Carbon’s Gray 10: white cards on a light grey page.",
+      "g90": "Carbon’s Gray 90: a dark grey page with lighter cards.",
+      "g100": "Carbon’s Gray 100: the darkest page."
     },
     "stylePairs": {
       "default": [
@@ -1115,6 +1124,13 @@
       "editorial": "Editorial",
       "square": "Square"
     },
+    "styleLines": {
+      "desktop": "At home on Windows: its own typeface, a deeper blue, tighter corners and compact controls.",
+      "portal": "A customer’s portal in the brand’s green: corners twice as round, roomy controls and filled icons.",
+      "desk": "Tables all day: indigo, compact controls, small corners, a flat page and no motion.",
+      "editorial": "For long reading: larger type, more space, smooth corners and one deep red.",
+      "square": "A hard-edged tool: no rounding anywhere, heavier lines, plum and filled icons."
+    },
     "paletteOptions": [
       {
         "id": "lapis",
@@ -1321,6 +1337,13 @@
       "tidepool": "Tidepool",
       "matte": "Matte"
     },
+    "styleLines": {
+      "parlour": "A front parlour: plum on cream, smaller corners and a deeper relief.",
+      "toybox": "A toy box: raspberry candy, the tallest and roundest keys, heavy words.",
+      "instrument": "A measuring instrument: steel blue on brushed metal, low keys and tight corners.",
+      "tidepool": "A tide pool: clear blue candy with full corners on a pinstriped page.",
+      "matte": "Unglazed clay: a dull warm brown on linen, a low relief and lighter words."
+    },
     "paletteOptions": [
       {
         "id": "jade",
@@ -1400,11 +1423,11 @@
       "GlossWell": "gloss_ui/GlossWell-class.html"
     },
     "recipeSources": {
-      "parlour": "porcelain.dart#porcelainEdition",
-      "toybox": "porcelain.dart#porcelainEdition",
-      "instrument": "porcelain.dart#porcelainEdition",
-      "tidepool": "porcelain.dart#porcelainEdition",
-      "matte": "porcelain.dart#porcelainEdition"
+      "parlour": "porcelain.dart#parlourEdition",
+      "toybox": "porcelain.dart#toyboxEdition",
+      "instrument": "porcelain.dart#instrumentEdition",
+      "tidepool": "porcelain.dart#tidepoolEdition",
+      "matte": "porcelain.dart#matteEdition"
     }
   },
   "hologram": {
@@ -1530,6 +1553,11 @@
       "compact": "Compact",
       "square": "Square",
       "tint": "Tint"
+    },
+    "styleLines": {
+      "compact": "Corners half as round, compact controls and a bar that stays in its place.",
+      "square": "Black and white with no corner rounded, solid bars and no glass.",
+      "tint": "The page in the accent’s own colour, under white cards with rounder corners."
     },
     "paletteOptions": [
       {
@@ -2002,11 +2030,35 @@
       "ice": "Ice",
       "soap": "Soap bubble"
     },
+    "styleLines": {
+      "ice": "Milky and matt, so that nothing behind the glass keeps an edge.",
+      "soap": "Thin and clear, with a film’s colours along the rim while it is pressed."
+    },
     "stylesPicture": {
       "day": "liquid-glass-styles-day.webp",
       "night": "liquid-glass-styles-night.webp",
       "width": 2000,
       "height": 824,
+      "cards": [
+        [
+          23,
+          23,
+          630,
+          778
+        ],
+        [
+          685,
+          23,
+          630,
+          778
+        ],
+        [
+          1347,
+          23,
+          630,
+          778
+        ]
+      ],
       "alt": "Liquid Glass in Default and its two styles, Ice and Soap bubble, each over the same photograph",
       "caption": "Default and the two styles side by side: a segmented control, buttons, a slider, a switch, two drops and a tab bar over the same photograph."
     },
@@ -2220,7 +2272,8 @@
       "bento": "Bento",
       "magazine": "Magazine",
       "flip_phone": "Flip phone",
-      "dairy": "Dairy"
+      "dairy": "Dairy",
+      "merge": "Merge"
     },
     "styleCredits": {
       "bento": {
@@ -2241,6 +2294,11 @@
       "dairy": {
         "after": "Astryx’s Butter theme",
         "url": "https://astryx.atmeta.com",
+        "licence": "MIT"
+      },
+      "merge": {
+        "after": "GitHub Primer",
+        "url": "https://primer.style",
         "licence": "MIT"
       }
     },
@@ -2460,6 +2518,32 @@
             "#231a14"
           ]
         }
+      ],
+      "merge": [
+        {
+          "id": "merge_colour_blind",
+          "name": "Colour-blind",
+          "day": [
+            "#0969da",
+            "#ffffff"
+          ],
+          "night": [
+            "#1f6feb",
+            "#0d1117"
+          ]
+        },
+        {
+          "id": "merge_contrast",
+          "name": "High contrast",
+          "day": [
+            "#055d20",
+            "#ffffff"
+          ],
+          "night": [
+            "#006222",
+            "#010409"
+          ]
+        }
       ]
     },
     "parts": {
@@ -2472,7 +2556,8 @@
       "bento": "minimal_presets.dart#bentoStyle",
       "magazine": "minimal_presets.dart#magazineStyle",
       "flip_phone": "minimal_presets.dart#flipPhoneStyle",
-      "dairy": "minimal_presets.dart#dairyStyle"
+      "dairy": "minimal_presets.dart#dairyStyle",
+      "merge": "minimal_presets.dart#mergeStyle"
     }
   },
   "neumorphism": {
@@ -2594,6 +2679,11 @@
       "line": "Line",
       "plain": "Plain"
     },
+    "styleLines": {
+      "quiet": "A hazy night: half the light, no curtains and little drift.",
+      "line": "Light in the line alone, with nothing rising from it.",
+      "plain": "A night without lights."
+    },
     "paletteOptions": [
       {
         "id": "boreal",
@@ -2708,6 +2798,10 @@
       "default": "Dots and slab",
       "plain": "Plain",
       "square": "Square"
+    },
+    "styleLines": {
+      "plain": "One plain typeface for the titles and the figures too.",
+      "square": "Corners of 4 px on every part, the buttons too."
     },
     "paletteOptions": [
       {
@@ -2837,6 +2931,9 @@
     "styles": {
       "default": "Default",
       "compact": "Compact"
+    },
+    "styleLines": {
+      "compact": "Smaller corners, titles without the room over them, and a bar that stays in its place."
     },
     "paletteOptions": [
       {
@@ -3596,6 +3693,9 @@
       "plain": "Plain",
       "brushed": "Brushed"
     },
+    "stylesAlike": [
+      "vivid"
+    ],
     "paletteOptions": [
       {
         "id": "streamline",

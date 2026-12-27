@@ -833,10 +833,22 @@ class ClayTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: RawMotion.spring(
+        dampingRatio: theme.motion.panelSpring.dampingRatio,
+        stiffness: theme.motion.panelSpring.stiffness,
+      ),
       barrierBuilder: (context, hole, radius) =>
           RawTourBarrier(hole: hole, radius: radius, color: c.scrim),
-      cardBuilder: (context, tour) =>
-          _TourCard(step: steps[tour.step], tour: tour),
+      // Opaque from its first frame, growing toward the target, as a menu does.
+      cardBuilder: (context, tour) => ScaleTransition(
+        scale: Tween<double>(begin: 0.96, end: 1).animate(tour.animation),
+        alignment:
+            (tour.side == RawPopoverSide.above
+                    ? AlignmentDirectional.bottomStart
+                    : AlignmentDirectional.topStart)
+                .resolve(Directionality.of(context)),
+        child: _TourCard(step: steps[tour.step], tour: tour),
+      ),
       child: child,
     );
   }

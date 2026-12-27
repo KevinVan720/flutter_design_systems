@@ -307,20 +307,24 @@ class _RawRovingFocusGroupState extends State<RawRovingFocusGroup> {
   }
 }
 
-// The group's move: enabled while one of its items has the focus.
+// The group's move: enabled while one of its items has the focus. A group
+// inside an item (a segmented button in a row) finds this one as the action
+// that overrides its own ([callingAction]), and keeps its own.
 class _MoveAction extends Action<RawRovingFocusIntent> {
   _MoveAction(this._group);
 
   final _RawRovingFocusGroupState _group;
 
-  @override
-  bool isEnabled(RawRovingFocusIntent intent) =>
-      _group.mounted &&
-      _group._focusedItem() != null &&
-      !_group._passesOn(intent.move);
+  bool get _isOwn => _group.mounted && _group._focusedItem() != null;
 
   @override
-  Object? invoke(RawRovingFocusIntent intent) => _group._moveFocus(intent.move);
+  bool isEnabled(RawRovingFocusIntent intent) => _isOwn
+      ? !_group._passesOn(intent.move)
+      : callingAction?.isEnabled(intent) ?? false;
+
+  @override
+  Object? invoke(RawRovingFocusIntent intent) =>
+      _isOwn ? _group._moveFocus(intent.move) : callingAction?.invoke(intent);
 }
 
 // Reading order inside the group, its items but one left out: Tab reaches

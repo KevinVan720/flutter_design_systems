@@ -12,6 +12,13 @@
   a button, whose tooltip has to go as the menu opens. It needs ui_core 3.18.0.
 - `testAvatarGroup` checks that a group is as wide as it asks for, and takes a group built on a `Wrap`.
 
+## 2.8.1
+
+### Fixed
+
+- `DesignListContentCheck` is right with Flutter 3.52 too, where a list builds ahead by a share of its height: it said that
+  a dialog or a sheet nearly as high as the screen builds every row. Its lists say themselves how far they build ahead.
+
 ## 2.8.0
 
 ### Added

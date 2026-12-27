@@ -24,6 +24,7 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:ui_core/ui_core.dart';
 
 import 'chrome.dart';
+import 'chrome_metrics.dart';
 import 'component_themes.dart';
 import 'controls.dart';
 
@@ -121,6 +122,12 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
     final opens = detailBuilder != null;
     final direction = Directionality.of(context);
     final opener = math.max(24.0, RetroDesktopReach.least(context));
+    // A finger needs its reach on a head and on a row, with or without a box.
+    final finger = BoxConstraints(
+      minHeight: RetroDesktopChromeMetrics.touchOf(context)
+          ? RetroDesktopReach.least(context)
+          : 0,
+    );
     // The first column stands close to the triangle, whose own room keeps the
     // two apart.
     EdgeInsetsDirectional across(
@@ -201,34 +208,37 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
         // the rule read as one face whose middle stood 11 px below the words.
         child: Padding(
           padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.px),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (opens) SizedBox(width: opener),
-                if (selectable)
-                  box(
-                    ListenableBuilder(
-                      listenable: controller,
-                      builder: (context, _) {
-                        final all = controller.pageSelection;
-                        return RetroDesktopCheckbox(
-                          semanticLabel:
-                              selectAllLabel ??
-                              RetroDesktopLocalizations.of(context)
-                                  .selectAllRows,
-                          value: all == RawDataTableSelection.all
-                              ? true
-                              : all == RawDataTableSelection.none
-                              ? false
-                              : null,
-                          onChanged: (_) => controller.togglePage(),
-                        );
-                      },
+          child: ConstrainedBox(
+            constraints: finger,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (opens) SizedBox(width: opener),
+                  if (selectable)
+                    box(
+                      ListenableBuilder(
+                        listenable: controller,
+                        builder: (context, _) {
+                          final all = controller.pageSelection;
+                          return RetroDesktopCheckbox(
+                            semanticLabel:
+                                selectAllLabel ??
+                                RetroDesktopLocalizations.of(context)
+                                    .selectAllRows,
+                            value: all == RawDataTableSelection.all
+                                ? true
+                                : all == RawDataTableSelection.none
+                                ? false
+                                : null,
+                            onChanged: (_) => controller.togglePage(),
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                for (final cell in cells) Expanded(child: cell),
-              ],
+                  for (final cell in cells) Expanded(child: cell),
+                ],
+              ),
             ),
           ),
         ),
@@ -314,24 +324,28 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
                 style: t.textTheme.body.copyWith(
                   color: lit ? c.onHighlight : c.text,
                 ),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (opens)
-                        RetroDesktopLitRow(lit: lit, child: triangle(row)),
-                      if (selectable)
-                        box(
-                          RetroDesktopCheckbox(
-                            semanticLabel:
-                                selectLabel ??
-                                RetroDesktopLocalizations.of(context).selectRow,
-                            value: row.selected,
-                            onChanged: (_) => row.toggle(),
+                child: ConstrainedBox(
+                  constraints: finger,
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (opens)
+                          RetroDesktopLitRow(lit: lit, child: triangle(row)),
+                        if (selectable)
+                          box(
+                            RetroDesktopCheckbox(
+                              semanticLabel:
+                                  selectLabel ??
+                                  RetroDesktopLocalizations.of(context)
+                                      .selectRow,
+                              value: row.selected,
+                              onChanged: (_) => row.toggle(),
+                            ),
                           ),
-                        ),
-                      for (final cell in cells) Expanded(child: cell),
-                    ],
+                        for (final cell in cells) Expanded(child: cell),
+                      ],
+                    ),
                   ),
                 ),
               ),

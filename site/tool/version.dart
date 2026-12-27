@@ -10,6 +10,7 @@ const pageFiles = [
   'stint.js',
   'home.js',
   'gallery.js',
+  'presets.js',
 ];
 
 /// A short name for the content of [file], another for every other content:

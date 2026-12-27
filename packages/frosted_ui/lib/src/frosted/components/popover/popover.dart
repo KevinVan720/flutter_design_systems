@@ -362,6 +362,7 @@ class FrostedTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
       barrierBuilder: (context, hole, radius) =>
           RawTourBarrier(hole: hole, radius: radius, color: t.materials.scrim),
       cardBuilder: (context, tour) =>
@@ -477,6 +478,8 @@ class _TourCard extends StatelessWidget {
         final width = box.maxWidth < _tourWidth ? box.maxWidth : _tourWidth;
         return FrostedPanel(
           width: width,
+          // The glass comes in as a popover's does, its blur with it.
+          presence: tour.animation,
           padding: const EdgeInsets.all(FrostedSpacing.s16),
           child: content,
         );

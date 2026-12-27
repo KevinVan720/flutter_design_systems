@@ -20,10 +20,9 @@ export 'package:ui_core/ui_core.dart'
     show RawChatRunPosition, RawChatStatus, RawStatValuePart;
 
 /// A dashboard figure pressed into the wall as a well: the label, the figure
-/// in the light prominent weight with tabular figures, the change and what it
-/// is measured against, an optional sparkline and a footnote. Named
-/// [NeumorphicStatTile]: [NeumorphicStat] is a figure of a [NeumorphicStats]
-/// row.
+/// in the light prominent weight, the change and what it is measured against,
+/// an optional sparkline and a footnote. Named [NeumorphicStatTile]:
+/// [NeumorphicStat] is a figure of a [NeumorphicStats] row.
 ///
 /// [delta] is the change's magnitude and [deltaUp] its direction; a sign
 /// already on [delta] is dropped. [deltaGood] owns the colour and defaults
@@ -123,7 +122,6 @@ class NeumorphicStatTile extends StatelessWidget {
       fontSize: 36,
       height: 40 / 36,
       color: c.text,
-      fontFeatures: const [FontFeature.tabularFigures()],
     );
     final unit = figure.copyWith(
       fontSize: figure.fontSize! * 0.6,

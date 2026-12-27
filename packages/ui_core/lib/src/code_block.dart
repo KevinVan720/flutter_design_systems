@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
 import 'internal/announce.dart';
+import 'internal/own_place.dart';
 import 'localizations.dart';
 import 'motion.dart';
 
@@ -246,7 +247,7 @@ class _SidewaysIntent extends Intent {
 class _RawCodeBlockState extends State<RawCodeBlock> {
   Timer? _copied;
 
-  final ScrollController _sideways = ScrollController();
+  late final ScrollController _sideways;
   late final RawFocusShown _focus = RawFocusShown((_) => setState(() {}));
 
   // Whether the lines are wider than their room.
@@ -254,6 +255,12 @@ class _RawCodeBlockState extends State<RawCodeBlock> {
 
   // How far a press of an arrow scrolls, as Flutter's own keys do.
   static const double _step = 50;
+
+  @override
+  void initState() {
+    super.initState();
+    _sideways = ScrollController(keepScrollOffset: keepsOwnPlace(context));
+  }
 
   bool _onMetrics(ScrollMetricsNotification notification) {
     final metrics = notification.metrics;

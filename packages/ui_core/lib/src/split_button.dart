@@ -228,8 +228,15 @@ class RawSplitButton extends StatelessWidget {
           return KeyEventResult.ignored;
         }
 
+        final onPressed = this.onPressed;
         final main = RawButton(
-          onPressed: onPressed,
+          // In the menu's own area, its press is none beside the menu.
+          onPressed: onPressed == null
+              ? null
+              : () {
+                  if (anchor.isOpen) anchor.close();
+                  onPressed();
+                },
           onKeyEvent: open,
           minimumSize: minimumSize,
           mouseCursor: mouseCursor,

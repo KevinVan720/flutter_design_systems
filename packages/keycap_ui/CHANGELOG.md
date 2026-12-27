@@ -9,6 +9,8 @@
 - An empty `KeycapTagInput` shows its whole hint. It was cut after a few letters.
 - The words of `KeycapSlideToConfirm` and `KeycapHoldToConfirm` stand exactly where a button's do. They were a
   fraction of a pixel off.
+- A `KeycapTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
+  once.
 
 ## 5.6.0
 

@@ -809,4 +809,51 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     }
   });
+
+  testWidgets(
+    'a field that a command brings takes the focus by its autofocus',
+    (tester) async {
+      final node = FocusNode();
+      final text = TextEditingController();
+      addTearDown(node.dispose);
+      addTearDown(text.dispose);
+      var renames = false;
+      await tester.pumpWidget(
+        harness(
+          StatefulBuilder(
+            builder: (context, setState) => Column(
+              children: [
+                RawContextMenu(
+                  menuChildren: [
+                    RawMenuEntry(
+                      label: 'Rename',
+                      onPressed: () => setState(() => renames = true),
+                    ),
+                  ],
+                  itemBuilder: (context, entry, level, states) =>
+                      SizedBox(height: 40, child: Text(entry.label)),
+                  surfaceBuilder: (context, info, items) =>
+                      Column(mainAxisSize: MainAxisSize.min, children: items),
+                  child: const SizedBox(width: 300, height: 200),
+                ),
+                if (renames)
+                  EditableText(
+                    controller: text,
+                    focusNode: node,
+                    autofocus: true,
+                    style: const TextStyle(fontSize: 14),
+                    cursorColor: const Color(0xFF000000),
+                    backgroundCursorColor: const Color(0xFF808080),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await _rightClick(tester, const Offset(400, 100));
+      await tester.tap(find.text('Rename'));
+      await tester.pumpAndSettle();
+      expect(node.hasPrimaryFocus, isTrue);
+    },
+  );
 }

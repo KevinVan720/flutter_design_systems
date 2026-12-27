@@ -1,0 +1,93 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hologram_ui/hologram_ui.dart';
+import 'package:stint_hologram/design/theme.dart';
+import 'package:stint_hologram/stint_hologram.dart';
+import 'package:stint_core/stint_core.dart';
+
+import '../../stint_core/test/support/screen.dart';
+
+// What is Hologram's own on the pages: a pane's outline is what is planned, and
+// the light in it rises as far as the work on it goes.
+void main() {
+  const w = StintWords();
+  final studio = StudioTester(
+    (launch, repository) =>
+        StintHologram(launch: launch, repository: repository),
+    loadFonts: hologramLoadFonts,
+  );
+
+  /// How far the light has risen in the pane [words] stand on, from 0 to 1 and
+  /// past it, and its tone.
+  (double, HologramTone?) light(WidgetTester tester, Finder words) {
+    Finder named(String name) =>
+        find.byWidgetPredicate((widget) => '${widget.runtimeType}' == name);
+    final pane = find.ancestor(of: words, matching: named('_Pane')).first;
+    final dynamic found = tester.widget(
+      find.descendant(of: pane, matching: named('_Light')).first,
+    );
+    return (found.done as double, found.tone as HologramTone?);
+  }
+
+  for (final style in siteStyles.keys) {
+    testWidgets('every page fits in $style', (tester) async {
+      for (final width in [402.0, 1440.0]) {
+        for (final page in [
+          'today',
+          'tasks',
+          'tasks&layout=list',
+          'detail',
+          'time',
+          'report',
+          'projects',
+          'team',
+          'project&id=guide',
+          'chats',
+          'chat&id=tally',
+          'chat&id=new',
+          'settings',
+        ]) {
+          await studio.open(tester, 'page=$page&preset=$style', width: width);
+          fits(tester, '$page in $style at ${width.round()}');
+        }
+      }
+    });
+  }
+
+  testWidgets('a task fills with light as its work is done', (tester) async {
+    await studio.open(tester, 'page=tasks', width: 1440);
+    expect(light(tester, drawn('Send the materials list').first).$1, 0);
+    final (half, tone) = light(tester, drawn('Edit the walking route').first);
+    expect(half, inExclusiveRange(0, 1));
+    expect(tone, isNull);
+    expect(light(tester, drawn('Print attendance sheets').first).$1, 1);
+  });
+
+  testWidgets('of an agent at work the pictures it has done are lit', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=today', width: 1440, height: 2400);
+    final (done, _) = light(tester, drawn('Describe the pictures').last);
+    expect(done * 36, moreOrLessEquals((done * 36).roundToDouble()));
+    expect(done, inExclusiveRange(.5, 1));
+  });
+
+  testWidgets("the light leaves Maya's timer when it is stopped", (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=today', width: 1440);
+    // The estimate is past: it is full.
+    expect(light(tester, drawn(w.switchTask).first).$1, greaterThan(1));
+    await press(tester, w.stopTimer);
+    expect(light(tester, drawn(w.switchTask).first).$1, 0);
+  });
+
+  testWidgets("a project's pane is its budget", (tester) async {
+    await studio.open(tester, 'page=projects', width: 1440);
+    final (guide, calm) = light(tester, drawn('Riverside Nature Trust').first);
+    expect(guide, moreOrLessEquals(478 / 680, epsilon: .01));
+    expect(calm, isNull);
+    final (over, danger) = light(tester, drawn('Fieldwork Studio').first);
+    expect(over, greaterThan(1));
+    expect(danger, HologramTone.danger);
+  });
+}

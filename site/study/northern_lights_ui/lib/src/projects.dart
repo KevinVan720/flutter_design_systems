@@ -1,400 +1,224 @@
 part of '../stint_northern_lights.dart';
 
 extension _Projects on _WorkspaceState {
-  /// The projects by client and, beside them on a wide window, the open one;
-  /// or the team.
-  Widget projectsPlace() => NavigatorPopHandler<void>(
-    onPopWithResult: (_) => projectNavigator.currentState?.maybePop(),
-    child: Semantics(
-      explicitChildNodes: true,
-      child: Navigator(
-        key: projectNavigator,
-        onGenerateRoute: (_) => PageRouteBuilder<void>(
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-          pageBuilder: (ctx, _, _) => ListenableBuilder(
-            listenable: c,
-            builder: (ctx, _) => LayoutBuilder(
-              builder: (_, panes) {
-                if (c.projectView == ProjectView.team) {
-                  return _teamPage(panes.maxWidth);
-                }
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
-                return RawListDetail<String>(
-                  sideBySide: sideBySide,
-                  selectedItem: c.openedProject,
-                  onSelectedItemChanged: (id) {
-                    if (id == null) c.openProject(null);
-                  },
-                  listWidth: _listWidth,
-                  listBuilder: (_) => sideBySide
-                      ? StintPane.list(child: _projectList(tree: true))
-                      : _projectList(tree: false),
-                  detailRouteBuilder: (builder) =>
-                      AuroraPageRoute<void>(builder: builder),
-                  detailBuilder: (_, id) => sideBySide
-                      ? StintPane.detail(child: _projectPage(id, pushed: false))
-                      : _projectPage(id, pushed: true),
-                  emptyDetailBuilder: (_) => _centred(
-                    Visibility(
-                      visible: c.state == DataState.ready,
-                      child: AuroraStatusView(
-                        icon: AuroraIcons.folder,
-                        title: Text(w.chooseProject),
-                        message: Text(w.chooseProjectHelp),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
+  /// The projects, a panel for each, or the team.
+  Widget overview() => _Page(
+    bar: _Bar(
+      title: w.projects,
+      acts: [
+        ?searchAct,
+        // A phone begins one beside its bar.
+        if (!context.isPhone)
+          kit.button(
+            context,
+            w.newProject,
+            newProject,
+            sign: kit.sign(StudioSign.add),
+          ),
+      ],
+      under: KeyedSubtree(
+        key: projectTabs,
+        child: kit.views(
+          context,
+          StudioViews(
+            label: w.projects,
+            names: [w.projects, w.team],
+            open: c.projectView.index,
+            onChanged: (i) => c.showProjects(ProjectView.values[i]),
           ),
         ),
       ),
     ),
-  );
-
-  Widget get _projectTabs => AuroraTabBar(
-    key: projectTabs,
-    semanticLabel: w.projects,
-    selectedIndex: c.projectView.index,
-    onChanged: (i) => c.showProjects(ProjectView.values[i]),
-    tabs: [
-      AuroraTab(label: w.projects),
-      AuroraTab(label: w.team),
-    ],
-  );
-
-  /// The projects under their clients: a tree on a wide window, a section of
-  /// rows for each client on a phone.
-  Widget _projectList({required bool tree}) => screen(
-    w.projects,
-    actions: [command],
-    (width) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
-      children: [
-        _projectTabs,
-        dataBody(
-          () => tree
-              ? AuroraCard(
-                  style: _rowsRoom,
-                  child: AuroraTree<String>(
-                    controller: projectTree.controller,
-                    labelOf: projectTree.labelOf,
-                    onActivate: projectTree.activate,
-                    semanticLabel: w.projectsByClient,
-                  ),
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: _gap,
-                  children: [
-                    for (final client in c.clientsWithWork)
-                      _Section(
-                        title: c.clientName(client.id),
-                        rows: true,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (final plan in c.projectsFor(client.id))
-                              AuroraListTile(
-                                title: Text(c.projectName(plan.project)),
-                                subtitle: Text.rich(_projectLine(plan)),
-                                // In large text the row is its words'; the
-                                // project's page shows its people.
-                                trailing: large ? null : _faces(plan, most: 3),
-                                onTap: () => c.openProject(plan.project),
-                              ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-        ),
-      ],
+    body: WhenReady(
+      this,
+      builder: (_) => c.projectView == ProjectView.team
+          ? const TeamList()
+          : const _ProjectPanels(),
     ),
-  );
-
-  /// The line under a project's name: its stage and its hours of the budget.
-  TextSpan _projectLine(ProjectPlan plan) {
-    final used = c.minutesOn(plan.project);
-    final hours = w.usedOfBudget(used, plan.budget);
-    return TextSpan(
-      text: w.metaLine([w.stageName(plan.stage), '']),
-      children: [
-        TextSpan(
-          text: hours,
-          style: used > plan.budget
-              ? TextStyle(color: theme.colors.warning)
-              : null,
-        ),
-      ],
-    );
-  }
-
-  /// The people on [plan], one over the next, the lead first.
-  Widget _faces(ProjectPlan plan, {int most = 4}) => AuroraAvatarGroup(
-    semanticLabel: w.peopleOn(c.peopleOn(plan.project)),
-    max: most,
-    size: 28,
-    children: [
-      for (final person in plan.members)
-        AuroraAvatar(initials: _initials(c.personName(person)), size: 28),
-    ],
-  );
-
-  /// Who [person] is, what they are on now and their week so far.
-  Widget _personFacts(String person) {
-    final type = theme.textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      spacing: 4,
-      children: [
-        Text(c.personName(person), style: type.bodyStrong),
-        Text(c.roleOf(person), style: type.secondary),
-        const SizedBox(height: 4),
-        Text(_nowOf(person), style: type.body),
-        Text(w.weekHours(c.weekMinutesOf(person)), style: type.secondary),
-      ],
-    );
-  }
-
-  /// What [person] is on now.
-  String _nowOf(String person) => switch (c.currentTask(person)) {
-    final task? => w.nowOn(w.text(task.title)),
-    null => w.noTimerRunning,
-  };
-
-  /// A project's page: its client and stage, its budget against the hours
-  /// used, its dates, its hours week by week, its people and its tasks.
-  /// [pushed]: a page over the list, with an arrow back to it.
-  Widget _projectPage(String id, {required bool pushed}) => ListenableBuilder(
-    // On a phone the page is a route of its own, over the list.
-    listenable: Listenable.merge([c, budget]),
-    builder: (ctx, _) {
-      if (c.data.plans[id] == null) return const SizedBox.shrink();
-      budget.showing(id);
-      return StintBack(
-        onBack: () => c.openProject(null),
-        child: LayoutBuilder(
-          builder: (ctx, box) {
-            if (box.maxWidth < 96) return const SizedBox.shrink();
-            final width = column(box.maxWidth);
-            final side = (box.maxWidth - width) / 2;
-            final pad = MediaQuery.paddingOf(ctx);
-            return ListView(
-              key: PageStorageKey('project-$id'),
-              padding: EdgeInsets.fromLTRB(
-                side,
-                pad.top + (phone ? 8 : 26),
-                side,
-                pad.bottom + 32,
-              ),
-              children: [
-                _PageHead(
-                  title: c.projectName(id),
-                  pushed: pushed,
-                  onClose: () => c.openProject(null),
-                ),
-                const SizedBox(height: 12),
-                ..._projectSections(id, width),
-              ],
-            );
-          },
-        ),
-      );
-    },
-  );
-
-  List<Widget> _projectSections(String id, double width) {
-    final plan = c.planOf(id), used = c.minutesOn(id);
-    final type = theme.textTheme;
-    final next = plan.stage.next;
-    final chart = c.chartOf(id);
-    final sections = [
-      _Section(
-        title: w.stage,
-        aside: c.clientName(plan.client),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AuroraStepProgress(
-              steps: [
-                for (final stage in ProjectStage.values) w.stageName(stage),
-              ],
-              current: plan.stage.index,
-            ),
-            if (next != null) ...[
-              const SizedBox(height: 16),
-              AuroraButton(
-                onPressed: () => c.advanceStage(id),
-                child: Text(w.moveTo(next)),
-              ),
-            ],
-          ],
-        ),
-      ),
-      _Section(
-        title: w.brief,
-        child: Text(c.briefOf(id), style: type.reading),
-      ),
-      _Section(
-        title: w.hoursUsed,
-        aside: w.usedOfBudget(used, plan.budget),
-        over: used > plan.budget,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 18,
-          children: [
-            AuroraMeter(
-              value: math.min(used, plan.budget) / 60,
-              max: plan.budget / 60,
-              high: plan.budget * 0.9 / 60,
-              optimum: 0,
-              semanticLabel: w.hoursUsed,
-              semanticValue: w.usedOfBudget(used, plan.budget),
-            ),
-            StintColumns(
-              minWidth: 210 * em,
-              spacing: 16,
-              children: [
-                AuroraTextField(
-                  controller: budget,
-                  labelText: w.budgetInHours,
-                  keyboardType: TextInputType.number,
-                  errorText: budget.error,
-                  onChanged: budget.changed,
-                ),
-                AuroraDateRangePicker(
-                  labelText: w.dates,
-                  value: AuroraDateRange(start: plan.start, end: plan.end),
-                  firstDate: DateTime(2026),
-                  lastDate: DateTime(2027, 12, 31),
-                  currentDate: studyToday,
-                  onChanged: (range) => c.setDates(id, range.start, range.end),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-      _Section(
-        title: w.hoursToDate,
-        child: AuroraLineChart(
-          height: 180,
-          yIncludesZero: true,
-          categories: chart.labels,
-          series: [
-            _series(w.hoursSeries, chart.hours),
-            _series(w.budget, chart.budget),
-          ],
-          valueFormat: w.wholeHoursFormat,
-          semanticLabel: w.hoursToDate,
-          semanticSummary: w.hoursChartSummary(
-            used,
-            plan.budget,
-            chart.labels.length,
-          ),
-        ),
-      ),
-      _Section(
-        title: w.team,
-        rows: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, person) in plan.members.indexed)
-              AuroraHoverCard(
-                key: ValueKey('person-$person'),
-                card: (_) => _personFacts(person),
-                child: AuroraListTile(
-                  leading: AuroraAvatar(
-                    initials: _initials(c.personName(person)),
-                    size: 30,
-                  ),
-                  title: Text(c.personName(person)),
-                  subtitle: Text(
-                    i == 0
-                        ? w.metaLine([c.roleOf(person), w.lead])
-                        : c.roleOf(person),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-      _Section(
-        title: w.tasks,
-        child: Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 12,
-          runSpacing: 10,
-          children: [
-            Text(w.openTaskCount(c.openTasksIn(id)), style: type.body),
-            AuroraButton(
-              onPressed: () => c.showProjectTasks(id),
-              child: Text(w.showTasks),
-            ),
-          ],
-        ),
-      ),
-    ];
-    return [
-      for (final (i, section) in sections.indexed) ...[
-        if (i > 0) const SizedBox(height: _gap),
-        section,
-      ],
-    ];
-  }
-
-  /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage(double place) => screen(
-    w.projects,
-    actions: [command],
-    (width) => TabbedPage(
-      place: place,
-      spacing: 16,
-      measure: _reading,
-      listWidth: _listWidth,
-      tabs: _projectTabs,
-      body: dataBody(
-        () => AuroraCard(
-          style: _rowsRoom,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final person in team)
-                AuroraListTile(
-                  leading: AuroraAvatar(
-                    initials: _initials(c.personName(person.id)),
-                    // Only the timer that runs here is lit.
-                    active: person.id == 'maya' && c.data.timer != null,
-                  ),
-                  title: Text(c.personName(person.id)),
-                  subtitle: Text(
-                    '${c.roleOf(person.id)}\n${_nowOf(person.id)}',
-                  ),
-                  trailing: large
-                      ? null
-                      : Text(w.duration(c.weekMinutesOf(person.id))),
-                ),
-            ],
-          ),
-        ),
-      ),
-    ),
-    measure: math.max(0, place - 2 * margin),
   );
 }
 
-AuroraChartSeries _series(String label, List<double> values) =>
-    AuroraChartSeries(
-      label: label,
-      points: [
-        for (final (i, value) in values.indexed)
-          AuroraChartPoint(i.toDouble(), value),
+/// The projects under way, side by side; the ones delivered in a list under them.
+class _ProjectPanels extends StatelessWidget {
+  const _ProjectPanels();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, kit = context.kit;
+    final plans = [
+      for (final project in c.everyProject) ?c.data.plans[project.id],
+    ];
+    if (plans.isEmpty) {
+      return kit.empty(
+        context,
+        title: w.nothingHere,
+        act: w.newProject,
+        sign: StudioSign.project,
+        onAct: context.host.newProject,
+      );
+    }
+    final under = plans.where((plan) => !plan.delivered).toList();
+    final delivered = plans.where((plan) => plan.delivered).toList();
+    return LayoutBuilder(
+      builder: (context, box) {
+        final scale = MediaQuery.textScalerOf(context).scale(1);
+        final across = (box.maxWidth ~/ (290 * scale)).clamp(1, 3);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 20,
+          children: [
+            for (var from = 0; from < under.length; from += across)
+              StintColumns(
+                minWidth: 1,
+                spacing: 20,
+                children: [
+                  for (var i = from; i < from + across; i++)
+                    i < under.length
+                        ? _ProjectPanel(under[i])
+                        : const SizedBox.shrink(),
+                ],
+              ),
+            if (delivered.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: kit.list(
+                  context,
+                  title: w.stageName(ProjectStage.delivered),
+                  rows: [for (final plan in delivered) ProjectRow(plan)],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// A project at a glance: whose it is, how much of its budget is used, how far it
+/// is and who is on it. The sky comes up in it while an agent is at work there, or
+/// Maya.
+class _ProjectPanel extends StatelessWidget {
+  const _ProjectPanel(this.plan);
+
+  final ProjectPlan plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final kit = context.kit, text = kit.text(context);
+    final colors = context.aurora.colors;
+    final crew = context.crew, c = crew.c, w = c.words, id = plan.project;
+    final used = c.minutesOn(id), needs = crew.needsIn(id);
+    final over = used > plan.budget;
+    return RawButton(
+      onPressed: () => context.host.openRoom(id),
+      semanticLabel: [
+        c.projectName(id),
+        c.clientName(plan.client),
+        w.usedOfBudget(used, plan.budget),
+        w.stageName(plan.stage),
+        '${w.due} ${w.shortDate(plan.end)}',
+        if (needs > 0) w.waitingForYou(needs),
+      ].join(w.listSeparator),
+      excludeSemantics: true,
+      builder: (context, states, _) => _Pressed(
+        states,
+        child: _Panel(
+          sky: _skyOver(context, (task) => task.project == id),
+          low: true,
+          padding: const EdgeInsets.all(24),
+          states: states,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 14,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: AuroraIcon(
+                      _signOf(context, id),
+                      size: 24,
+                      color: colors.inkMuted,
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(c.projectName(id), style: text.title),
+                        Text(c.clientName(plan.client), style: text.quiet),
+                      ],
+                    ),
+                  ),
+                  if (needs > 0) _Count(needs),
+                ],
+              ),
+              const SizedBox(height: 28),
+              _Track(
+                spent: used.toDouble(),
+                estimate: math.max(used, plan.budget).toDouble(),
+                mark: over ? plan.budget.toDouble() : null,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                w.usedOfBudget(used, plan.budget),
+                style: text.quiet.copyWith(color: over ? colors.danger : null),
+              ),
+              const SizedBox(height: 24),
+              // Where a name has no room beside them, the faces go under it.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(w.stageName(plan.stage), style: text.row),
+                      Text(
+                        '${w.due} ${w.shortDate(plan.end)}',
+                        style: text.quiet,
+                      ),
+                    ],
+                  ),
+                  _Hands(['maya', ...crew.roomOf(id).members]),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The people and agents on something, side by side; of many, the first few and
+/// how many more.
+class _Hands extends StatelessWidget {
+  const _Hands(this.who);
+
+  final List<String> who;
+
+  static const _most = 4;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = who.length > _most ? who.take(_most - 1).toList() : who;
+    final more = who.length - shown.length;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        for (final one in shown) _Face(one, size: 28),
+        if (more > 0)
+          Text(
+            '+${context.words.number(more)}',
+            style: context.kit.text(context).small,
+          ),
       ],
     );
+  }
+}

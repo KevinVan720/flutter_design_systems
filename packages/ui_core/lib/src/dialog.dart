@@ -14,6 +14,7 @@ import 'action_bar.dart';
 import 'adaptive_shell.dart' show RawWindowSizeClass;
 import 'barrier.dart';
 import 'internal/barrier_clip.dart';
+import 'internal/heading_level.dart';
 import 'internal/painted_barrier.dart';
 import 'internal/route_requests.dart';
 import 'internal/route_spring.dart';
@@ -312,7 +313,8 @@ class RawModalRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   @override
   bool didPop(T? result) {
     final popped = super.didPop(result);
-    _focus.giveBack();
+    // Not where the back closed something in it (a LocalHistoryEntry).
+    if (popped) _focus.giveBack();
     return popped;
   }
 
@@ -896,6 +898,7 @@ class _RawDialogState extends State<RawAlertDialog> {
         if (widget.titleWidget case final heading?)
           Semantics(
             header: true,
+            headingLevel: rawHeadingLevel,
             namesRoute: title != null && names ? true : null,
             label: title,
             child: title == null ? heading : ExcludeSemantics(child: heading),
@@ -903,6 +906,7 @@ class _RawDialogState extends State<RawAlertDialog> {
         else if (title != null)
           Semantics(
             header: true,
+            headingLevel: rawHeadingLevel,
             namesRoute: names ? true : null,
             child: widget.titleBuilder?.call(context, title) ?? Text(title),
           ),

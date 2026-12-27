@@ -5,6 +5,8 @@
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
 - An empty `AuroraTagInput` shows its whole hint. It was cut after a few letters.
+- A `AuroraTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
+  once.
 
 ## 0.2.0
 

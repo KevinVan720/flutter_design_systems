@@ -12,10 +12,24 @@ import 'select.dart' show hyperOpeningMotion;
 /// The piece a popover, a hover card and a tour's card stand on. Not exported.
 class HyperFloating extends StatelessWidget {
   /// A piece holding [child].
-  const HyperFloating({super.key, this.info, this.style, required this.child});
+  const HyperFloating({
+    super.key,
+    this.info,
+    this.animation,
+    this.side,
+    this.style,
+    required this.child,
+  });
 
-  /// How open it is, and where it opened from; it is simply there when null.
+  /// How open it is, and where it opened from; without it and [animation] it is
+  /// simply there.
   final RawPopoverInfo? info;
+
+  /// How open it is, where it is no popover: a tour's card.
+  final Animation<double>? animation;
+
+  /// The side of the tour's target it stands on.
+  final RawPopoverSide? side;
 
   /// Its look over [HyperThemeData.popoverStyle].
   final HyperStyle? style;
@@ -33,9 +47,13 @@ class HyperFloating extends StatelessWidget {
     final opened = info;
     return HyperOpening(
       part: part,
-      animation: opened?.animation,
+      animation: opened?.animation ?? animation,
       from: opened == null
-          ? Alignment.center
+          ? switch (side) {
+              RawPopoverSide.above => Alignment.bottomCenter,
+              RawPopoverSide.below => Alignment.topCenter,
+              _ => Alignment.center,
+            }
           : hyperGrowsFrom(opened, part.direction),
       face: HyperFace(
         fill: c.menu,
