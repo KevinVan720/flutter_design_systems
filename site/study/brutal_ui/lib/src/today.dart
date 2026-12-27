@@ -366,7 +366,22 @@ class _Box extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: ExcludeFocus(
-      child: BrutalCheckbox(value: checked, onChanged: (_) {}),
+      // It begins where a face does, and the words after it as after a face.
+      child: SizedBox(
+        width: 36,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: BrutalTheme(
+            data: context.brutalTheme.copyWith(
+              tapTargets: const RawTapTargets(
+                touch: Size.zero,
+                pointer: Size.zero,
+              ),
+            ),
+            child: BrutalCheckbox(value: checked, onChanged: (_) {}),
+          ),
+        ),
+      ),
     ),
   );
 }

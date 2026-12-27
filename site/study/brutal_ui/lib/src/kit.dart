@@ -386,7 +386,13 @@ class _BrutalKit extends StudioKit {
         horizontal: room(context).left,
         vertical: BrutalSpacing.medium,
       ),
-      child: super.over(words, act),
+      // Enlarged, the button stands under the words.
+      child: RawBesideOrUnder(
+        spacing: BrutalSpacing.medium,
+        underSpacing: BrutalSpacing.medium,
+        end: act,
+        child: words,
+      ),
     ),
   );
 
@@ -723,9 +729,8 @@ class _BrutalKit extends StudioKit {
     children: buttons,
   );
 
-  /// A button among a cell's words.
+  /// A button among a cell's words, whose fellow has room beside it.
   static const _small = BrutalStyle(
-    minimumSize: WidgetStatePropertyAll(Size(0, 40)),
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 14)),
   );
 
@@ -830,16 +835,16 @@ class _BrutalKit extends StudioKit {
             onPressed: () => onChanged(option),
           ),
       ],
-      builder: (context, toggle, open) => Semantics(
-        container: true,
-        button: true,
-        expanded: open,
-        label: '$label: $name',
-        onTap: toggle,
-        excludeSemantics: true,
-        // Its shadow keeps off the rules over and under it.
-        child: Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 12),
+      // Its shadow keeps off the rules over and under it.
+      builder: (context, toggle, open) => Padding(
+        padding: const EdgeInsets.only(top: 8, bottom: 12),
+        child: Semantics(
+          container: true,
+          button: true,
+          expanded: open,
+          label: '$label: $name',
+          onTap: toggle,
+          excludeSemantics: true,
           child: BrutalButton(
             style: _small,
             onPressed: toggle,
@@ -874,6 +879,15 @@ class _BrutalKit extends StudioKit {
     required ValueChanged<T?> onChanged,
   }) => clears
       ? BrutalToggleGroup<T>(
+          // It stands in a line of small words.
+          style: BrutalStyle(
+            textStyle: WidgetStatePropertyAll(
+              context.brutalTheme.textTheme.secondary.copyWith(
+                color: null,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
           semanticLabel: label,
           multiSelectionEnabled: false,
           options: [for (final (value, _) in options) value],
@@ -1297,7 +1311,7 @@ class _BrutalKit extends StudioKit {
     field: well(
       context,
       SizedBox(
-        height: BrutalMetrics.controlHeight - 4,
+        height: context.brutalTheme.controlHeight - 4,
         child: Row(
           spacing: BrutalSpacing.small,
           children: [
