@@ -52,6 +52,8 @@ import 'top_bar.dart';
 /// a phone, its bar as the head, the body 8 under it and the footer 16
 /// under that.
 ///
+/// While a phone's keyboard is up the page and its footer stand over it.
+///
 /// ```dart
 /// Fluent2Scaffold(topBar: const Fluent2AppBar(title: Text('Files')), body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: sections))
 /// ```
@@ -271,9 +273,11 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
                 Padding(
                   padding: EdgeInsets.only(left: room.left, right: room.right),
                   child: MediaQuery(
-                    data: mq.copyWith(
-                      padding: mq.padding.copyWith(top: 0, bottom: reserve),
-                    ),
+                    data: mq
+                        .removeViewInsets(removeBottom: true)
+                        .copyWith(
+                          padding: mq.padding.copyWith(top: 0, bottom: reserve),
+                        ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [Expanded(child: _held(widget.body))],
@@ -330,41 +334,43 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
       child: DefaultTextStyle(
         // What an app puts here reads Fluent 2's typeface.
         style: fluent2MaterialBodyStyle(context.fluent2Theme),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(child: stage),
-            if (footer != null)
-              Fluent2BottomStand(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: t.colors.neutralBackground1,
-                    border: Border(
-                      top: BorderSide(color: t.colors.neutralStroke2),
-                    ),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.fromSTEB(
-                      side + roomStart,
-                      t.spacing.m,
-                      roomEnd,
-                      math.max(
-                        t.spacing.m,
-                        (mq.viewPadding.bottom - mq.viewInsets.bottom).clamp(
-                          0.0,
-                          double.infinity,
-                        ),
+        child: RawAboveKeyboard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: stage),
+              if (footer != null)
+                Fluent2BottomStand(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: t.colors.neutralBackground1,
+                      border: Border(
+                        top: BorderSide(color: t.colors.neutralStroke2),
                       ),
                     ),
-                    child: Fluent2FooterBand(
-                      child: wide
-                          ? _deskActs(context, footer, side: side)
-                          : footer,
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        side + roomStart,
+                        t.spacing.m,
+                        roomEnd,
+                        math.max(
+                          t.spacing.m,
+                          (mq.viewPadding.bottom - mq.viewInsets.bottom).clamp(
+                            0.0,
+                            double.infinity,
+                          ),
+                        ),
+                      ),
+                      child: Fluent2FooterBand(
+                        child: wide
+                            ? _deskActs(context, footer, side: side)
+                            : footer,
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

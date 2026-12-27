@@ -1,3 +1,10 @@
+## 5.6.0
+
+### Fixed
+
+- `Fluent2Scaffold` stands over a phone's keyboard with its footer, so a field at the foot of the page stays in sight.
+  An app that padded the page for the keyboard itself has the room twice until it takes that out.
+
 ## 5.5.0
 
 ### Added
