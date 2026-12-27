@@ -315,7 +315,9 @@ void checkPhone({
       await open(tester, 'tasks');
       await begin(tester, w.newTask, w.aTask);
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(EditableText).first, 'Proof the map');
+      // The first a finger reaches: a form on a sheet has others behind it.
+      final title = find.byType(EditableText).hitTestable().first;
+      await tester.enterText(title, 'Proof the map');
     } else {
       await open(tester, 'detail');
       await tester.enterText(typed('Proof the studio map'), 'Proof the map');

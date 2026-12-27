@@ -26,9 +26,10 @@ These have an answer already. Replace one only where the look has a better idea.
 
 - **Room.** `down`, `along`, `between`, `gutter`, `columnGap`, `bare` and `open`. A look on a grid rounds them; one whose edges keep room themselves gives no `between`.
 - **Width and place.** `fieldsWidth`, `talkWidth`, `columnsAtStart`, `halves`, `beside`.
-- **What belongs to a page.** `sided` is given a project's facts or a task's fields beside the page they belong to. Both share the page unless a look sets the side elsewhere, on a sheet of its own in a `StintPane.side`. With `chatsHaveSide`, what a chat is about goes there too.
+- **What belongs to a page.** `sided` is given a project's facts or a task's fields beside the page they belong to. Both share the page unless a look sets the side elsewhere, on a sheet of its own in a `StintPane.side`. With `chatsHaveSide`, what a chat is about goes there too. `hasRoomBeside` is told how wide the page is, for a look that wants more room, or no side on a tablet.
 - **What can be begun.** With `newBesideBar` a phone has that button beside its bar on every page, so the heads of Tasks and Chats have none of their own.
-- **Forms and filters.** `fields` holds fields that belong together, such as from when to when. `controls` wraps the search and the filters over the tasks, for a look that sets them on a ground of their own.
+- **Forms and filters.** `fields` holds fields that belong together, such as from when to when. `controls` wraps the search and the filters over the tasks, for a look that sets them on a ground of their own. `form` is given all parts of a form, for a look whose forms are lists of rows; `until` its two ways out and whether it has what it can't do without, for one whose button sleeps until then (pass `sleeps` to the checks).
+- **Under the stages.** `under` is given a phone's list of tasks, for a look whose stages float over it.
 - **Questions.** `need` wraps each question that waits, for a look whose questions are cards of their own.
 - **Who asks, who is at work.** `asks` is given who asks, the question, its facts and its body; `atWork` who is at which task, and for how long.
 - **Speech.** `says` is given the words of a message, `thinks` what an agent does for its answer: for a look whose teammates speak in balloons.
@@ -37,7 +38,7 @@ These have an answer already. Replace one only where the look has a better idea.
 - **People.** `faces`.
 - **Answers.** `run`, `answers`. Only an answer that waits for the reader takes the accent.
 - **A whole message.** `message` is given the `MessageLine` and may set it as a log, a letter or a card.
-- **The host.** `ownDisplay` adds the look's own lines to Settings, `addTime` its own way to enter time.
+- **The host.** `ownDisplay` adds the look's own lines to Settings, `addTime` its own way to enter time. `openTask` is null for a new task that a look writes on a sheet, and `needs` leaves out a question that Maya has put off.
 
 `openAt` opens a menu at any place, for a look whose menu comes with a button of its own.
 

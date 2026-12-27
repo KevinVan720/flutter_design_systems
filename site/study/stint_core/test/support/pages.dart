@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show CheckedState, Tristate;
 
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
@@ -624,7 +625,14 @@ void checkPages({
       }
       // After what the page's head offers come the words, then the fields, and
       // the words are not come back to.
-      final edge = placeOf(control(starting(w.assignee)).evaluate().last).left;
+      // A field's name may stand before it, on its line.
+      final name = find.text(w.assignee).evaluate().lastOrNull;
+      final edge = math.min(
+        placeOf(control(starting(w.assignee)).evaluate().last).left,
+        name == null
+            ? double.infinity
+            : tester.getRect(find.byWidget(name.widget)).left,
+      );
       bool isField(double left) => left >= edge - 40;
       final first = sides.indexWhere((left) => !isField(left));
       final fields = sides.indexWhere(isField, first);
