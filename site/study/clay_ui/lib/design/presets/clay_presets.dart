@@ -410,6 +410,7 @@ ClayColors _stuffed(
           clay: darkPiece,
           clayShade: const Color(0xFF000000),
           well: darkWell,
+          textSecondary: Color.lerp(accent, const Color(0xFFBDBDBD), 0.6),
           accentText: accent,
         )
       : colors.copyWith(
