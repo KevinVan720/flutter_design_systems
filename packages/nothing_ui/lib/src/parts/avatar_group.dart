@@ -70,8 +70,7 @@ class NothingAvatarGroup extends StatelessWidget {
       ...shown,
       if (rest > 0)
         NothingAvatar(
-          // Left to right in every language: "+2", never "2+".
-          initials: '\u{200E}$others',
+          initials: others,
           semanticLabel: others,
           size: size,
           style: style,

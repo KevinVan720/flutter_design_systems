@@ -113,6 +113,10 @@ class HyperAvatar extends StatelessWidget {
               child: Center(
                 child: Text(
                   initials,
+                  // A count reads "+2" in every language, never "2+".
+                  textDirection: initials.startsWith('+')
+                      ? TextDirection.ltr
+                      : null,
                   textScaler: TextScaler.noScaling,
                   style: part
                       .text(
