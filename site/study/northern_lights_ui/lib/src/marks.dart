@@ -146,8 +146,8 @@ class _Pressed extends StatelessWidget {
 }
 
 /// The switch between a page's views, in a tray as every switch here.
-class _Switch extends StatelessWidget {
-  const _Switch({
+class _Tabs extends StatelessWidget {
+  const _Tabs({
     required this.label,
     required this.open,
     required this.onChanged,

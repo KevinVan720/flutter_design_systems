@@ -196,7 +196,7 @@ class _OfficeKit extends StudioKit {
               widthOfAll(context, [
                         for (final name in counted) TextSpan(text: name),
                       ], context.aurora.textTheme.label) +
-                      2 * _Switch.side * counted.length +
+                      2 * _Tabs.side * counted.length +
                       8 <=
                   box.maxWidth;
           final all = wide || context.isPhone;
@@ -204,7 +204,7 @@ class _OfficeKit extends StudioKit {
             alignment: AlignmentDirectional.centerStart,
             widthFactor: all ? null : 1,
             heightFactor: 1,
-            child: _Switch(
+            child: _Tabs(
               wide: all,
               label: views.label,
               open: views.open,
