@@ -893,6 +893,10 @@ abstract class StudioKit {
   /// A change to a text, line by line.
   Widget change(BuildContext context, List<RawCodeLine> lines);
 
+  /// The [minutes] of a total's parts as a page lists them, in whole hours each. A
+  /// look whose figures stand in a column rounds them so that they come to it.
+  List<int> partsOf(List<int> minutes) => minutes;
+
   /// Whose minutes went into something, in one bar, and what is [left] of it.
   /// The [label] is heard: over the bar the page says it in its own words.
   Widget hours(
