@@ -78,7 +78,12 @@ export 'comic/shows.dart';
 export 'comic/date_time_picker.dart';
 export 'comic/dial_picker.dart';
 export 'comic/palette_swatch.dart';
-export 'comic/pickers.dart' hide comicMonthWidthOf;
+export 'comic/pickers.dart'
+    hide
+        ComicMonthsAbreast,
+        comicMonthDialogWidthOf,
+        comicMonthWidthOf,
+        comicRangeDialogOf;
 
 export 'comic/ruler_picker.dart';
 export 'comic/slider.dart';

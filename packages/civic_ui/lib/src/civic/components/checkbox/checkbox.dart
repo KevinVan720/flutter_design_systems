@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../../parts/option.dart';
 import '../../theme.dart';
 
-/// A square box to tick, 40 points, inside a 2-point text colour edge, its
+/// A square box to tick, 24 points, inside a 2-point text colour edge, its
 /// [labelText] beside it and a [helperText] under that; the whole row takes
 /// the press. A keyboard focus rings the box in yellow. Stand several in a
 /// `CivicFieldset` that asks the question.
@@ -13,8 +13,11 @@ import '../../theme.dart';
 ///
 /// Reads [CivicStyle]'s fill (the box), foreground (the tick and the
 /// words), edge (the box's edge) and textStyle (the text): its `style:`,
-/// then [CivicThemeData.checkboxStyle]. The box's size, its square and the
-/// focus ring are the look's.
+/// then [CivicThemeData.checkboxStyle].
+///
+/// A page that asks one question can take GOV.UK's bigger box, its
+/// `style:` a `CivicStyle.from(fixedSize: const Size.square(40))`;
+/// [CivicThemeData.choiceBox] shows it for a whole app.
 ///
 /// ```dart
 /// CivicCheckbox(

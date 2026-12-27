@@ -982,7 +982,7 @@ final class CivicThemeData with Diagnosticable {
   final double noticeRule;
 
   /// How roomy the controls stand: each step of its vertical takes 4 from
-  /// (or adds 4 to) a control's 48 and a radio's or a checkbox's 40, each
+  /// (or adds 4 to) a control's 48 and a radio's or a checkbox's 24, each
   /// step of its horizontal 2 from a button's, a tab's and a chip's padding
   /// at either side. Civic's own: [RawDensity.standard]. The tap targets
   /// ([tapTargets]) stand as they are.
@@ -1006,9 +1006,19 @@ final class CivicThemeData with Diagnosticable {
 
   final double? _ownControlHeight;
 
-  /// A radio's and a checkbox's box at [density]: Civic's 40 a step at a
-  /// time.
-  double get choiceBox => density.height(CivicMetrics.box);
+  /// A radio's and a checkbox's box at [density]: Civic's 24 a step at a
+  /// time, 16 at the least. Its row, or 40 round a box alone, takes the
+  /// press.
+  ///
+  /// GOV.UK's bigger box of 40 is for a page that asks one question. For a
+  /// whole app give it to [checkboxStyle] and [radioStyle], for one part to
+  /// its `style:`:
+  ///
+  /// ```dart
+  /// final big = CivicStyle.from(fixedSize: const Size.square(40));
+  /// CivicThemeData.light().copyWith(checkboxStyle: big, radioStyle: big)
+  /// ```
+  double get choiceBox => density.height(CivicMetrics.box, least: 16);
 
   /// The longest measure of a page's words and fields: Civic's 640, about 70
   /// characters of body text.

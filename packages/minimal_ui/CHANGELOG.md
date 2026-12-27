@@ -2,12 +2,12 @@
 
 ### Added
 
-- Small parts for chats, agents and whatever else changes as it is read: `MinimalSwap` (a word or an icon changes
-  where it stands and its width follows), `MinimalAnimatedRows` (rows come, go and move over), `MinimalArrivingText`
-  (text that comes in pieces, what is there never moving), `MinimalFollowEnd` (a list that stays at its newest row
-  until the reader scrolls away, with a way back) and `MinimalSoundBars` (a recording drawn as bars, to move through
-  or as it is made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its
-  own words in the app's language and has a slot in `MinimalComponentThemes`.
+- Small parts for chats, agents and whatever else changes as it is read: `MinimalSwap` (a word or an icon changes where
+  it stands and its width follows), `MinimalAnimatedRows` (rows come, go and move over), `MinimalArrivingText` (text
+  that arrives in pieces, without moving what is already there), `MinimalFollowEnd` (a list that stays at its newest row
+  until the reader scrolls away, with a way back) and `MinimalSoundBars` (a recording drawn as bars, to move through or
+  as it is made). Each can be changed again midway without a jump, stays still under Reduce Motion, has its words in the
+  app's language and a slot in `MinimalComponentThemes`.
 - `MinimalStatusIcon.work` marks work that goes on by itself in six states: waiting, working, needs you, paused, done
   and failed. It turns from one into the next.
 - `MinimalCodeBlock.lines` shows a change: lines with their own numbers and colours, the added and the removed ones on a
@@ -20,6 +20,15 @@
   ends.
 - `MinimalCounter` turns round where it is when its value changes on the way. It began the roll again.
 - `MinimalCounter` with a unit reads in order in Arabic and Hebrew. It stood backwards, letter by letter.
+
+### Fixed
+
+- The faces of a `MinimalAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size.
+  The group is as large as its faces at a larger text size; they ran over its edge. The count at its end reads "+2"
+  from right to left too; it read "2+".
+- `MinimalDateRangePicker` writes its two days in the language's own order, as the date field does: "Sep 7 – Dec 18,
+  2026" in American English, "7 Sept – 18 Dec 2026" in British English, "9月7日 – 2026年12月18日" in Chinese. It wrote the
+  day first in every language.
 
 ## 5.3.2
 

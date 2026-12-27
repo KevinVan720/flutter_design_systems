@@ -3,28 +3,33 @@
 ### Added
 
 - Eight small parts for chats, agents and whatever else changes as it is read: `StudioSwap` (a word or an icon changes
-  where it stands), `StudioAnimatedRows` (rows come, go and move over), `StudioCounter` (a number moves to its new
-  value digit by digit), `StudioArrivingText` (text that comes in pieces, what is there never moving),
+  where it stands), `StudioAnimatedRows` (rows come, go and move over), `StudioCounter` (a number moves to its new value
+  digit by digit), `StudioArrivingText` (text that arrives in pieces, without moving what is already there),
   `StudioFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
   `StudioWorkMark` (waiting, working, needs you, paused, done, failed), `StudioCodeBlock` (lines with numbers,
-  additions, removals and copying) and `StudioSoundBars` (a recording drawn as bars, to move through or as it is
-  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
-  in the app's language and has a slot in the theme.
+  additions, removals and copying) and `StudioSoundBars` (a recording drawn as bars, to move through or as it is made).
+  Each can be changed again midway without a jump, stays still under Reduce Motion, has its words in the app's language
+  and a slot in the theme.
 - `StudioTimelineEntry.mark` puts a mark of your own, such as a `StudioWorkMark`, on the line.
   `StudioHoverCard.controller` opens the card from a press as well, where there is no pointer.
-- The package brings Overpass Mono along, a typeface with letters all as wide, for `StudioCodeBlock`: a browser has
-  none. An app's own still wins, in the theme and at the block.
+- The package includes Overpass Mono, a fixed-width typeface, for `StudioCodeBlock`. On the web, Flutter has none of its
+  own. Your app's own still wins, in the theme or on the block.
 
 ### Fixed
 
 - A scroll view's bar on a display is drawn in the display's own ink: in dark mode it was black on black.
 - The line under a page's bar falls on what scrolls there: a card covered it as it passed.
-- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
-  round it.
+- A link in a sentence no longer makes its line taller: it took the height of its touch target. With larger text it
+  grows as much as the words around it, not twice as much.
 - A `StudioButton` whose words stand in a widget of their own (a `StudioSwap`, a `StudioCounter`) says them to a screen
   reader: it had no name. So does a `StudioDisclosure` whose title holds a mark beside its words.
 - `StudioGroove` shows: its two lines were laid out without a width, so the grooves between rows, beside a group's name
   and in menus were missing.
+- The faces of a `StudioAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size.
+  The group grows with the reader's text size: at 200 % its letters were cut off. The count at its end reads "+2" from
+  right to left too; it read "2+".
+- The time and icons in the phone's status bar are light over a dark page and dark over a light one, whatever mode the
+  phone itself is in.
 
 ## 5.3.4
 

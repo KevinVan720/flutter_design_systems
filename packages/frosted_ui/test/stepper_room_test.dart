@@ -53,14 +53,11 @@ Future<void> _pump(
   ],
 );
 
-/// Whether the field shows three figures whole, unscrolled.
+/// Whether the field shows its figure whole, unscrolled.
 void _figureWhole(WidgetTester t, double scale) {
   final style = t.widget<RawTextField>(find.byType(RawTextField)).style!;
   final room = TextPainter(
-    text: TextSpan(
-      text: '000',
-      style: style.copyWith(letterSpacing: 0, fontFeatures: const []),
-    ),
+    text: TextSpan(text: '250', style: style),
     textDirection: TextDirection.ltr,
     textScaler: TextScaler.linear(scale),
   )..layout();

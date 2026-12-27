@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -54,19 +55,22 @@ class StreamlineHost extends StatelessWidget {
     if (dial != null) data = data.copyWith(effects: dial);
     final themed = StreamlineTheme(
       data: data,
-      child: ColoredBox(
-        color: data.colors.page,
-        child: _InkLoader(
-          child: DefaultTextStyle(
-            style: data.textTheme.body,
-            child: IconTheme(
-              // A mark beside words grows with the reader's text, as they do.
-              data: IconThemeData(
-                color: data.colors.ink,
-                size: 20,
-                applyTextScaling: true,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: _statusBarOver(data.colors.page),
+        child: ColoredBox(
+          color: data.colors.page,
+          child: _InkLoader(
+            child: DefaultTextStyle(
+              style: data.textTheme.body,
+              child: IconTheme(
+                // A mark beside words grows with the reader's text, as they do.
+                data: IconThemeData(
+                  color: data.colors.ink,
+                  size: 20,
+                  applyTextScaling: true,
+                ),
+                child: StreamlineToaster(child: child),
               ),
-              child: StreamlineToaster(child: child),
             ),
           ),
         ),
@@ -85,6 +89,17 @@ class StreamlineHost extends StatelessWidget {
       EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
     );
   }
+}
+
+// The phone's status bar over [ground]: light signs over a dark page, dark
+// ones over a light page.
+SystemUiOverlayStyle _statusBarOver(Color ground) {
+  final light = ground.computeLuminance() > .18;
+  return SystemUiOverlayStyle(
+    statusBarColor: const Color(0x00000000),
+    statusBarBrightness: light ? Brightness.light : Brightness.dark,
+    statusBarIconBrightness: light ? Brightness.dark : Brightness.light,
+  );
 }
 
 /// An app in Streamline: a [WidgetsApp] with Streamline's theme, page

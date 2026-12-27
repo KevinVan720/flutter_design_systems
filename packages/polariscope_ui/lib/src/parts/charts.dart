@@ -1709,6 +1709,7 @@ class PolariscopeHeatmap extends StatelessWidget {
     this.max,
     this.formatValue,
     this.semanticSummary,
+    this.showLegend = true,
     this.onActiveCellChanged,
     this.style,
   });
@@ -1736,6 +1737,10 @@ class PolariscopeHeatmap extends StatelessWidget {
 
   /// A sentence on what the data shows, for a screen reader.
   final String? semanticSummary;
+
+  /// Whether the scale's key stands under the grid: its steps, with the least
+  /// and the greatest value at their ends.
+  final bool showLegend;
 
   /// Called with the picked cell, or null.
   final ValueChanged<PolariscopeHeatmapCell?>? onActiveCellChanged;
@@ -1771,7 +1776,12 @@ class PolariscopeHeatmap extends StatelessWidget {
     final top = (labels.fontSize ?? 12) * 1.4 + 8;
     final columnRoom = widest(columnLabels) + 8;
     final rows = values.length;
-    return LayoutBuilder(
+    // The scale's two ends, for the key; none without a value.
+    final known = [for (final row in values) ...row.nonNulls];
+    final least = min ?? (known.isEmpty ? null : known.reduce(math.min));
+    final most = max ?? (known.isEmpty ? null : known.reduce(math.max));
+    String written(double v) => formatValue?.call(v) ?? l.formatDecimal(v);
+    final chart = LayoutBuilder(
       builder: (context, constraints) {
         final columns = values.fold(0, (m, r) => math.max(m, r.length));
         final cell = columns == 0
@@ -1848,6 +1858,52 @@ class PolariscopeHeatmap extends StatelessWidget {
           ),
         );
       },
+    );
+    if (!showLegend || least == null || most == null) return chart;
+    return RawChartBounds(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          chart,
+          ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 4,
+                  children: [
+                    Text(
+                      written(least),
+                      // Its style is at the reader's size already.
+                      textScaler: TextScaler.noScaling,
+                      style: labels,
+                    ),
+                    const SizedBox(width: 2),
+                    for (final step in _Cells._steps)
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: c.key.withValues(alpha: step),
+                          borderRadius: BorderRadius.circular(3.5),
+                        ),
+                        child: const SizedBox.square(dimension: 14),
+                      ),
+                    const SizedBox(width: 2),
+                    Text(
+                      written(most),
+                      textScaler: TextScaler.noScaling,
+                      style: labels,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

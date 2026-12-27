@@ -2,23 +2,26 @@
 
 ### Added
 
-- Small parts for chats, agents and whatever else changes as it is read: `Fluent2Swap` (a word or an icon changes
-  where it stands and its width follows), `Fluent2AnimatedRows` (rows come, go and move over), `Fluent2ArrivingText`
-  (text that comes in pieces, what is there never moving), `Fluent2FollowEnd` (a list that stays at its newest row
+- Small parts for chats, agents and whatever else changes as it is read: `Fluent2Swap` (a word or an icon changes where
+  it stands and its width follows), `Fluent2AnimatedRows` (rows come, go and move over), `Fluent2ArrivingText` (text
+  that arrives in pieces, without moving what is already there), `Fluent2FollowEnd` (a list that stays at its newest row
   until the reader scrolls away, with a way back), `Fluent2CodeBlock` (lines with numbers, additions, removals and
-  copying) and `Fluent2SoundBars` (a recording drawn as bars, to move through or as it is made). Each can change again
-  before it is done without a jump, keeps still under Reduce Motion, says its own words in the app's language and has
-  a slot in the theme.
+  copying) and `Fluent2SoundBars` (a recording drawn as bars, to move through or as it is made). Each can be changed
+  again midway without a jump, stays still under Reduce Motion, has its words in the app's language and a slot in the
+  theme.
 - `Fluent2StatusGlyph.work` marks work that goes on by itself in six states: waiting, working, needs you, paused, done
   and failed. It fades from one into the next.
 - `Fluent2TimelineEntry.mark` puts a mark of your own in the disc's place, such as a `Fluent2StatusGlyph.work`.
-- The package brings Cascadia Mono along, a typeface with letters all as wide, for `Fluent2CodeBlock`: a browser has
-  none. `Fluent2ThemeData.code` is that text style, for a name of code in a sentence too. An app's own typeface still
-  wins, in the theme and at the block.
+- The package includes Cascadia Mono, a fixed-width typeface, for `Fluent2CodeBlock`. On the web, Flutter has none of
+  its own. `Fluent2ThemeData.code` is that text style, for a name of code in a sentence too. Your app's own typeface
+  still wins, in the theme or on the block.
 
 ### Fixed
 
 - `Fluent2StatusGlyph` grows with the reader's text, as the words beside it do.
+- The faces of a `Fluent2AvatarGroup` overlap less where one would cover its neighbour's initials, at any text size.
+  The group is as large as its faces at a larger text size; they ran over its edge. The count at its end reads "+2"
+  from right to left too; it read "2+".
 
 ## 5.4.1
 

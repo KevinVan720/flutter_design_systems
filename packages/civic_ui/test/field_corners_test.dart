@@ -74,7 +74,13 @@ void main() {
         (8.0, 8.0),
         (10.0, 10.0),
       ]) {
-        expect(await _radius(tester, _with(small), part), drawn);
+        // A box of 24 rounds up to a quarter of it: past that it would read as
+        // a radio.
+        final most = part is CivicCheckbox ? 6.0 : double.infinity;
+        expect(
+          await _radius(tester, _with(small), part),
+          drawn > most ? most : drawn,
+        );
       }
     });
   }

@@ -2,15 +2,34 @@
 
 ### Added
 
-- Small parts for chats, agents and whatever else changes as it is read: `CivicSwap` (a word or an icon changes where
-  it stands and its width follows), `CivicAnimatedRows` (rows come, go and move over), `CivicCounter` (a number rolls
-  digit by digit), `CivicArrivingText` (text that comes in pieces, what is there never moving), `CivicFollowEnd` (a
-  list that stays at its newest row until the reader scrolls away, with a way back), `CivicWorkMark` (waiting,
-  working, needs you, paused, done, failed), `CivicCodeBlock` (lines with numbers, additions, removals and copying)
-  and `CivicSoundBars` (a recording drawn as bars, to move through or as it is made). Each can change again before it
-  is done without a jump, keeps still under Reduce Motion, says its own words in the app's language and has a slot in
-  the theme.
+- Small parts for chats, agents and whatever else changes as it is read: `CivicSwap` (a word or an icon changes where it
+  stands and its width follows), `CivicAnimatedRows` (rows come, go and move over), `CivicCounter` (a number rolls digit
+  by digit), `CivicArrivingText` (text that arrives in pieces, without moving what is already there), `CivicFollowEnd`
+  (a list that stays at its newest row until the reader scrolls away, with a way back), `CivicWorkMark` (waiting,
+  working, needs you, paused, done, failed), `CivicCodeBlock` (lines with numbers, additions, removals and copying) and
+  `CivicSoundBars` (a recording drawn as bars, to move through or as it is made). Each can be changed again midway
+  without a jump, stays still under Reduce Motion, has its words in the app's language and a slot in the theme.
 - `CivicTimelineEntry.mark` puts a mark of your own on the line, such as a `CivicWorkMark`.
+
+### Changed
+
+- **A checkbox and a radio are 24 instead of 40**, GOV.UK's smaller size for screens people come back to. The whole row
+  still takes the press, 48 high, and a box alone 40 around it. For GOV.UK's bigger one, as on a form that asks one
+  question a page, give `checkboxStyle` and `radioStyle` (or one part's `style:`)
+  `CivicStyle.from(fixedSize: const Size.square(40))`. `CivicThemeData.density` takes the box 4 smaller or bigger a
+  step, 16 at the least.
+- The Portal preset's boxes are 20.
+- A row of `CivicReorderableList` is its words and a grip at its end. The links "Move up" and "Move down" that stood in
+  every row are now a menu that a press on the grip opens, or Enter or Space. Dragging the grip and Alt with an arrow key
+  work as before.
+
+### Fixed
+
+- One line of words beside a checkbox or a radio stands on the middle of its row, where the row is higher than the box.
+- The word between two radios (`CivicRadioDivider`) stands under the circles whatever their size, and a longer one
+  keeps to one line where there is room.
+- The faces of a `CivicAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size. The
+  count at its end reads "+2" from right to left too; it read "2+".
 
 ## 5.4.2
 

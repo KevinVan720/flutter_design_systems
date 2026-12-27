@@ -4,23 +4,26 @@
 
 - Eight small parts for chats, agents and whatever else changes as it is read: `GlossSwap` (a word or an icon changes
   where it stands), `GlossAnimatedRows` (rows come, go and move over), `GlossCounter` (a number moves to its new value
-  digit by digit), `GlossArrivingText` (text that comes in pieces, what is there never moving), `GlossFollowEnd` (a
-  list that stays at its newest row until the reader scrolls away, with a way back), `GlossWorkMark` (waiting,
-  working, needs you, paused, done, failed), `GlossCodeBlock` (lines with numbers, additions, removals and copying)
-  and `GlossSoundBars` (a recording drawn as bars, to move through or as it is made). Each can change again before it
-  is done without a jump, keeps still under Reduce Motion, says its own words in the app's language and has a slot in
-  the theme.
+  digit by digit), `GlossArrivingText` (text that arrives in pieces, without moving what is already there),
+  `GlossFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back), `GlossWorkMark`
+  (waiting, working, needs you, paused, done, failed), `GlossCodeBlock` (lines with numbers, additions, removals and
+  copying) and `GlossSoundBars` (a recording drawn as bars, to move through or as it is made). Each can be changed again
+  midway without a jump, stays still under Reduce Motion, has its words in the app's language and a slot in the theme.
 - `GlossTimelineEntry.mark` puts a mark of your own, such as a `GlossWorkMark`, on the line.
   `GlossHoverCard.controller` opens the card from a press as well, where there is no pointer.
-- The package brings Red Hat Mono along, a typeface with letters all as wide, for `GlossCodeBlock`: a browser has
-  none. An app's own still wins, in the theme and at the block.
+- The package includes Red Hat Mono, a fixed-width typeface, for `GlossCodeBlock`. On the web, Flutter has none of its
+  own. Your app's own still wins, in the theme or on the block.
 
 ### Fixed
 
 - Under `GlossApp` a scroll view's bar on a desktop is drawn in the theme's ink, and a list's end stretches on Android:
   Flutter's pale grey bar was lost in a light well.
-- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
-  round it.
+- A link in a sentence no longer makes its line taller: it took the height of its touch target. With larger text it
+  grows as much as the words around it, not twice as much.
+- The faces of a `GlossAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size. The
+  count at its end reads "+2" from right to left too; it read "2+".
+- The time and icons in the phone's status bar are light over a dark page and dark over a light one, whatever mode the
+  phone itself is in.
 
 ## 5.3.4
 

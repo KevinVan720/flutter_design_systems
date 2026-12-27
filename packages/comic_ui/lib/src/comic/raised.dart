@@ -401,6 +401,11 @@ class _ModalPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context), t = ComicTheme.of(context);
+    // 520 is as wide as words read well; content that needs more asks for it.
+    final asked = comicStyleOf([
+      style,
+      t.components.dialogStyle,
+    ], const {}).maximumSize?.width;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -413,7 +418,9 @@ class _ModalPanel extends StatelessWidget {
           alignment: Alignment.center,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: 520,
+              maxWidth: asked != null && asked.isFinite
+                  ? math.max(520, asked + comicRaisedPlate * t.depth)
+                  : 520,
               maxHeight: math.max(
                 0,
                 media.size.height -

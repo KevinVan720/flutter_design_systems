@@ -108,6 +108,10 @@ class BacklitAvatar extends StatelessWidget {
                 Center(
                   child: Text(
                     initials,
+                    // A count reads "+2" in either direction.
+                    textDirection: initials.startsWith('+')
+                        ? TextDirection.ltr
+                        : null,
                     textScaler: TextScaler.noScaling,
                     style: part.text(
                       part.theme.textTheme.caption.copyWith(

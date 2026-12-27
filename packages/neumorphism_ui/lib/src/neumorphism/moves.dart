@@ -188,7 +188,7 @@ class _NeumorphicTabBarState extends State<NeumorphicTabBar>
       final around =
           padding.horizontal + 2 + (badge == 0 ? 0 : _badgeGap + badge);
       least = math.max(least, math.min(painter.width, 240) + around);
-      own = math.max(own, painter.width + around);
+      own = math.max(own, painter.width + around + _tabAir);
       painter.dispose();
     }
     final numbers = NeumorphicLocalizations.of(context);
@@ -360,6 +360,10 @@ class _NeumorphicTabBarState extends State<NeumorphicTabBar>
 
 // The room between a tab's name and its badge.
 const double _badgeGap = 6;
+
+// What a tab has beside its padding where the column has room, both sides together: under compact the padding alone
+// brings a name too near its cell's end.
+const double _tabAir = 8;
 
 // A tab the keys reach and the page does not choose is kept wholly in view where the bar scrolls: the bank's faded
 // scroll shows only its chosen tab. Only that scroll moves, and the least way (ui_core's `_reveal`): the page around

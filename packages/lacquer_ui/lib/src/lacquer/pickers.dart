@@ -780,9 +780,9 @@ class LacquerDatePicker extends StatelessWidget {
   }
 }
 
-// A range in a field: each end as a day and a month, so a week fits a
-// phone's well; the year beside each end only when the range leaves this
-// year.
+// A range in a field, in the language's own order: each end as a day and a
+// month, so a week fits a phone's well. A year that is not this one is written
+// as the date field writes it, once if both ends share it.
 String _rangeWords(
   RawWidgetsLocalizations words,
   LacquerDateRange range,
@@ -790,12 +790,14 @@ String _rangeWords(
 ) {
   final start = range.start;
   final end = range.end;
-  if (start.year == today.year && end.year == today.year) {
-    return '${words.formatShortMonthDay(start)} – '
-        '${words.formatShortMonthDay(end)}';
-  }
-  return '${words.formatShortMonthDay(start)} ${words.formatYear(start)} – '
-      '${words.formatShortMonthDay(end)} ${words.formatYear(end)}';
+  final shared = start.year == end.year;
+  final first = shared
+      ? words.formatShortMonthDay(start)
+      : words.formatMediumDate(start);
+  final last = shared && end.year == today.year
+      ? words.formatShortMonthDay(end)
+      : words.formatMediumDate(end);
+  return '$first – $last';
 }
 
 /// A date-range field that opens a calendar: a first day and a last close

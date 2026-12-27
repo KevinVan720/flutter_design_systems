@@ -208,8 +208,26 @@ void main() {
       );
       expect(find.text('\u200E+2'), findsOneWidget);
       expect(find.text('DN'), findsNothing);
-      // Four portholes of 40, each lying 8 over the next.
-      expect(tester.getSize(find.byType(StreamlineAvatarGroup)).width, 136);
+      // Four portholes of 40, each lying up to 8 over the next: less where one
+      // would cover the letters beside it, as the wide ones of a test's font.
+      expect(
+        tester.getSize(find.byType(StreamlineAvatarGroup)).width,
+        inInclusiveRange(136, 160),
+      );
+      // Portraits have no letters to keep clear of.
+      await tester.pumpWidget(
+        host(
+          const StreamlineAvatarGroup(
+            semanticLabel: 'Ada, Ben and Cleo',
+            children: [
+              StreamlineAvatar(child: ColoredBox(color: Color(0xFF4A6B8A))),
+              StreamlineAvatar(child: ColoredBox(color: Color(0xFF4A6B8A))),
+              StreamlineAvatar(child: ColoredBox(color: Color(0xFF4A6B8A))),
+            ],
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(StreamlineAvatarGroup)).width, 104);
     });
 
     testWidgets('right to left, the first lies at the right, on top', (

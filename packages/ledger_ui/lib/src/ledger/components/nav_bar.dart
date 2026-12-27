@@ -112,7 +112,8 @@ class LedgerShellAction {
 /// foot, each column at the row's foot: the disc's column fills the bar
 /// from its rule and the tabs end 7 over the bar's foot, where the
 /// browser's grid sets them. A [LedgerShellAction] given to the shell stands
-/// as the disc instead, between the tabs. [accessory] rides 8 over the
+/// as the disc instead, between the tabs; with [raised] false and no action no
+/// tab is one. [accessory] rides 8 over the
 /// bar. It is paper, opaque: a page scrolled under glass would smear
 /// through (no glass, no glow).
 ///
@@ -125,6 +126,7 @@ class LedgerNavBar extends StatelessWidget {
     required this.items,
     required this.selectedIndex,
     required this.onDestinationSelected,
+    this.raised = true,
     this.action,
     this.accessory,
     this.style,
@@ -140,23 +142,29 @@ class LedgerNavBar extends StatelessWidget {
   /// Called with the index of the destination pressed.
   final ValueChanged<int> onDestinationSelected;
 
+  /// Whether the middle one of five tabs is raised as the green disc. False
+  /// draws it as the others: five places of one kind. An [action] is the disc
+  /// either way.
+  final bool raised;
+
   /// The shell's action, drawn as the disc.
   final LedgerShellAction? action;
 
   /// A widget riding 8 over the bar.
   final Widget? accessory;
 
-  /// Which tab is the disc: the middle of five, when no action takes it.
-  static int? discTab(int count, {required bool action}) =>
-      !action && count == 5 ? 2 : null;
+  /// Which tab is the disc: the middle of five, when no action takes it and it
+  /// is [raised].
+  static int? discTab(int count, {required bool action, bool raised = true}) =>
+      raised && !action && count == 5 ? 2 : null;
 
   /// Where an action's disc stands among the tabs: the middle.
   static int discAction(int count) => count ~/ 2;
 
   /// Whether a bar of [count] tabs (and the shell's action, with [action])
   /// raises the disc.
-  static bool hasDisc(int count, {required bool action}) =>
-      action || discTab(count, action: false) != null;
+  static bool hasDisc(int count, {required bool action, bool raised = true}) =>
+      action || discTab(count, action: false, raised: raised) != null;
 
   /// The height of a tab's column in [context]: its glyph and the 6 under
   /// it (the disc and the 4 it leaves, with [disc]), its name's [lines] (set
@@ -193,10 +201,11 @@ class LedgerNavBar extends StatelessWidget {
     required double inset,
     required int count,
     required bool action,
+    bool raised = true,
     List<String> labels = const [],
     double? width,
   }) {
-    final disc = hasDisc(count, action: action);
+    final disc = hasDisc(count, action: action, raised: raised);
     final cells = count + (action ? 1 : 0);
     final names = labels.isEmpty || cells == 0
         ? null
@@ -294,6 +303,7 @@ class LedgerNavBar extends StatelessWidget {
     properties
       ..add(IterableProperty<LedgerNavItem>('items', items))
       ..add(IntProperty('selectedIndex', selectedIndex))
+      ..add(FlagProperty('raised', value: raised, ifFalse: 'none raised'))
       ..add(
         ObjectFlagProperty<ValueChanged<int>>.has(
           'onDestinationSelected',
@@ -317,7 +327,7 @@ class LedgerNavBar extends StatelessWidget {
     final t = context.ledgerTheme;
     final inset = MediaQuery.paddingOf(context).bottom;
     final act = action;
-    final disc = discTab(items.length, action: act != null);
+    final disc = discTab(items.length, action: act != null, raised: raised);
     // Under [LedgerAppShell] ui_core's shell presses the tabs (one
     // tab stop, the arrows along them, a tab bar to a screen reader) and
     // the bar paints them.

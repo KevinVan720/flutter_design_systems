@@ -158,15 +158,18 @@ class _CivicRadioGroupState<T> extends State<CivicRadioGroup<T>> {
   static void _none(Object? _) {}
 }
 
-/// One answer of a [CivicRadioGroup]: a 40-point circle, the text beside
+/// One answer of a [CivicRadioGroup]: a 24-point circle, the text beside
 /// it, a hint under them. The chosen one shows a solid dot. A [leading]
 /// part (a palette's swatch, a country's flag) stands between the circle and
 /// the text.
 ///
 /// Reads [CivicStyle]'s fill (the circle), foreground (the dot and the
 /// words), edge (the circle's edge) and textStyle (the text): its
-/// `style:`, then [CivicThemeData.radioStyle]. The circle's size and the
-/// focus ring are the look's.
+/// `style:`, then [CivicThemeData.radioStyle].
+///
+/// A page that asks one question can take GOV.UK's bigger circle, its
+/// `style:` a `CivicStyle.from(fixedSize: const Size.square(40))`;
+/// [CivicThemeData.choiceBox] shows it for a whole app.
 ///
 /// [CivicRadioGroup]'s example puts a set of them in a group.
 class CivicRadio<T> extends StatefulWidget {
@@ -359,21 +362,32 @@ class CivicRadioDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final so = RawStyleOf([style, context.civicTheme.dividerStyle], const {});
+    final t = context.civicTheme;
+    final so = RawStyleOf([style, t.dividerStyle], const {});
+    // On the middle of the circles above and under it; a longer word starts
+    // where they do.
+    final circle = civicAskedSize(
+      RawStyleOf([t.radioStyle], const {}),
+      Size.square(t.choiceBox),
+    );
     return Padding(
       padding:
           so.padding(Directionality.of(context)) ??
           const EdgeInsets.symmetric(vertical: CivicSpacing.s4),
       child: civicSized(
         so,
-        SizedBox(
-          width: 40,
-          child: civicText(
-            label,
-            context.civicText.body
-                .copyWith(color: so.foregroundColor)
-                .merge(so.textStyle),
-            textAlign: TextAlign.center,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: circle.width),
+            child: civicText(
+              label,
+              context.civicText.body
+                  .copyWith(color: so.foregroundColor)
+                  .merge(so.textStyle),
+              textAlign: TextAlign.center,
+            ),
           ),
         ),
       ),

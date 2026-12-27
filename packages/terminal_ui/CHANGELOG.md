@@ -4,19 +4,18 @@
 
 - Eight small parts for chats, agents and whatever else changes as it is read: `TermSwap` (a word or an icon changes
   where it stands and its width follows), `TermAnimatedRows` (rows come, go and move over), `TermCounter` (a number is
-  typed over), `TermArrivingText` (text that comes in pieces, what is there never moving), `TermFollowEnd` (a list
-  that stays at its newest row until the reader scrolls away, with a way back), `TermWorkMark` (waiting, working,
-  needs you, paused, done, failed), `TermCodeBlock` (lines with numbers, additions, removals and copying) and
-  `TermSoundBars` (a recording drawn as bars, to move through or as it is made). Each can change again before it is
-  done without a jump, keeps still under Reduce Motion, says its own words in the app's language and has a slot in the
-  theme.
+  typed over), `TermArrivingText` (text that arrives in pieces, without moving what is already there), `TermFollowEnd`
+  (a list that stays at its newest row until the reader scrolls away, with a way back), `TermWorkMark` (waiting,
+  working, needs you, paused, done, failed), `TermCodeBlock` (lines with numbers, additions, removals and copying) and
+  `TermSoundBars` (a recording drawn as bars, to move through or as it is made). Each can be changed again midway
+  without a jump, stays still under Reduce Motion, has its words in the app's language and a slot in the theme.
 - `TermTimelineEntry.mark` puts a mark of your own, such as a `TermWorkMark`, on the line. `TermHoverCard.controller`
   opens the card from a press as well, where there is no pointer.
 
 ### Fixed
 
-- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
-  round it.
+- A link in a sentence no longer makes its line taller: it took the height of its touch target. With larger text it
+  grows as much as the words around it, not twice as much.
 - A `TermDisclosure` whose title is more than words is named by it to a screen reader.
 - A `TermButton` whose label is a `Text` with a `semanticsLabel` is called that by a screen reader, not by the letters
   or the glyph it shows.

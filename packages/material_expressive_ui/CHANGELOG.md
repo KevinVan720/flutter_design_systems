@@ -4,14 +4,18 @@
 
 - Small parts for chats, agents and whatever else changes as it is read: `ExpressiveSwap` (a word or an icon changes
   where it stands and its width follows), `ExpressiveAnimatedRows` (rows come, go and move over),
-  `ExpressiveArrivingText` (text that comes in pieces, what is there never moving), `ExpressiveFollowEnd` (a list that
-  stays at its newest row until the reader scrolls away, with a way back), `ExpressiveWorkMark` (waiting, working,
-  needs you, paused, done, failed), `ExpressiveCodeBlock` (lines with numbers, additions, removals and copying) and
-  `ExpressiveSoundBars` (a recording drawn as bars, to move through or as it is made). Each can change again before it
-  is done without a jump, keeps still under Reduce Motion, says its own words in the app's language and has a slot in
-  the theme.
-- The package brings Roboto Mono along, a typeface with letters all as wide, for `ExpressiveCodeBlock`: a browser has
-  none. An app's own still wins, in the theme and at the block.
+  `ExpressiveArrivingText` (text that arrives in pieces, without moving what is already there), `ExpressiveFollowEnd` (a
+  list that stays at its newest row until the reader scrolls away, with a way back), `ExpressiveWorkMark` (waiting,
+  working, needs you, paused, done, failed), `ExpressiveCodeBlock` (lines with numbers, additions, removals and copying)
+  and `ExpressiveSoundBars` (a recording drawn as bars, to move through or as it is made). Each can be changed again
+  midway without a jump, stays still under Reduce Motion, has its words in the app's language and a slot in the theme.
+- The package includes Roboto Mono, a fixed-width typeface, for `ExpressiveCodeBlock`. On the web, Flutter has none of
+  its own. Your app's own still wins, in the theme or on the block.
+
+### Fixed
+
+- The days over the calendar of `ExpressiveDatePicker` and `ExpressiveDateRangePicker` stand in the language's own
+  order outside English: "2026年9月7日" in Chinese. They were written day first in every language.
 
 ## 5.3.0
 

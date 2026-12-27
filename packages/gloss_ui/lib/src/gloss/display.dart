@@ -1298,6 +1298,10 @@ String _initials(String name, Locale? locale) {
   return upperCaseFor(first, locale) + upperCaseFor(last, locale);
 }
 
+// Initials on a disc [side] across.
+TextStyle _avatarLetters(GlossThemeData theme, double side) =>
+    theme.textTheme.label.copyWith(fontSize: side * 0.38, height: 1);
+
 /// An avatar: a round pearl bead with a person's initials, or their
 /// picture under a clear lens with the top light on it.
 ///
@@ -1385,11 +1389,10 @@ class GlossAvatar extends StatelessWidget {
                     child: Text(
                       _initials(name, Localizations.maybeLocaleOf(context)),
                       textScaler: TextScaler.noScaling,
-                      style: theme.textTheme.label.copyWith(
-                        fontSize: math.min(box.maxWidth, box.maxHeight) * 0.38,
-                        height: 1,
-                        color: layered.foregroundColor ?? c.text,
-                      ),
+                      style: _avatarLetters(
+                        theme,
+                        math.min(box.maxWidth, box.maxHeight),
+                      ).copyWith(color: layered.foregroundColor ?? c.text),
                     ),
                   ),
                 ),
@@ -1496,10 +1499,23 @@ class GlossAvatarGroup extends StatelessWidget {
     final c = theme.colors;
     final shown = avatars.take(max).toList();
     final rest = avatars.length - shown.length;
-    // Each tucks under the next by an eighth: the next one's ring stops
-    // short of the initials, so every face still reads.
-    final step = size * 0.875;
     final count = shown.length + (rest > 0 ? 1 : 0);
+    // Each tucks under the next by an eighth, less where the next one's ring
+    // would reach its initials, so every face still reads.
+    final step = avatarGroupStep(
+      context,
+      step: size * 0.875,
+      size: size,
+      ring: GlossMetrics.borderPadding,
+      initials: [
+        for (final (i, a) in shown.indexed)
+          if (i < count - 1 && a.image == null && a.child == null)
+            (
+              _initials(a.name, Localizations.maybeLocaleOf(context)),
+              _avatarLetters(theme, size),
+            ),
+      ],
+    );
     Widget ringed(Widget child) => Container(
       width: size + 4,
       height: size + 4,
@@ -1535,6 +1551,8 @@ class GlossAvatarGroup extends StatelessWidget {
                     child: Center(
                       child: Text(
                         '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
+                        // "+2" in either direction.
+                        textDirection: TextDirection.ltr,
                         textScaler: TextScaler.noScaling,
                         style: theme.textTheme.caption.copyWith(
                           color: c.textSecondary,

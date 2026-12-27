@@ -3,20 +3,24 @@
 ### Added
 
 - Eight small parts for chats, agents and whatever else changes as it is read: `CyberdeckSwap` (a word or an icon
-  changes where it stands), `CyberdeckAnimatedRows` (rows come, go and move over), `CyberdeckCounter` (a number moves
-  to its new value digit by digit), `CyberdeckArrivingText` (text that comes in pieces, what is there never moving),
-  `CyberdeckFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+  changes where it stands), `CyberdeckAnimatedRows` (rows come, go and move over), `CyberdeckCounter` (a number moves to
+  its new value digit by digit), `CyberdeckArrivingText` (text that arrives in pieces, without moving what is already
+  there), `CyberdeckFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
   `CyberdeckWorkMark` (waiting, working, needs you, paused, done, failed), `CyberdeckCodeBlock` (lines with numbers,
   additions, removals and copying) and `CyberdeckSoundBars` (a recording drawn as bars, to move through or as it is
-  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
-  in the app's language and has a slot in the theme.
+  made). Each can be changed again midway without a jump, stays still under Reduce Motion, has its words in the app's
+  language and a slot in the theme.
 - `CyberdeckTimelineItem.mark` puts a mark of your own, such as a `CyberdeckWorkMark`, on the line.
   `CyberdeckHoverCard.controller` opens the card from a press as well, where there is no pointer.
+- `CyberdeckLineChart`, `CyberdeckBarChart` and `CyberdeckAreaChart` take `formatY`, which writes a value on the axis,
+  in the readout, in the table and for a screen reader: "3 h", "$1,200".
 
 ### Fixed
 
-- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
-  round it.
+- A link in a sentence no longer makes its line taller: it took the height of its touch target. With larger text it
+  grows as much as the words around it, not twice as much.
+- The time and icons in the phone's status bar are light over a dark page and dark over a light one, whatever mode the
+  phone itself is in.
 
 ## 5.6.0
 

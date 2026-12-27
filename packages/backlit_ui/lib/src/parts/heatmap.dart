@@ -53,6 +53,7 @@ class BacklitHeatmap extends StatelessWidget {
     this.valueFormat,
     this.highlighted,
     this.semanticSummary,
+    this.showLegend = true,
     this.interaction = BacklitChartInteraction.tapAndDrag,
     this.onActiveCellChanged,
     this.onShowTable,
@@ -91,6 +92,10 @@ class BacklitHeatmap extends StatelessWidget {
 
   /// What a screen reader hears of the data; null, a sentence made from it.
   final String? semanticSummary;
+
+  /// Whether the scale's key stands under the grid: its steps, with the least
+  /// and the greatest value at their ends.
+  final bool showLegend;
 
   /// Which touches and clicks pick a cell. A pointer over it and the arrow
   /// keys always do.
@@ -131,7 +136,12 @@ class BacklitHeatmap extends StatelessWidget {
       textScaler: scaler,
       textDirection: rest.direction,
     );
-    return SizedBox(
+    // The scale's two ends, for the key; none without a value.
+    final known = [for (final row in values) ...row.nonNulls];
+    final least = min ?? (known.isEmpty ? null : known.reduce(math.min));
+    final most = max ?? (known.isEmpty ? null : known.reduce(math.max));
+    String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
+    final chart = SizedBox(
       height: values.length * row + line + 8,
       child: LayoutBuilder(
         builder: (context, box) {
@@ -164,6 +174,43 @@ class BacklitHeatmap extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+    if (!showLegend || least == null || most == null) return chart;
+    final shades = _shades(rest);
+    return RawChartBounds(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          chart,
+          const SizedBox(height: 8),
+          ExcludeSemantics(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerEnd,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: _gap,
+                children: [
+                  Text(written(least), style: labels),
+                  const SizedBox(width: 4),
+                  for (var i = 0; i < 5; i++)
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: shades[2 * i],
+                        // As round for its size as a cell is.
+                        borderRadius: BorderRadius.circular(_corner / 2),
+                      ),
+                      child: const SizedBox.square(dimension: 14),
+                    ),
+                  const SizedBox(width: 4),
+                  Text(written(most), style: labels),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -250,6 +297,7 @@ class BacklitHeatmap extends StatelessWidget {
       ..add(DoubleProperty('min', min, defaultValue: null))
       ..add(DoubleProperty('max', max, defaultValue: null))
       ..add(DoubleProperty('cellHeight', cellHeight, defaultValue: 28.0))
+      ..add(FlagProperty('showLegend', value: showLegend, ifFalse: 'no legend'))
       ..add(
         DiagnosticsProperty<BacklitHeatmapCell>(
           'highlighted',

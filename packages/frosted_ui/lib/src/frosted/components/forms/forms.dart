@@ -713,7 +713,7 @@ enum FrostedAmountFieldSize {
 /// placeholder at .22 of the text colour. A small [size] is a form's:
 /// a 48 well, 12 round, the figure 400 16 in the text surface on the centre line.
 /// [centered] is a stepper's: the sign and figure together on
-/// the well's centre, the figure given three characters' space. [showLabel]
+/// the well's centre. [showLabel]
 /// false drops the label, keeping it as the spoken name. Takes digits and one
 /// point; the page owns the text through [value] and [onChanged], or a
 /// [controller]; with neither it is read only. A screen reader hears a text
@@ -999,10 +999,9 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
       ),
     );
     if (widget.centered) {
-      // .stepper .inp--amt { width: 3ch; text-align: left }: a ch is the
-      // zero's own advance, without the figure's tracking or its tabular
-      // figures (taken with them, the room stood 3.6 narrower and the
-      // sign and figure 2.8 right of the source's).
+      // The room the rounds leave the figure where the row is narrow: three
+      // zeros' own advance, without the figure's tracking or its tabular
+      // figures.
       final room = TextPainter(
         text: TextSpan(
           text: '0' * _stepperFigureChars,
@@ -1016,15 +1015,16 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
       // A stepper's figure: its entry as tall as the rounds beside it
       // (48), so the row shows one top and one bottom; its capitals stay on
       // the middle.
-      // Flexible: at large text the figure's room can outgrow the well, and
-      // the entry then scrolls within what is left beside the sign.
+      // Flexible: a figure too long even for [_ShrinkToRoom] scrolls.
       input = Flexible(
         child: _FigureFloor(
           floor: width,
           child: IntrinsicWidth(
             child: ConstrainedBox(
+              // As wide as its figure, so the figure stands in the middle;
+              // an empty one keeps a digit's room for the cursor.
               constraints: BoxConstraints(
-                minWidth: width,
+                minWidth: width / _stepperFigureChars,
                 minHeight: FrostedChromeMetrics.stepper,
               ),
               child: input,
@@ -1060,23 +1060,42 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
     // A unit after the figure, on the sign's line; words, so it grows with
     // the reader's text. It shares a narrow well with the figure rather than
     // pushing past it (a stepper's in a dialog).
-    final suffix = widget.suffix == null
-        ? null
-        : Flexible(
-            child: Padding(
-              padding: EdgeInsets.only(top: quietTop),
-              child: Text(
-                widget.suffix!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: quiet,
-              ),
-            ),
-          );
+    Widget? suffix;
+    if (widget.suffix case final words?) {
+      suffix = Padding(
+        padding: EdgeInsets.only(top: quietTop),
+        child: Text(
+          words,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: quiet,
+        ),
+      );
+      if (!widget.centered) suffix = Flexible(child: suffix);
+    }
+    if (widget.centered) {
+      // In a narrow well a long figure and its unit get smaller together,
+      // until both are whole.
+      input = Flexible(
+        child: _ShrinkToRoom(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: FrostedChromeMetrics.amountWellGap,
+            children: [input, ?suffix],
+          ),
+        ),
+      );
+      suffix = null;
+    }
     // The well is at least its height and grows with larger text; the sign
     // and figure stand on its centre line by alignment, which at the
     // figure's own size is the source's 12 under the top.
-    final well = ConstrainedBox(
+    // The figure's line answers a tap anywhere in the well: a stepper's, which
+    // is no wider than its figure, across all of it.
+    Widget inWell(Widget line) =>
+        widget.centered ? line : FrostedFieldLineBox(child: line);
+    Widget well = ConstrainedBox(
       constraints: layers.constraintsOr(
         small
             ? FrostedChromeMetrics.amountWellSmall
@@ -1100,9 +1119,8 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
         ),
         // heightFactor: given room to spare (a dialog, a tile with a
         // ceiling) the well keeps its own height rather than filling it.
-        // The figure's line answers a tap anywhere in the well.
-        child: FrostedFieldLineBox(
-          child: Align(
+        child: inWell(
+          Align(
             alignment: AlignmentDirectional.centerStart,
             heightFactor: 1,
             // The sign before the figure, and the figure typed left to right,
@@ -1124,6 +1142,7 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
         ),
       ),
     );
+    if (widget.centered) well = FrostedFieldLineBox(across: true, child: well);
     if (!widget.showLabel &&
         fw.helperPlainText == null &&
         widget.helper == null) {
@@ -2230,9 +2249,104 @@ class FrostedNumberField extends StatelessWidget {
   }
 }
 
+/// Draws its child smaller where it is wider than its room, about its middle
+/// height: the child keeps its own width up to where it would be drawn at
+/// [_least] of its size, and its height stays as it is.
+class _ShrinkToRoom extends SingleChildRenderObjectWidget {
+  const _ShrinkToRoom({super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderShrinkToRoom();
+}
+
+class _RenderShrinkToRoom extends RenderProxyBox {
+  static const double _least = .3;
+
+  BoxConstraints _inner(BoxConstraints constraints) => constraints.copyWith(
+    minWidth: 0,
+    maxWidth: constraints.maxWidth / _least,
+  );
+
+  double _scaleOf(Size child, BoxConstraints constraints) =>
+      child.width <= constraints.maxWidth
+      ? 1
+      : constraints.maxWidth / child.width;
+
+  Size _sizeOf(Size child, BoxConstraints constraints) => constraints.constrain(
+    Size(child.width * _scaleOf(child, constraints), child.height),
+  );
+
+  Matrix4? get _shrink {
+    final child = this.child;
+    if (child == null) return null;
+    final scale = _scaleOf(child.size, constraints);
+    if (scale == 1) return null;
+    return Matrix4.translationValues(0, size.height / 2 * (1 - scale), 0)
+      ..scaleByDouble(scale, scale, 1, 1);
+  }
+
+  @override
+  Size computeDryLayout(covariant BoxConstraints constraints) => _sizeOf(
+    child?.getDryLayout(_inner(constraints)) ?? Size.zero,
+    constraints,
+  );
+
+  @override
+  double? computeDryBaseline(
+    covariant BoxConstraints constraints,
+    TextBaseline baseline,
+  ) => null;
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) {
+    final own = child?.getDistanceToActualBaseline(baseline);
+    if (own == null) return null;
+    final middle = size.height / 2;
+    return middle + (own - middle) * _scaleOf(child!.size, constraints);
+  }
+
+  @override
+  void performLayout() {
+    child?.layout(_inner(constraints), parentUsesSize: true);
+    size = _sizeOf(child?.size ?? Size.zero, constraints);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final shrink = _shrink;
+    if (shrink == null) {
+      layer = null;
+      super.paint(context, offset);
+    } else {
+      layer = context.pushTransform(
+        needsCompositing,
+        offset,
+        shrink,
+        super.paint,
+        oldLayer: layer as TransformLayer?,
+      );
+    }
+  }
+
+  @override
+  void applyPaintTransform(RenderObject child, Matrix4 transform) {
+    if (_shrink case final shrink?) transform.multiply(shrink);
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      result.addWithPaintTransform(
+        transform: _shrink,
+        position: position,
+        hitTest: (result, position) =>
+            super.hitTestChildren(result, position: position),
+      );
+}
+
 /// A stepper's figure, whose least width is the three figures it always
 /// shows ([floor]), whatever it holds: its row gives the well that space
-/// beside its rounds, and a longer figure scrolls within it.
+/// beside its rounds, and a longer figure gets smaller in it.
 class _FigureFloor extends SingleChildRenderObjectWidget {
   const _FigureFloor({required this.floor, super.child});
 

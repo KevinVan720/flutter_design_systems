@@ -134,7 +134,7 @@ void main() {
           expect(color(x + 19.5, y + 20.75), theme.action);
           final well = face(
             find.byType(CivicRadio<String>),
-            const Size.square(40),
+            const Size.square(24),
           );
           final c = well.center;
           for (final direction in [
@@ -143,7 +143,7 @@ void main() {
             const Offset(0, 1),
             const Offset(0, -1),
           ]) {
-            final inDot = c + direction * 9, gap = c + direction * 11;
+            final inDot = c + direction * 5, gap = c + direction * 7;
             expect(color(inDot.dx, inDot.dy), theme.textPrimary);
             expect(color(gap.dx, gap.dy), theme.background);
           }

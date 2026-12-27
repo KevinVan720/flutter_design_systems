@@ -299,6 +299,8 @@ class ApplianceAvatarGroup extends StatelessWidget {
                         child: Center(
                           child: Text(
                             '+$rest',
+                            // "+2" in either direction.
+                            textDirection: TextDirection.ltr,
                             style: member.text(
                               theme.textTheme.legend.copyWith(color: c.text),
                             ),
