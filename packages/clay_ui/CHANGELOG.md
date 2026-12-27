@@ -1,3 +1,10 @@
+## 5.6.0
+
+### Fixed
+
+- A page in `ClayScaffold` hears what the dock leaves it of the window. While a phone's keyboard was up it stood the
+  dock's height too high, and its end kept room for the home indicator, which the dock has already.
+
 ## 5.5.0
 
 ### Added
