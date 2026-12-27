@@ -56,6 +56,16 @@ final _jobs =
       ..toggle('Studio map')
       ..toggleExpanded('Harbour film');
 
+const _week = ['Mon', 'Tue', 'Wed'];
+const _visits = AntChartSeries(
+  label: 'Visits',
+  points: [AntChartPoint(0, 42), AntChartPoint(1, 58), AntChartPoint(2, 51)],
+);
+const _sales = AntChartSeries(
+  label: 'Sales',
+  points: [AntChartPoint(0, 20), AntChartPoint(1, 31), AntChartPoint(2, 28)],
+);
+
 final _comment = RawMentionsController(text: 'Ask ');
 
 const _files = [
@@ -747,6 +757,79 @@ final Map<String, Widget Function()> everyPart = {
     presets: {'Blue': Color(0xFF1677FF), 'Gold': Color(0xFFFAAD14)},
     onChanged: any,
   ),
+  for (final series in const [
+    [_visits],
+    [_visits, _sales],
+  ]) ...{
+    '${series.length} line chart': () => AntLineChart(
+      height: 200,
+      semanticLabel: 'Visits',
+      categories: _week,
+      series: series,
+    ),
+    '${series.length} area chart': () => AntAreaChart(
+      height: 200,
+      semanticLabel: 'Visits',
+      categories: _week,
+      series: series,
+    ),
+    '${series.length} column chart': () => AntBarChart(
+      height: 200,
+      semanticLabel: 'Visits',
+      categories: _week,
+      highlighted: const AntChartPointRef(0, 1),
+      series: series,
+    ),
+    '${series.length} row chart': () => AntBarChart(
+      horizontal: true,
+      semanticLabel: 'Visits',
+      categories: _week,
+      series: series,
+    ),
+  },
+  'scatter chart': () => const AntScatterChart(
+    height: 200,
+    semanticLabel: 'Visits',
+    series: [_visits],
+  ),
+  'pie chart': () => const AntPieChart(
+    semanticLabel: 'Spending',
+    slices: [
+      AntPieSlice(label: 'Rent', value: 1200),
+      AntPieSlice(label: 'Food', value: 430),
+    ],
+  ),
+  'ring chart': () => const AntPieChart(
+    semanticLabel: 'Spending',
+    innerRadius: 0.6,
+    center: Text('1,630'),
+    highlighted: 0,
+    slices: [
+      AntPieSlice(label: 'Rent', value: 1200),
+      AntPieSlice(label: 'Food', value: 430),
+    ],
+  ),
+  'gauge': () => const AntGauge(
+    value: 0.72,
+    semanticLabel: 'Storage',
+    label: Text('of 512 GB'),
+  ),
+  'heatmap': () => const AntHeatmap(
+    semanticLabel: 'Visits by day and hour',
+    rowLabels: ['Mon', 'Tue'],
+    columnLabels: ['9', '12', '15'],
+    showLegend: true,
+    values: [
+      [2, 8, 6],
+      [4, null, 7],
+    ],
+  ),
+  for (final filled in const [false, true])
+    filled ? 'filled sparkline' : 'sparkline': () => AntSparkline(
+      values: const [12, 14, 13, 18],
+      filled: filled,
+      semanticLabel: 'Visits, rising',
+    ),
 };
 
 /// Each part that opens over the page, by its name.

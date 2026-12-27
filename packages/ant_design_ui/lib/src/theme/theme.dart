@@ -14,6 +14,7 @@ import '../parts/button.dart';
 import '../parts/calendar.dart';
 import '../parts/card.dart';
 import '../parts/carousel.dart';
+import '../parts/charts.dart';
 import '../parts/choices.dart';
 import '../parts/collapse.dart';
 import '../parts/color_picker.dart';
@@ -47,6 +48,7 @@ import '../parts/segmented.dart';
 import '../parts/select.dart';
 import '../parts/skeleton.dart';
 import '../parts/slider.dart';
+import '../parts/sparkline.dart';
 import '../parts/spin.dart';
 import '../parts/splitter.dart';
 import '../parts/statistic.dart';
@@ -159,6 +161,8 @@ class AntThemeData with Diagnosticable {
     this.imageStyle,
     this.uploadStyle,
     this.colorPickerStyle,
+    this.chartStyle,
+    this.sparklineStyle,
   }) : glyphs = glyphs ?? antGlyphs;
 
   /// The light look.
@@ -248,6 +252,8 @@ class AntThemeData with Diagnosticable {
     AntStyle? imageStyle,
     AntStyle? uploadStyle,
     AntStyle? colorPickerStyle,
+    AntStyle? chartStyle,
+    AntStyle? sparklineStyle,
   }) => AntThemeData(
     desktop: _desktop(
       dark: false,
@@ -339,6 +345,8 @@ class AntThemeData with Diagnosticable {
     imageStyle: imageStyle,
     uploadStyle: uploadStyle,
     colorPickerStyle: colorPickerStyle,
+    chartStyle: chartStyle,
+    sparklineStyle: sparklineStyle,
   );
 
   /// The dark look, with the same values to give as [AntThemeData.light].
@@ -419,6 +427,8 @@ class AntThemeData with Diagnosticable {
     AntStyle? imageStyle,
     AntStyle? uploadStyle,
     AntStyle? colorPickerStyle,
+    AntStyle? chartStyle,
+    AntStyle? sparklineStyle,
   }) => AntThemeData(
     desktop: _desktop(
       dark: true,
@@ -510,6 +520,8 @@ class AntThemeData with Diagnosticable {
     imageStyle: imageStyle,
     uploadStyle: uploadStyle,
     colorPickerStyle: colorPickerStyle,
+    chartStyle: chartStyle,
+    sparklineStyle: sparklineStyle,
   );
 
   static AntTokens _desktop({
@@ -785,6 +797,12 @@ class AntThemeData with Diagnosticable {
   /// Every [AntColorPicker]'s look.
   final AntStyle? colorPickerStyle;
 
+  /// Every [AntLineChart]'s and every other chart's look.
+  final AntStyle? chartStyle;
+
+  /// Every [AntSparkline]'s look.
+  final AntStyle? sparklineStyle;
+
   /// Whether the phone's parts show. [AntTheme.of] always knows.
   bool get isMobile => formFactor == AntFormFactor.mobile;
 
@@ -880,6 +898,8 @@ class AntThemeData with Diagnosticable {
     AntStyle? imageStyle,
     AntStyle? uploadStyle,
     AntStyle? colorPickerStyle,
+    AntStyle? chartStyle,
+    AntStyle? sparklineStyle,
   }) => AntThemeData(
     desktop: desktop ?? this.desktop,
     mobile: mobile ?? this.mobile,
@@ -949,6 +969,8 @@ class AntThemeData with Diagnosticable {
     imageStyle: imageStyle ?? this.imageStyle,
     uploadStyle: uploadStyle ?? this.uploadStyle,
     colorPickerStyle: colorPickerStyle ?? this.colorPickerStyle,
+    chartStyle: chartStyle ?? this.chartStyle,
+    sparklineStyle: sparklineStyle ?? this.sparklineStyle,
   );
 
   /// Between [a] and [b], for a change of theme that takes a while.
@@ -1029,6 +1051,8 @@ class AntThemeData with Diagnosticable {
     imageStyle,
     uploadStyle,
     colorPickerStyle,
+    chartStyle,
+    sparklineStyle,
   ];
 
   @override
