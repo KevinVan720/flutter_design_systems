@@ -317,6 +317,11 @@ abstract class StudioKit {
     ),
   );
 
+  /// How large a face is in a list that stands over one with small
+  /// [projectMark]s, as in the report. A look that gives both one width has the
+  /// words of the two lists on one line.
+  double get faceOverMarks => 36;
+
   /// A project's sign in its colour.
   Widget projectMark(
     BuildContext context,
