@@ -543,50 +543,6 @@ class _FrostedMonths extends StatelessWidget {
       dayLabel: FrostedSharedLocalizations.of(context).fullDate,
       monthLabel: FrostedSharedLocalizations.of(context).monthYear,
       weekdayLabel: RawWidgetsLocalizations.of(context).formatShortWeekday,
-      namedRanges: namedRanges,
-      namedRangeBuilder: (context, range) => _NamedRange(range, beside: beside),
-      namedRangesBuilder: (context, ranges) => sides != null
-          ? Wrap(
-              spacing: FrostedChromeMetrics.filterChipGap,
-              runSpacing: FrostedChromeMetrics.filterChipGap,
-              children: ranges,
-            )
-          : _NamedRanges(beside: beside, children: ranges),
-      layoutBuilder: (context, ranges, months) => sides != null
-          ? sides.lay(
-              context,
-              head: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: FrostedSpacing.s8,
-                children: [aside(), ranges],
-              ),
-              days: months,
-            )
-          : beside
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: FrostedSpacing.s24,
-              children: [
-                SizedBox(width: _namedWidth, child: ranges),
-                // At their widest in the middle of a wider panel.
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    heightFactor: 1,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: monthsMax),
-                      child: months,
-                    ),
-                  ),
-                ),
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              spacing: FrostedSpacing.s8,
-              children: [ranges, months],
-            ),
       monthsBuilder: (context, grids) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: FrostedSpacing.s24,
@@ -761,20 +717,66 @@ class _FrostedMonths extends StatelessWidget {
         );
       },
     );
-    if (sides != null) {
-      return namedRanges.isEmpty
-          ? sides.lay(context, head: aside(), days: calendar)
-          : calendar;
-    }
-    if (namedRanges.isNotEmpty && beside) return calendar;
-    return Align(
+    final atWidest = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: monthsMax),
+      child: calendar,
+    );
+    final shown = Align(
       alignment: AlignmentDirectional.centerStart,
       heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: monthsMax),
-        child: calendar,
-      ),
+      child: atWidest,
     );
+    if (namedRanges.isEmpty) {
+      return sides?.lay(context, head: aside(), days: calendar) ?? shown;
+    }
+    final ranges = RawNamedDateRanges(
+      controller: controller,
+      months: months,
+      ranges: namedRanges,
+      onChanged: (_) => onChanged?.call(controller),
+      dayLabel: FrostedSharedLocalizations.of(context).fullDate,
+      rangeBuilder: (context, range) => _NamedRange(range, beside: beside),
+      layoutBuilder: (context, ranges) => sides != null
+          ? Wrap(
+              spacing: FrostedChromeMetrics.filterChipGap,
+              runSpacing: FrostedChromeMetrics.filterChipGap,
+              children: ranges,
+            )
+          : _NamedRanges(beside: beside, children: ranges),
+    );
+    if (sides != null) {
+      return sides.lay(
+        context,
+        head: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: FrostedSpacing.s8,
+          children: [aside(), ranges],
+        ),
+        days: calendar,
+      );
+    }
+    return beside
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: FrostedSpacing.s24,
+            children: [
+              SizedBox(width: _namedWidth, child: ranges),
+              // At their widest in the middle of a wider panel.
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  heightFactor: 1,
+                  child: atWidest,
+                ),
+              ),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            spacing: FrostedSpacing.s8,
+            children: [ranges, shown],
+          );
   }
 }
 

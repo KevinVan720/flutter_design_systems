@@ -16,12 +16,10 @@
   ui_core (`rawKeySignsFamily`). A browser drew boxes until it had fetched a font for them. `RawTypeface.apply` puts it
   behind a style's own fallbacks, and `rawWithKeySigns` does so where a design system builds its styles by hand. On a
   phone and a computer nothing changes.
-- Ranges with a name beside a calendar that chooses a range: "Last 7 days", "This month". One press chooses both ends,
-  and the one with the days chosen is marked. Give `RawCalendarDatePicker` its `namedRanges`, each a
-  `RawNamedDateRange`: today, yesterday, the last so many days, this or the last week, month, quarter or year, or your
-  own. `namedRangeBuilder` builds one's button, `namedRangesBuilder` and `layoutBuilder` place them.
-  `RawCalendarController.selectRange` chooses a range from code. A range picker with days of its own takes them as
-  `RawNamedDateRanges`.
+- `RawNamedDateRanges`: ranges with a name beside a calendar that chooses a range, "Last 7 days" or "This month". One
+  press chooses both ends, and the one with the days chosen is marked. It takes the controller of the
+  `RawCalendarDatePicker` and a list of `RawNamedDateRange`: today, yesterday, the last so many days, this or the last
+  week, month, quarter or year, or your own. `RawCalendarController.selectRange` chooses a range from code.
 - `optionsPadding` on `RawCombobox`, `RawTagInput` and `RawMentions`: room round the options inside what scrolls, so that
   a focus ring drawn outside a row is whole, at the list's ends too.
 

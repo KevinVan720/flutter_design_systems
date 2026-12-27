@@ -436,18 +436,30 @@ final Map<String, DocExample> _examples = {
     return ranges;
   },
   'RawNamedDateRanges': (context) {
-    RawDateRange? span;
-    return StatefulBuilder(
-      builder: (context, setState) => RawNamedDateRanges(
-        ranges: const [
-          RawNamedDateRange.today('Today'),
-          RawNamedDateRange.thisMonth('This month'),
-        ],
-        value: span,
+    final calendar = _own(
+      RawCalendarController(
         firstDate: DateTime(2026),
-        lastDate: DateTime(2026, 12, 31),
-        onChanged: (range) => setState(() => span = range),
+        lastDate: DateTime(2027),
+        mode: RawCalendarMode.range,
       ),
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        RawNamedDateRanges(
+          controller: calendar,
+          ranges: const [
+            RawNamedDateRange.today('Today'),
+            RawNamedDateRange.thisMonth('This month'),
+          ],
+        ),
+        Expanded(
+          child: RawCalendarDatePicker(
+            controller: calendar,
+            dayBuilder: (context, day, states) => Text(day.label),
+          ),
+        ),
+      ],
     );
   },
   'RawCalendarController': (context) => _own(

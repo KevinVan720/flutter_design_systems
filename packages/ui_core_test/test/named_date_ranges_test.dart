@@ -33,24 +33,29 @@ class _CalendarState extends State<_Calendar> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final beside = box.maxWidth > 500;
-      return RawCalendarDatePicker(
+      final ranges = RawNamedDateRanges(
         controller: _controller,
-        namedRanges: widget.tested.namedRanges,
-        namedRangesBuilder: beside
+        ranges: widget.tested.namedRanges,
+        onChanged: widget.tested.onChanged,
+        layoutBuilder: beside
             ? null
             : (context, ranges) => SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(spacing: 12, children: ranges),
               ),
-        layoutBuilder: beside
-            ? null
-            : (context, ranges, days) => Column(children: [ranges, days]),
-        dayBuilder: (context, day, states) => Text(day.label),
-        onChanged: (_) {
-          final range = _controller.selectedRange;
-          if (range?.end != null) widget.tested.onChanged(range!);
-        },
       );
+      final days = RawCalendarDatePicker(
+        controller: _controller,
+        dayBuilder: (context, day, states) => Text(day.label),
+      );
+      return beside
+          ? Row(
+              children: [
+                ranges,
+                Expanded(child: days),
+              ],
+            )
+          : Column(children: [ranges, days]);
     },
   );
 }

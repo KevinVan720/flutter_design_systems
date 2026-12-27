@@ -95,7 +95,7 @@ void main() {
 
   group('in a calendar', () {
     late RawCalendarController controller;
-    late List<DateTime> told;
+    late List<RawDateRange> told;
     final named = [
       const RawNamedDateRange.today('Today'),
       RawNamedDateRange.lastDays(7, 'Last 7 days'),
@@ -127,13 +127,23 @@ void main() {
       await tester.pumpWidget(
         harness(
           textDirection: textDirection,
-          RawCalendarDatePicker(
-            controller: controller,
-            months: months,
-            onChanged: told.add,
-            namedRanges: ranges ?? named,
-            namedRangeBuilder: _button,
-            dayBuilder: (_, day, _) => Text('${day.date.day}'),
+          Row(
+            children: [
+              RawNamedDateRanges(
+                controller: controller,
+                months: months,
+                onChanged: told.add,
+                ranges: ranges ?? named,
+                rangeBuilder: _button,
+              ),
+              Expanded(
+                child: RawCalendarDatePicker(
+                  controller: controller,
+                  months: months,
+                  dayBuilder: (_, day, _) => Text('${day.date.day}'),
+                ),
+              ),
+            ],
           ),
         ),
       );
@@ -147,7 +157,7 @@ void main() {
       await tester.tap(find.text('Last month'));
       await tester.pump();
       expect(controller.selectedRange, _range('2026-10-01 2026-10-31'));
-      expect(told, [DateTime(2026, 10, 31)]);
+      expect(told, [_range('2026-10-01 2026-10-31')]);
       expect(controller.month, DateTime(2026, 10));
       expect(find.text('Last month *'), findsOne);
       await tester.tap(find.text('Last 7 days'));
@@ -302,40 +312,58 @@ void main() {
       });
     }
 
-    testWidgets('without a calendar they are the same', (tester) async {
-      RawDateRange? value = _range('2026-11-18 2026-11-18');
-      var enabled = true;
-      late StateSetter set;
+    testWidgets('where the calendar takes none they are disabled', (
+      tester,
+    ) async {
+      await show(tester, selectable: (_) => false);
+      await tester.tap(find.text('Today -'));
+      await tester.pump();
+      expect(controller.selectedRange, isNull);
+      expect(told, isEmpty);
+    });
+
+    testWidgets('in a row that scrolls the one marked is in sight', (
+      tester,
+    ) async {
+      await show(tester);
+      final page = ScrollController();
+      addTearDown(page.dispose);
+      controller.selectRange(_range('2026-10-01 2026-10-31'));
+      await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(
         harness(
-          StatefulBuilder(
-            builder: (context, setState) {
-              set = setState;
-              return RawNamedDateRanges(
-                ranges: named,
-                value: value,
-                firstDate: DateTime(2026, 1, 1, 12),
-                lastDate: DateTime(2026, 11, 18, 8),
-                currentDate: DateTime(2026, 11, 18, 23, 59),
-                onChanged: enabled
-                    ? (range) => setState(() => value = range)
-                    : null,
-                rangeBuilder: _button,
-              );
-            },
+          SingleChildScrollView(
+            controller: page,
+            child: SizedBox(
+              height: 2000,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: 300,
+                  child: RawNamedDateRanges(
+                    controller: controller,
+                    ranges: named,
+                    rangeBuilder: _button,
+                    layoutBuilder: (_, ranges) => SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(spacing: 8, children: ranges),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       );
-      expect(find.text('Today *'), findsOne);
-      expect(find.text('Last year -'), findsOne);
-      await tester.tap(find.text('This month'));
-      await tester.pump();
-      expect(value, _range('2026-11-01 2026-11-18'));
-      expect(find.text('This month *'), findsOne);
-      set(() => enabled = false);
-      await tester.pump();
-      await tester.tap(find.text('Today -'));
-      expect(value, _range('2026-11-01 2026-11-18'));
+      await tester.pumpAndSettle();
+      expect(find.text('Last month *').hitTestable(), findsOne);
+      expect(find.text('Today').hitTestable(), findsNothing);
+      // Chosen in the calendar, it comes in; the page round it stays.
+      page.jumpTo(5);
+      controller.selectRange(_range('2026-11-18 2026-11-18'));
+      await tester.pumpAndSettle();
+      expect(find.text('Today *').hitTestable(), findsOne);
+      expect(page.offset, 5);
     });
 
     testWidgets('a screen reader hears the name, its days and whether it is '
