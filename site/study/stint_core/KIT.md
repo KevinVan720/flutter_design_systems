@@ -29,6 +29,8 @@ These have an answer already. Replace one only where the look has a better idea.
 - **What belongs to a page.** `sided` is given a project's facts or a task's fields beside the page they belong to. Both share the page unless a look sets the side elsewhere, on a sheet of its own in a `StintPane.side`. With `chatsHaveSide`, what a chat is about goes there too.
 - **Forms and filters.** `fields` holds fields that belong together, such as from when to when. `controls` wraps the search and the filters over the tasks, for a look that sets them on a ground of their own.
 - **Questions.** `need` wraps each question that waits, for a look whose questions are cards of their own.
+- **Who asks, who is at work.** `asks` is given who asks, the question, its facts and its body; `atWork` who is at which task, and for how long.
+- **Speech.** `says` is given the words of a message, `thinks` what an agent does for its answer: for a look whose teammates speak in balloons.
 - **Rows.** `rule`, `ends`, `over`, `rowMenu`, `swipe`.
 - **What is done.** `settled` is given each list of finished tasks, for a look that tells them apart from the ones still to do.
 - **People.** `faces`.

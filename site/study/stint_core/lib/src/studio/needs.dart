@@ -67,16 +67,16 @@ class AtWorkNow extends StatelessWidget {
           final task = c.data.tasks.where((t) => t.id == now.task).firstOrNull;
           // Deleted, it has no row to leave with.
           if (task == null) return const SizedBox.shrink();
-          return kit.row(
+          return kit.atWork(
             context,
-            leading: kit.face(context, now.who),
+            who: now.who,
             title: w.text(task.title),
             facts: [
               crew.shortName(now.who),
               c.projectName(task.project),
               if (now.of case final of?) w.countOf(now.done!, of),
             ].join(w.dot),
-            trailing: ValueListenableBuilder(
+            time: ValueListenableBuilder(
               valueListenable: crew.seconds,
               builder: (context, _, _) => Text(
                 w.duration(
@@ -108,7 +108,7 @@ class _NeedRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kit = context.kit, crew = context.crew, w = context.words;
-    final need = this.need, phone = context.isPhone;
+    final need = this.need;
     final talk = switch (need) {
       CardNeed(:final talk) => talk,
       TaskNeed(:final task) => crew.roomOf(task.project),
@@ -117,50 +117,28 @@ class _NeedRow extends StatelessWidget {
       context,
       first: first,
       last: last,
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: kit.along(12),
-            children: [
-              kit.face(context, need.agent),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: kit.down(1),
-                  children: [
-                    Text(askOf(w, need), style: kit.text(context).name),
-                    Facts([
-                      crew.shortName(need.agent),
-                      // A chat is called by the agent's own name.
-                      if (talk.isRoom) crew.titleOf(talk),
-                      crew.stamp(need.at),
-                    ]),
-                  ],
-                ),
-              ),
-              kit.signButton(
-                context,
-                StudioSign.talks,
-                w.openTheTalkIn(crew.titleOf(talk)),
-                () => switch (talk.project) {
-                  final project? => context.host.openRoom(project),
-                  null => context.host.openTalk(talk.id),
-                },
-                hint: w.openTheTalk,
-                small: true,
-              ),
-            ],
-          ),
-          Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: phone ? 0 : kit.along(48),
-              top: kit.down(14),
-            ),
-            child: NeedBody(need),
-          ),
+      kit.asks(
+        context,
+        who: need.agent,
+        question: askOf(w, need),
+        facts: [
+          crew.shortName(need.agent),
+          // A chat is called by the agent's own name.
+          if (talk.isRoom) crew.titleOf(talk),
+          crew.stamp(need.at),
         ],
+        open: kit.signButton(
+          context,
+          StudioSign.talks,
+          w.openTheTalkIn(crew.titleOf(talk)),
+          () => switch (talk.project) {
+            final project? => context.host.openRoom(project),
+            null => context.host.openTalk(talk.id),
+          },
+          hint: w.openTheTalk,
+          small: true,
+        ),
+        body: NeedBody(need),
       ),
     );
   }
