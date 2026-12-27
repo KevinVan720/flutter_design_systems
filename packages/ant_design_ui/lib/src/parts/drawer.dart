@@ -231,6 +231,8 @@ Future<T?> showAntDrawer<T>({
       motion: const RawMotion.timed(
         duration: antSlow,
         curve: Curves.ease,
+        // As a transition of the original: the same curve over the time back.
+        reverseCurve: FlippedCurve(Curves.ease),
         exact: true,
       ),
       edge: edge,

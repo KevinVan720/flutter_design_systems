@@ -228,7 +228,11 @@ class AntCollapse<T> extends StatelessWidget {
           ? RawMotion.none
           : phone
           ? const RawMotion.spring(dampingRatio: 0.884, stiffness: 200)
-          : const RawMotion.timed(duration: antMid, curve: antEaseInOut),
+          : const RawMotion.timed(
+              duration: antMid,
+              curve: antEaseInOut,
+              reverseCurve: FlippedCurve(antEaseInOut),
+            ),
       headerBuilder: (context, details) {
         final title = RawButton(
           onPressed: details.toggle,

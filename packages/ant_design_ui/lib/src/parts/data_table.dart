@@ -117,7 +117,11 @@ class AntDataTable<R> extends StatelessWidget {
           onActivate: onActivate,
           detailBuilder: detailBuilder,
           viewportWidth: inView,
-          motion: const RawMotion.timed(duration: antMid, curve: antEaseInOut),
+          motion: const RawMotion.timed(
+            duration: antMid,
+            curve: antEaseInOut,
+            reverseCurve: FlippedCurve(antEaseInOut),
+          ),
           detailRowBuilder: (context, row, detail, animation) =>
               _detail(look, detail, animation),
           mouseCursor: AntPart.cursor(layers),

@@ -212,7 +212,12 @@ Future<int?> showAntImageViewer({
       images: images,
       initialIndex: initialIndex,
       onIndexChanged: onIndexChanged,
-      motion: const RawMotion.timed(duration: antSlow, curve: Curves.ease),
+      motion: const RawMotion.timed(
+        duration: antSlow,
+        curve: Curves.ease,
+        reverseCurve: FlippedCurve(Curves.ease),
+        exact: true,
+      ),
       spacing: 16,
       paddingOf: (context, size) => phone
           ? EdgeInsets.zero
