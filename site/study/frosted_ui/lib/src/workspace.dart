@@ -307,7 +307,8 @@ class _WorkspaceState extends State<_Workspace> {
       return FrostedTour(
         steps: [
           for (final (i, (spot, side)) in [
-            (needsSpot, RawPopoverSide.below),
+            // Beside it on a wide window, where it is as high as the page.
+            (needsSpot, beside ? RawPopoverSide.end : RawPopoverSide.below),
             (timerSpot, RawPopoverSide.below),
             (planSpot, RawPopoverSide.above),
             (commandSpot, RawPopoverSide.below),

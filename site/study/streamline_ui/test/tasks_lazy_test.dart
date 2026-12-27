@@ -28,7 +28,7 @@ void main() {
     Finder row(Task t) =>
         find.descendant(of: list, matching: say(w.text(t.title)));
     final built = rows.where((t) => row(t).evaluate().isNotEmpty).length;
-    expect(rows.length, 30);
+    expect(rows.length, seedTasks().where((t) => !t.done).length);
     expect(built, inInclusiveRange(1, 12), reason: '$built rows built');
     await tester.scrollUntilVisible(
       row(rows.last),

@@ -274,6 +274,7 @@ class _SideRow extends StatelessWidget {
                 if (count > 0)
                   FrostedCounter.number(
                     count,
+                    format: context.words.number,
                     textStyle: context.type.labelMedium.copyWith(
                       color: t.colorScheme.textPrimary,
                       fontWeight: FontWeight.w600,

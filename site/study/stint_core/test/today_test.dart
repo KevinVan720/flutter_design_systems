@@ -88,7 +88,7 @@ void main() {
     expect(c.todayTasks.first.done, isTrue);
     expect(c.draft!.task.done, isTrue);
     expect(c.visible.map((t) => t.id), isNot(contains(task.id)));
-    expect(c.openTasks.length, 29);
+    expect(c.openTasks.length, 34);
     expect(c.data.timer, isNull);
     expect(c.todayBlocks.length, 3);
     expect(c.data.activity.first.kind, ActivityKind.finished);

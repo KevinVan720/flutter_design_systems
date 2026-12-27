@@ -769,12 +769,7 @@ class _EntriesCard extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 6),
-        _YesNo(
-          message,
-          leaves: leaves,
-          yes: w.saveBoth,
-          kept: w.bothSaved,
-        ),
+        _YesNo(message, leaves: leaves, yes: w.saveBoth, kept: w.bothSaved),
       ],
     );
   }

@@ -212,7 +212,7 @@ extension _Timesheet on _WorkspaceState {
                       leading: projectMark(e.project),
                       title: w.text(e.note),
                       meta:
-                          '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                          '${w.timeRange(e)}${w.dot}${c.projectName(e.project)}',
                       end: w.duration(e.end - e.start),
                     ),
                 ],
@@ -350,7 +350,19 @@ class _DayBars extends StatelessWidget {
         builder: (context, box) {
           final scale = MediaQuery.textScalerOf(context).scale(1);
           // Enlarged, or in a narrow pane, a day has room for its letter.
-          final room = box.maxWidth / 7 / scale;
+          final wide = box.maxWidth / 7, room = wide / scale;
+          // Its hours in words, as figures, or none: what stands whole over
+          // every bar.
+          bool fits(String Function(int minutes) written) =>
+              _widest(
+                context,
+                [for (final day in minutes) written(day)],
+                quiet,
+                least: 0,
+                gap: 2,
+              ) <=
+              wide;
+          final written = [w.duration, w.hours].where(fits).firstOrNull;
           return Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -358,11 +370,11 @@ class _DayBars extends StatelessWidget {
                 Expanded(
                   child: Column(
                     children: [
-                      if (room >= 42)
+                      if (written != null)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 6),
                           child: Text(
-                            minutes[i] == 0 ? '' : w.duration(minutes[i]),
+                            minutes[i] == 0 ? '' : written(minutes[i]),
                             maxLines: 1,
                             softWrap: false,
                             style: quiet,

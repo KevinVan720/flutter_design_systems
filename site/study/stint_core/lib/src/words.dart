@@ -1274,7 +1274,7 @@ class StintWords {
 
   /// What waits for the reader's answer: Today's first card and the board's
   /// column.
-  String get needsYou => _w('Needs you', 'بانتظار ردّك', '等你答复', 'Te necesita');
+  String get needsYou => _w('Needs you', 'بانتظار ردّك', '等你答复', 'Te espera');
 
   /// The tour's steps over Today, a title and a line each: what waits for an
   /// answer, the timer, the day's plan and the search.

@@ -291,7 +291,7 @@ class _Heading extends StatelessWidget {
           if (column.labelWidget == null) ...[
             SizedBox(width: grid.cellWidth),
             Text(
-              '${details.count}',
+              RawWidgetsLocalizations.of(context).formatDecimal(details.count),
               style: theme.dimStyle.copyWith(color: target ? ink : null),
             ),
           ],

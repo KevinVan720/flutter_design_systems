@@ -24,10 +24,11 @@ extension _Today on _WorkspaceState {
         () => LayoutBuilder(
           builder: (_, box) {
             final gap = phone ? 14.0 : _columnGap;
-            final needs = KeyedSubtree(
-              key: needsSpot,
-              child: const _NeedsYou(),
-            );
+            // A phone's tour points at the first question: with all of them
+            // the tile is higher than the screen.
+            final needs = phone
+                ? _NeedsYou(spot: needsSpot)
+                : KeyedSubtree(key: needsSpot, child: const _NeedsYou());
             final timer = KeyedSubtree(key: timerSpot, child: _timerTile());
             final plan = KeyedSubtree(key: planSpot, child: _planTile());
             Widget stack(List<Widget> children) => Column(
@@ -771,7 +772,10 @@ class _RenderWholeWords extends RenderProxyBox {
 
 /// The questions nobody has answered, each to be answered on the spot.
 class _NeedsYou extends StatelessWidget {
-  const _NeedsYou();
+  const _NeedsYou({this.spot});
+
+  /// Put on the first question, or on the line that says there is none.
+  final GlobalKey? spot;
 
   @override
   Widget build(BuildContext context) {
@@ -782,6 +786,7 @@ class _NeedsYou extends StatelessWidget {
           ? null
           : FrostedCounter.number(
               needs.length,
+              format: w.number,
               textStyle: context.type.bodyLarge.copyWith(
                 color: context.ink.textSecondary,
               ),
@@ -792,14 +797,18 @@ class _NeedsYou extends StatelessWidget {
           FrostedAnimatedRows<Need>(
             items: needs,
             keyOf: (need) => need.id,
-            itemBuilder: (context, need) => _NeedRow(
-              need,
-              first: needs.isEmpty || needs.first.id == need.id,
-              last: needs.isEmpty || needs.last.id == need.id,
+            itemBuilder: (context, need) => KeyedSubtree(
+              key: need.id == needs.firstOrNull?.id ? spot : null,
+              child: _NeedRow(
+                need,
+                first: needs.isEmpty || needs.first.id == need.id,
+                last: needs.isEmpty || needs.last.id == need.id,
+              ),
             ),
           ),
           if (needs.isEmpty)
             Padding(
+              key: spot,
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: _Settled(w.nothingNeedsYou),
             ),

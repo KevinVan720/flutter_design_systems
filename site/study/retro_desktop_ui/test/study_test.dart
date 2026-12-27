@@ -344,9 +344,9 @@ void main() {
         await press(tester, find.text(title));
       }
       await press(tester, find.text('Delete').hitTestable().last);
-      expect(repo.snapshot.tasks.length, 98);
+      expect(repo.snapshot.tasks.length, seedTasks().length - 2);
       await press(tester, find.text('Undo').hitTestable().last);
-      expect(repo.snapshot.tasks.length, 100);
+      expect(repo.snapshot.tasks.length, seedTasks().length);
       await press(tester, menuKey('Task actions · ST-101'));
       await press(tester, find.text('Move to project').hitTestable().last);
       await press(tester, find.text('Workshop series').hitTestable().last);

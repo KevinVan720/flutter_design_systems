@@ -331,9 +331,9 @@ void main() {
     await tap(t, find.bySemanticsLabel('Edit the walking route').first);
     expect(text('2 selected'), findsOneWidget);
     await tap(t, text('Delete'));
-    expect(repo.snapshot.tasks.length, 98);
+    expect(repo.snapshot.tasks.length, seedTasks().length - 2);
     await tap(t, text('Undo'));
-    expect(repo.snapshot.tasks.length, 100);
+    expect(repo.snapshot.tasks.length, seedTasks().length);
   });
   testWidgets('Tablet rail, retry, empty overview and localized sign-out', (
     t,
@@ -499,7 +499,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(text('25h 30m this week'), findsOneWidget);
+    expect(text('31h 45m this week'), findsOneWidget);
 
     window(tester, 390);
     await show(tester, StintLaunch.fromUri(Uri.parse('?page=team')));

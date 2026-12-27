@@ -324,9 +324,9 @@ void main() {
       // The list's pane has no room for every command; the rest are under More.
       await press(tester, ball('More'));
       await press(tester, say('Delete').hitTestable().last);
-      expect(repo.snapshot.tasks.length, 98);
+      expect(repo.snapshot.tasks.length, seedTasks().length - 2);
       await press(tester, say('Undo').hitTestable().last);
-      expect(repo.snapshot.tasks.length, 100);
+      expect(repo.snapshot.tasks.length, seedTasks().length);
       await press(tester, ball('Task actions · ST-101'));
       await press(tester, say('Move to project').hitTestable().last);
       await press(tester, say('Workshop series').hitTestable().last);

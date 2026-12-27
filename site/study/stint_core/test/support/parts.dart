@@ -68,6 +68,15 @@ void checkParts({
 }) {
   const w = StintWords();
   bool has(Without part) => !without.contains(part);
+
+  // The studio as it opens, for what its pages add up.
+  final repository = StintRepository(clock: () => studyMorning);
+  final studio = StintController(repository)..data = repository.snapshot;
+  String used(String project, [int? budget]) => w.usedOfBudget(
+    studio.minutesOn(project),
+    budget ?? studio.planOf(project).budget,
+  );
+  String weekOf(String person) => w.weekHours(studio.weekMinutesOf(person));
   checkDateOrder(app: app);
   checkRows(app: app, menus: has(Without.rowMenu));
 
@@ -950,7 +959,10 @@ void checkParts({
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pumpAndSettle();
     final added = repository.snapshot.tasks.last;
-    expect((added.id, added.title.$1), ('ST-141', 'Hang the guide proofs'));
+    expect(
+      (added.id, added.title.$1),
+      ('ST-${101 + seedTasks().length - 60}', 'Hang the guide proofs'),
+    );
     expect(words(tester), contains('Hang the guide proofs'));
   });
 
@@ -966,7 +978,7 @@ void checkParts({
       expect(control(w.complete), findsOne);
       if (control(w.delete).evaluate().isEmpty) await tap(tester, w.more);
       await tap(tester, w.delete);
-      expect(repository.snapshot.tasks.length, 99);
+      expect(repository.snapshot.tasks.length, seedTasks().length - 1);
     });
   }
 
@@ -1065,7 +1077,7 @@ void checkParts({
         expect(words(tester), contains('Edit the walking route'));
       }
       await tap(tester, 'Open studio');
-      expect(words(tester), contains(w.usedOfBudget(86 * 60, 80 * 60)));
+      expect(words(tester), contains(used('studio')));
       expect(words(tester), isNot(contains('Edit the walking route')));
       await open(tester, 'page=detail', width: 1440);
       await tap(tester, w.projects);
@@ -1089,11 +1101,11 @@ void checkParts({
       }
       await tap(tester, starting('Field guide'));
       final page = words(tester);
-      expect(page, contains(w.usedOfBudget(118 * 60, 160 * 60)));
+      expect(page, contains(used('guide')));
       if (has(Without.chart)) expect(page, contains(w.hoursToDate));
       expect(page, contains(w.budget));
       expect(page, contains(w.dates));
-      expect(page, contains(w.openTaskCount(10)));
+      expect(page, contains(w.openTaskCount(studio.openTasksIn('guide'))));
       fits(tester, 'a project');
     });
   }
@@ -1108,7 +1120,10 @@ void checkParts({
       'used, and a project moves on through its stages', (tester) async {
     final repository = StintRepository(clock: () => studyMorning);
     await open(tester, 'page=project', width: 1440, repository: repository);
-    expect(budgetField(tester).controller.text, '160');
+    expect(
+      budgetField(tester).controller.text,
+      '${studio.planOf('guide').budget ~/ 60}',
+    );
     await tester.enterText(
       find.byWidgetPredicate(
         (widget) => widget is EditableText && widget.controller is BudgetText,
@@ -1117,14 +1132,14 @@ void checkParts({
     );
     await tester.pumpAndSettle();
     expect(repository.snapshot.plans['guide']!.budget, 200 * 60);
-    expect(words(tester), contains(w.usedOfBudget(118 * 60, 200 * 60)));
+    expect(words(tester), contains(used('guide', 200 * 60)));
     await tap(tester, w.moveTo(ProjectStage.review));
     expect(repository.snapshot.plans['guide']!.stage, ProjectStage.review);
     expect(control(w.moveTo(ProjectStage.delivered)), findsOne);
     // The open studio has run past its budget, and says so.
     await open(tester, 'page=projects', width: 1440);
     await tap(tester, starting('Open studio'));
-    expect(words(tester), contains(w.usedOfBudget(86 * 60, 80 * 60)));
+    expect(words(tester), contains(used('studio')));
   });
 
   testWidgets("Show tasks shows the project's open tasks", (tester) async {
@@ -1142,8 +1157,8 @@ void checkParts({
       final said = words(tester);
       expect(said, contains('Cartography'));
       expect(said, contains(w.nowOn('Edit the walking route')));
-      expect(said, contains(w.weekHours(25 * 60 + 30)));
-      expect(said, contains(w.weekHours(15 * 60 + 45)));
+      expect(said, contains(weekOf('sam')));
+      expect(said, contains(weekOf('maya')));
       fits(tester, 'the team');
     });
   }
@@ -1184,7 +1199,7 @@ void checkParts({
       for (final fact in [
         'Cartography',
         w.nowOn('Edit the walking route'),
-        w.weekHours(25 * 60 + 30),
+        weekOf('sam'),
       ]) {
         expect(find.textContaining(fact, findRichText: true), findsOne);
       }

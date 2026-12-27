@@ -57,29 +57,14 @@ class _StagesState extends State<_Stages> {
           children: [
             Visibility.maintain(
               visible: lifted == null,
-              child: FrostedTabBar(
-                semanticLabel: w.stage,
-                expand: true,
-                selectedIndex: host.stage.index,
-                onChanged: _turnTo,
-                tabs: [
-                  for (final stage in Stage.values)
-                    Text.rich(
-                      TextSpan(
-                        text: w.taskStage(stage),
-                        children: [
-                          TextSpan(
-                            text:
-                                '\u2009${w.number(crew.inStage(stage).length)}',
-                            style: context.type.labelSmall.copyWith(
-                              color: context.ink.textTertiary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      maxLines: 1,
-                    ),
-                ],
+              child: LayoutBuilder(
+                builder: (context, box) => FrostedTabBar(
+                  semanticLabel: w.stage,
+                  expand: true,
+                  selectedIndex: host.stage.index,
+                  onChanged: _turnTo,
+                  tabs: _tabs(context, box.maxWidth),
+                ),
               ),
             ),
             if (lifted case final task?)
@@ -121,6 +106,44 @@ class _StagesState extends State<_Stages> {
         ),
       ],
     );
+  }
+
+  /// The four stages with how many tasks each has, or the stages alone where
+  /// all four would not stand in [width].
+  List<Widget> _tabs(BuildContext context, double width) {
+    final crew = context.crew, w = context.words;
+    final small = context.type.labelSmall.copyWith(
+      color: context.ink.textTertiary,
+    );
+    final counted = [
+      for (final stage in Stage.values)
+        TextSpan(
+          text: w.taskStage(stage),
+          children: [
+            TextSpan(
+              text: '\u2009${w.number(crew.inStage(stage).length)}',
+              style: small,
+            ),
+          ],
+        ),
+    ];
+    final needed = counted.fold(
+      0.0,
+      (sum, tab) =>
+          sum +
+          2 * FrostedChromeMetrics.tabInset +
+          TextPainter.computeWidth(
+            text: TextSpan(style: context.type.labelLarge, children: [tab]),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+          ),
+    );
+    return [
+      for (final (i, stage) in Stage.values.indexed)
+        needed <= width
+            ? Text.rich(counted[i], maxLines: 1)
+            : Text(w.taskStage(stage), maxLines: 1),
+    ];
   }
 
   /// The four stages as places to let go of [task]. The one it is in takes
