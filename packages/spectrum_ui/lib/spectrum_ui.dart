@@ -7,19 +7,32 @@ export 'package:flutter/services.dart'
 export 'package:flutter/widgets.dart';
 export 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
+export 'src/app.dart';
 export 'src/icons/icons.dart'
     show SpectrumIcon, SpectrumIconData, SpectrumIcons;
+export 'src/page_route.dart';
 export 'src/parts/action_button.dart' hide spectrumToolBox;
 export 'src/parts/action_group.dart' hide SpectrumToolSpot;
 export 'src/parts/button.dart' hide SpectrumPending, spectrumLabel;
+export 'src/parts/card.dart';
 export 'src/parts/checkbox_group.dart';
 export 'src/parts/choices.dart'
     show SpectrumCheckbox, SpectrumRadio, SpectrumRadioGroup, SpectrumSwitch;
+export 'src/parts/dialog.dart';
 export 'src/parts/field.dart'
     show SpectrumField, SpectrumForm, SpectrumLabelPosition;
+export 'src/parts/list.dart' hide SpectrumRowPlace;
+export 'src/parts/menu.dart' show SpectrumMenu, SpectrumMenuEntry;
+export 'src/parts/page_order.dart' show SpectrumTraversalPolicy;
+export 'src/parts/picker.dart' show SpectrumPicker, SpectrumPickerItem;
+export 'src/parts/popover.dart';
 export 'src/parts/progress.dart' hide SpectrumBar;
+export 'src/parts/scroll_behavior.dart';
 export 'src/parts/search_field.dart';
+export 'src/parts/segmented_control.dart';
+export 'src/parts/tabs.dart' hide SpectrumSurfaceRing;
 export 'src/parts/text_field.dart' show SpectrumFieldButton, SpectrumTextField;
+export 'src/parts/toast.dart';
 export 'src/surface/face.dart';
 export 'src/surface/surface.dart' show RenderSpectrumSurface, SpectrumSurface;
 export 'src/theme/colors.dart';

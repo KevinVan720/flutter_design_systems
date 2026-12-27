@@ -240,11 +240,13 @@ class RenderSpectrumSurface extends RenderProxyBox {
 
   @override
   Rect get paintBounds {
-    var out = _piece.to.focus ? math.max(0, _ring + _piece.to.focusGap) : 0.0;
+    final to = _piece.to;
+    var out = to.focus ? math.max(0.0, _ring + to.focusGap) : 0.0;
+    if (to.lineOutside) out = math.max(out, to.lineWidth);
     for (final (y, sigma, alpha) in _shadows) {
       if (alpha > 0) out = math.max(out, y + sigma * 3);
     }
-    return out > 0 ? _drawn.inflate(out.toDouble()) : _drawn;
+    return out > 0 ? _drawn.inflate(out) : _drawn;
   }
 
   // A ring inside a row is round at every corner, also where the row is not.
@@ -290,7 +292,9 @@ class RenderSpectrumSurface extends RenderProxyBox {
       final line = f.line;
       if (line != null && line.a > 0 && f.lineWidth > 0) {
         canvas.drawRRect(
-          box.deflate(f.lineWidth / 2),
+          f.lineOutside
+              ? box.inflate(f.lineWidth / 2)
+              : box.deflate(f.lineWidth / 2),
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = f.lineWidth

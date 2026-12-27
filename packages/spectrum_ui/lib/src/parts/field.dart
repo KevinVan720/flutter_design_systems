@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
@@ -222,7 +224,8 @@ class SpectrumField extends StatelessWidget {
 
 /// [child] with a field's words. With [showsLabel] off the name is only heard;
 /// a [group] of check boxes or radios stands further from its words, and shows
-/// a sign before what is wrong. Not exported.
+/// a sign before what is wrong. One that [fills] is as wide as its place, where
+/// a group is as wide as its choices. Not exported.
 Widget spectrumField({
   required SpectrumSize size,
   String? labelText,
@@ -234,6 +237,7 @@ Widget spectrumField({
   bool? mergeSemantics,
   bool showsLabel = true,
   bool group = false,
+  bool fills = true,
   required Widget child,
 }) => RawInputDecorator(
   labelText: labelText,
@@ -244,8 +248,14 @@ Widget spectrumField({
   enabled: enabled,
   focusNode: focusNode,
   mergeSemantics: mergeSemantics,
-  builder: (context, parts) =>
-      _frame(context, parts, size, showsLabel: showsLabel, group: group),
+  builder: (context, parts) => _frame(
+    context,
+    parts,
+    size,
+    showsLabel: showsLabel,
+    group: group,
+    fills: fills && !group,
+  ),
   child: child,
 );
 
@@ -255,6 +265,7 @@ Widget _frame(
   SpectrumSize size, {
   required bool showsLabel,
   required bool group,
+  required bool fills,
 }) {
   final part = SpectrumPart(context, const [], {
     if (!parts.enabled) WidgetState.disabled,
@@ -266,7 +277,14 @@ Widget _frame(
   final quiet = part.words.copyWith(
     color: parts.enabled ? c.subdued : c.disabled,
   );
-  final gap = (part.height - part.line) / (group ? 1 : 2);
+  // The targets of a group's choices reach over their lines.
+  final reach = group
+      ? math.max(0, (RawTapTargets.of(context).sizeOn().height - part.line) / 2)
+      : 0;
+  final gap = math.max(
+    0.0,
+    (part.height - part.line) / (group ? 1 : 2) - reach,
+  );
   final label = name == null
       ? null
       : DefaultTextStyle.merge(
@@ -288,12 +306,14 @@ Widget _frame(
     words = !group
         ? text
         : Row(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
                 height: MediaQuery.textScalerOf(context).scale(part.line),
                 child: OverflowBox(
                   fit: OverflowBoxFit.deferToChild,
+                  minHeight: 0,
                   maxHeight: double.infinity,
                   child: SpectrumIcon(
                     SpectrumIcons.alertTriangle,
@@ -309,7 +329,7 @@ Widget _frame(
                 ),
               ),
               SizedBox(width: part.gap),
-              Expanded(child: text),
+              Flexible(child: text),
             ],
           );
   } else if (helper != null && !parts.isError) {
@@ -345,7 +365,9 @@ Widget _frame(
         Expanded(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: fills
+                ? CrossAxisAlignment.stretch
+                : CrossAxisAlignment.start,
             children: [parts.control, ?under],
           ),
         ),
@@ -354,7 +376,9 @@ Widget _frame(
   }
   return Column(
     mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
+    crossAxisAlignment: fills
+        ? CrossAxisAlignment.stretch
+        : CrossAxisAlignment.start,
     children: [
       if (label != null)
         Padding(
@@ -362,6 +386,7 @@ Widget _frame(
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             heightFactor: 1,
+            widthFactor: fills ? null : 1,
             child: label,
           ),
         ),

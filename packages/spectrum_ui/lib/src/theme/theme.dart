@@ -6,9 +6,18 @@ import '../icons/icons.dart';
 import '../parts/action_button.dart';
 import '../parts/action_group.dart';
 import '../parts/button.dart';
+import '../parts/card.dart';
 import '../parts/choices.dart';
+import '../parts/dialog.dart';
+import '../parts/list.dart';
+import '../parts/menu.dart';
+import '../parts/picker.dart';
+import '../parts/popover.dart';
 import '../parts/progress.dart';
+import '../parts/segmented_control.dart';
+import '../parts/tabs.dart';
 import '../parts/text_field.dart';
+import '../parts/toast.dart';
 import 'colors.dart';
 import 'palette.dart';
 import 'scale.dart';
@@ -49,6 +58,16 @@ class SpectrumThemeData with Diagnosticable {
     this.checkboxStyle,
     this.radioStyle,
     this.switchStyle,
+    this.pickerStyle,
+    this.menuStyle,
+    this.popoverStyle,
+    this.tabStyle,
+    this.segmentedStyle,
+    this.dialogStyle,
+    this.cardStyle,
+    this.listStyle,
+    this.listTileStyle,
+    this.toastStyle,
   }) : glyphs = glyphs ?? spectrumGlyphs;
 
   /// The light look. [accent] is one of Spectrum's hues, or
@@ -71,6 +90,16 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? checkboxStyle,
     SpectrumStyle? radioStyle,
     SpectrumStyle? switchStyle,
+    SpectrumStyle? pickerStyle,
+    SpectrumStyle? menuStyle,
+    SpectrumStyle? popoverStyle,
+    SpectrumStyle? tabStyle,
+    SpectrumStyle? segmentedStyle,
+    SpectrumStyle? dialogStyle,
+    SpectrumStyle? cardStyle,
+    SpectrumStyle? listStyle,
+    SpectrumStyle? listTileStyle,
+    SpectrumStyle? toastStyle,
   }) {
     assert(
       accent == null || accentColor == null,
@@ -101,6 +130,16 @@ class SpectrumThemeData with Diagnosticable {
       checkboxStyle: checkboxStyle,
       radioStyle: radioStyle,
       switchStyle: switchStyle,
+      pickerStyle: pickerStyle,
+      menuStyle: menuStyle,
+      popoverStyle: popoverStyle,
+      tabStyle: tabStyle,
+      segmentedStyle: segmentedStyle,
+      dialogStyle: dialogStyle,
+      cardStyle: cardStyle,
+      listStyle: listStyle,
+      listTileStyle: listTileStyle,
+      toastStyle: toastStyle,
     );
   }
 
@@ -121,6 +160,16 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? checkboxStyle,
     SpectrumStyle? radioStyle,
     SpectrumStyle? switchStyle,
+    SpectrumStyle? pickerStyle,
+    SpectrumStyle? menuStyle,
+    SpectrumStyle? popoverStyle,
+    SpectrumStyle? tabStyle,
+    SpectrumStyle? segmentedStyle,
+    SpectrumStyle? dialogStyle,
+    SpectrumStyle? cardStyle,
+    SpectrumStyle? listStyle,
+    SpectrumStyle? listTileStyle,
+    SpectrumStyle? toastStyle,
   }) {
     assert(
       accent == null || accentColor == null,
@@ -151,6 +200,16 @@ class SpectrumThemeData with Diagnosticable {
       checkboxStyle: checkboxStyle,
       radioStyle: radioStyle,
       switchStyle: switchStyle,
+      pickerStyle: pickerStyle,
+      menuStyle: menuStyle,
+      popoverStyle: popoverStyle,
+      tabStyle: tabStyle,
+      segmentedStyle: segmentedStyle,
+      dialogStyle: dialogStyle,
+      cardStyle: cardStyle,
+      listStyle: listStyle,
+      listTileStyle: listTileStyle,
+      toastStyle: toastStyle,
     );
   }
 
@@ -193,6 +252,36 @@ class SpectrumThemeData with Diagnosticable {
   /// Every [SpectrumSwitch]'s look.
   final SpectrumStyle? switchStyle;
 
+  /// Every [SpectrumPicker]'s look.
+  final SpectrumStyle? pickerStyle;
+
+  /// Every menu's: a [SpectrumMenu]'s, a [SpectrumPicker]'s look.
+  final SpectrumStyle? menuStyle;
+
+  /// Every [SpectrumPopover]'s and [SpectrumHoverCard]'s look.
+  final SpectrumStyle? popoverStyle;
+
+  /// Every [SpectrumTabs]'s look.
+  final SpectrumStyle? tabStyle;
+
+  /// Every [SpectrumSegmentedControl]'s look.
+  final SpectrumStyle? segmentedStyle;
+
+  /// Every [SpectrumDialog]'s look.
+  final SpectrumStyle? dialogStyle;
+
+  /// Every [SpectrumCard]'s look.
+  final SpectrumStyle? cardStyle;
+
+  /// Every [SpectrumList]'s look.
+  final SpectrumStyle? listStyle;
+
+  /// Every [SpectrumListTile]'s look.
+  final SpectrumStyle? listTileStyle;
+
+  /// Every toast's in a [SpectrumToaster] look.
+  final SpectrumStyle? toastStyle;
+
   /// Whether this is the dark look.
   bool get isDark => colors.isDark;
 
@@ -211,6 +300,16 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? checkboxStyle,
     SpectrumStyle? radioStyle,
     SpectrumStyle? switchStyle,
+    SpectrumStyle? pickerStyle,
+    SpectrumStyle? menuStyle,
+    SpectrumStyle? popoverStyle,
+    SpectrumStyle? tabStyle,
+    SpectrumStyle? segmentedStyle,
+    SpectrumStyle? dialogStyle,
+    SpectrumStyle? cardStyle,
+    SpectrumStyle? listStyle,
+    SpectrumStyle? listTileStyle,
+    SpectrumStyle? toastStyle,
   }) => SpectrumThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -225,6 +324,16 @@ class SpectrumThemeData with Diagnosticable {
     checkboxStyle: checkboxStyle ?? this.checkboxStyle,
     radioStyle: radioStyle ?? this.radioStyle,
     switchStyle: switchStyle ?? this.switchStyle,
+    pickerStyle: pickerStyle ?? this.pickerStyle,
+    menuStyle: menuStyle ?? this.menuStyle,
+    popoverStyle: popoverStyle ?? this.popoverStyle,
+    tabStyle: tabStyle ?? this.tabStyle,
+    segmentedStyle: segmentedStyle ?? this.segmentedStyle,
+    dialogStyle: dialogStyle ?? this.dialogStyle,
+    cardStyle: cardStyle ?? this.cardStyle,
+    listStyle: listStyle ?? this.listStyle,
+    listTileStyle: listTileStyle ?? this.listTileStyle,
+    toastStyle: toastStyle ?? this.toastStyle,
   );
 
   /// Between [a] and [b], for a change of theme that takes a while.
@@ -254,6 +363,16 @@ class SpectrumThemeData with Diagnosticable {
     checkboxStyle,
     radioStyle,
     switchStyle,
+    pickerStyle,
+    menuStyle,
+    popoverStyle,
+    tabStyle,
+    segmentedStyle,
+    dialogStyle,
+    cardStyle,
+    listStyle,
+    listTileStyle,
+    toastStyle,
   ];
 
   @override

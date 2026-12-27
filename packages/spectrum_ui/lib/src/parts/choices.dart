@@ -175,6 +175,7 @@ Widget spectrumLabelled(SpectrumPart part, Widget? label, Widget control) {
             height: MediaQuery.textScalerOf(context).scale(part.line),
             child: OverflowBox(
               fit: OverflowBoxFit.deferToChild,
+              minHeight: 0,
               maxHeight: double.infinity,
               child: control,
             ),
@@ -570,9 +571,24 @@ class _GroupRadio<T> extends StatefulWidget {
 
 class _GroupRadioState<T> extends State<_GroupRadio<T>> {
   final FocusNode _node = FocusNode();
+  late final RawFocusShown _ring;
+  bool _over = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ring = RawFocusShown((_) {
+      if (mounted) setState(() {});
+    });
+    _node.addListener(_moved);
+  }
+
+  void _moved() => _ring.onFocusChange(_node.hasFocus);
 
   @override
   void dispose() {
+    _node.removeListener(_moved);
+    _ring.dispose();
     _node.dispose();
     super.dispose();
   }
@@ -595,7 +611,14 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
         enabled: widget.enabled && group != null,
         builder: (context, radio) {
           final part = SpectrumPart(context, layers, {
-            ...radio.states,
+            // A ring for the keyboard alone, and a pointer's look at once, also
+            // before the first click.
+            ...radio.states.difference(const {
+              WidgetState.hovered,
+              WidgetState.focused,
+            }),
+            if (_over && widget.enabled) WidgetState.hovered,
+            if (_ring.value) WidgetState.focused,
             if (radio.downPosition != null) WidgetState.pressed,
             if (widget.chosen) WidgetState.selected,
             if (wrong) WidgetState.error,
@@ -605,8 +628,10 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
                 ? SemanticsValidationResult.invalid
                 : SemanticsValidationResult.none,
             // The ring, its words and the room between them take the press.
-            child: MetaData(
-              behavior: HitTestBehavior.opaque,
+            child: MouseRegion(
+              onEnter: (_) => setState(() => _over = true),
+              onExit: (_) => setState(() => _over = false),
+              hitTestBehavior: HitTestBehavior.opaque,
               child: spectrumLabelled(
                 part,
                 widget.label,

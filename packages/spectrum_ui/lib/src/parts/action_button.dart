@@ -313,7 +313,7 @@ class _Tool extends StatelessWidget {
           pending: pending,
           builder: (context, waits) => spectrumToolBox(
             SpectrumPart(context, layers, {
-              ...states,
+              ...SpectrumOpener.statesOf(context, states),
               if (waits) WidgetState.disabled,
             }, size: size ?? group?.size ?? SpectrumSize.m),
             icon: icon,

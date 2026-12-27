@@ -356,7 +356,11 @@ class SpectrumBar extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(height: (part.height + part.px(4) - part.line) / 2),
+                SizedBox(
+                  height:
+                      (part.height + part.px(4) - part.line) / 2 +
+                      (part.scale == SpectrumScale.medium ? 1 : 2.5),
+                ),
                 track,
               ],
             ),

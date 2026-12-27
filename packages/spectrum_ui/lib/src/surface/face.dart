@@ -17,6 +17,7 @@ class SpectrumFace with Diagnosticable {
     this.gradient,
     this.line,
     this.lineWidth = 1,
+    this.lineOutside = false,
     this.radius = 8,
     this.corners,
     this.elevation = SpectrumElevation.none,
@@ -35,6 +36,9 @@ class SpectrumFace with Diagnosticable {
 
   /// How wide that line is.
   final double lineWidth;
+
+  /// Whether that line is round the box, not in it.
+  final bool lineOutside;
 
   /// The radius of all four corners, half the shorter side at most:
   /// [double.infinity] for round ends.
@@ -59,6 +63,7 @@ class SpectrumFace with Diagnosticable {
     Gradient? gradient,
     Color? line,
     double? lineWidth,
+    bool? lineOutside,
     double? radius,
     BorderRadius? corners,
     SpectrumElevation? elevation,
@@ -69,6 +74,7 @@ class SpectrumFace with Diagnosticable {
     gradient: gradient ?? this.gradient,
     line: line ?? this.line,
     lineWidth: lineWidth ?? this.lineWidth,
+    lineOutside: lineOutside ?? this.lineOutside,
     radius: radius ?? this.radius,
     corners: corners ?? this.corners,
     elevation: elevation ?? this.elevation,
@@ -106,6 +112,7 @@ class SpectrumFace with Diagnosticable {
               t,
             ),
       lineWidth: lerpDouble(a.lineWidth, b.lineWidth, t)!,
+      lineOutside: b.lineOutside,
       radius: a.radius.isFinite && b.radius.isFinite
           ? lerpDouble(a.radius, b.radius, t)!
           : b.radius,
@@ -126,6 +133,7 @@ class SpectrumFace with Diagnosticable {
           other.gradient == gradient &&
           other.line == line &&
           other.lineWidth == lineWidth &&
+          other.lineOutside == lineOutside &&
           other.radius == radius &&
           other.corners == corners &&
           other.elevation == elevation &&
@@ -138,6 +146,7 @@ class SpectrumFace with Diagnosticable {
     gradient,
     line,
     lineWidth,
+    lineOutside,
     radius,
     corners,
     elevation,

@@ -138,6 +138,26 @@ class SpectrumRamp {
   Color after(int step) =>
       _colors[math.min(_index(step, gray: _isGray) + 1, _colors.length - 1)];
 
+  /// This ramp for someone who asks for more contrast, in the [dark] look or in
+  /// the light one: what fills a piece and what writes words stand further from
+  /// what is on them and round them.
+  SpectrumRamp strong({required bool dark}) => _isGray
+      ? this
+      : SpectrumRamp([
+          for (var step = 100; step <= 1600; step += 100)
+            this[_strongStep(step, dark: dark)],
+        ]);
+
+  static int _strongStep(int step, {required bool dark}) {
+    if (!dark) return step < 700 ? step : math.min(step + 200, 1600);
+    return switch (step) {
+      600 => 400,
+      700 || 800 => 500,
+      >= 900 => math.min(step + 300, 1600),
+      _ => step,
+    };
+  }
+
   /// Between [a] and [b].
   static SpectrumRamp lerp(SpectrumRamp a, SpectrumRamp b, double t) {
     if (identical(a, b) || a == b) return a;
@@ -908,6 +928,14 @@ class SpectrumPalette {
 
   /// The steps of [hue].
   SpectrumRamp operator [](SpectrumHue hue) => hues[hue]!;
+
+  /// These colours for someone who asks for more contrast.
+  SpectrumPalette strong({required bool dark}) => SpectrumPalette(
+    gray: gray,
+    hues: {
+      for (final hue in SpectrumHue.values) hue: this[hue].strong(dark: dark),
+    },
+  );
 
   /// Between [a] and [b].
   static SpectrumPalette lerp(SpectrumPalette a, SpectrumPalette b, double t) =>

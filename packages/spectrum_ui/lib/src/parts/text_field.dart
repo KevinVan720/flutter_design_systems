@@ -299,7 +299,7 @@ class _SpectrumTextFieldState extends State<SpectrumTextField> {
     final oneLine = widget.maxLines == 1;
     final part = SpectrumPart(context, layers, details.states, size: size);
     final aside = part.words.copyWith(
-      color: part.isDisabled ? part.colors.disabled : part.colors.gray[600],
+      color: part.isDisabled ? part.colors.disabled : part.colors.detail,
     );
     Widget beside(Widget child) => SpectrumWords(
       style: aside,
@@ -364,7 +364,7 @@ Widget spectrumEntry(
             style: words.copyWith(
               color: part.isDisabled
                   ? part.colors.disabled
-                  : part.colors.gray[600],
+                  : part.colors.detail,
             ),
             maxLines: oneLine ? 1 : null,
             overflow: TextOverflow.ellipsis,

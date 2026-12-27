@@ -168,7 +168,7 @@ class SpectrumButton extends StatelessWidget {
           pending: pending,
           builder: (context, waits) => _pill(
             SpectrumPart(context, layers, {
-              ...states,
+              ...SpectrumOpener.statesOf(context, states),
               if (waits) WidgetState.disabled,
             }, size: size),
             waits: waits,
@@ -200,7 +200,8 @@ class SpectrumButton extends StatelessWidget {
         words: child,
         style: part.text(spectrumWeight(part.words, 700), part.ink(ink)),
         iconColor: part.iconInk(ink),
-        inset: only ? 0 : part.height / 2,
+        // The edge of an outlined one comes on top.
+        inset: only ? 0 : part.height / 2 + (outlined ? 2 : 0),
         ring: waits
             ? SpectrumProgressCircle(
                 size: SpectrumSize.s,
@@ -445,6 +446,8 @@ Widget spectrumLabel(
                   Opacity(opacity: 0, child: content),
                   Positioned.fill(
                     child: OverflowBox(
+                      minWidth: 0,
+                      minHeight: 0,
                       maxWidth: double.infinity,
                       maxHeight: double.infinity,
                       child: ring,

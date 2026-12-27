@@ -162,6 +162,32 @@ class SpectrumPart {
   }
 }
 
+/// Tells the button that opens a menu whether it is open: the button looks
+/// pointed at for as long.
+class SpectrumOpener extends InheritedWidget {
+  /// [child] opens what [isOpen].
+  const SpectrumOpener({super.key, required this.isOpen, required super.child});
+
+  /// Whether the menu is open.
+  final bool isOpen;
+
+  /// [states] of the button at [context].
+  static Set<WidgetState> statesOf(
+    BuildContext context,
+    Set<WidgetState> states,
+  ) =>
+      context.dependOnInheritedWidgetOfExactType<SpectrumOpener>()?.isOpen ??
+          false
+      ? {
+          ...states.difference(const {WidgetState.pressed}),
+          WidgetState.hovered,
+        }
+      : states;
+
+  @override
+  bool updateShouldNotify(SpectrumOpener old) => old.isOpen != isOpen;
+}
+
 /// [style] in the weight [weight]. Not exported.
 TextStyle spectrumWeight(TextStyle style, int weight) => style.copyWith(
   fontWeight: FontWeight.values[weight ~/ 100 - 1],

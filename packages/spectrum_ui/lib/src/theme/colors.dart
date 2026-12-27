@@ -176,9 +176,15 @@ class SpectrumColors with Diagnosticable {
   SpectrumColors withAccent(SpectrumRamp accent) =>
       copyWith(accent: accent, focus: accent[800]);
 
-  /// These colours for someone who asks for more contrast: quiet words and
-  /// lines are stronger.
+  /// These colours for someone who asks for more contrast: quiet words, lines
+  /// and fills are stronger.
   SpectrumColors get strong => copyWith(
+    palette: palette.strong(dark: isDark),
+    accent: accent.strong(dark: isDark),
+    informative: informative.strong(dark: isDark),
+    positive: positive.strong(dark: isDark),
+    notice: notice.strong(dark: isDark),
+    negative: negative.strong(dark: isDark),
     heading: gray[1000],
     body: gray[1000],
     subdued: gray[900],
