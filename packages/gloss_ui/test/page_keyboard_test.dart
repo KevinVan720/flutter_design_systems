@@ -24,4 +24,14 @@ void main() {
     field: const GlossTextField(labelText: 'Comment'),
     footerPage: (body, footer) => GlossScreen(footer: footer, body: body),
   );
+
+  testSheetKeyboard(
+    app: (home) => GlossApp(home: home),
+    open: (context, builder) => showGlossSheet<void>(
+      context: context,
+      title: const Text('New task'),
+      builder: builder,
+    ),
+    field: const GlossTextField(labelText: 'Comment'),
+  );
 }

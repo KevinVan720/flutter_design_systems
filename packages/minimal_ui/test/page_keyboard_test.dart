@@ -20,4 +20,14 @@ void main() {
     field: const MinimalTextField(labelText: 'Comment'),
     footerPage: (body, footer) => MinimalScaffold(footer: footer, body: body),
   );
+
+  testSheetKeyboard(
+    app: (home) => MinimalApp(home: home),
+    open: (context, builder) => showMinimalBottomSheet<void>(
+      context,
+      title: const Text('New task'),
+      builder: builder,
+    ),
+    field: const MinimalTextField(labelText: 'Comment'),
+  );
 }

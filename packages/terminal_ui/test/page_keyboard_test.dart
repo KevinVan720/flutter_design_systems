@@ -19,4 +19,14 @@ void main() {
     ),
     field: const TermTextField(labelText: 'Comment'),
   );
+
+  testSheetKeyboard(
+    app: (home) => TermApp(home: home),
+    open: (context, builder) => showTermSheet<void>(
+      context: context,
+      builder: (context) =>
+          TermSheet(title: const Text('New task'), child: builder(context)),
+    ),
+    field: const TermTextField(labelText: 'Comment'),
+  );
 }

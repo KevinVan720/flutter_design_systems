@@ -28,4 +28,16 @@ void main() {
     field: const ComicTextField(labelText: 'Comment'),
     footerPage: (body, footer) => ComicScaffold(footer: footer, body: body),
   );
+
+  testSheetKeyboard(
+    app: (home) => ComicApp(home: home),
+    open: (context, builder) => showComicBottomSheet<void>(
+      context,
+      builder: (context) => ComicBottomSheet(
+        title: const Text('New task'),
+        child: builder(context),
+      ),
+    ),
+    field: const ComicTextField(labelText: 'Comment'),
+  );
 }

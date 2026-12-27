@@ -21,4 +21,13 @@ void main() {
     footerPage: (body, footer) =>
         ExpressiveScaffold(footer: footer, body: body),
   );
+
+  testSheetKeyboard(
+    app: (home) => ExpressiveApp(home: home),
+    open: (context, builder) => showExpressiveBottomSheet<void>(
+      context,
+      builder: (context) => SingleChildScrollView(child: builder(context)),
+    ),
+    field: const ExpressiveTextField(labelText: 'Comment'),
+  );
 }

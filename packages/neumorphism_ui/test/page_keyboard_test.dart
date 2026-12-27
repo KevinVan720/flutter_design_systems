@@ -28,4 +28,16 @@ void main() {
     footerPage: (body, footer) =>
         NeumorphicScaffold(footer: footer, body: body),
   );
+
+  testSheetKeyboard(
+    app: (home) => NeumorphicApp(home: home),
+    open: (context, builder) => showNeumorphicBottomSheet<void>(
+      context,
+      builder: (context) => NeumorphicBottomSheet(
+        title: const Text('New task'),
+        child: builder(context),
+      ),
+    ),
+    field: const NeumorphicTextField(labelText: 'Comment'),
+  );
 }

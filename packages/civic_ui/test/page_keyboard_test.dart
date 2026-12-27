@@ -25,4 +25,14 @@ void main() {
     ),
     field: const CivicTextField(labelText: 'Comment'),
   );
+
+  testSheetKeyboard(
+    app: (home) => CivicApp(home: home),
+    open: (context, builder) => showCivicBottomSheet<void>(
+      context: context,
+      title: const Text('New task'),
+      builder: builder,
+    ),
+    field: const CivicTextField(labelText: 'Comment'),
+  );
 }

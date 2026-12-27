@@ -23,4 +23,14 @@ void main() {
     field: const StudioTextField(labelText: 'Comment'),
     footerPage: (body, footer) => StudioScreen(footer: footer, body: body),
   );
+
+  testSheetKeyboard(
+    app: (home) => StudioApp(home: home),
+    open: (context, builder) => showStudioBottomSheet<void>(
+      context: context,
+      title: 'New task',
+      builder: builder,
+    ),
+    field: const StudioTextField(labelText: 'Comment'),
+  );
 }

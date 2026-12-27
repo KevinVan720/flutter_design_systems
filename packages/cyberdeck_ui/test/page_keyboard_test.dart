@@ -26,4 +26,14 @@ void main() {
     field: const CyberdeckTextField(labelText: 'Comment'),
     footerPage: (body, footer) => CyberdeckScreen(footer: footer, body: body),
   );
+
+  testSheetKeyboard(
+    app: (home) => CyberdeckApp(home: home),
+    open: (context, builder) => showCyberdeckBottomSheet<void>(
+      context: context,
+      title: const Text('New task'),
+      builder: builder,
+    ),
+    field: const CyberdeckTextField(labelText: 'Comment'),
+  );
 }

@@ -20,4 +20,14 @@ void main() {
     field: const LedgerTextField(labelText: 'Comment'),
     footerPage: (body, footer) => LedgerScreen(footer: footer, body: body),
   );
+
+  testSheetKeyboard(
+    app: (home) => LedgerApp(currency: 'USD', home: home),
+    open: (context, builder) => LedgerSheet.show<void>(
+      context,
+      title: 'New task',
+      builder: (context) => [builder(context)],
+    ),
+    field: const LedgerTextField(labelText: 'Comment'),
+  );
 }

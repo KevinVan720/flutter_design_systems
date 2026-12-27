@@ -20,4 +20,16 @@ void main() {
     field: Fluent2TextField(semanticLabel: 'Comment', onChanged: (_) {}),
     footerPage: (body, footer) => Fluent2Scaffold(footer: footer, body: body),
   );
+
+  testSheetKeyboard(
+    app: (home) => Fluent2App(home: home),
+    open: (context, builder) => showFluent2BottomSheet<void>(
+      context,
+      builder: (context) => Fluent2BottomSheet(
+        title: const Text('New task'),
+        child: builder(context),
+      ),
+    ),
+    field: Fluent2TextField(semanticLabel: 'Comment', onChanged: (_) {}),
+  );
 }
