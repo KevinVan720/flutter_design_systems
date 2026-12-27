@@ -1172,6 +1172,7 @@ class _ViewerState extends State<_Viewer> with TickerProviderStateMixin {
         ?name,
         words.positionLabel(_index + 1, _images.length),
       ].join(words.listSeparator),
+      ownRegion: true,
     );
   }
 

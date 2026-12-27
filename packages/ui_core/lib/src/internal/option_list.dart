@@ -946,6 +946,7 @@ class _SearchFailureState extends State<RawSearchFailure>
         rawAnnounce(
           context,
           RawWidgetsLocalizations.of(context).searchFailedMessage,
+          ownRegion: true,
         );
       }
     });

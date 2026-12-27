@@ -336,7 +336,7 @@ class _RawFieldState extends State<RawInputDecorator> {
     // takes announcements; elsewhere its line is a live region).
     final error = widget.errorText;
     if (error != null && error != oldWidget.errorText) {
-      rawAnnounce(context, error);
+      rawAnnounce(context, error, ownRegion: true);
     }
   }
 

@@ -429,6 +429,9 @@ class _RawDisclosureState extends State<RawDisclosure>
     final control = Semantics(
       expanded: expanded,
       controlsNodes: expanded ? {_regionId} : null,
+      // TalkBack says whether it is open only where it can also change that.
+      onExpand: widget.enabled && !expanded ? _toggle : null,
+      onCollapse: widget.enabled && expanded && !kept ? _toggle : null,
       onTapHint: widget.enabled && !kept
           ? (expanded ? words.expandedIconTapHint : words.collapsedIconTapHint)
           : null,
