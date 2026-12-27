@@ -431,6 +431,8 @@ class _TermTabBarState extends State<TermTabBar> with TickerProviderStateMixin {
 /// where it must be, and the path is heard with it), and [actions] at the
 /// end. One line under a pointer, two under a finger (its
 /// buttons' minimum tap target), on the surface's background with a rule under it.
+/// At the top of a phone's screen it stands under the status bar, its
+/// background behind it.
 ///
 /// ```dart
 /// TermTopBar(
@@ -637,7 +639,17 @@ class TermTopBar extends StatelessWidget {
         ),
       ),
     );
-    return termSized(own, bar);
+    // Its background runs on under a phone's status bar.
+    final under = MediaQuery.paddingOf(context).top;
+    return ColoredBox(
+      color: under == 0
+          ? const Color(0x00000000)
+          : own.backgroundColor ?? theme.surface,
+      child: Padding(
+        padding: EdgeInsets.only(top: under),
+        child: termSized(own, bar),
+      ),
+    );
   }
 
   @override
@@ -743,20 +755,29 @@ class TermScreen extends StatelessWidget {
             actions: actions,
           ),
           Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(
-                horizontal: grid.cellWidth,
-                vertical: grid.lineHeight / 2,
+            // The bar has kept clear of the status bar.
+            child: Builder(
+              builder: (context) => MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: grid.cellWidth,
+                    vertical: grid.lineHeight / 2,
+                  ),
+                  child: cap == null
+                      ? body
+                      : Align(
+                          alignment: AlignmentDirectional.topStart,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: grid.cols(cap),
+                            ),
+                            child: body,
+                          ),
+                        ),
+                ),
               ),
-              child: cap == null
-                  ? body
-                  : Align(
-                      alignment: AlignmentDirectional.topStart,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: grid.cols(cap)),
-                        child: body,
-                      ),
-                    ),
             ),
           ),
         ],

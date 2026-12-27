@@ -326,22 +326,25 @@ class _ConsoleState extends State<_Console> {
                     ],
                     navigationBuilder: (ctx, nav) => ColoredBox(
                       color: ink.surface,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (
-                            var i = 0;
-                            i < nav.destinations.length;
-                            i += across
-                          )
-                            Row(
-                              children: [
-                                for (final cell
-                                    in nav.destinations.skip(i).take(across))
-                                  Expanded(child: cell),
-                              ],
-                            ),
-                        ],
+                      child: SafeArea(
+                        top: false,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (
+                              var i = 0;
+                              i < nav.destinations.length;
+                              i += across
+                            )
+                              Row(
+                                children: [
+                                  for (final cell
+                                      in nav.destinations.skip(i).take(across))
+                                    Expanded(child: cell),
+                                ],
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                     destinationBuilder: (ctx, dest, state) {

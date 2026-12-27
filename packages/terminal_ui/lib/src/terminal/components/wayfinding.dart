@@ -1285,7 +1285,7 @@ class TermScaffold extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ?topBar,
-              Expanded(child: body!),
+              Expanded(child: _underBar(body!)),
               ?footLine,
             ],
           ),
@@ -1393,7 +1393,7 @@ class TermScaffold extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ?topBar,
-        Expanded(child: shell),
+        Expanded(child: _underBar(shell)),
         if (!bar) ?footLine,
       ],
     );
@@ -1404,4 +1404,15 @@ class TermScaffold extends StatelessWidget {
       child: bar || statusLine == null ? frame : RawAboveKeyboard(child: frame),
     );
   }
+
+  // The page, under a top bar that has kept clear of the status bar.
+  Widget _underBar(Widget page) => topBar == null
+      ? page
+      : Builder(
+          builder: (context) => MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: page,
+          ),
+        );
 }

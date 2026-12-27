@@ -4,6 +4,8 @@
 
 - A page in `TermScaffold` and a `TermScreen` end at the top of a phone's keyboard, so a field at the foot stays in
   sight. An app that padded the page for the keyboard itself has the room twice until it takes that out.
+- `TermTopBar` keeps clear of a phone's status bar, its background behind it, and a page under one hears that the room
+  is taken. An app that padded the bar for it takes that out; one in a `SafeArea` stays as it is.
 
 ## 5.6.0
 
