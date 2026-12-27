@@ -16,6 +16,7 @@ void main() {
     ),
     loadFonts: oneLoadFonts,
     parts: {
+      'one-time code': () => const OneOtpField(labelText: 'Code'),
       for (final part in const [
         'pagination',
         'page dots',
