@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'sizes.dart';
 import 'style.dart' show isGlass;
 
 /// The colour its child lies on, where the package knows it: a page's, a card's, a column's off glass. A part whose fill lets the ground
@@ -39,6 +40,31 @@ class Ground extends StatelessWidget {
     );
   }
 }
+
+/// The colour of what holds content on a page with a Mac's sizes ([GlassSizes]), a list's card, a card and a board's: a light grey on a white
+/// page, white on a page that an app gives another colour, and in the dark a step lighter than a window's grey. Null with the larger sizes,
+/// where each part has its own. Not exported.
+Color? macCard(BuildContext context, double dark) =>
+    !GlassSizes.isDesktopOf(context)
+    ? null
+    : Color.lerp(
+        onWhitePage(context)
+            ? const Color(0xFFF7F7F7)
+            : const Color(0xFFFFFFFF),
+        const Color(0xFF252525),
+        dark,
+      );
+
+/// Whether the page is known to be white. Not exported.
+bool onWhitePage(BuildContext context) =>
+    Ground.of(context) == const Color(0xFFFFFFFF);
+
+/// Whether the page is known, light and not white, as a grouped list's grey is. Not exported.
+bool onGreyPage(BuildContext context) => switch (Ground.of(context)) {
+  final page? =>
+    page != const Color(0xFFFFFFFF) && page.computeLuminance() > .5,
+  null => false,
+};
 
 /// [Ground] of a sidebar or an inspector: off glass its grey under its cool tint (see GlassLaws.opaque), on glass unknown. Not exported.
 class ColumnGround extends StatelessWidget {

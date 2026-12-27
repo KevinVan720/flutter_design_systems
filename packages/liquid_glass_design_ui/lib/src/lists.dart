@@ -49,7 +49,7 @@ Color _cardColor(BuildContext context, double dark, double strong) =>
     ? OnGlass.card.at(dark, strong)
     : OnSheet.of(context)
     ? OnSheet.cardOf(context, dark, strong)
-    : _card.at(dark, strong);
+    : macCard(context, dark) ?? _card.at(dark, strong);
 
 // Separators: one point, opaque.
 const _rule = Tones(
@@ -57,6 +57,13 @@ const _rule = Tones(
   Color(0xFF38383B),
   Color(0xFFE8E8E8),
   Color(0xFF3C3C3F),
+);
+// And a Mac's.
+const _deskRule = Tones(
+  Color(0xFFEBEBEB),
+  Color(0xFF2F2F2F),
+  Color(0xFFEBEBEB),
+  Color(0xFF2F2F2F),
 );
 
 // A row held down: at once, and back on a spring of 0.28 s when let go.
@@ -992,7 +999,12 @@ class _Place extends InheritedWidget {
       : OnSheet.overGlass(
           context,
           OnSheet.rule.at(dark, strong),
-          (OnSheet.of(context) ? OnSheet.line : _rule).at(dark, strong),
+          (OnSheet.of(context)
+                  ? OnSheet.line
+                  : GlassSizes.isDesktopOf(context)
+                  ? _deskRule
+                  : _rule)
+              .at(dark, strong),
         );
 
   static _Place of(BuildContext context) =>

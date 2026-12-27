@@ -98,6 +98,7 @@ class GlassTabBar extends StatelessWidget {
     required this.tabs,
     required this.index,
     required this.onChanged,
+    this.onChosenAgain,
     this.kind = GlassKind.regular,
     this.brightness,
     this.color,
@@ -145,6 +146,7 @@ class GlassTabBar extends StatelessWidget {
     required this.tabs,
     required this.index,
     required this.onChanged,
+    this.onChosenAgain,
     this.kind = GlassKind.regular,
     this.brightness,
     this.color,
@@ -195,6 +197,7 @@ class GlassTabBar extends StatelessWidget {
     required this.tabs,
     required this.index,
     required this.onChanged,
+    this.onChosenAgain,
     this.kind = GlassKind.regular,
     this.brightness,
     this.color,
@@ -222,6 +225,10 @@ class GlassTabBar extends StatelessWidget {
   /// Called when a finger, a key or a screen reader chooses another tab. The tabs are faint and don't answer when null. Unless [index] follows,
   /// the mark goes back.
   final ValueChanged<int>? onChanged;
+
+  /// Called when the chosen tab is pressed once more, by a finger, a key or a screen reader: bring its page back to the top, or to its first
+  /// page. Null: nothing happens. Pulling the lens away and back again doesn't count, nor does the press that opens a bar that has shrunk.
+  final VoidCallback? onChosenAgain;
 
   /// Regular or clear glass. Clear glass over photos wants [brightness] dark: white names read over all of them, black ones not over a dark
   /// one.
@@ -595,6 +602,7 @@ class GlassTabBar extends StatelessWidget {
                         count: list.length,
                         chosen: at,
                         onChosen: choose,
+                        onChosenAgain: onChosenAgain,
                         fill: mark,
                         tinted: mark != null,
                         brightness: on,
@@ -658,6 +666,7 @@ class GlassTabBar extends StatelessWidget {
                         count: tabs.length + (search == null ? 0 : 1),
                         chosen: at,
                         onChosen: choose,
+                        onChosenAgain: onChosenAgain,
                         // As an iPad's, the chosen tab's mark is gone as soon as its page turns away, and back once it is whole.
                         fill:
                             at < tabs.length && (share(at) < 1 || !staying(at))
@@ -887,6 +896,7 @@ class GlassTabBar extends StatelessWidget {
                           count: tabs.length,
                           chosen: index,
                           onChosen: choose,
+                          onChosenAgain: onChosenAgain,
                           fill: mark,
                           tinted: mark != null,
                           brightness: on,

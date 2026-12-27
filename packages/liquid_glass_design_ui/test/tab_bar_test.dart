@@ -553,4 +553,79 @@ void main() {
       });
     }
   }
+
+  for (final (name, make)
+      in <(String, Widget Function(VoidCallback again, ValueChanged<int> on))>[
+        (
+          'a bar',
+          (again, on) => SizedBox(
+            width: 400,
+            child: GlassTabBar(
+              tabs: [for (final word in names) GlassTab(label: word)],
+              index: 1,
+              onChanged: on,
+              onChosenAgain: again,
+            ),
+          ),
+        ),
+        (
+          'a strip',
+          (again, on) => GlassTabBar.strip(
+            tabs: [for (final word in names) GlassTab(label: word)],
+            index: 1,
+            onChanged: on,
+            onChosenAgain: again,
+          ),
+        ),
+        (
+          'a rail',
+          (again, on) => GlassTabBar.rail(
+            tabs: [for (final word in names) GlassTab(label: word)],
+            index: 1,
+            onChanged: on,
+            onChosenAgain: again,
+          ),
+        ),
+      ]) {
+    testWidgets('$name tells of a press on the chosen tab, and of no other', (
+      t,
+    ) async {
+      final heard = t.ensureSemantics();
+      var again = 0;
+      await t.pumpWidget(stage(make(() => again++, told.add)));
+      Offset place(int i) {
+        final room = lens(t).room!, box = row(t);
+        return room.axis == Axis.vertical
+            ? box.topLeft + Offset(box.width / 2, room.middle(i))
+            : box.topLeft + Offset(room.middle(i), box.height / 2);
+      }
+
+      await t.tapAt(place(1));
+      await t.pumpAndSettle();
+      expect([again, ...told], [1]);
+      await t.tapAt(place(2));
+      await t.pumpAndSettle();
+      expect([again, ...told], [1, 2]);
+      // Pulled away and back again it was not pressed.
+      final finger = await t.startGesture(place(1));
+      for (final to in [2, 2, 1, 1]) {
+        await finger.moveTo(place(to));
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      await finger.up();
+      await t.pumpAndSettle();
+      expect([again, ...told], [1, 2]);
+      // A key and a screen reader press it too; the keyboard's coming to it is no press.
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.pumpAndSettle();
+      expect(again, 1);
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      await t.pumpAndSettle();
+      expect(again, 2);
+      t.semantics.tap(find.semantics.byLabel(names[1]));
+      await t.pumpAndSettle();
+      expect([again, ...told], [3, 2]);
+      heard.dispose();
+    });
+  }
 }

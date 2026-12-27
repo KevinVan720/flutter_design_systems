@@ -2,6 +2,11 @@
 
 It needs ui_core 3.18.
 
+- **With a Mac's sizes cards look as in a Mac's window**: a `GlassListSection`, a `GlassCard` and a `GlassBoard`'s cards are a light grey on a
+  white page and a step lighter than a window's dark grey in dark mode, where they were an iPhone's and all but vanished. On a page you make
+  grey they are white. Tell the page's colour with `GlassHost.color` or `GlassApp.color`, `Color(0xFF1E1E1E)` for a Mac's dark window.
+- **A `GlassBoard`'s cards show on a grey page**: on a grouped list's grey they had the page's own colour on an iPhone and an iPad.
+- **`GlassTabBar.onChosenAgain` tells when the chosen tab is pressed once more**: bring its page back to the top, or to its first page.
 - **A screen reader hears a control's name once** where its `GlassTooltip` says the same: in a browser it heard it twice. While a tooltip shows,
   its words are no longer on the page a second time.
 - **A screen reader reaches a menu that opens on a sheet or in a popover**: a `GlassMenu` or `GlassMenuPicker` there opened, but its rows
