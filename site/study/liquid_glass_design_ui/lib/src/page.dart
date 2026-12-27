@@ -159,12 +159,14 @@ class _PageState extends State<_Page> {
 
   Widget _build(BuildContext context, BoxConstraints box) {
     final page = widget, media = MediaQuery.of(context), safe = media.padding, keys = media.viewInsets.bottom;
-    final host = context.workspace, frame = host.frameOf(context), first = page.back == null;
+    final host = context.workspace, frame = host.frameOf(context);
+    // A task that is open is over its place, with a cross rather than a way back.
+    final task = context.findAncestorWidgetOfExactType<TaskPage>() != null, first = page.back == null && !task;
     // The places at the foot, or the timer alone, go with the page of a place; a page over it has neither.
     final foots = frame != _Frame.side && first;
     final margin = GlassListSection.marginOf(context).left, room = box.maxWidth - safe.horizontal;
-    // A task without an inspector is a form.
-    final most = context.findAncestorWidgetOfExactType<TaskPage>() != null && !_Sided.of(context) ? 760.0 : page.most;
+    // Without an inspector it is a form.
+    final most = task && !_Sided.of(context) ? 760.0 : page.most;
     final side = math.max(margin, (room - most) / 2);
     final sides = EdgeInsets.only(left: safe.left + side, right: safe.right + side);
     final bar = GlassNavigationBar.topOf(context) + frame.barHigh;
@@ -260,7 +262,7 @@ class _PageState extends State<_Page> {
               right: rtl ? -from : 0,
               child: MediaQuery(
                 data: media.copyWith(padding: rtl ? safe.copyWith(right: safe.right + from) : safe.copyWith(left: safe.left + from)),
-                child: Builder(builder: (context) => _bar(context, frame, text)),
+                child: Builder(builder: (context) => _bar(context, frame, text, first: first, aside: task && from > _Beside.of(this.context) + 1, room: box.maxWidth)),
               ),
             ),
             if (page.views case final views?)
@@ -277,11 +279,11 @@ class _PageState extends State<_Page> {
     );
   }
 
-  Widget _bar(BuildContext context, _Frame frame, StudioText text) {
-    final page = widget, host = context.workspace, w = context.words, first = page.back == null;
+  Widget _bar(BuildContext context, _Frame frame, StudioText text, {required bool first, required bool aside, required double room}) {
+    final page = widget, host = context.workspace, w = context.words;
     // The keys share one glass, search the last of them in every place; what isn't a sign stands beside it.
     bool finds(Widget act) => act is _SignKey && act.sign == CupertinoIcons.search;
-    final search = page.acts.where(finds).firstOrNull ?? (first && context.findAncestorWidgetOfExactType<StintPane>()?.kind != StintPaneKind.detail ? host.searchAct : null);
+    final search = page.acts.where(finds).firstOrNull ?? (first ? host.searchAct : null);
     final keys = [...page.acts.where((act) => !finds(act)), ?search, if (_Sided.of(context)) _SignKey(CupertinoIcons.sidebar_right, label: w.details, onPressed: host.inspect)];
     final acts = <Widget>[
       if (keys.whereType<_OnBar>() case final keys when keys.isNotEmpty) GlassButtonGroup(key: page.spot, items: [for (final key in keys) key.item(context)]),
@@ -301,12 +303,15 @@ class _PageState extends State<_Page> {
             GlassButtonGroup(
               items: [GlassBarItem.back(onPressed: back, semanticLabel: w.back)],
             ),
+          // Beside its list a task says its name itself, and the timer stands there.
+          if (aside && frame == _Frame.side)
+            Semantics(header: true, label: page.title, child: const SizedBox(width: 1, height: 1))
           // Beside the sidebar a page is named at the start of its bar, the timer in the middle of it.
-          if (frame == _Frame.side)
+          else if (frame == _Frame.side)
             Padding(
               padding: EdgeInsetsDirectional.only(start: desk ? 6 : 10),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 260),
+                constraints: BoxConstraints(maxWidth: math.max(120, math.min(260, (room - _Pill.wideIn(context)) / 2 - 28))),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,

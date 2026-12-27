@@ -40,7 +40,12 @@ class _Row extends StatelessWidget implements _Bleeds {
     // What can be pressed on a row is heard, and pressed, by itself.
     return StintRow(
       // What one sees of it ends where the lines between the rows do.
-      control: act == null ? null : Padding(padding: const EdgeInsetsDirectional.only(end: 12), child: act),
+      control: act == null
+          ? null
+          : Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: selected && GlassSizes.isDesktopOf(context) ? _OnAccent(child: act!) : act,
+            ),
       row: GlassListRow(
         // Part of the row to a screen reader, as its words are.
         leading: onHold == null ? leading : Semantics(onLongPress: onHold, child: leading),
@@ -165,12 +170,15 @@ EdgeInsets _inset(BuildContext context) =>
     GlassSizes.isDesktopOf(context) ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8) : const EdgeInsets.symmetric(horizontal: 20, vertical: 14);
 
 /// [child] as something in a list's card: with a row's room beside it, unless it has that of its own.
-Widget _inCard(BuildContext context, Widget child) => child is _Bleeds
-    ? child
-    : Padding(
-        padding: EdgeInsets.symmetric(horizontal: _inset(context).left),
-        child: _HasRoom(child: child),
-      );
+Widget _inCard(BuildContext context, Widget child) => switch (child) {
+  _Bleeds() => child,
+  // A Mac's settings are rows like the others, whatever sets them.
+  SettingLine(:final name, :final control) when GlassSizes.isDesktopOf(context) && !largeText(context) => GlassListRow(title: Text(name), trailing: control),
+  _ => Padding(
+    padding: EdgeInsets.symmetric(horizontal: _inset(context).left),
+    child: _HasRoom(child: child),
+  ),
+};
 
 /// Whether what is built here has a row's room beside it already.
 class _HasRoom extends InheritedWidget {
@@ -281,12 +289,13 @@ class _Card extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(vertical: room),
-    child: GlassCard(
-      shadow: false,
-      padding: GlassSizes.isDesktopOf(context) ? const EdgeInsets.all(12) : const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      child: child,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final inset = GlassSizes.isDesktopOf(context) ? const EdgeInsets.all(12) : const EdgeInsets.symmetric(horizontal: 20, vertical: 16);
+    // An inspector is a pane already: what is in it needs no card.
+    if (StintPane.of(context) == StintPaneKind.side) return Padding(padding: inset, child: child);
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: room),
+      child: GlassCard(shadow: false, padding: inset, child: child),
+    );
+  }
 }

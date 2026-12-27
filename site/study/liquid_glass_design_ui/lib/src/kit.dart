@@ -2,7 +2,10 @@ part of '../stint_liquid_glass_design.dart';
 
 /// Stint's pages in Liquid Glass's parts. What is read and set lies on plain lists; glass is what floats over them.
 class _GlassKit extends StudioKit {
-  const _GlassKit();
+  const _GlassKit({required this.desk});
+
+  /// Whether its parts have a Mac's sizes.
+  final bool desk;
 
   // Room.
 
@@ -10,7 +13,7 @@ class _GlassKit extends StudioKit {
   @override
   double between(double gap) => gap > 12 ? 0 : gap;
   @override
-  double get bare => 20;
+  double get bare => desk ? 12 : 20;
   @override
   double get columnGap => 16;
 
@@ -105,7 +108,7 @@ class _GlassKit extends StudioKit {
   }) => Builder(
     builder: (context) => _SheetBar.maybeOf(context) != null
         ? _NewTask(back: back, create: footer, body: body)
-        : _Page(title: title, back: back, acts: acts, scroll: scroll, fills: body is _TalkFrame, footer: footer, most: whole ? 1200 : 760, body: body),
+        : _Page(title: title, back: back, acts: acts, scroll: scroll, fills: body is _TalkFrame, footer: footer, most: whole || title == context.words.tasks ? 1200 : 760, body: body),
   );
 
   /// What belongs to a page has an inspector in a Mac's window; elsewhere the page has a view for it.

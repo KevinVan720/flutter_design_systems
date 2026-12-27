@@ -240,13 +240,23 @@ class _PlainKey extends StatelessWidget {
           SizedBox.square(
             dimension: side,
             child: Center(
-              child: Icon(icon, size: side <= 28 ? 15 : 20, color: quiet ? _Ink.secondary.at(context) : _Ink.accent(context)),
+              child: Icon(icon, size: side <= 28 ? 15 : 20, color: _OnAccent.of(context) ? const Color(0xFFFFFFFF) : quiet ? _Ink.secondary.at(context) : _Ink.accent(context)),
             ),
           ),
         ),
       ),
     ),
   );
+}
+
+/// Round what stands on a Mac's chosen row, whose signs are white like its words.
+class _OnAccent extends InheritedWidget {
+  const _OnAccent({required super.child});
+
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_OnAccent>() != null;
+
+  @override
+  bool updateShouldNotify(_OnAccent old) => false;
 }
 
 /// A quiet line that unfolds what is under it.

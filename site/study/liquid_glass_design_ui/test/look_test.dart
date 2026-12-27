@@ -79,4 +79,70 @@ void main() {
       expect([for (final item in keys.single.items) item.semanticLabel], [first, w.searchOrAsk], reason: page);
     }
   });
+
+  // The bar with the places, wherever it is.
+  Element places(WidgetTester tester) => tester.element(find.byType(GlassTabBar).first);
+
+  for (final width in [402.0, 834.0]) {
+    testWidgets('the bar of the places is the same one on every page, at ${width.round()}', (tester) async {
+      await studio.open(tester, 'page=today', width: width);
+      final bar = places(tester);
+      for (final place in [Place.tasks, Place.projects, Place.chats, Place.time, Place.today]) {
+        await press(tester, RegExp('^${w.nameOf(place)}'));
+        expect(places(tester), same(bar), reason: place.name);
+      }
+    });
+  }
+
+  testWidgets('on an iPad an opened task hides the places and the timer, and closed it brings them back', (tester) async {
+    await studio.open(tester, 'page=tasks', width: 834, height: 1194);
+    expect(words(tester), contains(w.stopTimer));
+    await press(tester, RegExp('^Send the materials list'));
+    expect(words(tester), contains(w.taskDetail));
+    expect(words(tester), isNot(contains(w.stopTimer)));
+    expect(words(tester), isNot(contains(w.nameOf(Place.chats))));
+    await press(tester, w.close);
+    expect(words(tester), contains(w.stopTimer));
+    expect(words(tester), contains(w.nameOf(Place.chats)));
+  });
+
+  testWidgets('a Mac\'s inspector goes and comes back with its key', (tester) async {
+    await studio.open(tester, 'page=project&id=guide', width: 1440, height: 900);
+    expect(words(tester), contains(w.aboutIt));
+    await press(tester, w.details);
+    expect(words(tester), isNot(contains(w.aboutIt)));
+    await press(tester, w.details);
+    expect(words(tester), contains(w.aboutIt));
+  });
+
+  testWidgets('what is written stays as the sidebar goes and comes back', (tester) async {
+    await studio.open(tester, 'page=chat&id=quill', width: 1440, height: 900);
+    await tester.enterText(find.byType(EditableText).last, 'Shorter, please');
+    await press(tester, w.hideSidebar);
+    expect(find.text('Shorter, please'), findsOneWidget);
+    expect(words(tester), isNot(contains(w.allProjects)));
+    await press(tester, w.showSidebar);
+    expect(find.text('Shorter, please'), findsOneWidget);
+    expect(words(tester), contains(w.allProjects));
+  });
+
+  // The timer stands in the bar between the page's name and its keys.
+  for (final (width, page) in [
+    for (final width in [1024.0, 1100.0, 1210.0, 1440.0, 1920.0])
+      for (final page in ['today', 'tasks', 'project&id=guide', 'chat&id=quill', 'detail', 'tasks&layout=list']) (width, page),
+  ]) {
+    testWidgets('the timer keeps off the name and the keys of $page at ${width.round()}', (tester) async {
+      await studio.open(tester, 'page=$page', width: width, height: 900);
+      if (page.endsWith('list')) await press(tester, RegExp('^Edit the walking route'));
+      final timer = tester.getRect(find.ancestor(of: find.bySemanticsLabel(RegExp('^${w.runningTimer}')).first, matching: find.byType(Glass)).first);
+      for (final bar in find.byType(GlassNavigationBar).evaluate()) {
+        final said = find.descendant(of: find.byWidget(bar.widget), matching: find.byType(Text));
+        final keys = find.descendant(of: find.byWidget(bar.widget), matching: find.byType(GlassButtonGroup));
+        for (final part in [...said.evaluate(), ...keys.evaluate()]) {
+          final rect = tester.getRect(find.byWidget(part.widget).first);
+          expect(rect.overlaps(timer), isFalse, reason: '${part.widget} $rect, the timer $timer');
+        }
+      }
+    });
+  }
 }

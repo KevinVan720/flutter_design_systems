@@ -145,20 +145,25 @@ class _Strip extends StatelessWidget {
 
 /// The timer on glass of its own: over an iPad's page at its foot, in the middle of the bar beside the sidebar.
 class _Pill extends StatelessWidget {
-  const _Pill({super.key, required this.inBar});
+  const _Pill({super.key, required this.inBar, this.wide = 400});
 
   final bool inBar;
+
+  final double wide;
 
   static const _high = 48.0, _gap = 20.0;
 
   /// The room it takes at a page's foot.
   static const room = _high + _gap;
 
+  /// How wide it is in a bar with the room for it.
+  static double wideIn(BuildContext context) => GlassSizes.isDesktopOf(context) ? 300 : 320;
+
   @override
   Widget build(BuildContext context) {
     final desk = GlassSizes.isDesktopOf(context);
     return SizedBox(
-      width: inBar ? (desk ? 300 : 320) : 400,
+      width: wide,
       height: inBar ? (desk ? 36 : 44) : _high,
       child: const Glass(shape: GlassShape.capsule(), child: _Playing()),
     );
@@ -177,7 +182,7 @@ class _Sided extends StatefulWidget {
   static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_HasSide>()?.has ?? false;
 
   /// Whether there is room for one beside a page [room] wide.
-  static bool fits(BuildContext context, double room) => _mac(context) && room >= 960 && !largeText(context);
+  static bool fits(BuildContext context, double room) => GlassSizes.isDesktopOf(context) && room >= 960 && !largeText(context);
 
   @override
   State<_Sided> createState() => _SidedState();
@@ -242,8 +247,12 @@ class _Columns extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 24,
             children: [
-              Expanded(flex: 3, child: FocusTraversalGroup(child: first)),
-              Expanded(flex: 2, child: FocusTraversalGroup(child: second)),
+              // Each is gone through, and heard, whole.
+              for (final (part, flex) in [(first, 3), (second, 2)])
+                Expanded(
+                  flex: flex,
+                  child: Semantics(container: true, explicitChildNodes: true, child: FocusTraversalGroup(child: part)),
+                ),
             ],
           )
         : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [first, second]),

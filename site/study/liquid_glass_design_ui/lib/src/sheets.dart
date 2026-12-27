@@ -79,7 +79,7 @@ class _SheetState extends State<_Sheet> {
         // question, and would ask again.
         if (!open && widget.animation.status.isForwardOrCompleted) widget.leave != null ? widget.leave!() : Navigator.pop(context);
       },
-      card: _mac(context) ? const Size(440, 640) : const Size(580, 660),
+      card: GlassSizes.isDesktopOf(context) ? const Size(440, 640) : const Size(580, 660),
       grouped: true,
       semanticLabel: widget.title,
       content: (context) => _SheetBar(

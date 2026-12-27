@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/rendering.dart' show OverflowBoxFit, RenderProxyBox;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -104,7 +104,7 @@ class _AppState extends State<StintLiquidGlassDesign> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([c.settings, glassStyle, glassAmount]),
     builder: (context, _) {
-      final s = c.settings;
+      final s = c.settings, platform = RawPlatformScope.of(context);
       final asked = switch (s.appearance) {
         Appearance.dark => Brightness.dark,
         Appearance.light => Brightness.light,
@@ -122,7 +122,7 @@ class _AppState extends State<StintLiquidGlassDesign> {
           final dark = (asked ?? MediaQuery.platformBrightnessOf(context)) == Brightness.dark;
           // Stint is an iPhone and iPad app wherever it runs: in a browser on a Mac or a PC, phone or wide, it keeps iOS's rules (its touch
           // menus, a press's lens, its scrolling and indicator), and nothing marks a part before a press. Its sizes, and with them its menus,
-          // are a Mac's in a desktop's wide window ([_mac]).
+          // are a Mac's in a desktop's wide window ([_Sizes]).
           return RawPlatformScope(
             platform: TargetPlatform.iOS,
             // The look's scrolling, by the platform in force: a plain WidgetsApp's reads the device's.
@@ -136,6 +136,7 @@ class _AppState extends State<StintLiquidGlassDesign> {
                   textScaler: s.scale == null ? MediaQuery.textScalerOf(context) : TextScaler.linear(s.scale!),
                 ),
                 child: _Sizes(
+                  platform: platform,
                   child: GlassHost(
                     brightness: asked,
                     accent: siteAccent(s.accent),
@@ -167,18 +168,19 @@ class _AppState extends State<StintLiquidGlassDesign> {
   );
 }
 
-/// Whether Stint is a Mac's app: a desktop's window with room for the sidebar.
-bool _mac(BuildContext context) => switch (defaultTargetPlatform) {
-  TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux => MediaQuery.sizeOf(context).width >= 1024,
-  TargetPlatform.android || TargetPlatform.fuchsia || TargetPlatform.iOS => false,
-};
-
-/// A Mac's sizes in a desktop's wide window, over the app's routes too; a phone's and an iPad's elsewhere.
+/// A Mac's sizes in a desktop's window with room for the sidebar, over the app's routes too; a phone's and an iPad's elsewhere.
 class _Sizes extends StatelessWidget {
-  const _Sizes({required this.child});
+  const _Sizes({required this.platform, required this.child});
+
+  /// What it runs on.
+  final TargetPlatform platform;
   final Widget child;
+
   @override
-  Widget build(BuildContext context) => _mac(context) ? GlassSizes.desktop(child: child) : GlassSizes.touch(child: child);
+  Widget build(BuildContext context) => switch (platform) {
+    TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux when MediaQuery.sizeOf(context).width >= 1024 => GlassSizes.desktop(child: child),
+    _ => GlassSizes.touch(child: child),
+  };
 }
 
 /// The glass styles by name, from the loosest to the most rigid.

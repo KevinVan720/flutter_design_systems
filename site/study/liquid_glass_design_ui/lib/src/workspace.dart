@@ -17,7 +17,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   @override
   StintController get c => widget.c;
   @override
-  StudioKit get kit => const _GlassKit();
+  StudioKit get kit => _GlassKit(desk: GlassSizes.isDesktopOf(context));
 
   /// The page shown, and a phone's bar: under one key each keeps what it is at as the page round it changes.
   final _pane = GlobalKey(), _foot = GlobalKey();
@@ -47,13 +47,21 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   bool sidebarShown = true;
   void showSidebar(bool shown) => setState(() => sidebarShown = shown);
 
+  /// How wide the list of tasks is beside the open one.
+  static const _listWide = 478.0;
+
+  /// Whether the list of tasks stands beside the open one in a page [width] wide.
+  bool splitsAt(double width) =>
+      openTask != null && c.place == Place.tasks && c.arrangement == Arrangement.list && PaneNotices.sideBySideAt(width);
+
   /// Whether a Mac's window shows what belongs to its page.
   bool inspects = true;
   void inspect() => setState(() => inspects = !inspects);
 
   _Frame frameOf(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    if (width >= 1024) return sidebarShown ? _Frame.side : _Frame.strip;
+    // A Mac without its sidebar keeps its bar; on an iPad the places come back to the top.
+    if (width >= 1024) return sidebarShown || GlassSizes.isDesktopOf(context) ? _Frame.side : _Frame.strip;
     return width >= 744 && !largeText(context) ? _Frame.strip : _Frame.foot;
   }
 
@@ -255,11 +263,28 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         if (frame == _Frame.strip)
           Positioned(left: 0, right: 0, bottom: _Pill._gap, child: Center(child: stays(_Pill(key: timerSpot, inBar: false))))
         else
-          Positioned(
+          // In the middle of the bar; over the open task where the list stands beside it.
+          Positioned.fill(
             top: top + (GlassSizes.isDesktopOf(context) ? 14 : 10),
-            left: 0,
-            right: 0,
-            child: Center(child: _Pill(key: timerSpot, inBar: true)),
+            child: LayoutBuilder(
+              builder: (context, box) => TweenAnimationBuilder<double>(
+                tween: Tween(end: splitsAt(box.maxWidth) ? 1 : 0),
+                duration: still ? Duration.zero : const Duration(milliseconds: 280),
+                curve: Curves.easeOutCubic,
+                builder: (context, aside, _) {
+                  final wide = _Pill.wideIn(context), most = math.min(wide, math.max(160.0, box.maxWidth - _listWide - 132));
+                  return Stack(
+                    children: [
+                      PositionedDirectional(
+                        start: lerpDouble((box.maxWidth - wide) / 2, _listWide + 16, aside),
+                        top: 0,
+                        child: _Pill(key: timerSpot, inBar: true, wide: lerpDouble(wide, most, aside)!),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
           ),
       ],
     );

@@ -4,8 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_liquid_glass_design/stint_liquid_glass_design.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
-Widget stint(StintLaunch launch, StintRepository repository) => StintLiquidGlassDesign(launch: launch, repository: repository);
+/// Stint as in a browser on a Mac: narrow it is a phone's app or an iPad's, wide a Mac's.
+Widget stint(StintLaunch launch, StintRepository repository) => RawPlatformScope(
+  platform: TargetPlatform.macOS,
+  child: StintLiquidGlassDesign(launch: launch, repository: repository),
+);
 
 bool _loaded = false;
 
