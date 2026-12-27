@@ -646,7 +646,60 @@ void main() {
       expect(app.value, 0);
     });
   });
-}
+
+  testWidgets('RawCalendarDatePicker: a screen reader hears the day when the '
+      'days get the focus, not at the arrow of the month', (tester) async {
+    final controller = RawCalendarController(
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2030),
+      selectedDate: DateTime(2026, 3, 30),
+    );
+    addTearDown(controller.dispose);
+    final arrow = FocusNode();
+    final days = FocusNode();
+    addTearDown(arrow.dispose);
+    addTearDown(days.dispose);
+    await tester.pumpWidget(
+      harness(
+        Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(supportsAnnounce: true),
+            child: Center(
+              child: SizedBox(
+                width: 320,
+                child: RawCalendarDatePicker(
+                  controller: controller,
+                  focusNode: days,
+                  headerBuilder: (_, _) => RawButton(
+                    focusNode: arrow,
+                    onPressed: () {},
+                    builder: (_, _, child) => child!,
+                    child: const Text('Previous month'),
+                  ),
+                  dayBuilder: (_, day, _) => Text('${day.date.day}'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    List<String> heard() => [
+      for (final said in tester.takeAnnouncements()) said.message,
+    ];
+    arrow.requestFocus();
+    await tester.pumpAndSettle();
+    expect(heard(), isEmpty);
+    days.requestFocus();
+    await tester.pumpAndSettle();
+    expect(heard(), [contains('30')]);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(heard(), [contains('31')]);
+    arrow.requestFocus();
+    await tester.pumpAndSettle();
+    expect(heard(), isEmpty);
+  });}
 
 class _Tick extends StatefulWidget {
   const _Tick(this.value);
