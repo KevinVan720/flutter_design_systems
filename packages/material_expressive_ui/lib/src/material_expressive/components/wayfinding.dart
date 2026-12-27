@@ -430,8 +430,9 @@ class ExpressivePagination extends StatelessWidget {
       ),
     );
 
+    final digits = RawWidgetsLocalizations.of(context);
     Widget number(int p) {
-      final label = '$p';
+      final label = digits.formatDecimal(p);
       final current = p == page;
       // The current page says so in its name ("Page 5 of 12"); the others
       // name the page they go to.
@@ -511,7 +512,7 @@ class ExpressivePagination extends StatelessWidget {
                 ? ExpressiveSpacing.s24
                 : math.max(
                     ExpressiveButtonBehavior.minWidth,
-                    labelWidth('$p') +
+                    labelWidth(digits.formatDecimal(p)) +
                         ExpressiveButtonBehavior.extraSmallContentPaddingStart +
                         ExpressiveButtonBehavior.extraSmallContentPaddingEnd,
                   ),

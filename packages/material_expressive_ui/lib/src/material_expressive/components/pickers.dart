@@ -7667,10 +7667,13 @@ TextStyle _fitPickerFieldStyle(
   BuildContext context,
   TextStyle style,
   Size available, {
-  String text = '00',
+  String? text,
 }) {
   final painter = TextPainter(
-    text: TextSpan(text: text, style: style),
+    text: TextSpan(
+      text: text ?? RawWidgetsLocalizations.of(context).formatDecimal(0) * 2,
+      style: style,
+    ),
     textDirection: TextDirection.ltr,
     textScaler: MediaQuery.textScalerOf(context),
     maxLines: 1,

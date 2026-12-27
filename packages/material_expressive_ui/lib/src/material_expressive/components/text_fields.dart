@@ -2201,7 +2201,7 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
                       start: ExpressiveTextFieldBehavior.padding,
                     ),
                     child: Text(
-                      '${text.characters.length}/${widget.maxLength}',
+                      '${RawWidgetsLocalizations.of(context).formatDecimal(text.characters.length)}/${RawWidgetsLocalizations.of(context).formatDecimal(widget.maxLength!)}',
                       style: style,
                     ),
                   ),
