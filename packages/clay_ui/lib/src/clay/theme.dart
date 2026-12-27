@@ -864,9 +864,9 @@ class ClayTextTheme with Diagnosticable {
           // (RawTypeface.fontFamily): TextStyle.package would prefix the
           // app's fallback faces too.
           fontFamily: typeface.fontFamily,
-          fontFamilyFallback: typeface.fallback.isEmpty
-              ? null
-              : typeface.fallback,
+          fontFamilyFallback: rawWithKeySigns(
+            typeface.fallback.isEmpty ? null : typeface.fallback,
+          ),
           fontSize: size,
           height: height / size,
           fontWeight: weight,
@@ -944,7 +944,9 @@ class ClayTextTheme with Diagnosticable {
       fontFeatures: s.fontFeatures,
       fontVariations: s.fontVariations,
       fontFamily: typeface.fontFamily,
-      fontFamilyFallback: typeface.fallback.isEmpty ? null : typeface.fallback,
+      fontFamilyFallback: rawWithKeySigns(
+        typeface.fallback.isEmpty ? null : typeface.fallback,
+      ),
     );
     final set = f(body);
     if (body.fontFamily == set.fontFamily &&

@@ -852,7 +852,7 @@ class KeycapTextTheme with Diagnosticable {
     }) => TextStyle(
       inherit: false,
       fontFamily: names.fontFamily,
-      fontFamilyFallback: names.fontFamilyFallback,
+      fontFamilyFallback: rawWithKeySigns(names.fontFamilyFallback),
       fontSize: size,
       height: height / size,
       leadingDistribution: TextLeadingDistribution.even,

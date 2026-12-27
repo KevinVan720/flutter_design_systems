@@ -4,6 +4,8 @@
 
 - A screen reader hears the name of any control once where its `Fluent2Tooltip` says the same, not only an icon
   button's.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
 
 ## 5.6.0
 

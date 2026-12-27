@@ -152,6 +152,9 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
     // On a screen of its own in an app without glass, menus and popovers would open in the Navigator's overlay, off this page.
     if (Overlay.maybeOf(context) != null) child = Overlay.wrap(child: child);
     child = ScreenHolder(child: ScrollOwner(child: child));
+    // A browser's fonts lack ⌘ and its like.
+    final behind = rawWithKeySigns(null);
+    final signs = behind == null ? null : TextStyle(fontFamilyFallback: behind);
     final Widget page = GlassScope(
       accent: widget.accent,
       style: widget.style,
@@ -169,7 +172,7 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
               fontSize: Sizes.of(context).body,
               color: ink,
               decoration: TextDecoration.none,
-            ).merge(widget.textStyle),
+            ).merge(signs).merge(widget.textStyle),
             child: IconTheme(
               data: IconThemeData(color: ink, size: desk ? 17 : 22),
               child: widget.toasts

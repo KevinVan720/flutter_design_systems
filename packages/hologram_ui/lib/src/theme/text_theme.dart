@@ -113,7 +113,7 @@ class HologramTextTheme with Diagnosticable {
     }) => TextStyle(
       inherit: false,
       fontFamily: names.fontFamily,
-      fontFamilyFallback: names.fontFamilyFallback,
+      fontFamilyFallback: rawWithKeySigns(names.fontFamilyFallback),
       fontSize: size,
       height: line / size,
       fontWeight: weight,

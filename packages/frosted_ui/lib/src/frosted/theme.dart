@@ -3037,7 +3037,9 @@ class FrostedThemeData with Diagnosticable {
       // A glyph the display face lacks comes from the text face, then the
       // platform's own fonts (Noto on the web): Arabic, Hebrew, Chinese,
       // Japanese, Devanagari and Thai never show as boxes.
-      fontFamilyFallback: display ? const [textFontFamily] : null,
+      fontFamilyFallback: rawWithKeySigns(
+        display ? const [textFontFamily] : null,
+      ),
       fontSize: size,
       fontWeight: FontWeight(weight),
       fontVariations: [
@@ -3951,10 +3953,12 @@ class FrostedThemeData with Diagnosticable {
   ) {
     final own = [
       for (final f in style.fontFamilyFallback ?? const <String>[])
-        if (!was.contains(f) && !to.contains(f)) f,
+        if (!was.contains(f) && !to.contains(f) && f != rawKeySignsFamily) f,
     ];
     final all = [...own, ...to];
-    return style.copyWith(fontFamilyFallback: all.isEmpty ? null : all);
+    return style.copyWith(
+      fontFamilyFallback: rawWithKeySigns(all.isEmpty ? null : all),
+    );
   }
 
   /// Between this theme and [other], as Material's `ThemeData.lerp`: every
@@ -4166,9 +4170,11 @@ class FrostedThemeData with Diagnosticable {
     final size = style.fontSize;
     return style.copyWith(
       fontFamily: family,
-      fontFamilyFallback: display
-          ? [?toText.fontFamily, ...toDisplay.fallback]
-          : (toText.fallback.isEmpty ? null : toText.fallback),
+      fontFamilyFallback: rawWithKeySigns(
+        display
+            ? [?toText.fontFamily, ...toDisplay.fallback]
+            : (toText.fallback.isEmpty ? null : toText.fallback),
+      ),
       fontVariations: style.fontVariations == null || size == null
           ? style.fontVariations
           : [

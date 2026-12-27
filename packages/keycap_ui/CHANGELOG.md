@@ -4,6 +4,8 @@
 
 - A screen reader hears a control's name once where its `KeycapTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
 
 ## 5.6.0
 

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 // Not exported.
 
@@ -62,4 +63,43 @@ class OneShown extends Animation<double> with AnimationWithParentMixin<double> {
 
   @override
   int get hashCode => Object.hash(parent, at);
+}
+
+/// A route whose own fade, the one ui_core gives it under Reduce Motion, is
+/// left to the first piece on its page. Not exported.
+///
+/// In a layer of the route's own opacity that piece would show nothing until
+/// the end ([OneFading]).
+mixin OneRouteFade<T> on ModalRoute<T> {
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final built = super.buildTransitions(
+      context,
+      animation,
+      secondaryAnimation,
+      child,
+    );
+    return built is FadeTransition
+        ? OneFading(opacity: built.opacity, child: child)
+        : built;
+  }
+}
+
+/// The route of a dialog or a command list. Not exported.
+class OneDialogRoute<T> extends RawModalDialogRoute<T> with OneRouteFade<T> {
+  /// Shows what [builder] builds.
+  OneDialogRoute({
+    required super.builder,
+    super.motion,
+    super.isAlert,
+    super.semanticLabel,
+    super.barrierDismissible,
+    super.barrierColor,
+    super.barrierBuilder,
+  });
 }

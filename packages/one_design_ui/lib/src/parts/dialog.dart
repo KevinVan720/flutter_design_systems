@@ -166,7 +166,7 @@ Future<T?> showOneDialog<T>({
   final theme = OneTheme.of(context);
   final place = from ?? OnePressedPlace.now;
   return Navigator.of(context, rootNavigator: true).push<T>(
-    RawModalDialogRoute<T>(
+    OneDialogRoute<T>(
       motion: OneMotion.dialog,
       isAlert: isAlert,
       semanticLabel: semanticLabel,
@@ -252,7 +252,11 @@ class _PlaceState extends State<_Place> {
         offset: Offset(0, moves ? 28 * (1 - _way.value) : 0),
         child: dialog,
       ),
-      child: OneFading(opacity: OneShown(_way, _shown), child: widget.child),
+      child: OneFading(
+        // Under Reduce Motion its route fades it.
+        opacity: OneFading.maybeOf(context) ?? OneShown(_way, _shown),
+        child: widget.child,
+      ),
     );
     return RawAboveKeyboard(
       child: SafeArea(

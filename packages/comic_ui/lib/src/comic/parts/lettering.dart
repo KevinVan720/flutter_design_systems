@@ -51,8 +51,12 @@ bool comicRightToLeftScript(String text) => _rightToLeft.hasMatch(text);
 TextStyle comicDisplayFor(String words, TextStyle style, {Locale? locale}) =>
     comicRightToLeftScript(words)
     ? style.copyWith(
-        fontFamily: style.fontFamilyFallback?.firstOrNull ?? style.fontFamily,
-        fontFamilyFallback: const [],
+        fontFamily:
+            style.fontFamilyFallback
+                ?.where((family) => family != rawKeySignsFamily)
+                .firstOrNull ??
+            style.fontFamily,
+        fontFamilyFallback: rawWithKeySigns(const []),
         fontWeight: FontWeight.w700,
         letterSpacing: 0,
       )
