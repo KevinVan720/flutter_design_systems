@@ -1,3 +1,91 @@
+## 0.5.0
+
+It needs ui_core 3.17.
+
+- **A mouse doesn't pull a page back from its edge**: a `GlassPageRoute` goes back under a finger, a pen or a trackpad there, and for a mouse
+  it has the back button. If your app lets a mouse drag its lists (`ScrollBehavior.dragDevices`), it takes the page back too.
+- **A tab bar stays in its place as a page comes over its own, as an iPhone's does**: it no longer slides away with its page. It fades where it
+  stands, and on the way back it is there from the first moment, over both pages and ready for a tap, under a finger too. An opened page that has
+  the bar as well keeps it still. To keep one bar on all pages, lay it over a `Navigator` of theirs; `GlassTabBar` shows how.
+- **What a page opens goes over a tab bar that lies over its `Navigator`**, as on an iPhone: a menu, a popover, a confirmation, a sheet, a tooltip,
+  an alert and the command palette. They lay under the bar before. They keep the look, the reading direction and the text size of their page. An
+  alert and the palette are in the outermost `Navigator` then, so what you put in an alert's `content` finds only what your app provides above
+  that one.
+- **On a Mac a right-click in a field or on words that can be selected opens a Mac's menu at the pointer** (`GlassEditMenu`), the one a
+  context menu opens, with the rows AppKit gives the same text. Look Up, Search Web, Cut Copy Paste and Share stand in groups of their
+  own; Cut, Copy and Paste are always there, grey where they can do nothing; words that can only be selected have Copy alone, and a field
+  of hidden words has Cut, Copy, Paste, Delete and Select All. The rows are words alone, as from macOS 27 on. Elsewhere Select All is left out, as AppKit leaves it out. Arrows, Return
+  and Escape go through it, and the field keeps its focus and its selection.
+- It goes by the parts' sizes (`GlassSizes`), as the other parts do, not by the platform: an app that presents as an iPhone at a Mac's
+  sizes got an iPhone's capsule. A finger keeps the capsule. On an iPad a mouse opens the whole menu at once at the pointer, as iPadOS
+  makes its edit menu a context menu for a secondary click; on an iPhone a mouse is a finger.
+- In a Mac's menus the words, the check and the keys stand a little lower in their rows, as in Apple's, whatever the typeface.
+- **Off glass (`GlassSettings(glass: false)`) a button has Apple's own face, `.bordered` or `.borderedProminent`.** On an iPhone and an iPad a
+  light grey, dark in dark mode, with its words in the accent; on a Mac a grey with near-black or near-white words; in a colour of its own
+  that colour with white words. Held and off as Apple's. It had the colours of glass with Reduce Transparency. Apple's grey lets the page
+  through; this one is opaque, so that its words read over a photograph too, and has the tone Apple's has where it lies: on a card, on a
+  list's card, in a sidebar and on a page of the colour you give a `GlassHost`. With Reduce Transparency alone a button keeps the face it
+  had.
+- **Off glass a button on a Mac's page has the size and the corners of Apple's there too**: a small, a medium and a large one are 20, 24 and
+  28 points high, the first two with slightly round corners. A round button is drawn smaller than the room it takes, on an iPhone as well;
+  the whole room still answers. On glass, in a bar and with a `shape` or a `diameter` of your own they stay as they are.
+- Off glass a button in a colour of its own, in a bar too, is as deep as that colour: it was made deeper before. Someone who asks for more
+  contrast still gets the deeper tone.
+- **A finger slid off a bar's button lets go 25 points past its edge**, as Apple's bar buttons do, in a sidebar's head too; a page's buttons
+  keep 70, and a mouse lets go where it leaves the button.
+- **A `GlassToolbarSearch` on a phone opens as one with the keyboard**, and so does the page with it: it calls `onOpenChanged` as the keyboard sets
+  off, no more than a moment after the tap. The page set off first before, and stood still on its way while the phone brought its keyboard up.
+- **A finger that goes on past the end of a long menu chooses nothing.** Lifted beyond the menu's edge it chose a row that was scrolled out of
+  sight.
+- Small glass that moves over a page at rest keeps no picture of the places it has been.
+- **Tab brings what it goes to into view, whichever way the page was scrolled away from it.** After a turn of the wheel the keyboard could be on a
+  control above the view, out of sight.
+- **The time and the battery at the top of an iPhone can be read on a dark page of a phone in light mode**, and the other way round: the app tells
+  iOS which mode its page is in. An `AnnotatedRegion` of your own keeps the last word.
+- **Figures the parts write themselves stand in the reader's digits everywhere**, as in Arabic: the rest of an avatar group, a colour picker's
+  values, and what a screen reader hears of a gauge, a progress bar, a stepper and a ruler. Dates, times, codes and numbers can be typed in those
+  digits, and counts have their marks: 1,284.
+
+### Seven larger parts
+
+Each has an iPhone's or an iPad's form and a Mac's, and works with a finger, a mouse, the keyboard and a screen reader.
+
+- **`GlassSlideToConfirm` and `GlassHoldToConfirm` are for a step that should not happen by accident:** a payment, ending something for everyone. A
+  knob of glass is slid to the end of its track, as an iPhone's alarm is stopped, or a button is held until it is full. `onConfirm` may take its time:
+  the part shows the work, then a check, or goes back where it fails.
+- **`GlassThumbnail` and `showGlassImageViewer` open a picture out of its small one,** as Photos does: turn, zoom, pull it away. The bars are glass
+  and go at a tap; your own buttons stand at the foot on a phone and in the bar at the top elsewhere.
+- **`GlassMentions` finds people after an @ and commands after a /** in a text field. The list opens at that line, and what is chosen stands in the text
+  as one piece in the accent.
+- **A text field can say how the text could go on:** `suggestion` on `GlassTextField` and `GlassComposer`, in Apple's grey for predictions. Tab takes it, and
+  a finger has a small key behind the words.
+- **`GlassMeter.parts` is a meter with several colours,** as an iPhone's storage: point at a part or its name to see how much it takes.
+- **Rows of a `GlassTable` can open:** give a row a `detail`, `expanded` and `onExpansionChanged`. The arrow opens it, and so do the arrow keys.
+- **`GlassBoard` shows columns of cards that move,** as Reminders shows a list as columns: drag a card, or pick it up with Space and move it with the
+  arrow keys.
+
+### Small parts for chats and agents
+
+Each works in any app, alone, and with a finger, a mouse and the keyboard. Only the way back of a followed list is of glass; the others are content.
+
+- **`GlassSwap` turns one thing into another where it stands:** "Copy" into "Copied" by crossing, as SwiftUI changes a text, the letters they share
+  as dark as before; with `.symbol` one icon into the next, the old one shrinking to half its size and the new one growing from there, as SF Symbols
+  replace each other. What stands beside it follows its width.
+- **`GlassCounter` rolls a number to its new value,** as SwiftUI's numeric text does: only the digits that change, the first of them first, up when it
+  grows and down when it falls. A unit changes as a whole, and "15 h 45 m" begins at the right where sentences do. `stagger` is how much later each
+  digit sets out than the one before it.
+- **`GlassAnimatedRows` lets rows come, go and change places** as its list changes, on the spring of iOS's lists: a new row fades in where it will
+  stand while the rows under it glide down off it. With `background`, the colour of the card they lie on, a row that changes places covers those
+  it passes.
+- **`GlassFollowEnd` keeps a list at its newest row** until the reader scrolls away, and then shows a round key of glass that leads back, with the number of
+  new rows on it where the app counts them. With `keepInView` a long answer doesn't push its question out of the view; `alignment` puts the key at
+  a side.
+- **`GlassArrivingText` shows text that comes in pieces,** each word clearing out of a blur where it stands.
+- **`GlassWorkMark` says where a piece of work stands:** waiting, at work, needing its reader, paused, done or failed, each with a shape of its own.
+- **`GlassCodeBlock` shows code and, with `.lines`, a change to review:** added rows on green with a plus, removed ones on red with a minus, and a key
+  that copies what is left. Lines wider than it are a stop for Tab and scroll with the arrow keys.
+- **`GlassSoundBars` shows sound as bars,** played, with a place to play from, or as it is recorded.
+
 ## 0.4.2
 
 - Memory no longer grows while a page scrolls or animates.

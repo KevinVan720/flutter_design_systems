@@ -12,7 +12,7 @@ dependencies:
     sdk: flutter
   liquid_glass_design_ui:
     path: ../
-  ui_core: ^3.11.0
+  ui_core: ^3.17.0
 
 dev_dependencies:
   # The hosts an app may build on, in hosts_test.dart.
@@ -21,7 +21,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   material_ui: ^1.9.0
-  ui_core_test: ^2.2.0
+  ui_core_test: ^2.8.0
 
 flutter:
   uses-material-design: false
@@ -37,3 +37,6 @@ flutter:
           weight: 500
         - asset: assets/IBMPlexSans-600.ttf
           weight: 600
+    - family: Plex Mono
+      fonts:
+        - asset: assets/IBMPlexMono-400.ttf

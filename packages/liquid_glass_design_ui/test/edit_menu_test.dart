@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/desk_menu.dart' show DeskMenu;
 import 'package:liquid_glass_design_ui/src/float.dart'
     show MenuChevron, MenuRow;
 import 'package:liquid_glass_design_ui/src/glass.dart' show GlassPane;
@@ -274,20 +275,21 @@ void main() {
       );
     });
 
-    testWidgets('on a desktop it opens at the pointer, without the capsule', (
-      t,
-    ) async {
-      await show(
-        t,
-        anchors: const TextSelectionToolbarAnchors(
-          primaryAnchor: Offset(100, 120),
-        ),
-        platform: TargetPlatform.macOS,
-      );
-      expect(glass(), findsOneWidget);
-      expect(panel(t).topLeft, const Offset(100, 120));
-      expect(panel(t).width, 250);
-    });
+    testWidgets(
+      "with a Mac's sizes a right-click opens a Mac's menu at the pointer, without the capsule",
+      (t) async {
+        await show(
+          t,
+          anchors: const TextSelectionToolbarAnchors(
+            primaryAnchor: Offset(100, 120),
+          ),
+          platform: TargetPlatform.macOS,
+        );
+        expect(glass(), findsOneWidget);
+        expect(panel(t).topLeft, const Offset(100, 120));
+        expect(find.byType(DeskMenu), findsOneWidget);
+      },
+    );
   });
 
   testWidgets("a field's menu stands under its selection", (t) async {

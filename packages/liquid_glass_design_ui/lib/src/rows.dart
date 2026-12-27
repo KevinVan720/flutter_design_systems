@@ -105,8 +105,16 @@ class _GlassRowsState extends State<GlassRows>
     super.dispose();
   }
 
-  // The row at a place on the screen that can be chosen.
+  // The row at a place on the screen that can be chosen. Those scrolled out of sight go on beyond the glass, and none of them can.
   _GlassRowState? _rowAt(Offset at) {
+    if (_inside) {
+      final sight = _list!.context.notificationContext?.findRenderObject();
+      if (sight is RenderBox &&
+          sight.hasSize &&
+          !(Offset.zero & sight.size).contains(sight.globalToLocal(at))) {
+        return null;
+      }
+    }
     for (final row in _rows) {
       final box = row.context.findRenderObject();
       if (row.widget.onTap != null &&
@@ -174,7 +182,9 @@ class _GlassRowsState extends State<GlassRows>
     if (!mounted || event.pointer != _pointer) return;
     _at = event.position;
     if (!_marks && (_at - _from).distance > _moved) {
-      _marks = !_scrolls;
+      // At the end of the rows no list takes the finger, and still it chooses none.
+      if (_scrolls) return _leave();
+      _marks = true;
       _wait?.cancel();
     }
     if (_marks) _point(_at, 1);

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawCapCenter;
 
 import 'bar.dart' show inGlassBar;
 import 'faint.dart';
@@ -209,6 +210,12 @@ class GlassMenuPicker<T> extends StatelessWidget {
         },
       );
     }
+    final words = Text(
+      shown,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(fontSize: sizes.body),
+    );
     return Faint(
       off: onChanged == null,
       child: menu(
@@ -224,14 +231,7 @@ class GlassMenuPicker<T> extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: 6,
               children: [
-                Flexible(
-                  child: Text(
-                    shown,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: sizes.body),
-                  ),
-                ),
+                Flexible(child: desk ? RawCapCenter(child: words) : words),
                 Builder(
                   builder: (context) => CustomPaint(
                     size: Size(.56 * s, .9 * s),
@@ -309,11 +309,13 @@ class _MacPopUpState extends State<_MacPopUp> {
                         ? macHeld
                         : macGround)
                     .at(dark, strong);
-        Text words(String text) => Text(
-          text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: widget.size, color: ink),
+        Widget words(String text) => RawCapCenter(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: widget.size, color: ink),
+          ),
         );
         final chevrons = MacPopUpChevrons(color: ink);
         if (widget.inRow) {

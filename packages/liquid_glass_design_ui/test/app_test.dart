@@ -115,8 +115,8 @@ void main() {
         expect(style.statusBarIconBrightness, icons);
         expect(style.systemNavigationBarColor, ground);
         expect(style.systemNavigationBarIconBrightness, icons);
-        // iOS picks its own from what lies under the bar.
-        expect(style.statusBarBrightness, isNull);
+        // iOS is told the page's.
+        expect(style.statusBarBrightness, brightness);
       }
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),

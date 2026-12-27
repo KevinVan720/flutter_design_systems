@@ -153,6 +153,34 @@ void main() {
     },
   );
 
+  testWidgets(
+    'at its end a finger that goes on chooses no row, one out of sight '
+    'least of all',
+    (t) async {
+      await show(t);
+      await open(t);
+      list().jumpTo(list().maxScrollExtent);
+      await t.pumpAndSettle();
+      final sight = glass(t);
+      // It lifts inside the menu, then over it, where the rows scrolled away would be.
+      for (final way in [100.0, sight.height]) {
+        await t.dragFrom(sight.center, Offset(0, -way));
+        await t.pumpAndSettle();
+        expect(chosen, isEmpty);
+        expect(menu(), findsOneWidget);
+      }
+      // One that has rested on a row first, too.
+      final finger = await t.startGesture(sight.center);
+      await t.pump(const Duration(milliseconds: 300));
+      await finger.moveTo(sight.topCenter - const Offset(0, 40));
+      await t.pump();
+      await finger.up();
+      await t.pumpAndSettle();
+      expect(chosen, isEmpty);
+      expect(menu(), findsOneWidget);
+    },
+  );
+
   testWidgets('the arrows bring every row into sight; the page stays', (
     t,
   ) async {

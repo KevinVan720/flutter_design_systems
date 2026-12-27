@@ -960,6 +960,7 @@ class GlassGroupLayer extends PaneLayer {
       look.optics,
       look.glass,
       look.amount,
+      look.face,
       thickest,
       thinnest,
       dpr,
@@ -1097,6 +1098,7 @@ class GlassGroupLayer extends PaneLayer {
         light: light,
         glass: look.glass,
         amount: look.amount,
+        face: look.face,
       );
       slab.set(laws, p.now, dpr, pose: pose);
       return;
@@ -1130,6 +1132,7 @@ class GlassGroupLayer extends PaneLayer {
       light: light,
       glass: look.glass,
       amount: look.amount,
+      face: look.face,
     );
     slab.set(
       laws,

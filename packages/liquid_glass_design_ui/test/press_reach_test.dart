@@ -80,6 +80,61 @@ void main() {
   );
 
   testWidgets(
+    "a finger slid off a bar's button keeps it to 25 points past its edge, as Apple's bar buttons; a mouse only on it",
+    (t) async {
+      await ready(t);
+      const addKey = Key('add');
+      await t.pumpWidget(
+        stage(
+          SizedBox.expand(
+            child: Stack(
+              children: [
+                GlassNavigationBar(
+                  title: const Text('Notes'),
+                  trailing: [
+                    GlassButton.round(
+                      key: addKey,
+                      onPressed: () => acted.add('add'),
+                      semanticLabel: 'Add',
+                      icon: const Text('+'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final b = box(t, find.byKey(addKey));
+      for (final (beyond, acts) in [
+        (20.0, true),
+        (24.0, true),
+        (27.0, false),
+        (60.0, false),
+      ]) {
+        for (final out in [
+          Offset(b.center.dx, b.bottom + beyond),
+          Offset(b.left - beyond, b.center.dy),
+        ]) {
+          acted = [];
+          await slide(t, b.center, [out]);
+          expect(
+            acted,
+            acts ? ['add'] : isEmpty,
+            reason: '$beyond off, at $out',
+          );
+        }
+      }
+      acted = [];
+      await slide(t, b.center, [
+        Offset(b.center.dx, b.bottom + 4),
+      ], kind: PointerDeviceKind.mouse);
+      expect(acted, isEmpty, reason: 'a mouse past its edge');
+    },
+  );
+
+  testWidgets(
     'slid further than that and back, it is pressed again and acts; slid off again, it does not',
     (t) async {
       await ready(t);
