@@ -105,3 +105,6 @@ It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows a
 
 BSD 3-Clause. The typefaces, Reddit Sans and Geist Mono, come with the package under the SIL Open Font License 1.1, the
 icons are from Lucide (ISC) and Phosphor (MIT); see [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
+
+Many of its measures, colours and movements were read in [miuix](https://github.com/compose-miuix-ui/miuix), a library
+of components for Compose under the Apache License 2.0.
