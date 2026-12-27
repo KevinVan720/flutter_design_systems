@@ -373,6 +373,97 @@ void main() {
       expect(find.text('Last month').hitTestable(), findsOne);
     });
 
+    testWidgets('a row runs out through the padding round it', (tester) async {
+      final calendar = RawCalendarController(
+        firstDate: DateTime(2026),
+        lastDate: today,
+        mode: RawCalendarMode.range,
+        currentDate: today,
+      );
+      addTearDown(calendar.dispose);
+      final row = RawNamedDateRanges(
+        controller: calendar,
+        ranges: named,
+        rangeBuilder: _button,
+        direction: Axis.horizontal,
+      );
+      // How far left and right of the row it is cut, 300 wide.
+      Future<(double, double)> cut(Widget page) async {
+        await tester.pumpWidget(
+          harness(
+            Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(width: 300, child: page),
+            ),
+          ),
+        );
+        final RenderBox box = tester.renderObject(
+          find.descendant(
+            of: find.byType(RawNamedDateRanges),
+            matching: find.byType(ScrollConfiguration),
+          ),
+        );
+        final clip = box.describeApproximatePaintClip(box)!;
+        return (clip.left, clip.right - box.size.width);
+      }
+
+      const ring = 5.0;
+      expect(await cut(row), (-ring, ring));
+      expect(
+        await cut(Padding(padding: const EdgeInsets.all(20), child: row)),
+        (-20, 20),
+      );
+      // To the card's edge, not on to the page's.
+      expect(
+        await cut(
+          Padding(
+            padding: const EdgeInsets.all(30),
+            child: Container(
+              padding: const EdgeInsets.only(left: 12, right: 8),
+              color: const Color(0xFFEEEEEE),
+              child: Column(children: [const Text('Period'), row]),
+            ),
+          ),
+        ),
+        (-12, 8),
+      );
+      expect(
+        await cut(
+          ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            children: [row],
+          ),
+        ),
+        (-24, 24),
+      );
+      expect(
+        await cut(
+          RawScrollingBody(
+            minChildHeight: 40,
+            padding: const EdgeInsets.all(18),
+            top: const Text('Period'),
+            child: row,
+          ),
+        ),
+        (-18, 18),
+      );
+      // Beside something it is cut there.
+      expect(
+        await cut(
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Row(
+              children: [
+                const SizedBox(width: 60),
+                Expanded(child: row),
+              ],
+            ),
+          ),
+        ),
+        (-ring, 20),
+      );
+    });
+
     testWidgets('a screen reader hears the name, its days and whether it is '
         'chosen', (tester) async {
       final handle = tester.ensureSemantics();

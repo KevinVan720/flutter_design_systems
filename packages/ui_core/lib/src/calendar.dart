@@ -14,6 +14,8 @@
 /// month, so a daylight-saving change never skips or repeats a day.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
@@ -264,7 +266,8 @@ typedef RawNamedDateRangeBuilder = Widget Function(
 /// when they were chosen in the calendar. They are one tab stop: the arrow
 /// keys, Home and End move between them, Enter or Space chooses. A screen
 /// reader hears the name, its days and whether it is chosen. In a row that
-/// scrolls the one marked is in sight.
+/// scrolls the one marked is in sight, and the row runs out through the padding
+/// round it, to the edge of the page or the panel it stands on.
 ///
 /// ```dart
 /// Row(
@@ -493,8 +496,7 @@ class _RawNamedDateRangesState extends State<RawNamedDateRanges> {
         scrollbars: false,
         dragDevices: PointerDeviceKind.values.toSet(),
       ),
-      child: ClipRect(
-        clipper: const _RoundRow(),
+      child: _RunsOut(
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           clipBehavior: Clip.none,
@@ -588,16 +590,74 @@ class _RawNamedDateRangesState extends State<RawNamedDateRanges> {
   }
 }
 
-// A row that scrolls, cut a little outside it: a focus ring round a button at
-// its edge is whole.
-class _RoundRow extends CustomClipper<Rect> {
-  const _RoundRow();
+// Cuts a row that scrolls where the padding round it ends: it runs out to the
+// edge of the screen, the card or the panel it stands on. Without padding it is
+// cut a little outside, so that a focus ring round a button there is whole.
+class _RunsOut extends SingleChildRenderObjectWidget {
+  const _RunsOut({required super.child});
 
   @override
-  Rect getClip(Size size) => (Offset.zero & size).inflate(5);
+  RenderObject createRenderObject(BuildContext context) => _RenderRunsOut();
+}
+
+class _RenderRunsOut extends RenderProxyBox {
+  static const double _ring = 5;
+
+  Rect get _cut {
+    final (left, right) = _padding();
+    return Rect.fromLTRB(
+      -math.max(left, _ring),
+      -_ring,
+      size.width + math.max(right, _ring),
+      size.height + _ring,
+    );
+  }
+
+  // The nearest padding on each side, where the row reaches up to it.
+  (double, double) _padding() {
+    double? left, right;
+    RenderObject inner = this;
+    for (
+      var box = parent;
+      box != null && (left == null || right == null);
+      inner = box, box = box.parent
+    ) {
+      final (padding, width) = switch (box) {
+        RenderPadding(:final child?) => (
+          box.padding.resolve(box.textDirection),
+          child.size.width,
+        ),
+        RenderSliverPadding(:final child?, :final resolvedPadding?)
+            when box.constraints.axis == Axis.vertical =>
+          (resolvedPadding, child.constraints.crossAxisExtent),
+        _ => (EdgeInsets.zero, 0.0),
+      };
+      if (padding.horizontal == 0) continue;
+      final row = MatrixUtils.transformRect(
+        getTransformTo(inner),
+        Offset.zero & size,
+      );
+      if (padding.left > 0) left ??= row.left.abs() < 0.5 ? padding.left : 0;
+      if (padding.right > 0) {
+        right ??= (row.right - width).abs() < 0.5 ? padding.right : 0;
+      }
+    }
+    return (left ?? 0, right ?? 0);
+  }
 
   @override
-  bool shouldReclip(_RoundRow oldClipper) => false;
+  Rect describeApproximatePaintClip(RenderObject child) => _cut;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    layer = context.pushClipRect(
+      needsCompositing,
+      offset,
+      _cut,
+      super.paint,
+      oldLayer: layer as ClipRectLayer?,
+    );
+  }
 }
 
 /// How a calendar selects.
