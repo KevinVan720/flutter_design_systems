@@ -691,7 +691,7 @@ void main() {
         expect(best, greaterThanOrEqualTo(3), reason: 'ink $side the line');
       }
       // Drawn pixels: the rasterizer's, as a golden's (Linux CI leaves it to macOS).
-    }, tags: 'goldens');
+    });
   });
 
   // An x label stands on its point (a line) or its group (bars), at its own

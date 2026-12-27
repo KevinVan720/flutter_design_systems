@@ -81,7 +81,6 @@ void main() {
               semantics.dispose();
             }
           },
-          tags: const ['goldens'],
         );
       }
     }

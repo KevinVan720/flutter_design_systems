@@ -194,7 +194,7 @@ void main() {
           await expectMeetsGuidelines(tester);
           // Text contrast reads the drawn pixels, the rasterizer's as a
           // golden's are: macOS runs it.
-        }, tags: const ['goldens']);
+        });
       }
     });
   }

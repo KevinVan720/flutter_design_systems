@@ -39,7 +39,7 @@ void main() {
         'closed and open',
         skip: dir == null,
         // Drawn pixels, the rasterizer's, as a golden's.
-        tags: const ['goldens'],
+
         (t) async {
           debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
           // Shadows blurred as a browser draws them (flutter_test draws

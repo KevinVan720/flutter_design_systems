@@ -85,7 +85,7 @@ void main() {
       reason: 'The target interval must be drawn behind the observations.',
     );
     expect(tester.takeException(), isNull);
-  }, tags: ['goldens']);
+  });
   testWidgets(
     'in-place data changes repaint and all series share the spoken chart',
     (tester) async {

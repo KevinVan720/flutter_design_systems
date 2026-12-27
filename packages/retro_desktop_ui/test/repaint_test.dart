@@ -103,7 +103,6 @@ void main() {
           );
         }
       },
-      tags: const ['goldens'],
     );
   }
 
@@ -187,7 +186,7 @@ void main() {
     paint.foreground = false;
     await tester.pump();
     expect(await pixel(), [0, 0, 255, 255]);
-  }, tags: const ['goldens']);
+  });
 
   testWidgets('sky painters snapshot caller data before it changes', (
     tester,

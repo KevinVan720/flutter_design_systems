@@ -502,7 +502,7 @@ void main() {
       expect(tinted(const Offset(0, 22)), isFalse, reason: where);
     }
     // Drawn pixels are the rasterizer's, as a golden's: macOS runs it.
-  }, tags: const ['goldens']);
+  });
 
   group('switch', () {
     testWidgets(

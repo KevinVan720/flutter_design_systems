@@ -324,7 +324,7 @@ void main() {
           }
           await gesture.up();
           await tester.pumpAndSettle();
-        }, tags: 'goldens');
+        });
       }
     }
   });
@@ -403,7 +403,7 @@ void main() {
             reason: at,
           );
           expect((capsMid - rowMid).abs(), lessThanOrEqualTo(0.5), reason: at);
-        }, tags: 'goldens');
+        });
       }
     }
   });
@@ -553,7 +553,7 @@ void main() {
             // One top and one bottom: every button's drawn rows the same.
             final spans = {for (final e in edges) e.split(' ')[1]};
             expect(spans, hasLength(1), reason: '$at: ${edges.join(', ')}');
-          }, tags: 'goldens');
+          });
         }
       }
     }

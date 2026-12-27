@@ -473,7 +473,6 @@ void main() {
           await mouse.up();
           await tester.pumpAndSettle();
         },
-        tags: ['goldens'],
       );
 
       testWidgets('$name $family: keyboard focus shows in the material', (
@@ -535,7 +534,7 @@ void main() {
           reason: '$name: disabled',
         );
         expect(listEquals(idle, await _pixels(tester)), isTrue, reason: name);
-      }, tags: ['goldens']);
+      });
     }
   }
 
@@ -581,6 +580,5 @@ void main() {
       await tester.pumpAndSettle();
       expect(listEquals(idle, await _pixels(tester)), isFalse);
     },
-    tags: ['goldens'],
   );
 }

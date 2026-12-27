@@ -1,4 +1,3 @@
-@Tags(['goldens'])
 library;
 
 import 'dart:io';

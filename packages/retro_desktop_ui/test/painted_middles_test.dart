@@ -266,7 +266,6 @@ void main() {
           }
           expect(faults, isEmpty, reason: faults.join('\n'));
         },
-        tags: const ['goldens'],
       );
 
       testWidgets('$where: a toggle group\'s chosen ground fills its cell', (
@@ -341,7 +340,7 @@ void main() {
           }
         }
         expect(faults, isEmpty, reason: faults.join('\n'));
-      }, tags: const ['goldens']);
+      });
     }
   }
 }

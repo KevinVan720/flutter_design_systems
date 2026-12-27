@@ -192,7 +192,7 @@ void main() {
         expect(tester.takeException(), isNull);
       }
       // Drawn pixels: the rasterizer's, as a golden's (Linux CI leaves it to macOS).
-    }, tags: 'goldens');
+    });
     testWidgets('$preset dark switch gives emphasis to the on state', (
       tester,
     ) async {
@@ -220,6 +220,6 @@ void main() {
         colors.first.computeLuminance(),
         lessThan(colors.last.computeLuminance()),
       );
-    }, tags: 'goldens'); // drawn pixels
+    }); // drawn pixels
   }
 }

@@ -343,7 +343,6 @@ void main() {
           );
         }
       },
-      tags: 'goldens',
     );
   }
 }

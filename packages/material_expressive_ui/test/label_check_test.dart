@@ -1,6 +1,5 @@
 // Checks each example and trip planner screen for labels or icons off the
 // center of their visible controls at standard and compact densities.
-@Tags(['goldens'])
 library;
 
 import 'package:flutter/foundation.dart';

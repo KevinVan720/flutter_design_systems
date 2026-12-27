@@ -127,7 +127,7 @@ void main() {
       },
       // The check reads drawn pixels, which depend on the rasterizer as a
       // golden does.
-      tags: const ['goldens'],
+
       skip: _misread.containsKey(page.id),
     );
   }

@@ -701,7 +701,7 @@ void main() {
       }
       expect(tester.takeException(), isNull);
       // Drawn pixels are the rasterizer's, as a golden's: macOS runs it.
-    }, tags: const ['goldens']);
+    });
 
     testWidgets('the drawer raises the expanded rail from the start edge '
         'over a scrim, and returns the destination chosen', (tester) async {

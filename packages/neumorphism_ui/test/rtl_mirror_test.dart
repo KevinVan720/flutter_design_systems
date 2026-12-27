@@ -140,5 +140,5 @@ void main() {
       greaterThan(rtlLeft + 2),
       reason: 'the avatar at the right',
     );
-  }, tags: ['goldens']);
+  });
 }

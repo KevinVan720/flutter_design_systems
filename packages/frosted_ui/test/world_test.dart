@@ -113,7 +113,7 @@ void main() {
       await t.pumpWidget(_screen(brightness));
       await t.pumpAndSettle();
       await expectMeetsGuidelines(t);
-    }, tags: const ['goldens']);
+    });
 
     testWidgets('the everyday parts mirror right to left $when', (t) async {
       t.view.physicalSize = const Size(390, 1200);

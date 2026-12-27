@@ -77,7 +77,6 @@ void main() {
             }
             expect(failed, isEmpty, reason: failed.join('\n'));
           },
-          tags: 'goldens',
         );
       }
     }

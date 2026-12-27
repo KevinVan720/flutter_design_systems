@@ -293,7 +293,7 @@ void main() {
         '.......##########.....',
         '......................',
       ]);
-    }, tags: 'goldens');
+    });
 
     test('a uniform border draws as 1.x: styles of the border\'s own style '
         'change nothing', () {
@@ -429,7 +429,7 @@ void main() {
           '......................',
         ],
       );
-    }, tags: 'goldens');
+    });
 
     test('lays out, fills and clips as its border', () {
       const border = RoundedRectangleBorder(
@@ -530,7 +530,7 @@ void main() {
         '.sssssssssssh.',
         '..............',
       ]);
-    }, tags: 'goldens');
+    });
 
     testWidgets('a spread blends the crossing; 0 draws the hard line', (
       tester,
@@ -598,7 +598,7 @@ void main() {
           '..............',
         ],
       );
-    }, tags: 'goldens');
+    });
 
     test('lerps, fades in from nothing, and compares', () {
       const b = RawLitEdge(highlight: _sh, shade: _hi, width: 4, inside: false);
@@ -673,7 +673,7 @@ void main() {
         '.#..##..##..#.',
         '..............',
       ]);
-    }, tags: 'goldens');
+    });
 
     testWidgets('runs at its angle, clipped to any outline', (tester) async {
       const diagonal = RawPattern(
@@ -710,7 +710,7 @@ void main() {
           '................',
         ],
       );
-    }, tags: 'goldens');
+    });
 
     test('lerps and compares', () {
       const a = RawPattern(kind: RawPatternKind.lines, color: _ink);

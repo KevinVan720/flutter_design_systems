@@ -90,7 +90,7 @@ void main() {
         // Laid out in the bundled faces, as its golden is (Linux CI leaves it to macOS).
         testWidgets('$label: layout and accessibility', (tester) async {
           await _pumpReview(tester, page, mode, width);
-        }, tags: 'goldens');
+        });
         testWidgets(
           '$label: matches its golden',
           (tester) async {

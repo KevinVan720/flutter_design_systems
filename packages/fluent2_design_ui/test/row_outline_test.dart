@@ -283,6 +283,6 @@ void main() {
       expect(faults, isEmpty, reason: faults.join('\n'));
       // Read from drawn pixels (the rasterizer's, as a golden's): run where
       // the goldens run.
-    }, tags: const ['goldens']);
+    });
   }
 }
