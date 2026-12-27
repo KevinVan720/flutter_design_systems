@@ -21,9 +21,13 @@ class _TalkFrame extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        MediaQuery(
-          data: media.copyWith(padding: media.padding.copyWith(top: room.top, bottom: room.fieldHigh.value)),
-          child: talk,
+        // Beside an inspector it has the room that is left.
+        Padding(
+          padding: EdgeInsets.only(left: media.padding.left, right: media.padding.right),
+          child: MediaQuery(
+            data: media.copyWith(padding: EdgeInsets.only(top: room.top, bottom: room.fieldHigh.value)),
+            child: talk,
+          ),
         ),
         Positioned(left: 0, right: 0, bottom: 0, height: room.fieldHigh.value + 16, child: _Veil(_groundOf(context), foot: true)),
         Positioned(
@@ -168,7 +172,7 @@ class _TalkField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final w = context.words, desk = GlassSizes.isDesktopOf(context), side = _sides(context).left;
+    final w = context.words, desk = GlassSizes.isDesktopOf(context), side = GlassListSection.marginOf(context).left;
     final field = Stack(
       children: [
         GlassComposer(controller: controller, focusNode: focusNode, hintText: hint, semanticLabel: hint, sendLabel: w.send, onSend: onSend),
@@ -194,7 +198,9 @@ class _TalkField extends StatelessWidget {
         : LayoutBuilder(
             builder: (context, box) => OverflowBox(maxWidth: box.maxWidth + 2 * side, minWidth: box.maxWidth + 2 * side, fit: OverflowBoxFit.deferToChild, child: field),
           );
-    return triggers.isEmpty ? wide : GlassMentions(triggers: triggers, child: wide);
+    // On a card it stands clear of what was said last.
+    final clear = _Floats.of(context) ? wide : Padding(padding: const EdgeInsets.only(top: 8), child: wide);
+    return triggers.isEmpty ? clear : GlassMentions(triggers: triggers, child: clear);
   }
 }
 
@@ -210,7 +216,7 @@ class _Speaking extends StatelessWidget {
   Widget build(BuildContext context) {
     final desk = GlassSizes.isDesktopOf(context), w = context.words;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: desk ? 12 : 28 - _sides(context).left, vertical: desk ? 3.5 : 0),
+      padding: EdgeInsets.symmetric(horizontal: desk ? 12 : 28 - GlassListSection.marginOf(context).left, vertical: desk ? 3.5 : 0),
       child: Row(
         spacing: desk ? 8 : 11,
         children: [

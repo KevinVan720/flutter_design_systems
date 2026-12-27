@@ -25,6 +25,7 @@ part 'src/talk.dart';
 part 'src/time.dart';
 part 'src/timer.dart';
 part 'src/today.dart';
+part 'src/wide.dart';
 part 'src/workspace.dart';
 
 /// Stint in the Liquid Glass look, opened from [launch]. Loads the glass and the edition's faces first, so the first frame has them.

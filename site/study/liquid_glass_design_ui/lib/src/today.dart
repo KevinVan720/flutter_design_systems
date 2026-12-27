@@ -1,18 +1,18 @@
 part of '../stint_liquid_glass_design.dart';
 
 extension _Today on _WorkspaceState {
-  /// What waits for Maya first, each question on a card she answers or sends away; then her day, and who is at work. The timer plays over a
-  /// phone's tabs, and has a card of its own elsewhere.
+  /// What waits for Maya first, each question on a card she answers or sends away; then her day, and who is at work.
   Widget today() {
-    final phone = context.isPhone;
+    // Beside the sidebar her face is in its head.
+    final faced = frameOf(context) != _Frame.side;
     return _Page(
       title: w.today,
       spot: commandSpot,
       // The day in one quiet line under the title.
-      lead: phone ? w.dayHeading(studyToday) : null,
+      lead: w.dayHeading(studyToday),
       acts: [
         _New(beginnings),
-        if (phone)
+        if (faced)
           GlassAvatar(
             size: 44,
             initials: initialsOf(w.avatarName(c.personName('maya'))),
@@ -23,47 +23,29 @@ extension _Today on _WorkspaceState {
       ],
       body: WhenReady(
         this,
-        builder: (context) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (!phone) _greeting(context),
-            NeedsYou(spot: needsSpot),
-            if (putOff > 0)
-              GlassListSection(
-                margin: EdgeInsets.zero,
-                children: [
-                  GlassListRow(
-                    leading: Icon(CupertinoIcons.clock, color: _Ink.secondary.at(context)),
-                    title: Text(w.putOff(putOff)),
-                    trailing: StintRowKey(child: _Button(w.bringBack, bringBack, small: true)),
-                  ),
-                ],
-              ),
-            if (!phone) _Section(title: timer.task == null ? w.stoppedTimer : w.runningTimer, child: KeyedSubtree(key: timerSpot, child: const _Timer())),
-            KeyedSubtree(key: planSpot, child: const _Plan()),
-            const AtWorkNow(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// The greeting and the day, on one line where they fit.
-  Widget _greeting(BuildContext context) {
-    final text = kit.text(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(_inset(context).left, 0, _inset(context).left, 6),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 12,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(w.greeting, style: text.name),
+        builder: (context) => _Columns(
+          first: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              NeedsYou(spot: needsSpot),
+              if (putOff > 0)
+                GlassListSection(
+                  margin: EdgeInsets.zero,
+                  children: [
+                    GlassListRow(
+                      leading: Icon(CupertinoIcons.clock, color: _Ink.secondary.at(context)),
+                      title: Text(w.putOff(putOff)),
+                      trailing: StintRowKey(child: _Button(w.bringBack, bringBack, small: true)),
+                    ),
+                  ],
+                ),
+            ],
           ),
-          Text('${w.weekday(studyToday)}${w.dot}${w.shortDate(studyToday)}', style: text.quiet),
-        ],
+          second: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [KeyedSubtree(key: planSpot, child: const _Plan()), const AtWorkNow()],
+          ),
+        ),
       ),
     );
   }

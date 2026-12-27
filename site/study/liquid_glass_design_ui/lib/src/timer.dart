@@ -119,11 +119,11 @@ class _Playing extends StatelessWidget {
     final (:task, :choices, :next) = host.timer;
     final active = task != null && c.data.timer != null, shown = active ? task : next;
     // In the row of a bar that has shrunk there is room for the task and its key alone.
-    final inline = GlassTabBar.accessoryPlaceOf(context) == GlassAccessoryPlace.inline;
+    final inline = GlassTabBar.accessoryPlaceOf(context) == GlassAccessoryPlace.inline, desk = GlassSizes.isDesktopOf(context);
     final spent = active ? c.estimateAt(c.repository.now()) : null;
     return MediaQuery.withNoTextScaling(
       child: Padding(
-        padding: const EdgeInsetsDirectional.only(start: 9, end: 6),
+        padding: desk ? const EdgeInsetsDirectional.only(start: 8, end: 4) : const EdgeInsetsDirectional.only(start: 9, end: 6),
         child: Row(
           children: [
             Expanded(
@@ -152,20 +152,20 @@ class _Playing extends StatelessWidget {
                                 shown == null ? w.noTimerTasks : w.text(shown.title),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 14, height: 18 / 14, fontWeight: FontWeight.w600),
+                                style: TextStyle(fontSize: desk ? 12 : 14, height: desk ? 15 / 12 : 18 / 14, fontWeight: FontWeight.w600),
                               ),
                             ),
                             Row(
                               spacing: 6,
                               children: [
-                                _Clock(style: TextStyle(fontSize: 12, height: 16 / 12, color: active ? _Ink.accent(context) : _Ink.secondary.at(context))),
+                                _Clock(style: TextStyle(fontSize: desk ? 11 : 12, height: desk ? 13 / 11 : 16 / 12, color: active ? _Ink.accent(context) : _Ink.secondary.at(context))),
                                 if (shown != null && !inline)
                                   Expanded(
                                     child: Text(
                                       c.projectName(shown.project),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(fontSize: 12, height: 16 / 12, color: _Ink.secondary.at(context)),
+                                      style: TextStyle(fontSize: desk ? 11 : 12, height: desk ? 13 / 11 : 16 / 12, color: _Ink.secondary.at(context)),
                                     ),
                                   ),
                               ],
@@ -214,15 +214,15 @@ class _BarKey extends StatelessWidget {
       shown: states.contains(WidgetState.focused),
       shape: const GlassShape.capsule(),
       child: SizedBox(
-        width: 40,
-        height: 44,
+        width: GlassSizes.isDesktopOf(context) ? 28 : 40,
+        height: GlassSizes.isDesktopOf(context) ? 28 : 44,
         child: Opacity(
           opacity: onPressed == null
               ? .3
               : states.contains(WidgetState.pressed)
               ? .4
               : 1,
-          child: Icon(icon, size: 19, color: _Ink.label.at(context)),
+          child: Icon(icon, size: GlassSizes.isDesktopOf(context) ? 14 : 19, color: _Ink.label.at(context)),
         ),
       ),
     ),

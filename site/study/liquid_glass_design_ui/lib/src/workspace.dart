@@ -43,8 +43,23 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   void later(Need need) => setState(() => _later.add(need.id));
   void bringBack() => setState(_later.clear);
 
+  /// Whether a wide window shows its sidebar.
+  bool sidebarShown = true;
+  void showSidebar(bool shown) => setState(() => sidebarShown = shown);
+
+  /// Whether a Mac's window shows what belongs to its page.
+  bool inspects = true;
+  void inspect() => setState(() => inspects = !inspects);
+
+  _Frame frameOf(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (width >= 1024) return sidebarShown ? _Frame.side : _Frame.strip;
+    return width >= 744 && !largeText(context) ? _Frame.strip : _Frame.foot;
+  }
+
+  /// The rooms and the chats are in the sidebar.
   @override
-  bool get beside => MediaQuery.sizeOf(context).width >= 1024;
+  bool get beside => frameOf(context) == _Frame.side;
 
   @override
   Widget? get searchAct => _SignKey(CupertinoIcons.search, label: w.searchOrAsk, onPressed: openSearch);
@@ -167,6 +182,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     listenable: Listenable.merge([crew, glassStyle]),
     builder: (context, _) {
       if (!c.signedIn) return _signedOut();
+      final wide = MediaQuery.sizeOf(context).width >= 1024;
       return GlassTour(
         index: c.place == Place.today ? c.tourStep : null,
         onChanged: c.showTourStep,
@@ -187,31 +203,67 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                   : openTask != null
                   ? 16
                   : 110),
-            child: KeyedSubtree(
-              key: _pane,
-              child: Semantics(
-                container: true,
-                explicitChildNodes: true,
-                child: StintPane.body(
-                  policy: GlassTraversalPolicy(),
-                  child: !context.isPhone
-                      ? _place(_isNew ? shown : c.place)
-                      : PlaceThatOpens(
-                          host: this,
-                          navigator: _over,
-                          opened: () => _from == null ? null : openTask,
-                          close: leaveTask,
-                          list: () => _place(shown),
-                          page: (id, _) => StintPane.detail(child: TaskPage(host: this, id: id)),
-                        ),
-                ),
-              ),
-            ),
+            child: wide ? _Window(page: _pages(context)) : _pages(context),
           ),
         ),
       );
     },
   );
+
+  /// The page shown, and over it what stays as pages change: the places along the top, the timer.
+  Widget _pages(BuildContext context) {
+    final frame = frameOf(context), top = GlassNavigationBar.topOf(context), still = MediaQuery.disableAnimationsOf(context);
+    final page = KeyedSubtree(
+      key: _pane,
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        child: StintPane.body(
+          policy: GlassTraversalPolicy(),
+          centred: true,
+          child: !context.isPhone
+              ? _place(_isNew ? shown : c.place)
+              : PlaceThatOpens(
+                  host: this,
+                  navigator: _over,
+                  opened: () => _from == null ? null : openTask,
+                  close: leaveTask,
+                  list: () => _place(shown),
+                  page: (id, _) => StintPane.detail(child: TaskPage(host: this, id: id)),
+                ),
+        ),
+      ),
+    );
+    if (frame == _Frame.foot) return page;
+    // An opened page hides the places and the timer along with them.
+    final shows = frame == _Frame.side || !opened || c.place == Place.settings;
+    Widget stays(Widget child) => IgnorePointer(
+      ignoring: !shows,
+      child: ExcludeSemantics(
+        excluding: !shows,
+        child: ExcludeFocus(
+          excluding: !shows,
+          child: AnimatedOpacity(opacity: shows ? 1 : 0, duration: still ? Duration.zero : const Duration(milliseconds: 200), child: child),
+        ),
+      ),
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        page,
+        if (frame == _Frame.strip) Positioned(top: top + 10, left: 0, right: 0, child: Center(child: stays(const _Strip()))),
+        if (frame == _Frame.strip)
+          Positioned(left: 0, right: 0, bottom: _Pill._gap, child: Center(child: stays(_Pill(key: timerSpot, inBar: false))))
+        else
+          Positioned(
+            top: top + (GlassSizes.isDesktopOf(context) ? 14 : 10),
+            left: 0,
+            right: 0,
+            child: Center(child: _Pill(key: timerSpot, inBar: true)),
+          ),
+      ],
+    );
+  }
 
   Widget _place(Place place) => switch (place) {
     Place.today => today(),

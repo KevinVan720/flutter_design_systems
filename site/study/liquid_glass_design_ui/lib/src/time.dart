@@ -24,7 +24,7 @@ extension _Time on _WorkspaceState {
             ),
             const SizedBox(height: 6),
             const _WeekLine(),
-            if (view == TimeView.report) WeekReport(c.week, wide: !context.isPhone) else ...[const _WeekTotal(), const _EntryDays()],
+            if (view == TimeView.report) WeekReport(c.week, wide: !context.isPhone) else const _Columns(first: _WeekTotal(), second: _EntryDays()),
           ],
         ),
       ),
@@ -40,10 +40,15 @@ class _WeekLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.crew.c, w = c.words;
     return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         _PlainKey(CupertinoIcons.chevron_back, label: w.previousWeek, onPressed: () => c.shiftWeek(-1)),
-        Expanded(
-          child: Semantics(
+        // On a phone the keys stand at its sides, elsewhere beside the words, which keep their width from week to week.
+        Flexible(
+          fit: context.isPhone ? FlexFit.tight : FlexFit.loose,
+          child: Container(
+            constraints: BoxConstraints(minWidth: context.isPhone ? 0 : MediaQuery.textScalerOf(context).scale(170)),
+            child: Semantics(
             header: true,
             child: Text(
               // Between the keys, large text has room for the month once.
@@ -52,6 +57,7 @@ class _WeekLine extends StatelessWidget {
               textAlign: TextAlign.center,
               style: context.kit.text(context).name,
             ),
+          ),
           ),
         ),
         _PlainKey(CupertinoIcons.chevron_forward, label: w.nextWeek, onPressed: () => c.shiftWeek(1)),
@@ -70,9 +76,7 @@ class _WeekTotal extends StatelessWidget {
     final total = c.totalMinutes(week), target = c.settings.weekTarget, progress = c.weekProgress;
     // With large text a phone has room for the letters that tell the days apart.
     final letters = context.isPhone && MediaQuery.textScalerOf(context).scale(10) > 15;
-    return _Card(
-      room: 6,
-      child: Column(
+    final all = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
@@ -96,7 +100,11 @@ class _WeekTotal extends StatelessWidget {
             minutes: c.dailyMinutes(week),
           ),
         ],
-      ),
+      );
+    if (context.isPhone) return _Card(room: 6, child: all);
+    return _Section(
+      title: w.weekTotal,
+      child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: all),
     );
   }
 }
@@ -290,31 +298,28 @@ class _HoursTable extends StatelessWidget {
       label: label,
       container: true,
       explicitChildNodes: true,
-      child: SizedBox(
-        height: 36 + (rows.length + 1) * 36,
-        child: GlassTable(
-          background: false,
-          columns: [
-            GlassTableColumn(label: Text(w.name)),
-            for (final project in projects) GlassTableColumn(label: Text(c.projectName(project))),
-            GlassTableColumn(label: Text(w.total)),
-          ],
-          rows: [
-            for (final (who, minutes) in rows)
-              GlassTableRow(
-                key: ValueKey(who),
-                cells: [Text(c.personName(who)), for (final minutes in minutes) figure(minutes), figure(sum(minutes), all: true)],
-              ),
+      child: GlassTable(
+        background: false,
+        columns: [
+          GlassTableColumn(label: Text(w.name)),
+          for (final project in projects) GlassTableColumn(label: Text(c.projectName(project))),
+          GlassTableColumn(label: Text(w.total)),
+        ],
+        rows: [
+          for (final (who, minutes) in rows)
             GlassTableRow(
-              key: const ValueKey('all'),
-              cells: [
-                Text(w.everybody, style: strong),
-                for (final i in projects.indexed) figure(sum([for (final (_, minutes) in rows) minutes[i.$1]]), all: true),
-                figure(sum([for (final (_, minutes) in rows) sum(minutes)]), all: true),
-              ],
+              key: ValueKey(who),
+              cells: [Text(c.personName(who)), for (final minutes in minutes) figure(minutes), figure(sum(minutes), all: true)],
             ),
-          ],
-        ),
+          GlassTableRow(
+            key: const ValueKey('all'),
+            cells: [
+              Text(w.everybody, style: strong),
+              for (final i in projects.indexed) figure(sum([for (final (_, minutes) in rows) minutes[i.$1]]), all: true),
+              figure(sum([for (final (_, minutes) in rows) sum(minutes)]), all: true),
+            ],
+          ),
+        ],
       ),
     );
   }

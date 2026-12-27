@@ -6,6 +6,7 @@ extension _Projects on _WorkspaceState {
     final team = c.projectView == ProjectView.team;
     return _Page(
       title: w.projects,
+      most: 760,
       acts: [_SignKey(StudioSign.add, label: w.newProject, onPressed: newProject), ?searchAct],
       body: WhenReady(
         this,

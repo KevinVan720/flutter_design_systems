@@ -246,7 +246,7 @@ class _Section extends StatelessWidget {
         children: [
           // As a list's section has its title.
           Padding(
-            padding: EdgeInsets.fromLTRB(_inset(context).left, desk ? 24 : 9.4, _inset(context).left, 8.9),
+            padding: EdgeInsets.fromLTRB(_inset(context).left, desk ? 14 : 9.4, _inset(context).left, desk ? 8 : 8.9),
             child: Semantics(
               header: true,
               child: DefaultTextStyle.merge(

@@ -105,8 +105,24 @@ class _GlassKit extends StudioKit {
   }) => Builder(
     builder: (context) => _SheetBar.maybeOf(context) != null
         ? _NewTask(back: back, create: footer, body: body)
-        : _Page(title: title, back: back, acts: acts, scroll: scroll, fills: body is _TalkFrame, footer: footer, body: body),
+        : _Page(title: title, back: back, acts: acts, scroll: scroll, fills: body is _TalkFrame, footer: footer, most: whole ? 1200 : 760, body: body),
   );
+
+  /// What belongs to a page has an inspector in a Mac's window; elsewhere the page has a view for it.
+  @override
+  Widget sided(
+    BuildContext context, {
+    required Widget Function(Widget body) page,
+    required Widget Function(Widget body, Widget side) together,
+    required Widget body,
+    required Widget? side,
+  }) => _Sided(side: side, page: page(body));
+
+  @override
+  bool hasRoomBeside(BuildContext context, double room, {required bool fits}) => _Sided.fits(context, room);
+
+  @override
+  bool get chatsHaveSide => true;
 
   @override
   Widget talkPage(
@@ -129,6 +145,7 @@ class _GlassKit extends StudioKit {
     scroll: scroll,
     fills: !scroll,
     talk: true,
+    most: 760,
     body: body,
   );
 
@@ -139,7 +156,7 @@ class _GlassKit extends StudioKit {
   EdgeInsets margins(BuildContext context) => _sides(context);
 
   @override
-  Widget views(BuildContext context, StudioViews views, {bool wide = false}) => _Views(views, wide: wide);
+  Widget views(BuildContext context, StudioViews views, {bool wide = false}) => _Views(views, wide: wide && context.isPhone);
 
   /// What scrolls under a phone's stages fades out there rather than ends at a line.
   @override
@@ -367,7 +384,7 @@ class _GlassKit extends StudioKit {
       onChanged: onChanged,
       children: {for (final (option, name) in options) option: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis)},
     );
-    return wide ? SizedBox(width: double.infinity, child: control) : control;
+    return wide && context.isPhone ? SizedBox(width: double.infinity, child: control) : control;
   }
 
   @override
@@ -535,7 +552,8 @@ class _GlassKit extends StudioKit {
   @override
   EdgeInsets talkPadding(BuildContext context, {required bool beside}) {
     final room = _Room.of(context);
-    return margins(context).copyWith(top: room.top, bottom: room.fieldHigh.value + 12);
+    // The talk keeps to the middle by itself.
+    return GlassListSection.marginOf(context).copyWith(top: room.top, bottom: room.fieldHigh.value + 12);
   }
 
   @override
@@ -722,7 +740,7 @@ class _GlassKit extends StudioKit {
     required ValueChanged<Task> onOpen,
     required Widget Function(Task task) card,
   }) => LayoutBuilder(
-    builder: (context, box) => GlassBoard<Task>(
+    builder: (context, box) => Padding(padding: const EdgeInsets.only(top: 16), child: GlassBoard<Task>(
       semanticLabel: label,
       columns: columns,
       columnWidth: math.max(220, ((box.maxWidth - 60) / 4).floorToDouble()),
@@ -732,7 +750,7 @@ class _GlassKit extends StudioKit {
       onMove: onMove,
       onActivate: onOpen,
       itemBuilder: (_, task) => card(task),
-    ),
+    )),
   );
 
   @override
@@ -828,7 +846,7 @@ class _Need extends StatelessWidget {
 }
 
 /// A button in words. Over the page it is glass; on a card it is Apple's plain one, grey, or in the accent what an agent would press.
-class _Button extends StatelessWidget {
+class _Button extends StatelessWidget implements _OnBar {
   const _Button(this.label, this.onPressed, {this.act = StudioAct.plain, this.sign, this.small = false, this.wide = false});
 
   final String label;
@@ -837,14 +855,20 @@ class _Button extends StatelessWidget {
   final Widget? sign;
   final bool small, wide;
 
+  /// On a bar its sign says it, where it has one.
+  @override
+  GlassBarItem item(BuildContext context) => sign == null
+      ? GlassBarItem(label: Text(label), onPressed: onPressed)
+      : GlassBarItem(
+          icon: ExcludeSemantics(child: sign),
+          semanticLabel: label,
+          onPressed: onPressed,
+        );
+
   @override
   Widget build(BuildContext context) {
     final icon = sign == null ? null : ExcludeSemantics(child: sign);
-    if (_InBar.of(context)) {
-      return GlassButtonGroup(
-        items: [GlassBarItem(icon: icon, label: Text(label), onPressed: onPressed)],
-      );
-    }
+    if (_InBar.of(context)) return GlassButtonGroup(items: [item(context)]);
     if (act == StudioAct.quiet) return GlassLink(onPressed: onPressed, child: Text(label));
     final button = GlassButton(
       onPressed: onPressed,
