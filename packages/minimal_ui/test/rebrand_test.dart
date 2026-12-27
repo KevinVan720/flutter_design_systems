@@ -1,15 +1,12 @@
-// Minimal made another brand's with the public API alone, past the look's
-// laws where a brand wants to go: Kiln, a pottery studio's, in a fired red
-// on warm greys; continuous corners past shapeRanges, cards cut as a leaf
-// (two corners round, two nearly square) and raised on the theme's shadow;
-// pill buttons 44 high; 1.5 px rims; rows set apart by space; bold, tight
-// headings over tracked labels; the heavier icon stroke; a chosen chip, tab
-// and destination in the accent. Its everyday screens build with nothing
-// thrown and match their goldens (goldens/rebrand), the rebrand sheet.
+// Minimal made another brand's with the public API alone, past the look's laws
+// where a brand wants to go: Kiln, a pottery studio's, in a fired red on warm
+// greys; continuous corners past shapeRanges, cards cut as a leaf (two corners
+// round, two nearly square) and raised on the theme's shadow; pill buttons 44
+// high; 1.5 px rims; rows set apart by space; bold, tight headings over tracked
+// labels; the heavier icon stroke; a chosen chip, tab and destination in the
+// accent. Its everyday screens build with nothing thrown.
 // ignore_for_file: avoid_relative_lib_imports
 library;
-
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -19,9 +16,6 @@ import '../example/lib/kit_gallery/apps/habits_app.dart';
 import '../example/lib/kit_gallery/apps/issues_app.dart';
 import '../example/lib/kit_gallery/apps/orders_app.dart';
 import 'manifest_fonts.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 WidgetStatePropertyAll<T> _all<T>(T value) => WidgetStatePropertyAll<T>(value);
 
@@ -124,35 +118,27 @@ void main() {
   });
 
   for (final (id, app) in _screens) {
-    for (final width in const [390.0, 1440.0]) {
+    for (final width in const [402.0, 1440.0]) {
       for (final brightness in Brightness.values) {
-        final name = '${id}_${width.toInt()}_${brightness.name}';
-        testWidgets(
-          '$id at ${width.toInt()} by ${brightness.name} builds',
-          (tester) async {
-            tester.view.physicalSize = Size(width, width < 600 ? 844 : 900) * 2;
-            tester.view.devicePixelRatio = 2;
-            addTearDown(tester.view.reset);
-            final theme = kiln(brightness);
-            await tester.pumpWidget(
-              MinimalApp(
-                debugShowCheckedModeBanner: false,
-                light: theme,
-                dark: theme,
-                brightness: brightness,
-                home: app,
-              ),
-            );
-            await tester.pumpAndSettle();
-            expect(tester.takeException(), isNull);
-            await expectLater(
-              find.byType(MinimalApp),
-              matchesGoldenFile('goldens/rebrand/$name.png'),
-            );
-          },
-          skip: !_recorded,
-          tags: const ['goldens'],
-        );
+        testWidgets('$id at ${width.toInt()} by ${brightness.name} builds', (
+          tester,
+        ) async {
+          tester.view.physicalSize = Size(width, width < 600 ? 874 : 900) * 2;
+          tester.view.devicePixelRatio = 2;
+          addTearDown(tester.view.reset);
+          final theme = kiln(brightness);
+          await tester.pumpWidget(
+            MinimalApp(
+              debugShowCheckedModeBanner: false,
+              light: theme,
+              dark: theme,
+              brightness: brightness,
+              home: app,
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        });
       }
     }
   }

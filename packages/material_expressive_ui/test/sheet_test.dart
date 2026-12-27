@@ -846,8 +846,7 @@ void main() {
           .toRadixString(16),
       reason: 'the ring round the bar',
     );
-    // Drawn pixels are the rasterizer's, as a golden's: macOS runs it.
-  }, tags: const ['goldens']);
+  });
 
   testWidgets('Android: predictive back scales the sheet by the Compose '
       'formula, a cancel springs it home, a commit settles or dismisses', (

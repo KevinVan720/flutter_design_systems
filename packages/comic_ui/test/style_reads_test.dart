@@ -1,7 +1,7 @@
 // Parts whose style, or a slot their doc named, nothing read through 2.0.0's first cut (and 1.x): a more link, an
 // indicia and a media picture read none of theirs; a menu bar's padding, a range slider's and a wheel picker's text
 // style and a tree's foreground and text style went unread. Each now draws the slots its doc names; untouched, each
-// draws as before (the screens' goldens).
+// draws as before.
 import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -191,7 +191,7 @@ void main() {
           'ROWS ${appearance.name} ${brightness.name}: ${faults.length}',
         );
         expect(faults, isEmpty, reason: faults.join('\n'));
-      }, tags: const ['goldens']);
+      });
     }
   }
 }

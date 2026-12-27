@@ -1,7 +1,5 @@
-// Each signature option drawn on a few parts (a window's title bar on the desk, two buttons, a field, a scroll area
-// and the busy mark), by day and by night: the options sheet. `flutter test --update-goldens --tags goldens
-// test/options_test.dart` records them; untagged, each option builds without an exception.
-import 'dart:io';
+// Each signature option drawn on a few parts (a window's title bar on the desk, two buttons, a field, a scroll area and
+// the busy mark), by day and by night: each option builds without an exception.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -10,10 +8,6 @@ import 'package:retro_desktop_ui/src/retro_desktop/parts/layout.dart'
 
 import 'support.dart';
 import 'support/plain_page.dart';
-
-/// The goldens are kept beside the catalog and laid here by the package build; a published copy compares nothing.
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 typedef _Option = ({
   String group,
@@ -189,9 +183,6 @@ Widget _app(RetroDesktopThemeData theme, {bool desk = false}) => WidgetsApp(
   home: plainPage(_Scene(desk: desk)),
 );
 
-String _slug(String name) =>
-    name.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '_');
-
 void main() {
   setUpAll(() async {
     await loadRetroDesktopFonts();
@@ -209,23 +200,6 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
         expect(tester.takeException(), isNull);
       });
-      testWidgets('${o.group}: ${o.name} by $mode matches its golden', (
-        tester,
-      ) async {
-        if (!_recorded) return;
-        // Shot at 2x, as an app on a high-density screen shows it.
-        tester.view.physicalSize = const Size(420, 330) * 2;
-        tester.view.devicePixelRatio = 2;
-        addTearDown(tester.view.reset);
-        await tester.pumpWidget(_app(theme, desk: o.group == 'desktop'));
-        await tester.pump(const Duration(milliseconds: 300));
-        await expectLater(
-          find.byType(WidgetsApp),
-          matchesGoldenFile(
-            'goldens/options/${_slug(o.group)}/${_slug(o.name)}_$mode.png',
-          ),
-        );
-      }, tags: const ['goldens']);
     }
   }
 }

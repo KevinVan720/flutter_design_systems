@@ -213,8 +213,8 @@ class _KitOwnedState<T extends ChangeNotifier> extends State<KitOwned<T>> {
   Widget build(BuildContext context) => widget.builder(context, _controller);
 }
 
-/// One labelled variant band inside a demo screen. Its repaint boundary,
-/// keyed `kit-section/<label>`, is what a section's golden captures.
+/// One labelled variant band inside a demo screen. Its repaint boundary, keyed
+/// `kit-section/<label>`, is how a test finds a section.
 Widget kitSection(String label, {required List<Widget> children}) =>
     RepaintBoundary(
       key: ValueKey('kit-section/$label'),

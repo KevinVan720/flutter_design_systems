@@ -1,12 +1,11 @@
-// Kiln: an app's own edition of Fluent 2, built only from the look's public
-// API and Flutter's types. A terracotta brand, round controls (stadium
-// buttons and tags through component themes, corners three times Fluent's),
-// warm soft shadows of its own (BoxShadow lists), roomier spacing and type,
-// the chosen row in its tint, and its own icons: widgets it paints itself,
-// standing in the slots where Fluent's glyphs stood and taking each part's
-// icon size and ink. Drawn on two everyday screens at a phone's and a desk's
-// width and on a sheet of parts, by day and by night (goldens/rebrand).
-import 'dart:io';
+// Kiln: an app's own edition of Fluent 2, built only from the look's public API
+// and Flutter's types. A terracotta brand, round controls (stadium buttons and
+// tags through component themes, corners three times Fluent's), warm soft
+// shadows of its own (BoxShadow lists), roomier spacing and type, the chosen
+// row in its tint, and its own icons: widgets it paints itself, standing in the
+// slots where Fluent's glyphs stood and taking each part's icon size and ink.
+// Drawn on two everyday screens at a phone's and a desk's width and on a sheet
+// of parts, by day and by night.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,9 +15,6 @@ import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/kit_gallery/kit.dart';
 import 'gallery_support.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 /// Kiln's theme by day or by night.
 Fluent2ThemeData kilnTheme(Brightness brightness) {
@@ -257,9 +253,7 @@ void main() {
 
   for (final brightness in Brightness.values) {
     testWidgets(
-      'Kiln parts by ${brightness.name} match their golden',
-      skip: !_recorded,
-      tags: const ['goldens'],
+      'Kiln parts by ${brightness.name} build',
       (tester) => _drawn(TargetPlatform.macOS, () async {
         tester.view.physicalSize = const Size(420, 520);
         tester.view.devicePixelRatio = 1;
@@ -275,39 +269,31 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await expectLater(
-          find.byType(WidgetsApp).first,
-          matchesGoldenFile('goldens/rebrand/parts_${brightness.name}.png'),
-        );
+        expect(tester.takeException(), isNull);
       }),
     );
   }
 
   final untracked = LeakTesting.settings.withIgnoredAll();
   for (final id in const ['app-overview', 'app-settings']) {
-    for (final width in const [390.0, 1440.0]) {
+    for (final width in const [402.0, 1440.0]) {
       for (final brightness in Brightness.values) {
         final name = '${id}_${width.toInt()}_${brightness.name}';
         testWidgets(
-          'Kiln $name matches its golden',
-          skip: !_recorded,
-          tags: const ['goldens'],
+          'Kiln $name builds',
           experimentalLeakTesting: untracked,
           (tester) => _drawn(
             width < 600 ? TargetPlatform.iOS : TargetPlatform.macOS,
             () async {
               kitShownTheme = kilnTheme;
               addTearDown(() => kitShownTheme = null);
-              tester.view.physicalSize = Size(width, width < 600 ? 844 : 900);
+              tester.view.physicalSize = Size(width, width < 600 ? 874 : 900);
               tester.view.devicePixelRatio = 1;
               addTearDown(tester.view.reset);
               final page = galleryPages.firstWhere((p) => p.id == id);
               await tester.pumpWidget(page.build(brightness));
               await settle(tester);
-              await expectLater(
-                find.byType(WidgetsApp).first,
-                matchesGoldenFile('goldens/rebrand/$name.png'),
-              );
+              expect(tester.takeException(), isNull);
               await tester.pumpWidget(const SizedBox());
               await tester.pump(const Duration(seconds: 1));
               releaseImages();

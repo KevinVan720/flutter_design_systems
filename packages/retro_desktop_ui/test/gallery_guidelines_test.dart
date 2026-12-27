@@ -30,7 +30,7 @@ void main() {
         } finally {
           semantics.dispose();
         }
-      }, tags: const ['goldens']);
+      });
     }
   }
 }

@@ -76,7 +76,6 @@ void main() {
         expect(await ground(), isNot(hover));
         await pointer.up();
       },
-      tags: 'goldens',
     );
   }
 
@@ -204,7 +203,7 @@ void main() {
           return result;
         });
         expect(sample, {groundOf(colors).toARGB32()});
-      }, tags: 'goldens');
+      });
     }
   }
 
@@ -259,7 +258,7 @@ void main() {
       return colors;
     });
     expect(shades!.length, greaterThan(1));
-  }, tags: 'goldens');
+  });
 
   testWidgets(
     'A pressable tile names its current subtitle unless the caller overrides it',

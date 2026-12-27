@@ -158,7 +158,7 @@ void main() {
           greaterThanOrEqualTo(3),
           reason: 'explicit high contrast retains its boundary',
         );
-      }, tags: ['goldens']);
+      });
     }
   }
 
@@ -244,7 +244,6 @@ void main() {
               reason: 'turning high contrast off repaints the plain track',
             );
           },
-          tags: ['goldens'],
         );
       }
     }

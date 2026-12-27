@@ -1,6 +1,6 @@
-// The bundle's fonts for the goldens: every family the FontManifest names,
-// icons included, and the package's own (Geist) under the name the theme
-// asks for, `packages/minimal_ui/Geist`, as an app's bundle names them.
+// The bundle's fonts: every family the FontManifest names, icons included, and
+// the package's own (Geist) under the name the theme asks for,
+// `packages/minimal_ui/Geist`, as an app's bundle names them.
 library;
 
 import 'dart:convert';

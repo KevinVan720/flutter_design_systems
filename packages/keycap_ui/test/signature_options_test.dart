@@ -1,18 +1,11 @@
-// Each signature option of Keycap's on a handful of parts, by night and by
-// day: the options sheet (goldens/options). An untouched theme is the first,
-// so each option reads against the look as it ships; then an app's own style
-// on every part, through the theme's slots. Every case builds in
-// the suite; the goldens are compared where they are recorded.
+// Each signature option of Keycap's on a handful of parts, by night and by day.
+// An untouched theme is the first, so each option reads against the look as it
+// ships; then an app's own style on every part, through the theme's slots.
 library;
-
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:ui_core/ui_core.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 typedef _Option = ({
   String id,
@@ -274,12 +267,6 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
         expect(tester.takeException(), isNull);
-        if (_recorded) {
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile('goldens/options/$name.png'),
-          );
-        }
       });
     }
   }

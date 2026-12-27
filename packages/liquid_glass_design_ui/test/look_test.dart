@@ -1,4 +1,5 @@
-@Tags(['goldens'])
+// The kept pictures were drawn on macOS; Linux draws some of their pixels otherwise.
+@TestOn('mac-os')
 library;
 
 import 'dart:io';

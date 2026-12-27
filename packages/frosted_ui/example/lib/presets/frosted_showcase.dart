@@ -1,4 +1,4 @@
-// One everyday screen, the presets sheet's: a small budgeting app's home, as
+// One everyday screen: a small budgeting app's home, as
 // a phone shows it (the tab bar at the foot) and as a desk does (the sidebar,
 // two columns). Its chosen range, tab, chip and account sit beside their
 // neighbours. Built from the look's public API only.

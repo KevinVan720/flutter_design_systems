@@ -1,5 +1,5 @@
 /// The live gallery: every exported part, working, on pages with plain names. The specimen matrices stay separate,
-/// for the goldens.
+/// for the tests.
 library;
 
 import 'package:neumorphism_ui/neumorphism_ui.dart';
