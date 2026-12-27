@@ -6,6 +6,7 @@ const sharedPages = {
   'cupertino',
   'frosted',
   'material',
+  'material_expressive',
   'minimal',
   'spectrum',
   'terminal',
