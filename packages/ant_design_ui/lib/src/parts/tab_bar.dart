@@ -18,6 +18,7 @@ class AntTabBarItem {
     this.icon,
     this.activeIcon,
     this.badge,
+    this.semanticLabel,
     this.enabled = true,
   });
 
@@ -32,6 +33,10 @@ class AntTabBarItem {
 
   /// What stands on the icon's corner, usually an [AntBadge].
   final Widget? badge;
+
+  /// What a screen reader calls it, with what the [badge] says: "Today, 3
+  /// questions". The badge and the [label] when null.
+  final String? semanticLabel;
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -155,7 +160,8 @@ class AntTabBar extends StatelessWidget {
     // shows it large, as the platforms' own bars do.
     final scaler = MediaQuery.textScalerOf(part.context)
         .clamp(maxScaleFactor: 1.5);
-    return part.surface(
+    final said = item.semanticLabel;
+    final face = part.surface(
       AntFace(
         fill: c.container.withValues(alpha: 0),
         radius: part.corners.base,
@@ -217,6 +223,9 @@ class AntTabBar extends StatelessWidget {
         ),
       ),
     );
+    return said == null
+        ? face
+        : Semantics(label: said, excludeSemantics: true, child: face);
   }
 
   @override

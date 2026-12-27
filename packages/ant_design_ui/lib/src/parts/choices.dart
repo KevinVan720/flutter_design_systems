@@ -22,6 +22,10 @@ import 'spin.dart';
 // The box of a check box, 14 or 16 wide with the words beside it.
 double _box(AntPart part) => part.type.base.fontSize! >= 14 ? 16 : 14;
 
+// The words of a control, not heard where it has a [name] in place of them.
+Widget? _unsaid(Widget? words, String? name) =>
+    words == null || name == null ? words : ExcludeSemantics(child: words);
+
 /// The box of a check box at [value]; null for neither. Not exported.
 Widget antCheckFace(AntPart part, {required bool? value, AntWaveState? wave}) {
   final c = part.colors;
@@ -398,7 +402,7 @@ class AntCheckbox extends StatelessWidget {
           final part = AntPart(context, layers, states);
           return antLabelled(
             part,
-            label,
+            _unsaid(label, semanticLabel),
             antCheckFace(part, value: value, wave: wave),
           );
         },
@@ -493,7 +497,7 @@ class AntRadio<T> extends StatelessWidget {
           final part = AntPart(context, layers, states);
           return antLabelled(
             part,
-            label,
+            _unsaid(label, semanticLabel),
             antRadioFace(part, on: on, wave: wave),
           );
         },

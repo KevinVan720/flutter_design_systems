@@ -246,6 +246,7 @@ class AntNavBarAction extends StatelessWidget {
     return RawButton(
       onPressed: onPressed,
       semanticLabel: semanticLabel,
+      excludeSemantics: true,
       focusNode: focusNode,
       mouseCursor: AntPart.cursor(layers, enabled: onPressed != null),
       builder: (context, given, _) {

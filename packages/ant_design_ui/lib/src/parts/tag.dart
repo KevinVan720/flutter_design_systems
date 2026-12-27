@@ -347,6 +347,7 @@ class AntCheckableTag extends StatelessWidget {
         semanticSelected: checked,
         focusNode: focusNode,
         semanticLabel: semanticLabel,
+        excludeSemantics: semanticLabel != null,
         statesController: statesController,
         mouseCursor: AntPart.cursor(layers, enabled: change != null),
         builder: (context, states, _) {

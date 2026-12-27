@@ -149,23 +149,9 @@ class _AntSenderState extends State<AntSender> {
     final send = widget.onSubmitted;
     if (send == null || _isEmpty) return;
     final words = _text.text;
-    if (widget.controller == null) _text.clear();
+    _text.clear();
     send(words);
     _focus.requestFocus();
-  }
-
-  // Enter sends, but not one that ends a word being put together.
-  KeyEventResult _key(FocusNode _, KeyEvent event) {
-    if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.enter &&
-            event.logicalKey != LogicalKeyboardKey.numpadEnter ||
-        HardwareKeyboard.instance.isShiftPressed ||
-        HardwareKeyboard.instance.isAltPressed ||
-        _text.value.isComposingRangeValid) {
-      return KeyEventResult.ignored;
-    }
-    _send();
-    return KeyEventResult.handled;
   }
 
   @override
@@ -270,11 +256,12 @@ class _AntSenderState extends State<AntSender> {
               line) /
           2,
     );
-    return Focus(
-      onKeyEvent: _key,
-      canRequestFocus: false,
-      skipTraversal: true,
+    return RawEnterToSend(
+      controller: _text,
+      onSend: _send,
       child: Semantics(
+        // One node with the field: not a part of what stands over it.
+        container: true,
         label: widget.semanticLabel,
         child: RawTextField(
           controller: _text,

@@ -84,6 +84,7 @@ class AntLink extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       semanticLabel: semanticLabel,
+      excludeSemantics: semanticLabel != null,
       statesController: statesController,
       mouseCursor: AntPart.cursor(layers, enabled: onPressed != null),
       builder: (context, states, _) {

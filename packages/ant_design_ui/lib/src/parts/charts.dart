@@ -300,6 +300,7 @@ class AntBarChart extends _SeriesChart {
     required super.semanticLabel,
     required List<String> super.categories,
     this.horizontal = false,
+    this.showValues = false,
     super.height,
     super.valueFormat,
     super.highlighted,
@@ -316,6 +317,10 @@ class AntBarChart extends _SeriesChart {
   /// Whether the categories run down and their amounts across: for long
   /// names, or many of them.
   final bool horizontal;
+
+  /// Whether each amount stands over its column, or after its row. They are left
+  /// out where one is wider than its column has room for.
+  final bool showValues;
 
   @override
   _Mark get _mark => _Mark.bar;
@@ -391,6 +396,21 @@ class _Chart extends StatelessWidget {
 
   bool get _rows => chart._direction == Axis.vertical;
 
+  bool get _hasValues => switch (chart) {
+    AntBarChart(:final showValues) => showValues,
+    _ => false,
+  };
+
+  String _value(RawWidgetsLocalizations l, double value) =>
+      chart.valueFormat?.format(value, l) ?? l.formatDecimal(value);
+
+  // Every amount in words.
+  List<String> _values(RawWidgetsLocalizations l) => [
+    for (final series in chart.series)
+      for (final point in series.points)
+        if (point.y case final double y when y != 0) _value(l, y),
+  ];
+
   AntPart _part(BuildContext context, Set<WidgetState> states) =>
       AntPart(context, [chart.style, AntTheme.of(context).chartStyle], states);
 
@@ -413,6 +433,7 @@ class _Chart extends StatelessWidget {
               )
             : 0.0;
         // Every row is as high as the longest name needs in its room.
+        final over = _hasValues && !_rows ? line : 0.0;
         final row = _rows
             ? math.max(
                 _highest(names, labels, scaler, rest.direction, room) + 8,
@@ -443,8 +464,10 @@ class _Chart extends StatelessWidget {
             autofocus: chart.autofocus,
             padding: EdgeInsetsDirectional.fromSTEB(
               _rows ? room + 8 : 0,
-              _rows ? 4 : math.max(6, line / 2),
-              6,
+              _rows ? 4 : math.max(6, line / 2) + over,
+              _rows && _hasValues
+                  ? _widest(_values(l), labels, scaler, rest.direction) + 6
+                  : 6,
               line + 8,
             ),
             yLabelGutter: (ticks) =>
@@ -581,6 +604,16 @@ class _Chart extends StatelessWidget {
             ),
           ),
         ),
+        if (_hasValues)
+          CustomPaint(
+            size: d.size,
+            painter: _ValuesPainter(
+              details: d,
+              style: labels,
+              scaler: scaler,
+              words: (value) => _value(l, value),
+            ),
+          ),
         if (shown != null && (_mark == _Mark.line || _mark == _Mark.area))
           CustomPaint(
             size: d.size,
@@ -624,8 +657,7 @@ class _Chart extends StatelessWidget {
     RawWidgetsLocalizations l,
   ) {
     final x = d.series[picked.series].points[picked.index].x;
-    String words(double y) =>
-        chart.valueFormat?.format(y, l) ?? l.formatDecimal(y);
+    String words(double y) => _value(l, y);
     final scatter = _mark == _Mark.scatter;
     final alone = d.series.length < 2;
     return AntReadout(
@@ -813,6 +845,72 @@ class _RingPainter extends CustomPainter {
       !listEquals(old.at, at) ||
       !listEquals(old.series, series) ||
       old.ground != ground;
+}
+
+// The amounts over the columns, or after the rows.
+class _ValuesPainter extends CustomPainter {
+  const _ValuesPainter({
+    required this.details,
+    required this.style,
+    required this.scaler,
+    required this.words,
+  });
+
+  final RawChartDetails details;
+  final TextStyle style;
+  final TextScaler scaler;
+  final String Function(double value) words;
+
+  static const _gap = 4.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rows = details.direction == Axis.vertical;
+    final base = _baseOf(details);
+    final all = <(TextPainter, Offset)>[];
+    var fits = true;
+    for (final bar in _barsOf(details)) {
+      final value = details.series[bar.series].points[bar.index].y!;
+      if (value == 0) continue;
+      final text = TextPainter(
+        text: TextSpan(text: words(value), style: style),
+        textScaler: scaler,
+        textDirection: details.textDirection,
+      )..layout();
+      final Rect(:left, :top, :right, :bottom, :center) = bar.rect;
+      if (rows) {
+        final after = center.dx >= base;
+        all.add((
+          text,
+          Offset(
+            after ? right + _gap : left - _gap - text.width,
+            center.dy - text.height / 2,
+          ),
+        ));
+      } else {
+        // The room of a column is its own and what is free beside it.
+        fits = fits && text.width <= bar.rect.width * 1.1;
+        all.add((
+          text,
+          Offset(
+            center.dx - text.width / 2,
+            center.dy <= base ? top - text.height : bottom,
+          ),
+        ));
+      }
+    }
+    for (final (text, at) in all) {
+      if (fits) text.paint(canvas, at);
+      text.dispose();
+    }
+  }
+
+  @override
+  bool? hitTest(Offset position) => false;
+
+  @override
+  bool shouldRepaint(_ValuesPainter old) =>
+      old.details != details || old.style != style || old.scaler != scaler;
 }
 
 // The lines, the fields, the columns or the points.

@@ -449,6 +449,8 @@ class AntListItem extends StatelessWidget {
               DefaultTextStyle(style: quiet, child: more),
             ],
           );
+    // A name of its own is said in their place.
+    final said = semanticLabel == null ? words : ExcludeSemantics(child: words);
     final row = Padding(
       padding: part.padding(room),
       child: AntWords(
@@ -492,7 +494,7 @@ class AntListItem extends StatelessWidget {
                         sign,
                       SizedBox(width: phone ? 12 : part.metrics.base),
                     ],
-                    Expanded(child: words),
+                    Expanded(child: said),
                   ],
                 ),
               ),

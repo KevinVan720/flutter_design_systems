@@ -185,6 +185,7 @@ class AntButton extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         semanticLabel: semanticLabel,
+        excludeSemantics: semanticLabel != null,
         semanticValue: loading
             ? RawWidgetsLocalizations.of(context).loadingLabel
             : null,

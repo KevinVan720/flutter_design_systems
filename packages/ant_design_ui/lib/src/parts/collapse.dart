@@ -249,7 +249,8 @@ class AntCollapse<T> extends StatelessWidget {
                     padding: EdgeInsetsDirectional.only(
                       end: phone ? 12 : m.base,
                     ),
-                    child: extra,
+                    // Said after the title.
+                    child: Semantics(container: true, child: extra),
                   ),
                 ],
               );

@@ -69,7 +69,7 @@ class AntCard extends StatelessWidget {
   /// Called on a press; null for a card that is not pressed.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says in place of its words.
+  /// What a screen reader calls it, before what is on it.
   final String? semanticLabel;
 
   /// Its focus where it is pressed; its own when null.

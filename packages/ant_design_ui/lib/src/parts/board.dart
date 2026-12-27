@@ -131,10 +131,7 @@ class AntBoard<T extends Object> extends StatelessWidget {
         child: const SizedBox.expand(),
       ),
       columnBuilder: (context, column, cards) => AntSurface(
-        face: AntFace(
-          fill: Color.alphaBlend(c.fillTertiary, c.container),
-          radius: part.corners.lg,
-        ),
+        face: AntFace(fill: c.fillTertiary, radius: part.corners.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -160,27 +157,24 @@ class AntBoard<T extends Object> extends StatelessWidget {
     final c = part.colors;
     final held = part.states.contains(WidgetState.dragged);
     final active = part.isHovered && onActivate != null && !held;
-    return AntPressable(
-      minSize: Size.zero,
-      child: part.surface(
-        AntFace(
-          fill: held ? c.elevated : c.container,
-          line: c.borderSecondary,
-          radius: part.corners.base,
-          shadows: held
-              ? AntElevation.floating.shadows(isDark: c.isDark)
-              : active
-              ? AntElevation.card.shadows(isDark: c.isDark)
-              : AntElevation.low.shadows(isDark: c.isDark),
-        ),
-        child: Padding(
-          padding: part.padding(EdgeInsets.all(part.metrics.sm)),
-          child: SizedBox(
-            width: double.infinity,
-            child: DefaultTextStyle.merge(
-              style: part.text(part.type.base, part.ink(c.text)),
-              child: itemBuilder(context, item),
-            ),
+    return part.surface(
+      AntFace(
+        fill: held ? c.elevated : c.container,
+        line: c.borderSecondary,
+        radius: part.corners.base,
+        shadows: held
+            ? AntElevation.floating.shadows(isDark: c.isDark)
+            : active
+            ? AntElevation.card.shadows(isDark: c.isDark)
+            : AntElevation.low.shadows(isDark: c.isDark),
+      ),
+      child: Padding(
+        padding: part.padding(EdgeInsets.all(part.metrics.sm)),
+        child: SizedBox(
+          width: double.infinity,
+          child: DefaultTextStyle.merge(
+            style: part.text(part.type.base, part.ink(c.text)),
+            child: itemBuilder(context, item),
           ),
         ),
       ),
