@@ -5,7 +5,8 @@ extension _Today on _WorkspaceState {
   /// timer, the one thing on the page that stands furthest out.
   Widget today() => _Page(
     bar: _Bar(
-      title: w.today,
+      title: w.greeting,
+      facts: [w.weekday(studyToday), w.shortDate(studyToday)].join(w.dot),
       acts: [
         if (searchAct case final search?)
           KeyedSubtree(key: commandSpot, child: search),
@@ -38,13 +39,8 @@ extension _Today on _WorkspaceState {
             spacing: 36,
             children: children,
           );
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 28,
-            children: [
-              const _Greeting(),
-              if (wide)
-                Row(
+          return wide
+              ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 48,
                   children: [
@@ -60,41 +56,11 @@ extension _Today on _WorkspaceState {
                     ),
                   ],
                 )
-              else
-                column([timer, needs, plan, const AtWorkNow()]),
-            ],
-          );
+              : column([timer, needs, plan, const AtWorkNow()]);
         },
       ),
     ),
   );
-}
-
-class _Greeting extends StatelessWidget {
-  const _Greeting();
-
-  @override
-  Widget build(BuildContext context) {
-    final w = context.words;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 2,
-      children: [
-        Facts([w.weekday(studyToday), w.shortDate(studyToday)]),
-        Semantics(
-          header: true,
-          child: Text(
-            w.greeting,
-            style: context.plaster.textTheme.page.copyWith(
-              fontSize: context.isPhone ? 28 : 36,
-              height: 1.2,
-              fontWeight: FontWeight.w300,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 /// Maya's timer, a dial: its groove fills as the time on the task goes, and a

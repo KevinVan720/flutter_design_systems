@@ -7,9 +7,8 @@ extension _Projects on _WorkspaceState {
       title: w.projects,
       acts: [
         ?searchAct,
-        if (context.isPhone)
-          kit.signButton(context, StudioSign.add, w.newProject, newProject)
-        else
+        // A phone begins one in its bar.
+        if (!context.isPhone)
           kit.button(
             context,
             w.newProject,

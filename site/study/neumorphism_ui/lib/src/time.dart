@@ -8,9 +8,8 @@ extension _Time on _WorkspaceState {
         title: w.time,
         acts: [
           ?searchAct,
-          if (context.isPhone)
-            kit.signButton(context, StudioSign.add, w.addEntry, addTime)
-          else
+          // A phone begins one in its bar.
+          if (!context.isPhone)
             kit.button(
               context,
               w.addEntry,

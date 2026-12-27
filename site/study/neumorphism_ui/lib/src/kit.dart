@@ -161,6 +161,10 @@ class _SheetKit extends StudioKit {
   EdgeInsets margins(BuildContext context) =>
       EdgeInsets.symmetric(horizontal: _Page.marginOf(context));
 
+  /// In its bar.
+  @override
+  bool get newBesideBar => true;
+
   @override
   Widget views(BuildContext context, StudioViews views, {bool wide = false}) =>
       _Views(views);
