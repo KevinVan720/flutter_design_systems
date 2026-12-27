@@ -28,6 +28,8 @@
   grouped: 1,284.
 - `Fluent2Scaffold` stands over a phone's keyboard with its footer, so a field at the foot of the page stays in sight.
   An app that padded the page for the keyboard itself has the room twice until it takes that out.
+- A bottom sheet with a long content, over the keyboard, keeps clear of a phone's status bar. Its title went behind the
+  clock.
 
 ## 5.5.0
 

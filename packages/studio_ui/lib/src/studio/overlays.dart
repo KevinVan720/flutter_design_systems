@@ -312,6 +312,8 @@ Future<T?> showStudioBottomSheet<T>({
   final theme = StudioTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       motion: RawMotion.spring(
         dampingRatio: _drawerSpring(context).dampingRatio,
         stiffness: _drawerSpring(context).stiffness,
@@ -475,6 +477,8 @@ class StudioSheetPage<T> extends Page<T> {
       // A drawer rests at its content's height; a sheet at nine tenths of
       // the screen.
       snapSizes: drawer ? null : const [0.9],
+      // Clear of a phone's status bar, however tall its content.
+      useSafeArea: drawer,
       barrierColor: theme.colors.scrim,
       builder: (context, details) => scoped(
         _AtTheFoot(

@@ -30,6 +30,8 @@
 - A `showMinimalActionSheet` with more actions than fit scrolls between its title and Cancel. It ran off the screen,
   with Cancel out of reach and its title behind the clock.
 - The hint of an empty `MinimalMultiSelect` stands whole; it was cut after a few letters.
+- A bottom sheet with a long content, over the keyboard, keeps clear of a phone's status bar. Its title went behind the
+  clock.
 
 ## 5.4.0
 
