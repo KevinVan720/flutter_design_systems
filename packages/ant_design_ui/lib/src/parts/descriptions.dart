@@ -1,6 +1,4 @@
-import 'dart:math' as math;
-
-import 'package:flutter/rendering.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../surface/face.dart';
@@ -8,6 +6,7 @@ import '../theme/metrics.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'table.dart';
 
 /// One line of an [AntDescriptions]: a name and what stands beside it.
 ///
@@ -183,7 +182,7 @@ class AntDescriptions extends StatelessWidget {
     );
     final rows = (items.length / columns).ceil();
     return Table(
-      defaultColumnWidth: const _ByContent(),
+      defaultColumnWidth: const AntByContent(),
       children: [
         for (var r = 0; r < rows; r++)
           TableRow(
@@ -278,7 +277,7 @@ class AntDescriptions extends StatelessWidget {
           borderRadius: part.cornersOf(face),
           child: Table(
             defaultVerticalAlignment: TableCellVerticalAlignment.top,
-            defaultColumnWidth: const _ByContent(),
+            defaultColumnWidth: const AntByContent(),
             children: [
               for (var r = 0; r < rows; r++)
                 if (vertical) ...[
@@ -315,13 +314,4 @@ class AntDescriptions extends StatelessWidget {
       ..add(EnumProperty<AntSize>('size', size))
       ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
   }
-}
-
-// As wide as what is in it asks for, and what is left is shared out by that.
-class _ByContent extends IntrinsicColumnWidth {
-  const _ByContent();
-
-  @override
-  double? flex(Iterable<RenderBox> cells) =>
-      math.max(1, maxIntrinsicWidth(cells, double.infinity));
 }

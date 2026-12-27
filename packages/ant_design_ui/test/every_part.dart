@@ -39,6 +39,29 @@ const List<AntMenuItem<String>> _places = [
   ),
 ];
 
+final _jobs =
+    AntDataTableController<String>(
+        rows: const ['Harbour film', 'Studio map'],
+        columns: [
+          AntDataColumn(id: 'name', label: 'Project', sortKey: (row) => row),
+          AntDataColumn(
+            id: 'letters',
+            label: 'Letters',
+            numeric: true,
+            sortKey: (row) => row.length,
+          ),
+        ],
+      )
+      ..sort('name')
+      ..toggle('Studio map')
+      ..toggleExpanded('Harbour film');
+
+final _folders = AntTreeController<String>(
+  roots: const ['Films', 'Guides'],
+  childrenOf: (node) =>
+      node == 'Films' ? const ['Harbour', 'Studio'] : const [],
+)..expandAll();
+
 /// Every part by its name, as an app would have it on a page.
 final Map<String, Widget Function()> everyPart = {
   for (final type in AntButtonType.values)
@@ -437,6 +460,77 @@ final Map<String, Widget Function()> everyPart = {
     labelText: 'Starts at',
     value: AntTimeOfDay(hour: 14, minute: 5),
     onChanged: any,
+  ),
+  'slider': () => const AntSlider(
+    value: 40,
+    semanticLabel: 'Volume',
+    marks: [AntSliderMark(0, '0 h'), AntSliderMark(60, '60 h')],
+    onChanged: any,
+  ),
+  'range slider': () => const AntRangeSlider(
+    values: AntRangeValues(20, 60),
+    divisions: 10,
+    showTicks: true,
+    onChanged: any,
+  ),
+  'rate': () => const AntRate(value: 3, allowHalf: true, onChanged: any),
+  for (final direction in Axis.values)
+    '${direction.name} steps': () => AntSteps(
+      direction: direction,
+      current: 1,
+      onChanged: any,
+      steps: const [
+        AntStep(title: 'Account', description: 'Your name'),
+        AntStep(title: 'Studio', description: 'Its people'),
+        AntStep(title: 'Plan', status: AntStepStatus.error),
+      ],
+    ),
+  'timeline': () => const AntTimeline(
+    items: [
+      AntTimelineItem(label: Text('9 Dec'), child: Text('Script agreed')),
+      AntTimelineItem(
+        label: Text('12 Dec'),
+        icon: AntIcon(AntIcons.cameraOutlined),
+        child: Text('Filmed at the harbour'),
+      ),
+      AntTimelineItem(loading: true, child: Text('Being cut')),
+    ],
+  ),
+  'pagination': () => const AntPagination(page: 3, count: 12, onChanged: any),
+  'page indicator': () =>
+      const AntPageIndicator(pageCount: 4, page: 1, onPageChanged: any),
+  'statistic': () => const AntStatistic(
+    title: 'Hours this week',
+    value: '1,128',
+    suffix: Text('h'),
+    change: '12 %',
+    trend: AntTrend.up,
+    comparison: 'than last week',
+  ),
+  for (final bordered in const [false, true])
+    bordered ? 'table with lines' : 'table': () => AntTable(
+      bordered: bordered,
+      columns: const [
+        AntTableColumn(title: Text('Project')),
+        AntTableColumn(title: Text('Hours'), numeric: true),
+      ],
+      rows: const [
+        [Text('Harbour film'), Text('24')],
+        [Text('Studio map'), Text('8')],
+      ],
+    ),
+  'data table': () => AntDataTable<String>(
+    controller: _jobs,
+    detailBuilder: (context, row) => const Text('Cut by hand'),
+    cellBuilder: (context, row, column) =>
+        Text(column.id == 'name' ? row : '${row.length}'),
+  ),
+  'tree': () => AntTree<String>(
+    controller: _folders,
+    labelOf: (node) => node,
+    checked: const {'Harbour'},
+    onCheckedChanged: any,
+    showLine: true,
   ),
 };
 

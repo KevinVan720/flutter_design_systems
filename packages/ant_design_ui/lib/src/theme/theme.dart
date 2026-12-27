@@ -24,20 +24,28 @@ import '../parts/menu.dart';
 import '../parts/message.dart';
 import '../parts/modal.dart';
 import '../parts/nav_bar.dart';
+import '../parts/pagination.dart';
 import '../parts/picker.dart';
 import '../parts/popover.dart';
 import '../parts/popup.dart';
 import '../parts/progress.dart';
+import '../parts/rate.dart';
 import '../parts/result.dart';
 import '../parts/segmented.dart';
 import '../parts/select.dart';
 import '../parts/skeleton.dart';
+import '../parts/slider.dart';
 import '../parts/spin.dart';
+import '../parts/statistic.dart';
+import '../parts/steps.dart';
 import '../parts/swipe_action.dart';
 import '../parts/tab_bar.dart';
+import '../parts/table.dart';
 import '../parts/tabs.dart';
 import '../parts/tag.dart';
+import '../parts/timeline.dart';
 import '../parts/tooltip.dart';
+import '../parts/tree.dart';
 import 'colors.dart';
 import 'metrics.dart';
 import 'resolve.dart';
@@ -109,6 +117,15 @@ class AntThemeData with Diagnosticable {
     this.collapseStyle,
     this.descriptionsStyle,
     this.calendarStyle,
+    this.sliderStyle,
+    this.rateStyle,
+    this.stepsStyle,
+    this.timelineStyle,
+    this.paginationStyle,
+    this.pageIndicatorStyle,
+    this.statisticStyle,
+    this.tableStyle,
+    this.treeStyle,
   }) : glyphs = glyphs ?? antGlyphs;
 
   /// The light look.
@@ -172,6 +189,15 @@ class AntThemeData with Diagnosticable {
     AntStyle? collapseStyle,
     AntStyle? descriptionsStyle,
     AntStyle? calendarStyle,
+    AntStyle? sliderStyle,
+    AntStyle? rateStyle,
+    AntStyle? stepsStyle,
+    AntStyle? timelineStyle,
+    AntStyle? paginationStyle,
+    AntStyle? pageIndicatorStyle,
+    AntStyle? statisticStyle,
+    AntStyle? tableStyle,
+    AntStyle? treeStyle,
   }) => AntThemeData(
     desktop: _desktop(
       dark: false,
@@ -237,6 +263,15 @@ class AntThemeData with Diagnosticable {
     collapseStyle: collapseStyle,
     descriptionsStyle: descriptionsStyle,
     calendarStyle: calendarStyle,
+    sliderStyle: sliderStyle,
+    rateStyle: rateStyle,
+    stepsStyle: stepsStyle,
+    timelineStyle: timelineStyle,
+    paginationStyle: paginationStyle,
+    pageIndicatorStyle: pageIndicatorStyle,
+    statisticStyle: statisticStyle,
+    tableStyle: tableStyle,
+    treeStyle: treeStyle,
   );
 
   /// The dark look, with the same values to give as [AntThemeData.light].
@@ -291,6 +326,15 @@ class AntThemeData with Diagnosticable {
     AntStyle? collapseStyle,
     AntStyle? descriptionsStyle,
     AntStyle? calendarStyle,
+    AntStyle? sliderStyle,
+    AntStyle? rateStyle,
+    AntStyle? stepsStyle,
+    AntStyle? timelineStyle,
+    AntStyle? paginationStyle,
+    AntStyle? pageIndicatorStyle,
+    AntStyle? statisticStyle,
+    AntStyle? tableStyle,
+    AntStyle? treeStyle,
   }) => AntThemeData(
     desktop: _desktop(
       dark: true,
@@ -356,6 +400,15 @@ class AntThemeData with Diagnosticable {
     collapseStyle: collapseStyle,
     descriptionsStyle: descriptionsStyle,
     calendarStyle: calendarStyle,
+    sliderStyle: sliderStyle,
+    rateStyle: rateStyle,
+    stepsStyle: stepsStyle,
+    timelineStyle: timelineStyle,
+    paginationStyle: paginationStyle,
+    pageIndicatorStyle: pageIndicatorStyle,
+    statisticStyle: statisticStyle,
+    tableStyle: tableStyle,
+    treeStyle: treeStyle,
   );
 
   static AntTokens _desktop({
@@ -553,6 +606,33 @@ class AntThemeData with Diagnosticable {
   /// Every [AntCalendar]'s look.
   final AntStyle? calendarStyle;
 
+  /// Every [AntSlider]'s and [AntRangeSlider]'s look.
+  final AntStyle? sliderStyle;
+
+  /// Every [AntRate]'s look.
+  final AntStyle? rateStyle;
+
+  /// Every [AntSteps]' look.
+  final AntStyle? stepsStyle;
+
+  /// Every [AntTimeline]'s look.
+  final AntStyle? timelineStyle;
+
+  /// Every [AntPagination]'s look.
+  final AntStyle? paginationStyle;
+
+  /// Every [AntPageIndicator]'s look.
+  final AntStyle? pageIndicatorStyle;
+
+  /// Every [AntStatistic]'s look.
+  final AntStyle? statisticStyle;
+
+  /// Every [AntTable]'s and [AntDataTable]'s look.
+  final AntStyle? tableStyle;
+
+  /// Every [AntTree]'s look.
+  final AntStyle? treeStyle;
+
   /// Whether the phone's parts show. [AntTheme.of] always knows.
   bool get isMobile => formFactor == AntFormFactor.mobile;
 
@@ -622,6 +702,15 @@ class AntThemeData with Diagnosticable {
     AntStyle? collapseStyle,
     AntStyle? descriptionsStyle,
     AntStyle? calendarStyle,
+    AntStyle? sliderStyle,
+    AntStyle? rateStyle,
+    AntStyle? stepsStyle,
+    AntStyle? timelineStyle,
+    AntStyle? paginationStyle,
+    AntStyle? pageIndicatorStyle,
+    AntStyle? statisticStyle,
+    AntStyle? tableStyle,
+    AntStyle? treeStyle,
   }) => AntThemeData(
     desktop: desktop ?? this.desktop,
     mobile: mobile ?? this.mobile,
@@ -665,6 +754,15 @@ class AntThemeData with Diagnosticable {
     collapseStyle: collapseStyle ?? this.collapseStyle,
     descriptionsStyle: descriptionsStyle ?? this.descriptionsStyle,
     calendarStyle: calendarStyle ?? this.calendarStyle,
+    sliderStyle: sliderStyle ?? this.sliderStyle,
+    rateStyle: rateStyle ?? this.rateStyle,
+    stepsStyle: stepsStyle ?? this.stepsStyle,
+    timelineStyle: timelineStyle ?? this.timelineStyle,
+    paginationStyle: paginationStyle ?? this.paginationStyle,
+    pageIndicatorStyle: pageIndicatorStyle ?? this.pageIndicatorStyle,
+    statisticStyle: statisticStyle ?? this.statisticStyle,
+    tableStyle: tableStyle ?? this.tableStyle,
+    treeStyle: treeStyle ?? this.treeStyle,
   );
 
   /// Between [a] and [b], for a change of theme that takes a while.
@@ -719,6 +817,15 @@ class AntThemeData with Diagnosticable {
     collapseStyle,
     descriptionsStyle,
     calendarStyle,
+    sliderStyle,
+    rateStyle,
+    stepsStyle,
+    timelineStyle,
+    paginationStyle,
+    pageIndicatorStyle,
+    statisticStyle,
+    tableStyle,
+    treeStyle,
   ];
 
   @override

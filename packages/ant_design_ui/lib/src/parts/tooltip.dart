@@ -155,3 +155,40 @@ class AntTooltip extends StatelessWidget {
       ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
   }
 }
+
+/// The tooltip's dark box round [child], always there: over a slider's handle.
+/// Not exported.
+Widget antBubble(BuildContext context, Widget child) {
+  final part = AntPart(context, [AntTheme.of(context).tooltipStyle], const {});
+  final c = part.colors;
+  final face = AntFace(
+    fill: part.look.backgroundColor ?? c.spotlight,
+    radius: part.corners.base,
+    shadows: AntElevation.floating.shadows(isDark: c.isDark),
+  );
+  return CustomPaint(
+    foregroundPainter: AntArrow(
+      side: RawPopoverSide.above,
+      color: face.fill,
+      leftToRight: true,
+    ),
+    child: part.surface(
+      face,
+      child: Container(
+        constraints: BoxConstraints(
+          minWidth: 28,
+          minHeight: part.metrics.controlHeight,
+        ),
+        padding: EdgeInsets.symmetric(
+          horizontal: part.metrics.xs,
+          vertical: part.metrics.sm / 2,
+        ),
+        child: DefaultTextStyle(
+          style: part.text(part.type.base, part.ink(const Color(0xFFFFFFFF))),
+          textAlign: TextAlign.center,
+          child: child,
+        ),
+      ),
+    ),
+  );
+}

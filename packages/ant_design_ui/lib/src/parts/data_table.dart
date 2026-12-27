@@ -1,0 +1,524 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../icons/icons.dart';
+import '../surface/face.dart';
+import '../surface/surface.dart';
+import '../theme/metrics.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'choices.dart';
+import 'common.dart';
+import 'table.dart';
+
+/// One column of an [AntDataTable].
+///
+/// {@category Data}
+typedef AntDataColumn<R> = RawDataColumn<R>;
+
+/// The rows of an [AntDataTable], how they are sorted, which are chosen and
+/// which page shows.
+///
+/// {@category Data}
+typedef AntDataTableController<R> = RawDataTableController<R>;
+
+/// A table whose rows can be sorted, chosen, opened and paged through.
+///
+/// Arrow keys go through the rows, Space chooses one, Shift chooses up to it. A
+/// row with something inside ([detailBuilder]) opens below it. For the pages
+/// put an [AntPagination] under it.
+///
+/// ```dart
+/// AntDataTable<Project>(
+///   controller: projects,
+///   cellBuilder: (context, project, column) => switch (column.id) {
+///     'name' => Text(project.name),
+///     _ => Text('${project.hours}'),
+///   },
+/// )
+/// ```
+///
+/// {@category Data}
+class AntDataTable<R> extends StatelessWidget {
+  /// The table of what [controller] holds.
+  const AntDataTable({
+    super.key,
+    required this.controller,
+    required this.cellBuilder,
+    this.selectable = true,
+    this.onActivate,
+    this.detailBuilder,
+    this.flexOf,
+    this.size,
+    this.bordered = false,
+    this.selectAllLabel,
+    this.style,
+  });
+
+  /// The rows and the columns.
+  final AntDataTableController<R> controller;
+
+  /// Builds a cell.
+  final Widget Function(BuildContext context, R row, AntDataColumn<R> column)
+  cellBuilder;
+
+  /// Whether rows can be chosen: each has a box before it.
+  final bool selectable;
+
+  /// Called with a row that is opened: a press where rows can't be chosen, a
+  /// double press or Enter where they can.
+  final ValueChanged<R>? onActivate;
+
+  /// Builds what is inside a row; null for a row with nothing inside. The plus
+  /// at the row's start, or the right and left arrow keys, open it below the
+  /// row. The [controller] knows which rows are open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
+
+  /// A column's share of the width; the same for all when null.
+  final int Function(AntDataColumn<R> column)? flexOf;
+
+  /// How much room the cells leave; the most when null, and on a phone the
+  /// middle one.
+  final AntSize? size;
+
+  /// Whether lines stand between the columns and round it all.
+  final bool bordered;
+
+  /// What a screen reader calls the box over all the rows.
+  final String? selectAllLabel;
+
+  /// Its look over [AntThemeData.tableStyle]: the words, the ground, its lines,
+  /// the corner and the padding of a cell.
+  final AntStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, AntTheme.of(context).tableStyle];
+    final look = AntTableLook(
+      AntPart(context, layers, const {}),
+      size,
+      bordered: bordered,
+    );
+    final part = look.part;
+    // Tab goes through the box and the headings, then the rows.
+    Widget table(double? inView) => FocusTraversalGroup(
+      policy: WidgetOrderTraversalPolicy(
+        requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+            ?.requestFocusCallback,
+      ),
+      child: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => RawDataTable<R>(
+          controller: controller,
+          selectable: selectable,
+          onActivate: onActivate,
+          detailBuilder: detailBuilder,
+          viewportWidth: inView,
+          motion: const RawMotion.timed(duration: antMid, curve: antEaseInOut),
+          detailRowBuilder: (context, row, detail, animation) =>
+              _detail(look, detail, animation),
+          mouseCursor: AntPart.cursor(layers),
+          headerRowBuilder: (context, cells) => DecoratedBox(
+            decoration: BoxDecoration(color: look.headFill),
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(border: Border(bottom: look.line)),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (detailBuilder != null)
+                      SizedBox(width: _openWidth(look)),
+                    if (selectable)
+                      SizedBox(
+                        width: _box,
+                        child: Center(
+                          child: AntCheckbox(
+                            value: switch (controller.pageSelection) {
+                              RawDataTableSelection.all => true,
+                              RawDataTableSelection.some => null,
+                              RawDataTableSelection.none => false,
+                            },
+                            tristate: true,
+                            semanticLabel:
+                                selectAllLabel ??
+                                RawWidgetsLocalizations.of(context)
+                                    .selectAllButtonLabel,
+                            onChanged: (_) => controller.togglePage(),
+                          ),
+                        ),
+                      ),
+                    Expanded(child: _across(cells, stretch: true)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          headerBuilder: (context, column, sort, states) =>
+              _heading(look, AntPart(context, layers, states), column, sort),
+          cellBuilder: (context, row, column) => look.divided(
+            isLast: column == controller.columns.last,
+            isHead: false,
+            Padding(
+              padding: look.cell + const EdgeInsets.only(bottom: 1),
+              child: Builder(
+                builder: (context) => look.aligned(
+                  numeric: column.numeric,
+                  style: DefaultTextStyle.of(context).style,
+                  child: cellBuilder(context, row, column),
+                ),
+              ),
+            ),
+          ),
+          rowBuilder: (context, row, cells) => _row(
+            look,
+            AntPart(context, layers, {
+              ...row.states,
+              if (row.selected) WidgetState.selected,
+            }),
+            row,
+            cells,
+          ),
+        ),
+      ),
+    );
+    return look.frame(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final least = _least(context, look);
+          if (box.maxWidth >= least) return table(null);
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(
+              width: least,
+              child: table(part.isMobile ? box.maxWidth : null),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  static const double _box = 32;
+
+  double _openWidth(AntTableLook look) => 16 + 2 * look.part.metrics.base;
+
+  int _flex(AntDataColumn<R> column) => flexOf?.call(column) ?? 1;
+
+  // The least width at which every column has room for its heading, and for a
+  // word or two under it.
+  double _least(BuildContext context, AntTableLook look) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final painter = TextPainter(
+      textDirection: look.part.direction,
+      textScaler: scaler,
+      maxLines: 1,
+    );
+    final all = controller.columns.fold(0, (sum, c) => sum + _flex(c));
+    var least = 0.0;
+    for (final column in controller.columns) {
+      painter
+        ..text = TextSpan(text: column.label, style: look.head)
+        ..layout();
+      final words =
+          painter.width +
+          look.cell.horizontal +
+          1 +
+          (column.sortable ? scaler.scale(18) : 0);
+      final need = math.max(words, scaler.scale(84));
+      least = math.max(least, need * all / _flex(column));
+    }
+    painter.dispose();
+    return least +
+        (selectable ? _box : 0) +
+        (detailBuilder == null ? 0 : _openWidth(look));
+  }
+
+  Widget _across(List<Widget> cells, {bool stretch = false}) => Row(
+    crossAxisAlignment: stretch
+        ? CrossAxisAlignment.stretch
+        : CrossAxisAlignment.center,
+    children: [
+      for (final (i, column) in controller.columns.indexed)
+        Expanded(flex: _flex(column), child: cells[i]),
+    ],
+  );
+
+  Widget _row(
+    AntTableLook look,
+    AntPart part,
+    RawDataRowDetails<R> row,
+    List<Widget> cells,
+  ) {
+    final c = part.colors;
+    final active = part.isHovered || part.isPressed;
+    final Color fill;
+    if (part.isSelected) {
+      fill = active ? c.primary.bgHover : c.primary.bg;
+    } else {
+      fill = c.fillQuaternary.withValues(alpha: active ? null : 0);
+    }
+    final own = part.look.foregroundColor;
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(border: Border(bottom: look.line)),
+      child: AntSurface(
+        face: AntFace(
+          fill: fill,
+          radius: 0,
+          focus: part.isFocused,
+          focusGap: -3,
+        ),
+        child: DefaultTextStyle(
+          style: own == null ? look.words : look.words.copyWith(color: own),
+          child: Row(
+            children: [
+              if (detailBuilder != null)
+                SizedBox(
+                  width: _openWidth(look),
+                  child: switch (row.toggleExpanded) {
+                    null => null,
+                    final toggle => Center(
+                      child: _Plus(isOpen: row.isExpanded, onTap: toggle),
+                    ),
+                  },
+                ),
+              if (selectable)
+                SizedBox(
+                  width: _box,
+                  // The row says that it is chosen, and takes the press: its
+                  // box is for the eye.
+                  child: Center(
+                    child: ExcludeSemantics(
+                      child: antCheckFace(
+                        AntPart(part.context, [
+                          AntTheme.of(part.context).checkboxStyle,
+                        ], const {}),
+                        value: part.isSelected,
+                      ),
+                    ),
+                  ),
+                ),
+              Expanded(child: _across(_tinted(look, part, cells))),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // The column the rows are sorted by has a pale ground.
+  List<Widget> _tinted(AntTableLook look, AntPart part, List<Widget> cells) => [
+    for (final (i, column) in controller.columns.indexed)
+      if (column.id == controller.sortColumn && !part.isSelected)
+        ColoredBox(color: look.headFill, child: cells[i])
+      else
+        cells[i],
+  ];
+
+  Widget _detail(
+    AntTableLook look,
+    Widget detail,
+    Animation<double> animation,
+  ) => SizeTransition(
+    sizeFactor: animation,
+    alignment: Alignment.topCenter,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: look.headFill,
+        border: Border(bottom: look.line),
+      ),
+      child: Padding(
+        padding: look.cell + const EdgeInsets.only(bottom: 1),
+        child: SizedBox(
+          width: double.infinity,
+          child: DefaultTextStyle(style: look.words, child: detail),
+        ),
+      ),
+    ),
+  );
+
+  Widget _heading(
+    AntTableLook look,
+    AntPart part,
+    AntDataColumn<R> column,
+    RawSortDirection? sort,
+  ) {
+    final c = part.colors;
+    final isLast = column == controller.columns.last;
+    final sorted = sort != null;
+    final over = column.sortable && (part.isHovered || part.isPressed);
+    final fill = Color.alphaBlend(c.fillSecondary, c.container);
+    final name = Row(
+      mainAxisAlignment: column.numeric
+          ? MainAxisAlignment.end
+          : MainAxisAlignment.spaceBetween,
+      spacing: 4,
+      children: [
+        Flexible(child: column.labelWidget ?? Text(column.label)),
+        if (column.sortable)
+          _Carets(
+            sort: sort,
+            on: c.primary.base,
+            // Darker as the heading is.
+            off: over ? c.textSecondary : c.textQuaternary,
+          ),
+      ],
+    );
+    return AntSurface(
+      face: AntFace(
+        fill: sorted || over ? fill : fill.withValues(alpha: 0),
+        radius: 0,
+        focus: part.isFocused,
+        focusGap: -3,
+      ),
+      child: look.divided(
+        isLast: isLast || sorted || over,
+        isHead: true,
+        Padding(
+          padding: look.cell + const EdgeInsets.only(bottom: 1),
+          child: DefaultTextStyle(
+            style: look.head,
+            textAlign: column.numeric ? TextAlign.end : TextAlign.start,
+            child: Center(child: name),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(FlagProperty('selectable', value: selectable, ifFalse: 'read only'))
+      ..add(FlagProperty('bordered', value: bordered, ifTrue: 'bordered'))
+      ..add(EnumProperty<AntSize>('size', size, defaultValue: null))
+      ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
+  }
+}
+
+// The two small arrows of a heading: the one it is sorted by is blue.
+class _Carets extends StatelessWidget {
+  const _Carets({required this.sort, required this.on, required this.off});
+
+  final RawSortDirection? sort;
+  final Color on, off;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget caret(AntIconData icon, RawSortDirection way, double y) =>
+        Positioned(
+          top: y,
+          child: AntIcon(
+            icon,
+            size: 12,
+            applyTextScaling: false,
+            color: sort == way ? on : off,
+          ),
+        );
+    return SizedBox(
+      width: 12,
+      height: 20,
+      child: Stack(
+        children: [
+          caret(AntIcons.caretUpFilled, RawSortDirection.ascending, 0),
+          caret(AntIcons.caretDownFilled, RawSortDirection.descending, 8),
+        ],
+      ),
+    );
+  }
+}
+
+// The plus in a box at a row's start, which turns into a minus. The row says
+// whether it is open, and opens by the arrow keys.
+class _Plus extends StatefulWidget {
+  const _Plus({required this.isOpen, required this.onTap});
+
+  final bool isOpen;
+  final VoidCallback onTap;
+
+  @override
+  State<_Plus> createState() => _PlusState();
+}
+
+class _PlusState extends State<_Plus> {
+  bool _over = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = AntPart(context, const [], const {});
+    final c = part.colors;
+    return ExcludeSemantics(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _over = true),
+        onExit: (_) => setState(() => _over = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: Padding(
+            padding: EdgeInsets.all(part.isMobile ? 12 : 4),
+            child: TweenAnimationBuilder<double>(
+              duration: rawReduceMotionOf(context) ? Duration.zero : antSlow,
+              curve: Curves.easeOut,
+              tween: Tween(end: widget.isOpen ? 0 : 1),
+              builder: (context, t, _) => CustomPaint(
+                size: const Size.square(16),
+                painter: _PlusPainter(
+                  up: t,
+                  fill: c.container,
+                  line: _over ? c.link.hover : c.borderSecondary,
+                  ink: _over ? c.link.hover : c.text,
+                  radius: part.corners.sm,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PlusPainter extends CustomPainter {
+  const _PlusPainter({
+    required this.up,
+    required this.fill,
+    required this.line,
+    required this.ink,
+    required this.radius,
+  });
+
+  final double up, radius;
+  final Color fill, line, ink;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    );
+    final sign = Paint()..color = ink;
+    canvas
+      ..drawRRect(box, Paint()..color = line)
+      ..drawRRect(box.deflate(1), Paint()..color = fill)
+      ..translate(size.width / 2, size.height / 2);
+    final bar = Rect.fromCenter(center: Offset.zero, width: 9, height: 1);
+    canvas
+      ..drawRect(bar, sign)
+      ..rotate(math.pi / 2 * up)
+      ..drawRect(bar, sign);
+  }
+
+  @override
+  bool shouldRepaint(_PlusPainter old) =>
+      old.up != up ||
+      old.fill != fill ||
+      old.line != line ||
+      old.ink != ink ||
+      old.radius != radius;
+}
