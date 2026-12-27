@@ -87,15 +87,14 @@ void main() {
           for (final check in [
             DesignOverflowCheck(label: label),
             DesignWordBreakCheck(label: label),
-            // Only a slide's knob takes the pointer, in the slide's own node.
-            if (name != 'slide to confirm') DesignTapTargetCheck(label: label),
+            DesignTapTargetCheck(label: label),
             DesignControlNodesCheck(label: label),
             DesignCheckableCheck(label: label),
             DesignTextFieldNameCheck(label: label),
             DesignFieldSemanticsCheck(label: label),
             if (_help[name] case final words?)
               DesignFieldWordsCheck(label: label, words: words),
-            if (name != 'slide to confirm') DesignCursorCheck(label: label),
+            DesignCursorCheck(label: label),
           ]) {
             expect(await tester.runDesignCheck(check), hasNoDesignProblems);
           }
@@ -139,6 +138,7 @@ void main() {
             'slider',
             'range slider',
             'reorderable list',
+            'slide to confirm',
             'split view',
           }.contains(name))
             DesignDragCursorCheck(label: label),

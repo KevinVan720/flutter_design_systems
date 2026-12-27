@@ -655,17 +655,54 @@ Axis _axisOf(RenderBox box, RenderSliver? list, {MouseCursor? cursor}) {
 
   visit(box);
   if (scrolls case final axis?) return axis;
+  if (_heardAxis(box) case final axis?) return axis;
   final r = _global(box);
   return r.width >= 2 * r.height ? Axis.horizontal : Axis.vertical;
 }
 
+// The one way the gesture detectors in [box] hear a drag, as a slide's knob
+// does (read from the widgets, in a debug build); null where none does, or
+// both ways, or what is dragged there scrolls.
+Axis? _heardAxis(RenderBox box) {
+  final heard = <Axis>{};
+  var scrolls = false;
+  void visit(RenderObject n) {
+    if (n is RenderListWheelViewport || n is RenderViewportBase) scrolls = true;
+    final creator = n is RenderPointerListener ? n.debugCreator : null;
+    if (creator is DebugCreator) {
+      var depth = 0;
+      creator.element.visitAncestorElements((e) {
+        final w = e.widget;
+        if (w is! RawGestureDetector) return ++depth < 3;
+        for (final gesture in w.gestures.keys) {
+          if (gesture == HorizontalDragGestureRecognizer ||
+              gesture == PanGestureRecognizer) {
+            heard.add(Axis.horizontal);
+          }
+          if (gesture == VerticalDragGestureRecognizer ||
+              gesture == PanGestureRecognizer) {
+            heard.add(Axis.vertical);
+          }
+        }
+        return false;
+      });
+    }
+    n.visitChildren(visit);
+  }
+
+  visit(box);
+  return heard.length == 1 && !scrolls ? heard.single : null;
+}
+
 // The room a whole part's drag stays in: a narrow part's (a divider's)
-// split, the nearest box round it at least three times as long along
-// [axis]; else the part.
+// split or a knob's track, the nearest box round it at least three times as
+// long along [axis]; else the part.
 Rect _roomOf(RenderBox box, Axis axis, Rect screen) {
   final own = _global(box);
   double along(Rect r) => axis == Axis.horizontal ? r.width : r.height;
-  if (along(own) >= 48) return own;
+  final knob =
+      _heardAxis(box) == axis && own.longestSide < 2 * own.shortestSide;
+  if (along(own) >= 48 && !knob) return own;
   for (RenderObject? up = box.parent; up != null; up = up.parent) {
     if (up is! RenderBox || !up.hasSize) continue;
     final r = _global(up);

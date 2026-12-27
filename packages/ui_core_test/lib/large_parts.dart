@@ -25,12 +25,16 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'src/checks.dart';
+import 'src/internal/drawn_pixels.dart';
 
 /// A design system's large parts, each as a test asks for it; a part it has
 /// not, null, is not tested.
@@ -331,6 +335,54 @@ class _Tests {
       await tester.pump(const Duration(milliseconds: 500));
       expect(count, 1);
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('slide to confirm: a press on the track shows the knob, and a '
+        'mouse sees what takes it', (tester) async {
+      sized(tester, const Size(402, 800));
+      final semantics = tester.ensureSemantics();
+      var count = 0;
+      final shot = GlobalKey();
+      final widget = page(
+        RepaintBoundary(key: shot, child: build('Slide to pay', () => count++)),
+      );
+      for (final check in const [
+        DesignTapTargetCheck(label: 'the slide'),
+        DesignCursorCheck(label: 'the slide'),
+        DesignDragCursorCheck(label: 'the slide'),
+      ]) {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(widget);
+        await tester.pumpAndSettle();
+        expect(await tester.runDesignCheck(check), hasNoDesignProblems);
+      }
+      semantics.dispose();
+      // The last check slid it to its end.
+      count = 0;
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(widget);
+      await tester.pumpAndSettle();
+      Future<List<int>> drawn() async {
+        final pixels = await DrawnPixels.read(
+          shot.currentContext!.findRenderObject()! as RenderRepaintBoundary,
+          1,
+          tester.runAsync,
+        );
+        return pixels.bytes.buffer.asUint8List();
+      }
+
+      final rest = await drawn();
+      await tester.tapAt(tester.getCenter(find.byType(RawSlideToConfirm)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(
+        listEquals(await drawn(), rest),
+        isFalse,
+        reason: 'the track answers a press',
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(count, 0);
     });
 
     testWidgets('slide to confirm: back again after a failure', (tester) async {
