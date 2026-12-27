@@ -8,6 +8,8 @@
 - `suggestion` on `AuroraTextField`: how the text could go on, quieter than what is typed.
 - `AuroraDataTable.detailBuilder`: rows that open.
 - `AuroraMeter.parts`: a meter of several parts, each in its own grey, the one picked lit.
+- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
+  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
 
 ## 0.1.0
 

@@ -409,7 +409,7 @@ class AuroraMonths extends StatelessWidget {
                 face: part.face(face),
                 child: Center(
                   child: Text(
-                    '${day.date.day}',
+                    day.label,
                     style: part.text(
                       part.theme.textTheme.body.copyWith(
                         fontFeatures: const [FontFeature.tabularFigures()],
