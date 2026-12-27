@@ -541,6 +541,8 @@ Future<T?> showGlossSheet<T>({
       motion: theme.motion,
       barrierLabel: words.modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim, 380),
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       semanticLabel: title == null ? null : glossLabelText(title),
       builder: (context, details) => GlossTheme(
         data: theme,
@@ -949,6 +951,8 @@ class GlossSheetPage<T> extends Page<T> {
           .modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim, 300),
       snapSizes: drawer ? null : const [0.88],
+      // Clear of a phone's status bar, however tall its content.
+      useSafeArea: drawer,
       ms: 300,
       builder: (context, details) => scoped(
         _Fade(

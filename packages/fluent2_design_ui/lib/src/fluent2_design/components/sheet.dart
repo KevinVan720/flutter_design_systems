@@ -600,6 +600,8 @@ class Fluent2Sheet extends StatelessWidget {
     }
     return navigator.push(
       RawBottomSheetRoute<T>(
+        // Clear of a phone's status bar.
+        useSafeArea: true,
         motion: const RawMotion.spring(
           dampingRatio: Fluent2Motion.springDamping,
           stiffness: Fluent2Motion.springGentle,
@@ -696,6 +698,8 @@ class Fluent2Sheet extends StatelessWidget {
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
       snapSizes: drawer ? null : const [Fluent2ChromeMetrics.sheetMaxFraction],
+      // Clear of a phone's status bar, however tall its content.
+      useSafeArea: drawer,
       builder: (sheetContext, details) => fluent2BottomSheetPlace(
         maxHeight: most,
         fill: !drawer,

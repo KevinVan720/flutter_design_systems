@@ -29,6 +29,8 @@
   preview. It asked the device alone.
 - A `showGlossActionSheet` with more actions than fit scrolls between its title and Cancel. It ran off the screen, with
   Cancel out of reach and its title behind the clock.
+- A bottom sheet with a long content, over the keyboard, keeps clear of a phone's status bar. Its title went behind the
+  clock.
 
 ## 5.4.0
 

@@ -29,6 +29,8 @@
 - A chart whose points have no labels counts them from 1, not from 0.
 - A `StudioPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in
   a preview. It asked the device alone.
+- A bottom sheet with a long content, over the keyboard, keeps clear of a phone's status bar. Its title went behind the
+  clock.
 
 ## 5.4.0
 

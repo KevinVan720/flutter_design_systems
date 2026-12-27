@@ -637,6 +637,8 @@ Future<T?> showCyberdeckBottomSheet<T>({
   }
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1000),
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
