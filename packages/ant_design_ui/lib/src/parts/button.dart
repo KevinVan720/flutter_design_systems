@@ -11,6 +11,7 @@ import '../theme/palette.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'compact.dart';
 import 'spin.dart';
 
 /// How much an [AntButton] stands out.
@@ -192,20 +193,27 @@ class AntButton extends StatelessWidget {
             ? SystemMouseCursors.basic
             : AntPart.cursor(layers, enabled: press != null),
         builder: (context, states, _) {
-          final part = AntPart(
-            context,
-            layers,
+          AntPart at(Set<WidgetState> states) =>
+              AntPart(context, layers, states, size: size);
+          final part = at(
             loading
                 ? states.difference(const {
                     WidgetState.hovered,
                     WidgetState.pressed,
                   })
                 : states,
-            size: size,
           );
-          final face = part.isMobile ? _phoneFace(part) : _face(part);
+          final face = AntJoint.faceOf(
+            part,
+            part.isMobile ? _phoneFace(part) : _face(part),
+          );
+          // The wave has the colour from before the press.
+          final before = part.isPressed && !part.isMobile
+              ? at(states.difference(const {WidgetState.pressed}))
+              : null;
           final piece = part.surface(
             face,
+            curve: antEaseInOut,
             child: part.isMobile ? _phoneLabel(part) : _label(part),
           );
           return AntPressable(
@@ -214,7 +222,9 @@ class AntButton extends StatelessWidget {
                 : _pale(
                     part,
                     wave.round(
-                      color: _waveColour(part, face),
+                      color: before == null
+                          ? _waveColour(part, face)
+                          : _waveColour(before, _face(before)),
                       corners: part.cornersOf(face),
                       child: piece,
                     ),
@@ -361,7 +371,7 @@ class AntButton extends StatelessWidget {
               duration: rawReduceMotionOf(part.context)
                   ? Duration.zero
                   : antSlow,
-              curve: antEase,
+              curve: antEaseInOut,
               alignment: AlignmentDirectional.centerStart,
               child: waits
                   ? Padding(
@@ -406,6 +416,7 @@ class AntButton extends StatelessWidget {
             icon: part.iconInk(ink),
             iconSize: part.look.iconSize,
             textAlign: TextAlign.center,
+            curve: antEaseInOut,
             child: body,
           ),
         ),

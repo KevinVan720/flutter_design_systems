@@ -632,7 +632,7 @@ class _Fold extends StatelessWidget {
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(end: open ? 1 : 0),
     duration: rawReduceMotionOf(context) ? Duration.zero : antSlow,
-    curve: antEase,
+    curve: antEaseInOut,
     builder: (context, t, _) => CustomPaint(
       size: const Size.square(10),
       painter: _FoldPainter(
@@ -793,7 +793,7 @@ class _BarItemState<T extends Object> extends State<_BarItem<T>> {
                 height: 2,
                 child: AnimatedContainer(
                   duration: still ? Duration.zero : antSlow,
-                  curve: antEase,
+                  curve: antEaseInOut,
                   color: tone.base.withValues(alpha: lit ? null : 0),
                 ),
               ),

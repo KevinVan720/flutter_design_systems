@@ -1,0 +1,157 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../surface/face.dart';
+import '../surface/surface.dart';
+import '../theme/palette.dart';
+import '../theme/shape.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'common.dart';
+import 'opening.dart';
+
+/// A word or two about a control, dark, while a pointer rests on it or the
+/// keyboard's focus is on it. A finger sees it on a long press.
+///
+/// ```dart
+/// AntTooltip(
+///   message: 'Change the words',
+///   child: AntButton.icon(
+///     onPressed: edit,
+///     icon: const AntIcon(AntIcons.editOutlined),
+///     semanticLabel: 'Edit',
+///   ),
+/// )
+/// ```
+///
+/// {@category Overlays}
+class AntTooltip extends StatelessWidget {
+  /// Tells [message] about [child].
+  const AntTooltip({
+    super.key,
+    this.message,
+    this.richMessage,
+    this.placement = AntPlacement.top,
+    this.hue,
+    this.wait = const Duration(milliseconds: 100),
+    this.style,
+    required this.child,
+  }) : assert(
+         message != null || richMessage != null,
+         'A tooltip needs a message or a richMessage.',
+       );
+
+  /// The words; a screen reader says them too.
+  final String? message;
+
+  /// Other content, in place of the words.
+  final Widget? richMessage;
+
+  /// Where it stands; across the control where there is no room.
+  final AntPlacement placement;
+
+  /// Its colour; nearly black when null.
+  final AntHue? hue;
+
+  /// How long a pointer has to rest on the control.
+  final Duration wait;
+
+  /// Its look over [AntThemeData.tooltipStyle]: the box, the words, the corner
+  /// and the padding.
+  final AntStyle? style;
+
+  /// The control.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: RawTooltipPlacement(
+      placement: RawPopoverPlacement(
+        side: antSideOf(placement),
+        align: RawPopoverAlign.center,
+        gap: 12,
+        margin: 8,
+        matchAnchorWidth: false,
+        maxWidth: 250,
+        preferredExtent: 48,
+      ),
+      builder: (context, position) => RawTooltip(
+        semanticsTooltip: message ?? '',
+        hoverDelay: wait,
+        animationStyle: const AnimationStyle(
+          duration: antFast,
+          reverseDuration: antFast,
+          curve: Curves.linear,
+          reverseCurve: Curves.linear,
+        ),
+        positionDelegate: position,
+        tooltipBuilder: _build,
+        child: RawTooltipFocusTrigger(child: child),
+      ),
+    ),
+  );
+
+  Widget _build(BuildContext context, Animation<double> animation) {
+    final part = AntPart(context, [
+      style,
+      AntTheme.of(context).tooltipStyle,
+    ], const {});
+    final c = part.colors;
+    final own = hue;
+    final face = AntFace(
+      fill:
+          part.look.backgroundColor ??
+          (own == null ? c.spotlight : c.hue(own)[6]),
+      radius: part.corners.base,
+      shadows: AntElevation.floating.shadows(isDark: c.isDark),
+    );
+    final at = RawTooltipPlacement.sideOf(context) ?? antSideOf(placement);
+    return AntGrowing(
+      animation: animation,
+      side: at,
+      child: CustomPaint(
+        foregroundPainter: AntArrow(
+          side: at,
+          color: face.fill,
+          leftToRight: part.direction == TextDirection.ltr,
+        ),
+        child: part.surface(
+          face,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: 250,
+              minWidth: 28,
+              minHeight: part.metrics.controlHeight,
+            ),
+            child: Padding(
+              padding: part.padding(
+                EdgeInsets.symmetric(
+                  horizontal: part.metrics.xs,
+                  vertical: part.metrics.sm / 2,
+                ),
+              ),
+              child: DefaultTextStyle(
+                style: part.text(
+                  part.type.base,
+                  part.ink(own == null ? const Color(0xFFFFFFFF) : c.onSolid),
+                ),
+                child: richMessage ?? Text(message!),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('message', message))
+      ..add(EnumProperty<AntPlacement>('placement', placement))
+      ..add(EnumProperty<AntHue>('hue', hue, defaultValue: null))
+      ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
+  }
+}

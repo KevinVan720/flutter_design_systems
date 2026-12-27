@@ -628,7 +628,7 @@ Widget antUnderline(
   final still = rawReduceMotionOf(part.context);
   return AnimatedContainer(
     duration: still ? Duration.zero : antMid,
-    curve: antEase,
+    curve: antEaseInOut,
     foregroundDecoration: BoxDecoration(
       border: Border(
         bottom: BorderSide(

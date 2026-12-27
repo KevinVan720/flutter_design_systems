@@ -263,6 +263,11 @@ Future<void> showAntActionSheet({
       .push<AntAction>(
         RawBottomSheetRoute<AntAction>(
           motion: antPopupMotion,
+          barrierBuilder: antMask(
+            theme.colors.mask,
+            motion: antPopupMotion,
+            phone: true,
+          ),
           barrierColor: theme.colors.mask,
           semanticLabel: semanticLabel,
           coversNavigationBar: true,

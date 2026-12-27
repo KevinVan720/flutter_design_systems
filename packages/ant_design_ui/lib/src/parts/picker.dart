@@ -121,7 +121,11 @@ class AntPicker extends StatelessWidget {
               face: AntFace(
                 fill: ground.withValues(alpha: 0),
                 radius: part.corners.sm,
-                focus: details.states.contains(WidgetState.focused),
+                // A finger that opened it brings no ring.
+                focus:
+                    details.states.contains(WidgetState.focused) &&
+                    FocusManager.instance.highlightMode ==
+                        FocusHighlightMode.traditional,
                 focusGap: -3,
               ),
               child: SizedBox(height: row, width: double.infinity),
@@ -239,7 +243,7 @@ class AntPickerPanel extends StatefulWidget {
   /// Wheels turned to [initial].
   const AntPickerPanel({
     super.key,
-    required this.columns,
+    required this.columnsAt,
     required this.initial,
     required this.title,
     required this.semanticLabel,
@@ -248,8 +252,8 @@ class AntPickerPanel extends StatefulWidget {
     this.style,
   });
 
-  /// The wheels.
-  final List<AntPickerColumn> columns;
+  /// The wheels while they are turned to these rows.
+  final List<AntPickerColumn> Function(List<int> rows) columnsAt;
 
   /// The rows they start at.
   final List<int> initial;
@@ -275,6 +279,15 @@ class AntPickerPanel extends StatefulWidget {
 
 class _AntPickerPanelState extends State<AntPickerPanel> {
   late List<int> _rows = widget.initial;
+
+  // A wheel can have fewer rows after another one turned: a month its days.
+  void _turned(List<int> rows) => setState(() {
+    final columns = widget.columnsAt(rows);
+    _rows = [
+      for (final (i, row) in rows.indexed)
+        math.min(row, columns[i].itemCount - 1),
+    ];
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -341,9 +354,9 @@ class _AntPickerPanelState extends State<AntPickerPanel> {
                       minHeight: 0,
                       maxHeight: double.infinity,
                       child: AntPicker(
-                        columns: widget.columns,
+                        columns: widget.columnsAt(_rows),
                         selection: _rows,
-                        onChanged: (rows) => setState(() => _rows = rows),
+                        onChanged: _turned,
                         visibleItemCount: 9,
                         semanticLabel: widget.semanticLabel,
                         autofocus: true,
@@ -428,7 +441,7 @@ Future<List<int>?> showAntPicker({
 }) => Navigator.of(context, rootNavigator: true).push<List<int>>(
   antPickerRoute(
     context,
-    columns: columns,
+    columnsAt: (_) => columns,
     selection: selection,
     title: title,
     semanticLabel: semanticLabel,
@@ -439,7 +452,7 @@ Future<List<int>?> showAntPicker({
 /// The route of a picker. Not exported.
 Route<List<int>> antPickerRoute(
   BuildContext context, {
-  required List<AntPickerColumn> columns,
+  required List<AntPickerColumn> Function(List<int> rows) columnsAt,
   required List<int> selection,
   Widget? title,
   String? semanticLabel,
@@ -449,6 +462,11 @@ Route<List<int>> antPickerRoute(
   final theme = AntTheme.of(context);
   return RawBottomSheetRoute<List<int>>(
     motion: antPopupMotion,
+    barrierBuilder: antMask(
+      theme.colors.mask,
+      motion: antPopupMotion,
+      phone: true,
+    ),
     barrierColor: theme.colors.mask,
     semanticLabel: semanticLabel,
     coversNavigationBar: true,
@@ -462,7 +480,7 @@ Route<List<int>> antPickerRoute(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
           child: AntPickerPanel(
-            columns: columns,
+            columnsAt: columnsAt,
             initial: selection,
             title: title,
             semanticLabel: semanticLabel,

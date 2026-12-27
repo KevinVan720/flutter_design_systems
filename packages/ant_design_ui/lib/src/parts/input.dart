@@ -12,6 +12,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import 'compact.dart';
 import 'field.dart';
 
 /// A field for text: a white box with a grey line, which turns blue under a
@@ -350,6 +351,7 @@ class AntEntryBox extends StatefulWidget {
     this.count,
     this.onClear,
     this.corners,
+    this.textAlign = TextAlign.start,
   });
 
   /// What the field knows.
@@ -384,6 +386,9 @@ class AntEntryBox extends StatefulWidget {
 
   /// Its corners where they are not its size's: a field joined to a button.
   final BorderRadius? corners;
+
+  /// Where [hintText] stands in it.
+  final TextAlign textAlign;
 
   @override
   State<AntEntryBox> createState() => _AntEntryBoxState();
@@ -441,6 +446,7 @@ class _AntEntryBoxState extends State<AntEntryBox> {
       style,
       hintText: widget.hintText,
       oneLine: !widget.multiline,
+      textAlign: widget.textAlign,
     );
     return part.isMobile
         ? _phone(context, part, style, entry)
@@ -472,7 +478,10 @@ class _AntEntryBoxState extends State<AntEntryBox> {
     final c = part.colors;
     final active = _focused;
     final line = style.fontSize! * style.height!;
-    final face = antFieldFace(part, variant: widget.variant, active: active);
+    final face = AntJoint.faceOf(
+      part,
+      antFieldFace(part, variant: widget.variant, active: active),
+    );
     final corners = widget.corners;
     final count = widget.count;
     final note = style.copyWith(color: c.textTertiary);
@@ -619,6 +628,7 @@ Widget antEntry(
   TextStyle style, {
   required String? hintText,
   required bool oneLine,
+  TextAlign textAlign = TextAlign.start,
 }) => Stack(
   children: [
     if (details.isEmpty && hintText != null)
@@ -627,6 +637,7 @@ Widget antEntry(
           child: Text(
             hintText,
             style: style.copyWith(color: part.colors.textQuaternary),
+            textAlign: textAlign,
             maxLines: oneLine ? 1 : null,
             overflow: TextOverflow.ellipsis,
           ),

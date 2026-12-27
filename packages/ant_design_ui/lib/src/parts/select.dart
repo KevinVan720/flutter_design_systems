@@ -8,6 +8,7 @@ import '../theme/metrics.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'compact.dart';
 import 'dropdown.dart';
 import 'field.dart';
 import 'opening.dart';
@@ -259,7 +260,7 @@ class AntSelect<T extends Object> extends StatelessWidget {
     );
     return antPickerRoute(
       context,
-      columns: [column],
+      columnsAt: (_) => [column],
       selection: [at < 0 ? column.firstEnabled ?? 0 : at],
       title: labelText == null ? null : Text(labelText!),
       semanticLabel: menu.semanticLabel,
@@ -339,10 +340,9 @@ class AntSelect<T extends Object> extends StatelessWidget {
       variant: variant,
       active: active,
       child: part.surface(
-        antFieldFace(
+        AntJoint.faceOf(
           part,
-          variant: variant,
-          active: active,
+          antFieldFace(part, variant: variant, active: active),
         ).copyWith(focus: false),
         ring: false,
         child: ConstrainedBox(

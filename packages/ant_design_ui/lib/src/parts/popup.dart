@@ -134,6 +134,11 @@ Future<T?> showAntPopup<T>({
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       motion: antPopupMotion,
+      barrierBuilder: antMask(
+        theme.colors.mask,
+        motion: antPopupMotion,
+        phone: true,
+      ),
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.mask,
       semanticLabel: semanticLabel,

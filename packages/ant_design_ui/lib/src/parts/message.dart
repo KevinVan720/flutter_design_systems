@@ -11,6 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import 'opening.dart';
 import 'spin.dart';
 import 'status.dart';
 
@@ -79,13 +80,15 @@ class AntMessenger extends StatelessWidget {
       maxVisible: phone ? 1 : 5,
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 24),
       swipeDirection: phone ? DismissDirection.none : DismissDirection.up,
-      motion: const RawMotion.timed(duration: antSlow, curve: Curves.linear),
+      motion: _motion,
       constraints: BoxConstraints(maxWidth: phone ? 204 : 640),
       toastBuilder: (context, details) => _Message(details, style),
       child: child,
     );
   }
 }
+
+const RawMotion _motion = RawMotion.timed(duration: antMid);
 
 class _Message extends StatelessWidget {
   const _Message(this.details, this.style);
@@ -105,17 +108,18 @@ class _Message extends StatelessWidget {
       final AntMessageType own => own,
       _ => AntMessageType.info,
     };
-    final way = details.animation;
     final still = rawReduceMotionOf(context);
     final phone = part.isMobile;
-    return AnimatedBuilder(
-      animation: way,
+    return AntOnTime(
+      animation: details.animation,
+      motion: _motion,
       child: Center(
         heightFactor: 1,
         child: phone ? _large(part, type) : _box(part, type),
       ),
-      builder: (context, child) {
-        final t = antEaseInOutCirc.transform(way.value.clamp(0, 1));
+      builder: (context, seconds, {required closing, child}) {
+        final gone = antAt(seconds, antMid, antEaseInOut);
+        final t = closing ? 1 - gone : gone;
         return Opacity(
           opacity: t,
           child: Transform.translate(

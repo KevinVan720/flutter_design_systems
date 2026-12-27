@@ -4,26 +4,40 @@ import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
 import '../parts/action_sheet.dart';
+import '../parts/alert.dart';
+import '../parts/avatar.dart';
 import '../parts/badge.dart';
+import '../parts/breadcrumb.dart';
 import '../parts/button.dart';
+import '../parts/calendar.dart';
 import '../parts/card.dart';
 import '../parts/choices.dart';
+import '../parts/collapse.dart';
+import '../parts/descriptions.dart';
+import '../parts/divider.dart';
 import '../parts/dropdown.dart';
+import '../parts/empty.dart';
 import '../parts/input.dart';
+import '../parts/link.dart';
 import '../parts/list.dart';
 import '../parts/menu.dart';
 import '../parts/message.dart';
 import '../parts/modal.dart';
 import '../parts/nav_bar.dart';
 import '../parts/picker.dart';
+import '../parts/popover.dart';
 import '../parts/popup.dart';
+import '../parts/progress.dart';
+import '../parts/result.dart';
 import '../parts/segmented.dart';
 import '../parts/select.dart';
+import '../parts/skeleton.dart';
 import '../parts/spin.dart';
 import '../parts/swipe_action.dart';
 import '../parts/tab_bar.dart';
 import '../parts/tabs.dart';
 import '../parts/tag.dart';
+import '../parts/tooltip.dart';
 import 'colors.dart';
 import 'metrics.dart';
 import 'resolve.dart';
@@ -81,6 +95,20 @@ class AntThemeData with Diagnosticable {
     this.actionSheetStyle,
     this.pickerStyle,
     this.swipeActionStyle,
+    this.linkStyle,
+    this.dividerStyle,
+    this.avatarStyle,
+    this.tooltipStyle,
+    this.popoverStyle,
+    this.alertStyle,
+    this.progressStyle,
+    this.skeletonStyle,
+    this.emptyStyle,
+    this.resultStyle,
+    this.breadcrumbStyle,
+    this.collapseStyle,
+    this.descriptionsStyle,
+    this.calendarStyle,
   }) : glyphs = glyphs ?? antGlyphs;
 
   /// The light look.
@@ -130,6 +158,20 @@ class AntThemeData with Diagnosticable {
     AntStyle? actionSheetStyle,
     AntStyle? pickerStyle,
     AntStyle? swipeActionStyle,
+    AntStyle? linkStyle,
+    AntStyle? dividerStyle,
+    AntStyle? avatarStyle,
+    AntStyle? tooltipStyle,
+    AntStyle? popoverStyle,
+    AntStyle? alertStyle,
+    AntStyle? progressStyle,
+    AntStyle? skeletonStyle,
+    AntStyle? emptyStyle,
+    AntStyle? resultStyle,
+    AntStyle? breadcrumbStyle,
+    AntStyle? collapseStyle,
+    AntStyle? descriptionsStyle,
+    AntStyle? calendarStyle,
   }) => AntThemeData(
     desktop: _desktop(
       dark: false,
@@ -181,6 +223,20 @@ class AntThemeData with Diagnosticable {
     actionSheetStyle: actionSheetStyle,
     pickerStyle: pickerStyle,
     swipeActionStyle: swipeActionStyle,
+    linkStyle: linkStyle,
+    dividerStyle: dividerStyle,
+    avatarStyle: avatarStyle,
+    tooltipStyle: tooltipStyle,
+    popoverStyle: popoverStyle,
+    alertStyle: alertStyle,
+    progressStyle: progressStyle,
+    skeletonStyle: skeletonStyle,
+    emptyStyle: emptyStyle,
+    resultStyle: resultStyle,
+    breadcrumbStyle: breadcrumbStyle,
+    collapseStyle: collapseStyle,
+    descriptionsStyle: descriptionsStyle,
+    calendarStyle: calendarStyle,
   );
 
   /// The dark look, with the same values to give as [AntThemeData.light].
@@ -221,6 +277,20 @@ class AntThemeData with Diagnosticable {
     AntStyle? actionSheetStyle,
     AntStyle? pickerStyle,
     AntStyle? swipeActionStyle,
+    AntStyle? linkStyle,
+    AntStyle? dividerStyle,
+    AntStyle? avatarStyle,
+    AntStyle? tooltipStyle,
+    AntStyle? popoverStyle,
+    AntStyle? alertStyle,
+    AntStyle? progressStyle,
+    AntStyle? skeletonStyle,
+    AntStyle? emptyStyle,
+    AntStyle? resultStyle,
+    AntStyle? breadcrumbStyle,
+    AntStyle? collapseStyle,
+    AntStyle? descriptionsStyle,
+    AntStyle? calendarStyle,
   }) => AntThemeData(
     desktop: _desktop(
       dark: true,
@@ -272,6 +342,20 @@ class AntThemeData with Diagnosticable {
     actionSheetStyle: actionSheetStyle,
     pickerStyle: pickerStyle,
     swipeActionStyle: swipeActionStyle,
+    linkStyle: linkStyle,
+    dividerStyle: dividerStyle,
+    avatarStyle: avatarStyle,
+    tooltipStyle: tooltipStyle,
+    popoverStyle: popoverStyle,
+    alertStyle: alertStyle,
+    progressStyle: progressStyle,
+    skeletonStyle: skeletonStyle,
+    emptyStyle: emptyStyle,
+    resultStyle: resultStyle,
+    breadcrumbStyle: breadcrumbStyle,
+    collapseStyle: collapseStyle,
+    descriptionsStyle: descriptionsStyle,
+    calendarStyle: calendarStyle,
   );
 
   static AntTokens _desktop({
@@ -427,6 +511,48 @@ class AntThemeData with Diagnosticable {
   /// Every action's behind an [AntSwipeAction] look.
   final AntStyle? swipeActionStyle;
 
+  /// Every [AntLink]'s look.
+  final AntStyle? linkStyle;
+
+  /// Every [AntDivider]'s look.
+  final AntStyle? dividerStyle;
+
+  /// Every [AntAvatar]'s look.
+  final AntStyle? avatarStyle;
+
+  /// Every [AntTooltip]'s look.
+  final AntStyle? tooltipStyle;
+
+  /// Every [AntPopover]'s look.
+  final AntStyle? popoverStyle;
+
+  /// Every [AntAlert]'s look.
+  final AntStyle? alertStyle;
+
+  /// Every [AntProgress]'s look.
+  final AntStyle? progressStyle;
+
+  /// Every [AntSkeleton]'s look.
+  final AntStyle? skeletonStyle;
+
+  /// Every [AntEmpty]'s look.
+  final AntStyle? emptyStyle;
+
+  /// Every [AntResult]'s look.
+  final AntStyle? resultStyle;
+
+  /// Every [AntBreadcrumb]'s steps look.
+  final AntStyle? breadcrumbStyle;
+
+  /// Every [AntCollapse]'s look.
+  final AntStyle? collapseStyle;
+
+  /// Every [AntDescriptions]' look.
+  final AntStyle? descriptionsStyle;
+
+  /// Every [AntCalendar]'s look.
+  final AntStyle? calendarStyle;
+
   /// Whether the phone's parts show. [AntTheme.of] always knows.
   bool get isMobile => formFactor == AntFormFactor.mobile;
 
@@ -482,6 +608,20 @@ class AntThemeData with Diagnosticable {
     AntStyle? actionSheetStyle,
     AntStyle? pickerStyle,
     AntStyle? swipeActionStyle,
+    AntStyle? linkStyle,
+    AntStyle? dividerStyle,
+    AntStyle? avatarStyle,
+    AntStyle? tooltipStyle,
+    AntStyle? popoverStyle,
+    AntStyle? alertStyle,
+    AntStyle? progressStyle,
+    AntStyle? skeletonStyle,
+    AntStyle? emptyStyle,
+    AntStyle? resultStyle,
+    AntStyle? breadcrumbStyle,
+    AntStyle? collapseStyle,
+    AntStyle? descriptionsStyle,
+    AntStyle? calendarStyle,
   }) => AntThemeData(
     desktop: desktop ?? this.desktop,
     mobile: mobile ?? this.mobile,
@@ -511,6 +651,20 @@ class AntThemeData with Diagnosticable {
     actionSheetStyle: actionSheetStyle ?? this.actionSheetStyle,
     pickerStyle: pickerStyle ?? this.pickerStyle,
     swipeActionStyle: swipeActionStyle ?? this.swipeActionStyle,
+    linkStyle: linkStyle ?? this.linkStyle,
+    dividerStyle: dividerStyle ?? this.dividerStyle,
+    avatarStyle: avatarStyle ?? this.avatarStyle,
+    tooltipStyle: tooltipStyle ?? this.tooltipStyle,
+    popoverStyle: popoverStyle ?? this.popoverStyle,
+    alertStyle: alertStyle ?? this.alertStyle,
+    progressStyle: progressStyle ?? this.progressStyle,
+    skeletonStyle: skeletonStyle ?? this.skeletonStyle,
+    emptyStyle: emptyStyle ?? this.emptyStyle,
+    resultStyle: resultStyle ?? this.resultStyle,
+    breadcrumbStyle: breadcrumbStyle ?? this.breadcrumbStyle,
+    collapseStyle: collapseStyle ?? this.collapseStyle,
+    descriptionsStyle: descriptionsStyle ?? this.descriptionsStyle,
+    calendarStyle: calendarStyle ?? this.calendarStyle,
   );
 
   /// Between [a] and [b], for a change of theme that takes a while.
@@ -551,6 +705,20 @@ class AntThemeData with Diagnosticable {
     actionSheetStyle,
     pickerStyle,
     swipeActionStyle,
+    linkStyle,
+    dividerStyle,
+    avatarStyle,
+    tooltipStyle,
+    popoverStyle,
+    alertStyle,
+    progressStyle,
+    skeletonStyle,
+    emptyStyle,
+    resultStyle,
+    breadcrumbStyle,
+    collapseStyle,
+    descriptionsStyle,
+    calendarStyle,
   ];
 
   @override

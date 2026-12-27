@@ -1,0 +1,528 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../icons/icons.dart';
+import '../icons/marks.dart';
+import '../surface/face.dart';
+import '../surface/surface.dart';
+import '../theme/metrics.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'common.dart';
+import 'field.dart';
+import 'input.dart';
+
+/// What steps an [AntInputNumber] on a computer, beside the keys.
+///
+/// {@category Inputs}
+enum AntNumberControls {
+  /// Two arrows at its end that come with a pointer.
+  arrows,
+
+  /// A minus before the number and a plus after it.
+  sides,
+
+  /// Nothing.
+  none,
+}
+
+/// A field for a number. The arrow keys step it, Page Up and Page Down by
+/// [pageStep], and all of them can be held.
+///
+/// On a phone a minus and a plus stand at its sides, and it is as wide as they
+/// need.
+///
+/// ```dart
+/// AntInputNumber(
+///   labelText: 'Hours',
+///   value: hours,
+///   min: 0,
+///   step: 0.5,
+///   onChanged: (value) => setState(() => hours = value ?? 0),
+/// )
+/// ```
+///
+/// {@category Inputs}
+class AntInputNumber extends StatefulWidget {
+  /// A field at [value].
+  const AntInputNumber({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.min,
+    this.max,
+    this.step = 1,
+    this.pageStep,
+    this.fractionDigits,
+    this.prefix,
+    this.suffix,
+    this.controls = AntNumberControls.arrows,
+    this.size,
+    this.variant,
+    this.labelText,
+    this.hintText,
+    this.helperText,
+    this.errorText,
+    this.required = false,
+    this.semanticLabel,
+    this.semanticFormatterCallback,
+    this.controller,
+    this.focusNode,
+    this.autofocus = false,
+    this.style,
+  });
+
+  /// The number; empty when null.
+  final double? value;
+
+  /// Called with the number as it is taken, null for none; null turns the field
+  /// off.
+  final ValueChanged<double?>? onChanged;
+
+  /// The least it takes.
+  final double? min;
+
+  /// The most it takes.
+  final double? max;
+
+  /// How much one press or an arrow key changes it.
+  final double step;
+
+  /// How much Page Up and Page Down change it; ten steps when null.
+  final double? pageStep;
+
+  /// How many digits stand after the point; as many as the [step] has when
+  /// null.
+  final int? fractionDigits;
+
+  /// What stands before the number and is not part of it, such as a currency.
+  final Widget? prefix;
+
+  /// What stands after it: a unit.
+  final Widget? suffix;
+
+  /// What steps it on a computer.
+  final AntNumberControls controls;
+
+  /// How large it is; its form's size when null, and the middle one outside
+  /// one.
+  final AntSize? size;
+
+  /// How its box looks; as its form says when null.
+  final AntFieldVariant? variant;
+
+  /// Its name, over it.
+  final String? labelText;
+
+  /// What stands in it while it is empty.
+  final String? hintText;
+
+  /// A line of help under it.
+  final String? helperText;
+
+  /// What is wrong, in place of [helperText].
+  final String? errorText;
+
+  /// Whether it has to be filled in.
+  final bool required;
+
+  /// What a screen reader calls it, where no [labelText] shows a name.
+  final String? semanticLabel;
+
+  /// What a screen reader says for a number: "12 hours".
+  final String Function(double value)? semanticFormatterCallback;
+
+  /// Its text; its own when null.
+  final TextEditingController? controller;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
+
+  /// Whether it takes the focus when the page opens.
+  final bool autofocus;
+
+  /// Its look over [AntThemeData.inputStyle].
+  final AntStyle? style;
+
+  @override
+  State<AntInputNumber> createState() => _AntInputNumberState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('value', value))
+      ..add(DoubleProperty('min', min, defaultValue: null))
+      ..add(DoubleProperty('max', max, defaultValue: null))
+      ..add(DoubleProperty('step', step, defaultValue: 1.0))
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<double?>>.has('onChanged', onChanged),
+      )
+      ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
+  }
+}
+
+class _AntInputNumberState extends State<AntInputNumber> {
+  FocusNode? _own;
+  bool _over = false;
+  // The arrow under the pointer: 1 the upper, -1 the lower.
+  int _arrow = 0;
+
+  FocusNode get _focus =>
+      widget.focusNode ?? (_own ??= FocusNode(debugLabel: 'AntInputNumber'));
+
+  @override
+  void dispose() {
+    _own?.dispose();
+    super.dispose();
+  }
+
+  bool get _enabled => widget.onChanged != null;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = AntFormScope.sizeOf(context, widget.size);
+    final variant = AntFormScope.variantOf(context, widget.variant);
+    final layers = [widget.style, AntTheme.of(context).inputStyle];
+    final part = AntPart(context, layers, {
+      if (!_enabled) WidgetState.disabled,
+    }, size: size);
+    final phone = part.isMobile;
+    final sides = phone || widget.controls == AntNumberControls.sides;
+    return antField(
+      group: phone,
+      size: size,
+      labelText: widget.labelText ?? widget.semanticLabel,
+      showsLabel: widget.labelText != null,
+      helperText: widget.helperText,
+      errorText: widget.errorText,
+      required: widget.required,
+      enabled: _enabled,
+      focusNode: _focus,
+      child: RawNumberField(
+        value: widget.value,
+        onChanged: widget.onChanged,
+        min: widget.min,
+        max: widget.max,
+        step: widget.step,
+        pageStep: widget.pageStep,
+        fractionDigits: widget.fractionDigits,
+        controller: widget.controller,
+        focusNode: _focus,
+        autofocus: widget.autofocus,
+        semanticLabel: widget.semanticLabel,
+        semanticFormatterCallback: widget.semanticFormatterCallback,
+        fieldBuilder: (context, field) => _entry(field, layers, size, variant),
+        buttonBuilder: (context, button) {
+          final part = AntPart(context, layers, button.states, size: size);
+          return phone
+              ? _phoneButton(part, isPlus: button.isIncrement)
+              : sides
+              ? _side(part, variant, isPlus: button.isIncrement)
+              : _half(part, isUp: button.isIncrement);
+        },
+        layoutBuilder: (context, field, less, more) => phone
+            ? _phoneRow(part, field, less, more)
+            : _framed(part, variant, field, less, more),
+      ),
+    );
+  }
+
+  Widget _entry(
+    RawNumberFieldDetails field,
+    AntLayers layers,
+    AntSize size,
+    AntFieldVariant variant,
+  ) {
+    final part = AntPart(context, layers, field.states, size: size);
+    final phone = part.isMobile;
+    final sides = phone || widget.controls == AntNumberControls.sides;
+    final style = phone
+        ? part.text(part.type.small, part.ink(part.colors.text))
+        : antEntryStyle(part);
+    return RawTextField(
+      controller: field.controller,
+      focusNode: field.focusNode,
+      keyboardType: field.keyboardType,
+      inputFormatters: field.inputFormatters,
+      onEditingComplete: field.onEditingComplete,
+      enabled: _enabled,
+      hintText: widget.hintText,
+      textAlign: sides ? TextAlign.center : TextAlign.start,
+      style: style,
+      cursorColor: phone ? part.colors.primary.base : style.color!,
+      cursorWidth: phone ? 2 : 1,
+      builder: (context, details) {
+        final entry = antEntry(
+          details,
+          part,
+          style,
+          hintText: widget.hintText,
+          oneLine: true,
+        );
+        if (phone) return entry;
+        final wide = sides ? part.em + 22.0 : 0.0;
+        Widget? aside(Widget? own, {required bool atEnd}) => own == null
+            ? null
+            : !atEnd
+            ? Padding(
+                padding: EdgeInsetsDirectional.only(start: wide),
+                child: own,
+              )
+            : ListenableBuilder(
+                listenable: _focus,
+                // The unit makes room for the arrows.
+                builder: (context, child) => AnimatedPadding(
+                  duration: rawReduceMotionOf(context) ? Duration.zero : antMid,
+                  padding: EdgeInsetsDirectional.only(
+                    end: sides
+                        ? wide
+                        : _showsArrows
+                        ? 22
+                        : 0,
+                  ),
+                  child: child,
+                ),
+                child: own,
+              );
+        return AntEntryBox(
+          details: details,
+          layers: layers,
+          size: size,
+          variant: variant,
+          hintText: widget.hintText,
+          prefix:
+              aside(widget.prefix, atEnd: false) ??
+              (sides ? SizedBox(width: wide - 4) : null),
+          suffix:
+              aside(widget.suffix, atEnd: true) ??
+              (sides ? SizedBox(width: wide - 4) : null),
+          textAlign: sides ? TextAlign.center : TextAlign.start,
+        );
+      },
+    );
+  }
+
+  bool get _showsArrows =>
+      _enabled && _over && widget.controls == AntNumberControls.arrows;
+
+  Widget _framed(
+    AntPart part,
+    AntFieldVariant variant,
+    Widget field,
+    Widget less,
+    Widget more,
+  ) {
+    if (widget.controls == AntNumberControls.none || !_enabled) return field;
+    final edge = variant == AntFieldVariant.borderless ? 0.0 : 1.0;
+    final round = Radius.circular(
+      variant == AntFieldVariant.underlined ? 0 : part.radius - edge,
+    );
+    Widget clipped(Widget child, {required bool start, required bool end}) =>
+        ClipRRect(
+          borderRadius: BorderRadiusDirectional.horizontal(
+            start: start ? round : Radius.zero,
+            end: end ? round : Radius.zero,
+          ).resolve(part.direction),
+          child: child,
+        );
+    if (widget.controls == AntNumberControls.sides) {
+      return Stack(
+        children: [
+          field,
+          PositionedDirectional(
+            start: edge,
+            top: edge,
+            bottom: edge,
+            child: clipped(less, start: true, end: false),
+          ),
+          PositionedDirectional(
+            end: edge,
+            top: edge,
+            bottom: edge,
+            child: clipped(more, start: false, end: true),
+          ),
+        ],
+      );
+    }
+    final c = part.colors;
+    final time = rawReduceMotionOf(context) ? Duration.zero : antMid;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _over = true),
+      onExit: (_) => setState(() => _over = false),
+      child: ListenableBuilder(
+        listenable: _focus,
+        builder: (context, _) => Stack(
+          children: [
+            field,
+            PositionedDirectional(
+              end: edge,
+              top: edge,
+              bottom: edge,
+              child: clipped(
+                start: false,
+                end: true,
+                AnimatedOpacity(
+                  duration: time,
+                  opacity: _showsArrows ? 1 : 0,
+                  child: AnimatedContainer(
+                    duration: time,
+                    width: _showsArrows ? 22 : 0,
+                    decoration: BoxDecoration(
+                      color:
+                          variant == AntFieldVariant.filled && !_focus.hasFocus
+                          ? Color.alphaBlend(c.fillSecondary, c.container)
+                          : c.container,
+                      border: BorderDirectional(
+                        start: BorderSide(color: c.border),
+                      ),
+                    ),
+                    child: TweenAnimationBuilder<double>(
+                      duration: time,
+                      // The one under the pointer is the larger.
+                      tween: Tween(end: 0.5 + _arrow * 0.1),
+                      builder: (context, share, _) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            flex: (share * 1000).round(),
+                            child: _watched(1, more),
+                          ),
+                          AntHairline(color: c.border),
+                          Expanded(
+                            flex: ((1 - share) * 1000).round(),
+                            child: _watched(-1, less),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _watched(int which, Widget child) => MouseRegion(
+    onEnter: (_) => setState(() => _arrow = which),
+    onExit: (_) => setState(() {
+      if (_arrow == which) _arrow = 0;
+    }),
+    child: child,
+  );
+
+  Color _signInk(AntPart part, Color rest) => part.isDisabled
+      ? part.colors.textQuaternary
+      : part.isHovered || part.isPressed
+      ? part.colors.primary.base
+      : rest;
+
+  Widget _half(AntPart part, {required bool isUp}) => ColoredBox(
+    color: part.isPressed && !part.isDisabled
+        ? part.colors.fillQuaternary
+        : part.colors.fillQuaternary.withValues(alpha: 0),
+    child: Center(
+      child: AntIcon(
+        isUp ? AntIcons.upOutlined : AntIcons.downOutlined,
+        size: 7,
+        color: _signInk(part, part.colors.textTertiary),
+      ),
+    ),
+  );
+
+  Widget _side(AntPart part, AntFieldVariant variant, {required bool isPlus}) {
+    final line = BorderSide(color: part.colors.border);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: part.isPressed && !part.isDisabled
+            ? part.colors.fillQuaternary
+            : null,
+        border: isPlus
+            ? BorderDirectional(start: line)
+            : BorderDirectional(end: line),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 11),
+        child: Center(
+          widthFactor: 1,
+          child: AntIcon(
+            isPlus ? AntIcons.plusOutlined : AntIcons.minusOutlined,
+            size: part.em,
+            color: _signInk(part, part.inkOwn),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _phoneRow(AntPart part, Widget field, Widget less, Widget more) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final words = part.type.base;
+    Widget aside(Widget child) => DefaultTextStyle.merge(
+      style: words.copyWith(color: part.colors.textTertiary),
+      child: child,
+    );
+    final before = widget.prefix, after = widget.suffix;
+    return antPale(
+      part,
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          if (before != null) aside(before),
+          AntSurface(
+            face: part.face(const AntFace(radius: 2)),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 2,
+                children: [
+                  less,
+                  Container(
+                    width: scaler.scale(40),
+                    height: scaler.scale(28),
+                    color: part.colors.fillTertiary,
+                    child: Center(child: field),
+                  ),
+                  more,
+                ],
+              ),
+            ),
+          ),
+          if (after != null) aside(after),
+        ],
+      ),
+    );
+  }
+
+  Widget _phoneButton(AntPart part, {required bool isPlus}) {
+    final c = part.colors;
+    final high = MediaQuery.textScalerOf(context).scale(28);
+    return SizedBox(
+      width: high,
+      height: high,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ColoredBox(
+              color: c.fillTertiary,
+              child: AntIcon(
+                isPlus ? AntMarks.add : AntMarks.minus,
+                size: 15,
+                color: part.isDisabled ? c.textQuaternary : c.primary.base,
+              ),
+            ),
+          ),
+          if (part.isPressed && !part.isDisabled)
+            const Positioned.fill(child: ColoredBox(color: antVeil)),
+        ],
+      ),
+    );
+  }
+}

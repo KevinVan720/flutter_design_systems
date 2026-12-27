@@ -119,7 +119,7 @@ class _RenderRing extends RenderProxyBox {
     if (t >= 1) return;
     final double grown, seen;
     if (_ring.quick) {
-      grown = seen = antEase.transform(t);
+      grown = seen = antEaseInOut.transform(t);
     } else {
       // The ring is out after 0.4 s, and gone after 2.
       grown = antEaseOutCirc.transform((t * 5).clamp(0, 1));

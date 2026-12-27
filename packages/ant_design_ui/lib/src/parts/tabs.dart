@@ -164,7 +164,7 @@ class _AntTabsState extends State<AntTabs> {
       if (jump || rawReduceMotionOf(context)) {
         _scroll.jumpTo(to);
       } else {
-        _scroll.animateTo(to, duration: antSlow, curve: antEase);
+        _scroll.animateTo(to, duration: antSlow, curve: Curves.ease);
       }
     });
   }
@@ -206,6 +206,8 @@ class _AntTabsState extends State<AntTabs> {
           index: widget.selectedIndex,
           fill: phone ? least : 0,
           inset: phone ? 12 : 0,
+          curve: Curves.ease,
+          springs: phone,
           gap: phone
               ? 0
               : cards
@@ -510,6 +512,7 @@ class _Tab extends StatelessWidget {
             focusGap: -3,
           ),
           duration: antSlow,
+          curve: antEaseInOut,
           child: Padding(padding: const EdgeInsets.all(1), child: body),
         ),
       );

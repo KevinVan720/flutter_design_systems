@@ -155,11 +155,13 @@ class AntPart {
   Widget surface(
     AntFace own, {
     Duration duration = antMid,
+    Curve curve = Curves.ease,
     bool ring = true,
     Widget? child,
   }) => AntSurface(
     face: face(own, ring: ring),
     duration: duration,
+    curve: curve,
     child: child,
   );
 }
@@ -191,6 +193,7 @@ class AntWords extends StatefulWidget {
     this.maxLines,
     this.textAlign,
     this.duration = antMid,
+    this.curve = Curves.ease,
     required this.child,
   });
 
@@ -211,6 +214,9 @@ class AntWords extends StatefulWidget {
 
   /// How long a change takes.
   final Duration duration;
+
+  /// How it goes.
+  final Curve curve;
 
   /// The words.
   final Widget child;
@@ -237,7 +243,7 @@ class _AntWordsState extends State<AntWords> {
               RawMotionScope.of(context) == RawMotionMode.off
           ? Duration.zero
           : widget.duration,
-      curve: antEase,
+      curve: widget.curve,
       style: widget.style,
       maxLines: maxLines,
       textAlign: widget.textAlign,

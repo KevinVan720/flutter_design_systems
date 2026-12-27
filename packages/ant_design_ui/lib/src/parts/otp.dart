@@ -1,0 +1,384 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../theme/metrics.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'common.dart';
+import 'field.dart';
+
+/// The code of an [AntOtp], to read or to set.
+///
+/// {@category Inputs}
+typedef AntOtpController = RawOtpController;
+
+/// A field for a code that was sent: a box for each character. On a phone they
+/// are the cells of one box.
+///
+/// The keyboard's code from a message fills it at once, and so does a paste.
+///
+/// ```dart
+/// AntOtp(labelText: 'Code from your mail', onCompleted: check)
+/// ```
+///
+/// {@category Inputs}
+class AntOtp extends StatelessWidget {
+  /// A field for [length] characters.
+  const AntOtp({
+    super.key,
+    this.length = 6,
+    this.controller,
+    this.focusNode,
+    this.onChanged,
+    this.onCompleted,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.semanticLabel,
+    this.obscureText = false,
+    this.enabled = true,
+    this.autofocus = false,
+    this.size,
+    this.variant,
+    this.style,
+  });
+
+  /// How many characters the code has.
+  final int length;
+
+  /// Its text; its own when null.
+  final AntOtpController? controller;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
+
+  /// Called with the code so far as it changes.
+  final ValueChanged<String>? onChanged;
+
+  /// Called with the code once it is whole.
+  final ValueChanged<String>? onCompleted;
+
+  /// Its name, over it.
+  final String? labelText;
+
+  /// A line of help under it.
+  final String? helperText;
+
+  /// What is wrong, in place of [helperText].
+  final String? errorText;
+
+  /// What a screen reader calls it, where no [labelText] shows a name.
+  final String? semanticLabel;
+
+  /// Whether dots stand for the characters.
+  final bool obscureText;
+
+  /// Whether it can be used.
+  final bool enabled;
+
+  /// Whether it takes the focus when the page opens.
+  final bool autofocus;
+
+  /// How large it is on a computer; its form's size when null, and the middle
+  /// one outside one.
+  final AntSize? size;
+
+  /// How its boxes look; as its form says when null.
+  final AntFieldVariant? variant;
+
+  /// Its look over [AntThemeData.inputStyle]: the boxes, their lines, the
+  /// characters and the corner.
+  final AntStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, AntTheme.of(context).inputStyle];
+    final size = AntFormScope.sizeOf(context, this.size);
+    final box = AntFormScope.variantOf(context, variant);
+    final wrong = errorText != null;
+    final part = AntPart(context, layers, const {}, size: size);
+    final phone = part.isMobile;
+    return antField(
+      group: true,
+      size: size,
+      labelText: labelText,
+      helperText: helperText,
+      errorText: errorText,
+      enabled: enabled,
+      focusNode: focusNode,
+      child: LayoutBuilder(
+        builder: (context, room) {
+          final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+          final gap = phone ? 0.0 : part.metrics.xs;
+          final side = (phone ? 40 : part.height) * scale;
+          final own = phone
+              ? side
+              : part.em * 0.93 * scale +
+                    2 +
+                    switch (part.size) {
+                      AntSize.small => 4,
+                      AntSize.middle => 8,
+                      AntSize.large => 16,
+                    };
+          // The boxes grow narrower to fit; a phone's have a line round all.
+          final most =
+              (room.maxWidth - (phone ? 2 : gap * (length - 1))) / length;
+          final wide = most < own ? most : own;
+          return RawOtpField(
+            length: length,
+            controller: controller,
+            focusNode: focusNode,
+            onChanged: onChanged,
+            onCompleted: onCompleted,
+            enabled: enabled,
+            isError: wrong,
+            obscureText: obscureText,
+            autofocus: autofocus,
+            semanticLabel: semanticLabel ?? labelText,
+            // A code is read from left to right in every language.
+            textDirection: TextDirection.ltr,
+            layoutBuilder: (context, slots) => Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: gap,
+              children: slots,
+            ),
+            slotBuilder: (context, slot) => phone
+                ? _cell(context, layers, slot, Size(wide, side))
+                : _slot(context, layers, slot, Size(wide, side), size, box),
+          );
+        },
+      ),
+    );
+  }
+
+  AntPart _part(
+    BuildContext context,
+    AntLayers layers,
+    RawOtpSlot slot,
+    AntSize size,
+  ) => AntPart(context, layers, {
+    if (slot.active && slot.focused) WidgetState.focused,
+    if (slot.hovered) WidgetState.hovered,
+    if (slot.isError) WidgetState.error,
+    if (!slot.enabled) WidgetState.disabled,
+  }, size: size);
+
+  Widget _slot(
+    BuildContext context,
+    AntLayers layers,
+    RawOtpSlot slot,
+    Size room,
+    AntSize size,
+    AntFieldVariant variant,
+  ) {
+    final part = _part(context, layers, slot, size);
+    final active = part.isFocused && !part.isDisabled;
+    final style = part.text(part.words, part.ink(part.inkOwn));
+    return antUnderline(
+      part,
+      variant: variant,
+      active: active,
+      child: part.surface(
+        antFieldFace(part, variant: variant, active: active),
+        ring: false,
+        child: SizedBox.fromSize(
+          size: room,
+          child: Center(
+            child: slot.filled
+                ? Text(
+                    slot.obscured ? '•' : slot.character,
+                    maxLines: 1,
+                    style: style,
+                  )
+                : active
+                ? _Caret(color: style.color!, width: 1, height: style.fontSize!)
+                : null,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // One cell of the phone's box: the line round them all is each one's share.
+  Widget _cell(
+    BuildContext context,
+    AntLayers layers,
+    RawOtpSlot slot,
+    Size room,
+  ) {
+    final part = _part(context, layers, slot, AntSize.middle);
+    final c = part.colors;
+    final first = slot.index == 0, last = slot.index == length - 1;
+    final radius = part.look.borderRadius?.resolve(TextDirection.ltr);
+    final line = BorderSide(
+      color:
+          part.look.sideColor ??
+          (part.isError
+              ? c.error.base
+              : slot.focused && slot.enabled
+              ? c.primary.base
+              : c.border),
+    );
+    final inner = BorderSide(color: part.look.sideColor ?? c.border);
+    final style = part.text(
+      part.type.large.copyWith(fontSize: 18, height: 1),
+      part.ink(c.text),
+    );
+    return antPale(
+      part,
+      CustomPaint(
+        foregroundPainter: _Cell(
+          line: line,
+          inner: inner,
+          first: first,
+          last: last,
+          corners: BorderRadius.horizontal(
+            left: first ? radius?.topLeft ?? _round : Radius.zero,
+            right: last ? radius?.topRight ?? _round : Radius.zero,
+          ),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.horizontal(
+            left: first ? _round : Radius.zero,
+            right: last ? _round : Radius.zero,
+          ),
+          child: ColoredBox(
+            color: part.look.backgroundColor ?? c.container,
+            child: Container(
+              width: room.width + (first ? 1 : 0) + (last ? 1 : 0),
+              height: room.height + 2,
+              padding: EdgeInsets.only(
+                left: first ? 1 : 0,
+                right: last ? 1 : 0,
+              ),
+              child: Center(
+                child: slot.filled
+                    ? slot.obscured
+                          ? DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: style.color,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const SizedBox.square(dimension: 10),
+                            )
+                          : Text(slot.character, maxLines: 1, style: style)
+                    : part.isFocused
+                    ? _Caret(
+                        color: c.primary.base,
+                        width: 2,
+                        height: style.fontSize! * 1.1,
+                      )
+                    : null,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static const Radius _round = Radius.circular(8);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('length', length))
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
+      ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
+  }
+}
+
+class _Cell extends CustomPainter {
+  const _Cell({
+    required this.line,
+    required this.inner,
+    required this.first,
+    required this.last,
+    required this.corners,
+  });
+
+  final BorderSide line, inner;
+  final bool first, last;
+  final BorderRadius corners;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // The outline of all, seen through this cell.
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size);
+    final whole = Rect.fromLTRB(
+      first ? 0 : -8,
+      0,
+      last ? size.width : size.width + 8,
+      size.height,
+    );
+    canvas.drawRRect(
+      corners.toRRect(whole).deflate(line.width / 2),
+      line.toPaint(),
+    );
+    if (!last) {
+      canvas.drawRect(
+        Rect.fromLTWH(size.width - 1, 1, 1, size.height - 2),
+        Paint()..color = inner.color,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_Cell old) =>
+      old.line != line ||
+      old.inner != inner ||
+      old.first != first ||
+      old.last != last ||
+      old.corners != corners;
+}
+
+// The text cursor of an empty box.
+class _Caret extends StatefulWidget {
+  const _Caret({
+    required this.color,
+    required this.width,
+    required this.height,
+  });
+
+  final Color color;
+  final double width, height;
+
+  @override
+  State<_Caret> createState() => _CaretState();
+}
+
+class _CaretState extends State<_Caret> {
+  Timer? _timer;
+  bool _shows = true;
+
+  @override
+  void initState() {
+    super.initState();
+    if (EditableText.debugDeterministicCursor) return;
+    _timer = Timer.periodic(
+      const Duration(milliseconds: 500),
+      (_) => setState(() => _shows = !_shows),
+    );
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: widget.width,
+    height: widget.height,
+    child: _shows ? ColoredBox(color: widget.color) : null,
+  );
+}

@@ -685,16 +685,16 @@ class _Zoom extends StatelessWidget {
     final still = rawReduceMotionOf(context);
     final phone = AntTheme.of(context).isMobile;
     final middle = MediaQuery.sizeOf(context).center(Offset.zero);
-    return AnimatedBuilder(
+    return AntOnTime(
       animation: animation,
-      child: child,
-      builder: (context, child) {
-        final way = animation.value.clamp(0.0, 1.0);
+      motion: phone ? antPhoneDialogMotion : antModalMotion,
+      closeMotion: phone ? null : antModalExit,
+      builder: (context, seconds, {required closing, child}) {
         final t = phone
-            ? way
-            : animation.status == AnimationStatus.reverse
-            ? 1 - antEaseInOutCirc.transform(1 - way)
-            : antEaseOutCirc.transform(way);
+            ? animation.value.clamp(0.0, 1.0)
+            : closing
+            ? 1 - antAt(seconds, antMid, antEaseInOutCirc)
+            : antAt(seconds, antSlow, antEaseOutCirc);
         final least = phone ? 0.8 : 0.2;
         return Opacity(
           opacity: t,
@@ -705,6 +705,7 @@ class _Zoom extends StatelessWidget {
           ),
         );
       },
+      child: child,
     );
   }
 }
@@ -752,6 +753,11 @@ Future<T?> _raise<T>(
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       motion: antPopupMotion,
+      barrierBuilder: antMask(
+        theme.colors.mask,
+        motion: antPopupMotion,
+        phone: true,
+      ),
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.mask,
       semanticLabel: semanticLabel,
@@ -780,10 +786,14 @@ Future<T?> _push<T>(
   final from = AntPressPlace.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
-      motion: theme.isMobile
-          ? const RawMotion.spring(dampingRatio: 0.88, stiffness: 200)
-          : antModalMotion,
-      closeMotion: antModalExit,
+      motion: theme.isMobile ? antPhoneDialogMotion : antModalMotion,
+      closeMotion: theme.isMobile ? null : antModalExit,
+      barrierBuilder: antMask(
+        theme.colors.mask,
+        motion: theme.isMobile ? antPhoneDialogMotion : antModalMotion,
+        closeMotion: theme.isMobile ? null : antModalExit,
+        phone: theme.isMobile,
+      ),
       isAlert: isAlert,
       semanticLabel: semanticLabel,
       barrierDismissible: barrierDismissible,

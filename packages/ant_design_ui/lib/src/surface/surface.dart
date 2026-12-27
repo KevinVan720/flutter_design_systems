@@ -8,8 +8,8 @@ import '../theme/colors.dart';
 import '../theme/theme.dart';
 import 'face.dart';
 
-/// How Ant Design's states change: slow at both ends.
-const Curve antEase = Cubic(0.645, 0.045, 0.355, 1);
+/// How a button's colours change, and what slides or unfolds: slow at both ends.
+const Curve antEaseInOut = Cubic(0.645, 0.045, 0.355, 1);
 
 /// How a piece comes to rest: fast at first, then for long.
 const Curve antEaseOutCirc = Cubic(0.08, 0.82, 0.17, 1);
@@ -57,6 +57,7 @@ class AntSurface extends StatefulWidget {
     super.key,
     required this.face,
     this.duration = antMid,
+    this.curve = Curves.ease,
     this.child,
   });
 
@@ -65,6 +66,9 @@ class AntSurface extends StatefulWidget {
 
   /// How long a change takes.
   final Duration duration;
+
+  /// How a change goes.
+  final Curve curve;
 
   /// What stands on it.
   final Widget? child;
@@ -110,7 +114,11 @@ class _AntSurfaceState extends State<AntSurface>
       _clock?.value = 1;
       return;
     }
-    _from = AntFace.lerp(_from, _to, antEase.transform(_clock?.value ?? 1));
+    _from = AntFace.lerp(
+      _from,
+      _to,
+      widget.curve.transform(_clock?.value ?? 1),
+    );
     _to = widget.face;
     (_clock ??= AnimationController(vsync: this))
       ..duration = widget.duration
@@ -128,6 +136,7 @@ class _AntSurfaceState extends State<AntSurface>
     from: _from,
     to: _to,
     clock: _clock,
+    curve: widget.curve,
     ring: AntTheme.of(context).colors.primary.border,
     child: widget.child,
   );
@@ -138,12 +147,14 @@ class _Piece extends SingleChildRenderObjectWidget {
     required this.from,
     required this.to,
     required this.clock,
+    required this.curve,
     required this.ring,
     super.child,
   });
 
   final AntFace from, to;
   final Animation<double>? clock;
+  final Curve curve;
   final Color ring;
 
   @override
@@ -182,7 +193,7 @@ class RenderAntSurface extends RenderProxyBox {
   AntFace get face => AntFace.lerp(
     _piece.from,
     _piece.to,
-    antEase.transform(_piece.clock?.value ?? 1),
+    _piece.curve.transform(_piece.clock?.value ?? 1),
   );
 
   @override

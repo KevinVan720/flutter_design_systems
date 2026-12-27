@@ -15,6 +15,7 @@ import '../theme/metrics.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'compact.dart';
 import 'field.dart';
 import 'spin.dart';
 
@@ -542,7 +543,39 @@ class AntRadioGroup<T> extends StatelessWidget {
     this.errorText,
     this.semanticLabel,
     this.style,
-  });
+  }) : _buttons = false,
+       solid = false,
+       size = null;
+
+  /// The choices as buttons joined into one, with the chosen one's line in
+  /// blue, or the whole of it when [solid].
+  const AntRadioGroup.buttons({
+    super.key,
+    required this.options,
+    required this.groupValue,
+    required this.labelOf,
+    required this.onChanged,
+    this.itemBuilder,
+    this.isEnabled,
+    this.solid = false,
+    this.size,
+    this.required = false,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.semanticLabel,
+    this.style,
+  }) : _buttons = true,
+       direction = Axis.horizontal;
+
+  final bool _buttons;
+
+  /// Whether the chosen button is blue as a whole.
+  final bool solid;
+
+  /// How large the buttons are; their form's size when null, and the middle one
+  /// outside one.
+  final AntSize? size;
 
   /// The choices, in order.
   final List<T> options;
@@ -587,29 +620,45 @@ class AntRadioGroup<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final change = onChanged;
     final part = AntPart(context, const [], const {});
+    final own = AntFormScope.sizeOf(context, size);
+    final choices = [
+      for (final option in options)
+        _GroupRadio<T>(
+          option: option,
+          chosen: option == groupValue,
+          enabled: change != null && (isEnabled?.call(option) ?? true),
+          label: itemBuilder?.call(context, option) ?? Text(labelOf(option)),
+          button: _buttons ? (own, solid) : null,
+          style: style,
+        ),
+    ];
     final group = RadioGroup<T>(
       groupValue: groupValue,
       onChanged: (value) {
         if (value != null) change?.call(value);
       },
       child: RawRadioGroupTraversal<T>(
-        child: RawChipGroup(
-          direction: direction,
-          spacing: part.isMobile
-              ? (direction == Axis.vertical ? 8 : 16)
-              : part.metrics.xs,
-          children: [
-            for (final option in options)
-              _GroupRadio<T>(
-                option: option,
-                chosen: option == groupValue,
-                enabled: change != null && (isEnabled?.call(option) ?? true),
-                label:
-                    itemBuilder?.call(context, option) ?? Text(labelOf(option)),
-                style: style,
+        child: _buttons
+            ? antJoined(
+                [
+                  // Where they do not fit, each gives way by its length.
+                  for (final (i, choice) in choices.indexed)
+                    Flexible(
+                      flex: labelOf(options[i]).length + 4,
+                      child: choice,
+                    ),
+                ],
+                top: groupValue == null
+                    ? null
+                    : options.indexOf(groupValue as T),
+              )
+            : RawChipGroup(
+                direction: direction,
+                spacing: part.isMobile
+                    ? (direction == Axis.vertical ? 8 : 16)
+                    : part.metrics.xs,
+                children: choices,
               ),
-          ],
-        ),
       ),
     );
     return antField(
@@ -647,6 +696,7 @@ class _GroupRadio<T> extends StatefulWidget {
     required this.chosen,
     required this.enabled,
     required this.label,
+    required this.button,
     required this.style,
   });
 
@@ -654,6 +704,9 @@ class _GroupRadio<T> extends StatefulWidget {
   final bool chosen;
   final bool enabled;
   final Widget label;
+
+  // Its size and whether it is solid, where it is a button.
+  final (AntSize, bool)? button;
   final AntStyle? style;
 
   @override
@@ -715,7 +768,7 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
               if (radio.downPosition != null) WidgetState.pressed,
               if (widget.chosen) WidgetState.selected,
               if (wrong) WidgetState.error,
-            });
+            }, size: widget.button?.$1 ?? AntSize.middle);
             return Semantics(
               validationResult: wrong
                   ? SemanticsValidationResult.invalid
@@ -727,15 +780,81 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
                 hitTestBehavior: HitTestBehavior.opaque,
                 child: Listener(
                   onPointerUp: widget.enabled ? (_) => wave.play() : null,
-                  child: antLabelled(
-                    part,
-                    widget.label,
-                    antRadioFace(part, on: widget.chosen, wave: wave),
-                  ),
+                  child: widget.button != null
+                      ? _asButton(part, wave)
+                      : antLabelled(
+                          part,
+                          widget.label,
+                          antRadioFace(part, on: widget.chosen, wave: wave),
+                        ),
                 ),
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+
+  Widget _asButton(AntPart part, AntWaveState wave) {
+    final c = part.colors;
+    final on = widget.chosen;
+    final solid = on && widget.button!.$2;
+    final tone = part.toneOf(c.primary);
+    final face = AntJoint.faceOf(
+      part,
+      part.isDisabled
+          ? AntFace(
+              fill: on ? c.fill : c.fillTertiary,
+              line: c.border,
+              radius: part.radius,
+            )
+          : AntFace(
+              fill: solid ? tone : c.container,
+              line: on ? tone : c.border,
+              radius: part.radius,
+            ),
+    );
+    final Color ink;
+    if (part.isDisabled) {
+      ink = c.textQuaternary;
+    } else if (solid) {
+      ink = c.onSolid;
+    } else {
+      ink = on || part.isHovered || part.isPressed ? tone : c.text;
+    }
+    final line = part.em * part.words.height!;
+    return AntPressable(
+      child: wave.round(
+        color: tone,
+        corners: part.cornersOf(face),
+        child: part.surface(
+          face,
+          curve: antEaseInOut,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: part.height),
+            child: Padding(
+              padding: part.padding(
+                EdgeInsets.symmetric(
+                  horizontal: switch (part.size) {
+                    AntSize.small => part.metrics.xs,
+                    _ => part.metrics.base,
+                  },
+                  vertical: (part.height - line).clamp(0, 99) / 2,
+                ),
+              ),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: AntWords(
+                  style: part.text(part.words, part.ink(ink)),
+                  curve: antEaseInOut,
+                  maxLines: 1,
+                  child: widget.label,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -855,10 +974,11 @@ class AntSwitch extends StatelessWidget {
           );
     final knob = height - pad * 2;
     final width = knob * 2 + pad * (small ? 2 : 4);
+    Color ground({required bool on}) => on
+        ? (part.isHovered ? c.primary.hover : c.primary.base)
+        : (part.isHovered ? c.textTertiary : c.textQuaternary);
     final face = AntFace(
-      fill: value
-          ? (part.isHovered ? c.primary.hover : c.primary.base)
-          : (part.isHovered ? c.textTertiary : c.textQuaternary),
+      fill: ground(on: value),
       radius: double.infinity,
     );
     final still = rawReduceMotionOf(part.context);
@@ -953,8 +1073,9 @@ class AntSwitch extends StatelessWidget {
         ),
       ),
     );
+    // The wave has the colour the switch had when it was pressed.
     final whole = wave.round(
-      color: face.fill,
+      color: ground(on: !value),
       corners: part.cornersOf(face),
       child: track,
     );

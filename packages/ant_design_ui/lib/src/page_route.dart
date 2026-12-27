@@ -99,7 +99,7 @@ class AntPageTransitionsBuilder extends PageTransitionsBuilder {
 // How long a page takes, and how far what is on it slides.
 const int _time = 300;
 const double _way = 48;
-const Curve _slide = antEase;
+const Curve _slide = antEaseInOut;
 
 // How far a page has faded [after] so many milliseconds: in 83 of them.
 double _fade(double way, int after) =>

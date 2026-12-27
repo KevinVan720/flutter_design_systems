@@ -267,6 +267,177 @@ final Map<String, Widget Function()> everyPart = {
     ],
     child: AntListItem(title: Text('Budget review'), onPressed: none),
   ),
+  'link': () => const AntLink(onPressed: none, child: Text('Open')),
+  'divider': () => const Column(
+    children: [
+      AntDivider(),
+      AntDivider(child: Text('Earlier')),
+      AntDivider(dashed: true, align: AntDividerAlign.start, child: Text('A')),
+    ],
+  ),
+  'avatars': () => const AntAvatarGroup(
+    max: 2,
+    children: [
+      AntAvatar(initials: 'AL', hue: AntHue.purple),
+      AntAvatar(initials: 'M'),
+      AntAvatar(),
+    ],
+  ),
+  'tooltip': () => const AntTooltip(
+    message: 'Change the words',
+    child: AntButton(onPressed: none, child: Text('Edit')),
+  ),
+  'popover': () => AntPopover(
+    title: const Text('Filter'),
+    builder: (context, anchor) =>
+        AntButton(onPressed: anchor.toggle, child: const Text('Filter')),
+    content: (context, close) => const Text('Only open tasks'),
+  ),
+  for (final status in AntStatus.values)
+    '${status.name} alert': () => AntAlert(
+      status: status,
+      title: const Text('Your trial ends on Friday'),
+      description: const Text('Choose a plan to keep the reports.'),
+      onClose: none,
+    ),
+  'progress': () => const Column(
+    children: [
+      AntProgress(value: 0.4),
+      AntProgress(value: 0.5, steps: 5),
+      AntProgress.circle(value: 1),
+      AntProgress.dashboard(value: 0.75),
+    ],
+  ),
+  'kbd': () => const AntKbd(label: '⌘K'),
+  'skeleton': () => const Column(
+    children: [
+      AntSkeleton(avatar: true, semanticLabel: 'Loading'),
+      AntSkeleton.block(),
+      AntSkeleton.button(),
+      AntSkeleton.input(),
+      AntSkeleton.text(width: 80),
+    ],
+  ),
+  'empty': () => const AntEmpty(
+    description: Text('No projects yet'),
+    child: AntButton(onPressed: none, child: Text('Create one')),
+  ),
+  'result': () => const AntResult(
+    status: AntStatus.success,
+    title: Text('The film is published'),
+    subtitle: Text('Everyone with the link can watch it.'),
+    actions: [AntButton(onPressed: none, child: Text('Open it'))],
+  ),
+  'breadcrumb': () => const AntBreadcrumb(
+    items: [
+      AntBreadcrumbItem(label: 'Projects', onPressed: none),
+      AntBreadcrumbItem(
+        label: 'Films',
+        menu: [AntDropdownItem(label: 'Guides', onPressed: none)],
+      ),
+      AntBreadcrumbItem(label: 'Harbour film'),
+    ],
+  ),
+  for (final ghost in const [false, true])
+    ghost ? 'collapse without a ground' : 'collapse': () => AntCollapse<String>(
+      ghost: ghost,
+      initiallyExpanded: const {'hours'},
+      panels: const [
+        AntCollapsePanel(
+          value: 'hours',
+          title: Text('Hours'),
+          child: Text('They are counted by the quarter.'),
+        ),
+        AntCollapsePanel(
+          value: 'invoices',
+          title: Text('Invoices'),
+          child: Text('They go out on the first of the month.'),
+        ),
+      ],
+    ),
+  for (final bordered in const [false, true])
+    bordered ? 'descriptions with lines' : 'descriptions': () =>
+        AntDescriptions(
+          title: const Text('Harbour film'),
+          extra: const AntLink(onPressed: none, child: Text('Edit')),
+          bordered: bordered,
+          items: const [
+            AntDescription(label: Text('Client'), child: Text('City museum')),
+            AntDescription(label: Text('Budget'), child: Text('240 h')),
+            AntDescription(label: Text('Ends'), child: Text('12 March')),
+          ],
+        ),
+  for (final controls in AntNumberControls.values)
+    'number with ${controls.name}': () => AntInputNumber(
+      labelText: 'Hours',
+      value: 12,
+      suffix: const Text('h'),
+      controls: controls,
+      onChanged: any,
+    ),
+  'password': () => const AntPassword(labelText: 'Password'),
+  'code': () => const AntOtp(labelText: 'Code from your mail'),
+  'auto complete': () => const AntAutoComplete<String>(
+    labelText: 'City',
+    options: ['Lisbon', 'London'],
+    onSelected: any,
+  ),
+  'multi select': () => const AntMultiSelect<String>(
+    labelText: 'Labels',
+    values: ['Design', 'Research'],
+    options: ['Design', 'Research', 'Writing'],
+    onChanged: any,
+  ),
+  'checkbox group': () => AntCheckboxGroup<String>(
+    labelText: 'Send me',
+    selectAllLabel: 'Everything',
+    options: const ['Comments', 'Reminders'],
+    labelOf: (value) => value,
+    value: const {'Comments'},
+    onChanged: any,
+  ),
+  'radio buttons': () => AntRadioGroup<String>.buttons(
+    options: const ['Day', 'Week', 'Month'],
+    labelOf: (value) => value,
+    groupValue: 'Week',
+    onChanged: any,
+  ),
+  'joined controls': () => const AntCompact(
+    children: [
+      Expanded(child: AntInput(semanticLabel: 'Address')),
+      AntButton(onPressed: none, child: Text('Copy')),
+    ],
+  ),
+  'calendar': () => AntCalendar(
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2030),
+    selectedDate: DateTime(2026, 12, 15),
+    currentDate: DateTime(2026, 12, 27),
+    onDateChanged: any,
+  ),
+  'date picker': () => AntDatePicker(
+    labelText: 'Due',
+    value: DateTime(2026, 12, 15, 9),
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2030),
+    showTime: true,
+    onChanged: any,
+  ),
+  'date range picker': () => AntDateRangePicker(
+    labelText: 'Leave',
+    value: AntDateRange(
+      start: DateTime(2026, 12, 15),
+      end: DateTime(2027, 1, 5),
+    ),
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2030),
+    onChanged: any,
+  ),
+  'time picker': () => const AntTimePicker(
+    labelText: 'Starts at',
+    value: AntTimeOfDay(hour: 14, minute: 5),
+    onChanged: any,
+  ),
 };
 
 /// Each part that opens over the page, by its name.

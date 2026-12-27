@@ -153,7 +153,6 @@ class _ShapePainter extends CustomPainter {
 }
 
 /// Parses SVG path data (all commands but none of the shorthands' errors).
-@visibleForTesting
 Path antSvgPath(String d) {
   final path = Path();
   final tokens = RegExp(

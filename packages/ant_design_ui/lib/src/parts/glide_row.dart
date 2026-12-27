@@ -22,6 +22,8 @@ class AntGlideRow extends StatefulWidget {
     this.gap = 0,
     this.fill = 0,
     this.inset = 0,
+    this.curve = antEaseInOut,
+    this.springs = false,
   });
 
   /// Which is chosen; none when it is out of range.
@@ -55,6 +57,12 @@ class AntGlideRow extends StatefulWidget {
   /// share that item got.
   final double inset;
 
+  /// How the piece goes over time.
+  final Curve curve;
+
+  /// Whether the piece goes on the spring of a phone's tabs, and not over time.
+  final bool springs;
+
   @override
   State<AntGlideRow> createState() => _AntGlideRowState();
 }
@@ -66,7 +74,9 @@ class _AntGlideRowState extends State<AntGlideRow>
     duration: antSlow,
     value: 1,
   );
-  late final Animation<double> _way = _glide.drive(CurveTween(curve: antEase));
+  late final Animation<double> _timed = _glide.drive(
+    CurveTween(curve: widget.curve),
+  );
 
   @override
   void didUpdateWidget(AntGlideRow old) {
@@ -74,7 +84,18 @@ class _AntGlideRowState extends State<AntGlideRow>
     if (old.index == widget.index) return;
     if (RawMotionScope.of(context) == RawMotionMode.full) {
       (context.findRenderObject() as _RenderGlideRow?)?.leave();
-      _glide.forward(from: 0);
+      if (widget.springs) {
+        _glide.value = 0;
+        _glide.animateWith(
+          rawSpringSimulation(
+            rawSpring(dampingRatio: 0.75, stiffness: 300),
+            from: 0,
+            to: 1,
+          ),
+        );
+      } else {
+        _glide.forward(from: 0);
+      }
     } else {
       _glide.value = 1;
     }
@@ -88,7 +109,7 @@ class _AntGlideRowState extends State<AntGlideRow>
 
   @override
   Widget build(BuildContext context) => _GlideRow(
-    way: _way,
+    way: widget.springs ? _glide : _timed,
     index: widget.index,
     direction: widget.direction,
     equal: widget.equal,
