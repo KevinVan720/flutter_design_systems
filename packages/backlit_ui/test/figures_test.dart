@@ -22,6 +22,7 @@ void main() {
       )..addFont(Future.value(ByteData.sublistView(font)))).load();
     },
     parts: {
+      'one-time code': () => const BacklitOtpField(labelText: 'Code'),
       'avatar group': () => const BacklitAvatarGroup(
         max: 3,
         children: [
