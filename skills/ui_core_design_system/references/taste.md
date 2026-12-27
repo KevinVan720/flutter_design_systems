@@ -55,14 +55,15 @@ and from focus.
 
 **Focus is drawn in the material, not with an extra outline**: a rule that
 darkens and thickens, a shadow that deepens, a surface that rises, ink and
-ground that swap. A ring stays only where the ring *is* the language (Material's
-ring, Fluent's double stroke, a classic desktop's dotted rectangle). Focus is
-quiet: no heavier than Material's 2 px field outline (a 1 px rule grows to 2 px;
-a rule already 2 px or heavier grows by at most 1 px and shows the rest in ink).
-Never stack a halo on a ring, or a ring on a part that already changes its edge
-for focus. It is still findable at a glance, light and dark mode, at 1x and 2x,
-not by hue alone, and never covers the part's words. Focus is stronger than
-hover; a focused field is findable with the caret off.
+ground that swap. A ring stays only where the ring *is* the language
+(Material's ring, Fluent's double stroke, a classic desktop's dotted
+rectangle). Focus is quiet: no heavier than Material's 2 px field outline (a
+1 px rule grows to 2 px; a rule already 2 px or heavier grows by at most
+1 px and shows the rest in ink). Never stack a halo on a ring, or a ring on
+a part that already changes its edge for focus. It is still findable at a
+glance, day and night, at 1x and 2x, not by hue alone, and never covers the
+part's words. Focus is stronger than hover; a focused field is findable with
+the caret off.
 
 **No hover wash by default.** Outside Material-like designs, a pointer over
 a part shows the click cursor and, at most, a quiet change the material
@@ -72,7 +73,7 @@ allows. Keep the overlay slot in the part's style so a screen can add one.
 says "press me": a raised key loses its height, a lit face goes out, a filled
 button takes the ground's colour with muted words. Keep the words legible.
 
-*Check:* crop each state of every part the screens use, light and dark mode, and
+*Check:* crop each state of every part the screens use, day and night, and
 name the material behaviour each one shows. A disabled and an enabled main
 button side by side: a person tells which one acts without reading either.
 
@@ -167,7 +168,7 @@ Icon keys of one kind share one shape. When in doubt, the plainer answer
 wins.
 
 **No pattern behind words.** Texture and grain stop where text starts, and
-text reads clearly over its worst background, light and dark mode. An app that
+text reads clearly over its worst background, day and night. An app that
 must meet a level (WCAG's, a public service's) measures it with
 `DesignContrastCheck` at the levels it must meet.
 
