@@ -11,6 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'well.dart';
+import 'named_ranges.dart';
 
 /// The days from [start] to [end], both of them in it.
 ///
@@ -68,6 +69,7 @@ class NothingCalendar extends StatefulWidget {
     this.style,
   }) : selectedRange = null,
        onRangeChanged = null,
+       namedRanges = const [],
        months = 1,
        _range = false;
 
@@ -82,6 +84,7 @@ class NothingCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.months = 1,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   }) : selectedDate = null,
@@ -116,6 +119,11 @@ class NothingCalendar extends StatefulWidget {
   /// How many months stand side by side.
   final int months;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Whether a day takes the focus when it opens.
   final bool autofocus;
 
@@ -147,6 +155,11 @@ class NothingCalendar extends StatefulWidget {
         ),
       )
       ..add(IntProperty('months', months, defaultValue: 1))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(
         DiagnosticsProperty<NothingStyle>('style', style, defaultValue: null),
       );
@@ -212,13 +225,25 @@ class _NothingCalendarState extends State<NothingCalendar> {
   }
 
   @override
-  Widget build(BuildContext context) => NothingMonths(
-    controller: _controller,
-    months: widget.months,
-    autofocus: widget.autofocus,
-    onChanged: _changed,
-    style: widget.style,
-  );
+  Widget build(BuildContext context) {
+    final calendar = NothingMonths(
+      controller: _controller,
+      months: widget.months,
+      autofocus: widget.autofocus,
+      onChanged: _changed,
+      style: widget.style,
+    );
+    return widget.namedRanges.isEmpty
+        ? calendar
+        : NothingNamedRanges(
+            controller: _controller,
+            ranges: widget.namedRanges,
+            months: widget.months,
+            width: NothingMonths.widthOf(context, months: widget.months),
+            onChanged: (range) => _changed(range.end!),
+            calendar: calendar,
+          );
+  }
 }
 
 /// Round months that take all the width they are given, their days spread over
@@ -267,6 +292,10 @@ class NothingMonths extends StatelessWidget {
   final NothingStyle? style;
 
   static const double _gap = 24;
+
+  /// How wide [months] of them are at their widest.
+  static double widthOf(BuildContext context, {int months = 1}) =>
+      months * dayOf(context) * 7 + (months - 1) * _gap;
 
   /// How wide a day is here.
   static double dayOf(BuildContext context, {bool dense = false}) {
