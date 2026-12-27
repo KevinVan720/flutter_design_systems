@@ -106,8 +106,8 @@ void main() {
   });
 
   test('every preset builds by day and by night, each its own', () {
-    expect(minimalPresets, hasLength(7));
-    expect(minimalPresets.map((p) => p.id).toSet(), hasLength(7));
+    expect(minimalPresets, hasLength(8));
+    expect(minimalPresets.map((p) => p.id).toSet(), hasLength(8));
     for (final b in Brightness.values) {
       final own = minimalPresets.first.theme(b);
       expect(own, MinimalThemeData.standard(b));

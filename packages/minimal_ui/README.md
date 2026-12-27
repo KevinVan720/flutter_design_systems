@@ -145,8 +145,8 @@ Widget saveButton(VoidCallback onSave) => MinimalButton(
   child: const Text('Save'),
 );
 ```
-- **Presets.** `example/lib/presets/minimal_presets.dart` builds six from the public API, as code to copy: Console,
-  Paper, Bento, Magazine, Flip phone and Dairy. Magazine and Dairy set their headings in a font of their own: copy it from
+- **Presets.** `example/lib/presets/minimal_presets.dart` builds seven from the public API, as code to copy:
+  Console, Paper, Bento, Magazine, Flip phone, Dairy and Merge. Magazine and Dairy set their headings in a font of their own: copy it from
   `example/assets/fonts` and list it under `fonts:` in your app's `pubspec.yaml`.
 
 ## Good to know
