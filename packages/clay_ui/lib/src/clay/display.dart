@@ -1261,7 +1261,7 @@ class ClayAvatarGroup extends StatelessWidget {
                       child: Center(
                         child: MediaQuery.withNoTextScaling(
                           child: Text(
-                            '+$rest',
+                            '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
                             // "+2" in either direction.
                             textDirection: TextDirection.ltr,
                             maxLines: 1,

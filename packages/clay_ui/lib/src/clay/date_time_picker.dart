@@ -117,7 +117,7 @@ class ClayDateTimePicker extends StatelessWidget {
     // line grows at a large text size, as the time field's do.
     double lineAt(TextScaler scaler) {
       final painter = TextPainter(
-        text: TextSpan(text: '0', style: type.body),
+        text: TextSpan(text: words.formatDecimal(0), style: type.body),
         textDirection: TextDirection.ltr,
         textScaler: scaler,
       );
