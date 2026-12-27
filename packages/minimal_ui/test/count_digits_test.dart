@@ -19,6 +19,14 @@ void main() {
       '١٢',
     ),
     'chip': (MinimalChip(const Text('a'), count: 12, onPressed: () {}), '١٢'),
+    'step': (
+      const MinimalStepProgress(steps: ['a', 'b', 'c'], current: 0),
+      '٣',
+    ),
+    'page': (
+      MinimalPagination(page: 0, pageCount: 12, onPageChanged: (_) {}),
+      '١٢',
+    ),
     'badge': (const MinimalBadge(count: 12), '١٢'),
     'badge past its most': (const MinimalBadge(count: 120), '٩٩+'),
   };

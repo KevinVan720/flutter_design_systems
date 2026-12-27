@@ -694,10 +694,10 @@ class _MinimalMultiSelectState<T extends Object>
               // its line lands on it.
               MinimalFieldTarget(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minWidth: 96,
-                    maxWidth: 240,
-                  ),
+                  // Alone, it is as wide as the box, for the hint to stand in.
+                  constraints: widget.values.isEmpty
+                      ? const BoxConstraints(minWidth: double.infinity)
+                      : const BoxConstraints(minWidth: 96, maxWidth: 240),
                   child: IntrinsicWidth(child: field),
                 ),
               ),
