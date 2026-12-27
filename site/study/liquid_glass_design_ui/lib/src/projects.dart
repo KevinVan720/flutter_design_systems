@@ -130,7 +130,7 @@ class _ProjectTable extends StatelessWidget {
     return [
       _Named(_Disc(sign, hue.at(context), size: 22), c.projectName(id), end: needs > 0 ? _Count(needs, label: w.waitingForYou(needs)) : null),
       Text(w.stageName(plan.stage)),
-      Text(w.dueDate(plan.end)),
+      Text(w.dueDate(plan.end), semanticsLabel: [w.due, w.dueDate(plan.end)].join(w.listSeparator)),
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: GlassAvatarGroup(
@@ -162,16 +162,18 @@ class _TeamTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final crew = context.crew, c = crew.c, w = c.words, host = context.host;
-    GlassTableRow row(String who, String now) => GlassTableRow(
+    GlassTableRow row(String who, String now, [String? said]) => GlassTableRow(
       key: ValueKey(who),
       onSelectChanged: who == 'maya' ? null : (_) => host.message(who),
       cells: [
         _Named(_Face(who, size: 22), c.personName(who)),
+        // Heard each says what its column's title says.
         Text(c.roleOf(who)),
-        Text(now, overflow: TextOverflow.ellipsis),
-        Text(w.duration(crew.weekOf(who))),
+        Text(now, semanticsLabel: said, overflow: TextOverflow.ellipsis),
+        Text(w.duration(crew.weekOf(who)), semanticsLabel: w.weekHours(crew.weekOf(who))),
       ],
     );
+    Task taskOf(AtWork run) => c.data.tasks.firstWhere((task) => task.id == run.task);
     final titles = [w.name, w.role, w.now, w.thisWeek];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -181,10 +183,10 @@ class _TeamTable extends StatelessWidget {
           titles: titles,
           rows: [
             for (final person in team)
-              row(person.id, switch (c.currentTask(person.id)) {
-                final task? => w.text(task.title),
-                null => w.noTimerRunning,
-              }),
+              switch (c.currentTask(person.id)) {
+                final task? => row(person.id, w.text(task.title), w.nowOn(w.text(task.title))),
+                null => row(person.id, w.noTimerRunning),
+              },
           ],
         ),
         _InColumns(
@@ -192,10 +194,10 @@ class _TeamTable extends StatelessWidget {
           titles: titles,
           rows: [
             for (final agent in agents)
-              row(agent.id, switch (crew.atWork.where((run) => run.who == agent.id).firstOrNull) {
-                final run? => w.text(c.data.tasks.firstWhere((task) => task.id == run.task).title),
-                null => w.agentState(crew.stateOf(agent.id)),
-              }),
+              switch (crew.atWork.where((run) => run.who == agent.id).firstOrNull) {
+                final run? => row(agent.id, w.text(taskOf(run).title), w.nowOn(w.text(taskOf(run).title))),
+                null => row(agent.id, w.agentState(crew.stateOf(agent.id))),
+              },
           ],
         ),
       ],

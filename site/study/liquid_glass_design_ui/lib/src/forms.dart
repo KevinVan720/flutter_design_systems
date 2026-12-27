@@ -63,7 +63,7 @@ class _Field extends StatelessWidget {
     final row = largeText(context)
         ? Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 8, children: [name, control])
         : ConstrainedBox(
-            constraints: BoxConstraints(minHeight: desk ? 32 : 52),
+            constraints: BoxConstraints(minHeight: desk ? 38 : 52),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               heightFactor: 1,

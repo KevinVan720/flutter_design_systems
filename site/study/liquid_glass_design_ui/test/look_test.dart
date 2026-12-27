@@ -94,6 +94,35 @@ void main() {
     });
   }
 
+  for (final width in [402.0, 834.0]) {
+    testWidgets('the place one is in, pressed again, brings its page to the top, at ${width.round()}', (tester) async {
+      Future<void> again(Place place) async {
+        await tester.tapAt(tester.getCenter(find.descendant(of: find.byType(GlassTabBar), matching: find.text(w.nameOf(place))).last));
+        await settle(tester, 1500);
+      }
+
+      await studio.open(tester, 'page=today', width: width);
+      final page = find.byType(Scrollable).first;
+      await tester.drag(page, const Offset(0, -500));
+      await settle(tester);
+      final position = tester.state<ScrollableState>(page).position;
+      expect(position.pixels, greaterThan(100));
+      // A bar that has shrunk opens first.
+      if (width < 600) await again(Place.today);
+      await again(Place.today);
+      expect(position.pixels, 0);
+    });
+  }
+
+  testWidgets('a Mac shows the projects in columns, an iPad as a list', (tester) async {
+    await studio.open(tester, 'page=projects', width: 1440, height: 900);
+    expect(words(tester), containsAll([w.due, w.people, w.budget]));
+    await press(tester, RegExp('Field guide.*Fieldwork', dotAll: true));
+    expect(words(tester), contains(w.aboutIt));
+    await studio.open(tester, 'page=projects', width: 834, height: 1194);
+    expect(words(tester), isNot(contains(w.budget)));
+  });
+
   testWidgets('on an iPad an opened task hides the places and the timer, and closed it brings them back', (tester) async {
     await studio.open(tester, 'page=tasks', width: 834, height: 1194);
     expect(words(tester), contains(w.stopTimer));
