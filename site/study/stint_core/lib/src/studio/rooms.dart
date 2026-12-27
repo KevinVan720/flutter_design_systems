@@ -55,7 +55,7 @@ class _RoomPageState extends State<RoomPage> {
             if (view != RoomView.about || !beside) view,
         ];
         final view = views.contains(this.view) ? this.view : RoomView.talk;
-        return kit.talkPage(
+        Widget page(Widget body) => kit.talkPage(
           context,
           mark: kit.projectMark(context, id),
           title: c.projectName(id),
@@ -82,43 +82,42 @@ class _RoomPageState extends State<RoomPage> {
             },
           ),
           scroll: view != RoomView.talk,
-          body: switch (view) {
-            RoomView.talk =>
-              !beside
-                  ? TalkView(room, key: ValueKey(room.id))
-                  : Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          child: PagePart(
-                            child: TalkView(
-                              room,
-                              key: ValueKey(room.id),
-                              beside: true,
-                            ),
-                          ),
-                        ),
-                        SizedBox(
-                          width: 328,
-                          child: PagePart(
-                            child: SingleChildScrollView(
-                              padding: EdgeInsetsDirectional.only(
-                                start: kit.along(24),
-                                top: kit.down(4),
-                                bottom: kit.down(32),
-                              ),
-                              clipBehavior: Clip.none,
-                              child: RoomFacts(id),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-            RoomView.tasks => _RoomTasks(id),
-            RoomView.files => _RoomFiles(id),
-            RoomView.about => Measured(child: RoomFacts(id, whole: true)),
-          },
+          body: body,
         );
+        Widget talk({bool beside = false}) =>
+            TalkView(room, key: ValueKey(room.id), beside: beside);
+        return switch (view) {
+          RoomView.talk when beside => kit.sided(
+            context,
+            page: page,
+            together: (talk, facts) => Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: PagePart(child: talk)),
+                SizedBox(
+                  width: 328,
+                  child: PagePart(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsetsDirectional.only(
+                        start: kit.along(24),
+                        top: kit.down(4),
+                        bottom: kit.down(32),
+                      ),
+                      clipBehavior: Clip.none,
+                      child: facts,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            body: talk(beside: true),
+            side: RoomFacts(id),
+          ),
+          RoomView.talk => page(talk()),
+          RoomView.tasks => page(_RoomTasks(id)),
+          RoomView.files => page(_RoomFiles(id)),
+          RoomView.about => page(Measured(child: RoomFacts(id, whole: true))),
+        };
       },
     );
   }

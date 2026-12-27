@@ -166,7 +166,8 @@ class _ChatPageState extends State<ChatPage> {
     final kit = context.kit, crew = context.crew, c = crew.c, w = c.words;
     final talk = widget.talk, only = talk.only;
     final agent = only == null ? null : agentOf(only);
-    return kit.talkPage(
+    final aboutIt = agent != null ? _AgentAbout(agent) : _PeopleAbout(talk);
+    Widget page(Widget body, {bool beside = false}) => kit.talkPage(
       context,
       mark: TalkFace(talk, size: 40),
       title: crew.titleOf(talk),
@@ -180,8 +181,8 @@ class _ChatPageState extends State<ChatPage> {
       back: widget.onBack,
       views: StudioViews(
         label: crew.titleOf(talk),
-        names: [w.chat, w.aboutIt],
-        open: about ? 1 : 0,
+        names: [w.chat, if (!beside) w.aboutIt],
+        open: about && !beside ? 1 : 0,
         onChanged: (i) => setState(() => about = i == 1),
       ),
       act: Builder(
@@ -192,12 +193,21 @@ class _ChatPageState extends State<ChatPage> {
           () => _more(anchor, agent),
         ),
       ),
-      scroll: about,
-      body: !about
-          ? TalkView(talk, key: ObjectKey(talk))
-          : agent != null
-          ? _AgentAbout(agent)
-          : _PeopleAbout(talk),
+      scroll: about && !beside,
+      body: body,
+    );
+    final view = TalkView(talk, key: ObjectKey(talk));
+    if (!kit.chatsHaveSide) return page(about ? aboutIt : view);
+    return LayoutBuilder(
+      builder: (context, box) => box.maxWidth >= 920 && !largeText(context)
+          ? kit.sided(
+              context,
+              page: (body) => page(body, beside: true),
+              together: (talk, about) => kit.beside(talk, about),
+              body: view,
+              side: aboutIt,
+            )
+          : page(about ? aboutIt : view),
     );
   }
 }
