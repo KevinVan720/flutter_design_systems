@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- The keys of a segmented button, a toggle group and a button group never break inside a word: where the longest word is
+  wider than its key, the key's words are set smaller.
 - `HologramDisclosure`: a `trailing` too long to stand beside the title goes under it. In a narrow row or with large text
   it ran over the edge.
 - `HologramSlider.semanticFormatterCallback`: what a screen reader says for a value. It heard “38%” of a week's 20 hours.
