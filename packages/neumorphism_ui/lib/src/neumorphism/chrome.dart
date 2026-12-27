@@ -795,23 +795,20 @@ class NeumorphicNavigationRail extends StatelessWidget {
       [style, neumorphicUnsized(t.segmentedButtonStyle)],
       const {WidgetState.selected},
     );
-    final painter = TextPainter(
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    );
+    final words = t.textTheme.micro
+        .copyWith(fontWeight: FontWeight.w700)
+        .merge(look.textStyle);
     var widest = 0.0;
     for (final item in items) {
-      painter
-        ..text = TextSpan(
-          text: neumorphicStringOf(item.short ?? item.label),
-          style: t.textTheme.micro
-              .copyWith(fontWeight: FontWeight.w700)
-              .merge(look.textStyle),
-        )
-        ..layout();
-      widest = math.max(widest, painter.minIntrinsicWidth);
+      widest = math.max(
+        widest,
+        neumorphicWidestWord(
+          neumorphicStringOf(item.short ?? item.label) ?? '',
+          words,
+          textScaler: MediaQuery.textScalerOf(context),
+        ),
+      );
     }
-    painter.dispose();
     final pad = t.density.padding(_TabFace.inset);
     return widest.ceilToDouble() + pad.horizontal + 2 * _side;
   }
