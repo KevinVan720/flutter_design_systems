@@ -542,7 +542,7 @@ class _BoardRow extends StatelessWidget {
     final crew = context.crew, c = crew.c, w = c.words;
     final type = context.look.textTheme;
     return StreamlineListTile(
-      leading: _Face(at.who, size: 32),
+      leading: _Face(at.who),
       title: Text(
         w.text(task.title),
         style: type.body.copyWith(

@@ -337,8 +337,8 @@ class _StreamlineKit extends StudioKit {
       child: StreamlineListTile(
         // Part of the row to a screen reader, as its words are.
         leading: onHold == null
-            ? leading
-            : Semantics(onLongPress: onHold, child: leading),
+            ? _slot(leading)
+            : Semantics(onLongPress: onHold, child: _slot(leading)),
         title: Text(
           title,
           maxLines: titleLines,
@@ -377,6 +377,14 @@ class _StreamlineKit extends StudioKit {
       },
     );
   }
+
+  /// Marks of every size stand on one line, and the words after them on another.
+  static Widget? _slot(Widget? mark) => mark == null
+      ? null
+      : ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 36),
+          child: Center(widthFactor: 1, heightFactor: 1, child: mark),
+        );
 
   /// A row is as high whatever stands at its end.
   static const _rowSize = WidgetStatePropertyAll(Size(0, 60));
@@ -510,37 +518,31 @@ class _StreamlineKit extends StudioKit {
   }) {
     // In a line of words it is a word among them.
     if (act == StudioAct.quiet && small) return _Word(label, onPressed);
-    // On a phone what answers has one size.
-    if (act == StudioAct.main && context.isPhone) small = false;
+    if (sign is _Face) {
+      return _Suggestion(label, icon: sign, onPressed: onPressed);
+    }
     final icon = sign == null ? null : ExcludeSemantics(child: sign);
     // Only a phone's button is as wide as its page.
     final whole = wide && context.isPhone;
-    // What an agent is asked is a sentence: it stands as it is written.
-    final words = sign is _Face
-        ? Builder(builder: (_) => Text(label, style: _asWritten))
-        : Text(label);
     final button = switch (act) {
       StudioAct.main => StreamlineButton.primary(
         icon: icon,
-        small: small,
         onPressed: onPressed,
         semanticLabel: label,
-        child: words,
+        child: Text(label),
       ),
       StudioAct.quiet => StreamlineButton.text(
         icon: icon,
-        small: small,
         onPressed: onPressed,
         semanticLabel: label,
-        child: words,
+        child: Text(label),
       ),
       _ => StreamlineButton(
         icon: icon,
-        small: small,
         isDestructiveAction: act == StudioAct.danger,
         onPressed: onPressed,
         semanticLabel: label,
-        child: words,
+        child: Text(label),
       ),
     };
     return !wide
@@ -592,18 +594,33 @@ class _StreamlineKit extends StudioKit {
     };
   }
 
-  static const _asWritten = TextStyle(fontSize: 13.5, letterSpacing: .2);
-
   /// The room beside a button's words where two share a line.
   static const _close = StreamlineStyle(
-    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 14)),
   );
 
   /// Two answers share the line of a phone, so that a thumb finds both.
   @override
   Widget answers(BuildContext context, List<(String, VoidCallback)> answers) {
     if (!context.isPhone || answers.length != 2) {
-      return super.answers(context, answers);
+      return Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final (i, (label, answer)) in answers.indexed)
+            i == 0
+                ? StreamlineButton.primary(
+                    style: _close,
+                    onPressed: answer,
+                    child: Text(label),
+                  )
+                : StreamlineButton(
+                    style: _close,
+                    onPressed: answer,
+                    child: Text(label),
+                  ),
+        ],
+      );
     }
     final [(yes, onYes), (no, onNo)] = answers;
     return StintPair(
@@ -617,6 +634,15 @@ class _StreamlineKit extends StudioKit {
       second: StreamlineButton(style: _close, onPressed: onNo, child: Text(no)),
     );
   }
+
+  /// What an agent is good for: suggestions, as those over a talk's field.
+  @override
+  Widget run(List<Widget> buttons) => super.run([
+    for (final button in buttons)
+      button is StreamlineButton
+          ? _Suggestion(button.semanticLabel!, onPressed: button.onPressed)
+          : button,
+  ]);
 
   @override
   Widget ways(
@@ -704,7 +730,6 @@ class _StreamlineKit extends StudioKit {
                 StreamlineToggleOption(value: value, label: name),
             ],
             multiSelectionEnabled: false,
-            style: const StreamlineStyle(minimumSize: _controlSize),
             selected: {?value},
             onSelectionChanged: (chosen) => onChanged(chosen.firstOrNull),
           )
@@ -993,7 +1018,10 @@ class _StreamlineKit extends StudioKit {
     required TextEditingController controller,
     required ValueChanged<String> onChanged,
   }) => StreamlineSearchField(
-    style: const StreamlineStyle(minimumSize: _controlSize),
+    // As high as the keys it stands beside.
+    style: const StreamlineStyle(
+      minimumSize: WidgetStatePropertyAll(Size(0, 46)),
+    ),
     hintText: hint,
     controller: controller,
     onChanged: onChanged,

@@ -410,8 +410,24 @@ class _Word extends StatelessWidget {
   }
 }
 
-/// The height of what stands in a row of controls: a button's own.
-const _controlSize = WidgetStatePropertyAll(Size(0, 46));
+/// What one may ask an agent, in the words as they are written.
+class _Suggestion extends StatelessWidget {
+  const _Suggestion(this.words, {this.icon, required this.onPressed});
+
+  final String words;
+  final Widget? icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => StreamlineChip(
+    label: words,
+    icon: icon == null ? null : ExcludeSemantics(child: icon),
+    onSelected: switch (onPressed) {
+      final act? => (_) => act(),
+      null => null,
+    },
+  );
+}
 
 /// A choice of a few: as wide as its page, or as its names need.
 class _Segments<T> extends StatelessWidget {
@@ -459,12 +475,11 @@ class _Segments<T> extends StatelessWidget {
           expanded: whole && box.maxWidth < 640,
           value: value,
           onChanged: onChanged,
-          style: StreamlineStyle(
-            minimumSize: _controlSize,
-            textStyle: size == _size
-                ? null
-                : WidgetStatePropertyAll(TextStyle(fontSize: size)),
-          ),
+          style: size == _size
+              ? null
+              : StreamlineStyle(
+                  textStyle: WidgetStatePropertyAll(TextStyle(fontSize: size)),
+                ),
           options: [
             for (final (value, name) in options)
               StreamlineToggleOption(value: value, label: name),
@@ -540,7 +555,9 @@ class _Pick extends StatelessWidget {
                   child: Text(
                     names[value],
                     textAlign: TextAlign.end,
-                    style: context.kit.text(context).small,
+                    style: context.look.textTheme.body.copyWith(
+                      color: context.colors.inkSoft,
+                    ),
                   ),
                 ),
                 StreamlineIcon(

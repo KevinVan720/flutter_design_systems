@@ -344,7 +344,7 @@ class _Stop extends StatelessWidget {
   final double beside, height;
   final bool first, last, train, runs;
 
-  static const double _rail = 34;
+  static const double _rail = 36;
 
   @override
   Widget build(BuildContext context) {
@@ -352,7 +352,7 @@ class _Stop extends StatelessWidget {
     final colors = context.colors;
     // The row lights under its grip too, and over the list's own padding.
     return StintRow(
-      reach: EdgeInsetsDirectional.only(start: 12, end: beside - 20),
+      reach: EdgeInsetsDirectional.only(start: 16, end: beside - 20),
       row: MergeSemantics(
         key: ValueKey('plan-${task.id}'),
         child: Semantics(
@@ -364,7 +364,7 @@ class _Stop extends StatelessWidget {
               child: CustomPaint(
                 painter: _RailPainter(
                   color: colors.ink.withValues(alpha: .34),
-                  at: 4 + _rail / 2,
+                  at: _rail / 2,
                   first: first,
                   last: last,
                   direction: Directionality.of(context),
@@ -373,13 +373,13 @@ class _Stop extends StatelessWidget {
                   constraints: BoxConstraints(minHeight: height),
                   child: Padding(
                     padding: EdgeInsetsDirectional.fromSTEB(
-                      4,
+                      0,
                       8,
                       beside - 12,
                       8,
                     ),
                     child: Row(
-                      spacing: 12,
+                      spacing: 14,
                       children: [
                         ExcludeSemantics(
                           child: SizedBox(

@@ -65,7 +65,7 @@ class _StintStreamlineState extends State<StintStreamline> {
     builder: (context, _) {
       final prefs = model.settings;
       StreamlineThemeData themed(Brightness brightness) =>
-          siteTheme(prefs.preset, prefs.accent, brightness);
+          _sized(siteTheme(prefs.preset, prefs.accent, brightness));
       return StreamlineApp(
         theme: themed(Brightness.light),
         darkTheme: themed(Brightness.dark),
@@ -116,6 +116,21 @@ class _StintStreamlineState extends State<StintStreamline> {
         ),
       );
     },
+  );
+}
+
+/// [look] with buttons and banks of keys as high as its search field, on every
+/// page: 46, a button's bezel being 2 of them.
+StreamlineThemeData _sized(StreamlineThemeData look) {
+  StreamlineStyle high(double height, StreamlineStyle? style) =>
+      StreamlineStyle(minimumSize: WidgetStatePropertyAll(Size(0, height)))
+          .merge(style);
+  return look.copyWith(
+    buttonStyle: high(44, look.buttonStyle),
+    primaryButtonStyle: high(44, look.primaryButtonStyle),
+    textButtonStyle: high(44, look.textButtonStyle),
+    segmentedStyle: high(46, look.segmentedStyle),
+    toggleGroupStyle: high(46, look.toggleGroupStyle),
   );
 }
 
