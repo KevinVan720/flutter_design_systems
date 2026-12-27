@@ -56,7 +56,10 @@ DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 double _cell(BuildContext context) {
   final theme = HologramTheme.of(context);
   final line = TextPainter(
-    text: TextSpan(text: '0', style: theme.textTheme.body),
+    text: TextSpan(
+      text: RawWidgetsLocalizations.of(context).formatDecimal(0),
+      style: theme.textTheme.body,
+    ),
     textDirection: TextDirection.ltr,
     textScaler: MediaQuery.textScalerOf(context),
     maxLines: 1,
