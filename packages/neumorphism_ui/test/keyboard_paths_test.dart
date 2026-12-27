@@ -497,6 +497,37 @@ final _parts = <String, _Build>{
     initialColor: const Color(0xFF3F51B5),
     onChanged: hit == null ? null : (_) => hit(),
   ),
+  'NeumorphicBoard': (hit) => SizedBox(
+    height: 300,
+    child: NeumorphicBoard<String>(
+      columns: const [
+        RawBoardColumn(id: 'todo', label: 'To do', items: ['Paint the hall']),
+      ],
+      labelOf: (item) => item,
+      itemBuilder: (context, item) => Text(item),
+      onActivate: hit == null ? null : (_) => hit(),
+    ),
+  ),
+  'NeumorphicThumbnail': (hit) => SizedBox(
+    width: 150,
+    height: 100,
+    child: NeumorphicThumbnail(
+      images: [
+        RawViewerImage.builder(
+          (context) => const SizedBox.expand(),
+          size: const Size(300, 200),
+          title: 'The hall',
+        ),
+      ],
+      index: 0,
+      onPressed: hit,
+    ),
+  ),
+  'NeumorphicMeter': (hit) => NeumorphicMeter.parts(
+    const [RawMeterPart('Photos', 84), RawMeterPart('Videos', 61)],
+    label: const Text('Storage'),
+    onActivePartChanged: hit == null ? null : (_) => hit(),
+  ),
   'NeumorphicDataTable': (hit) => NeumorphicDataTable<String>(
     semanticLabel: 'Rooms',
     controller: _own(
@@ -680,6 +711,10 @@ final _drives = <String, _Drive>{
     expect(count(), 1);
   },
   // A row: Enter opens it (Space chooses it).
+  'NeumorphicBoard': _tabUntil(LogicalKeyboardKey.enter),
+  'NeumorphicThumbnail': _tabUntil(LogicalKeyboardKey.enter),
+  // The arrows go from part to part.
+  'NeumorphicMeter': _tabUntil(LogicalKeyboardKey.arrowRight),
   'NeumorphicDataTable': _tabUntil(LogicalKeyboardKey.enter),
   'NeumorphicTreeView': _tabUntil(LogicalKeyboardKey.enter),
   // It copies with no listener too: onCopy only reports it.
@@ -727,6 +762,9 @@ const _noPressable = {
   'NeumorphicFollowEnd',
   // Its card's buttons are the look's buttons, held to the floor as they are.
   'NeumorphicTour',
+  // The arrows go from card to card and from part to part.
+  'NeumorphicBoard',
+  'NeumorphicMeter',
 };
 
 Set<String> _interactive() {
@@ -769,9 +807,10 @@ void main() {
           .length;
       expect(
         count,
-        // The number field's figure takes a text field's own gestures (TextSelectionGestureDetectorBuilder).
+        // The number field's figure takes a text field's own gestures (TextSelectionGestureDetectorBuilder); the key
+        // that takes suggested words leaves the focus in its field, where Tab does the same.
         file.path.endsWith('/controls.dart')
-            ? 2
+            ? 3
             // Compact page dots use tap position to move backward or forward;
             // their enclosing NeumorphicTap still owns focus and keyboard input.
             : file.path.endsWith('/moves.dart')

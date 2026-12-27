@@ -11,10 +11,14 @@ import 'package:ui_core/ui_core.dart';
 
 import 'feedback.dart' show SketchTone;
 import 'icons.dart';
+import 'parts/chart_inks.dart';
+import 'parts/ink_layers.dart';
 import 'parts/styled.dart';
 import 'parts/words.dart';
 import 'pencil.dart';
 import 'theme.dart';
+
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
 /// A spinner: a pencil circle being drawn round and round while something
 /// loads; with [value] it is drawn up to that share instead. A screen
@@ -1547,7 +1551,59 @@ class SketchMeter extends StatelessWidget {
     this.valueText,
     this.semanticLabel,
     this.style,
-  }) : assert(max > 0, 'max is above 0');
+  }) : parts = null,
+       total = null,
+       freeLabel = null,
+       formatValue = null,
+       legend = false,
+       onActivePartChanged = null,
+       assert(max > 0, 'max is above 0');
+
+  /// A meter of several [parts], hatched one after the other in the box, each at
+  /// its own angle, and under it a line for each with its name and its value.
+  ///
+  /// The pointer, a tap or the arrow keys pick a part: it is hatched across once
+  /// more, and the others fade.
+  ///
+  /// ```dart
+  /// SketchMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB')
+  /// ```
+  const SketchMeter.parts(
+    List<RawMeterPart> this.parts, {
+    super.key,
+    required this.label,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.valueText,
+    this.semanticLabel,
+    this.style,
+  }) : value = 0,
+       max = 1,
+       high = null;
+
+  /// The parts, in order ([SketchMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their
+  /// sum.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick
+  /// as the others; null: only the empty paper.
+  final String? freeLabel;
+
+  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  final String Function(double value)? formatValue;
+
+  /// Whether each part has a line under the box with its name and its value.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what
+  /// is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
 
   /// The measure.
   final double value;
@@ -1561,7 +1617,8 @@ class SketchMeter extends StatelessWidget {
   /// From here the measure is high; null: never.
   final double? high;
 
-  /// The measure as text; null: a percentage in the app's text.
+  /// The measure as text; null: a percentage in the app's text, or of [parts]
+  /// nothing.
   final Widget? valueText;
 
   /// What a screen reader hears it named; null: [label]'s text.
@@ -1574,7 +1631,7 @@ class SketchMeter extends StatelessWidget {
   /// [RawStyle.corners], [RawStyle.shadows], its height and the space
   /// round the colour, [RawStyle.padding]), the label's text
   /// ([RawStyle.textStyle]) and the warning glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]).
+  /// [RawStyle.iconSize]). [parts] have colours of their own.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1583,6 +1640,7 @@ class SketchMeter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (parts != null) return _PartsMeter(this);
     final theme = SketchTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
@@ -1692,8 +1750,300 @@ class SketchMeter extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('value', value))
-      ..add(StringProperty('label', sketchStringOf(label)));
+      ..add(StringProperty('label', sketchStringOf(label)))
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'));
   }
+}
+
+// A meter of several parts: its label and value, the parts hatched in their box,
+// and a line for each.
+class _PartsMeter extends StatelessWidget {
+  const _PartsMeter(this.meter);
+
+  final SketchMeter meter;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = SketchTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([meter.style, theme.meterStyle], const {});
+    final name = sketchStringOf(meter.label);
+    final track = sketchControlSize(layered, const Size(0, 24)).height;
+    return RawPartsMeter(
+      parts: meter.parts!,
+      total: meter.total,
+      freeLabel: meter.freeLabel,
+      formatValue: meter.formatValue,
+      onActivePartChanged: meter.onActivePartChanged,
+      semanticLabel: meter.semanticLabel ?? name ?? '',
+      motion: theme.motion.state,
+      builder: (context, details) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: SketchSpacing.small,
+            children: [
+              sketchSlotText(
+                meter.label,
+                style: theme.textTheme.body
+                    .merge(layered.textStyle)
+                    .copyWith(color: c.text),
+              ),
+              if (meter.valueText case final said?)
+                sketchSlotText(
+                  said,
+                  style: theme.textTheme.figure.copyWith(color: c.textMuted),
+                ),
+            ],
+          ),
+          RawPartsMeterBar(
+            child: Padding(
+              // A little more to point at than the box itself.
+              padding: const EdgeInsets.symmetric(
+                vertical: SketchSpacing.tight,
+              ),
+              child: SizedBox(
+                height: track,
+                child: SketchFrame(
+                  seed: sketchSeed('meter$name'),
+                  decoration: sketchDecoration(
+                    theme,
+                    layered,
+                    SketchDecoration(
+                      fill: c.sunk,
+                      edge: c.pencil,
+                      stroke: theme.stroke,
+                    ),
+                    corners: const RawCorners.all(RawCorner.none),
+                    size: Size(240, track),
+                  ),
+                  child: Padding(
+                    padding: sketchPadding(
+                      layered,
+                      context,
+                      const EdgeInsets.all(2),
+                    ),
+                    child: LayoutBuilder(
+                      builder: (context, box) =>
+                          _hatched(context, details, box.maxWidth),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (meter.legend) ...[
+            const SizedBox(height: SketchSpacing.tight),
+            _legend(context, details, layered),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Color _inkOf(SketchColors c, RawPartsMeterDetails details, int i) =>
+      details.parts[i].color ?? sketchSeriesColor(c, i);
+
+  double _angleOf(int i) => sketchSeriesAngles[i % sketchSeriesAngles.length];
+
+  Widget _hatched(
+    BuildContext context,
+    RawPartsMeterDetails details,
+    double width,
+  ) {
+    final theme = SketchTheme.of(context);
+    final c = theme.colors;
+    final time = rawReduceMotionOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 160);
+    final children = <Widget>[];
+    var from = 0.0;
+    for (final (i, part) in details.parts.indexed) {
+      if (part.share <= 0) continue;
+      final end = math.min(
+        width,
+        math.max(from + 6, (part.start + part.share) * width),
+      );
+      final ink = _inkOf(c, details, i);
+      final angle = _angleOf(i);
+      final picked = details.active == i;
+      children
+        ..add(
+          PositionedDirectional(
+            start: from,
+            width: end - from,
+            top: 0,
+            bottom: 0,
+            child: AnimatedOpacity(
+              opacity: details.active == null || picked ? 1 : 0.4,
+              duration: time,
+              child: CustomPaint(
+                painter: _PartInk(ink, angle),
+                child: AnimatedOpacity(
+                  opacity: picked ? 1 : 0,
+                  duration: time,
+                  child: CustomPaint(
+                    painter: _PartInk(ink, angle + math.pi / 2),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        )
+        ..add(
+          PositionedDirectional(
+            start: end - 1,
+            width: 2,
+            top: -2,
+            bottom: -2,
+            child: SketchRule(
+              color: c.pencil,
+              side: AxisDirection.right,
+              width: theme.stroke,
+              seed: sketchSeed(part.label),
+            ),
+          ),
+        );
+      from = end;
+    }
+    return Stack(clipBehavior: Clip.none, children: children);
+  }
+
+  Widget _legend(
+    BuildContext context,
+    RawPartsMeterDetails details,
+    RawStyleOf layered,
+  ) {
+    final theme = SketchTheme.of(context);
+    final c = theme.colors;
+    final scaler = MediaQuery.textScalerOf(context);
+    final words = theme.textTheme.body
+        .merge(layered.textStyle)
+        .copyWith(color: c.text);
+    final all = [...details.parts, ?details.free];
+    final box = scaler.scale(14);
+    Widget row(int i) {
+      final free = i == details.parts.length;
+      final picked = details.active == i;
+      return RawPartsMeterItem(
+        index: i,
+        child: SketchHandHighlight(
+          color: picked ? c.hoverOverlay : null,
+          seed: sketchSeed(all[i].label),
+          // The marks stand under the meter's own start.
+          bleed: const EdgeInsets.symmetric(horizontal: SketchSpacing.small),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: math.max(
+                36,
+                RawTapTargets.of(context).sizeOn().height,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: SketchSpacing.tight,
+              ),
+              child: Row(
+                children: [
+                  SizedBox.square(
+                    dimension: box,
+                    // What is free is a box left empty, as in the meter.
+                    child: free
+                        ? Padding(
+                            padding: const EdgeInsets.all(1),
+                            child: SketchFrame(
+                              seed: 0x66726565,
+                              decoration: SketchDecoration(
+                                edge: c.textMuted,
+                                stroke: 1.2,
+                              ),
+                            ),
+                          )
+                        : CustomPaint(
+                            painter: SketchSeriesSwatch(
+                              _inkOf(c, details, i),
+                              _angleOf(i),
+                              theme.effects.line,
+                            ),
+                          ),
+                  ),
+                  const SizedBox(width: SketchSpacing.small),
+                  // The value goes under its name where both have no room.
+                  Expanded(
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: SketchSpacing.small,
+                      children: [
+                        SketchScribble(
+                          shown:
+                              picked &&
+                              details.states.contains(WidgetState.focused),
+                          seed: sketchSeed(all[i].label),
+                          child: Text(all[i].label, style: words),
+                        ),
+                        Text(
+                          all[i].valueText,
+                          style: theme.textTheme.figure
+                              .merge(layered.textStyle)
+                              .copyWith(color: c.textMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        const gap = SketchSpacing.large;
+        final two = box.maxWidth >= scaler.scale(190) * 2 + gap;
+        final across = two ? (box.maxWidth - gap) / 2 : box.maxWidth;
+        return Wrap(
+          spacing: gap,
+          children: [
+            for (var i = 0; i < all.length; i++)
+              SizedBox(width: across, child: row(i)),
+          ],
+        );
+      },
+    );
+  }
+}
+
+// A part's hatching on a light rub of the same pencil.
+class _PartInk extends CustomPainter {
+  const _PartInk(this.color, this.angle);
+
+  final Color color;
+  final double angle;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(rect, Paint()..color = color.withValues(alpha: 0.12));
+    sketchSeriesHatch(
+      canvas,
+      rect,
+      angle,
+      Paint()
+        ..color = color
+        ..strokeWidth = 1.4,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PartInk old) => old.color != color || old.angle != angle;
 }
 
 // A meter's ink: its box's inside, cut at the value's end by a stroke

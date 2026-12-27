@@ -105,6 +105,10 @@ class PixelThemeData with Diagnosticable {
     this.workMarkStyle,
     this.codeBlockStyle,
     this.soundBarsStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.imageViewerStyle,
+    this.boardStyle,
     this.badgeStyle,
     this.mediaStyle,
     this.descriptionListStyle,
@@ -202,6 +206,10 @@ class PixelThemeData with Diagnosticable {
       workMarkStyle = reference.workMarkStyle,
       codeBlockStyle = reference.codeBlockStyle,
       soundBarsStyle = reference.soundBarsStyle,
+      confirmStyle = reference.confirmStyle,
+      mentionsStyle = reference.mentionsStyle,
+      imageViewerStyle = reference.imageViewerStyle,
+      boardStyle = reference.boardStyle,
       badgeStyle = reference.badgeStyle,
       mediaStyle = reference.mediaStyle,
       descriptionListStyle = reference.descriptionListStyle,
@@ -505,6 +513,21 @@ class PixelThemeData with Diagnosticable {
   /// [PixelSoundBars].
   final PixelStyle? soundBarsStyle;
 
+  /// Styles [PixelSlideToConfirm] and [PixelHoldToConfirm], under each one's own
+  /// `style`.
+  final PixelStyle? confirmStyle;
+
+  /// Styles the list of [PixelMentions], over [menuStyle].
+  final PixelStyle? mentionsStyle;
+
+  /// Styles the image viewer ([showPixelImageViewer]): its ground
+  /// (`backgroundColor`), its title (`foregroundColor`) and the line under its
+  /// bar (`sideColor`).
+  final PixelStyle? imageViewerStyle;
+
+  /// Styles a card of a [PixelBoard], under its own `style`.
+  final PixelStyle? boardStyle;
+
   /// Styles a badge, under each one's own `style`.
   final PixelStyle? badgeStyle;
 
@@ -649,6 +672,10 @@ class PixelThemeData with Diagnosticable {
     PixelStyle? workMarkStyle,
     PixelStyle? codeBlockStyle,
     PixelStyle? soundBarsStyle,
+    PixelStyle? confirmStyle,
+    PixelStyle? mentionsStyle,
+    PixelStyle? imageViewerStyle,
+    PixelStyle? boardStyle,
     PixelStyle? badgeStyle,
     PixelStyle? mediaStyle,
     PixelStyle? descriptionListStyle,
@@ -741,6 +768,10 @@ class PixelThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
     codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
     badgeStyle: badgeStyle ?? this.badgeStyle,
     mediaStyle: mediaStyle ?? this.mediaStyle,
     descriptionListStyle: descriptionListStyle ?? this.descriptionListStyle,
@@ -841,6 +872,10 @@ class PixelThemeData with Diagnosticable {
       other.workMarkStyle == workMarkStyle &&
       other.codeBlockStyle == codeBlockStyle &&
       other.soundBarsStyle == soundBarsStyle &&
+      other.confirmStyle == confirmStyle &&
+      other.mentionsStyle == mentionsStyle &&
+      other.imageViewerStyle == imageViewerStyle &&
+      other.boardStyle == boardStyle &&
       other.badgeStyle == badgeStyle &&
       other.mediaStyle == mediaStyle &&
       other.descriptionListStyle == descriptionListStyle &&
@@ -935,6 +970,10 @@ class PixelThemeData with Diagnosticable {
     workMarkStyle,
     codeBlockStyle,
     soundBarsStyle,
+    confirmStyle,
+    mentionsStyle,
+    imageViewerStyle,
+    boardStyle,
     badgeStyle,
     mediaStyle,
     descriptionListStyle,
@@ -1417,6 +1456,34 @@ class PixelThemeData with Diagnosticable {
         DiagnosticsProperty<PixelStyle>(
           'soundBarsStyle',
           soundBarsStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
+          'confirmStyle',
+          confirmStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
+          'mentionsStyle',
+          mentionsStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
+          'imageViewerStyle',
+          imageViewerStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
+          'boardStyle',
+          boardStyle,
           defaultValue: null,
         ),
       )

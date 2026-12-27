@@ -5,8 +5,5 @@
     "semanticLabel": "What it shows, for a screen reader.",
     "aspectRatio": "Its shape.",
     "fit": "How the picture fills the frame."
-  },
-  "without": {
-    "compare-edit": "It comes with the next version."
   }
 }

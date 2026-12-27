@@ -1,10 +1,10 @@
 # lacquer_ui
 
-Art Deco is a design system for Flutter in black and red lacquer, eggshell and shagreen strung with
-brass as its only line: cards and dialogs step twice at each corner inside a double brass border that holds their
-ornament, buttons, chips and fields stay square with a brass trim at the edge, and keyboard focus is inlaid in brass
-inside the part rather than a ring, across a full set of navigation, forms, lists, overlays and charts, in dark mode and
-in light mode, in Laque noire or a lacquer of your own.
+Art Deco is a design system for Flutter in black and red lacquer, eggshell and shagreen, strung with brass as its only
+line: cards and dialogs step twice at each corner inside a double brass border that holds their ornament, buttons,
+chips and fields stay square with a brass trim at the edge, and keyboard focus is inlaid in brass inside the part
+rather than a ring, across a full set of navigation, forms, lists, overlays and charts, in dark mode and in light mode,
+in Laque noire or a lacquer of your own.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/desktop_light.webp" width="72.7%" alt="Art Deco on a 1024 × 768 desktop in light mode: Folio's library on sycamore, a side column of places, the book being read framed in brass lines, red tabs.">
@@ -51,9 +51,9 @@ date and a switch row, and settings with Laque noire and a lacquer of the app's 
 | Group | Parts |
 |---|---|
 | Shell and navigation | app, host, page route, page, scaffold, screen, app bar, navigation bar, navigation rail, navigation drawer, tab bar, breadcrumb, pagination, step progress, page dots, menu bar, toolbar and more |
-| Forms | button, icon button, button group, toggle group, split button, link, kbd, text field, text area, search field, password field, input group, otp field, number field, select, combobox, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | card, list tile, list group, section header, disclosure, disclosure group, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree, accordion, message bubble, animated rows, followed list, code block, sound bars and more |
-| Overlays | dialog, panel, sheet, popover, hover card, tooltip, menu, context menu, tour |
+| Forms | button, icon button, button group, toggle group, split button, link, kbd, text field, text area, search field, password field, input group, otp field, number field, select, combobox, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions and more |
+| Lists and data | card, list tile, list group, section header, disclosure, disclosure group, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree, accordion, message bubble, animated rows, followed list, code block, sound bars, board, thumbnail and more |
+| Overlays | dialog, panel, sheet, popover, hover card, tooltip, menu, context menu, tour, image viewer |
 | Feedback | toaster, banner, badge, tag, progress bar, spinner, skeleton, status view, meter, work mark, swap, counter, arriving text |
 | Theme | theme, animated lacquer theme, theme data, colors, text theme, ornament |
 | Charts | line chart, area chart, bar chart, pie chart, sparkline, scatter chart, heatmap, gauge, stat |
@@ -92,7 +92,7 @@ Every value Art Deco draws is open.
   lerped with it; `LacquerTheme.of(context).extension<MyBrand>()` reads one back.
 - **One part, or one subtree.** Every part takes a `style:`, a `LacquerStyle` (ui_core's `RawStyle`), and each kind
   has a part theme.
-- **Every part honours its style.** As Material's parts read a `ButtonStyle`, each part draws everything its
+- **Every part honours its style.** As Material's parts read a `ButtonStyle`, each Art Deco part draws everything its
   style gives.
 - **Words and pictures.** Every label, title and message takes a widget.
 - **Copying a part.** To change a part beyond its style, copy its source into your app, rename it and import
@@ -144,7 +144,7 @@ LacquerGroundScope(
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.16.0
 and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself, as the 5.0.0
 changelog shows.
 

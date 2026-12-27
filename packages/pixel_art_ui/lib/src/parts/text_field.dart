@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -71,6 +73,7 @@ class PixelTextField extends StatefulWidget {
     this.onSaved,
     this.autovalidateMode,
     this.required = false,
+    this.suggestion,
   }) : _bare = false;
 
   // The editable alone, for a well drawn round more than its words (the tag
@@ -109,7 +112,8 @@ class PixelTextField extends StatefulWidget {
        validator = null,
        onSaved = null,
        autovalidateMode = null,
-       required = false;
+       required = false,
+       suggestion = null;
 
   final bool _bare;
 
@@ -222,6 +226,12 @@ class PixelTextField extends StatefulWidget {
   /// Whether an answer is required: a star after the label, and said.
   final bool required;
 
+  /// Words that would go on from the text (the end of an address, the rest of a
+  /// reply), shown muted after the caret while it stands at the end. Tab, the
+  /// right arrow, a swipe over the words or the small key behind them take them;
+  /// typing on narrows them, and Escape puts them away.
+  final String? suggestion;
+
   @override
   State<PixelTextField> createState() => _PixelTextFieldState();
 
@@ -233,7 +243,8 @@ class PixelTextField extends StatefulWidget {
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
-      ..add(IntProperty('maxLines', maxLines, defaultValue: 1));
+      ..add(IntProperty('maxLines', maxLines, defaultValue: 1))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null));
   }
 }
 
@@ -336,6 +347,14 @@ class _PixelTextFieldState extends State<PixelTextField> {
       onSubmitted: widget.onSubmitted,
       onEditingComplete: widget.onEditingComplete,
       style: style.copyWith(color: ink),
+      suggestion: widget.suggestion,
+      suggestionStyle: TextStyle(color: c.textMuted),
+      suggestionButtonBuilder: (context, take) => _TakeKey(
+        take: take,
+        // In text of several lines Flutter sets what stands among the letters
+        // as much larger as they are: the key is drawn on the page's own grid.
+        grid: widget.maxLines == 1 ? null : grid,
+      ),
       // In the device box, layout units are device pixels: the caret is one
       // art pixel wide and twelve font pixels tall, square, never fading.
       cursorWidth: grid.devicePixels.toDouble(),
@@ -489,6 +508,93 @@ class _PixelTextFieldState extends State<PixelTextField> {
           : raw,
     );
   }
+}
+
+// What takes the suggested words, behind them: the Tab key's cap, or on a phone
+// a small key with an arrow. It stands among the text, in device pixels.
+class _TakeKey extends StatefulWidget {
+  const _TakeKey({required this.take, this.grid});
+
+  final VoidCallback take;
+
+  /// The grid it is drawn on; null, the one round it.
+  final PixelGrid? grid;
+
+  @override
+  State<_TakeKey> createState() => _TakeKeyState();
+}
+
+class _TakeKeyState extends State<_TakeKey> {
+  bool _down = false;
+
+  void _press(bool down) => setState(() => _down = down);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PixelTheme.of(context);
+    final c = theme.colors;
+    final grid = widget.grid ?? PixelGrid.of(context);
+    final touch = switch (RawPlatformScope.of(context)) {
+      TargetPlatform.iOS || TargetPlatform.android => true,
+      _ => false,
+    };
+    final sink = _down ? 1 : 0;
+    return PixelGridScope(
+      grid: grid,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => _press(true),
+          onTapUp: (_) => _press(false),
+          onTapCancel: () => _press(false),
+          onTap: widget.take,
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(start: grid.art(4)),
+            child: PixelPaint(
+              // No taller than a line of the text.
+              size: (touch ? 20 : 22, 12),
+              painter: (canvas) {
+                canvas.key(
+                  c.key,
+                  colors: c,
+                  effects: theme.relief,
+                  corner: PixelCorners.small,
+                  front: math.min(1, theme.relief.band),
+                  state: _down ? PixelKeyState.pressed : PixelKeyState.rest,
+                );
+                final sign = touch ? _arrow : _tab;
+                canvas.bitmap(
+                  sign,
+                  (canvas.width - sign.width) ~/ 2,
+                  3 + sink,
+                  c.key.onFace,
+                  mirror: touch && canvas.rtl,
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static final PixelBitmap _arrow = PixelBitmap(const [
+    '....#..',
+    '.....#.',
+    '#######',
+    '.....#.',
+    '....#..',
+  ]);
+
+  // The cap's word, in letters small enough for a line of text.
+  static final PixelBitmap _tab = PixelBitmap(const [
+    '###..##..##.',
+    '.#..#..#.#.#',
+    '.#..####.##.',
+    '.#..#..#.#.#',
+    '.#..#..#.##.',
+  ]);
 }
 
 // [words] set in the direction of their own first letter, whatever the

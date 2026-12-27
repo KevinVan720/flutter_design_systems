@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -13,7 +14,10 @@ import '../theme/colors.dart';
 import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'button.dart';
+import 'chart_marks.dart' show seriesGlass;
 import 'common.dart';
+
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
 /// What a status says: the signal lamps of a panel. Each tone has its own
 /// glass, and its own icon wherever an icon goes with it, so it never rests
@@ -1019,7 +1023,66 @@ class StreamlineMeter extends StatelessWidget {
     this.semanticLabel,
     this.semanticValue,
     this.style,
-  }) : assert(min < max);
+  }) : assert(min < max),
+       parts = null,
+       total = null,
+       freeLabel = null,
+       formatValue = null,
+       legend = true,
+       onActivePartChanged = null;
+
+  /// A meter of several [parts] of one whole, like what fills a disk: panes of
+  /// coloured glass side by side in the slot, and under it a line for each with
+  /// its name and its value. A pointer, a tap or the arrow keys pick one, and
+  /// the lamp goes down behind the others.
+  ///
+  /// ```dart
+  /// StreamlineMeter.parts(
+  ///   const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)],
+  ///   semanticLabel: 'Storage',
+  ///   total: 256,
+  ///   freeLabel: 'Free',
+  ///   formatValue: (value) => '$value GB',
+  /// )
+  /// ```
+  const StreamlineMeter.parts(
+    List<RawMeterPart> this.parts, {
+    super.key,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.semanticLabel,
+    this.style,
+  }) : value = 0,
+       min = 0,
+       max = 1,
+       low = null,
+       high = null,
+       optimum = null,
+       semanticValue = null;
+
+  /// The parts, in order ([StreamlineMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their
+  /// sum.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick
+  /// as the others; null: only the empty slot.
+  final String? freeLabel;
+
+  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  final String Function(double value)? formatValue;
+
+  /// Whether each part has a line under the slot with its name and its value.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what
+  /// is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
 
   /// The measure.
   final double value;
@@ -1053,7 +1116,10 @@ class StreamlineMeter extends StatelessWidget {
   Widget build(BuildContext context) =>
       dressed(context, [style, StreamlineTheme.of(context).meterStyle], _build);
 
-  Widget _build(BuildContext context) => RawMeter(
+  Widget _build(BuildContext context) =>
+      parts == null ? _single(context) : _PartsMeter(this);
+
+  Widget _single(BuildContext context) => RawMeter(
     value: value,
     min: min,
     max: max,
@@ -1092,8 +1158,266 @@ class StreamlineMeter extends StatelessWidget {
     properties
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('min', min))
-      ..add(DoubleProperty('max', max));
+      ..add(DoubleProperty('max', max))
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(FlagProperty('legend', value: legend, ifFalse: 'no legend'))
+      ..add(ObjectFlagProperty.has('formatValue', formatValue))
+      ..add(ObjectFlagProperty.has('onActivePartChanged', onActivePartChanged))
+      ..add(DoubleProperty('low', low))
+      ..add(DoubleProperty('high', high))
+      ..add(DoubleProperty('optimum', optimum))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(StringProperty('semanticValue', semanticValue, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<StreamlineStyle>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
+}
+
+// The glass of a part: its own colour, else its place's as a chart's.
+Color _paneOf(Metal m, RawPartsMeterDetails details, int i) =>
+    details.parts[i].color ?? seriesGlass(m, i);
+
+class _PartsMeter extends StatelessWidget {
+  const _PartsMeter(this.meter);
+
+  final StreamlineMeter meter;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = Metal.of(context);
+    final seated = streamlineSeated(context, StreamlineMeter);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return RawPartsMeter(
+      parts: meter.parts!,
+      total: meter.total,
+      freeLabel: meter.freeLabel,
+      formatValue: meter.formatValue,
+      onActivePartChanged: meter.onActivePartChanged,
+      semanticLabel: meter.semanticLabel ?? '',
+      motion: const RawMotion.timed(
+        duration: Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+      ),
+      builder: (context, details) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          RawPartsMeterBar(
+            child: Padding(
+              // A little more to point at than the slot itself.
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: SizedBox(
+                height: 20,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(end: details.active == null ? 0 : 1),
+                  duration: RawMotion.durationOf(
+                    const RawMotion.timed(
+                      duration: Duration(milliseconds: 160),
+                    ),
+                    mode: RawMotionScope.of(context),
+                  ),
+                  builder: (context, picked, _) => InkPaint(
+                    painter: _Panes(m, seated, details, picked, rtl),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (meter.legend) ...[const Gap(4), _legend(context, details)],
+        ],
+      ),
+    );
+  }
+
+  Widget _legend(BuildContext context, RawPartsMeterDetails details) {
+    final m = Metal.of(context);
+    final theme = m.theme;
+    final scaler = MediaQuery.textScalerOf(context);
+    final all = [...details.parts, ?details.free];
+    Widget row(int i) {
+      final picked = details.active == i;
+      return RawPartsMeterItem(
+        index: i,
+        child: MetalPart(
+          states: {
+            if (picked && details.states.contains(WidgetState.focused))
+              WidgetState.focused,
+          },
+          reactive: false,
+          on: picked ? 1 : 0,
+          onDuration: const Duration(milliseconds: 80),
+          offDuration: const Duration(milliseconds: 150),
+          onCurve: Curves.easeOut,
+          paint: (c, s, v) => m.flush(
+            c,
+            rr(Offset.zero & s, theme.shapes.row - 2),
+            v,
+            lamp: v.on,
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: math.max(
+                36,
+                RawTapTargets.of(context).sizeOn().height,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Row(
+                children: [
+                  InkPaint(
+                    size: Size.square(math.min(20, scaler.scale(13))),
+                    painter: _Pane(
+                      m,
+                      // What is free is the slot left dark, as in the meter.
+                      i == details.parts.length ? null : _paneOf(m, details, i),
+                    ),
+                  ),
+                  const Gap(10),
+                  // The value goes under its name where both have no room.
+                  Expanded(
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 8,
+                      children: [
+                        Text(all[i].label, style: theme.textTheme.body),
+                        Text(
+                          all[i].valueText,
+                          style: theme.textTheme.body.copyWith(
+                            color: m.colors.inkSoft,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        // The rows reach past the slot at both sides, so that their marks and
+        // values stand in line with its ends.
+        const gap = 4.0, past = 10.0;
+        final wide = box.maxWidth + 2 * past;
+        final two = wide >= scaler.scale(202) * 2 + gap;
+        final across = two ? (wide - gap) / 2 : wide;
+        return OverflowBox(
+          maxWidth: wide,
+          fit: OverflowBoxFit.deferToChild,
+          child: Wrap(
+            spacing: gap,
+            children: [
+              for (var i = 0; i < all.length; i++)
+                SizedBox(width: across, child: row(i)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+// The panes in their slot, a chrome bar between two; the lamp is down behind
+// those not picked.
+class _Panes extends CustomPainter {
+  _Panes(this.m, this.seated, this.details, this.picked, this.rtl);
+
+  final Metal m;
+  final bool seated;
+  final RawPartsMeterDetails details;
+  final double picked;
+  final bool rtl;
+
+  @override
+  void paint(Canvas c, Size s) {
+    final face = m.slot(c, rr(Offset.zero & s, 7), seated);
+    double x(double at) =>
+        rtl ? face.right - at * face.width : face.left + at * face.width;
+    var from = 0.0;
+    for (final (i, part) in details.parts.indexed) {
+      if (part.share <= 0) continue;
+      // The least still shows its glass.
+      final to = math.min(
+        1.0,
+        math.max(from + 5 / face.width, part.start + part.share),
+      );
+      final pane = Rect.fromPoints(
+        Offset(x(from), face.top),
+        Offset(x(to), face.bottom),
+      );
+      final glass = _paneOf(m, details, i);
+      final lit = details.active == i ? 1.0 : 1 - 0.76 * picked;
+      c.rect(
+        pane,
+        vgrad(pane, [
+          withA(lighten(glass, 0.14), lit),
+          withA(glass, lit),
+          withA(darken(glass, 0.08), lit),
+        ]),
+        within: face,
+      );
+      if (to < 1) {
+        final bar = Rect.fromCenter(
+          center: Offset(x(to), face.center.dy),
+          width: 2,
+          height: face.height,
+        );
+        c.rect(bar, vgrad(bar, [m.chrome[0], m.chrome[2], m.chrome[3]]));
+      }
+      from = to;
+    }
+    innerShadowAll(c, face, 2, const Color(0x80000000), dy: 1.2);
+  }
+
+  @override
+  bool shouldRepaint(_Panes old) =>
+      old.m != m ||
+      old.seated != seated ||
+      old.details != details ||
+      old.picked != picked ||
+      old.rtl != rtl;
+}
+
+// A part's mark in its line: a small pane in its slot.
+class _Pane extends CustomPainter {
+  _Pane(this.m, this.glass);
+
+  final Metal m;
+  final Color? glass;
+
+  @override
+  void paint(Canvas c, Size s) {
+    final r = rr(Offset.zero & s, 3.5);
+    c.rrect(r, Ink(m.colors.slot));
+    if (glass case final glass?) {
+      final pane = r.deflate(1.4);
+      c.rrect(
+        pane,
+        vgrad(pane.outerRect, [
+          lighten(glass, 0.14),
+          glass,
+          darken(glass, 0.08),
+        ]),
+      );
+    }
+    innerShadowAll(c, r, 1.2, const Color(0x66000000), dy: 0.6);
+  }
+
+  @override
+  bool shouldRepaint(_Pane old) => old.m != m || old.glass != glass;
 }
 
 class _Gauge extends CustomPainter {

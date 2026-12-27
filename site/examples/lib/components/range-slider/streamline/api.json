@@ -12,8 +12,5 @@
     "startLabel": "What a screen reader calls the start knob.",
     "endLabel": "What a screen reader calls the end knob.",
     "semanticFormatterCallback": "How a screen reader says a value."
-  },
-  "without": {
-    "show-prices": "It comes with the next version."
   }
 }

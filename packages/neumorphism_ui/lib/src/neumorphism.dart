@@ -97,6 +97,7 @@ export 'package:ui_core/ui_core.dart' show RawForm, RawFormField;
 export 'package:ui_core/ui_core.dart'
     show RawWidgetsLocalizations, DefaultRawWidgetsLocalizations;
 export 'package:ui_core/ui_core.dart' show RawMenuEntry;
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
 export 'package:ui_core/ui_core.dart' show RawNamedPalette;
 export 'package:ui_core/ui_core.dart' show RawRangeValues;
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;
@@ -120,4 +121,8 @@ export 'neumorphism/counter.dart';
 export 'neumorphism/follow_end.dart';
 export 'neumorphism/sound_bars.dart';
 export 'neumorphism/swap.dart';
+export 'neumorphism/confirm.dart';
+export 'neumorphism/mentions.dart';
+export 'neumorphism/board.dart';
+export 'neumorphism/image_viewer.dart';
 export 'neumorphism/work_mark.dart';

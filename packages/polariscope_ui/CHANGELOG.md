@@ -1,3 +1,22 @@
+## 5.4.0
+
+### Added
+
+- `PolariscopeSlideToConfirm` and `PolariscopeHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
+  its time and may fail: the part shows both.
+- `PolariscopeMentions` round a text field: people after @, commands after /, each one piece of the text.
+- `PolariscopeThumbnail` and `showPolariscopeImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `PolariscopeBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `suggestion` on `PolariscopeTextField`: how the text could go on, quieter than what is typed.
+- `PolariscopeDataTable.detailBuilder`: rows that open.
+- `PolariscopeMeter.parts`: a meter of several parts, each a dyed piece of the plastic, picked by a pointer, a tap or the arrow
+  keys.
+
+### Fixed
+
+- Keyboard focus tints a part where the plastic is clear too. There only its edge was lit, and a wide part was tinted in
+  one half and not in the other.
+
 ## 5.3.0
 
 ### Added

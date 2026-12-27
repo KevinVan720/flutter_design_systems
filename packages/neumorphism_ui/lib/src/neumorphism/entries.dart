@@ -285,6 +285,7 @@ class NeumorphicTextArea extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.maxLines = 4,
+    this.suggestion,
     this.onChanged,
     this.onSubmitted,
     this.focusNode,
@@ -322,6 +323,9 @@ class NeumorphicTextArea extends StatelessWidget {
   /// The initial number of visible text lines.
   final int maxLines;
 
+  /// How the text could go on, whole, from its first letter ([NeumorphicTextField.suggestion]); null: none.
+  final String? suggestion;
+
   /// The maximum number of input characters, when specified.
   final int? maxLength;
 
@@ -351,6 +355,7 @@ class NeumorphicTextArea extends StatelessWidget {
     helperText: helperText,
     errorText: errorText,
     maxLines: maxLines,
+    suggestion: suggestion,
     onChanged: onChanged,
     onSubmitted: onSubmitted,
     focusNode: focusNode,
@@ -383,6 +388,7 @@ class NeumorphicTextArea extends StatelessWidget {
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(IntProperty('maxLines', maxLines, defaultValue: 4))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(IntProperty('maxLength', maxLength, defaultValue: null))
       ..add(
         ObjectFlagProperty<ValueChanged<String>>.has('onChanged', onChanged),

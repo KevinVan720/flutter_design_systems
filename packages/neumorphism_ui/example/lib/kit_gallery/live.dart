@@ -22,6 +22,7 @@ import 'demos/records.dart';
 import 'demos/rows.dart' show kitSpecimenMessages, kitSpecimenStatTile;
 import 'demos/tour.dart';
 import 'demos/values.dart';
+import 'demos/work.dart' show kitWorkSections;
 // The demo art is the example's; a test or page that draws it reads it from there.
 // ignore: avoid_relative_lib_imports
 import '../demo_art.dart';
@@ -63,6 +64,11 @@ const liveGalleryPages = <LivePage>[
   (id: 'overlays', title: 'Popovers and toasts', icon: NeumorphicGlyphs.layers),
   (id: 'records', title: 'Records and status', icon: NeumorphicGlyphs.history),
   (id: 'changes', title: 'Changes in place', icon: NeumorphicGlyphs.refreshCw),
+  (
+    id: 'work',
+    title: 'Boards and confirming',
+    icon: NeumorphicGlyphs.badgeCheck,
+  ),
   (id: 'type', title: 'Type and colour', icon: NeumorphicGlyphs.palette),
   (id: 'relief', title: 'Relief and dials', icon: NeumorphicGlyphs.gauge),
   (id: 'shapes', title: 'Shape roles', icon: NeumorphicGlyphs.shapes),
@@ -2599,6 +2605,7 @@ class _LiveExampleState extends State<LiveExample> {
       'overlays' => _stack(kitOverlaysSections()),
       'records' => _stack(kitRecordsSections()),
       'changes' => _stack(kitChangesSections()),
+      'work' => _stack(kitWorkSections()),
       'type' => _type(),
       'relief' => _relief(),
       _ => _shapes(),

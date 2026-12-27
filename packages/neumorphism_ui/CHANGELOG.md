@@ -1,3 +1,17 @@
+## 5.8.0
+
+### Added
+
+- `NeumorphicSlideToConfirm` and `NeumorphicHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
+  take its time and may fail: the part shows both.
+- `NeumorphicMentions` round a text field: people after @, commands after /, each one piece of the text.
+- `NeumorphicThumbnail` and `showNeumorphicImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `NeumorphicBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `suggestion` on `NeumorphicTextField` and `NeumorphicTextArea`: how the text could go on, quieter than what is typed.
+- `NeumorphicDataTable.detailBuilder`: rows that open.
+- `NeumorphicMeter.parts`: a meter of several parts, each in a tone of the pigment, picked by a pointer, a tap or the arrow
+  keys.
+
 ## 5.7.0
 
 ### Added

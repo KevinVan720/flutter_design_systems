@@ -18,6 +18,7 @@ import 'kit_gallery/demos/wayfinding.dart';
 import 'kit_gallery/demos/overlays.dart';
 import 'kit_gallery/demos/popovers.dart';
 import 'kit_gallery/demos/changes.dart';
+import 'kit_gallery/demos/work.dart';
 
 /// One page of the gallery: its title and the screen it shows, in light or dark mode.
 typedef GalleryPage = ({
@@ -73,4 +74,5 @@ const List<GalleryPage> galleryPages = [
     build: kitPopoversDemo,
   ),
   (id: 'changes', title: 'Changes in place', build: kitChangesDemo),
+  (id: 'work', title: 'Boards, pictures and confirming', build: kitWorkDemo),
 ];

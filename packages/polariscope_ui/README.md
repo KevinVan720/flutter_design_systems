@@ -199,19 +199,19 @@ RawTapTargetScope(
 | Group | Parts |
 |---|---|
 | App and navigation | app, scaffold, app bar, navigation bar, navigation rail, tab bar, breadcrumb, pagination, page dots, menu bar, toolbar, split view, page route |
-| Actions | button, icon button, floating action button, button group, split button, toggle group, segmented control, link, chip, keyboard key |
-| Text and value input | text field, password field, search field, number field, one-time code field, tag input, combobox, select, slider, range slider, rating, colour picker, file upload |
+| Actions | button, icon button, floating action button, button group, split button, toggle group, segmented control, link, chip, keyboard key, slide to confirm, hold to confirm |
+| Text and value input | text field, password field, search field, number field, one-time code field, tag input, combobox, select, slider, range slider, rating, colour picker, file upload, mentions |
 | Choices | checkbox, checkbox group, radio group, switch |
 | Dates and times | calendar, date field, date picker, date range picker, date and time picker, time field, dial picker, wheel picker, ruler picker |
-| Lists and data | list tile, list group, section header, reorderable list, swipe actions, table, data table, tree, timeline, description list, accordion, disclosure, animated rows, followed list, code block, sound bars |
-| Containers | card, media, carousel, scroll area, divider, avatar, avatar group, badge, tag, stat |
-| Overlays | dialog, sheet, side sheet, action sheet, menu, context menu, popover, hover card, tooltip, command palette, tour, text selection menu |
+| Lists and data | list tile, list group, section header, reorderable list, swipe actions, table, data table, tree, timeline, description list, accordion, disclosure, animated rows, followed list, code block, sound bars, board |
+| Containers | card, media, carousel, scroll area, divider, avatar, avatar group, badge, tag, stat, thumbnail |
+| Overlays | dialog, sheet, side sheet, action sheet, menu, context menu, popover, hover card, tooltip, command palette, tour, text selection menu, image viewer |
 | Feedback | toast, banner, progress bar, step progress, spinner, skeleton, meter, gauge, refresh indicator, status view, chat bubble, work mark, swap, counter, arriving text |
 | Charts | line, area, bar, scatter and donut charts, heatmap, sparkline |
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.16.0.
 
 ## Licence
 

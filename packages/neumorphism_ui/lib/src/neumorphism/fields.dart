@@ -30,10 +30,10 @@ import 'helpers/field_list.dart' show NeumorphicFieldListOwner;
 import 'helpers/panel.dart';
 import 'helpers/pointer_depth.dart';
 import 'helpers/reach.dart';
+import 'helpers/searching.dart';
 import 'helpers/text_entry.dart';
 import 'localizations.dart';
 import 'shapes.dart';
-import 'tell.dart' show NeumorphicCircularProgressIndicator;
 import 'theme.dart';
 import 'wheel_picker.dart' show NeumorphicWheelPicker;
 import 'helpers/out_of_use.dart';
@@ -788,9 +788,9 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
             options: options,
             search: search,
             debounceDuration: debounceDuration,
-            loadingBuilder: _searching,
+            loadingBuilder: neumorphicSearching,
             errorBuilder: (context, failure) =>
-                _SearchFailed(failure: failure, list: list),
+                neumorphicSearchFailed(failure, list: list),
             value: value,
             onSelected: onSelected,
             displayStringForOption: words,
@@ -1075,9 +1075,9 @@ class _NeumorphicMultiSelectState<T extends Object>
               options: widget.options,
               search: widget.search,
               debounceDuration: widget.debounceDuration,
-              loadingBuilder: _searching,
+              loadingBuilder: neumorphicSearching,
               errorBuilder: (context, failure) =>
-                  _SearchFailed(failure: failure, list: list),
+                  neumorphicSearchFailed(failure, list: list),
               displayStringForOption: words,
               isOptionEnabled: widget.isOptionEnabled,
               // One place for the pointer and the keys, as the combobox's.
@@ -1172,86 +1172,6 @@ class _NeumorphicMultiSelectState<T extends Object>
           _Under(error: widget.errorText, helper: widget.helperText),
         ],
       ),
-    );
-  }
-}
-
-// A search on its way, in the list's panel: the look's turning ring and its word. ui_core announces it as it
-// appears.
-Widget _searching(BuildContext context) => Padding(
-  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-  child: Row(
-    children: [
-      const ExcludeSemantics(
-        child: NeumorphicCircularProgressIndicator(size: 18),
-      ),
-      const SizedBox(width: 10),
-      Flexible(
-        child: Text(
-          NeumorphicLocalizations.of(context).loading,
-          style: NeumorphicTheme.of(context).textTheme.caption,
-        ),
-      ),
-    ],
-  ),
-);
-
-// A search that failed, in the list's panel: what happened, and Try again as the list's one row. The keys light it from
-// the field (ui_core's [RawSearchError.focused]) and it never takes the focus itself, as an option row does not; the
-// pointer raises it and a press runs the search again.
-class _SearchFailed extends StatefulWidget {
-  const _SearchFailed({required this.failure, required this.list});
-
-  final RawSearchError failure;
-  final ({double panel, double row}) list;
-
-  @override
-  State<_SearchFailed> createState() => _SearchFailedState();
-}
-
-class _SearchFailedState extends State<_SearchFailed> {
-  final _unfocusable = FocusNode(
-    debugLabel: 'Try again',
-    canRequestFocus: false,
-    skipTraversal: true,
-  );
-
-  @override
-  void dispose() {
-    _unfocusable.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = NeumorphicTheme.of(context);
-    final label = NeumorphicLocalizations.of(context).tryAgain;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Text(
-            RawWidgetsLocalizations.of(context).searchFailedMessage,
-            style: t.textTheme.caption,
-          ),
-        ),
-        RawButton(
-          onPressed: widget.failure.retry,
-          focusNode: _unfocusable,
-          semanticLabel: label,
-          builder: (context, states, _) => NeumorphicPanelRow(
-            label: Text(label),
-            states: {
-              ...states,
-              if (widget.failure.focused) WidgetState.focused,
-            },
-            inset: widget.list.row,
-            panelInset: widget.list.panel,
-          ),
-        ),
-      ],
     );
   }
 }

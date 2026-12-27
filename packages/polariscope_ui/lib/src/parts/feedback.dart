@@ -1,11 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../material/dressed.dart';
 import '../icons.dart';
+import '../material/item.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/stress.dart';
@@ -14,7 +16,10 @@ import '../theme/colors.dart';
 import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'button.dart';
+import 'charts.dart' show polariscopeSeriesInk;
 import 'common.dart';
+
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
 /// What a badge, a tag, a banner or a status says about its subject.
 ///
@@ -768,7 +773,61 @@ class PolariscopeMeter extends StatelessWidget {
     this.semanticLabel,
     this.semanticValue,
     this.style,
-  }) : assert(min < max);
+  }) : parts = null,
+       total = null,
+       freeLabel = null,
+       formatValue = null,
+       legend = false,
+       onActivePartChanged = null,
+       assert(min < max);
+
+  /// A meter of several [parts], printed one after the other on the strip, each in
+  /// an ink of its own, and under it a line for each with its name and its value.
+  ///
+  /// The pointer, a tap or the arrow keys pick a part: the strip is loaded there,
+  /// and the others fade.
+  ///
+  /// ```dart
+  /// PolariscopeMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], semanticLabel: 'Storage', total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB')
+  /// ```
+  const PolariscopeMeter.parts(
+    List<RawMeterPart> this.parts, {
+    super.key,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.semanticLabel,
+    this.style,
+  }) : value = 0,
+       min = 0,
+       max = 1,
+       low = null,
+       high = null,
+       optimum = null,
+       semanticValue = null;
+
+  /// The parts, in order ([PolariscopeMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their
+  /// sum.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick as
+  /// the others; null: only the clear plastic.
+  final String? freeLabel;
+
+  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  final String Function(double value)? formatValue;
+
+  /// Whether each part has a line under the strip with its name and its value.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what is
+  /// free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
 
   /// The measure.
   final double value;
@@ -795,7 +854,8 @@ class PolariscopeMeter extends StatelessWidget {
   final String? semanticValue;
 
   /// Its style over [PolariscopeThemeData.meterStyle]: its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]). [parts] have
+  /// inks of their own.
   final PolariscopeStyle? style;
 
   @override
@@ -805,6 +865,7 @@ class PolariscopeMeter extends StatelessWidget {
   ], _build);
 
   Widget _build(BuildContext context) {
+    if (parts != null) return _PartsMeter(this);
     final c = PolariscopeTheme.of(context).colors;
     return RawMeter(
       value: value,
@@ -846,7 +907,227 @@ class PolariscopeMeter extends StatelessWidget {
     properties
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('min', min))
-      ..add(DoubleProperty('max', max));
+      ..add(DoubleProperty('max', max))
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'));
+  }
+}
+
+// A meter of several parts: the strip with each part printed on it, and a line
+// for each.
+class _PartsMeter extends StatelessWidget {
+  const _PartsMeter(this.meter);
+
+  final PolariscopeMeter meter;
+
+  static const double _strip = 18, _inset = 4;
+
+  Color _inkOf(PolariscopeColors c, RawPartsMeterDetails details, int i) =>
+      details.parts[i].color ?? polariscopeSeriesInk(c, i);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PolariscopeTheme.of(context);
+    return RawPartsMeter(
+      parts: meter.parts!,
+      total: meter.total,
+      freeLabel: meter.freeLabel,
+      formatValue: meter.formatValue,
+      onActivePartChanged: meter.onActivePartChanged,
+      semanticLabel: meter.semanticLabel ?? '',
+      motion: RawMotion.timed(
+        duration: theme.motion.release,
+        curve: Curves.easeOutCubic,
+      ),
+      builder: (context, details) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          RawPartsMeterBar(
+            child: Padding(
+              // A little more to point at than the strip itself.
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: SizedBox(
+                height: _strip,
+                child: LayoutBuilder(
+                  builder: (context, box) =>
+                      _printed(context, details, box.maxWidth),
+                ),
+              ),
+            ),
+          ),
+          if (meter.legend) ...[const Gap(4), _legend(context, details)],
+        ],
+      ),
+    );
+  }
+
+  Widget _printed(
+    BuildContext context,
+    RawPartsMeterDetails details,
+    double width,
+  ) {
+    final c = PolariscopeTheme.of(context).colors;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final room = width - 2 * _inset;
+    final runs = <(double, double)>[];
+    var from = 0.0;
+    for (final part in details.parts) {
+      final end = part.share <= 0
+          ? from
+          : math.min(
+              room,
+              math.max(from + 6, (part.start + part.share) * room),
+            );
+      runs.add((from, end));
+      from = end;
+    }
+    final active = details.active;
+    final (a, b) = switch (active) {
+      null => (0.0, 0.0),
+      final i when i < runs.length => runs[i],
+      _ => (from, room),
+    };
+    final along = _inset + (a + b) / 2;
+    return Moulding(
+      kind: PolariscopeMeter,
+      mould: Mould(
+        ground: groundOf(context),
+        radius: _strip / 2,
+        residual: 0.8,
+        // The part picked is where the strip is pressed.
+        loads: [
+          if (active != null)
+            PolariscopeLoad(
+              Offset(rtl ? width - along : along, _strip / 2),
+              0.85,
+              9,
+            ),
+        ],
+      ),
+      focused: focusedIn(details.states),
+      child: Stack(
+        children: [
+          for (final (i, (start, end)) in runs.indexed)
+            if (end > start)
+              PositionedDirectional(
+                start: _inset + start,
+                width: math.max(2, end - start - 2),
+                top: _inset,
+                bottom: _inset,
+                child: AnimatedOpacity(
+                  opacity: active == null || active == i ? 1 : 0.4,
+                  duration: rawReduceMotionOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 160),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: _inkOf(c, details, i),
+                      borderRadius: BorderRadiusDirectional.horizontal(
+                        start: Radius.circular(
+                          i == 0 ? _strip / 2 - _inset : 2,
+                        ),
+                        end: Radius.circular(
+                          end >= room - 1 ? _strip / 2 - _inset : 2,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+
+  Widget _legend(BuildContext context, RawPartsMeterDetails details) {
+    final theme = PolariscopeTheme.of(context);
+    final c = theme.colors;
+    final scaler = MediaQuery.textScalerOf(context);
+    final all = [...details.parts, ?details.free];
+    final dot = scaler.scale(10);
+    Widget row(int i) {
+      final free = i == details.parts.length;
+      final picked = details.active == i;
+      return RawPartsMeterItem(
+        index: i,
+        child: MouldedItem(
+          states: {
+            if (picked && focusedIn(details.states)) WidgetState.focused,
+          },
+          hovered: picked,
+          radius: 10,
+          inset: 0,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: math.max(
+                36,
+                RawTapTargets.of(context).sizeOn().height,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Row(
+                children: [
+                  SizedBox.square(
+                    dimension: dot,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: free ? null : _inkOf(c, details, i),
+                        // What is free is left clear, as on the strip.
+                        border: free ? Border.all(color: c.inkFaint) : null,
+                      ),
+                    ),
+                  ),
+                  const Gap(10),
+                  // The value goes under its name where both have no room.
+                  Expanded(
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 8,
+                      children: [
+                        ReliefText(all[i].label, style: theme.textTheme.body),
+                        ReliefText(
+                          all[i].valueText,
+                          style: theme.textTheme.body.copyWith(
+                            color: c.inkSoft,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        // The rows' plates reach past the strip at both sides, so that their
+        // marks and values stand in line with its ends.
+        const gap = 4.0, past = 10.0;
+        final wide = box.maxWidth + 2 * past;
+        final two = wide >= scaler.scale(202) * 2 + gap;
+        final across = two ? (wide - gap) / 2 : wide;
+        return OverflowBox(
+          maxWidth: wide,
+          fit: OverflowBoxFit.deferToChild,
+          child: Wrap(
+            spacing: gap,
+            children: [
+              for (var i = 0; i < all.length; i++)
+                SizedBox(width: across, child: row(i)),
+            ],
+          ),
+        );
+      },
+    );
   }
 }
 

@@ -6,11 +6,8 @@
     "onChanged": "Called with the text as it changes.",
     "controller": "The text; null keeps its own.",
     "helperText": "Help under the field.",
-    "errorText": "An error under the field; the window's rim takes a notch of stress where the label sits."
+    "errorText": "An error under the field; the window's rim takes a notch of stress where the label sits.",
+    "suggestion": "The whole text as it could go on. The part after the caret shows dimmed."
   },
-  "keyboardNote": "The window is cut into the plate; focus turns the window's whole rim, as an analyser turns a specimen.",
-  "without": {
-    "take-suggestion": "It comes with the next version.",
-    "edit-in-place": "It comes with the next version."
-  }
+  "keyboardNote": "The window is cut into the plate; focus turns the window's whole rim, as an analyser turns a specimen."
 }

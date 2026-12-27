@@ -2027,6 +2027,10 @@ class LacquerThemeData with Diagnosticable {
     this.workMarkStyle,
     this.codeBlockStyle,
     this.soundBarsStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.imageViewerStyle,
+    this.boardStyle,
     this.chartStyle,
     this.ornament = LacquerOrnament.full,
     this.metrics = LacquerMetrics.standard,
@@ -2345,6 +2349,18 @@ class LacquerThemeData with Diagnosticable {
   /// [LacquerSoundBars].
   final LacquerStyle? soundBarsStyle;
 
+  /// [LacquerSlideToConfirm] and [LacquerHoldToConfirm].
+  final LacquerStyle? confirmStyle;
+
+  /// [LacquerMentions]' list, over [menuStyle].
+  final LacquerStyle? mentionsStyle;
+
+  /// [showLacquerImageViewer]'s bar and strip.
+  final LacquerStyle? imageViewerStyle;
+
+  /// [LacquerBoard]'s cards.
+  final LacquerStyle? boardStyle;
+
   /// The charts' style ([LacquerLineChart], [LacquerAreaChart], [LacquerBarChart], [LacquerPieChart]).
   final LacquerStyle? chartStyle;
 
@@ -2496,6 +2512,10 @@ class LacquerThemeData with Diagnosticable {
     LacquerStyle? workMarkStyle,
     LacquerStyle? codeBlockStyle,
     LacquerStyle? soundBarsStyle,
+    LacquerStyle? confirmStyle,
+    LacquerStyle? mentionsStyle,
+    LacquerStyle? imageViewerStyle,
+    LacquerStyle? boardStyle,
     LacquerStyle? chartStyle,
     LacquerOrnament? ornament,
     LacquerMetrics? metrics,
@@ -2566,6 +2586,10 @@ class LacquerThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
     codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
     chartStyle: chartStyle ?? this.chartStyle,
     ornament: ornament ?? this.ornament,
     metrics: metrics ?? this.metrics,
@@ -2626,6 +2650,10 @@ class LacquerThemeData with Diagnosticable {
     workMarkStyle,
     codeBlockStyle,
     soundBarsStyle,
+    confirmStyle,
+    mentionsStyle,
+    imageViewerStyle,
+    boardStyle,
     chartStyle,
   ];
 
@@ -2694,6 +2722,10 @@ class LacquerThemeData with Diagnosticable {
       workMarkStyle: s.workMarkStyle,
       codeBlockStyle: s.codeBlockStyle,
       soundBarsStyle: s.soundBarsStyle,
+      confirmStyle: s.confirmStyle,
+      mentionsStyle: s.mentionsStyle,
+      imageViewerStyle: s.imageViewerStyle,
+      boardStyle: s.boardStyle,
       chartStyle: s.chartStyle,
       ornament: LacquerOrnament.lerp(a.ornament, b.ornament, t),
       metrics: LacquerMetrics.lerp(a.metrics, b.metrics, t),

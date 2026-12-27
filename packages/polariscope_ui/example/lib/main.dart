@@ -13,6 +13,7 @@ import 'sheets/navigation.dart';
 import 'sheets/overlays.dart';
 import 'sheets/parts.dart';
 import 'sheets/pickers.dart';
+import 'sheets/work.dart';
 import 'stint/today.dart';
 
 void main() => runApp(const Gallery());
@@ -83,6 +84,7 @@ class _GalleryState extends State<Gallery> {
     'overlays': 'Overlays',
     'feedback': 'Feedback',
     'changes': 'Changes in place',
+    'work': 'Boards, pictures and confirming',
     'charts': 'Charts',
     'material': 'The material',
     'langs': 'Languages',
@@ -212,6 +214,7 @@ class _GalleryState extends State<Gallery> {
               'overlays' => const OverlaysSheet(),
               'feedback' => const FeedbackSheet(),
               'changes' => const ChangesSheet(),
+              'work' => const WorkSheet(),
               'charts' => const ChartsSheet(),
               'langs' => const LangsSheet(),
               'today' => const StintToday(),

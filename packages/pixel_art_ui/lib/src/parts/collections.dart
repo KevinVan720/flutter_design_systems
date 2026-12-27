@@ -585,6 +585,7 @@ class PixelDataTable<R> extends StatelessWidget {
     required this.cellBuilder,
     this.selectable = true,
     this.onActivate,
+    this.detailBuilder,
     this.flexOf,
     this.style,
   });
@@ -603,7 +604,13 @@ class PixelDataTable<R> extends StatelessWidget {
   /// Called when a row is opened (Enter).
   final ValueChanged<R>? onActivate;
 
-  /// A column's share of the width; null: one each.
+  /// What is inside a row; null for a row with nothing inside. An arrow at the
+  /// row's start, or the right and left arrow keys, unroll it below the row, over
+  /// the table's whole width. The [controller] knows which rows are open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
+
+  /// A column's share of the width; null: one each, or, where the words get no
+  /// room in that, numbers as much as they need and words the rest.
   final int Function(PixelDataColumn<R> column)? flexOf;
 
   /// Overrides, over [PixelThemeData.dataTableStyle], for each row's state:
@@ -633,7 +640,11 @@ class PixelDataTable<R> extends StatelessWidget {
       room.right * u,
       room.bottom * u,
     );
-    int flex(PixelDataColumn<R> column) => flexOf?.call(column) ?? 1;
+    // The arrows' column at the rows' start, a finger's width, and the boxes'.
+    final arrows = detailBuilder == null
+        ? 0
+        : grid.ceil(RawTapTargets.of(context).touch.width);
+    final lead = arrows + (selectable ? 15 : 0);
     // [onFill]: in a selected row, whose face is the fill colour, the box
     // turns light and its mark takes the fill.
     Widget box(RawDataTableSelection mark, {bool onFill = false}) => PixelPaint(
@@ -664,206 +675,377 @@ class PixelDataTable<R> extends StatelessWidget {
         }
       },
     );
+    Widget table(
+      BuildContext context,
+      List<int> flexes, {
+      double? viewport,
+    }) => RawDataTable<R>(
+      viewportWidth: viewport,
+      controller: controller,
+      selectable: selectable,
+      onActivate: onActivate,
+      detailBuilder: detailBuilder,
+      motion: theme.motion.travel(3),
+      // A plate sunk under its row, its words in line with the first
+      // column's; narrow, from the table's start.
+      detailRowBuilder: (context, row, detail, animation) => AnimatedBuilder(
+        animation: animation,
+        builder: (context, child) => PixelReveal(
+          fraction: const PixelSteps(3)
+              .transform(animation.value.clamp(0.0, 1.0)),
+          child: child,
+        ),
+        child: LayoutBuilder(
+          builder: (context, box) => PixelPaint(
+            painter: (canvas) => canvas
+              ..rect(0, 0, canvas.width, canvas.height, c.well.shade)
+              ..rect(0, 0, canvas.width, 1, c.well.band),
+            foregroundPainter: (canvas) =>
+                canvas.dots(0, canvas.height - 1, canvas.width, c.textFaint),
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                (room.left + (box.maxWidth < grid.art(220) ? 0 : lead)) * u,
+                4 * u,
+                room.right * u,
+                5 * u,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: DefaultTextStyle.merge(
+                  style: base
+                      .text(theme.textTheme.body)
+                      .copyWith(color: base.words(c.text)),
+                  child: detail,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      mouseCursor: _cursor(layers),
+      headerRowBuilder: (context, cells) => PixelPaint(
+        foregroundPainter: (canvas) => canvas.rect(
+          0,
+          canvas.height - 1,
+          canvas.width,
+          1,
+          base.outline(c.edge),
+        ),
+        child: Padding(
+          padding: EdgeInsets.only(bottom: u),
+          child: Row(
+            children: [
+              if (arrows > 0) PixelGapX(arrows),
+              if (selectable)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(start: 3 * u, end: 2 * u),
+                  child: RawButton(
+                    onPressed: controller.togglePage,
+                    semanticLabel: PixelLocalizations.of(context)
+                        .selectAllLabel,
+                    role: RawButtonRole.checkbox,
+                    checked:
+                        controller.pageSelection == RawDataTableSelection.all,
+                    mixed:
+                        controller.pageSelection == RawDataTableSelection.some,
+                    builder: (context, states, _) => RawTapTargetPadding(
+                      child: PixelFocusMark(
+                        shown: states.contains(WidgetState.focused),
+                        child: box(controller.pageSelection),
+                      ),
+                    ),
+                  ),
+                ),
+              Expanded(
+                child: PixelFlexRow(flexes: flexes, children: cells),
+              ),
+            ],
+          ),
+        ),
+      ),
+      headerBuilder: (context, column, sort, states) {
+        final lit =
+            states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.pressed);
+        final ink = sort != null || lit ? c.text : c.textMuted;
+        return RawTapTargetPadding(
+          child: PixelFocusMark(
+            shown: states.contains(WidgetState.focused),
+            gap: -2,
+            child: PixelPaint(
+              painter: (canvas) {
+                if (states.contains(WidgetState.pressed)) {
+                  canvas.dither(
+                    0,
+                    0,
+                    canvas.width,
+                    canvas.height,
+                    c.key.shade,
+                    6,
+                  );
+                }
+              },
+              child: Padding(
+                padding: pad,
+                child: Row(
+                  mainAxisAlignment: column.numeric
+                      ? MainAxisAlignment.end
+                      : MainAxisAlignment.start,
+                  children: [
+                    Flexible(
+                      child:
+                          column.labelWidget ??
+                          pixelLabel(
+                            Text(column.label),
+                            style: base.text(theme.textTheme.caption),
+                            color: ink,
+                          ),
+                    ),
+                    if (column.sortable) ...[
+                      const PixelGapX(2),
+                      PixelIcon(switch (sort) {
+                        RawSortDirection.ascending => PixelIcons.sortAscending,
+                        RawSortDirection.descending =>
+                          PixelIcons.sortDescending,
+                        null => PixelIcons.sortable,
+                      }, color: sort == null ? c.textFaint : c.linkText),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+      cellBuilder: (context, row, column) => Padding(
+        padding: pad,
+        child: Builder(
+          builder: (context) => pixelLabel(
+            cellBuilder(context, row, column),
+            style: base.text(theme.textTheme.body),
+            color: DefaultTextStyle.of(context).style.color ?? c.text,
+            maxLines: 2,
+            alignment: column.numeric
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.centerStart,
+          ),
+        ),
+      ),
+      rowBuilder: (context, row, cells) {
+        final look = PixelStyleOf(layers, row.states);
+        final ramp = look.ramp(c.fill);
+        final ink = row.selected ? ramp.onFace : look.words(c.text);
+        final last = row.index == controller.pageRows.length - 1;
+        return RawTapTargetPadding(
+          minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
+          child: PixelFocusMark(
+            shown: row.states.contains(WidgetState.focused),
+            gap: -2,
+            child: PixelPaint(
+              painter: (canvas) => pixelRowGround(
+                canvas,
+                theme,
+                row.states,
+                selected: row.selected,
+                selectedRamp: ramp,
+                relief: look.relief(theme.relief),
+              ),
+              foregroundPainter: (canvas) {
+                if (!last && !row.selected) {
+                  canvas.dots(0, canvas.height - 1, canvas.width, c.textFaint);
+                }
+              },
+              child: Padding(
+                padding: EdgeInsets.only(bottom: u),
+                child: DefaultTextStyle.merge(
+                  style: TextStyle(color: ink),
+                  child: Row(
+                    children: [
+                      if (arrows > 0)
+                        SizedBox(
+                          width: arrows * u,
+                          child: switch (row.toggleExpanded) {
+                            null => null,
+                            final toggle => _RowArrow(
+                              isOpen: row.isExpanded,
+                              color: row.selected ? ink : null,
+                              onTap: toggle,
+                            ),
+                          },
+                        ),
+                      if (selectable)
+                        Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            start: 3 * u,
+                            end: 2 * u,
+                          ),
+                          child: ExcludeSemantics(
+                            child: box(
+                              row.selected
+                                  ? RawDataTableSelection.all
+                                  : RawDataTableSelection.none,
+                              onFill: row.selected,
+                            ),
+                          ),
+                        ),
+                      Expanded(
+                        child: PixelFlexRow(flexes: flexes, children: cells),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
     return ListenableBuilder(
       listenable: controller,
-      builder: (context, _) => RawDataTable<R>(
-        controller: controller,
-        selectable: selectable,
-        onActivate: onActivate,
-        mouseCursor: _cursor(layers),
-        headerRowBuilder: (context, cells) => PixelPaint(
-          foregroundPainter: (canvas) => canvas.rect(
-            0,
-            canvas.height - 1,
-            canvas.width,
-            1,
-            base.outline(c.edge),
-          ),
-          child: Padding(
-            padding: EdgeInsets.only(bottom: u),
-            child: Row(
-              children: [
-                if (selectable)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: 3 * u,
-                      end: 2 * u,
-                    ),
-                    child: RawButton(
-                      onPressed: controller.togglePage,
-                      semanticLabel: PixelLocalizations.of(context)
-                          .selectAllLabel,
-                      role: RawButtonRole.checkbox,
-                      checked:
-                          controller.pageSelection == RawDataTableSelection.all,
-                      mixed:
-                          controller.pageSelection ==
-                          RawDataTableSelection.some,
-                      builder: (context, states, _) => RawTapTargetPadding(
-                        child: PixelFocusMark(
-                          shown: states.contains(WidgetState.focused),
-                          child: box(controller.pageSelection),
-                        ),
-                      ),
-                    ),
-                  ),
-                Expanded(
-                  child: PixelFlexRow(
-                    flexes: [
-                      for (final column in controller.columns) flex(column),
-                    ],
-                    children: cells,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        headerBuilder: (context, column, sort, states) {
-          final lit =
-              states.contains(WidgetState.hovered) ||
-              states.contains(WidgetState.pressed);
-          final ink = sort != null || lit ? c.text : c.textMuted;
-          return RawTapTargetPadding(
-            child: PixelFocusMark(
-              shown: states.contains(WidgetState.focused),
-              gap: -2,
-              child: PixelPaint(
-                painter: (canvas) {
-                  if (states.contains(WidgetState.pressed)) {
-                    canvas.dither(
-                      0,
-                      0,
-                      canvas.width,
-                      canvas.height,
-                      c.key.shade,
-                      6,
-                    );
-                  }
-                },
-                child: Padding(
-                  padding: pad,
-                  child: Row(
-                    mainAxisAlignment: column.numeric
-                        ? MainAxisAlignment.end
-                        : MainAxisAlignment.start,
-                    children: [
-                      Flexible(
-                        child:
-                            column.labelWidget ??
-                            pixelLabel(
-                              Text(column.label),
-                              style: base.text(theme.textTheme.caption),
-                              color: ink,
-                            ),
-                      ),
-                      if (column.sortable) ...[
-                        const PixelGapX(2),
-                        PixelIcon(switch (sort) {
-                          RawSortDirection.ascending =>
-                            PixelIcons.sortAscending,
-                          RawSortDirection.descending =>
-                            PixelIcons.sortDescending,
-                          null => PixelIcons.sortable,
-                        }, color: sort == null ? c.textFaint : c.linkText),
-                      ],
-                    ],
-                  ),
-                ),
+      builder: (context, _) {
+        final share = flexOf;
+        if (share != null) {
+          return table(context, [for (final c in controller.columns) share(c)]);
+        }
+        return LayoutBuilder(
+          builder: (context, box) {
+            final (shares, wide) = _shares(
+              context,
+              controller.columns,
+              grid.floor(box.maxWidth) - lead,
+              room.left + room.right,
+              base.text(theme.textTheme.caption),
+            );
+            if (wide == null) return table(context, shares);
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: (wide + lead) * u,
+                child: table(context, shares, viewport: box.maxWidth),
               ),
-            ),
-          );
-        },
-        cellBuilder: (context, row, column) => Padding(
-          padding: pad,
-          child: Builder(
-            builder: (context) => pixelLabel(
-              cellBuilder(context, row, column),
-              style: base.text(theme.textTheme.body),
-              color: DefaultTextStyle.of(context).style.color ?? c.text,
-              maxLines: 2,
-              alignment: column.numeric
-                  ? AlignmentDirectional.centerEnd
-                  : AlignmentDirectional.centerStart,
-            ),
-          ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  // Each column's share of [width], in art pixels, and how wide they are
+  // together where that is more than there is. Columns are equal while a word
+  // of ordinary length and each heading stand whole in them; then numbers take
+  // what they and their headings need, and words the rest.
+  static (List<int>, int?) _shares<R>(
+    BuildContext context,
+    List<PixelDataColumn<R>> columns,
+    int width,
+    int room,
+    TextStyle heading,
+  ) {
+    final scale = PixelTheme.textScaleOf(context);
+    final word = (36 * scale).ceil() + room;
+    if (width >= word * columns.length) {
+      return ([for (final _ in columns) 1], null);
+    }
+    final grid = PixelGrid.of(context);
+    final least = [
+      for (final column in columns)
+        math.max(
+          column.numeric ? (32 * scale).ceil() + room : word,
+          grid.ceil(pixelWordsWidth(context, column.label, heading)) +
+              room +
+              (column.sortable ? 2 + PixelIcons.sortable.width : 0),
         ),
-        rowBuilder: (context, row, cells) {
-          final look = PixelStyleOf(layers, row.states);
-          final ramp = look.ramp(c.fill);
-          final ink = row.selected ? ramp.onFace : look.words(c.text);
-          final last = row.index == controller.pageRows.length - 1;
-          return RawTapTargetPadding(
-            minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
-            child: PixelFocusMark(
-              shown: row.states.contains(WidgetState.focused),
-              gap: -2,
-              child: PixelPaint(
-                painter: (canvas) => pixelRowGround(
-                  canvas,
-                  theme,
-                  row.states,
-                  selected: row.selected,
-                  selectedRamp: ramp,
-                  relief: look.relief(theme.relief),
-                ),
-                foregroundPainter: (canvas) {
-                  if (!last && !row.selected) {
-                    canvas.dots(
-                      0,
-                      canvas.height - 1,
-                      canvas.width,
-                      c.textFaint,
-                    );
-                  }
-                },
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: u),
-                  child: DefaultTextStyle.merge(
-                    style: TextStyle(color: ink),
-                    child: Row(
-                      children: [
-                        if (selectable)
-                          Padding(
-                            padding: EdgeInsetsDirectional.only(
-                              start: 3 * u,
-                              end: 2 * u,
-                            ),
-                            child: ExcludeSemantics(
-                              child: box(
-                                row.selected
-                                    ? RawDataTableSelection.all
-                                    : RawDataTableSelection.none,
-                                onFill: row.selected,
-                              ),
-                            ),
-                          ),
-                        Expanded(
-                          child: PixelFlexRow(
-                            flexes: [
-                              for (final column in controller.columns)
-                                flex(column),
-                            ],
-                            children: cells,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
+    ];
+    final all = least.fold(0, (a, b) => a + b);
+    if (all >= width) return (least, all == width ? null : all);
+    final wordy = columns.where((column) => !column.numeric).length;
+    final spare = (width - all) ~/ (wordy == 0 ? columns.length : wordy);
+    return (
+      [
+        for (final (i, column) in columns.indexed)
+          least[i] + (wordy == 0 || !column.numeric ? spare : 0),
+      ],
+      null,
     );
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      FlagProperty('selectable', value: selectable, ifFalse: 'no selection'),
+    properties
+      ..add(
+        FlagProperty('selectable', value: selectable, ifFalse: 'no selection'),
+      )
+      ..add(ObjectFlagProperty.has('detailBuilder', detailBuilder));
+  }
+}
+
+// The arrow at a row's start, which turns down as the row opens: a glyph alone
+// at rest, on loose pixels under a pointer. The row itself says whether it is
+// open, and opens by the arrow keys.
+class _RowArrow extends StatefulWidget {
+  const _RowArrow({
+    required this.isOpen,
+    required this.color,
+    required this.onTap,
+  });
+
+  final bool isOpen;
+  final Color? color;
+  final VoidCallback onTap;
+
+  @override
+  State<_RowArrow> createState() => _RowArrowState();
+}
+
+class _RowArrowState extends State<_RowArrow> {
+  bool _down = false, _over = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = PixelTheme.of(context).colors;
+    final lit = _down || _over;
+    return ExcludeSemantics(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _over = true),
+        onExit: (_) => setState(() => _over = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => setState(() => _down = true),
+          onTapUp: (_) => setState(() => _down = false),
+          onTapCancel: () => setState(() => _down = false),
+          onTap: widget.onTap,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: RawTapTargets.of(context).sizeOn().height,
+            ),
+            child: Center(
+              child: PixelPaint(
+                painter: (canvas) {
+                  if (!lit) return;
+                  canvas.ditherShape(
+                    PixelShape.box(
+                      canvas.width,
+                      canvas.height,
+                      PixelCorners.small,
+                    ),
+                    c.key.shade,
+                    _down ? 8 : 4,
+                  );
+                },
+                child: Padding(
+                  padding: EdgeInsets.all(PixelGrid.of(context).art(1)),
+                  child: PixelIcon(
+                    widget.isOpen ? PixelIcons.expand : PixelIcons.chevronEnd,
+                    color: widget.color ?? (lit ? c.text : c.textMuted),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -4,8 +4,6 @@
 /// pencil line round it, in the accent with focus and twice after a key.
 library;
 
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -15,6 +13,7 @@ import 'button.dart';
 import 'icons.dart';
 import 'parts/words.dart';
 import 'parts/choice_faces.dart' show sketchChoiceOverlay;
+import 'parts/dashed_box.dart';
 import 'parts/field_box.dart';
 import 'parts/menu.dart';
 import 'parts/state_wash.dart';
@@ -1761,7 +1760,7 @@ class SketchFileUpload extends StatelessWidget {
             sketchSized(
               layered,
               CustomPaint(
-                painter: _DashedBox(
+                painter: SketchDashedBox(
                   color: side?.style == BorderStyle.none
                       ? const Color(0x00000000)
                       : sketchLineColor(
@@ -1855,59 +1854,4 @@ class SketchFileUpload extends StatelessWidget {
       ),
     );
   }
-}
-
-// A pencil line drawn in dashes round a box, the box drawn by hand: the
-// dashes follow its wander.
-class _DashedBox extends CustomPainter {
-  const _DashedBox({
-    required this.color,
-    required this.stroke,
-    required this.roughness,
-    this.fill,
-  });
-
-  final Color color;
-  final double stroke;
-  final double roughness;
-  final Color? fill;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = (Offset.zero & size).deflate(stroke);
-    if (rect.isEmpty) return;
-    final wobble =
-        math.min(
-          SketchMetrics.maxWobble,
-          SketchMetrics.wobbleShare * rect.shortestSide,
-        ) *
-        roughness;
-    final outline = Path();
-    SketchPencil.box(0x6473, rect, wobble: wobble, overshoot: 0, fill: outline);
-    if (fill case final paper?) {
-      canvas.drawPath(outline, Paint()..color = paper);
-    }
-    final pen = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round;
-    final dashes = Path();
-    for (final metric in outline.computeMetrics()) {
-      for (var d = 0.0; d < metric.length; d += 12) {
-        dashes.addPath(
-          metric.extractPath(d, math.min(d + 7, metric.length)),
-          Offset.zero,
-        );
-      }
-    }
-    canvas.drawPath(dashes, pen);
-  }
-
-  @override
-  bool shouldRepaint(_DashedBox old) =>
-      old.color != color ||
-      old.stroke != stroke ||
-      old.roughness != roughness ||
-      old.fill != fill;
 }

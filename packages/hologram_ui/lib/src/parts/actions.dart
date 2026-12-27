@@ -742,12 +742,17 @@ class HologramSegmentedButton<T> extends StatelessWidget {
       ),
       itemBuilder: (context, v, states) {
         final option = byValue[v]!;
+        final chosen = states.contains(WidgetState.selected);
         return _Part(
-          states: states,
+          // The chosen one has nothing more to do under a pointer.
+          states: {
+            for (final state in states)
+              if (!chosen || state != WidgetState.hovered) state,
+          },
           layers: layers,
           label: option.label,
           icon: option.icon,
-          chosen: states.contains(WidgetState.selected),
+          chosen: chosen,
         );
       },
     );

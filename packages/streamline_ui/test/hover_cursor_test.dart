@@ -27,6 +27,10 @@ final _pointers = {
   SystemMouseCursors.precise,
 };
 
+/// The chosen key of the segmented button: a press on it changes nothing, so
+/// it keeps its face under a mouse.
+const _chosen = 'Coach';
+
 enum _Fare { economy, first }
 
 class _Row {
@@ -224,7 +228,7 @@ class _PartsState extends State<_Parts> {
           ),
           StreamlineSegmentedButton<_Fare>(
             options: const [
-              StreamlineToggleOption(value: _Fare.economy, label: 'Economy'),
+              StreamlineToggleOption(value: _Fare.economy, label: _chosen),
               StreamlineToggleOption(value: _Fare.first, label: 'First'),
             ],
             value: _Fare.economy,
@@ -583,7 +587,9 @@ void main() {
             faults.add('${t.name}: the cursor is $shown');
           }
           // Over a line the text cursor says it: a bright window would be a bar.
-          if (t.live && !t.line && change < _floor) {
+          if (t.name == _chosen) {
+            if (change > 0) faults.add('${t.name}: hover changes $change');
+          } else if (t.live && !t.line && change < _floor) {
             faults.add('${t.name}: a mouse over it changes $change of 255');
           }
           if (!t.live && change > 0) {

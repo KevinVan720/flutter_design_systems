@@ -383,6 +383,10 @@ class StreamlineThemeData with Diagnosticable {
     this.workMarkStyle,
     this.codeBlockStyle,
     this.soundBarsStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.imageViewerStyle,
+    this.boardStyle,
     this.toastStyle,
   }) : colors = colors ?? const StreamlineColors.light(),
        textTheme =
@@ -763,6 +767,20 @@ class StreamlineThemeData with Diagnosticable {
   /// [StreamlineSoundBars].
   final StreamlineStyle? soundBarsStyle;
 
+  /// The style of every [StreamlineSlideToConfirm] and
+  /// [StreamlineHoldToConfirm], under its own.
+  final StreamlineStyle? confirmStyle;
+
+  /// The style of every [StreamlineMentions]' list, under its own and over
+  /// [menuStyle].
+  final StreamlineStyle? mentionsStyle;
+
+  /// The style of the keys in [showStreamlineImageViewer].
+  final StreamlineStyle? imageViewerStyle;
+
+  /// The style of every [StreamlineBoard]'s cards, under its own.
+  final StreamlineStyle? boardStyle;
+
   /// The style of every [StreamlineToaster], under its own.
   final StreamlineStyle? toastStyle;
 
@@ -876,6 +894,10 @@ class StreamlineThemeData with Diagnosticable {
     StreamlineStyle? workMarkStyle,
     StreamlineStyle? codeBlockStyle,
     StreamlineStyle? soundBarsStyle,
+    StreamlineStyle? confirmStyle,
+    StreamlineStyle? mentionsStyle,
+    StreamlineStyle? imageViewerStyle,
+    StreamlineStyle? boardStyle,
     StreamlineStyle? toastStyle,
   }) => StreamlineThemeData(
     colors: colors ?? this.colors,
@@ -989,6 +1011,10 @@ class StreamlineThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
     codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
     toastStyle: toastStyle ?? this.toastStyle,
   );
 
@@ -1099,6 +1125,10 @@ class StreamlineThemeData with Diagnosticable {
       other.workMarkStyle == workMarkStyle &&
       other.codeBlockStyle == codeBlockStyle &&
       other.soundBarsStyle == soundBarsStyle &&
+      other.confirmStyle == confirmStyle &&
+      other.mentionsStyle == mentionsStyle &&
+      other.imageViewerStyle == imageViewerStyle &&
+      other.boardStyle == boardStyle &&
       other.toastStyle == toastStyle;
 
   @override
@@ -1207,6 +1237,10 @@ class StreamlineThemeData with Diagnosticable {
     workMarkStyle,
     codeBlockStyle,
     soundBarsStyle,
+    confirmStyle,
+    mentionsStyle,
+    imageViewerStyle,
+    boardStyle,
     toastStyle,
   ]);
 

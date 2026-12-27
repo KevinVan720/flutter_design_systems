@@ -17,6 +17,7 @@ import 'feedback.dart' show LacquerSpinner;
 import 'corners.dart';
 import 'focus_lines.dart';
 import 'plate.dart';
+import 'spring_value.dart';
 import 'states.dart';
 import 'words_fit.dart';
 import 'theme.dart';
@@ -147,6 +148,7 @@ class LacquerDataTable<R> extends StatelessWidget {
     required this.cellBuilder,
     this.selectable = true,
     this.onActivate,
+    this.detailBuilder,
     this.empty,
     this.style,
   });
@@ -169,6 +171,11 @@ class LacquerDataTable<R> extends StatelessWidget {
 
   /// A row opened (Enter, or a double tap).
   final ValueChanged<R>? onActivate;
+
+  /// What is inside a row; null for a row with nothing inside. A chevron at the
+  /// row's start, or the right and left arrow keys, open it below the row, over
+  /// the table's whole width. The [controller] knows which rows are open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
 
   /// What it shows when no row matches; null: "No results".
   final Widget? empty;
@@ -220,10 +227,58 @@ class LacquerDataTable<R> extends StatelessWidget {
     Widget mark(bool? value) => IgnorePointer(
       child: LacquerCheckIndicator(value: value, states: const {}),
     );
-    final table = RawDataTable<R>(
+    final body = t.body
+        .copyWith(color: layered.foregroundColor ?? c.text)
+        .merge(layered.textStyle);
+    // The chevrons' column, at the rows' start: a finger's width.
+    final chevrons = detailBuilder == null
+        ? 0.0
+        : RawTapTargets.of(context).touch.width;
+    Widget table({double? width}) => RawDataTable<R>(
       controller: controller,
       selectable: selectable,
       onActivate: onActivate,
+      detailBuilder: detailBuilder,
+      viewportWidth: width,
+      // As a disclosure unrolls what it holds.
+      motion: const RawMotion.timed(
+        duration: Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+      ),
+      // Under its row, along a string of brass that runs down from the chevron: it
+      // starts where the row's words do.
+      detailRowBuilder: (context, row, detail, animation) => SizeTransition(
+        sizeFactor: animation,
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: LacquerSpacing.tight + (chevrons - theme.stroke) / 2,
+            end: LacquerSpacing.medium + LacquerSpacing.tight,
+            bottom: LacquerSpacing.medium,
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: BorderDirectional(
+                start: BorderSide(color: c.metal, width: theme.stroke),
+              ),
+            ),
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(
+                start:
+                    (chevrons + theme.stroke) / 2 +
+                    (selectable ? _box - 4 : 0) +
+                    pad.resolve(Directionality.of(context)).left,
+                top: LacquerSpacing.tight,
+                bottom: LacquerSpacing.tight,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: DefaultTextStyle.merge(style: body, child: detail),
+              ),
+            ),
+          ),
+        ),
+      ),
       headerBuilder: (context, column, sort, states) => LacquerStateSprings(
         states: states,
         builder: (context, v, _) => CustomPaint(
@@ -280,42 +335,50 @@ class LacquerDataTable<R> extends StatelessWidget {
       ),
       headerRowBuilder: (context, cells) {
         final page = controller.pageSelection;
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (selectable)
-                RawButton(
-                  onPressed: controller.pageRows.isEmpty
-                      ? null
-                      : controller.togglePage,
-                  semanticLabel: words.selectedLabel,
-                  // A checkbox, not a button, as Flutter's Checkbox reads.
-                  role: RawButtonRole.checkbox,
-                  checked: page == RawDataTableSelection.all,
-                  builder: (context, states, _) => LacquerStateSprings(
-                    states: states,
-                    builder: (context, v, _) => CustomPaint(
-                      painter: LacquerPlatePainter(
-                        _rowPlate(theme, v, 0),
-                        Directionality.of(context),
-                      ),
-                      child: SizedBox(
-                        width: _box,
-                        child: Center(
-                          child: mark(switch (page) {
-                            RawDataTableSelection.all => true,
-                            RawDataTableSelection.some => null,
-                            RawDataTableSelection.none => false,
-                          }),
+        // In as the rows' plates are, so that names and cells stand in one line.
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: LacquerSpacing.tight),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (chevrons > 0) SizedBox(width: chevrons),
+                if (selectable)
+                  RawButton(
+                    onPressed: controller.pageRows.isEmpty
+                        ? null
+                        : controller.togglePage,
+                    semanticLabel: words.selectedLabel,
+                    // A checkbox, not a button, as Flutter's Checkbox reads.
+                    role: RawButtonRole.checkbox,
+                    checked: page == RawDataTableSelection.all,
+                    builder: (context, states, _) => LacquerStateSprings(
+                      states: states,
+                      builder: (context, v, _) => CustomPaint(
+                        painter: LacquerPlatePainter(
+                          _rowPlate(theme, v, 0),
+                          Directionality.of(context),
+                        ),
+                        child: SizedBox(
+                          width: _box,
+                          child: Center(
+                            child: mark(switch (page) {
+                              RawDataTableSelection.all => true,
+                              RawDataTableSelection.some => null,
+                              RawDataTableSelection.none => false,
+                            }),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              for (final (i, cellWidget) in cells.indexed)
-                Expanded(flex: flex(controller.columns[i]), child: cellWidget),
-            ],
+                for (final (i, cellWidget) in cells.indexed)
+                  Expanded(
+                    flex: flex(controller.columns[i]),
+                    child: cellWidget,
+                  ),
+              ],
+            ),
           ),
         );
       },
@@ -355,6 +418,17 @@ class LacquerDataTable<R> extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (chevrons > 0)
+                      SizedBox(
+                        width: chevrons,
+                        child: switch (row.toggleExpanded) {
+                          null => null,
+                          final toggle => _RowChevron(
+                            isOpen: row.isExpanded,
+                            onTap: toggle,
+                          ),
+                        },
+                      ),
                     if (selectable)
                       ExcludeSemantics(
                         child: SizedBox(
@@ -403,13 +477,18 @@ class LacquerDataTable<R> extends StatelessWidget {
                   children: [
                     LayoutBuilder(
                       builder: (context, box) {
-                        final least = _least(context, headStyle, cellStyle);
+                        final least =
+                            _least(context, headStyle, cellStyle) + chevrons;
                         if (!box.hasBoundedWidth || box.maxWidth >= least) {
-                          return table;
+                          return table();
                         }
+                        // Scrolled sideways, what is inside a row stays in view.
                         return SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
-                          child: SizedBox(width: least, child: table),
+                          child: SizedBox(
+                            width: least,
+                            child: table(width: box.maxWidth),
+                          ),
                         );
                       },
                     ),
@@ -502,8 +581,90 @@ class LacquerDataTable<R> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      FlagProperty('selectable', value: selectable, ifTrue: 'selectable'),
+    properties
+      ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
+      ..add(ObjectFlagProperty.has('detailBuilder', detailBuilder));
+  }
+}
+
+// The chevron at a row's start, which turns down as the row opens: an icon
+// button's plate under the pointer. The row itself says whether it is open, and
+// opens by the arrow keys.
+class _RowChevron extends StatefulWidget {
+  const _RowChevron({required this.isOpen, required this.onTap});
+
+  final bool isOpen;
+  final VoidCallback onTap;
+
+  @override
+  State<_RowChevron> createState() => _RowChevronState();
+}
+
+class _RowChevronState extends State<_RowChevron> {
+  bool _hovered = false;
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final turn = Directionality.of(context) == TextDirection.rtl
+        ? -math.pi / 2
+        : math.pi / 2;
+    return ExcludeSemantics(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => setState(() => _pressed = true),
+          onTapUp: (_) => setState(() => _pressed = false),
+          onTapCancel: () => setState(() => _pressed = false),
+          onTap: widget.onTap,
+          child: Center(
+            child: SizedBox.square(
+              dimension: 32,
+              child: LacquerStateSprings(
+                states: {
+                  if (_hovered) WidgetState.hovered,
+                  if (_pressed) WidgetState.pressed,
+                },
+                builder: (context, v, child) => CustomPaint(
+                  painter: LacquerPlatePainter(
+                    LacquerPlate(
+                      shape: lacquerShape(theme, RawCorner.extraSmall),
+                      colors: c,
+                      overlay: lacquerPlateOverlay(
+                        v,
+                        c.text,
+                        metal: c.metal,
+                        sheen: theme.ornament.polish,
+                      ),
+                    ),
+                    Directionality.of(context),
+                  ),
+                  child: child,
+                ),
+                child: Center(
+                  child: LacquerSpringValue(
+                    value: widget.isOpen ? 1 : 0,
+                    spring: theme.motion.toggleSpring,
+                    builder: (context, t, child) =>
+                        Transform.rotate(angle: turn * t, child: child),
+                    child: lacquerGlyph(
+                      context,
+                      RawGlyph.chevronEnd,
+                      size: 18,
+                      color: widget.isOpen ? c.accent : c.textMuted,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

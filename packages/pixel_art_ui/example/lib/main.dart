@@ -1,5 +1,5 @@
 // The Pixel gallery. The URL query picks the sheet and its settings:
-//   s=states|today|reading|langs|inputs|pickers|overlays|toast|dialog|menu|field
+//   s=states|today|reading|langs|inputs|pickers|changes|work|overlays|toast|dialog|menu|field
 //   open=sheet|side|actions|tour (with s=overlays)
 //   night=1  lang=ar (Arabic, right to left)  ts=2 (text size)
 //   preset=quiet|plain|chunky|handheld (presets/pixel_presets.dart)
@@ -21,6 +21,7 @@ import 'sheets/overlays.dart';
 import 'sheets/pickers.dart';
 import 'sheets/reading.dart';
 import 'sheets/states.dart';
+import 'sheets/work.dart';
 import 'stint/today.dart';
 
 void main() => runApp(Gallery(query: Uri.base.queryParameters));
@@ -96,6 +97,7 @@ class _Page extends StatelessWidget {
       'feedback' => scroll(const FeedbackSheet()),
       'sliders' => scroll(const SlidersSheet()),
       'changes' => scroll(const ChangesSheet()),
+      'work' => scroll(const WorkSheet()),
       'charts' => scroll(const ChartsSheet()),
       'navigation' => scroll(const NavigationSheet()),
       'reading' => scroll(const ReadingSheet()),

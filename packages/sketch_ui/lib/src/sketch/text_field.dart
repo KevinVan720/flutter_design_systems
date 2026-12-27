@@ -4,6 +4,8 @@
 /// danger colour, twice.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -329,6 +331,7 @@ class SketchTextField extends StatefulWidget {
     this.autofocus = false,
     this.maxLines = 1,
     this.minLines,
+    this.suggestion,
     this.style,
   });
 
@@ -421,6 +424,13 @@ class SketchTextField extends StatefulWidget {
   /// The fewest lines it shows.
   final int? minLines;
 
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, lighter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small key beside it takes it.
+  /// Null: none.
+  final String? suggestion;
+
   /// Overrides, over [SketchThemeData.textFieldStyle], for its state
   /// (disabled, focused, hovered, error): the paper inside
   /// ([RawStyle.backgroundColor]) and its overlay ([RawStyle.overlayColor]), the line
@@ -447,6 +457,7 @@ class SketchTextField extends StatefulWidget {
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }
@@ -579,12 +590,18 @@ class _SketchTextFieldState extends State<SketchTextField> {
       autofocus: widget.autofocus,
       maxLines: widget.maxLines,
       minLines: widget.minLines,
+      suggestion: widget.suggestion,
+      suggestionStyle: TextStyle(color: c.textMuted),
+      suggestionButtonBuilder: (context, take) => _TakeKey(take: take),
       builder: (context, field) {
         final editable = RawTextEntryBox(
           minHeight: oneLine ? height : height - 2 * SketchSpacing.medium,
           controller: _controller,
           maxLines: widget.maxLines,
-          hint: widget.hint != null
+          // Suggested words stand where the hint would.
+          hint: field.suggested != null
+              ? null
+              : widget.hint != null
               ? sketchSlotText(
                   widget.hint!,
                   maxLines: oneLine ? 1 : widget.maxLines,
@@ -740,6 +757,78 @@ class _SketchTextFieldState extends State<SketchTextField> {
           child: SketchOwnFocus(child: box),
         );
       },
+    );
+  }
+}
+
+// What takes the suggested words, behind them: the Tab key's cap, or on a phone
+// a small key with an arrow.
+class _TakeKey extends StatelessWidget {
+  const _TakeKey({required this.take});
+
+  final VoidCallback take;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = SketchTheme.of(context);
+    final c = theme.colors;
+    final touch = switch (RawPlatformScope.of(context)) {
+      TargetPlatform.iOS || TargetPlatform.android => true,
+      _ => false,
+    };
+    // No taller than a line of the text.
+    final height = math.min(
+      22.0,
+      MediaQuery.textScalerOf(context).scale(16) * 1.3,
+    );
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: take,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: SketchSpacing.small),
+          child: SizedBox(
+            height: height,
+            width: touch ? 36 : null,
+            child: SketchFrame(
+              seed: 0x74616265,
+              decoration: SketchDecoration(
+                fill: c.surface,
+                edge: c.pencil,
+                stroke: 1.2,
+                wobbleScale: 0.6,
+                radii: theme.radiiFor(
+                  const RawCorners.all(RawCorner.extraSmall),
+                  const Size.square(22),
+                ),
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: touch ? 0 : 7),
+                child: Center(
+                  widthFactor: touch ? null : 1,
+                  child: touch
+                      ? sketchGlyph(
+                          context,
+                          RawGlyph.forward,
+                          size: 15,
+                          color: c.text,
+                        )
+                      : Text(
+                          'Tab',
+                          textScaler: TextScaler.noScaling,
+                          style: theme.textTheme.bodySmall.copyWith(
+                            color: c.textMuted,
+                            fontSize: 12,
+                            height: 1,
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
