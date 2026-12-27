@@ -9,6 +9,7 @@ import 'kit_gallery/demos/rows.dart';
 import 'kit_gallery/demos/print.dart';
 import 'kit_gallery/demos/speech.dart';
 import 'kit_gallery/demos/live.dart';
+import 'kit_gallery/demos/work.dart';
 import 'kit_gallery/demos/people.dart';
 import 'kit_gallery/demos/charts.dart';
 import 'kit_gallery/demos/panels.dart';
@@ -46,6 +47,7 @@ const List<GalleryPage> galleryPages = [
   ),
   (id: 'speech', title: 'Balloons, bursts and stamps', build: kitSpeechDemo),
   (id: 'live', title: 'Work, code and sound', build: kitLiveDemo),
+  (id: 'work', title: 'Boards, pictures and confirming', build: kitWorkDemo),
   (id: 'people', title: 'The cast', build: kitPeopleDemo),
   (id: 'charts', title: 'Numbers in print', build: kitChartsDemo),
   (id: 'panels', title: 'Panels that carry something', build: kitPanelsDemo),

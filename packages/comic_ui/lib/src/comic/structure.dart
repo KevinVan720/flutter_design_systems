@@ -2,6 +2,9 @@
 // to refresh and tree. ui_core provides the behaviour; each part here draws Comic's border, a caption fill for the
 // highlighted item and a focus ring for the keyboard.
 import 'package:flutter/foundation.dart';
+
+import 'dart:math' as math;
+
 import 'package:ui_core/ui_core.dart';
 import 'package:flutter/widgets.dart';
 
@@ -540,10 +543,11 @@ Future<void> showComicCommand(
   );
 }
 
-const double _columnFloor = 104, _checkCell = 52;
+const double _columnFloor = 104, _checkCell = 52, _openCell = 40;
 
 /// A table of records the reader can sort, page and pick from: press a heading to sort, press a row or its box to pick
 /// it; arrows walk the rows. For a few plain facts use [ComicTable]. Too narrow for its columns, it scrolls sideways.
+/// With [ComicDataTable.detailBuilder] a row has something inside, opened by the arrow at its start.
 ///
 /// ```dart
 /// ComicDataTable<Map<String, String>>(controller: issues, cellBuilder: (context, row, column) => Text(row[column.id] ?? ''))
@@ -555,6 +559,7 @@ class ComicDataTable<R> extends StatelessWidget {
     this.style,
     required this.controller,
     required this.cellBuilder,
+    this.detailBuilder,
     this.selectable = true,
     this.onActivate,
   });
@@ -572,6 +577,10 @@ class ComicDataTable<R> extends StatelessWidget {
   /// Draws one cell; a [Text] takes the table's type.
   final Widget Function(BuildContext context, R row, RawDataColumn<R> column)
   cellBuilder;
+
+  /// What is inside a row; null for a row with nothing inside. The arrow at the row's start, or the right and left arrow
+  /// keys, open it below the row, over the table's whole width. Sorting and turning the page keep what is open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
 
   /// Whether a press and Space pick rows, with a box on each.
   final bool selectable;
@@ -610,10 +619,67 @@ class ComicDataTable<R> extends StatelessWidget {
     final look = comicStyleOf([style, t.components.tableStyle], const {});
     final rowShape = comicShapeOr(look, t.shapes.small, t, RawCorner.small);
     final floor = comicTargetOf(context);
-    final table = RawDataTable<R>(
+    final opens = detailBuilder != null;
+    Border? under(RawDataRowDetails<R> row) =>
+        row.index == controller.pageRows.length - 1
+        ? null
+        : Border(
+            bottom: BorderSide(color: c.divider, width: t.rule()),
+          );
+    // The arrow a press opens the row by; a row with nothing inside keeps its room. The row itself says whether it is
+    // open.
+    Widget opener(RawDataRowDetails<R> row) => SizedBox(
+      width: _openCell,
+      height: floor,
+      child: switch (row.toggleExpanded) {
+        null => null,
+        final toggle => ExcludeSemantics(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: toggle,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: Center(
+                child: ComicGlyph(
+                  row.isExpanded ? RawGlyph.collapse : RawGlyph.expand,
+                  size: 20,
+                  color: c.text,
+                ),
+              ),
+            ),
+          ),
+        ),
+      },
+    );
+    Widget table(double? view) => RawDataTable<R>(
       controller: controller,
       selectable: selectable,
       onActivate: onActivate,
+      detailBuilder: detailBuilder,
+      viewportWidth: view,
+      motion: RawMotion.timed(
+        duration: t.motion.move,
+        curve: t.motion.standard,
+      ),
+      // A strip of the page set into the table, from the row's rule to the next.
+      detailRowBuilder: (context, row, detail, animation) => SizeTransition(
+        sizeFactor: animation,
+        alignment: Alignment.topCenter,
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(color: c.inset, border: under(row)),
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            _openCell + ComicSpace.near,
+            ComicSpace.near,
+            ComicSpace.near,
+            ComicSpace.gap,
+          ),
+          child: DefaultTextStyle.merge(
+            style: comicTextStyle(t.type.body, look),
+            child: detail,
+          ),
+        ),
+      ),
       sortedHint: (direction) => direction == RawSortDirection.ascending
           ? RawWidgetsLocalizations.of(context)
                 .dataTableSortedHint(RawSortDirection.ascending)
@@ -666,6 +732,7 @@ class ComicDataTable<R> extends StatelessWidget {
         ),
         child: Row(
           children: [
+            if (opens) const SizedBox(width: _openCell),
             if (selectable)
               SizedBox(
                 width: _checkCell,
@@ -709,14 +776,11 @@ class ComicDataTable<R> extends StatelessWidget {
                 ? look.at({WidgetState.selected}).backgroundColor ??
                       c.currentUserBackground
                 : look.backgroundColor,
-            border: row.index == controller.pageRows.length - 1
-                ? null
-                : Border(
-                    bottom: BorderSide(color: c.divider, width: t.rule()),
-                  ),
+            border: under(row),
           ),
           child: Row(
             children: [
+              if (opens) opener(row),
               if (selectable)
                 // The row is the tab stop and says it is picked; the box is only for the pointer.
                 SizedBox(
@@ -739,9 +803,15 @@ class ComicDataTable<R> extends StatelessWidget {
         ),
       ),
     );
+    // Large text needs more room for a word.
+    final least = math.max(
+      _columnFloor,
+      MediaQuery.textScalerOf(context).scale(84),
+    );
     final need =
-        controller.columns.length * _columnFloor +
-        (selectable ? _checkCell : 0);
+        controller.columns.length * least +
+        (selectable ? _checkCell : 0) +
+        (opens ? _openCell : 0);
     return comicSized(
       look,
       ListenableBuilder(
@@ -752,10 +822,10 @@ class ComicDataTable<R> extends StatelessWidget {
           children: [
             LayoutBuilder(
               builder: (context, box) => box.maxWidth >= need
-                  ? table
+                  ? table(null)
                   : SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
-                      child: SizedBox(width: need, child: table),
+                      child: SizedBox(width: need, child: table(box.maxWidth)),
                     ),
             ),
             if (controller.pageCount > 1) ...[
@@ -791,6 +861,12 @@ class ComicDataTable<R> extends StatelessWidget {
           value: selectable,
           ifFalse: 'selectable: false',
           defaultValue: true,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<Widget? Function(BuildContext context, R row)>.has(
+          'detailBuilder',
+          detailBuilder,
         ),
       )
       ..add(ObjectFlagProperty<ValueChanged<R>>.has('onActivate', onActivate));

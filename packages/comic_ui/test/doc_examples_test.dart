@@ -1913,6 +1913,72 @@ final Map<String, DocExample> _examples = {
     position: Duration(seconds: 4),
     duration: Duration(seconds: 21),
   ),
+  // confirm.dart
+  'ComicSlideToConfirm': (context) => ComicSlideToConfirm(
+    label: r'Slide to pay $48.00',
+    doneLabel: r'Paid $48.00',
+    onConfirm: () {},
+  ),
+  'ComicHoldToConfirm': (context) => ComicHoldToConfirm(
+    label: 'Hold to delete',
+    isDestructiveAction: true,
+    onConfirm: () {},
+  ),
+  // mentions.dart
+  'ComicMentions': (context) {
+    final comment = _own(RawMentionsController());
+    return ComicMentions(
+      triggers: const [
+        RawMentionTrigger(
+          '@',
+          label: 'People',
+          options: [RawMentionOption('@Ada Lovelace')],
+        ),
+      ],
+      child: ComicTextField(labelText: 'Comment', controller: comment),
+    );
+  },
+  // board.dart
+  'ComicBoard': (context) => SizedBox(
+    height: 400,
+    child: ComicBoard<String>(
+      columns: const [
+        RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']),
+        RawBoardColumn(id: 'done', label: 'Done', items: []),
+      ],
+      labelOf: (item) => item,
+      itemBuilder: (context, item) => Text(item),
+      onMove: (move) {},
+    ),
+  ),
+  // image_viewer.dart
+  'ComicThumbnail': (context) => const AspectRatio(
+    aspectRatio: 3 / 2,
+    child: ComicThumbnail(
+      images: [
+        RawViewerImage(
+          AssetImage('images/walk.jpg'),
+          title: 'A path through birch trees',
+        ),
+      ],
+      index: 0,
+    ),
+  ),
+  'showComicImageViewer': (context) {
+    void example() {
+      showComicImageViewer(
+        context,
+        images: const [
+          RawViewerImage(
+            AssetImage('images/walk.jpg'),
+            title: 'A path through birch trees',
+          ),
+        ],
+      );
+    }
+
+    return example;
+  },
 };
 
 void main() {

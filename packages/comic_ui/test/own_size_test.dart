@@ -146,6 +146,11 @@ final _fills = <String, _Fill>{
 /// Parts that paint to the size they are given, so a stretching parent only makes them wider, or that hold their fixed
 /// pieces inside a row of their own. `support.dart`'s `check` holds these at both widths in the other tests.
 const _flows = <String, String>{
+  'ComicSlideToConfirm':
+      'its track fills the width at its own height, the knob keeping its size',
+  'ComicHoldToConfirm': 'as wide as its words, its fill drawn to that',
+  'ComicBoard': 'fills the box it is given; a column keeps its width and the board scrolls',
+  'ComicDataTable': 'fills the width; a row as tall as its cells, the arrow in a column of its own',
   'ComicSoundBars': 'as many teeth as its width holds, at its own height',
   'ComicFollowEnd': 'the size of its list, the button over it',
   'ComicChart': 'the plot fills width; axis labels and legend stand outside its own height',
