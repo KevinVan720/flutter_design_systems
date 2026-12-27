@@ -1,4 +1,5 @@
 // How One UI's parts move under a finger, a mouse and the keyboard.
+import 'dart:async' show unawaited;
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/services.dart';
@@ -581,6 +582,29 @@ void main() {
         ),
       ),
     );
+
+    testWidgets('lie under a sheet, which tells the page its notes', (
+      tester,
+    ) async {
+      await _app(tester, app());
+      final page = tester.element(find.text('Place 0'));
+      unawaited(
+        showOneBottomSheet<void>(
+        context: page,
+        builder: (_) => const SizedBox(height: 200, child: Text('Sort by')),
+      ),
+      );
+      await wait(tester);
+      final sheet = tester.element(find.text('Sort by'));
+      expect(tester.getRect(find.byType(OneSheet)).bottom, 874 - 22);
+      // What is said as it closes stays when it is gone.
+      Navigator.pop(sheet);
+      showOneToast(sheet, const Text('Sorted'));
+      await wait(tester);
+      expect(find.text('Sort by'), findsNothing);
+      expect(find.text('Sorted'), findsOneWidget);
+      await clear(tester);
+    });
 
     testWidgets('float over a phone\'s page, or stand at its foot', (
       tester,

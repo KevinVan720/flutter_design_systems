@@ -577,7 +577,11 @@ class OneIconButton extends StatelessWidget {
             minHeight: 0,
             maxWidth: 48,
             maxHeight: 48,
-            child: button,
+            // They keep apart from one another in large text.
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.3,
+              child: button,
+            ),
           ),
         );
       },

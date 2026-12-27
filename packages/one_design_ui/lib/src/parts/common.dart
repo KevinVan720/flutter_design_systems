@@ -276,6 +276,48 @@ class OneKeepsClear extends StatelessWidget {
   );
 }
 
+/// [child], a sheet over the page, as if no bar of places stood under it: it
+/// goes over the bar to the window's foot. Not exported.
+///
+/// A sheet of ui_core's stands on the bar that the nearest toaster keeps clear,
+/// and this one keeps nothing clear.
+class OneOverBar extends StatelessWidget {
+  /// Puts [child] over the bar.
+  const OneOverBar({super.key, required this.child});
+
+  /// What the sheet's route draws.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => RawToaster(
+    focusShortcut: null,
+    toastBuilder: (context, details) => const SizedBox.shrink(),
+    child: child,
+  );
+}
+
+/// The route of a sheet at the window's foot. Not exported.
+class OneBottomRoute<T> extends RawBottomSheetRoute<T> {
+  /// Shows what [builder] builds.
+  OneBottomRoute({
+    required super.builder,
+    super.snapSizes,
+    super.useSafeArea,
+    super.barrierDismissible,
+    super.barrierColor,
+    super.semanticLabel,
+  }) : super(motion: OneMotion.sheet);
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => OneOverBar(
+    child: super.buildPage(context, animation, secondaryAnimation),
+  );
+}
+
 /// White or black, whichever shows better on [color].
 Color oneOn(Color color) => color.computeLuminance() > 0.42
     ? const Color(0xFF000000)

@@ -235,9 +235,8 @@ Future<T?> showOneBottomSheet<T>({
 }) {
   final theme = OneTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
-    RawBottomSheetRoute<T>(
+    OneBottomRoute<T>(
       snapSizes: snapSizes,
-      motion: OneMotion.sheet,
       useSafeArea: true,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
@@ -383,7 +382,7 @@ Future<T?> showOneSideSheet<T>({
 }) {
   final theme = OneTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
-    RawSideSheetRoute<T>(
+    _SideRoute<T>(
       edge: edge,
       width: width,
       barrierDismissible: barrierDismissible,
@@ -403,5 +402,25 @@ Future<T?> showOneSideSheet<T>({
         ),
       ),
     ),
+  );
+}
+
+class _SideRoute<T> extends RawSideSheetRoute<T> {
+  _SideRoute({
+    required super.builder,
+    super.edge,
+    super.width,
+    super.barrierDismissible,
+    super.barrierColor,
+    super.semanticLabel,
+  });
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => OneOverBar(
+    child: super.buildPage(context, animation, secondaryAnimation),
   );
 }

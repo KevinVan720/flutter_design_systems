@@ -4,7 +4,6 @@ import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
 import '../face/ground.dart';
-import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
@@ -209,10 +208,9 @@ Future<void> showOneActionSheet({
   final theme = OneTheme.of(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<OneSheetAction>(
-        RawBottomSheetRoute<OneSheetAction>(
+        OneBottomRoute<OneSheetAction>(
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
-          motion: OneMotion.sheet,
           builder: (context, details) => OneTheme(
             data: theme,
             child: Align(

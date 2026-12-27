@@ -29,8 +29,26 @@ class OneToaster extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(31, 12, 31, 32),
     constraints: const BoxConstraints(maxWidth: 420),
     toastBuilder: (context, details) => _Toast(details, style),
-    child: child,
+    child: Builder(
+      builder: (context) =>
+          _InToaster(toaster: RawToaster.of(context), child: child),
+    ),
   );
+}
+
+// The app's own toaster for all that is in it: a sheet has one more between,
+// which shows nothing (see OneOverBar).
+class _InToaster extends InheritedWidget {
+  const _InToaster({required this.toaster, required super.child});
+
+  final RawToasterState toaster;
+
+  static RawToasterState of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_InToaster>()?.toaster ??
+      RawToaster.of(context);
+
+  @override
+  bool updateShouldNotify(_InToaster old) => toaster != old.toaster;
 }
 
 class _Toast extends StatelessWidget {
@@ -152,7 +170,7 @@ RawToastController showOneToast(
 }) {
   String? words(Widget? w) =>
       w is Text ? (w.data ?? w.textSpan?.toPlainText()) : null;
-  return RawToaster.of(context).show(
+  return _InToaster.of(context).show(
     RawToast(
       message: semanticLabel ?? words(message) ?? '',
       title: words(title),

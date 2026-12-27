@@ -54,9 +54,10 @@ class _OneFirstUseState extends State<OneFirstUse>
     _Behind(0, 20),
     _Behind(0, 28),
     _Behind(2, 0),
+    _Scaled(1.01, FilterQuality.medium),
     _Behind(9, 0, isVivid: false),
     _Behind(9, 0),
-    _Halved(),
+    _Scaled(0.5, FilterQuality.low),
     _Behind(17, 0),
     _Glow(),
     _Piece(_Kind.button),
@@ -154,17 +155,21 @@ class _Word extends StatelessWidget {
   );
 }
 
-// What lies behind it at half its size: the first step of a wide blur.
-class _Halved extends StatelessWidget {
-  const _Halved();
+// What lies behind it, [by] times as large: the first and the last step of a
+// wide blur.
+class _Scaled extends StatelessWidget {
+  const _Scaled(this.by, this.quality);
+
+  final double by;
+  final FilterQuality quality;
 
   @override
   Widget build(BuildContext context) => Center(
     child: ClipRect(
       child: BackdropFilter(
         filter: ui.ImageFilter.matrix(
-          Matrix4.diagonal3Values(0.5, 0.5, 1).storage,
-          filterQuality: FilterQuality.low,
+          Matrix4.diagonal3Values(by, by, 1).storage,
+          filterQuality: quality,
         ),
         child: const SizedBox(width: 320, height: 56),
       ),
