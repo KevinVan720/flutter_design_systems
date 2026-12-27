@@ -437,6 +437,9 @@ abstract class StudioKit {
   /// each other without one.
   Widget? rule(BuildContext context) => line(context);
 
+  /// Fields that belong together, under each other in a form: from when to when.
+  Widget fields(BuildContext context, List<Widget> fields) => Lines(fields);
+
   /// Two parts of a wide page beside each other, their widths as [shares]. The
   /// first is heard, and gone through with Tab, before the second.
   Widget beside(Widget first, Widget second, {(int, int) shares = (1, 1)}) =>
@@ -742,6 +745,11 @@ abstract class StudioKit {
     Widget child, {
     bool parts = false,
   });
+
+  /// What narrows a page's tasks down, over them: its search, its filters and
+  /// the ones that are on.
+  Widget controls(BuildContext context, Widget child) => child;
+
   Widget search(
     BuildContext context, {
     required String label,

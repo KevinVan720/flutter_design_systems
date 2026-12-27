@@ -467,7 +467,7 @@ void checkPages({
       await studio.open(tester, 'page=settings', width: width, height: 2400);
       Future<void> set(String name, String to) async {
         await press(tester, starting('$name: '));
-        await press(tester, to);
+        await choose(tester, to);
         expect(control(starting('$name: $to')), findsOne);
       }
 
@@ -478,7 +478,7 @@ void checkPages({
       }
       const ar = StintWords(StintLanguage.ar);
       await press(tester, starting('${w.languageLabel}: '));
-      await press(tester, StintLanguage.ar.nativeName);
+      await choose(tester, StintLanguage.ar.nativeName);
       await press(tester, ar.signOut);
       await press(tester, ar.cancel);
       await press(tester, ar.signOut);
