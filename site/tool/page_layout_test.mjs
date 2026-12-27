@@ -142,7 +142,9 @@ function readRows() {
   const gutter = parseFloat(getComputedStyle(mast).paddingLeft);
   const items = [...mast.querySelectorAll('.brand, .mast-nav a, .repo-link, .menu-button')];
   // The links stand side by side with their padding between them.
-  const bars = oneRow('header', items, {gap: 0, frame: {left: gutter, right: wide - gutter + 11}});
+  // A headless browser hides the scroll bar whose room the Presets page keeps: its page is narrower than its window.
+  const edge = box(document.documentElement).right - gutter;
+  const bars = oneRow('header', items, {gap: 0, frame: {left: gutter, right: edge + 11}});
   if (box(mast).height > 60) problems.push(`header: ${box(mast).height} px tall`);
   if (new Set(bars.map(b => Math.round(b.height))).size > 1) {
     problems.push('header: boxes of ' + [...new Set(bars.map(b => Math.round(b.height)))].join(', ') + ' px');
@@ -153,7 +155,7 @@ function readRows() {
   if (innerWidth >= 700 && menu && document.body.dataset.page === 'stint') problems.push('header: a menu on Stint in a wide window');
   const last = items.filter(seen).at(-1);
   const end = box(last).right - (last.matches('.repo-link') ? parseFloat(getComputedStyle(last).paddingRight) : 0);
-  if (Math.abs(end - (wide - gutter)) > 1) problems.push(`header: ${named(last)} is off the page's right margin`);
+  if (Math.abs(end - edge) > 1) problems.push(`header: ${named(last)} is off the page's right margin`);
   for (const stop of document.querySelectorAll('.skip')) {
     if (stop !== document.activeElement && box(stop).bottom > 0) problems.push(`header: ${named(stop)} shows without the focus`);
   }
@@ -419,6 +421,9 @@ async function presetsPage(tab, width) {
       dark: shown.filter(tile => tile.querySelector('img').src.includes('-night')).length,
       none: document.querySelector('#no-preset').getClientRects().length > 0,
       counted: Number(document.querySelector('.filter[aria-pressed="true"] span').textContent),
+      counts: [...document.querySelectorAll('.filter span')].map(count => Number(count.textContent)),
+      gutter: getComputedStyle(document.documentElement).scrollbarGutter,
+      filters: document.querySelector('.filters').getBoundingClientRect().width,
       search: location.search,
     };
   });
@@ -436,6 +441,9 @@ async function presetsPage(tab, width) {
   await tab.fill('#find-preset', 'heroui');
   const found = await read();
   if (found.names.join() !== 'Bento' || !found.search.includes('q=heroui')) problems.push('HeroUI finds ' + (found.names.join() || 'nothing'));
+  if (found.counts.join() !== '1,1,0,0') problems.push('the filters count ' + found.counts.join() + ' for HeroUI');
+  if (all.gutter !== 'stable') problems.push('the page moves when a search leaves it no scroll bar');
+  if (Math.abs(found.filters - all.filters) > .5) problems.push('the filters move as their figures change');
   await tab.fill('#find-preset', 'no such kit');
   if (!(await read()).none) problems.push('nothing says that no preset was found');
   await tab.fill('#find-preset', '');

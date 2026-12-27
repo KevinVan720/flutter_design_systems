@@ -31,20 +31,29 @@ if (find) {
   let group = filters.some(f => f.dataset.group === params.get('group')) ? params.get('group') : 'all';
   const show = () => {
     const terms = normalize(find.value).split(/\s+/).filter(Boolean);
-    let shown = 0;
+    // How many the search finds, in each group and in all.
+    const found = {all: 0};
     for (const section of document.querySelectorAll('.preset-group')) {
+      found[section.dataset.group] = 0;
       for (const look of section.querySelectorAll('.preset-look')) {
         for (const tile of look.querySelectorAll('.preset-tile')) {
           const words = normalize(tile.dataset.find);
           tile.hidden = !terms.every(term => words.includes(term));
-          if (!tile.hidden && (group === 'all' || group === section.dataset.group)) shown++;
+          if (!tile.hidden) {
+            found.all++;
+            found[section.dataset.group]++;
+          }
         }
         look.hidden = !look.querySelector('.preset-tile:not([hidden])');
       }
       section.hidden = (group !== 'all' && group !== section.dataset.group) ||
         !section.querySelector('.preset-look:not([hidden])');
     }
-    for (const filter of filters) filter.setAttribute('aria-pressed', String(filter.dataset.group === group));
+    for (const filter of filters) {
+      filter.setAttribute('aria-pressed', String(filter.dataset.group === group));
+      filter.querySelector('span').textContent = found[filter.dataset.group];
+    }
+    const shown = found[group];
     document.querySelector('#no-preset').hidden = shown !== 0;
     count.textContent = shown === 1 ? '1 preset' : shown + ' presets';
     keep('group', group === 'all' ? '' : group);

@@ -168,7 +168,7 @@ void renderPresets() {
   int count(Iterable<List<Preset>> looks) =>
       looks.fold(0, (sum, look) => sum + look.length);
   String chip(String id, String name, int count) =>
-      '<button type="button" class="filter" data-group="$id" aria-pressed="${id == 'all'}">${escape(name)} <span>$count</span></button>';
+      '<button type="button" class="filter" data-group="$id" aria-pressed="${id == 'all'}">${escape(name)} <span style="min-width:${'$count'.length}ch">$count</span></button>';
   const intro =
       'A preset is a finished style of a look: its colours, corners, type and depth. Try one in Stint, copy its code, and change what you like.';
   pageFile(

@@ -287,6 +287,8 @@ dd code { overflow-wrap: anywhere; }
 /* Presets: a picture of the same phone screen in every style, six to a row at the full width, and a page for each. They
    take the whole width under the header, without the directory. */
 [data-page^="presets"] .layout { display: block; }
+/* A search that finds little leaves no scroll bar: the page keeps its room, and so its place. */
+html:has(> [data-page="presets"]) { scrollbar-gutter: stable; }
 [data-page^="presets"] :is(main, .foot) { max-width: 1200px; padding-inline: var(--gutter); }
 /* The page is wide enough for the title and what it is about on one line: each has its own. */
 [data-page^="presets"] .page-head > .lead { max-width: none; padding-inline-end: max(0px, calc(100% - 69ch)); }
@@ -294,7 +296,7 @@ dd code { overflow-wrap: anywhere; }
 .preset-bar .search { width: min(100%, 250px); margin: 0 0 0 auto; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .filter { min-height: var(--control); padding: 0 13px; border: 1px solid var(--edge); border-radius: var(--corner); background: var(--paper); font-size: 14px; white-space: nowrap; }
-.filter span { color: var(--muted); font-weight: 400; }
+.filter span { display: inline-block; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; text-align: start; }
 .filter:hover { background: var(--hover); }
 .filter[aria-pressed=true] { border-color: var(--accent); background: var(--tint); box-shadow: inset 0 0 0 1px var(--accent); color: var(--chosen); font-weight: 600; }
 .light-switch { width: 132px; }
