@@ -6,6 +6,7 @@
   fetched a font for them.
 - An empty `NothingTagInput` shows its whole hint. It was cut after a few letters.
 - A screen reader hears the name of a `NothingSelect.pill` before the choice. It heard the choice alone.
+- `NothingWorkMark`: work that waits or is paused has its ring on a card too, where nothing was to be seen of it.
 
 ## 0.2.0
 
