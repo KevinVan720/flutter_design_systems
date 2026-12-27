@@ -290,14 +290,18 @@ class NeumorphicChart extends StatelessWidget {
       categories: kind == NeumorphicChartKind.bar
           ? [
               for (var i = 0; i < count; i++)
-                i < labels.length ? labels[i] : '${i + 1}',
+                i < labels.length
+                    ? labels[i]
+                    : RawWidgetsLocalizations.of(context).formatDecimal(i + 1),
             ]
           : null,
       // The plot's own 4 px margin (_plotArea): ui_core's columns are the look's, sample for sample.
       padding: const EdgeInsets.all(4),
       formatX: (x) {
         final i = x.round();
-        return i >= 0 && i < labels.length ? labels[i] : '${i + 1}';
+        return i >= 0 && i < labels.length
+            ? labels[i]
+            : RawWidgetsLocalizations.of(context).formatDecimal(i + 1);
       },
       formatY: format,
       valueFormat: format == null ? plain : null,
@@ -335,7 +339,9 @@ class NeumorphicChart extends StatelessWidget {
             : RawChartXAxis.linear,
         formatX: (x) {
           final i = x.round();
-          return i >= 0 && i < labels.length ? labels[i] : '${i + 1}';
+          return i >= 0 && i < labels.length
+              ? labels[i]
+              : RawWidgetsLocalizations.of(context).formatDecimal(i + 1);
         },
         formatY: format,
         valueFormat: format == null ? plain : null,
