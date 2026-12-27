@@ -19,6 +19,9 @@
 - `optionsPadding` on `RawCombobox`, `RawTagInput` and `RawMentions`: room round the options inside what scrolls, so that
   a focus ring drawn outside a row is whole, at the list's ends too.
 
+- `RawTour.motion`: how the card and what dims the page come and go. Without it both fade in 150 ms. With it only the
+  dimming fades, and the card is yours to move by `RawTourDetails.animation`; `RawMotion.none` has them there at once.
+
 ### Changed
 
 - `RawTagInput.onChanged` may be null, which disables the field. Code that calls it from the widget writes

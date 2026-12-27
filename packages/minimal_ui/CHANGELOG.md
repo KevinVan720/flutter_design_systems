@@ -5,6 +5,8 @@
 - A screen reader hears a control's name once where its `MinimalTooltip` says the same. On the web it heard it twice.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- A `MinimalTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
+  once.
 
 ## 5.5.0
 

@@ -6,6 +6,8 @@
   button's.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- A `Fluent2Tour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
+  once.
 
 ## 5.6.0
 

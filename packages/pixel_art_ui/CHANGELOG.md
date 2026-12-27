@@ -8,6 +8,8 @@
   more, as if its avatars did not overlap.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- A `PixelTour`'s card unrolls in three frames as it comes, and back as it goes, as a popover does. It was there, and
+  gone, at once.
 
 ## 5.5.0
 

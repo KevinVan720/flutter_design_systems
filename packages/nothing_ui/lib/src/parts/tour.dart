@@ -8,6 +8,7 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'foot.dart';
+import 'opening.dart' show nothingOpeningMotion;
 import 'popover.dart' show NothingFloating;
 
 /// One stop of a [NothingTour]: a part of the page and words about it.
@@ -127,6 +128,7 @@ class NothingTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: nothingOpeningMotion,
       barrierBuilder: (context, hole, radius) => NothingTheme(
         data: theme,
         child: _Dim(hole: hole, radius: radius, style: style),
@@ -225,6 +227,10 @@ class _Card extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 340),
       child: NothingFloating(
+        animation: details.animation,
+        alignment: details.side == RawPopoverSide.above
+            ? Alignment.bottomCenter
+            : Alignment.topCenter,
         overDim: true,
         style: style,
         child: RawScrollingBody(

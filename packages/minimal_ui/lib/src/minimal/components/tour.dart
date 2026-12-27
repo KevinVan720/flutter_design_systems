@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../helpers/kit_paint.dart' show MinimalKitPanel;
+import '../helpers/kit_paint.dart' show MinimalKitPanel, minimalKitArrival;
 import '../theme.dart';
 import 'button.dart';
 
@@ -130,10 +130,15 @@ class MinimalTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
       barrierBuilder: (context, hole, radius) =>
           RawTourBarrier(hole: hole, radius: radius, color: t.overlay),
-      cardBuilder: (context, tour) =>
-          _MinimalTourCard(step: steps[tour.step], tour: tour, width: width),
+      cardBuilder: (context, tour) => minimalKitArrival(
+        context,
+        tour.animation,
+        tour.side ?? RawPopoverSide.below,
+        _MinimalTourCard(step: steps[tour.step], tour: tour, width: width),
+      ),
       child: child,
     );
   }

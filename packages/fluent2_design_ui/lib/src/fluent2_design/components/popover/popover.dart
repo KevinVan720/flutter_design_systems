@@ -7,6 +7,7 @@ import '../../parts/relief.dart';
 import '../../icons.dart';
 import '../../localizations.dart';
 import '../../parts/arrow.dart';
+import '../../parts/rise.dart';
 import '../../parts/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
@@ -1232,6 +1233,7 @@ class Fluent2Tour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
       barrierBuilder: (context, hole, radius) => RawTourBarrier(
         hole: hole,
         radius: radius,
@@ -1240,8 +1242,11 @@ class Fluent2Tour extends StatelessWidget {
             ? Fluent2WinColors.of(t).smokeFillColorDefault
             : t.overlay,
       ),
-      cardBuilder: (context, tour) =>
-          _TourCard(step: steps[tour.step], tour: tour),
+      cardBuilder: (context, tour) => fluent2Rise(
+        tour.animation,
+        tour.side ?? RawPopoverSide.below,
+        _TourCard(step: steps[tour.step], tour: tour),
+      ),
       child: child,
     );
   }

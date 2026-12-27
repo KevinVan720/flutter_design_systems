@@ -1330,6 +1330,7 @@ class StreamlineTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
       barrierBuilder: (context, hole, radius) => InkPaint(
         size: Size.infinite,
         painter: _Scrim(theme.colors.scrim, hole, radius),
@@ -1407,6 +1408,8 @@ class _TourCard extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 340),
       child: _Plate(
         look: look,
+        animation: details.animation,
+        above: details.side == RawPopoverSide.above,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
