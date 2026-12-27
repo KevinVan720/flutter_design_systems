@@ -493,7 +493,9 @@ class HoursOf extends StatelessWidget {
     final kit = context.kit, text = kit.text(context);
     final crew = context.crew, c = crew.c, w = c.words;
     final budget = c.planOf(project).budget, used = c.minutesOn(project);
-    final left = budget - used, hours = crew.hoursBy(project);
+    final left = budget - used, by = crew.hoursBy(project);
+    final parts = kit.partsOf([for (final (_, minutes) in by) minutes]);
+    final hours = [for (final (i, (who, _)) in by.indexed) (who, parts[i])];
     final figure = text.quiet.copyWith(color: text.faint);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

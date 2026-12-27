@@ -6,6 +6,7 @@ const sharedPages = {
   'backlit',
   'clay',
   'frosted',
+  'material',
   'minimal',
   'neumorphism',
   'northern_lights',
