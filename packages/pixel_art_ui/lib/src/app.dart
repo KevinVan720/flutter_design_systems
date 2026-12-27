@@ -363,8 +363,34 @@ class PixelPageRoute<T> extends PageRoute<T> {
     Animation<double> secondaryAnimation,
   ) => builder(context);
 
+  // An iPhone's swipe back from the start edge round it.
   @override
   Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    const change = _PixelPageTransitions();
+    final builder = RawPlatformScope.of(context) == TargetPlatform.iOS
+        ? const SwipeBackPageTransitionsBuilder(change)
+        : change;
+    return builder.buildTransitions<T>(
+      this,
+      context,
+      animation,
+      secondaryAnimation,
+      child,
+    );
+  }
+}
+
+class _PixelPageTransitions extends PageTransitionsBuilder {
+  const _PixelPageTransitions();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
