@@ -208,7 +208,7 @@ Future<void> showSpectrumCommandPalette(
   route = SpectrumDialogRoute<SpectrumCommand>(
     semanticLabel: RawWidgetsLocalizations.of(context).commandPaletteLabel,
     scrim: theme.colors.scrim,
-    wait: Duration.zero,
+    waits: false,
     builder: (context, details) => SpectrumTheme(
       data: theme,
       child: RawAboveKeyboard(

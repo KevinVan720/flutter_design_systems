@@ -137,7 +137,7 @@ mainly used with: a phone and a tablet get the larger. `scale` sets it for an ap
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.17.0.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.18.0.
 
 ## Licence
 

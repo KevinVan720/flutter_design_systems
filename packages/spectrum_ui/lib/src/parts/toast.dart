@@ -61,9 +61,10 @@ class SpectrumToaster extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RawToaster(
     motion: const RawMotion.timed(
-      duration: Duration(milliseconds: 300),
-      reverseDuration: Duration(milliseconds: 200),
-      curve: spectrumEaseOut,
+      duration: Duration(milliseconds: 400),
+      curve: Curves.ease,
+      reverseCurve: FlippedCurve(Curves.ease),
+      exact: true,
     ),
     constraints: BoxConstraints(
       maxWidth: 336 * SpectrumTheme.of(context).textTheme.scale.factor,
@@ -166,11 +167,17 @@ class _Toast extends StatelessWidget {
         opacity: way,
         child: still
             ? piece
-            : SlideTransition(
-                position: way.drive(
-                  Tween(begin: const Offset(0, 0.5), end: Offset.zero),
-                ),
+            // From its own height and 12 under its place.
+            : AnimatedBuilder(
+                animation: way,
                 child: piece,
+                builder: (context, child) => Transform.translate(
+                  offset: Offset(0, 12 * (1 - way.value)),
+                  child: FractionalTranslation(
+                    translation: Offset(0, 1 - way.value),
+                    child: child,
+                  ),
+                ),
               ),
       ),
     );

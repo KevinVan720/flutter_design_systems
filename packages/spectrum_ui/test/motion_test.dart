@@ -1,4 +1,5 @@
 // How dialogs, menus and tooltips come and go: Spectrum's times and curves.
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectrum_ui/spectrum_ui.dart';
 
@@ -104,5 +105,57 @@ void main() {
     }
     await tester.pump(const Duration(milliseconds: 50));
     expect(_shown(tester, find.text('Research')), closeTo(1, 0.01));
+
+    // It leaves as fast, slowly at first.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    for (final share in [0.25, 0.5, 0.75]) {
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(
+        _shown(tester, find.text('Research')),
+        closeTo(1 - const Cubic(0.5, 0, 1, 1).transform(share), 0.02),
+        reason: 'after ${200 * share} ms',
+      );
+    }
+    await tester.pump(const Duration(milliseconds: 51));
+    await tester.pump();
+    expect(find.text('Research'), findsNothing);
+  });
+
+  testWidgets('a toast slides up from under its place in two fifths of a '
+      'second, and down again', (tester) async {
+    final page = await _page(tester);
+    final toast = showSpectrumToast(page, const Text('Saved'));
+    await tester.pump();
+    double at() => tester.getTopLeft(find.text('Saved')).dy;
+    final low = at();
+    final seen = <double>[];
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      seen.add(at());
+    }
+    // Its own height and 12.
+    final height = tester
+        .getSize(
+          find
+              .ancestor(
+                of: find.text('Saved'),
+                matching: find.byType(SpectrumSurface),
+              )
+              .last,
+        )
+        .height;
+    expect(low - seen.last, closeTo(height + 12, 0.5));
+    double share(double y) => (low - y) / (low - seen.last);
+    for (final (i, part) in [0.25, 0.5, 0.75].indexed) {
+      expect(share(seen[i]), closeTo(Curves.ease.transform(part), 0.02));
+    }
+
+    toast.dismiss();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(share(at()), closeTo(1 - Curves.ease.transform(0.5), 0.02));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsNothing);
   });
 }
