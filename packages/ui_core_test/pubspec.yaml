@@ -24,7 +24,8 @@ dependencies:
   # Its guidelines extend flutter_test's AccessibilityGuideline (guidelines.dart).
   flutter_test:
     sdk: flutter
-  # small_parts.dart tests what a look draws on the Raw parts of 3.15.
+  # small_parts.dart and large_parts.dart test what a look draws on the Raw parts of 3.15 and 3.16, page_keyboard.dart
+  # a page over the shell of 3.17.
   ui_core: ">=3.17.0 <4.0.0"
 
 dev_dependencies:

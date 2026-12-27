@@ -15,7 +15,7 @@ import 'button.dart';
 import 'change.dart';
 import 'dim.dart' show greyed;
 import 'desk_menu.dart' show ShortcutKeySign;
-import 'edit_menu.dart' show GlassEditMenu;
+import 'edit_menu.dart' show GlassEditMenu, systemEditItems;
 import 'faint.dart';
 import 'glass.dart';
 import 'group.dart';
@@ -143,17 +143,17 @@ GlassTextFieldStyle fieldStyleOf(
         : GlassTextFieldStyle.filled);
 
 // Words that stand for what is to be typed: Apple's placeholder grey, much darker with more contrast.
-// With more contrast 4.5:1 at the least on a field, a filled one on a card or an alert included.
+// With more contrast they read well on a field, a filled one on a card or an alert included.
 const _hint = Tones(
   Color(0x4D3C3C43),
   Color(0x4DEBEBF5),
   Color(0xD93C3C43),
   Color(0xA6EBEBF5),
 );
-// The same on a field of glass: ours, darker than Apple's, 4.5:1 at the least on a page of the glass's own shade.
+// The same grey on a field of glass, as Apple's; more contrast makes it darker there than on a plain field.
 const _hintOnGlass = Tones(
-  Color(0x96000000),
-  Color(0x99FFFFFF),
+  Color(0x4D3C3C43),
+  Color(0x4DEBEBF5),
   Color(0xB8000000),
   Color(0xCCFFFFFF),
 );
@@ -742,7 +742,7 @@ class _FieldPainter extends GlassStep {
 }
 
 /// Small marks drawn as lines: a lens, a cross in a disc, a cross, a minus and a plus.
-enum _Glyph { lens, fineLens, clear, cross, fineCross, minus, plus }
+enum _Glyph { lens, fineLens, tabLens, clear, cross, fineCross, minus, plus }
 
 class _GlyphPainter extends CustomPainter {
   const _GlyphPainter(this.glyph, this.color);
@@ -758,12 +758,18 @@ class _GlyphPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..color = color;
     switch (glyph) {
-      case _Glyph.lens || _Glyph.fineLens:
+      case _Glyph.lens || _Glyph.fineLens || _Glyph.tabLens:
         // Measured on Apple's, in a square of 20 points: a ring 13.5 across and 1.7 thick, a handle of 2.3 that ends 16.4 from the ring's far
-        // side. A find bar's is drawn 1.4 and 1.9 thick.
+        // side. A find bar's is drawn 1.4 and 1.9 thick, a tab bar's, which is larger, 1.5 and 2.
         final o = c - Offset(s * .0725, s * .085),
             r = s * .295,
-            thick = s * (glyph == _Glyph.lens ? .085 : .07);
+            thick =
+                s *
+                switch (glyph) {
+                  _Glyph.lens => .085,
+                  _Glyph.tabLens => .075,
+                  _ => .07,
+                };
         canvas
           ..drawCircle(o, r, pen..strokeWidth = thick)
           ..drawLine(
@@ -794,7 +800,7 @@ class _GlyphPainter extends CustomPainter {
           ..drawLine(c + Offset(-d, -d), c + Offset(d, d), pen)
           ..drawLine(c + Offset(d, -d), c + Offset(-d, d), pen);
       case _Glyph.minus || _Glyph.plus:
-        pen.strokeWidth = s * .11;
+        pen.strokeWidth = s * .135;
         final d = s / 2 - pen.strokeWidth / 2;
         canvas.drawLine(c + Offset(-d, 0), c + Offset(d, 0), pen);
         if (glyph == _Glyph.plus) {
@@ -842,6 +848,11 @@ class FilledStep extends StatelessWidget {
 @internal
 const searchMost = 20.6 / 17;
 
+/// A search field's lens, for a tab bar's search; [fine], as it is drawn where it is larger.
+@internal
+Widget searchLensGlyph(Color color, double size, {bool fine = false}) =>
+    _glyph(fine ? _Glyph.tabLens : _Glyph.lens, color, size);
+
 /// The cross on a search field's round button, for a tab bar's search button that opens into the field.
 @internal
 Widget searchCloseGlyph(Color color, double size) =>
@@ -884,6 +895,7 @@ class GlassSearchField extends StatefulWidget {
     this.kind = GlassKind.regular,
     this.brightness,
     @internal this.opened = false,
+    @internal this.apart = 12,
   });
 
   /// The words searched for; the field keeps its own when null.
@@ -926,6 +938,10 @@ class GlassSearchField extends StatefulWidget {
   /// Whether it is built with its round button out already, as where it takes the place of a tab bar's search button that has opened into it.
   @internal
   final bool opened;
+
+  /// How far its round button lies from the field.
+  @internal
+  final double apart;
 
   @override
   State<GlassSearchField> createState() => _GlassSearchFieldState();
@@ -996,7 +1012,7 @@ class _GlassSearchFieldState extends State<GlassSearchField> {
             child: GlassGroup(
               // Apple's: 12 points between the field and its round button. Its button comes out of it without leaning it: Apple's search bar
               // moves its field one way only.
-              spacing: 12,
+              spacing: widget.apart,
               lean: false,
               child: Row(
                 children: [
@@ -1008,17 +1024,19 @@ class _GlassSearchFieldState extends State<GlassSearchField> {
                       seconds: Moves.of(context) == Moves.none ? 0 : _roomTime,
                       curve: Curves.easeOutCubic,
                       builder: (context, t, child) => SizedBox(
-                        width: t * (high + 12),
+                        width: t * (high + widget.apart),
                         height: high,
                         child: OverflowBox(
                           alignment: AlignmentDirectional.centerEnd,
-                          minWidth: high + 12,
-                          maxWidth: high + 12,
+                          minWidth: high + widget.apart,
+                          maxWidth: high + widget.apart,
                           child: child,
                         ),
                       ),
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 12),
+                        padding: EdgeInsetsDirectional.only(
+                          start: widget.apart,
+                        ),
                         child: GlassButton.round(
                           onPressed: widget.enabled ? _close : null,
                           diameter: high,
@@ -1340,6 +1358,10 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                   autofocus: widget.autofocus,
                                   keyboardType: TextInputType.text,
                                   textInputAction: widget.action,
+                                  // As the keyboard of iOS's search.
+                                  textCapitalization: widget.finds
+                                      ? TextCapitalization.none
+                                      : TextCapitalization.sentences,
                                   onEditingComplete: widget.onEditingComplete,
                                   onChanged: _changed,
                                   onSubmitted: (text) =>
@@ -1708,7 +1730,7 @@ class _GlassStepperState extends State<GlassStepper> {
           final more = widget.value < widget.max,
               less = widget.value > widget.min;
           Widget sign(_Glyph glyph, {required bool on}) =>
-              _glyph(glyph, on ? ink : end, 13.5 * size.height / 32);
+              _glyph(glyph, on ? ink : end, 13 * size.height / 32);
           return Ring(
             shown: states.contains(WidgetState.focused),
             shape: desk
@@ -2083,7 +2105,7 @@ class _StepHalf extends StatelessWidget {
             child: _glyph(
               up ? _Glyph.plus : _Glyph.minus,
               ink,
-              13.5 * Sizes.of(context).stepper.height / 32,
+              13 * Sizes.of(context).stepper.height / 32,
             ),
           ),
         ),
@@ -2134,7 +2156,7 @@ class _MacStepsState extends State<_MacSteps> {
   }
 
   void _show(bool? held) {
-    if (held != _held) setState(() => _held = held);
+    if (mounted && held != _held) setState(() => _held = held);
   }
 
   void _end(PointerEvent e) {
@@ -2237,7 +2259,10 @@ const _knob = 16.0, _knobPast = 16 / 3;
 // A field's edit menu: the system's where the field can show it (iOS), the glass one everywhere else.
 EditableTextContextMenuBuilder _editMenu(Brightness? brightness) =>
     (context, state) => SystemContextMenu.isSupportedByField(state)
-    ? RawTextField.defaultContextMenuBuilder(context, state)
+    ? SystemContextMenu.editableText(
+        editableTextState: state,
+        items: systemEditItems(context, state),
+      )
     : GlassEditMenu.editableText(
         editableTextState: state,
         brightness: brightness,

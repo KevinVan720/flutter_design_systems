@@ -236,7 +236,7 @@ void main() {
   });
 
   testWidgets(
-    'words on every style read at least as well as on the standard glass, or at 4.5:1',
+    'words on every style read well, or at least as well as on the standard glass',
     (t) async {
       await ready(t);
       double lum(List<int> c) {
@@ -607,7 +607,7 @@ void main() {
         apart['$name, ${brightness.name}'] = sum / n;
       }
     }
-    // Styles have no colour: Ice is set apart by its frost alone, some 9 levels by day and 11 by night.
+    // Styles have no colour: Ice is set apart by its frost alone, some 9 levels in the light and 11 in the dark.
     expect(
       apart.values.reduce(math.min),
       greaterThanOrEqualTo(8),

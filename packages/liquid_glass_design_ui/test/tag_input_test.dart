@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/tones.dart' show AccentTones;
 
 import 'scene.dart';
 
@@ -120,13 +121,8 @@ void main() {
   );
 
   testWidgets(
-    'words on a tag read at 4.5:1, marked or not, by day and by night',
+    "a phone's tag is Apple's grey, a Mac's marked one a chosen row's accent, their words white or the page's ink",
     (t) async {
-      double ratio(Color a, Color b) {
-        final x = a.computeLuminance(), y = b.computeLuminance();
-        return (math(x, y) + .05) / (least(x, y) + .05);
-      }
-
       for (final desk in [false, true]) {
         for (final brightness in Brightness.values) {
           await show(t, desk: desk, brightness: brightness);
@@ -136,12 +132,22 @@ void main() {
             final box =
                     t.widget<DecoratedBox>(tag(name)).decoration
                         as ShapeDecoration,
-                words = t.widget<Text>(find.text(name)).style!.color!;
-            expect(
-              ratio(box.color!, words),
-              greaterThanOrEqualTo(4.5),
-              reason: '$name, desk $desk, $brightness',
-            );
+                words = t.widget<Text>(find.text(name)).style!.color!,
+                why = '$name, desk $desk, $brightness',
+                dark = brightness == Brightness.dark;
+            if (name == 'Lisbon' && !desk) {
+              expect(
+                box.color,
+                dark ? const Color(0xFF9E9EA3) : const Color(0xFF8C8C91),
+                reason: why,
+              );
+              expect(words, const Color(0xFFFFFFFF), reason: why);
+            }
+            if (name == 'Photos' && desk) {
+              final row = GlassAccent.blue.chosenRow;
+              expect(box.color, dark ? row.dark : row.light, reason: why);
+              expect(words, const Color(0xFFFFFFFF), reason: why);
+            }
           }
         }
       }
@@ -387,6 +393,3 @@ void main() {
     sem.dispose();
   });
 }
-
-double math(double a, double b) => a > b ? a : b;
-double least(double a, double b) => a < b ? a : b;

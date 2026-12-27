@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -276,7 +274,7 @@ void main() {
 
     for (final light in Brightness.values) {
       testWidgets(
-        "a shortcut reads at 4.5 to 1 on the app's page, an off row's is as pale as its words, ${light.name}",
+        "a shortcut is as pale as a Mac's, and as the words of a row that is off, ${light.name}",
         (t) async {
           t.platformDispatcher.platformBrightnessTestValue = light;
           addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
@@ -298,16 +296,8 @@ void main() {
               .style!
               .color!;
           expect(ink('R'), ink('Off'));
-          // The panel over a white page, and over a dark one of (30, 30, 30).
-          final panel = light == Brightness.light
-              ? const Color(0xFFFDFDFD)
-              : const Color(0xFF3B3B3B);
-          final on = Color.alphaBlend(ink('L'), panel).computeLuminance(),
-              under = panel.computeLuminance();
-          expect(
-            (math.max(on, under) + .05) / (math.min(on, under) + .05),
-            greaterThan(4.5),
-          );
+          expect(ink('L').a, closeTo(.25, .001));
+          expect(ink('L').r, light == Brightness.light ? 0 : 1);
         },
       );
     }

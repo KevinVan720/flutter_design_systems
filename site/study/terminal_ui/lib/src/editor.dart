@@ -235,8 +235,8 @@ class _EditorState extends State<_Editor> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
     builder: (ctx, _) {
-      final draft = c.draft;
-      if (draft == null || draft.task.id != widget.id) {
+      final draft = c.draftOf(widget.id);
+      if (draft == null) {
         return const SizedBox.shrink();
       }
       return ListenableBuilder(

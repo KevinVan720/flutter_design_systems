@@ -170,7 +170,7 @@ class GlassButton extends StatefulWidget {
   /// A colour to dye it in, for the one thing that matters most on a screen. What is on it is white, as Apple's is; on a colour that lets
   /// light through, white or black, whichever reads better. White is hard to read on yellow, mint and cyan: set [color] there.
   ///
-  /// For someone who asks for more contrast an opaque colour gets deeper, until what is on it reads at 4.5:1.
+  /// For someone who asks for more contrast an opaque colour gets deeper, until what is on it reads well.
   ///
   /// Off, the page's accent ([GlassScope.accentOf]) keeps the plain grey, as Apple's accent does, and any other tint keeps a grey as dark as itself.
   final Color? tint;

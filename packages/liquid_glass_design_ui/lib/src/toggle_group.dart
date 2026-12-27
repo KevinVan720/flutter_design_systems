@@ -67,8 +67,8 @@ class GlassToggleGroup<T extends Object> extends StatefulWidget {
   /// What a screen reader calls each, where its child shows no words that say it (an icon, a letter in bold); the child's words when null.
   final Map<T, String>? semanticLabels;
 
-  /// What one that is on lies on; when null the accent, made as much deeper as white words need to read on it at 4.5:1. Its words are white,
-  /// or black where black reads better on it.
+  /// What one that is on lies on; the accent when null, with white words. On a colour of your own its words are white, or black where black
+  /// reads better.
   final Color? color;
 
   /// The trough; a soft grey when null.
@@ -151,8 +151,9 @@ class _GlassToggleGroupState<T extends Object>
     required bool still,
   }) {
     final onInk =
-        RawPalette.contrastRatio(_white, fill) >=
-            RawPalette.contrastRatio(_black, fill)
+        widget.color == null ||
+            RawPalette.contrastRatio(_white, fill) >=
+                RawPalette.contrastRatio(_black, fill)
         ? _white
         : _black;
     Widget look({required bool on}) => DefaultTextStyle.merge(
@@ -301,14 +302,7 @@ class _GlassToggleGroupState<T extends Object>
       brightness: widget.brightness,
       builder: (context, dark, strong) {
         final ink = (bar ? fullInk : pageInk(context)).at(dark, strong),
-            fill =
-                widget.color ??
-                // 4.5:1 and a little more, which rounding to whole levels on the screen takes back.
-                RawPalette.readableTone(
-                  accentUnderWhite(context, dark, strong),
-                  on: const [_white],
-                  ratio: 4.6,
-                );
+            fill = widget.color ?? accentUnderWhite(context, dark, strong);
         return DecoratedBox(
           decoration: ShapeDecoration(
             shape: const StadiumBorder(),
@@ -440,7 +434,7 @@ class _HoldsState extends State<_Holds> {
 // The places on a Mac's page: each as wide as its own words with what it keeps beside them, and at least as wide as it is high; the room there is
 // beyond that is shared evenly, and where there is less all words get smaller alike. Under them lie the marks: neighbours that are on lie on
 // one capsule, which reaches the trough's edge, with a line between them from edge to edge; two that are off have a hairline between them. One
-// that is held is darker by day and lighter by night: a capsule of its own without the hairlines beside it where it is off, its part of the
+// that is held is darker in the light and lighter in the dark: a capsule of its own without the hairlines beside it where it is off, its part of the
 // marks' capsule where it is on. All of it is there and gone at once.
 class _MacRow extends MultiChildRenderObjectWidget {
   const _MacRow({

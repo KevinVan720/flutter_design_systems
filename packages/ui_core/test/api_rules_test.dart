@@ -117,6 +117,44 @@ final Map<String, Widget Function(FocusNode node, bool autofocus)> _stops = {
       autofocus: autofocus,
     ),
   ),
+  'RawSlideToConfirm': (node, autofocus) => RawSlideToConfirm(
+    label: 'Slide to pay',
+    onConfirm: () {},
+    thumbExtent: 48,
+    builder: (context, details) => const SizedBox(width: 200, height: 48),
+    focusNode: node,
+    autofocus: autofocus,
+  ),
+  'RawHoldToConfirm': (node, autofocus) => RawHoldToConfirm(
+    label: 'Hold to delete',
+    onConfirm: () {},
+    builder: (context, details) => const SizedBox(width: 200, height: 48),
+    focusNode: node,
+    autofocus: autofocus,
+  ),
+  'RawThumbnail': (node, autofocus) => SizedBox.square(
+    dimension: 80,
+    child: RawThumbnail(
+      images: [
+        RawViewerImage.builder(
+          (context) => const SizedBox.expand(),
+          size: const Size(80, 80),
+        ),
+      ],
+      index: 0,
+      onPressed: () {},
+      builder: (context, states, picture) => picture,
+      focusNode: node,
+      autofocus: autofocus,
+    ),
+  ),
+  'RawPartsMeter': (node, autofocus) => RawPartsMeter(
+    parts: const [RawMeterPart('Photos', 84)],
+    semanticLabel: 'Storage',
+    builder: (context, details) => const SizedBox(width: 200, height: 12),
+    focusNode: node,
+    autofocus: autofocus,
+  ),
   'RawPieChart': (node, autofocus) => SizedBox(
     width: 100,
     height: 100,

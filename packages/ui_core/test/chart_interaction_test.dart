@@ -270,6 +270,84 @@ void main() {
     });
   }
 
+  group('a picked point that disappears', () {
+    // The app keeps what is picked in its state, as a readout does.
+    for (final (name, chart)
+        in <(String, Widget Function(bool, ValueChanged<Object?>))>[
+          (
+            'RawChart',
+            (all, report) => RawChart(
+              semanticLabel: 'Revenue',
+              series: [
+                RawChartSeries(
+                  label: 'Revenue',
+                  points: _series.first.points.sublist(0, all ? 4 : 2),
+                ),
+              ],
+              onActivePointChanged: report,
+              builder: (context, d) => const SizedBox.expand(),
+            ),
+          ),
+          (
+            'RawPieChart',
+            (all, report) => RawPieChart(
+              semanticLabel: 'Spending',
+              slices: [
+                const RawPieSlice(label: 'Rent', value: 1),
+                if (all) const RawPieSlice(label: 'Food', value: 3),
+              ],
+              onActiveSliceChanged: report,
+              builder: (context, d) => const SizedBox.expand(),
+            ),
+          ),
+          (
+            'RawHeatmap',
+            (all, report) => RawHeatmap(
+              semanticLabel: 'Visits',
+              values: [
+                [1, if (all) 2],
+              ],
+              rowLabels: const ['Monday'],
+              columnLabels: const ['Morning', 'Evening'],
+              onActiveCellChanged: report,
+              builder: (context, d) => const SizedBox.expand(),
+            ),
+          ),
+        ]) {
+      testWidgets('$name tells an app that rebuilds on it', (tester) async {
+        final picked = <Object?>[];
+        var all = true;
+        late StateSetter update;
+        await tester.pumpWidget(
+          harness(
+            Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 300,
+                height: 150,
+                child: StatefulBuilder(
+                  builder: (context, setState) {
+                    update = setState;
+                    return chart(all, (it) => setState(() => picked.add(it)));
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tapAt(Offset(name == 'RawPieChart' ? 110 : 230, 75));
+        await tester.pump();
+        expect(picked, hasLength(1));
+        expect(picked.single, isNotNull);
+        update(() => all = false);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(picked, hasLength(2));
+        expect(picked.last, isNull);
+      });
+    }
+  });
+
   testWidgets('RawGauge takes no tap: the card hears it', (tester) async {
     await tester.pumpWidget(
       harness(

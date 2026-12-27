@@ -55,7 +55,7 @@ class GlassChip extends StatefulWidget {
   /// The colour of the glass when it is chosen; the page's accent ([GlassScope.accentOf]) when null. The words on it are white, which is hard
   /// to read on yellow, mint and cyan: set [color] there.
   ///
-  /// For someone who asks for more contrast an opaque colour gets deeper, until the words read at 4.5:1.
+  /// For someone who asks for more contrast an opaque colour gets deeper, until the words read well.
   final Color? tint;
 
   /// The colour of the [label] and the [icon] when it is chosen; when null, white, or black where a [tint] that lets light through leaves the
@@ -89,8 +89,8 @@ class GlassChip extends StatefulWidget {
 
 class _GlassChipState extends State<GlassChip>
     with TickerProviderStateMixin, Hovers {
-  // What the words of one that is off lie on: on a white page the grey of a segmented control, and dense enough that they keep 4.5:1 over
-  // a photograph, black words on black and white ones on white. With more contrast 6.5:1.
+  // What the words of one that is off lie on: on a white page the grey of a segmented control, and dense enough that they read well over
+  // a photograph, black words on black and white ones on white; with more contrast denser.
   static const _ground = Tones(
     Color(0x8CE1E1E3),
     Color(0xB3323234),

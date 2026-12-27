@@ -22,8 +22,9 @@ typedef WarmUpDrawing = ({
 /// one, a sixth for a large one. Which program a drawing takes depends on what is drawn (words, a fill, a curve, a picture), on what cuts it
 /// (nothing, a card's corners, a sheet's) and on how it is blended. So each of these draws one such pair.
 ///
-/// An app on iOS or a desktop brings its shaders compiled. There they are a few small ones: each shader once, the blurs what lies on a menu
-/// comes out of, and the light under a finger. On Android there are none: some of its graphics drivers can stand still over them.
+/// An app on iOS or a desktop brings its shaders compiled. There they are small ones: each shader once, the blurs what lies on a menu comes
+/// out of, the light under a finger, and what the first scroll, menu, sheet, page and switch draw that nothing before them did. On Android
+/// there are none: some of its graphics drivers can stand still over them.
 abstract final class WarmUp {
   /// Whether the app is in a browser. A test may say so.
   static var web = kIsWeb;
@@ -55,31 +56,92 @@ abstract final class WarmUp {
       ? _elsewhere(image)
       : const [];
 
+  // One program or two each, so that none can be felt. Metal makes a program ready for each way of blending when it is first drawn with, some
+  // milliseconds on a phone, and does so for a picture beside the page as well as for the page.
   static List<WarmUpDrawing> _elsewhere(ui.Image image) {
     const spot = ui.Rect.fromLTWH(0, 0, 8, 8);
+    ui.Paint fill(ui.Color color) => ui.Paint()..color = color;
+    ui.Paint shade(ui.Color color) => ui.Paint()
+      ..shader = ui.Gradient.linear(spot.topLeft, spot.bottomLeft, [
+        color,
+        color,
+      ]);
+    void Function(ui.Canvas) layer(ui.Paint paint) =>
+        (c) => c
+          ..saveLayer(spot, paint)
+          ..drawRect(spot, fill(_black))
+          ..drawCircle(spot.center, 2, fill(_half))
+          ..restore();
+    void Function(ui.Canvas) blur(double sigma, [ui.TileMode? tile]) =>
+        (c) => c.drawImage(
+          image,
+          ui.Offset.zero,
+          ui.Paint()
+            ..imageFilter = ui.ImageFilter.blur(
+              sigmaX: sigma,
+              sigmaY: sigma,
+              tileMode: tile,
+            ),
+        );
+
+    WarmUpDrawing plain(void Function(ui.Canvas) draw) =>
+        (program: null, draw: draw, onPage: false);
+    WarmUpDrawing shaded(GlassProgram program) => (
+      program: program,
+      draw: (c) => _shaded(c, program, image, spot),
+      onPage: false,
+    );
+    const touched = [GlassProgram.lens, GlassProgram.glass];
     return [
-      for (final program in GlassProgram.values)
-        (
-          program: program,
-          draw: (c) => _shaded(c, program, image, spot),
-          onPage: false,
+      ...touched.map(shaded),
+      // The edge under a bar as something first goes beneath it: a picture of the page with its colours turned, a veil, and light.
+      plain(
+        (c) => c.drawImage(
+          image,
+          ui.Offset.zero,
+          ui.Paint()..colorFilter = _faintly,
         ),
-      for (final draw in <void Function(ui.Canvas)>[
-        for (final sigma in const [9.0, 4.0, 3.0, 2.0, 1.0, .6, .3])
-          (c) => c.drawImage(
-            image,
-            ui.Offset.zero,
-            ui.Paint()
-              ..imageFilter = ui.ImageFilter.blur(
-                sigmaX: sigma,
-                sigmaY: sigma,
-                tileMode: ui.TileMode.decal,
-              ),
-          ),
-        for (final at in const [0.0, .5])
-          (c) => _lit(c, image, spot.translate(at, at)),
-      ])
-        (program: null, draw: draw, onPage: false),
+      ),
+      plain((c) => c.drawRect(spot, fill(_half))),
+      plain(
+        (c) => c.drawRect(spot, fill(_half)..blendMode = ui.BlendMode.plus),
+      ),
+      for (final program in GlassProgram.values)
+        if (!touched.contains(program)) shaded(program),
+      for (final sigma in const [9.0, 4.0, 3.0, 2.0, 1.0, .6, .3])
+        plain(blur(sigma, ui.TileMode.decal)),
+      for (final at in const [0.0, .5])
+        plain((c) => _lit(c, image, spot.translate(at, at))),
+      // A first menu: words in a colour of their own on its glass, words that take their tone from it, in light and in dark, and the widest blur.
+      plain(
+        layer(
+          ui.Paint()
+            ..colorFilter = const ui.ColorFilter.mode(
+              _half,
+              ui.BlendMode.srcIn,
+            ),
+        ),
+      ),
+      plain(layer(ui.Paint()..blendMode = ui.BlendMode.color)),
+      plain(layer(ui.Paint()..blendMode = ui.BlendMode.difference)),
+      plain((c) => _words(c, ui.BlendMode.plus)),
+      plain(blur(14)),
+      // A first sheet, page and switch: fills and shades, solid and not, the shadow around, and what is cut to a shape.
+      plain((c) => c.drawPath(_outline(spot, 3), fill(_black))),
+      plain((c) => c.drawRect(spot, shade(_black))),
+      plain((c) => c.drawRect(spot, shade(_half))),
+      plain(
+        (c) => c.drawRSuperellipse(
+          ui.RSuperellipse.fromRectAndRadius(spot, const ui.Radius.circular(3)),
+          fill(_half)
+            ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 2),
+        ),
+      ),
+      plain(
+        (c) => c
+          ..clipPath(_outline(spot, 3))
+          ..drawImage(image, ui.Offset.zero, ui.Paint()),
+      ),
     ];
   }
 
@@ -401,7 +463,7 @@ abstract final class WarmUp {
     // A panel as it grows out of the round button it comes from, as it is drawn on the page: there its cut is a round rectangle, or a circle
     // while it is still round, and the programs are those of its corners at the page's own scale, so these are drawn at it. In it fade the
     // button's sign and the panel's words, in a layer of their own as they blur; toned words fade apart from them in theirs; and a filled field
-    // takes its step by day and at night, as high as on a phone and on a desktop. What lies in the layers is clear, so that nothing shows.
+    // takes its step in the light and in the dark, as high as on a phone and on a desktop. What lies in the layers is clear, so that nothing shows.
     final dpr =
         ui.PlatformDispatcher.instance.implicitView?.devicePixelRatio ?? _scale;
     ui.RRect round(ui.Rect box) =>

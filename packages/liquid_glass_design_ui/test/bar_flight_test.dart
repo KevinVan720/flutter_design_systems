@@ -155,6 +155,49 @@ void main() {
   );
 
   testWidgets(
+    'a button that only one of two pages has comes and goes by Apple\'s times',
+    (t) async {
+      // How much of it is there so many milliseconds after the page sets off; films of iOS at full speed read the same within .1 to .2.
+      const comes = {130: 0, 150: .15, 180: .44, 210: .67, 250: .89, 310: 1},
+          goes = {90: 1, 110: .78, 135: .37, 165: .12, 200: .03, 255: 0};
+      // At the foot sooner.
+      const footComes = {95: 0, 120: .21, 150: .49, 180: .72, 210: .87, 275: 1},
+          footGoes = {50: 1, 75: .75, 100: .35, 140: .08, 220: 0};
+      await open(t);
+      double back() =>
+          flown().where((p) => p.signs.contains('Back')).firstOrNull?.there ??
+          0;
+      double foot() =>
+          flown().where((p) => p.signs.contains('Next')).firstOrNull?.there ??
+          0;
+      Future<void> check(double Function() of, Map<int, num> want) async {
+        var now = 0;
+        for (final MapEntry(key: at, value: there) in want.entries) {
+          await t.pump(Duration(milliseconds: at - now));
+          now = at;
+          expect(of(), closeTo(there, .03), reason: 'after $at ms');
+        }
+      }
+
+      await go(t, second());
+      await check(back, comes);
+      await t.pumpAndSettle();
+      navigator.currentState!.pop();
+      await t.pump();
+      await check(back, goes);
+      await t.pumpAndSettle();
+      // The one at the foot, which the next page hasn't got.
+      await go(t, second());
+      await check(foot, footGoes);
+      await t.pumpAndSettle();
+      navigator.currentState!.pop();
+      await t.pump();
+      await check(foot, footComes);
+      await t.pumpAndSettle();
+    },
+  );
+
+  testWidgets(
     'the group in a place becomes the next page\'s there, and what has no other half comes and goes where it stands',
     (t) async {
       await open(t);
@@ -406,7 +449,7 @@ void main() {
       await open(t);
       final from = groupOf(t, 'Share');
       await go(t, next());
-      await t.pump(const Duration(milliseconds: 200));
+      await t.pump(const Duration(milliseconds: 100));
       final share = flown().firstWhere((p) => p.signs.contains(1));
       expect(share.rect.center.dx, moreOrLessEquals(from.center.dx));
       expect(share.there, inExclusiveRange(0, 1));
@@ -521,12 +564,58 @@ void main() {
   testWidgets('as the page draws them again nothing changes', (t) async {
     await open(t);
     await go(t, second());
-    Seen? was;
+    Seen? was, now;
     while (flown().isNotEmpty) {
-      was = await see(t);
+      was = now;
+      now = await see(t);
     }
-    expect((await see(t)).changed(was!, by: 16), Rect.zero);
+    // The page has them again in the frame they land in.
+    expect(now!.changed(was!, by: 16), Rect.zero);
   });
+
+  // An icon that is a picture may still have to load as its page comes in for the first time.
+  // In the first of these the bar has just been hidden, and hasn't been drawn without it yet.
+  for (final late in [0, 1, 12]) {
+    testWidgets(
+      'an icon that is there only after ${late + 1} of the frames joins the others on their way',
+      (t) async {
+        await open(t);
+        final loaded = ValueNotifier(false);
+        addTearDown(loaded.dispose);
+        await go(
+          t,
+          page(
+            'Oak',
+            trailing: [
+              group([
+                GlassBarItem(
+                  icon: CustomPaint(
+                    size: const Size.square(20),
+                    painter: _Late(loaded),
+                  ),
+                  semanticLabel: 'Star',
+                  onPressed: () {},
+                ),
+                item('Done', tag: 2),
+              ]),
+            ],
+          ),
+        );
+        for (var i = 0; i < late; i++) {
+          await t.pump(beat);
+        }
+        expect(flown(), isNotEmpty);
+        loaded.value = true;
+        Seen? was, now;
+        while (flown().isNotEmpty) {
+          was = now;
+          now = await see(t);
+        }
+        // The page has them again in the frame they land in.
+        expect(now!.changed(was!, by: 16), Rect.zero);
+      },
+    );
+  }
 
   testWidgets('a push captures the page no more often than its buttons did', (
     t,
@@ -1022,4 +1111,22 @@ void main() {
       );
     }
   }
+}
+
+class _Late extends CustomPainter {
+  _Late(this.loaded) : super(repaint: loaded);
+
+  final ValueNotifier<bool> loaded;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (!loaded.value) return;
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFFFF0000),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Late old) => old.loaded != loaded;
 }

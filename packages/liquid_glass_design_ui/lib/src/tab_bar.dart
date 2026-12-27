@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show RawButton, RawPalette, RawTabGroupTab, RawWidgetsLocalizations;
@@ -15,16 +16,17 @@ import 'concentric.dart';
 import 'dim.dart' show Tinted, greyed;
 import 'faint.dart';
 import 'button.dart' show GlassButton;
-import 'fields.dart' show GlassSearchField, searchCloseGlyph;
+import 'fields.dart' show GlassSearchField, searchCloseGlyph, searchLensGlyph;
 import 'page_follow.dart';
 import 'group.dart';
 import 'fonts.dart';
 import 'glass.dart';
+import 'keyboard_ride.dart';
 import 'laws.dart';
 import 'lens.dart' show LensFeel, LensMotion, LensPane, LensPlaces, LensRoom;
 import 'motion.dart';
 import 'ring.dart';
-import 'run.dart' show Moves;
+import 'run.dart' show Eased, Moves;
 import 'sizes.dart';
 import 'tones.dart';
 import 'whole.dart';
@@ -138,9 +140,7 @@ class GlassTabBar extends StatelessWidget {
   /// A bar that stands upright at the side of a tablet's or a desktop's window, its tabs one under another: an icon above each name, all
   /// of one height. It is as wide as its longest name with 12 points on each side, 72 at least and 120 at most, and as high as its tabs, or as
   /// its room where that is given; its names are 12 points and follow the text size up to 15. [leading] lies on it above the tabs, as an
-  /// app's mark, and [trailing] at its foot, as a button or a picture of the person; they never move. The arrows up and down move along it. Its
-  /// chosen name and icon are made as much darker or lighter as they need to read at 4.5:1 on what lies under them, which over a photo can be
-  /// light or dark.
+  /// app's mark, and [trailing] at its foot, as a button or a picture of the person; they never move. The arrows up and down move along it.
   ///
   /// As high as what it holds, its ends are round about its first and last tab; with a [leading] and a [trailing] and up to three tabs between
   /// them it is a capsule. In a place that makes it higher than that, it has a card's corners. [shape] gives it another outline. To stretch it
@@ -205,8 +205,8 @@ class GlassTabBar extends StatelessWidget {
   /// glass over black, or on dark glass over white, read less well.
   final Brightness? brightness;
 
-  /// The colour of the chosen tab: the page's accent when null, and on a [tint] of at least half its strength the names' colour. On a rail,
-  /// and on a [tint], it is made as much darker or lighter as it needs to read at 4.5:1 on a page of the glass's own [brightness].
+  /// The colour of the chosen tab: the page's accent when null, and on a [tint] of at least half its strength the names' colour. It
+  /// shows as it is on any page; for someone who asks for more contrast as much darker or lighter as its name needs there.
   final Color? color;
 
   /// What a screen reader calls the bar.
@@ -324,7 +324,7 @@ class GlassTabBar extends StatelessWidget {
         : wordsOn(tint, dark ?? MediaQuery.platformBrightnessOf(context));
   }
 
-  // The mark at rest on [glass] of a colour of its own: a lighter step of what the eye gets, as light as [ink] still reads on it at 4.5:1. A
+  // The mark at rest on [glass] of a colour of its own: a lighter step of what the eye gets, as light as [ink] still shows well on it. A
   // tint of less than half its strength only shades the glass, which keeps the mark of plain glass.
   Color? _mark(Color ink, Brightness glass) {
     final tint = this.tint;
@@ -346,22 +346,9 @@ class GlassTabBar extends StatelessWidget {
     return step;
   }
 
-  // The chosen tab's colour: on a [mark] of a colour the names' [ink] unless one is given, and on any tint as much darker or lighter as it needs
-  // to read there. On a rail the lens sees to that where its mark is the plain one.
-  Color _chosen(Color faded, Color ink, Color? mark, Brightness glass) {
-    final tint = this.tint, own = color ?? faded;
-    if (tint == null || tint.a == 0 || (_rail && mark == null)) return own;
-    if (mark != null && color == null) return ink;
-    final seen = dyedGlass(tint, glass);
-    return RawPalette.readableTone(
-      own,
-      // The plain mark is a little darker than the glass.
-      on: mark == null
-          ? [seen, Color.lerp(seen, const Color(0xFF000000), .06)!]
-          : [mark],
-      ratio: 4.5,
-    );
-  }
+  // The chosen tab's colour: on a [mark] of a colour the names' [ink] unless one is given.
+  Color _chosen(Color faded, Color ink, Color? mark) =>
+      color ?? (mark == null ? faded : ink);
 
   // A name under its icon: medium, chosen or not, as an iPhone's names are.
   static const _name = TextStyle(
@@ -374,6 +361,12 @@ class GlassTabBar extends StatelessWidget {
   // and the last 8.15 from the ends (Apple's two tabs 188 wide and three 274 on phones 402 and 440 wide, with names of any length up to the
   // 86; two named Neighbourhood and Favourites 234). The lens reaches 4 from the ends, as with more tabs.
   static const _least = 86.0, _beside = 16.0, _ends = 8.15;
+
+  // Beside a search on glass of its own the bar is as wide as the screen leaves it, and Apple's first and last place are a little further in.
+  static const _endsBySearch = 8.85;
+
+  // Between an icon and its name. Apple's icon is 7.2 above the bar's middle and its name begins 7.7 under it: a whole point keeps them sharp.
+  static const _gap = 2.0;
 
   double _compactWidth(BuildContext context) {
     Fonts.follow(context);
@@ -442,6 +435,7 @@ class GlassTabBar extends StatelessWidget {
     final icon = tab.icon;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
+      spacing: _gap,
       children: [
         if (icon != null)
           SizedBox.square(
@@ -557,7 +551,6 @@ class GlassTabBar extends StatelessWidget {
                           _strip ? tone : greyed(context, tone, Tinted.tab),
                           ink,
                           mark,
-                          glassy,
                         );
                     Widget item(BuildContext context, int i, bool chosen) =>
                         _tab(
@@ -578,7 +571,11 @@ class GlassTabBar extends StatelessWidget {
                         semanticLabel: semanticLabel,
                         itemBuilder: item,
                         overlap: compact
-                            ? 2 * (_ends - 4)
+                            ? 2 *
+                                  ((search?.opensField ?? false
+                                          ? _endsBySearch
+                                          : _ends) -
+                                      4)
                             : GlassChoice.overlap,
                       );
                     }
@@ -680,11 +677,20 @@ class GlassTabBar extends StatelessWidget {
   }
 
   // A tab's icon alone, in the chosen tab's colour or not, as in the circles of a bar that has shrunk.
+  // Measured on Apple's: a finger's light washes the chosen tab's sign in its circle to so much in the light, as it does a bar button's. Here
+  // the sign lies over the light.
+  static const _washed = .62;
+
+  // Measured on Apple's too: held, the lens of a search on glass of its own all but fades at once, as a bar button without glass does (.13 of
+  // it left with the finger's light, .4 in the dark); as the search opens it is back.
+  static double _heldLens(double night) => .2 + .2 * night;
+
   Widget _chosenIcon(
     BuildContext context,
     Brightness? dark,
     Widget icon, {
     bool chosen = true,
+    bool held = false,
   }) {
     final on = _namesOn(context, dark),
         glassy = dark ?? MediaQuery.platformBrightnessOf(context);
@@ -697,7 +703,6 @@ class GlassTabBar extends StatelessWidget {
                 greyed(context, accentTone(context, night, strong), Tinted.tab),
                 ink,
                 _mark(ink, glassy),
-                glassy,
               );
           final sign = SizedBox.square(
             dimension: 26,
@@ -708,8 +713,22 @@ class GlassTabBar extends StatelessWidget {
               ),
             ),
           );
-          // In the accent it reads on what is under the circle as the chosen tab's words do on the bar.
-          return chosen ? _Held(dark: night, child: sign) : sign;
+          return !chosen
+              ? _Pressed(
+                  held: held,
+                  left: _heldLens(night),
+                  seconds: 0,
+                  child: sign,
+                )
+              : _Held(
+                  dark: night,
+                  child: _Pressed(
+                    held: held,
+                    left: _washed + (1 - _washed) * night,
+                    seconds: .08,
+                    child: sign,
+                  ),
+                );
         },
       ),
     );
@@ -814,7 +833,6 @@ class GlassTabBar extends StatelessWidget {
                       ),
                       ink,
                       mark,
-                      glassy,
                     );
                 Widget end(Widget? child) => child == null
                     ? const SizedBox.shrink()
@@ -1382,12 +1400,7 @@ class _SearchPlace extends StatelessWidget {
     label: label,
     child: SizedBox(
       width: width,
-      child: Center(
-        child: SizedBox.square(
-          dimension: 19.6 * grown,
-          child: CustomPaint(painter: _LensGlyph(ink, line: .089)),
-        ),
-      ),
+      child: Center(child: searchLensGlyph(ink, 20 * grown)),
     ),
   );
 }
@@ -1591,6 +1604,9 @@ class GlassSearchTab {
 
   /// Search in the bar: a round button of its own at the bar's end, which opens into a search field with the keyboard when chosen, the tabs
   /// folding into the circle of the tab chosen before. Its round Close button, or a tap on that circle, goes back to that tab.
+  ///
+  /// The field goes up with the keyboard by itself and lies over it from one side of the screen to the other; the bar stays at the foot. Leave
+  /// the bar where it is, then: where the app lifts it with the keyboard, the field stays in the bar's row instead.
   const GlassSearchTab.field({
     this.label,
     this.controller,
@@ -1699,13 +1715,18 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
         parent: _fold,
         curve: const Interval(.35, 1),
       );
-  late final _lensSize = Tween(begin: 1.0, end: 20 / 24).animate(_o);
+  // As it opens, the lens becomes the field's.
+  late final _lensSize = Tween(begin: 1.0, end: 20 / _LensIcon.box).animate(_o);
   late final _into = _Into(_shrunk, _open);
   late final _crossSeen = CurvedAnimation(
     parent: _open,
     curve: const Interval(.5, 1),
   );
   bool _inline = false;
+
+  // The open field's way up with the keyboard.
+  late final _lift = _Lift(this);
+  bool _looks = false;
 
   // The tab chosen before search.
   late int _last = _bar.index < _bar.tabs.length ? _bar.index : 0;
@@ -1740,8 +1761,37 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _aim();
+  }
+
+  // Sends the open field over the keyboard, or back into the bar's row.
+  void _aim() {
+    final search = _bar.search;
+    if (search == null || !search.opensField) return;
+    _lift.go(
+      open: _searching,
+      keyboard: MediaQuery.viewInsetsOf(context).bottom,
+      still: Moves.of(context) == Moves.none,
+    );
+    _look();
+  }
+
+  // Sees after this frame where the bar is.
+  void _look() {
+    if (_looks) return;
+    _looks = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _looks = false;
+      if (mounted) _lift.look(context);
+    });
+  }
+
+  @override
   void didUpdateWidget(_Shrinking old) {
     super.didUpdateWidget(old);
+    _aim();
     _page
       ..up = _bar.backOnScrollUp ? _up : null
       ..paused = _searching;
@@ -1768,6 +1818,7 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
     }
     _shrunk.dispose();
     _open.dispose();
+    _lift.dispose();
     super.dispose();
   }
 
@@ -1829,7 +1880,7 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
         choose = bar.onChanged,
         rtl = Directionality.of(context) == TextDirection.rtl,
         shown = bar.index < bar.tabs.length ? bar.index : _last;
-    return LayoutBuilder(
+    final all = LayoutBuilder(
       builder: (context, constraints) {
         final width =
                 constraints.maxWidth -
@@ -1845,6 +1896,7 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
                 _shrunk,
                 _open,
                 _into,
+                _lift,
                 accessory: bar.accessory != null,
                 search: bar.search != null,
                 inBar: _inBar,
@@ -1876,6 +1928,9 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
         );
       },
     );
+    return bar.search?.opensField ?? false
+        ? _Overhang(lift: _lift, moved: _look, child: all)
+        : all;
   }
 
   Widget _tabs(
@@ -1941,6 +1996,7 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
                               widget.dark,
                               icon,
                               chosen: !_searchChosen,
+                              held: !_searchChosen && _heldIn(context, states),
                             ),
                     ),
                   ),
@@ -1952,6 +2008,10 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
       ),
     );
   }
+
+  // Held with a finger; under a Mac's mouse a sign stays as it is.
+  bool _heldIn(BuildContext context, Set<WidgetState> states) =>
+      states.contains(WidgetState.pressed) && !GlassSizes.isDesktopOf(context);
 
   // A part of the bar that a pointer, the keys and a screen reader find only [when] it shows.
   Widget _reached(FocusNode on, {required bool when, required Widget child}) =>
@@ -1973,20 +2033,27 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
         close = choose == null ? null : () => choose(_last);
     // Opened, the button is the field: the field's own glass takes its place where it lies, with the keyboard, its round button out.
     if (_searching && _open.isCompleted) {
-      return GlassSearchField(
-        controller: search.controller,
-        focusNode: search.focusNode,
-        hintText: search.hintText,
-        onChanged: search.onChanged,
-        onSubmitted: search.onSubmitted,
-        onClose: close,
-        autofocus: true,
-        kind: bar.kind,
-        brightness: bar.brightness,
-        opened: true,
+      return Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        includeSemantics: false,
+        onFocusChange: (on) => _lift.typing = on,
+        child: GlassSearchField(
+          controller: search.controller,
+          focusNode: search.focusNode,
+          hintText: search.hintText,
+          onChanged: search.onChanged,
+          onSubmitted: search.onSubmitted,
+          onClose: close,
+          autofocus: true,
+          kind: bar.kind,
+          brightness: bar.brightness,
+          opened: true,
+          apart: _Places.beside,
+        ),
       );
     }
-    // On the way the field's round button comes out of its end while it widens, as the field's own does (12 apart), so that both are there
+    // On the way the field's round button comes out of its end while it widens, as the field's own does, so that both are there
     // together; it is there only on the way, under the field's end at first.
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1996,16 +2063,16 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
           AnimatedBuilder(
             animation: _o,
             builder: (context, child) => SizedBox(
-              width: _o.value * (_Places.row + 12),
+              width: _o.value * (_Places.row + _Places.beside),
               child: OverflowBox(
                 alignment: AlignmentDirectional.centerEnd,
-                minWidth: _Places.row + 12,
-                maxWidth: _Places.row + 12,
+                minWidth: _Places.row + _Places.beside,
+                maxWidth: _Places.row + _Places.beside,
                 child: child,
               ),
             ),
             child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 12),
+              padding: const EdgeInsetsDirectional.only(start: _Places.beside),
               child: GlassButton.round(
                 onPressed: close,
                 diameter: _Places.row,
@@ -2063,6 +2130,7 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
                   widget.dark,
                   tab.icon!,
                   chosen: _searchChosen,
+                  held: _heldIn(context, states),
                 ),
               ),
             ),
@@ -2103,10 +2171,20 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
                 ),
                 child: TonesChange(
                   brightness: bar._namesOn(context, widget.dark),
-                  builder: (context, night, strong) => SizedBox.square(
-                    dimension: 24,
-                    child: CustomPaint(
-                      painter: _LensGlyph(GlassTabBar._ink.at(night, strong)),
+                  builder: (context, night, strong) => _Pressed(
+                    held: !_searching && _heldIn(context, states),
+                    left: GlassTabBar._heldLens(night),
+                    seconds: 0,
+                    back: _searching ? 0 : .3,
+                    // A circle of a shrunk bar leaves less room between the field's margins than the lens takes.
+                    child: OverflowBox(
+                      fit: OverflowBoxFit.deferToChild,
+                      maxWidth: double.infinity,
+                      child: searchLensGlyph(
+                        GlassTabBar._ink.at(night, strong),
+                        _LensIcon.box,
+                        fine: true,
+                      ),
                     ),
                   ),
                 ),
@@ -2133,24 +2211,228 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
   }
 }
 
+// How far the open field lies over the bar's row, on the keyboard, and how far it has widened there. Where the app lifts the bar itself, or
+// lays out its page over the keyboard, the field is over the keyboard already and stays in the row.
+class _Lift extends ChangeNotifier {
+  _Lift(TickerProvider vsync) {
+    _ticker = vsync.createTicker(_tick);
+  }
+
+  /// How near it comes to the keyboard and to the sides of the screen.
+  static const near = 8.0;
+
+  late final Ticker _ticker;
+  Duration _last = Duration.zero;
+
+  // Measured on Apple's: it widens later and more slowly than the keyboard comes.
+  static const _late = .12;
+  final _ride = KeyboardRide(), _side = GlideSpring(.3);
+  double _since = 0;
+
+  /// How far it lies over the row, and how far it reaches from one side of the screen to the other.
+  double get up => _ride.x;
+  double get wide => _side.x;
+
+  /// How far the bar lies from the sides of the screen.
+  double left = 0, right = 0;
+
+  bool _open = false,
+      _still = false,
+      _held = false,
+      _typing = false,
+      _waits = false;
+  double _keyboard = 0;
+
+  // How far the bar's foot was over the screen's when last looked at, how high the keyboard then was, where it is without one, and whether
+  // the app moves the bar with it; null until that was seen.
+  double _foot = 0, _then = 0, _rest = 0;
+  bool? _moved;
+
+  /// Whether the field is on the keyboard, or on its way.
+  bool get held => _held;
+
+  /// Whether the keyboard is the field's.
+  set typing(bool value) {
+    if (value == _typing) return;
+    _typing = value;
+    _go();
+  }
+
+  void go({required bool open, required double keyboard, required bool still}) {
+    // Apple's: as search closes, the bar stands behind the keyboard at once, and the field closes there.
+    final closes = _open && !open;
+    _open = open;
+    _keyboard = keyboard;
+    _still = still;
+    if (closes) {
+      _held = _typing = false;
+      _ride.follow(0, moves: false);
+      _side.put(0);
+    }
+    _go();
+  }
+
+  void _go() {
+    // Another part's keyboard doesn't lift it.
+    _held = _open && (_typing || _held && _keyboard > 0);
+    final moved = _moved,
+        foot = _foot + (moved ?? false ? _keyboard - _then : 0);
+    final to = !_held || _keyboard == 0 || moved == null
+        ? 0.0
+        : math.max(_keyboard + near - foot - _Places.inset, 0.0);
+    _ride.follow(to, moves: !_still);
+    _waits = _typing && to > 0 && _side.goal == 0;
+    if (!_typing || to == 0) _side.goal = 0;
+    if (!_waits) _since = 0;
+    if (_still) {
+      _side.put(_waits ? 1 : _side.goal);
+      _waits = false;
+    }
+    if (!(_ride.still && _side.still && !_waits) && !_ticker.isActive) {
+      _last = Duration.zero;
+      _ticker.start();
+    }
+    notifyListeners();
+  }
+
+  /// Sees where the bar of [context] is, after a layout.
+  void look(BuildContext context) {
+    final box = context.findRenderObject(),
+        stage = Overlay.maybeOf(context)?.context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    final on = stage is RenderBox && stage.hasSize ? stage : null,
+        size = on?.size ?? MediaQuery.sizeOf(context),
+        at = box.localToGlobal(Offset.zero, ancestor: on) & box.size,
+        foot = size.height - at.bottom;
+    final bool? moved;
+    if (_keyboard == 0) {
+      _rest = foot;
+      moved = _moved;
+    } else if (_keyboard + near <= _rest + _Places.inset) {
+      // It isn't in the bar's way yet.
+      moved = _moved;
+    } else {
+      moved = foot > _rest + .5;
+    }
+    if (moved == _moved &&
+        (foot - _foot).abs() < .01 &&
+        _then == _keyboard &&
+        at.left == left &&
+        size.width - at.right == right) {
+      return;
+    }
+    _moved = moved;
+    _foot = foot;
+    _then = _keyboard;
+    left = at.left;
+    right = size.width - at.right;
+    _go();
+  }
+
+  void _tick(Duration now) {
+    final dt = math.min((now - _last).inMicroseconds / 1e6, .1);
+    _last = now;
+    _ride.step(dt);
+    if (_waits && (_since += dt) >= _late) {
+      _waits = false;
+      _side.goal = 1;
+    }
+    _side.step(dt, 5e-4);
+    if (_ride.still && _side.still && !_waits) _ticker.stop();
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    super.dispose();
+  }
+}
+
+// The bar, and beside it as far as its open field reaches over its sides there: what touches there counts as at its edge.
+// While the field is on the keyboard it tells when the bar is painted in another place.
+class _Overhang extends SingleChildRenderObjectWidget {
+  const _Overhang({
+    required this.lift,
+    required this.moved,
+    required Widget super.child,
+  });
+
+  final _Lift lift;
+  final VoidCallback moved;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderOverhang(lift, moved);
+}
+
+class _RenderOverhang extends RenderProxyBox {
+  _RenderOverhang(this._lift, this._moved);
+
+  final _Lift _lift;
+  final VoidCallback _moved;
+  Offset? _at;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final foot = offset + Offset(0, size.height);
+    if (foot != _at) {
+      _at = foot;
+      if (_lift.held) _moved();
+    }
+    super.paint(context, offset);
+  }
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final over = position.dy < _lift.up ? _lift.wide : 0.0;
+    if (over == 0 || size.contains(position)) {
+      return super.hitTest(result, position: position);
+    }
+    if (position.dy < 0 ||
+        position.dx < (_Lift.near - _lift.left) * over ||
+        position.dx > size.width + (_lift.right - _Lift.near) * over) {
+      return false;
+    }
+    final inside = Offset(
+      position.dx.clamp(0, size.width - precisionErrorTolerance),
+      position.dy,
+    );
+    return result.addWithPaintOffset(
+      offset: position - inside,
+      position: position,
+      hitTest: (result, position) => super.hitTest(result, position: position),
+    );
+  }
+}
+
 // Where the pieces lie: whole, a bar of tabs with search beside it and the accessory over both; shrunk, three pieces 48 high in one row,
 // 7 in from the bar's ends and foot, 14 apart (Apple's on a 402-point phone: the circle at 28, the accessory 222 wide, search at 326). Search
-// open, its button becomes a field from the tabs' circle to the bar's end. Search as the bar's last tab is the end of the bar while whole.
+// open, its button becomes a field from the tabs' circle to the bar's end, and over the keyboard from one side of the screen to the other
+// (Apple's on a 420-point phone: the field 8 to 356, its round button 364 to 412, 8 over the keyboard). Search as the bar's last tab is the
+// end of the bar while whole.
 class _Places extends MultiChildLayoutDelegate {
   _Places(
     this.shrunk,
     this.open,
-    this.into, {
+    this.into,
+    this.lift, {
     required this.accessory,
     required this.search,
     required this.inBar,
     required this.rtl,
-  }) : super(relayout: Listenable.merge([shrunk, open]));
+  }) : super(relayout: Listenable.merge([shrunk, open, lift]));
 
   final Animation<double> shrunk, open, into;
+  final _Lift lift;
   final bool accessory, search, inBar, rtl;
 
-  static const bar = 62.0, gap = 8.0, row = 48.0, inset = 7.0, apart = 14.0;
+  static const bar = 62.0,
+      gap = 8.0,
+      row = 48.0,
+      inset = 7.0,
+      apart = 14.0,
+      beside = 8.0;
   static const early = Interval(0, .75, curve: Curves.easeInOut),
       after = Interval(.35, 1, curve: Curves.easeInOut);
 
@@ -2160,13 +2442,15 @@ class _Places extends MultiChildLayoutDelegate {
   @override
   Size getSize(BoxConstraints constraints) => Size(
     constraints.maxWidth,
-    constraints.constrainHeight(heightOf(accessory: accessory)),
+    constraints.constrainHeight(heightOf(accessory: accessory) + lift.up),
   );
 
   @override
   void performLayout(Size size) {
+    // It grows upwards by as much as the field lies over it.
     final w = size.width,
-        top = accessory ? row + gap : 0.0,
+        over = math.max(size.height - heightOf(accessory: accessory), 0.0),
+        top = over + (accessory ? row + gap : 0.0),
         t = shrunk.value,
         o = open.value,
         fold = early.transform(math.max(t, o)),
@@ -2195,21 +2479,31 @@ class _Places extends MultiChildLayoutDelegate {
             top + inset,
             w - inset,
             top + inset + row,
-          );
+          ),
+          lifted = Rect.lerp(
+            field,
+            Rect.fromLTRB(
+              _Lift.near - (rtl ? lift.right : lift.left),
+              field.top,
+              w + (rtl ? lift.left : lift.right) - _Lift.near,
+              field.bottom,
+            ),
+            lift.wide,
+          )!.translate(0, -lift.up);
       lay(
         _Piece.search,
-        Rect.lerp(Rect.lerp(whole, shrunkSearch, small)!, field, wide)!,
+        Rect.lerp(Rect.lerp(whole, shrunkSearch, small)!, lifted, wide)!,
       );
     }
     if (accessory) {
-      final over = Rect.fromLTWH(0, 0, w, row),
+      final above = Rect.fromLTWH(0, over, w, row),
           inline = Rect.fromLTRB(
             circle.right + apart,
             top + inset,
             rowEnd,
             top + inset + row,
           );
-      lay(_Piece.accessory, Rect.lerp(over, inline, down)!);
+      lay(_Piece.accessory, Rect.lerp(above, inline, down)!);
     }
   }
 
@@ -2218,6 +2512,7 @@ class _Places extends MultiChildLayoutDelegate {
       old.shrunk != shrunk ||
       old.open != open ||
       old.into != into ||
+      old.lift != lift ||
       old.accessory != accessory ||
       old.search != search ||
       old.inBar != inBar ||
@@ -2246,10 +2541,8 @@ class _Folding extends SingleChildLayoutDelegate {
       old.fold != fold || old.width != width || old.centre != centre;
 }
 
-// A sign in the accent on a circle's own glass, held against the page under it: 3:1, as for a symbol, by day and night (the words of the
-// chosen tab on the whole bar hold [chosenHold]). Drawn by a lens that shows nothing of its own.
-const _signHold = 3.0;
-
+// A sign in the accent on a circle's own glass, which for someone who asks for more contrast is held against the page under it ([chosenHold]).
+// Drawn by a lens that shows nothing of its own.
 class _Held extends StatefulWidget {
   const _Held({required this.dark, required this.child});
 
@@ -2269,72 +2562,89 @@ class _HeldState extends State<_Held> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
+  // The lens draws a picture of the sign, and what lies on that picture's edge is drawn on to the edge of the glass: so it has room for a sign
+  // that is larger than its place.
+  static const _room = 48.0;
+
   @override
-  Widget build(BuildContext context) => LensPlaces(
-    motion: _motion,
-    place: () => 0,
-    make: (size) => LensRoom(
-      size: size,
-      rest: size,
-      margin: 0,
-      pitch: size.width,
-      count: 1,
-      feel: const LensFeel.flat(),
-      rtl: false,
-    ),
-    child: LensPane(
-      motion: _motion,
-      fill: null,
-      contrast: heldInTint(context, _signHold),
-      dark: widget.dark,
-      dpr: MediaQuery.devicePixelRatioOf(context),
-      only: true,
-      child: widget.child,
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 26,
+    child: OverflowBox(
+      minWidth: _room,
+      maxWidth: _room,
+      minHeight: _room,
+      maxHeight: _room,
+      child: LensPlaces(
+        motion: _motion,
+        place: () => 0,
+        make: (size) => LensRoom(
+          size: size,
+          rest: size,
+          margin: 0,
+          pitch: size.width,
+          count: 1,
+          feel: const LensFeel.flat(),
+          rtl: false,
+        ),
+        child: LensPane(
+          motion: _motion,
+          fill: null,
+          contrast: chosenHold(context, sign: true),
+          dark: widget.dark,
+          dpr: MediaQuery.devicePixelRatioOf(context),
+          only: true,
+          child: Center(child: widget.child),
+        ),
+      ),
     ),
   );
 }
 
-// The lens of a search tab, in the colour of the icons around it.
+// How much of a sign is [left] while a finger holds it, there in so many [seconds]. Let go, it is [back] within .3 s.
+class _Pressed extends StatelessWidget {
+  const _Pressed({
+    required this.held,
+    required this.left,
+    required this.seconds,
+    this.back = .3,
+    required this.child,
+  });
+
+  final bool held;
+  final double left, seconds, back;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Eased(
+    to: held ? left : 1,
+    seconds: held ? seconds : back,
+    curve: Curves.decelerate,
+    builder: (context, there, child) => Opacity(opacity: there, child: child),
+    child: child,
+  );
+}
+
+// The lens of a search tab, in the colour of the icons around it. As a tab's icon it goes a little past the icons' square.
 class _LensIcon extends StatelessWidget {
   const _LensIcon();
+
+  // Measured on Apple's: 22.7 across, beside the bar and in the circle of one that has shrunk, in a square of this size.
+  static const box = 27.7;
 
   @override
   Widget build(BuildContext context) {
     final theme = IconTheme.of(context), size = theme.size ?? 24;
     return SizedBox.square(
       dimension: size,
-      child: CustomPaint(
-        painter: _LensGlyph(theme.color ?? const Color(0xFF000000)),
+      child: OverflowBox(
+        maxWidth: double.infinity,
+        maxHeight: double.infinity,
+        child: searchLensGlyph(
+          theme.color ?? const Color(0xFF000000),
+          size * box / 24,
+          fine: true,
+        ),
       ),
     );
   }
-}
-
-// A lens, as the search field's.
-class _LensGlyph extends CustomPainter {
-  const _LensGlyph(this.color, {this.line = .11});
-
-  final Color color;
-
-  // Its line against its size.
-  final double line;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final s = size.shortestSide,
-        c = size.center(Offset.zero),
-        r = s * .3,
-        o = c + Offset(-s * .07, -s * .07);
-    final pen = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = s * line
-      ..color = color;
-    canvas
-      ..drawCircle(o, r, pen)
-      ..drawLine(o + Offset(r, r) * .7071, c + Offset(s * .38, s * .38), pen);
-  }
-
-  @override
-  bool shouldRepaint(_LensGlyph old) => old.color != color || old.line != line;
 }

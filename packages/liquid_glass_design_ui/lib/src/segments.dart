@@ -109,7 +109,7 @@ class _GlassSegmentedControlState<T extends Object>
   bool _ringed = false;
   late final _focus = RawFocusShown((shown) => setState(() => _ringed = shown));
 
-  // With more contrast the dark's stays as it is: any lighter and its white words fall under 4.5:1.
+  // With more contrast the dark's stays as it is: any lighter and its white words read badly.
   static const _fill = Tones(
     Color(0xFFFFFFFF),
     Color(0x4DEBEBF5),

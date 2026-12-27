@@ -6,5 +6,5 @@
     "direction": "Along a row, or down a column.",
     "overflowBuilder": "Builds a More control for the controls that do not fit; null: the line scrolls instead."
   },
-  "keyboardNote": "The bold, italic and underline keys are Lacquer icon buttons, brass while on (`selected`)."
+  "keyboardNote": "The bold, italic and underline keys are icon buttons, brass while on (`selected`)."
 }

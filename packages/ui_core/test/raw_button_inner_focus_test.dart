@@ -6,6 +6,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'behaviour_harness.dart';
+
 void main() {
   testWidgets('a row shows no focus while its menu key has it', (tester) async {
     var row = <WidgetState>{};
@@ -109,5 +111,51 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
     expect(outer, isNot(contains(WidgetState.focused)));
+  });
+
+  testWidgets('a button built with a node that has the focus shows it', (
+    tester,
+  ) async {
+    var states = <WidgetState>{};
+    final node = FocusNode(), other = FocusNode();
+    addTearDown(node.dispose);
+    addTearDown(other.dispose);
+    var (key, focusNode) = (1, node);
+    late StateSetter rebuild;
+    await tester.pumpWidget(
+      harness(
+        StatefulBuilder(
+          builder: (context, setState) {
+            rebuild = setState;
+            return RawButton(
+              key: ValueKey(key),
+              focusNode: focusNode,
+              onPressed: () {},
+              builder: (context, now, _) {
+                states = now;
+                return const SizedBox.square(dimension: 40);
+              },
+            );
+          },
+        ),
+      ),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(states, contains(WidgetState.focused));
+
+    // Another button takes the node over, which keeps the focus: it does not
+    // say so again.
+    WidgetsBinding.instance.addPostFrameCallback((_) => node.requestFocus());
+    rebuild(() => key = 2);
+    await tester.pumpAndSettle();
+    expect(node.hasPrimaryFocus, isTrue);
+    expect(states, contains(WidgetState.focused));
+
+    // The same button with a node that has no focus.
+    rebuild(() => focusNode = other);
+    await tester.pumpAndSettle();
+    expect(other.hasPrimaryFocus, isFalse);
+    expect(states, isNot(contains(WidgetState.focused)));
   });
 }

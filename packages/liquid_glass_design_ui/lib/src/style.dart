@@ -133,7 +133,7 @@ class GlassOptics {
   /// How dark its shadow is: 0 none, 1 as Apple's glass casts.
   final double shadow;
 
-  /// How milky the glass is, from 0 to 1: 0 as Apple's, 1 one even tone of its own, light by day and dark by night, whatever lies behind.
+  /// How milky the glass is, from 0 to 1: 0 as Apple's, 1 one even tone of its own, light in light mode and dark in dark mode, whatever lies behind.
   final double milk;
 
   /// How soft the light along the rim is, from 0 to 1: 0 a fine bright line, as on Apple's glass, 1 a soft glow without one.
@@ -208,7 +208,7 @@ GlassOptics barOptics(GlassOptics o) {
 /// );
 /// ```
 ///
-/// Words on glass read at 4.5:1 or better in every style. With Reduce Transparency or Increase Contrast glass is drawn as Apple draws it for
+/// Words on glass read well in every style. With Reduce Transparency or Increase Contrast glass is drawn as Apple draws it for
 /// those settings; with Reduce Motion every style moves as the standard one does.
 @immutable
 class GlassStyle {
@@ -227,7 +227,7 @@ class GlassStyle {
   /// Apple's glass, as it looks and moves.
   static const standard = GlassStyle();
 
-  /// Ice: milky and matt, in an even tone of its own, light by day and grey by night: nothing behind it keeps an edge. Its rim is a soft
+  /// Ice: milky and matt, in an even tone of its own, light in light mode and grey in the dark: nothing behind it keeps an edge. Its rim is a soft
   /// glow. Hard: it keeps its place and size under a finger and answers it with light.
   static const ice = GlassStyle(
     optics: GlassOptics(

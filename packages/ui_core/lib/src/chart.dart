@@ -24,6 +24,8 @@ import 'motion.dart';
 import 'slider.dart' show RawSliderInteraction;
 import 'web_semantics_actions.dart';
 
+part 'parts_meter.dart';
+
 /// A point of a [RawChartSeries]: [x] and [y], or a gap where [y] is
 /// null.
 ///
@@ -187,7 +189,8 @@ class RawChartDetails {
   final Size size;
 
   /// Where the marks go: the size, less [RawChart.padding] and, at the
-  /// reading start, [RawChart.yLabelGutter]'s room for the y labels.
+  /// reading start or as [RawChart.yLabelsAtEnd] says at its end,
+  /// [RawChart.yLabelGutter]'s room for the y labels.
   final Rect plotArea;
 
   /// The way the x values run ([RawChart.direction]): across, or down (bars
@@ -364,6 +367,7 @@ class RawChart extends StatefulWidget {
     this.formatY,
     this.valueFormat,
     this.yLabelGutter,
+    this.yLabelsAtEnd = false,
     this.semanticSummary,
     this.onActivePointChanged,
     this.onShowTable,
@@ -447,6 +451,10 @@ class RawChart extends StatefulWidget {
   /// the widest as the design system sets it ([RawScaleTick.widestLabel]) and
   /// any gap. Null: none, [padding] alone.
   final double Function(List<RawScaleTick> yTicks)? yLabelGutter;
+
+  /// Whether [yLabelGutter]'s room is at the reading end instead: the right,
+  /// or the left when the reader's direction is right to left.
+  final bool yLabelsAtEnd;
 
   /// What a screen reader hears of the data; null: a sentence built from
   /// it.
@@ -553,6 +561,13 @@ class RawChart extends StatefulWidget {
         ObjectFlagProperty<double Function(List<RawScaleTick>)>.has(
           'yLabelGutter',
           yLabelGutter,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'yLabelsAtEnd',
+          value: yLabelsAtEnd,
+          ifTrue: 'y labels at the end',
         ),
       )
       ..add(
@@ -681,9 +696,14 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
 
   void clearPick();
 
+  /// The focus shows, or no longer does.
+  void focusShownChanged() {}
+
   void initPicking() {
     _focusWatch = RawFocusShown((on) {
-      if (mounted && on != _focusShown) setState(() => _focusShown = on);
+      if (!mounted || on == _focusShown) return;
+      setState(() => _focusShown = on);
+      focusShownChanged();
     });
     _node.addListener(_focusChanged);
     RawRangeCursor.ensure();
@@ -911,7 +931,10 @@ class _RawChartState extends State<RawChart>
       _active = null;
       _activeBy = null;
       _held = false;
-      widget.onActivePointChanged?.call(null);
+      // Not while the app builds.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _active == null) widget.onActivePointChanged?.call(null);
+      });
     }
   }
 
@@ -1358,13 +1381,13 @@ class _RawChartState extends State<RawChart>
     final yTicks = widget.formatY != null
         ? labelled(yRaw, widget.formatY)
         : widget.valueFormat?.labelTicks(yRaw, l) ?? yRaw;
-    // The y labels' room, at the reading start.
+    // The y labels' room, at the reading start or end.
     final gutter = math.min(
       plot.width,
       math.max(0.0, widget.yLabelGutter?.call(yTicks) ?? 0),
     );
     if (gutter > 0 && !vertical) {
-      plot = rtl
+      plot = rtl != widget.yLabelsAtEnd
           ? Rect.fromLTRB(plot.left, plot.top, plot.right - gutter, plot.bottom)
           : Rect.fromLTRB(
               plot.left + gutter,
@@ -1822,7 +1845,10 @@ class _RawPieChartState extends State<RawPieChart>
       _active = null;
       _activeBy = null;
       _held = false;
-      widget.onActiveSliceChanged?.call(null);
+      // Not while the app builds.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _active == null) widget.onActiveSliceChanged?.call(null);
+      });
     }
   }
 
@@ -2647,7 +2673,10 @@ class _RawHeatmapState extends State<RawHeatmap> with _Picking<RawHeatmap> {
       _active = null;
       _activeBy = null;
       _held = false;
-      widget.onActiveCellChanged?.call(null);
+      // Not while the app builds.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _active == null) widget.onActiveCellChanged?.call(null);
+      });
     }
   }
 

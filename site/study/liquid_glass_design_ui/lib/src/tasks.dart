@@ -164,7 +164,7 @@ extension _Tasks on _Desk {
     final select = GlassBarItem(
       icon: const Icon(CupertinoIcons.checkmark_circle),
       semanticLabel: w.select,
-      onPressed: c.state == DataState.ready ? () => c.toggleSelection() : null,
+      onPressed: hasData ? () => c.toggleSelection() : null,
     );
     final keys = [filters, select, GlassBarItem(icon: const Icon(CupertinoIcons.plus), semanticLabel: w.newTask, onPressed: newTask)], kept = keysKept(context);
     // The keys that don't fit, from the end, in More, on the same glass as those that do; its menu comes out of that glass, as iPadOS's More
@@ -180,7 +180,7 @@ extension _Tasks on _Desk {
             icon: const Icon(CupertinoIcons.line_horizontal_3_decrease),
             onSelected: () => redraw(() => filtersShown = true),
           ),
-        if (kept < 2) GlassMenuItem(label: w.select, icon: const Icon(CupertinoIcons.checkmark_circle), onSelected: c.state == DataState.ready ? () => c.toggleSelection() : null),
+        if (kept < 2) GlassMenuItem(label: w.select, icon: const Icon(CupertinoIcons.checkmark_circle), onSelected: hasData ? () => c.toggleSelection() : null),
         GlassMenuItem(label: w.newTask, icon: const Icon(CupertinoIcons.plus), onSelected: newTask),
       ],
     );
@@ -232,6 +232,8 @@ extension _Tasks on _Desk {
               GlassButtonGroup(items: [filters, select]),
               barButton(w.newTask, CupertinoIcons.plus, newTask),
             ],
+      // On a phone the search is the bar's: flat under the title, and glass once the list goes under it.
+      search: wide ? null : GlassToolbarSearch(controller: search, focusNode: searchFocus, hintText: w.titleOrId, onChanged: (v) => c.filter((f) => f.search = v)),
       body: (room) => table
           ? data(() => _taskTable(scroll, room))
           : data(() {
@@ -239,13 +241,13 @@ extension _Tasks on _Desk {
               return GlassRefreshControl(
                 onRefresh: c.refresh,
                 semanticLabel: w.refresh,
-                // The gap opens under the bar's row of buttons, over the large title, as on an iPhone.
+                // The gap opens under the bar's row of buttons, over the search or the large title under it, as on an iPhone.
                 edgeOffset: MediaQuery.paddingOf(context).top + GlassBarPlace.top.height,
                 child: ListView(
                   controller: scroll,
-                  padding: room,
+                  // Under the bar's search the first card stands 17 down, the section's own room.
+                  padding: wide ? room : room.copyWith(top: room.top - 10),
                   children: [
-                    if (!wide) Padding(padding: _sides(context).copyWith(bottom: 14), child: _searchField()),
                     if (shown.isEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 40),
@@ -499,8 +501,8 @@ extension _Tasks on _Desk {
     return [
       Padding(
         padding: _sides(context).copyWith(bottom: 22),
-        child: Center(
-          child: GlassSegmentedControl<TaskStatus>(
+        child: _viewsLine(
+          GlassSegmentedControl<TaskStatus>(
             value: s.status,
             semanticLabel: w.status,
             onChanged: (v) => change(() => s.status = v),

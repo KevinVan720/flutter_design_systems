@@ -198,6 +198,98 @@ void main() {
     expect(_told, isEmpty, reason: 'the host chose; nothing to tell it');
   });
 
+  // Whether this frame shows the list or a detail.
+  bool showsSomething() =>
+      find.text('Item A').evaluate().isNotEmpty ||
+      find.textContaining('Detail ').evaluate().isNotEmpty;
+
+  testWidgets('a choice the app clears closes the detail by its route\'s own '
+      'movement, with no empty frame', (tester) async {
+    await _width(tester, 400);
+    await tester.pumpWidget(harness(const _Host()));
+    _host(tester).choose('A');
+    await tester.pumpAndSettle();
+    final route = ModalRoute.of(tester.element(find.text('Detail A')))!;
+    _host(tester).choose(null);
+    var closing = 0;
+    for (var frame = 0; frame < 30; frame++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(showsSomething(), isTrue, reason: 'frame $frame');
+      final animation = route.animation!;
+      if (animation.status == AnimationStatus.reverse && animation.value < 1) {
+        closing++;
+        expect(find.text('Detail A'), findsOneWidget, reason: 'its own item');
+        expect(
+          find.text('Item A'),
+          findsOneWidget,
+          reason: 'the list under it',
+        );
+      }
+    }
+    expect(closing, greaterThan(10));
+    expect(find.text('Detail A'), findsNothing);
+    expect(_navigator(tester).canPop(), isFalse);
+    expect(_told, isEmpty);
+  });
+
+  testWidgets('an item chosen while the last one closes opens', (tester) async {
+    await _width(tester, 400);
+    await tester.pumpWidget(harness(const _Host()));
+    for (final next in ['B', 'A']) {
+      _host(tester).choose('A');
+      await tester.pumpAndSettle();
+      _host(tester).choose(null);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Detail A'), findsOneWidget, reason: 'still closing');
+      _host(tester).choose(next);
+      await tester.pumpAndSettle();
+      expect(find.text('Detail $next'), findsOneWidget);
+      expect(_told, isEmpty);
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await tester.pumpAndSettle();
+      expect(_navigator(tester).canPop(), isFalse, reason: 'one page, not two');
+      expect(_told, [null]);
+      _told.clear();
+    }
+  });
+
+  testWidgets('a detail under another route, or with a step back of its own, '
+      'is taken away', (tester) async {
+    await _width(tester, 400);
+    await tester.pumpWidget(harness(const _Host()));
+    _host(tester).choose('A');
+    await tester.pumpAndSettle();
+    _navigator(tester)
+        .push(
+          RawDialogRoute<void>(
+            pageBuilder: (context, _, _) => const Center(child: Text('Sure?')),
+          ),
+        )
+        .ignore();
+    await tester.pumpAndSettle();
+    _host(tester).choose(null);
+    await tester.pumpAndSettle();
+    expect(find.text('Sure?'), findsOneWidget);
+    expect(find.text('Detail A', skipOffstage: false), findsNothing);
+    _navigator(tester).pop();
+    await tester.pumpAndSettle();
+    expect(_navigator(tester).canPop(), isFalse);
+
+    _host(tester).choose('B');
+    await tester.pumpAndSettle();
+    var stepped = false;
+    ModalRoute.of(
+      tester.element(find.text('Detail B')),
+    )!.addLocalHistoryEntry(LocalHistoryEntry(onRemove: () => stepped = true));
+    _host(tester).choose(null);
+    await tester.pumpAndSettle();
+    expect(_navigator(tester).canPop(), isFalse);
+    expect(stepped, isFalse);
+    expect(find.text('Item A'), findsOneWidget);
+    expect(_told, isEmpty);
+  });
+
   testWidgets('sideBySide overrides the width; a divider makes a split the '
       'reader resizes', (tester) async {
     await _width(tester, 400);

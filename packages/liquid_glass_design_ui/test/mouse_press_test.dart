@@ -272,52 +272,53 @@ void main() {
     expect((await see(t)).changed(under, by: 1), Rect.zero);
   });
 
-  testWidgets("a bar's symbol stays under a mouse and fades under a finger", (
-    t,
-  ) async {
-    await show(
-      t,
-      SizedBox(
-        width: 400,
-        child: GlassNavigationBar(
-          title: const Text('Trips'),
-          trailing: [
-            GlassButtonGroup(
-              items: [
-                GlassBarItem(
-                  icon: const SizedBox.square(key: part, dimension: 16),
-                  semanticLabel: 'Add',
-                  onPressed: () {},
-                ),
-              ],
-            ),
-          ],
+  testWidgets(
+    "a bar's symbol stays as it is under a mouse and under a finger",
+    (t) async {
+      await show(
+        t,
+        SizedBox(
+          width: 400,
+          child: GlassNavigationBar(
+            title: const Text('Trips'),
+            trailing: [
+              GlassButtonGroup(
+                items: [
+                  GlassBarItem(
+                    icon: const SizedBox.square(key: part, dimension: 16),
+                    semanticLabel: 'Add',
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
-      ),
-    );
-    double shown() => t
-        .widget<FadeTransition>(
-          find
-              .ancestor(
-                of: find.byKey(part),
-                matching: find.byType(FadeTransition),
-              )
-              .first,
-        )
-        .opacity
-        .value;
-    final mouse = await over(t, find.byKey(part)), by = scale(t);
-    await mouse.down(t.getCenter(find.byKey(part)));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 200));
-    expect(shown(), 1);
-    expect((by() - 1) * 36, moreOrLessEquals(2.6, epsilon: .3));
-    await mouse.up();
-    await t.pumpAndSettle();
-    final finger = await t.startGesture(t.getCenter(find.byKey(part)));
-    await t.pump();
-    expect(shown(), lessThan(.2));
-    await finger.up();
-    await t.pumpAndSettle();
-  });
+      );
+      double shown() => t
+          .widget<FadeTransition>(
+            find
+                .ancestor(
+                  of: find.byKey(part),
+                  matching: find.byType(FadeTransition),
+                )
+                .first,
+          )
+          .opacity
+          .value;
+      final mouse = await over(t, find.byKey(part)), by = scale(t);
+      await mouse.down(t.getCenter(find.byKey(part)));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 200));
+      expect(shown(), 1);
+      expect((by() - 1) * 36, moreOrLessEquals(2.6, epsilon: .3));
+      await mouse.up();
+      await t.pumpAndSettle();
+      final finger = await t.startGesture(t.getCenter(find.byKey(part)));
+      await t.pump();
+      expect(shown(), 1);
+      await finger.up();
+      await t.pumpAndSettle();
+    },
+  );
 }

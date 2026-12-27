@@ -1,0 +1,52 @@
+name: one_design_ui
+description: >-
+  Flutter controls for one hand: a page rests with its name in an empty upper third, white groups on pale grey stand
+  below, and round buttons float over them.
+version: 0.1.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/one_ui/
+documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui/
+repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/one_design_ui
+issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
+topics:
+  - design-system
+  - widgets
+  - ui
+  - theme
+  - mobile
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+screenshots:
+  - description: "Stint, a team planner, in the One UI look on a light desktop: the running timer in large figures, the day’s tasks and the hours of the week on white cards."
+    path: screenshots/desktop_light.webp
+  - description: "The same page on a phone: counts, the running timer and the day’s tasks in white groups on pale grey, over a floating bar and a round button."
+    path: screenshots/phone_light.webp
+  - description: "The same page on a dark desktop: near-black cards on black, with one blue."
+    path: screenshots/desktop_dark.webp
+  - description: "The dark look on a phone, with the floating bar at the foot."
+    path: screenshots/phone_dark.webp
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ui_core: ^3.16.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  leak_tracker_flutter_testing: any
+  ui_core_test: ^2.7.0
+
+flutter:
+  fonts:
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/Figtree.ttf
+    - family: Geist Mono
+      fonts:
+        - asset: assets/fonts/GeistMono.ttf

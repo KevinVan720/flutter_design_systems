@@ -6,7 +6,7 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawPalette, RawTree, RawTreeController, RawTreeRow;
+    show RawTree, RawTreeController, RawTreeRow;
 
 import 'float.dart' show MenuChevron;
 import 'glass.dart';
@@ -477,17 +477,13 @@ class _DeskRowState extends State<_DeskRow>
       builder: (context, dark, strong) {
         final ink = Color.lerp(const Color(0xFF000000), _white, dark)!,
             lit = widget.selected && widget.keys;
-        // As AppKit's outline in a window's content, not a sidebar's: by day the chosen
-        // node's capsule is deeper (5.4:1 under white), its words stay regular and the
-        // pictures are grey until it is chosen.
+        // As AppKit's outline in a window's content, not a sidebar's: the chosen node lies on
+        // the deeper accent of a list's row there, its words stay regular and the pictures are
+        // grey until it is chosen.
         final fill = !widget.selected
             ? null
             : lit
-            ? RawPalette.readableTone(
-                accentUnderWhite(context, dark, strong),
-                on: const [_white],
-                ratio: dark > .5 ? 4.6 : 5.45,
-              )
+            ? accentRow(context, dark, strong)
             : ink.withValues(alpha: dark > .5 ? .12 : .1);
         final words = lit ? _white : ink.withValues(alpha: .85),
             mark = lit ? _white : ink.withValues(alpha: .7);

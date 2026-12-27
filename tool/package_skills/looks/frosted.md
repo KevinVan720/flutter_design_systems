@@ -1,5 +1,8 @@
 ---
 look: frosted
+# What the published package calls the looks.
+names:
+  frosted: Frosted
 topic: screens
 description: >-
   Builds, changes and checks Flutter screens with the frosted_ui package, the Frosted design system: which part to use

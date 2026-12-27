@@ -439,6 +439,12 @@ class _BarSignState extends State<BarSign> {
   (ui.Image, Offset)? picture(double ratio, Offset place, Rect part) =>
       _picture(_layer, ratio, place, part);
 
+  /// How often it has been painted: more often than for its picture if it has changed since, as an icon does that had still to load.
+  int get paintings => switch (_layer.currentContext?.findRenderObject()) {
+    final _RenderOwnLayer box => box.paintings,
+    _ => 0,
+  };
+
   // The part of its box that there is anything on, and how that lies on the glass: words in a paler tone take a step from its shade. Null
   // where there is nothing.
   (Rect, BlendMode)? get _filled {
@@ -500,6 +506,36 @@ class _OwnLayer extends SingleChildRenderObjectWidget {
 }
 
 class _RenderOwnLayer extends RenderRepaintBoundary {
+  // Whether what is on it has changed since it was painted last.
+  var _stale = true;
+  var _paintings = 0;
+
+  /// How often it has been painted. Where its page has it hidden, nothing else does that, so what has changed on it is painted now. Only after a
+  /// frame.
+  int get paintings {
+    if (_stale && attached && hasSize && layer != null) {
+      PaintingContext.repaintCompositedChild(
+        this,
+        // Its layer belongs to no screen then, which is as good as that.
+        debugAlsoPaintedParent: true,
+      );
+    }
+    return _paintings;
+  }
+
+  @override
+  void markNeedsPaint() {
+    _stale = true;
+    super.markNeedsPaint();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    _stale = false;
+    _paintings++;
+    super.paint(context, offset);
+  }
+
   // Null before it has been painted.
   OffsetLayer? get painted =>
       attached && hasSize && !debugNeedsPaintNow ? layer as OffsetLayer? : null;
@@ -901,6 +937,13 @@ class BarFlight extends ChangeNotifier {
   void _tick() {
     // Under a finger it stays: what the finger came down on takes it up again.
     if (_go() || _fingers > 0) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        for (final piece in _flown) {
+          for (final sign in piece.signs) {
+            sign.look(piece._dpr);
+          }
+        }
+      });
       notifyListeners();
     } else if (!_leans && !_due) {
       _land();
@@ -995,6 +1038,9 @@ class _Swell {
 // One button's sign on its way: a picture of it, and where it stands in a group of its own width.
 class _Sign {
   _Sign(
+    this.of,
+    this._paintings,
+    this.place,
     this.image,
     this.corner,
     this.box,
@@ -1009,8 +1055,13 @@ class _Sign {
     required this.there,
   });
 
-  final ui.Image? image;
-  final Offset corner;
+  // What it is a picture of, and where that is in the window.
+  final _BarSignState of;
+  final Offset place;
+  // How often that had been painted for it.
+  int _paintings;
+  ui.Image? image;
+  Offset corner;
   // Its box, what there is something on in it, and how that lies on the glass.
   final Size box;
   final Rect filled;
@@ -1082,11 +1133,23 @@ class _Sign {
     }();
   }
 
+  /// Takes along what has changed on it.
+  void look(double dpr) {
+    if (!of.mounted || of.paintings == _paintings) return;
+    _paintings = of.paintings;
+    final anew = of.picture(dpr, place, filled);
+    if (anew == null) return;
+    dispose();
+    image = anew.$1;
+    corner = anew.$2;
+  }
+
   void dispose() {
     image?.dispose();
     for (final (made, _) in _blurred.values) {
       made.dispose();
     }
+    _blurred.clear();
   }
 }
 
@@ -1139,7 +1202,8 @@ class _Piece {
     if (out == null) {
       it
         ..alone = true
-        .._come(it._there, true);
+        .._waits = it._wait
+        .._show(true);
       return it;
     }
     final from = _speck(out, at);
@@ -1216,7 +1280,7 @@ class _Piece {
 
   /// Whether it is where its page has it at any time, and doesn't change.
   bool rides = false;
-  final _left = Run(), _right = Run(), _q = Run();
+  final _left = Run(points: true), _right = Run(points: true), _q = Run();
   final _swell = _Swell();
   final Fade _there;
   final signs = <_Sign>[];
@@ -1277,10 +1341,14 @@ class _Piece {
           ),
           filled = sign._filled;
       if (filled == null) continue;
-      final picture = sign.picture(_dpr, at.topLeft + corner, filled.$1);
+      final paintings = sign.paintings,
+          picture = sign.picture(_dpr, at.topLeft + corner, filled.$1);
       if (picture == null && sign.widget.end) continue;
       all.add(
         _Sign(
+          sign,
+          paintings,
+          at.topLeft + corner,
           picture?.$1,
           picture?.$2 ?? Offset.zero,
           part.size,
@@ -1441,8 +1509,17 @@ class _Piece {
     for (final sign in signs) {
       if (sign.press.x < 1) sign.press.go(1, spring(500, 0), null);
     }
-    if (alone || there < 1) _come(_there, true);
+    if (alone || there < 1) _show(true);
   }
+
+  // Measured on Apple's: a group that only one of the pages has goes as the others set off, critically damped at 50 a second, and comes
+  // .045 s after them.
+  void _show(bool shown) => _there.go(
+    shown: shown,
+    wait: math.max(_waits, 0) + (shown ? .045 : 0),
+    time: shown ? .17 : .16,
+    curve: shown ? Curves.decelerate : const CriticalSpring(50 * .16),
+  );
 
   void _come(Fade fade, bool shown, {bool slides = false}) => fade.go(
     shown: shown,
@@ -1500,12 +1577,7 @@ class _Piece {
     _waits = _wait - (early ? _early : 0);
     _group = null;
     alone = true;
-    _there.go(
-      shown: false,
-      wait: _waits,
-      time: _time,
-      curve: Curves.decelerate,
-    );
+    _show(false);
     for (final sign in signs) {
       if (sign.press.x < 1) sign.press.go(1, spring(500, 0), null);
     }

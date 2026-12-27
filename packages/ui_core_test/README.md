@@ -116,6 +116,12 @@ status bar, at rest and over the keyboard.
 `package:ui_core_test/swipe_back.dart` tests a design system's page route: `testSwipeBack` holds that an iPhone's swipe
 from the screen's start edge takes a page back, from either side, and that a page that may not be left stays.
 
+## A design system's large parts
+
+`package:ui_core_test/large_parts.dart` does the same for confirming by a slide or a hold, mentions, the image viewer,
+the board, suggested text, a table's rows that open and a meter with several colours: call `testLargeParts` with the
+app and the parts there are.
+
 ## The checks
 
 What a control says and does, from the semantics tree, layout boxes and hit testing, each run from a screen's root

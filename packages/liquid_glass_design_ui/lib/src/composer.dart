@@ -4,12 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show
-        RawButton,
-        RawPalette,
-        RawTapTargetPadding,
-        RawTapTargets,
-        RawWidgetsLocalizations;
+    show RawButton, RawTapTargetPadding, RawTapTargets, RawWidgetsLocalizations;
 
 import 'bar.dart' show GlassBarPlace;
 import 'built_in_words.dart';
@@ -458,12 +453,7 @@ class _SendKeyState extends State<_SendKey>
             builder: (context, states, _) => TonesChange(
               brightness: widget.brightness,
               builder: (context, dark, strong) {
-                // The accent, deep enough for the white arrow to read at 3:1, at 4.5:1 for more contrast.
-                final fill = RawPalette.readableTone(
-                  accentUnderWhite(context, dark, strong),
-                  on: const [Color(0xFFFFFFFF)],
-                  ratio: strong > .5 ? 4.5 : 3,
-                );
+                final fill = accentUnderWhite(context, dark, strong);
                 return ScaleTransition(
                   scale: CurvedAnimation(
                     parent: _in,
@@ -532,7 +522,7 @@ class _SendPainter extends CustomPainter {
 }
 
 // What goes with the words, in the field's glass over them, as Messages' photo: a row 6 points inside the glass that scrolls sideways when
-// it is wider, and 6 under it a hairline 16 in from the sides, 222 on Messages' white (an eighth of black). By night the separators of a
+// it is wider, and 6 under it a hairline 16 in from the sides, 222 on Messages' white (an eighth of black). In the dark the separators of a
 // card on glass.
 class _Attached extends StatelessWidget {
   const _Attached(this.children, this.brightness, {required this.onTap});
@@ -684,7 +674,7 @@ class GlassComposerAttachment extends StatelessWidget {
   }
 }
 
-// Messages' key on a photo: a disc 20 across in a grey of 83 by day and night, as it lies on the photo, with a white cross 7.5 across in
+// Messages' key on a photo: a disc 20 across in a grey of 83 in light and dark mode, as it lies on the photo, with a white cross 7.5 across in
 // strokes of 1.6.
 class _Remove extends StatefulWidget {
   const _Remove({required this.onPressed, required this.label});

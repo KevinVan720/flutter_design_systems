@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/avatar_group.dart';
 import 'package:ui_core_test/guidelines.dart';
+import 'package:ui_core_test/large_parts.dart';
 import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/status_bar.dart';
@@ -598,6 +599,37 @@ void _avatarGroup() {
   );
 }
 
+/// The slide the large parts' example hands over.
+class PlannerSlideToConfirm extends StatelessWidget {
+  /// A slide that says [label] and calls [onConfirm] at its end.
+  const PlannerSlideToConfirm({
+    super.key,
+    required this.label,
+    required this.onConfirm,
+  });
+
+  /// What it says.
+  final String label;
+
+  /// Runs once it is confirmed.
+  final RawConfirmCallback onConfirm;
+
+  @override
+  Widget build(BuildContext context) => Text(label);
+}
+
+/// The large parts library's example.
+void _largeParts() {
+  testLargeParts(
+    LargeParts(
+      app: (child, {required brightness, required locale}) =>
+          PlannerApp(brightness: brightness, locale: locale, home: child),
+      slideToConfirm: (label, onConfirm) =>
+          PlannerSlideToConfirm(label: label, onConfirm: onConfirm),
+    ),
+  );
+}
+
 /// A page with a bar over it.
 class PlannerPage extends StatelessWidget {
   /// A page.
@@ -749,6 +781,7 @@ void main() {
     expect(_smallParts, isNotNull);
     expect(_avatarGroup, isNotNull);
     expect(_statusBar, isNotNull);
+    expect(_largeParts, isNotNull);
     expect(_pageKeyboard, isNotNull);
     expect(_sheetKeyboard, isNotNull);
     expect(_swipeBack, isNotNull);

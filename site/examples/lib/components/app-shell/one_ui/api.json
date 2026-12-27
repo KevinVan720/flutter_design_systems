@@ -1,0 +1,14 @@
+{
+  "widget": "OneScaffold",
+  "parameters": {
+    "destinations": "The pages to switch between, each with an icon and a label, and `selectedIcon` for the page that is open.",
+    "selectedIndex": "The index of the page shown.",
+    "onDestinationSelected": "Called with the index of the chosen page.",
+    "floatingAction": "The app's main action, beside a phone's bar.",
+    "sideActions": "Buttons at the top of the list at the side.",
+    "sideChildren": "What stands under the pages in that list, such as the app's projects.",
+    "showNavigation": "Whether a phone's bar shows; it goes away while a page is open over the place.",
+    "bar": "Whether a phone's bar floats or stands at the foot.",
+    "body": "The content of the chosen page."
+  }
+}

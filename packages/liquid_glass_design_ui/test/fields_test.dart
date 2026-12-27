@@ -390,6 +390,51 @@ void main() {
       },
     );
 
+    testWidgets('a hint has the same grey on glass, as Apple has it', (
+      t,
+    ) async {
+      for (final (dark, strong) in [
+        (false, false),
+        (true, false),
+        (false, true),
+      ]) {
+        await t.pumpWidget(
+          stage(
+            Overlay.wrap(
+              child: SizedBox(
+                width: 300,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final style in [
+                      GlassTextFieldStyle.bordered,
+                      GlassTextFieldStyle.glass,
+                    ])
+                      GlassTextField(hintText: 'Name', fieldStyle: style),
+                  ],
+                ),
+              ),
+            ),
+            brightness: dark ? Brightness.dark : Brightness.light,
+            contrast: strong,
+          ),
+        );
+        await t.pumpAndSettle();
+        final [plain, glass] = [
+          for (final words in t.renderObjectList<RenderParagraph>(
+            find.text('Name'),
+          ))
+            words.text.style!.color!,
+        ];
+        final grey = dark ? const Color(0x4DEBEBF5) : const Color(0x4D3C3C43);
+        if (strong) {
+          expect(glass.a, greaterThan(.6));
+        } else {
+          expect((plain, glass), (grey, grey));
+        }
+      }
+    });
+
     testWidgets('the ring shows after Tab and not after a tap', (t) async {
       await ready(t);
       await t.pumpWidget(
@@ -754,6 +799,12 @@ void main() {
           page(search(said: said, words: words, onClose: () {})),
         );
         await t.tap(find.byType(EditableText));
+        await t.pump();
+        // It starts with a capital, as iOS's search.
+        expect(
+          t.testTextInput.setClientArgs!['textCapitalization'],
+          'TextCapitalization.sentences',
+        );
         await t.enterText(find.byType(EditableText), 'coast');
         await t.testTextInput.receiveAction(TextInputAction.search);
         await t.pumpAndSettle();
@@ -1033,6 +1084,27 @@ void main() {
         }
       },
     );
+
+    testWidgets('it lets the colours of the page through as Apple\'s', (
+      t,
+    ) async {
+      await ready(t);
+      const green = Color(0xFF6E823C);
+      for (final (brightness, part, own) in [
+        (Brightness.light, .914, 5.2),
+        (Brightness.dark, .921, 18.5),
+      ]) {
+        await t.pumpWidget(
+          page(stepper(), color: green, brightness: brightness),
+        );
+        await t.pumpAndSettle();
+        final box = t.getRect(find.byType(GlassStepper)),
+            seen = (await see(t)).colour(box.centerLeft + const Offset(6, 0));
+        for (final (i, c) in [110, 130, 60].indexed) {
+          expect(seen[i], closeTo(part * c + own, 1.8), reason: '$brightness');
+        }
+      }
+    });
 
     testWidgets(
       'off, it looks as it does on, as Apple\'s, and nothing changes it',

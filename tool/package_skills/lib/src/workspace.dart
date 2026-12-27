@@ -32,13 +32,15 @@ class Workspace {
   Directory get components =>
       Directory(p.join(root, 'site', 'examples', 'lib', 'components'));
 
-  /// What site/looks.json says of [look].
-  Map<String, Object?> look(String look) {
+  /// What site/looks.json says of each look; [look] must be one of them.
+  Map<String, Map<String, Object?>> looks(String look) {
     final file = File(p.join(root, 'site', 'looks.json'));
-    final looks = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
-    final entry = looks[look];
-    if (entry == null) throw StateError('site/looks.json has no "$look"');
-    return entry as Map<String, Object?>;
+    final looks = (jsonDecode(file.readAsStringSync()) as Map<String, Object?>)
+        .cast<String, Map<String, Object?>>();
+    if (!looks.containsKey(look)) {
+      throw StateError('site/looks.json has no "$look"');
+    }
+    return looks;
   }
 
   /// Whether the documentation is still that of an earlier release of

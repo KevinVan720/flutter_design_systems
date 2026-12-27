@@ -308,46 +308,44 @@ void main() {
     },
   );
 
-  testWidgets(
-    'held, what is on a button all but fades, and comes back after it is let go',
-    (t) async {
-      onPhone(t);
-      await t.pumpWidget(phone(nav()));
-      // The fade lies inside the button's node: find it from the mark.
-      double markShown() => t
-          .widget<FadeTransition>(
-            find
-                .ancestor(
-                  of: find.byType(_Mark).at(1),
-                  matching: find.byType(FadeTransition),
-                )
-                .first,
-          )
-          .opacity
-          .value;
-      expect(markShown(), 1);
-      final g = await t.startGesture(t.getCenter(find.byType(_Mark).at(1)));
-      await t.pump(const Duration(milliseconds: 17));
-      expect(
-        markShown(),
-        closeTo(.12, .001),
-        reason: 'Apple: .10 to .14 within a frame',
-      );
-      // Past ui_core's least time a press shows (kPressTimeout).
-      await t.pump(const Duration(milliseconds: 200));
-      await g.up();
-      await t.pump();
-      await t.pump(const Duration(milliseconds: 167));
-      expect(
-        markShown(),
-        inInclusiveRange(.4, .75),
-        reason: 'half way back after about .17 s (Apple: .52 at .167 s)',
-      );
-      await t.pumpAndSettle();
-      expect(markShown(), closeTo(1, 1e-3));
-      expect(pressed, ['More']);
-    },
-  );
+  for (final dark in [false, true]) {
+    testWidgets(
+      'held, only the light washes what is on a button, ${dark ? 'dark' : 'light'}',
+      (t) async {
+        onPhone(t);
+        await t.pumpWidget(
+          phone(nav(), brightness: dark ? Brightness.dark : Brightness.light),
+        );
+        await t.pumpAndSettle();
+        // The fade lies inside the button's node: find it from the mark.
+        double markShown() => t
+            .widget<FadeTransition>(
+              find
+                  .ancestor(
+                    of: find.byType(_Mark).at(1),
+                    matching: find.byType(FadeTransition),
+                  )
+                  .first,
+            )
+            .opacity
+            .value;
+        expect(markShown(), 1);
+        final g = await t.startGesture(t.getCenter(find.byType(_Mark).at(1)));
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 80));
+        // As in a UIKit bar.
+        expect(markShown(), 1);
+        // Past ui_core's least time a press shows (kPressTimeout).
+        await t.pump(const Duration(milliseconds: 200));
+        await g.up();
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 167));
+        expect(markShown(), 1);
+        await t.pumpAndSettle();
+        expect(pressed, ['More']);
+      },
+    );
+  }
 
   testWidgets('a finger swells the whole group\'s glass, and nothing flashes', (
     t,

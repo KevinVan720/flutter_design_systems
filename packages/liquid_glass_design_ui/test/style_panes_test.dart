@@ -9,8 +9,8 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'scene.dart';
 
 // On every style, light and dark, over a plain page, a grey one and a busy one, every word on a large pane (a sheet, an alert, a menu, a
-// popover) reads at 4.5:1 against the glass beside it, second-rank, accent and red words too; a sign and the words that stand in for
-// others (a field's hint) read at 3:1. Default's are measured beside them, not held to the bar: it stays as Apple's is.
+// popover) reads well against the glass beside it, second-rank, accent and red words too; a sign and the words that stand in for
+// others (a field's hint) stand out. Default's are measured beside them, not held to the bar: it stays as Apple's is.
 void main() {
   SceneBinding.instance;
   const styles = [

@@ -835,6 +835,13 @@ abstract class RawWidgetsLocalizations {
   /// newest").
   String get followEndLabel => 'Go to the newest';
 
+  /// The button that brings in the list of places at the side of a wide window
+  /// ("Show the side list").
+  String get showSidebarTooltip => 'Show the side list';
+
+  /// The button that puts that list away ("Hide the side list").
+  String get hideSidebarTooltip => 'Hide the side list';
+
   /// How many of something are new ("3 new"): the rows that came to a followed
   /// list while its reader was elsewhere in it, a badge's count.
   String newCountLabel(int count) => '${formatDecimal(count)} new';
@@ -859,6 +866,55 @@ abstract class RawWidgetsLocalizations {
   String playbackPositionLabel(Duration position, Duration duration) =>
       '${_minutesIn(position, formatDecimal(0))} of '
       '${_minutesIn(duration, formatDecimal(0))}';
+
+  /// Shown and said when a button that is held to confirm is let go too early
+  /// ("Keep holding").
+  String get keepHoldingLabel => 'Keep holding';
+
+  /// Shown and said once the arrow keys have taken a slide to confirm to its end:
+  /// the [key] that confirms ("Press Enter to confirm").
+  String pressToConfirmLabel(String key) => 'Press $key to confirm';
+
+  /// An image viewer's button for the image before ("Previous image").
+  String get previousImageTooltip => 'Previous image';
+
+  /// An image viewer's button for the image after ("Next image").
+  String get nextImageTooltip => 'Next image';
+
+  /// An image viewer's button that shows an image larger ("Zoom in").
+  String get zoomInTooltip => 'Zoom in';
+
+  /// An image viewer's button that shows an image smaller ("Zoom out").
+  String get zoomOutTooltip => 'Zoom out';
+
+  /// What stands in the place of an image that did not load ("The image can't
+  /// be shown").
+  String get imageErrorLabel => "The image can't be shown";
+
+  /// Said as a board's card is picked up with the keyboard ("Picked up"), before
+  /// where it is.
+  String get boardPickedUpLabel => 'Picked up';
+
+  /// Said as a board's card is put down ("Put down"), before where it is.
+  String get boardPutDownLabel => 'Put down';
+
+  /// Said as a board's card goes back to where it was ("Put back").
+  String get boardPutBackLabel => 'Put back';
+
+  /// A board's card's action that takes it to another [column] ("Move to Done").
+  String boardMoveToLabel(String column) => 'Move to $column';
+
+  /// What a screen reader says of moving a board's card with the keyboard, [key]
+  /// the one that picks it up ("Space picks it up, the arrow keys move it").
+  String boardItemHint(String key) =>
+      '$key picks it up, the arrow keys move it';
+
+  /// What a screen reader says of the words a text field suggests ("Suggestion:
+  /// for your answer").
+  String suggestionLabel(String text) => 'Suggestion: $text';
+
+  /// The button that takes the words a text field suggests ("Use suggestion").
+  String get useSuggestionLabel => 'Use suggestion';
 }
 
 // [time] in minutes and seconds ("0:12", "72:05"), in the digits that start at
@@ -1177,6 +1233,12 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   String get followEndLabel => 'Go to the newest';
 
   @override
+  String get showSidebarTooltip => 'Show the side list';
+
+  @override
+  String get hideSidebarTooltip => 'Hide the side list';
+
+  @override
   String newCountLabel(int count) => '${formatDecimal(count)} new';
 
   @override
@@ -1198,6 +1260,49 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   String playbackPositionLabel(Duration position, Duration duration) =>
       '${_minutesIn(position, formatDecimal(0))} of '
       '${_minutesIn(duration, formatDecimal(0))}';
+
+  @override
+  String get keepHoldingLabel => 'Keep holding';
+
+  @override
+  String pressToConfirmLabel(String key) => 'Press $key to confirm';
+
+  @override
+  String get previousImageTooltip => 'Previous image';
+
+  @override
+  String get nextImageTooltip => 'Next image';
+
+  @override
+  String get zoomInTooltip => 'Zoom in';
+
+  @override
+  String get zoomOutTooltip => 'Zoom out';
+
+  @override
+  String get imageErrorLabel => "The image can't be shown";
+
+  @override
+  String get boardPickedUpLabel => 'Picked up';
+
+  @override
+  String get boardPutDownLabel => 'Put down';
+
+  @override
+  String get boardPutBackLabel => 'Put back';
+
+  @override
+  String boardMoveToLabel(String column) => 'Move to $column';
+
+  @override
+  String boardItemHint(String key) =>
+      '$key picks it up, the arrow keys move it';
+
+  @override
+  String suggestionLabel(String text) => 'Suggestion: $text';
+
+  @override
+  String get useSuggestionLabel => 'Use suggestion';
 
   @override
   String formProblemsMessage(int count) =>
@@ -2695,6 +2800,14 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   String get followEndLabel => _word('followEndLabel', super.followEndLabel);
 
   @override
+  String get showSidebarTooltip =>
+      _word('showSidebarTooltip', super.showSidebarTooltip);
+
+  @override
+  String get hideSidebarTooltip =>
+      _word('hideSidebarTooltip', super.hideSidebarTooltip);
+
+  @override
   String newCountLabel(int count) =>
       _countedValue('newCountLabel', count, super.newCountLabel(count));
 
@@ -2726,6 +2839,65 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
           'duration': _minutesIn(duration, formatDecimal(0)),
         },
       );
+
+  @override
+  String get keepHoldingLabel =>
+      _word('keepHoldingLabel', super.keepHoldingLabel);
+
+  @override
+  String pressToConfirmLabel(String key) => _message(
+    'pressToConfirmLabel',
+    super.pressToConfirmLabel(key),
+    {'key': key},
+  );
+
+  @override
+  String get previousImageTooltip =>
+      _word('previousImageTooltip', super.previousImageTooltip);
+
+  @override
+  String get nextImageTooltip =>
+      _word('nextImageTooltip', super.nextImageTooltip);
+
+  @override
+  String get zoomInTooltip => _word('zoomInTooltip', super.zoomInTooltip);
+
+  @override
+  String get zoomOutTooltip => _word('zoomOutTooltip', super.zoomOutTooltip);
+
+  @override
+  String get imageErrorLabel => _word('imageErrorLabel', super.imageErrorLabel);
+
+  @override
+  String get boardPickedUpLabel =>
+      _word('boardPickedUpLabel', super.boardPickedUpLabel);
+
+  @override
+  String get boardPutDownLabel =>
+      _word('boardPutDownLabel', super.boardPutDownLabel);
+
+  @override
+  String get boardPutBackLabel =>
+      _word('boardPutBackLabel', super.boardPutBackLabel);
+
+  @override
+  String boardMoveToLabel(String column) => _message(
+    'boardMoveToLabel',
+    super.boardMoveToLabel(column),
+    {'column': column},
+  );
+
+  @override
+  String boardItemHint(String key) =>
+      _message('boardItemHint', super.boardItemHint(key), {'key': key});
+
+  @override
+  String suggestionLabel(String text) =>
+      _message('suggestionLabel', super.suggestionLabel(text), {'text': text});
+
+  @override
+  String get useSuggestionLabel =>
+      _word('useSuggestionLabel', super.useSuggestionLabel);
 }
 
 // The plural category of the whole number [n] under [rule] (CLDR's rules,
