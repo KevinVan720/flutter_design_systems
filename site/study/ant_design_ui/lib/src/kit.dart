@@ -1558,7 +1558,7 @@ class _AntKit extends StudioKit {
       semanticLabel: label,
       columns: columns,
       columnWidth: math.max(
-        MediaQuery.textScalerOf(context).scale(220),
+        MediaQuery.textScalerOf(context).scale(160),
         ((box.maxWidth - 3 * 16) / 4).floorToDouble(),
       ),
       keyOf: (task) => task.id,

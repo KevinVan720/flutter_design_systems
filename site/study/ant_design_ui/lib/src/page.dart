@@ -121,34 +121,51 @@ class _Head extends StatelessWidget {
   final List<Widget> acts;
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: BoxConstraints(minHeight: context.look.metrics.controlHeight),
-    child: Row(
-      spacing: 8,
+  Widget build(BuildContext context) {
+    final name = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (back case final back?)
-          context.kit.signButton(
-            context,
-            StudioSign.back,
-            context.words.back,
-            back,
-          ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ?over,
-              Semantics(
-                header: true,
-                child: Text(title, style: context.type.heading3),
-              ),
-            ],
-          ),
+        ?over,
+        Semantics(
+          header: true,
+          child: Text(title, style: context.type.heading3),
         ),
-        ...acts,
       ],
-    ),
-  );
+    );
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minWidth: double.infinity,
+        minHeight: context.look.metrics.controlHeight,
+      ),
+      // What can be done goes under a name that needs the room.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 16,
+        runSpacing: 8,
+        children: [
+          if (back case final back?)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                context.kit.signButton(
+                  context,
+                  StudioSign.back,
+                  context.words.back,
+                  back,
+                ),
+                Flexible(child: name),
+              ],
+            )
+          else
+            name,
+          if (acts.isNotEmpty)
+            Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: acts),
+        ],
+      ),
+    );
+  }
 }
 
 /// The bar over a phone's page.
