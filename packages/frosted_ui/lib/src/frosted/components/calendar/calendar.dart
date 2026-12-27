@@ -16,6 +16,7 @@ import '../../parts/ink_on.dart';
 import '../../parts/picker_sides.dart';
 import '../../parts/shared_words.dart';
 import '../../parts/cap.dart';
+import '../../parts/words.dart';
 import '../../parts/today_ring.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
@@ -543,8 +544,7 @@ class _FrostedMonths extends StatelessWidget {
       monthLabel: FrostedSharedLocalizations.of(context).monthYear,
       weekdayLabel: RawWidgetsLocalizations.of(context).formatShortWeekday,
       namedRanges: namedRanges,
-      namedRangeBuilder: (context, range, states) =>
-          _NamedRange(range: range, states: states, beside: beside),
+      namedRangeBuilder: (context, range) => _NamedRange(range, beside: beside),
       namedRangesBuilder: (context, ranges) => sides != null
           ? Wrap(
               spacing: FrostedChromeMetrics.filterChipGap,
@@ -821,14 +821,9 @@ class _NamedRanges extends StatelessWidget {
 /// A range by its name: a chip of the filter chips' glass over the months, a
 /// line of the sidebar's beside them; chosen, the glass lit under it.
 class _NamedRange extends StatefulWidget {
-  const _NamedRange({
-    required this.range,
-    required this.states,
-    required this.beside,
-  });
+  const _NamedRange(this.range, {required this.beside});
 
   final RawNamedDateRangeDetails range;
-  final Set<WidgetState> states;
   final bool beside;
 
   @override
@@ -862,79 +857,78 @@ class _NamedRangeState extends State<_NamedRange> {
 
   @override
   Widget build(BuildContext context) {
-    final on = widget.range.selected;
+    final range = widget.range;
+    final on = range.selected;
+    final beside = widget.beside;
     // A chip's words and the chosen line's stand on their glass, another
     // line's straight on the page.
-    final t = widget.beside && !on
+    final t = beside && !on
         ? FrostedTheme.pageOf(context)
         : context.frostedTheme;
-    final states = widget.states;
-    final beside = widget.beside;
     final words = beside ? t.textTheme.link : t.textTheme.labelSmall;
     final height = beside
         ? frostedGrownHeight(context, 36, words)
         : _chipHeight(context);
     final round = BorderRadius.circular(height / 2);
-    final held =
-        states.contains(WidgetState.hovered) ||
-        states.contains(WidgetState.pressed);
-    final inset = beside
-        ? FrostedChromeMetrics.navLinkInset
-        : FrostedChromeMetrics.filterChipInset + 2;
-    Widget face = SizedBox(
-      height: height,
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          Positioned.fill(
-            child: FrostedFade(
-              opacity: on ? 0 : 1,
-              child: beside
-                  ? FrostedGlass(
-                      material: FrostedMaterial.paint,
-                      radius: round,
-                      color: held ? t.glass.tint : null,
-                    )
-                  : FrostedGlass(
+    return FrostedPressable(
+      focusNode: range.focusNode,
+      onPressed: range.onPressed,
+      semanticLabel: range.label,
+      selected: on,
+      radius: height / 2,
+      child: FrostedDim(
+        off: range.onPressed == null,
+        child: SizedBox(
+          height: height,
+          child: Stack(
+            fit: StackFit.passthrough,
+            children: [
+              if (!beside)
+                Positioned.fill(
+                  child: FrostedFade(
+                    opacity: on ? 0 : 1,
+                    child: FrostedGlass(
                       material: FrostedMaterial.pane,
                       radius: round,
-                      overlayColor: held ? t.glass.tint : null,
                       ring: frostedLitEdge(t, t.colorScheme.border),
                     ),
-            ),
-          ),
-          Positioned.fill(
-            child: FrostedFade(
-              opacity: on ? 1 : 0,
-              child: FrostedChosenPlate(radius: round),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: inset),
-            child: Align(
-              alignment: beside
-                  ? AlignmentDirectional.centerStart
-                  : Alignment.center,
-              widthFactor: 1,
-              child: Text(
-                widget.range.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                softWrap: false,
-                style: on
-                    ? words.semibold.c(t.colorScheme.textPrimary)
-                    : words.c(t.colorScheme.textSecondary),
+                  ),
+                ),
+              Positioned.fill(
+                child: FrostedFade(
+                  opacity: on ? 1 : 0,
+                  child: FrostedChosenPlate(radius: round),
+                ),
               ),
-            ),
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: beside
+                      ? FrostedChromeMetrics.navLinkInset
+                      : FrostedChromeMetrics.filterChipInset + 2,
+                ),
+                child: Align(
+                  alignment: beside
+                      ? AlignmentDirectional.centerStart
+                      : Alignment.center,
+                  widthFactor: 1,
+                  child: frostedText(
+                    context,
+                    Text(range.label),
+                    on
+                        ? words.semibold.c(t.colorScheme.textPrimary)
+                        : words.c(t.colorScheme.textSecondary),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
+                    cap: true,
+                    snapped: true,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
-    face = FrostedFocusRing(
-      shown: states.contains(WidgetState.focused),
-      radius: height / 2,
-      child: face,
-    );
-    return FrostedDim(off: widget.range.range == null, child: face);
   }
 }
