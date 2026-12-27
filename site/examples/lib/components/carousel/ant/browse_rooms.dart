@@ -30,7 +30,15 @@ class _BrowseRoomsState extends State<BrowseRooms> {
           semanticLabel: 'Rooms',
           height: 110,
           itemCount: rooms.length,
-          itemBuilder: (context, i) => Center(child: Text(rooms[i])),
+          itemBuilder: (context, i) => ColoredBox(
+            color: const Color(0xFF364D79),
+            child: Center(
+              child: Text(
+                rooms[i],
+                style: const TextStyle(color: Color(0xFFFFFFFF)),
+              ),
+            ),
+          ),
         ),
         ListenableBuilder(
           listenable: pages,

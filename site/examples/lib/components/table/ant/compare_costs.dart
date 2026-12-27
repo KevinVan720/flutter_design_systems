@@ -30,13 +30,9 @@ class _CompareCostsState extends State<CompareCosts> {
             ],
           ),
           const SizedBox(height: 12),
-          // Lines up with the text of the rows.
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 10),
-            child: AntButton(
-              onPressed: () => setState(() => doubleOrder = !doubleOrder),
-              child: Text(doubleOrder ? 'One order' : 'Two orders'),
-            ),
+          AntButton(
+            onPressed: () => setState(() => doubleOrder = !doubleOrder),
+            child: Text(doubleOrder ? 'One order' : 'Two orders'),
           ),
         ],
       ),

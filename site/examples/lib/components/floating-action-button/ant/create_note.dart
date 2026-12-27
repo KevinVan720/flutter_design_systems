@@ -26,7 +26,7 @@ class _CreateNoteState extends State<CreateNote> {
             child: AntFloatButton(
               primary: true,
               icon: const AntIcon(AntIcons.plusOutlined),
-              label: 'Add note',
+              semanticLabel: 'Add note',
               onPressed: () => setState(() => notes++),
             ),
           ),

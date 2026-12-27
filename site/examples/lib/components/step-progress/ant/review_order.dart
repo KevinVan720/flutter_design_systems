@@ -12,10 +12,11 @@ class _ReviewOrderState extends State<ReviewOrder> {
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 520),
+    constraints: const BoxConstraints(maxWidth: 560),
     child: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AntSteps(
             current: step,

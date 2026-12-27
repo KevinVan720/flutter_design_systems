@@ -28,32 +28,33 @@ class _PackBagState extends State<PackBag> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
-          AntAnimatedRows(
-            items: bag,
-            itemBuilder: (context, item) => AntListItem(
-              title: Text(item),
-              extra: const Text('Take out'),
-              arrow: false,
-              onPressed: () => takeOut(item),
-            ),
+          AntList(
+            bordered: true,
+            children: [
+              AntAnimatedRows(
+                items: bag,
+                itemBuilder: (context, item) => AntListItem(
+                  title: Text(item),
+                  extra: const Text('Take out'),
+                  arrow: false,
+                  onPressed: () => takeOut(item),
+                ),
+              ),
+            ],
           ),
-          // Lines up with the text of the rows.
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 10),
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 8,
-              children: [
-                AntButton(
-                  onPressed: spare.isEmpty ? null : add,
-                  child: const Text('Add'),
-                ),
-                AntButton(
-                  onPressed: () => setState(() => bag = [...bag]..sort()),
-                  child: const Text('Sort'),
-                ),
-              ],
-            ),
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              AntButton(
+                onPressed: spare.isEmpty ? null : add,
+                child: const Text('Add'),
+              ),
+              AntButton(
+                onPressed: () => setState(() => bag = [...bag]..sort()),
+                child: const Text('Sort'),
+              ),
+            ],
           ),
         ],
       ),

@@ -35,25 +35,25 @@ class _WatchUploadState extends State<WatchUpload> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
-          const AntListItem(
-            leading: AntWorkMark(state: AntWorkState.done),
-            title: Text('cover.jpg'),
+          AntList(
+            children: [
+              const AntListItem(
+                leading: AntWorkMark(state: AntWorkState.done),
+                title: Text('cover.jpg'),
+              ),
+              AntListItem(
+                leading: AntWorkMark(state: chapter),
+                title: const Text('chapter.pdf'),
+              ),
+              const AntListItem(
+                leading: AntWorkMark(state: AntWorkState.waiting),
+                title: Text('index.pdf'),
+              ),
+            ],
           ),
-          AntListItem(
-            leading: AntWorkMark(state: chapter),
-            title: const Text('chapter.pdf'),
-          ),
-          const AntListItem(
-            leading: AntWorkMark(state: AntWorkState.waiting),
-            title: Text('index.pdf'),
-          ),
-          // Lines up with the rows.
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 10),
-            child: AntButton(
-              onPressed: chapter == AntWorkState.failed ? tryAgain : null,
-              child: const Text('Try again'),
-            ),
+          AntButton(
+            onPressed: chapter == AntWorkState.failed ? tryAgain : null,
+            child: const Text('Try again'),
           ),
         ],
       ),

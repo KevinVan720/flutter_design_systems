@@ -15,6 +15,7 @@ class _CheckCapacityState extends State<CheckCapacity> {
       mainAxisSize: MainAxisSize.min,
       children: [
         const Text('Room capacity'),
+        const SizedBox(height: 4),
         AntProgress(
           value: people / 8,
           semanticLabel: 'Room capacity',

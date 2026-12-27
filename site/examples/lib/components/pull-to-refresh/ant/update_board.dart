@@ -34,18 +34,16 @@ class _UpdateBoardState extends State<UpdateBoard> {
             onRefresh: refresh,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              children: [AntListItem(title: Text('Issue $issue'))],
+              children: [
+                AntList(children: [AntListItem(title: Text('Issue $issue'))]),
+              ],
             ),
           ),
         ),
         const SizedBox(height: 12),
-        // Lines up with the text of the rows.
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: 10),
-          child: AntButton(
-            onPressed: loading ? null : refresh,
-            child: Text(loading ? 'Updating' : 'Refresh'),
-          ),
+        AntButton(
+          onPressed: loading ? null : refresh,
+          child: Text(loading ? 'Updating' : 'Refresh'),
         ),
       ],
     ),

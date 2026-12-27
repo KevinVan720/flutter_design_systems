@@ -30,13 +30,9 @@ class _OrderStopsState extends State<OrderStops> {
           onReorder: move,
         ),
         const SizedBox(height: 12),
-        // Lines up with the text of the rows.
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: 10),
-          child: AntButton(
-            onPressed: () => move(0, 1),
-            child: const Text('Move first down'),
-          ),
+        AntButton(
+          onPressed: () => move(0, 1),
+          child: const Text('Move first down'),
         ),
       ],
     ),
