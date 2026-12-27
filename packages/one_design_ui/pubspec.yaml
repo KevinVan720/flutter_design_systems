@@ -20,6 +20,16 @@ environment:
 
 resolution: workspace
 
+screenshots:
+  - description: "Stint, a team planner, in the One UI look on a light desktop: three small counts, the running timer in large figures, the day’s tasks and the hours of the week on white cards."
+    path: screenshots/desktop_light.webp
+  - description: "The same page on a phone: counts, the running timer and the day’s tasks in white groups on pale grey, over a floating bar and a round button."
+    path: screenshots/phone_light.webp
+  - description: "The same page on a dark desktop: near-black cards on black, with one blue."
+    path: screenshots/desktop_dark.webp
+  - description: "The dark look on a phone, with the floating bar at the foot."
+    path: screenshots/phone_dark.webp
+
 dependencies:
   flutter:
     sdk: flutter
