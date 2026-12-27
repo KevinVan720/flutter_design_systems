@@ -16,6 +16,7 @@ void main() {
     ),
     loadFonts: hyperLoadFonts,
     parts: {
+      'one-time code': () => const HyperOtpField(labelText: 'Code'),
       for (final part in const [
         'pagination',
         'page dots',
