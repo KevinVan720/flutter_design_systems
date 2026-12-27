@@ -382,23 +382,32 @@ class _DisclosureBody extends StatelessWidget {
                           const Gap(12),
                         ],
                         Expanded(
-                          child: relieved(
-                            d.title,
-                            theme.textTheme.label.copyWith(
-                              color: ink,
-                              fontVariations: const [FontVariation.weight(560)],
+                          // Too long to stand beside the title, it goes under
+                          // it.
+                          child: RawBesideOrUnder(
+                            spacing: 12,
+                            underSpacing: 4,
+                            end: trail == null
+                                ? null
+                                : relieved(
+                                    AppContent.orWords(trail),
+                                    theme.textTheme.small.copyWith(
+                                      color: c.inkSoft,
+                                    ),
+                                    maxLines: 2,
+                                  ),
+                            child: relieved(
+                              d.title,
+                              theme.textTheme.label.copyWith(
+                                color: ink,
+                                fontVariations: const [
+                                  FontVariation.weight(560),
+                                ],
+                              ),
+                              maxLines: 2,
                             ),
-                            maxLines: 2,
                           ),
                         ),
-                        if (trail != null) ...[
-                          const Gap(12),
-                          relieved(
-                            AppContent.orWords(trail),
-                            theme.textTheme.small.copyWith(color: c.inkSoft),
-                            maxLines: 1,
-                          ),
-                        ],
                         const Gap(8),
                         AnimatedBuilder(
                           animation: details.animation,

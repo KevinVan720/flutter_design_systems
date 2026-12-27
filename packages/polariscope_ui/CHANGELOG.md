@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- `PolariscopeDisclosure`: a `trailing` too long to stand beside the title goes under it. In a narrow row or with large text
+  it ran over the edge.
 - `PolariscopeDestination.semanticLabel`: what a screen reader says for a place whose icon has a badge.
   The badge was not heard.
 - A screen reader hears a control's name once where its `PolariscopeTooltip` says the same. On the web it heard it
