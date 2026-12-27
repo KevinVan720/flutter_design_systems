@@ -28,6 +28,10 @@ void checkRows({
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
     addTearDown(tester.view.reset);
+    // Two pictures differ by the pointer alone: nothing else moves meanwhile.
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     if (loadFonts != null) await tester.runAsync(loadFonts);
     final launch = StintLaunch.fromUri(
       Uri.parse('https://stint.example/?$query'),
@@ -93,11 +97,7 @@ void checkRows({
     skip: !plainDots,
     (tester) async {
       final semantics = tester.ensureSemantics();
-      await open(
-        tester,
-        'page=tasks&reducedMotion=true',
-        const Size(1440, 900),
-      );
+      await open(tester, 'page=tasks', const Size(1440, 900));
       ({String label, Rect box, bool focused}) menu() =>
           stops(tester).singleWhere((s) => s.label.contains('ST-101'));
       final key = menu().box;
@@ -130,11 +130,7 @@ void checkRows({
         tester,
       ) async {
         final semantics = tester.ensureSemantics();
-        await open(
-          tester,
-          'page=tasks&lang=$lang&reducedMotion=true',
-          Size(width, height),
-        );
+        await open(tester, 'page=tasks&lang=$lang', Size(width, height));
         final all = stops(tester);
         final keys = all.where((s) => s.label.contains('ST-101'));
         expect(
@@ -211,11 +207,7 @@ void checkRows({
       testWidgets("a row of today's plan lights whole at $width in $lang", (
         tester,
       ) async {
-        await open(
-          tester,
-          'page=today&lang=$lang&reducedMotion=true',
-          Size(width, 2400),
-        );
+        await open(tester, 'page=today&lang=$lang', Size(width, 2400));
         final lists = find.byWidgetPredicate((w) => w is RawReorderableList);
         if (lists.evaluate().isEmpty) {
           return markTestSkipped("the plan is Flutter's own reorderable list");

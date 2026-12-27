@@ -225,6 +225,7 @@ class _StagePageState extends State<_StagePage> {
           ],
     }..removeWhere((_, tasks) => tasks.isEmpty);
     final narrowed = c.filters.narrows;
+    Widget told(Widget list) => done ? kit.settled(list) : list;
     return ListView(
       padding: kit
           .margins(context)
@@ -250,11 +251,13 @@ class _StagePageState extends State<_StagePage> {
             in groups.entries.indexed)
           Padding(
             padding: EdgeInsets.only(top: i == 0 ? 0 : kit.between(14)),
-            child: kit.list(
-              context,
-              title: due?.name(w),
-              aside: due == null ? null : w.number(tasks.length),
-              rows: [for (final task in tasks) widget.rowOf(task)],
+            child: told(
+              kit.list(
+                context,
+                title: due?.name(w),
+                aside: due == null ? null : w.number(tasks.length),
+                rows: [for (final task in tasks) widget.rowOf(task)],
+              ),
             ),
           ),
         if (shown.length < tasks.length)
