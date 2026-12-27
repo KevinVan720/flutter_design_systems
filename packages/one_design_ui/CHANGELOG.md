@@ -8,6 +8,8 @@
   fetched a font for them.
 - A menu, a popover and a command list open and close in One UI's own time: 230 ms and 140 ms. They were there sooner,
   and took as long to go as to come.
+- A screen reader hears the count on a place in an `OneScaffold`: "Today, 3". It heard the name alone.
+  `OneDestination.badgeLabel` says the count in words.
 
 ## 0.2.0
 
