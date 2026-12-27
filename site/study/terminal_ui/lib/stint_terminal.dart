@@ -1,33 +1,39 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart'
-    show SynchronousFuture, defaultTargetPlatform;
-import 'package:flutter/rendering.dart';
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/services.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart';
 import 'package:terminal_ui/terminal_parts.dart'
-    show termKeyLabel, termKeysShown, termMinTapTargetSize, termStrokeWidth;
+    show
+        TermCursorSpan,
+        termHoverTextColor,
+        termKeyLabel,
+        termKeysShown,
+        termStrokeWidth;
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'design/theme.dart';
 
-part 'src/localizations.dart';
-part 'src/console.dart';
+part 'src/workspace.dart';
+part 'src/side.dart';
+part 'src/kit.dart';
+part 'src/marks.dart';
+part 'src/log.dart';
+part 'src/files.dart';
 part 'src/today.dart';
 part 'src/projects.dart';
-part 'src/queue.dart';
-part 'src/editor.dart';
-part 'src/clock.dart';
-part 'src/report.dart';
-part 'src/assistant.dart';
+part 'src/time.dart';
+part 'src/localizations.dart';
 
-/// Opens the studio console with Terminal's bundled monospace faces.
+/// Opens Stint with Terminal's bundled monospace faces.
 Future<Widget> openStintTerminal(StintLaunch launch) async {
   await termLoadFonts();
   return StintTerminal(launch: launch);
 }
 
+/// Stint in Terminal: one screen of panes, worked by keys.
 class StintTerminal extends StatefulWidget {
   const StintTerminal({
     super.key,
@@ -36,28 +42,30 @@ class StintTerminal extends StatefulWidget {
   });
   final StintLaunch launch;
   final StintRepository? repository;
+
   @override
-  State<StintTerminal> createState() => _StintTerminalState();
+  State<StintTerminal> createState() => _AppState();
 }
 
-class _StintTerminalState extends State<StintTerminal> {
-  late final state = StintController(
+class _AppState extends State<StintTerminal> {
+  late final model = StintController(
     widget.repository ?? widget.launch.createRepository(),
     launch: widget.launch,
     palettes: _palettes,
   )..refresh();
-  final console = GlobalKey<_ConsoleState>();
+  final workspace = GlobalKey<_WorkspaceState>();
+
   @override
   void dispose() {
-    state.dispose();
+    model.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: state.settings,
-    builder: (ctx, _) {
-      final prefs = state.settings;
+    listenable: model.settings,
+    builder: (context, _) {
+      final prefs = model.settings;
       TermThemeData themed(Brightness brightness) {
         final theme = siteTheme(prefs.preset, prefs.accent, brightness);
         if (prefs.compact) {
@@ -79,19 +87,19 @@ class _StintTerminalState extends State<StintTerminal> {
         locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
         localizationsDelegates: const [_StintControls()],
-        home: _Console(key: console, state: state),
-        builder: (ctx, child) => StintTapTargets(
+        home: _Workspace(key: workspace, model: model),
+        builder: (context, child) => StintTapTargets(
           settings: prefs,
           child: MediaQuery(
-            data: MediaQuery.of(ctx).copyWith(
+            data: MediaQuery.of(context).copyWith(
               // Stint writes its times on the 24-hour clock.
               alwaysUse24HourFormat: true,
               textScaler: prefs.scale == null
-                  ? MediaQuery.textScalerOf(ctx)
+                  ? MediaQuery.textScalerOf(context)
                   : TextScaler.linear(prefs.scale!),
             ),
             child: RawCommandShortcut(
-              onOpen: () => console.currentState?.commands(),
+              onOpen: () => workspace.currentState?.openSearch(),
               child: CallbackShortcuts(
                 bindings: {
                   for (final meta in [false, true])
@@ -100,14 +108,18 @@ class _StintTerminalState extends State<StintTerminal> {
                       meta: meta,
                       control: !meta,
                     ): () =>
-                        console.currentState?.save(),
-                  for (final place in Place.values)
-                    _windowKeys[place.index]: () =>
-                        console.currentState?.go(place),
-                  _timerKey: () => console.currentState?.timerKey(),
-                  _switchKey: () => console.currentState?.switchKey(),
+                        workspace.currentState?.save(),
+                  for (final MapEntry(key: place, value: key)
+                      in _placeKeys.entries)
+                    key: () => workspace.currentState?.goByKey(place),
+                  _timerKey: () => workspace.currentState?.timerKey(),
+                  _switchKey: () => workspace.currentState?.switchKey(),
                 },
-                child: child!,
+                child: StudioScope(
+                  crew: model.crew,
+                  host: workspace,
+                  child: child!,
+                ),
               ),
             ),
           ),
@@ -117,59 +129,26 @@ class _StintTerminalState extends State<StintTerminal> {
   );
 }
 
-const _windowKeys = [
-  SingleActivator(LogicalKeyboardKey.digit1, alt: true),
-  SingleActivator(LogicalKeyboardKey.digit2, alt: true),
-  SingleActivator(LogicalKeyboardKey.digit3, alt: true),
-  SingleActivator(LogicalKeyboardKey.digit4, alt: true),
-  SingleActivator(LogicalKeyboardKey.digit5, alt: true),
-  SingleActivator(LogicalKeyboardKey.digit6, alt: true),
-];
-
-/// A short form: a sheet at a phone's foot; from 600 px a dialog where it
-/// stays, as Sign out is, not a phone sheet hanging over the status line.
-Future<T?> _raise<T>({
-  required BuildContext context,
-  required String semanticLabel,
-  required WidgetBuilder builder,
-}) => MediaQuery.sizeOf(context).width < 600
-    ? showTermSheet<T>(
-        context: context,
-        semanticLabel: semanticLabel,
-        builder: builder,
-      )
-    : showTermDialog<T>(
-        context: context,
-        semanticLabel: semanticLabel,
-        builder: builder,
-      );
-
-/// [_raise]'s face: a [TermSheet] on a phone, a [TermDialog] from 600 px.
-class _Panel extends StatelessWidget {
-  const _Panel({
-    required this.title,
-    required this.footer,
-    required this.actions,
-    required this.child,
-  });
-  final String title, footer;
-  final List<Widget> actions;
-  final Widget child;
+class _Workspace extends StatefulWidget {
+  const _Workspace({super.key, required this.model});
+  final StintController model;
   @override
-  Widget build(BuildContext context) => MediaQuery.sizeOf(context).width < 600
-      ? TermSheet(
-          title: Text(title),
-          footer: Text(footer),
-          actions: actions,
-          child: child,
-        )
-      : TermDialog(
-          title: Text(title),
-          footer: Text(footer),
-          actions: actions,
-          content: child,
-        );
+  State<_Workspace> createState() => _WorkspaceState();
 }
+
+/// The keys of the places, from anywhere.
+const _placeKeys = {
+  Place.today: SingleActivator(LogicalKeyboardKey.digit1, alt: true),
+  Place.tasks: SingleActivator(LogicalKeyboardKey.digit2, alt: true),
+  Place.time: SingleActivator(LogicalKeyboardKey.digit3, alt: true),
+  Place.projects: SingleActivator(LogicalKeyboardKey.digit4, alt: true),
+  Place.chats: SingleActivator(LogicalKeyboardKey.digit5, alt: true),
+  Place.settings: SingleActivator(LogicalKeyboardKey.digit6, alt: true),
+};
+
+/// The timer's: one stops it or starts it, the other turns it to another task.
+const _timerKey = SingleActivator(LogicalKeyboardKey.keyT, alt: true);
+const _switchKey = SingleActivator(LogicalKeyboardKey.keyW, alt: true);
 
 final _palettes = [
   for (final palette in sitePalettes)

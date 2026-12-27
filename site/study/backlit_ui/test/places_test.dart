@@ -140,7 +140,7 @@ void main() {
     final rows = (StintController(repo)..data = repo.snapshot).visible;
     Finder row(Task t) => find.text(w.text(t.title));
     final built = rows.where((t) => row(t).evaluate().isNotEmpty).length;
-    expect(rows.length, 30);
+    expect(rows.length, seedTasks().where((t) => !t.done).length);
     expect(built, inInclusiveRange(4, 24), reason: '$built rows built');
     await tester.pumpWidget(const SizedBox());
   });

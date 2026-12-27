@@ -261,9 +261,9 @@ void main() {
       }
       expect(find.text('2 selected'), findsOneWidget);
       await tap(find.bySemanticsLabel('Delete'));
-      expect(repo.snapshot.tasks.length, 98);
+      expect(repo.snapshot.tasks.length, seedTasks().length - 2);
       await tap(find.text('Undo'));
-      expect(repo.snapshot.tasks.length, 100);
+      expect(repo.snapshot.tasks.length, seedTasks().length);
       expect(
         repo.snapshot.tasks.where((t) => t.id == 'ST-101').single.project,
         'workshops',

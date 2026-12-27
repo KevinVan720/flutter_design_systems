@@ -168,7 +168,8 @@ extension _Projects on _WorkspaceState {
   Widget _people(ProjectPlan plan, {int most = 4, int size = 20}) =>
       PixelAvatarGroup(
         semanticLabel: w.peopleOn(c.peopleOn(plan.project)),
-        max: most,
+        // Large ones leave a phone's line room for three.
+        max: large && most > 3 ? 3 : most,
         size: size,
         children: [
           for (final person in plan.members)

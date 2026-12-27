@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
+import 'screen.dart' show letWork, settle;
+
 /// Holds an edition's Stint against an iPhone: 402 by 874, 62 of it under the
 /// status bar and 34 under the home bar, with a keyboard of 328.
 ///
@@ -12,10 +14,14 @@ import 'package:stint_core/stint_core.dart';
 /// what is typed in stands over the keyboard, a sheet keeps clear of the status bar with the keyboard up, and a
 /// swipe from the edge goes back from a task and a project.
 ///
-/// [pages] are the pages looked at for the first of these.
+/// [pages] are the pages looked at for the first of these, and [talk] the one
+/// with the field an agent is asked in. With [keepsChanges] a task keeps what is
+/// changed by itself, and only a new one asks before it is left.
 void checkPhone({
   required Widget Function(StintLaunch launch, StintRepository repository) app,
   Future<void> Function()? loadFonts,
+  String talk = 'assistant',
+  bool keepsChanges = false,
   List<String> pages = const [
     'today',
     'tasks',
@@ -33,6 +39,8 @@ void checkPhone({
   const window = Size(402, 874);
   const top = 62.0, home = 34.0, keyboard = 328.0;
   const phone = TargetPlatformVariant({TargetPlatform.iOS});
+
+  late StintRepository repository;
 
   Future<void> open(
     WidgetTester tester,
@@ -52,9 +60,8 @@ void checkPhone({
     final settings = StintSettings(launch);
     addTearDown(settings.dispose);
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(
-      app(launch.sharing(settings), StintRepository(clock: () => studyMorning)),
-    );
+    repository = StintRepository(clock: () => studyMorning);
+    await tester.pumpWidget(app(launch.sharing(settings), repository));
     await tester.pumpAndSettle();
   }
 
@@ -132,7 +139,7 @@ void checkPhone({
     }
   }, variant: phone);
 
-  for (final page in ['comments', 'assistant']) {
+  for (final page in ['comments', talk]) {
     testWidgets('the field of $page stands over a phone\'s keyboard', (
       tester,
     ) async {
@@ -145,8 +152,9 @@ void checkPhone({
       final line = tester.getRect(find.byType(EditableText).last);
       const edge = 874 - keyboard;
       expect(line.bottom, lessThanOrEqualTo(edge));
-      // A button under the field at the most, and no gap of a bar's height.
-      expect(line.bottom, greaterThan(edge - 100));
+      // A row of buttons under the field at the most, and no gap of a bar's
+      // height.
+      expect(line.bottom, greaterThan(edge - 110));
       expect(FocusManager.instance.primaryFocus, same(focus));
       expect(typed('On the map now.'), findsOneWidget);
     }, variant: phone);
@@ -175,14 +183,84 @@ void checkPhone({
     );
   }, variant: phone);
 
+  testWidgets("a talk's suggestions answer up to the screen's edges", (
+    tester,
+  ) async {
+    Future<(ScrollPosition, List<(String, Rect)>)> offers() async {
+      await open(tester, talk);
+      final field = tester.getTopLeft(find.byType(EditableText).last);
+      // The row that goes on past the screen, right over the field.
+      final row = tester
+          .stateList<ScrollableState>(find.byType(Scrollable))
+          .lastWhere((row) {
+            final box = row.context.findRenderObject()! as RenderBox;
+            return row.position.axis == Axis.horizontal &&
+                row.position.maxScrollExtent > 0 &&
+                box.localToGlobal(Offset.zero).dy < field.dy;
+          });
+      final words = find.descendant(
+        of: find.byElementPredicate((e) => e == row.context),
+        matching: find.byType(RichText),
+      );
+      return (
+        row.position,
+        [
+          for (final element in words.evaluate())
+            if ((element.widget as RichText).text.toPlainText().contains(' '))
+              (
+                (element.widget as RichText).text.toPlainText(),
+                tester.getRect(find.byElementPredicate((e) => e == element)),
+              ),
+        ],
+      );
+    }
+
+    // Pulled from either edge, the row comes along.
+    var (position, shown) = await offers();
+    await tester.dragFrom(
+      Offset(window.width - 2, shown.first.$2.center.dy),
+      const Offset(-60, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(position.pixels, greaterThan(0));
+
+    // What stands at an edge is pressed there.
+    for (final at in [2.0, window.width - 2]) {
+      (position, shown) = await offers();
+      double pulled(Rect words) => (words.center.dx - at).clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+      final (name, place) = shown.firstWhere(
+        (offer) => (offer.$2.center.dx - pulled(offer.$2) - at).abs() < 60,
+      );
+      position.jumpTo(pulled(place));
+      await tester.pumpAndSettle();
+      await tester.tapAt(Offset(at, place.center.dy));
+      await settle(tester);
+      expect(
+        drawn(tester).where(
+          (words) =>
+              words.$1.contains(name) && words.$2.bottom < place.top - 20,
+        ),
+        isNotEmpty,
+        reason: 'Pressed at $at, "$name" is asked.',
+      );
+      await letWork(tester);
+    }
+  }, variant: phone);
+
   // A finger from the screen's start edge most of the way over.
   Future<void> swipe(WidgetTester tester) async {
     await tester.flingFrom(const Offset(4, 420), const Offset(300, 0), 1200);
     await tester.pumpAndSettle();
   }
 
+  // Without the counts of what is new: a page that was opened has been read.
+  final letter = RegExp(r'\p{L}', unicode: true);
   Set<String> words(WidgetTester tester) => {
-    for (final (words, _) in drawn(tester)) words,
+    for (final (words, _) in drawn(tester))
+      if (words.contains(letter)) words,
   };
 
   for (final (page, under) in [
@@ -200,9 +278,34 @@ void checkPhone({
     }, variant: phone);
   }
 
-  testWidgets('a swipe asks first where a task has changes', (tester) async {
-    await open(tester, 'detail');
-    await tester.enterText(typed('Proof the studio map'), 'Proof the map');
+  if (keepsChanges) {
+    testWidgets('a swipe keeps what was changed on a task', (tester) async {
+      await open(tester, 'detail');
+      final before = [
+        for (final t in repository.snapshot.tasks) w.text(t.title),
+      ];
+      await tester.enterText(typed('Proof the studio map'), 'Proof the map');
+      // At once, before the task has kept it by itself.
+      await tester.pump();
+      await swipe(tester);
+      expect(typed('Proof the map'), findsNothing);
+      expect(repository.snapshot.tasks.map((task) => w.text(task.title)), [
+        for (final title in before)
+          title == 'Proof the studio map' ? 'Proof the map' : title,
+      ]);
+    }, variant: phone);
+  }
+
+  testWidgets('a swipe asks first where changes would be lost', (tester) async {
+    if (keepsChanges) {
+      await open(tester, 'tasks');
+      tester.semantics.tap(control(w.newTask).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(EditableText).first, 'Proof the map');
+    } else {
+      await open(tester, 'detail');
+      await tester.enterText(typed('Proof the studio map'), 'Proof the map');
+    }
     await tester.pumpAndSettle();
     await swipe(tester);
     expect(typed('Proof the map'), findsOneWidget);

@@ -1,0 +1,10 @@
+import 'package:stint_terminal/stint_terminal.dart';
+import 'package:terminal_ui/terminal_ui.dart';
+
+import '../../stint_core/test/support/pages.dart';
+
+void main() => checkPages(
+  app: (launch, repository) =>
+      StintTerminal(launch: launch, repository: repository),
+  loadFonts: termLoadFonts,
+);

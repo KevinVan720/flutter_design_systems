@@ -108,7 +108,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('today-stat-tasks')));
     await tester.pumpAndSettle();
-    expect(say(w.totalTasks(30).toUpperCase()), findsOneWidget);
+    expect(say(w.totalTasks(35).toUpperCase()), findsOneWidget);
   });
 
   testWidgets('Tab walks the plan in task order on a phone', (tester) async {

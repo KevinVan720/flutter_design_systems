@@ -22,11 +22,13 @@ void checkRows({
   required Widget Function(StintLaunch launch, StintRepository repository) app,
   bool menus = true,
   bool plainDots = false,
+  Future<void> Function()? loadFonts,
 }) {
   Future<void> open(WidgetTester tester, String query, Size size) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
     addTearDown(tester.view.reset);
+    if (loadFonts != null) await tester.runAsync(loadFonts);
     final launch = StintLaunch.fromUri(
       Uri.parse('https://stint.example/?$query'),
     );

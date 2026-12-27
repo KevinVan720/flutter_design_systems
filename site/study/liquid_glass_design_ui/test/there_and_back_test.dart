@@ -59,9 +59,9 @@ void main() {
 
   for (final (name, query, (platform, size), title, down) in [
     ('Tasks on a desktop', 'page=tasks', desktop, 'Reserve the drying racks', 250.0),
-    ('Tasks on a phone', 'page=tasks', phone, 'Reserve the drying racks', 1300.0),
+    ('Tasks on a phone', 'page=tasks', phone, 'Reserve the drying racks', 1600.0),
     ('Tasks on an iPad', 'page=tasks', upright, 'Reserve the drying racks', 1300.0),
-    ('Tasks on an iPad on its side', 'page=tasks', across, 'Reserve the drying racks', 1000.0),
+    ('Tasks on an iPad on its side', 'page=tasks', across, 'Reserve the drying racks', 1300.0),
     ('Projects on a phone', 'page=projects', phone, 'Workshop series', 60.0),
     ('Projects on an iPad', 'page=projects', upright, 'Workshop series', 0.0),
   ]) {

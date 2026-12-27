@@ -46,6 +46,10 @@ class _StintControls extends MinimalLocalizationsEn {
   @override
   String code(String? language) => language ?? words.brief;
   @override
+  String removeItem(String name) => words.remove(name);
+  @override
+  String get remove => shared.deleteButtonTooltip;
+  @override
   String get reorder => words.dragToMove;
   @override
   String get date => words.date;

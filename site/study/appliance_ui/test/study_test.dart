@@ -64,7 +64,7 @@ void main() {
             final plot = tester.getRect(chart);
             final tasks = tester.getRect(find.text(words.openTasks));
             final hours = tester.getRect(find.text(words.hoursThisWeek));
-            final count = tester.getRect(find.text(words.number(30)));
+            final count = tester.getRect(find.text(words.number(35)));
             final label = '${words.hoursThisWeek}, ${words.duration(945)}';
             final reading = find.byWidgetPredicate(
               (v) => v is Text && v.semanticsLabel == label,

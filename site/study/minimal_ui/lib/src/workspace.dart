@@ -1,207 +1,114 @@
 part of '../stint_minimal.dart';
 
-const _icons = [
-  LucideIcons.calendarDays,
-  LucideIcons.listChecks,
-  LucideIcons.folderKanban,
-  LucideIcons.clock3,
-  LucideIcons.sparkles,
-  LucideIcons.settings2,
-];
+extension _Look on BuildContext {
+  /// The app round the page, as Minimal has it.
+  _WorkspaceState get minimal => host as _WorkspaceState;
+}
 
-class _WorkspaceState extends State<_Workspace> {
-  // The list's and the open task's notices, each in its pane side by side.
-  late final notices = PaneNotices((pane) => MinimalToaster(child: pane));
+class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
+  @override
   StintController get c => widget.model;
-  StintWords get w => c.words;
-  final taskNavigator = GlobalKey<NavigatorState>();
-  final projectNavigator = GlobalKey<NavigatorState>();
+  @override
+  StudioKit get kit => const _MinimalKit();
 
   /// Projects and Team are two pages with one control over them: under this key
   /// it goes from one to the other, so its mark moves rather than starts anew.
   final projectTabs = GlobalKey();
-  late final budget = BudgetText(c);
-  final search = TextEditingController();
-  bool deciding = false;
 
   // What the tour points at on Today.
-  final timerSpot = GlobalKey(),
+  final needsSpot = GlobalKey(),
+      timerSpot = GlobalKey(),
       planSpot = GlobalKey(),
-      weekSpot = GlobalKey(),
       commandSpot = GlobalKey();
 
-  /// The day of a week whose bar was pressed, read out over the chart.
-  (DateTime, int)? bar;
-  void readBar(DateTime week, int day) => setState(() => bar = (week, day));
-
-  /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
-  /// "Ctrl+S" elsewhere.
-  String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
-
   @override
-  void dispose() {
-    search.dispose();
-    budget.dispose();
-    super.dispose();
-  }
-
-  Future<bool> mayLeave() async {
-    if (c.draft?.dirty != true) return true;
-    if (deciding) return false;
-    deciding = true;
-    try {
-      final choice = await showMinimalDialog<bool>(
+  List<Widget> get ownDisplay => [
+    SettingLine(
+      w.density,
+      kit.pick<bool>(
         context,
-        builder: (ctx) => MinimalDialog(
-          title: Text(w.dirty),
-          message: Text(w.leaveMessage),
-          actions: [
-            RawDialogAction(
-              label: w.cancel,
-              onPressed: () => Navigator.pop(ctx),
-            ),
-            // Discard throws the edits away, in the destructive fill.
-            RawDialogAction(
-              label: w.discard,
-              isDestructiveAction: true,
-              onPressed: () => Navigator.pop(ctx, false),
-            ),
-            RawDialogAction(
-              label: w.save,
-              isDefaultAction: true,
-              onPressed: () => Navigator.pop(ctx, true),
-            ),
-          ],
-        ),
-      );
-      return mounted && choice != null && (!choice || c.saveTask());
-    } finally {
-      deciding = false;
-    }
-  }
+        label: w.density,
+        value: c.settings.compact,
+        options: [(false, w.standard), (true, w.compact)],
+        onChanged: (v) => c.settings.update(() => c.settings.compact = v),
+      ),
+    ),
+  ];
 
-  Future<void> go(Place place) async {
-    if (!await mayLeave() || !mounted) return;
-    if (c.draft != null) {
-      c.openTask(null);
-      await WidgetsBinding.instance.endOfFrame;
-    }
-    if (mounted) c.navigate(place);
-  }
-
-  Future<void> open(Task t) async {
-    if (c.draft?.task.id == t.id) return;
-    if (await mayLeave() && mounted) c.openTask(t);
-  }
-
-  void saveShortcut() {
-    if (c.signedIn &&
-        c.place == Place.tasks &&
-        c.draft?.dirty == true &&
-        c.saveTask()) {
-      releaseSaveFocus();
-      showMinimalSnackBar(notices.forDetail(context), w.saved);
-    }
-  }
-
-  Future<void> takeTour() async {
-    await go(Place.today);
-    if (mounted && c.place == Place.today) c.startTour();
-  }
-
-  void palette() {
-    if (!c.signedIn || deciding || c.tourStep != null) return;
+  /// Search, over any page.
+  void openSearch() {
+    if (!maySearch) return;
     MinimalCommand.show(
       context,
-      title: w.commands,
-      hintText: w.findCommand,
+      title: w.searchOrAsk,
+      hintText: w.searchOrAsk,
       emptyTitle: Text(w.noCommands),
       actions: [
-        for (final p in Place.values)
+        for (final command in commands)
           MinimalCommandItem(
-            w.place(p),
-            icon: Icon(_icons[p.index]),
-            onSelected: () => go(p),
-          ),
-        MinimalCommandItem(
-          w.addEntry,
-          icon: Icon(LucideIcons.timer),
-          onSelected: addTime,
-        ),
-        MinimalCommandItem(
-          w.takeTour,
-          icon: Icon(LucideIcons.circleQuestionMark),
-          onSelected: takeTour,
-        ),
-        if (c.draft != null)
-          MinimalCommandItem(
-            w.save,
-            shortcut: shortcut(LogicalKeyboardKey.keyS),
-            onSelected: saveShortcut,
+            command.label,
+            group: command.group,
+            keywords: command.keywords,
+            icon: command.leading,
+            onSelected: command.run,
           ),
       ],
     );
   }
 
-  MinimalIconButton icon(IconData glyph, String label, VoidCallback? action) =>
-      MinimalIconButton(
-        Icon(glyph),
-        semanticLabel: label,
-        onPressed: action,
-        variant: MinimalIconButtonVariant.ghost,
-      );
-  // A phone has no keyboard to press K on: the key shows the look's search
-  // glyph there, as the palette searches the app's commands.
-  Widget get commandKey => MediaQuery.sizeOf(context).width < 600
-      ? MinimalTooltip(
-          message: w.commands,
-          child: icon(LucideIcons.search, w.commands, palette),
-        )
-      : MinimalTooltip(
-          message: '${w.commands}  ${shortcut(LogicalKeyboardKey.keyK)}',
-          child: icon(LucideIcons.command, w.commands, palette),
+  /// The side list with its search stands beside the page.
+  @override
+  bool get beside => MediaQuery.sizeOf(context).width >= _sideFrom;
+  static const _sideFrom = 1024.0;
+
+  // A phone has no keyboard to press K on.
+  @override
+  Widget? get searchAct => beside
+      ? null
+      : _IconAct(
+          icon: LucideIcons.search,
+          label: context.isPhone
+              ? w.searchOrAsk
+              : '${w.searchOrAsk}${w.dot}${stintShortcut(context, LogicalKeyboardKey.keyK)}',
+          act: openSearch,
         );
-  Widget get brand => Builder(
-    builder: (context) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const MinimalIconTile(Icon(LucideIcons.timer), size: 30),
-        const SizedBox(width: 10),
-        Flexible(child: Text('Stint', style: context.minimalTheme.h2)),
-      ],
-    ),
-  );
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: c,
+    listenable: crew,
     builder: (context, _) {
       final t = context.minimalTheme;
       if (!c.signedIn) {
         return MinimalScaffold(
           body: MinimalEmptyState(
-            icon: Icon(LucideIcons.logOutDir),
+            icon: const Icon(LucideIcons.logOutDir),
             title: Text(w.signedOut),
             actionLabel: Text(w.returnToStudio),
             onAction: () => c.signIn(true),
           ),
         );
       }
-      final bar = MediaQuery.sizeOf(context).width < 600;
-      final places = bar ? Place.bar : Place.values;
+      final mode = context.isPhone
+          ? RawNavigationMode.bar
+          : beside
+          ? RawNavigationMode.sidebar
+          : RawNavigationMode.rail;
+      final bar = mode == RawNavigationMode.bar;
+      final places = [...Place.tabs, if (!bar) Place.settings];
       return MinimalTour(
         steps: [
           for (final (i, (spot, side)) in [
+            // Beside it on a wide window, where it is as high as the page.
+            (needsSpot, beside ? RawPopoverSide.end : RawPopoverSide.below),
             (timerSpot, RawPopoverSide.below),
             (planSpot, RawPopoverSide.above),
-            (weekSpot, RawPopoverSide.above),
             (commandSpot, RawPopoverSide.below),
           ].indexed)
             MinimalTourStep(
               target: spot,
               side: side,
-              title: w.tour[i].$1,
-              description: Text(w.tour[i].$2),
+              title: w.tourSteps[i].$1,
+              description: Text(w.tourSteps[i].$2),
             ),
         ],
         step: c.tourStep,
@@ -209,171 +116,42 @@ class _WorkspaceState extends State<_Workspace> {
         child: ColoredBox(
           color: t.background,
           child: RawAdaptiveShell(
-            showNavigation: c.draft == null && c.openedProject == null,
-            destinations: [
-              for (final p in places)
-                RawNavigationDestination(
-                  label: w.place(p),
-                  icon: Icon(_icons[p.index]),
-                ),
-            ],
+            mode: mode,
+            showNavigation: !bar || !opened,
             selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
             onDestinationSelected: (i) => go(places[i]),
-            destinationBuilder: (ctx, item, details) {
-              final selected = details.states.contains(WidgetState.selected);
-              final focused = details.states.contains(WidgetState.focused);
-              final side = details.mode == RawNavigationMode.sidebar;
-              final ink = selected ? t.foreground : t.mutedForeground;
-              final glyph = IconTheme(
-                data: IconThemeData(size: 18, color: ink),
-                child: item.icon,
-              );
-              final style = (side ? t.body : t.caption).copyWith(
-                color: ink,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-              );
-              final text = StintTitle(
-                item.label,
-                style: style,
-                alignment: side
-                    ? AlignmentDirectional.centerStart
-                    : Alignment.center,
-              );
-              return Container(
-                alignment: side ? AlignmentDirectional.centerStart : null,
-                constraints: BoxConstraints(minHeight: side ? 44 : 54),
-                padding: EdgeInsets.symmetric(
-                  horizontal: side ? 12 : 2,
-                  vertical: 5,
+            destinations: [
+              for (final place in places)
+                RawNavigationDestination(
+                  // What the dot stands for is said.
+                  label: [
+                    w.nameOf(place),
+                    if (bar && waitingIn(place) > 0) waitingWords(place),
+                  ].join(w.listSeparator),
+                  icon: kit.sign(signOfPlace(place)),
                 ),
-                decoration: BoxDecoration(
-                  color: selected ? t.muted : null,
-                  border: Border.all(
-                    color: focused ? t.ring : t.background.withValues(alpha: 0),
-                  ),
-                  borderRadius: BorderRadius.circular(
-                    t.shapeScheme.corners.small,
-                  ),
-                ),
-                child: side
-                    ? Row(
-                        children: [
-                          glyph,
-                          const SizedBox(width: 11),
-                          Expanded(child: text),
-                        ],
-                      )
-                    : details.mode == RawNavigationMode.bar
-                    ? Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [glyph, const SizedBox(height: 2), text],
-                      )
-                    : Center(child: glyph),
-              );
-            },
-            navigationBuilder: (ctx, nav) {
-              final bar = nav.mode == RawNavigationMode.bar,
-                  side = nav.mode == RawNavigationMode.sidebar;
-              final destinations = nav.destinations;
-              final scaler = MediaQuery.textScalerOf(ctx);
-              int tabFlex(Place place) {
-                if (scaler.scale(1) <= 1.4) return 1;
-                final labelWidth = TextPainter.computeWidth(
-                  text: TextSpan(
-                    text: w.place(place),
-                    style: t.caption.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                  textDirection: Directionality.of(ctx),
-                  textScaler: scaler,
-                );
-                return (labelWidth + 8).ceil();
-              }
-
-              return Container(
-                width: bar
-                    ? null
-                    : side
-                    ? 214 *
-                          MediaQuery.textScalerOf(ctx).scale(1).clamp(1.0, 1.4)
-                    : 64,
-                decoration: BoxDecoration(
-                  color: t.card,
-                  border: bar
-                      ? Border(top: t.rule)
-                      : BorderDirectional(end: t.rule),
-                ),
-                child: SafeArea(
-                  // A phone's tabs stand at the foot, far from the status bar.
-                  top: !bar,
-                  child: bar
-                      ? Row(
-                          children: [
-                            for (final (i, place) in places.indexed)
-                              Expanded(
-                                flex: tabFlex(place),
-                                child: destinations[i],
-                              ),
-                          ],
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                side ? 18 : 8,
-                                0,
-                                side ? 18 : 8,
-                                22,
-                              ),
-                              // On the page title's line, the middle of the
-                              // 52 bar.
-                              child: StintSideName(
-                                middle: 52 / 2,
-                                child: side
-                                    ? brand
-                                    : const MinimalIconTile(
-                                        Icon(LucideIcons.timer),
-                                      ),
-                              ),
-                            ),
-                            if (side)
-                              Padding(
-                                padding: const EdgeInsetsDirectional.fromSTEB(
-                                  18,
-                                  14,
-                                  12,
-                                  8,
-                                ),
-                                child: Text(
-                                  w.teamName,
-                                  style: t.caption.copyWith(
-                                    color: t.mutedForeground,
-                                  ),
-                                ),
-                              ),
-                            for (final d in destinations)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 7,
-                                ),
-                                child: d,
-                              ),
-                          ],
-                        ),
-                ),
-              );
+            ],
+            destinationBuilder: (context, destination, details) => _Destination(
+              places[details.index],
+              icon: destination.icon,
+              states: details.states,
+              rail: !bar,
+            ),
+            navigationBuilder: (context, navigation) => switch (mode) {
+              RawNavigationMode.sidebar => const _SideList(),
+              RawNavigationMode.rail => _Rail(navigation.destinations),
+              _ => _Bar(places, navigation.destinations),
             },
             body: Semantics(
               container: true,
               child: StintPane.body(
                 child: switch (c.place) {
                   Place.today => today(),
-                  Place.tasks => tasks(),
-                  Place.projects => projectsPlace(),
+                  Place.tasks => TasksPlace(host: this),
+                  Place.projects => roomsPlace(this, overview: overview),
                   Place.time => time(),
-                  Place.assistant => assistant(),
-                  Place.settings => settings(),
+                  Place.settings => SettingsPage(told: told),
+                  _ => chatsPlace(this),
                 },
               ),
             ),
@@ -382,126 +160,169 @@ class _WorkspaceState extends State<_Workspace> {
       );
     },
   );
-
-  Widget dataBody(Widget Function() ready) => switch (c.state) {
-    DataState.ready => ready(),
-    DataState.loading => Semantics(
-      label: w.loading,
-      liveRegion: true,
-      child: const MinimalSkeleton.text(lines: 6),
-    ),
-    DataState.error => MinimalErrorState(
-      title: Text(w.loadError),
-      message: Text(w.retryHelp),
-      onRetry: c.refresh,
-    ),
-  };
 }
 
-/// Rows that press, one under another on the page's own lines, a rule between
-/// them. Each row's wash runs 12 past them at either side, as a disclosure's
-/// does, and covers the rules above and under it. A row pads itself with
-/// [_washPadding].
-class _WashRows extends StatelessWidget {
-  const _WashRows(this.rows);
-  final List<Widget> rows;
+/// A place in a phone's bar or in the rail: its sign, and in the bar its name.
+class _Destination extends StatelessWidget {
+  const _Destination(
+    this.place, {
+    required this.icon,
+    required this.states,
+    required this.rail,
+  });
+
+  final Place place;
+  final Widget icon;
+  final Set<WidgetState> states;
+  final bool rail;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.minimalTheme;
-    final rule = t.rule, ruled = t.dividers.ruled;
-    return _Group(
-      child: MinimalListSection(
-        gutter: false,
-        dividers: MinimalDividers.none(gap: ruled ? 0 : t.dividers.gap),
-        children: [
-          for (final (i, row) in rows.indexed)
-            DecoratedBox(
+    final t = context.minimalTheme, host = context.host;
+    final selected = states.contains(WidgetState.selected);
+    final ink = selected ? t.foreground : t.mutedForeground;
+    // A dot is enough here: the page says what and how many.
+    final glyph = Stack(
+      clipBehavior: Clip.none,
+      children: [
+        IconTheme(
+          data: IconThemeData(size: 20, color: ink),
+          child: icon,
+        ),
+        if (host.waitingIn(place) > 0)
+          PositionedDirectional(
+            top: -2,
+            end: -4,
+            child: DecoratedBox(
               decoration: BoxDecoration(
-                border: ruled && i < rows.length - 1
-                    ? Border(bottom: rule)
-                    : null,
+                shape: BoxShape.circle,
+                color: t.primary,
+                border: Border.all(color: t.background, width: 1.5),
               ),
-              child: StintRow(
-                reach: EdgeInsets.fromLTRB(
-                  MinimalSpacing.s12,
-                  rule.width,
-                  MinimalSpacing.s12,
-                  0,
-                ),
-                row: row,
-              ),
+              child: const SizedBox.square(dimension: 9),
             ),
-        ],
+          ),
+      ],
+    );
+    final face = Container(
+      constraints: BoxConstraints(minHeight: rail ? 44 : 54),
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
+      decoration: BoxDecoration(
+        color: selected && rail || states.contains(WidgetState.hovered)
+            ? t.muted
+            : null,
+        border: Border.all(
+          color: states.contains(WidgetState.focused)
+              ? t.ring
+              : t.background.withValues(alpha: 0),
+        ),
+        borderRadius: BorderRadius.circular(t.shapeScheme.corners.small),
+      ),
+      child: rail
+          ? Center(child: glyph)
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 3,
+              children: [
+                glyph,
+                StintTitle(
+                  context.words.nameOf(place),
+                  alignment: Alignment.center,
+                  style: t.caption.copyWith(
+                    color: ink,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
+    );
+    return rail
+        ? MinimalTooltip(message: context.words.nameOf(place), child: face)
+        : face;
+  }
+}
+
+/// A phone's places along the foot of the window.
+class _Bar extends StatelessWidget {
+  const _Bar(this.places, this.destinations);
+
+  final List<Place> places;
+  final List<Widget> destinations;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme, scaler = MediaQuery.textScalerOf(context);
+    // Enlarged, a longer name takes more of the bar.
+    int flexOf(Place place) => scaler.scale(1) <= 1.4
+        ? 1
+        : (TextPainter.computeWidth(
+                    text: TextSpan(
+                      text: context.words.nameOf(place),
+                      style: t.caption.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    textDirection: Directionality.of(context),
+                    textScaler: scaler,
+                  ) +
+                  8)
+              .ceil();
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: t.background,
+        border: Border(top: t.rule),
+      ),
+      child: SafeArea(
+        child: Row(
+          children: [
+            for (final (i, place) in places.indexed)
+              Expanded(flex: flexOf(place), child: destinations[i]),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// A group's rows: on the page, as Minimal's lists stand; in a card where the
-/// theme's cards are raised boxes, so a page of boxes has no loose rows.
-class _Group extends StatelessWidget {
-  const _Group({
-    required this.child,
-    this.inset = MinimalSpacing.s16,
-    this.space = MinimalSpacing.s4,
-  });
-  final Widget child;
+/// The places as signs beside the page of a middling window, New over them.
+class _Rail extends StatelessWidget {
+  const _Rail(this.destinations);
 
-  /// The room before and after the rows in their card.
-  final double inset;
-
-  /// The room over and under them.
-  final double space;
+  final List<Widget> destinations;
 
   @override
-  Widget build(BuildContext context) =>
-      context.minimalTheme.cardTreatment != MinimalCardTreatment.raised ||
-          MinimalCard.contains(context)
-      ? child
-      : MinimalCard(
-          padding: EdgeInsets.symmetric(horizontal: inset, vertical: space),
-          child: child,
-        );
-}
-
-/// The padding of a row among [_WashRows]: the words on the page's lines.
-EdgeInsets _washPadding(BuildContext context) => EdgeInsets.fromLTRB(
-  MinimalSpacing.s12,
-  MinimalSpacing.s8 + context.minimalTheme.rule.width,
-  MinimalSpacing.s12,
-  MinimalSpacing.s8,
-);
-
-/// A tile's style with [_washPadding].
-MinimalStyle _washed(BuildContext context) =>
-    MinimalStyle(padding: WidgetStatePropertyAll(_washPadding(context)));
-
-/// One of Stint's pages on Minimal's scaffold: in a wide window in the middle
-/// of its room, its bar's words and its foot with it.
-class _Page extends StatelessWidget {
-  const _Page({
-    this.topBar,
-    this.scroll = true,
-    this.maxWidth,
-    this.footer,
-    required this.body,
-  });
-  final Widget? topBar;
-  final bool scroll;
-  final double? maxWidth;
-
-  final Widget? footer;
-  final Widget body;
-
-  @override
-  Widget build(BuildContext context) => WidePage(
-    builder: (context, beside, width) => MinimalScaffold(
-      topBar: topBar,
-      scroll: scroll,
-      maxWidth: maxWidth ?? (beside.horizontal == 0 ? null : width),
-      footer: footer,
-      body: body,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme, host = context.host;
+    return Container(
+      width: 64,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(
+        color: t.background,
+        border: BorderDirectional(end: t.rule),
+      ),
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: MinimalSpacing.s4,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: MinimalSpacing.s8),
+              child: StintSideName(
+                middle: MinimalChromeMetrics.barHeight / 2,
+                child: Builder(
+                  builder: (anchor) => Center(
+                    child: _IconAct(
+                      icon: LucideIcons.plus,
+                      label: host.w.startNew,
+                      act: () => host.startNew(anchor),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            ...destinations,
+          ],
+        ),
+      ),
+    );
+  }
 }

@@ -35,7 +35,12 @@ enum TaskStatus { all, open, done }
 
 enum TaskSort { due, priority, title }
 
-/// How Tasks shows on a wide window.
+/// How Tasks shows: the board has a column for each stage, the list goes by
+/// when a task is due.
+enum Arrangement { board, list }
+
+/// How Tasks shows on a wide window: until every edition has the new pages,
+/// which are arranged by [Arrangement].
 enum TaskLayout { list, table }
 
 enum Appearance { system, light, dark }
@@ -100,14 +105,17 @@ enum Place {
   tasks,
   projects,
   time,
-  assistant,
+  chats,
   settings;
 
-  /// The places in a phone's bar, which five fill: Settings opens from
+  /// The places in a phone's tab bar, which five fill: Settings opens from
   /// Today there.
-  static const bar = [today, tasks, projects, time, assistant];
+  static const tabs = [today, tasks, projects, chats, time];
 
-  /// The places of an edition whose library has no parts for a talk.
+  // Until every edition has the new pages: the Assistant stood where Chats is
+  // now, and some editions had none.
+  static const assistant = chats;
+  static const bar = [today, tasks, projects, time, assistant];
   static const withoutAssistant = [today, tasks, projects, time, settings];
 
   /// The place a phone's bar shows as chosen: Today while Settings is open.
@@ -118,8 +126,8 @@ enum Place {
 /// the people who work on them.
 enum ProjectView { projects, team }
 
-/// The two views of the Time place: the week's entries, and what they add up
-/// to.
+/// The views of the Time place: Maya's entries, and what the week of everyone
+/// went into.
 enum TimeView { timesheet, report }
 
 /// The two views of an open task: its fields, and what the team wrote on it.

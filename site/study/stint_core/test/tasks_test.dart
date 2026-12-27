@@ -27,7 +27,7 @@ void main() {
     expect(c.visible.any((t) => t.labels.contains(Label.planning)), isFalse);
     c.filter((f) => f.reset());
     expect(c.filters.labels, isEmpty);
-    expect(c.visible.length, 100);
+    expect(c.visible.length, 105);
   });
 
   test('a table sorts by its headings, in the language of the app', () {
@@ -55,7 +55,7 @@ void main() {
     () {
       final table = c.table;
       expect(table.pageSize, isNull);
-      expect(table.pageRows.length, 30);
+      expect(table.pageRows.length, 35);
       c.filter((f) => f.status = TaskStatus.done);
       expect(table.pageSize, TaskTable.donePageSize);
       expect(table.pageCount, 2);
@@ -92,7 +92,7 @@ void main() {
     final d = c.draft!;
     expect(d.isNew, isTrue);
     expect(c.place, Place.tasks);
-    expect(d.task.id, 'ST-141');
+    expect(d.task.id, 'ST-146');
     expect(d.task.project, 'guide');
     expect((d.task.assignee, d.task.due), ('maya', studyToday));
     expect(d.dirty, isFalse);
@@ -100,8 +100,8 @@ void main() {
     d.title('Hang the guide proofs', c.words.language);
     expect(c.saveTask(), isTrue);
     expect(c.draft!.isNew, isFalse);
-    expect(c.visible.map((t) => t.id), contains('ST-141'));
+    expect(c.visible.map((t) => t.id), contains('ST-146'));
     c.newTask();
-    expect(c.draft!.task.id, 'ST-142');
+    expect(c.draft!.task.id, 'ST-147');
   });
 }
