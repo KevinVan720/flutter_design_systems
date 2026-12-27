@@ -167,9 +167,11 @@ Future<void> write(WidgetTester tester, String label, String text) async {
   await settle(tester, 300);
 }
 
-/// The words as they are drawn.
+/// The words as they are drawn. A look may letter them in capitals.
 Finder drawn(String words) => find.byWidgetPredicate(
-  (widget) => widget is RichText && widget.text.toPlainText().trim() == words,
+  (widget) =>
+      widget is RichText &&
+      widget.text.toPlainText().trim().toLowerCase() == words.toLowerCase(),
   description: 'the words "$words"',
 );
 
