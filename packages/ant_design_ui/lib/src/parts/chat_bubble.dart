@@ -137,7 +137,8 @@ class AntChatBubble extends StatelessWidget {
           ),
         part.surface(
           AntFace(
-            fill: c.fillSecondary,
+            // Ant Design X has one grey for it at every width.
+            fill: AntTheme.of(context).desktop.colors.fillSecondary,
             radius: part.corners.base * 2,
             line: details.isFailed ? c.error.border : null,
           ),
