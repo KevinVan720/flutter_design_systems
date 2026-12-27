@@ -332,7 +332,8 @@ class _RawPartsMeterState extends State<RawPartsMeter>
     super.dispose();
   }
 
-  static double _value(RawMeterPart part) => math.max(0, part.value);
+  static double _value(RawMeterPart part) =>
+      math.max(0, _finite(part.value) ?? 0);
 
   static double _sum(RawPartsMeter w) =>
       w.parts.fold(0, (sum, part) => sum + _value(part));
