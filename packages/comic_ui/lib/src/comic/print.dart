@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show upperCaseFor;
+import 'package:ui_core/ui_core.dart' show rawWithKeySigns, upperCaseFor;
 
 import 'parts/geometry.dart';
 import 'parts/lettering.dart'
@@ -738,10 +738,10 @@ class RenderComicLettering extends RenderBox
         : _typeface.display.fontFamily,
     // A glyph the lettering face lacks (Arabic, Cyrillic, an accent) comes from the text face, then the platform's
     // own fonts, as the theme's lettering does: never a box.
-    fontFamilyFallback: switch (_typeface.text.fontFamily) {
+    fontFamilyFallback: rawWithKeySigns(switch (_typeface.text.fontFamily) {
       null => null,
       final text => [text],
-    },
+    }),
     fontSize: size,
     height: _height(size),
     letterSpacing: _script ? 0 : size * _w.tracking,

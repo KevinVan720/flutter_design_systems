@@ -1502,10 +1502,10 @@ class ComicTextTheme {
     fontFamily: typeface.display.fontFamily,
     // A glyph the lettering face lacks (an accent, Cyrillic) comes from the text face, then from the platform's own
     // fonts (on the web, the engine's Noto fallbacks): never a box.
-    fontFamilyFallback: switch (typeface.text.fontFamily) {
+    fontFamilyFallback: rawWithKeySigns(switch (typeface.text.fontFamily) {
       null => null,
       final text => [text],
-    },
+    }),
     fontSize: size,
     height: _lh(size, ratio),
     letterSpacing: size * tracking,
@@ -1525,6 +1525,7 @@ class ComicTextTheme {
   ]) => TextStyle(
     inherit: false,
     fontFamily: typeface.text.fontFamily,
+    fontFamilyFallback: rawWithKeySigns(null),
     fontSize: size,
     height: _lh(size, ratio),
     letterSpacing: size * tracking,

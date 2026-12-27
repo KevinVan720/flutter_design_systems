@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../face/fading.dart';
 import '../face/face.dart';
 import '../face/glow.dart';
 import '../face/ground.dart';
@@ -315,7 +316,7 @@ class OneOverBar extends StatelessWidget {
 }
 
 /// The route of a sheet at the window's foot. Not exported.
-class OneBottomRoute<T> extends RawBottomSheetRoute<T> {
+class OneBottomRoute<T> extends RawBottomSheetRoute<T> with OneRouteFade<T> {
   /// Shows what [builder] builds.
   OneBottomRoute({
     required super.builder,

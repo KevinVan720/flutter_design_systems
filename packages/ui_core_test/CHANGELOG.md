@@ -1,5 +1,10 @@
 ## 2.9.0
 
+### Added
+
+- `key_signs.dart` with `testKeySigns`: whatever shows ⌘ and its like has a font for them in a browser, in the design
+  system's own typefaces and in an app's.
+
 ### Changed
 
 - `testTooltip` checks more: an icon button's tooltip shows once, for the keyboard's focus too, and a screen reader

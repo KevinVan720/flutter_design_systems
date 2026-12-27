@@ -293,7 +293,9 @@ class CarbonTextTheme with Diagnosticable {
       Color color,
     ) => TextStyle(
       fontFamily: f.fontFamily,
-      fontFamilyFallback: f.fallback.isEmpty ? null : f.fallback,
+      fontFamilyFallback: rawWithKeySigns(
+        f.fallback.isEmpty ? null : f.fallback,
+      ),
       fontSize: size,
       height: line / size,
       fontWeight: w,

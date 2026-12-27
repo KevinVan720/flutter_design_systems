@@ -5,6 +5,11 @@
 - Needs ui_core 3.18.0, which has what `ComicTooltip` did by itself: a tooltip that repeats its control's name is heard
   once.
 
+### Fixed
+
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
 ## 5.8.0
 
 ### Added

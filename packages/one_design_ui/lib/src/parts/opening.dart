@@ -54,7 +54,11 @@ class OneOpening extends StatelessWidget {
         alignment: from,
         child: piece,
       ),
-      child: OneFading(opacity: OneShown(way, _shown), child: piece),
+      child: OneFading(
+        // Under Reduce Motion a route fades what it shows.
+        opacity: OneFading.maybeOf(context) ?? OneShown(way, _shown),
+        child: piece,
+      ),
     );
   }
 

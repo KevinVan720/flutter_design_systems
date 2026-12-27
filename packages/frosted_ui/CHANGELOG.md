@@ -8,6 +8,8 @@
 ### Fixed
 
 - A screen reader no longer finds the words of a `FrostedTooltip` a second time while it shows. The control says them.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
 
 ## 5.9.0
 

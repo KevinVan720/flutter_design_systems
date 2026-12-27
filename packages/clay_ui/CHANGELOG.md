@@ -6,6 +6,8 @@
 - A `ClayTooltip` round a `ClayIconButton` shows. The button's own name came up in its place.
 - Escape closes a menu at once while the mouse is on its button. The button's tooltip, unseen, took the first Escape.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
 
 ## 5.6.0
 

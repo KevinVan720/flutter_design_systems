@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show rawKeySignsFamily, rawWithKeySigns;
 
 import '../grid/grid.dart';
 import 'fonts.dart';
@@ -9,7 +10,7 @@ TextStyle _style(PixelFace face, int scale, {bool tight = false}) {
   final line = tight ? face.tightLine : face.line;
   return TextStyle(
     fontFamily: pixelRegisteredFamily(face.family),
-    fontFamilyFallback: face.fallback,
+    fontFamilyFallback: rawWithKeySigns(face.fallback),
     fontSize: face.em * scale * PixelGrid.defaultArtPixel,
     height: line / face.em,
     leadingDistribution: TextLeadingDistribution.even,
@@ -202,11 +203,11 @@ class PixelTextTheme with Diagnosticable {
     // the ladder left.
     final own = [
       for (final family in s.fontFamilyFallback ?? const <String>[])
-        if (!_grids.contains(family)) family,
+        if (!_grids.contains(family) && family != rawKeySignsFamily) family,
     ];
     return s.copyWith(
       fontFamily: pixelRegisteredFamily(f.family),
-      fontFamilyFallback: [...f.fallback, ...own],
+      fontFamilyFallback: rawWithKeySigns([...f.fallback, ...own]),
       fontSize: f.em * m * grid.unit,
       height: line / f.em,
       letterSpacing: 0,

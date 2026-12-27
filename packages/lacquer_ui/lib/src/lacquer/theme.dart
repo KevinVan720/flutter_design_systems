@@ -667,7 +667,7 @@ class LacquerTextTheme with Diagnosticable {
       return TextStyle(
         inherit: false,
         fontFamily: names.fontFamily,
-        fontFamilyFallback: names.fontFamilyFallback,
+        fontFamilyFallback: rawWithKeySigns(names.fontFamilyFallback),
         fontSize: size,
         height: height,
         fontWeight: weight,
