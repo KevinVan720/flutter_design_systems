@@ -217,7 +217,15 @@
       "ledger": "Ledger",
       "billboard": "Billboard",
       "newsprint": "Newsprint",
-      "sticker": "Pop sticker"
+      "sticker": "Pop sticker",
+      "building_blocks": "Building blocks"
+    },
+    "styleCredits": {
+      "building_blocks": {
+        "after": "Neobrutalism components",
+        "url": "https://www.neobrutalism.dev",
+        "licence": "MIT"
+      }
     },
     "paletteOptions": [
       {
@@ -305,6 +313,38 @@
         ]
       }
     ],
+    "stylePalettes": {
+      "building_blocks": [
+        {
+          "id": "building_blocks_green",
+          "name": "Green",
+          "day": [
+            "#2fcb7a",
+            "#facc00",
+            "#d9f5e3"
+          ],
+          "night": [
+            "#2fcb7a",
+            "#facc00",
+            "#10291f"
+          ]
+        },
+        {
+          "id": "building_blocks_yellow",
+          "name": "Yellow",
+          "day": [
+            "#ff9f1c",
+            "#facc00",
+            "#fff1c2"
+          ],
+          "night": [
+            "#ff9f1c",
+            "#facc00",
+            "#2b2210"
+          ]
+        }
+      ]
+    },
     "parts": {
       "BrutalBlock": "brutal_ui/BrutalBlock-class.html",
       "BrutalRule": "brutal_ui/BrutalRule-class.html"
@@ -313,7 +353,8 @@
       "ledger": "brutal_presets.dart#ledgerStyle",
       "billboard": "brutal_presets.dart#billboardStyle",
       "newsprint": "brutal_presets.dart#newsprintStyle",
-      "sticker": "brutal_presets.dart#stickerStyle"
+      "sticker": "brutal_presets.dart#stickerStyle",
+      "building_blocks": "brutal_presets.dart#buildingBlocksStyle"
     }
   },
   "carbon": {
@@ -2377,7 +2418,15 @@
       "quiet": "Quiet",
       "plain": "Plain",
       "chunky": "Chunky",
-      "handheld": "Handheld"
+      "handheld": "Handheld",
+      "one_ink": "One ink"
+    },
+    "styleCredits": {
+      "one_ink": {
+        "after": "dotgrain",
+        "url": "https://dotgrain.space",
+        "licence": "MIT"
+      }
     },
     "paletteOptions": [
       {
@@ -2465,12 +2514,45 @@
         ]
       }
     ],
+    "stylePalettes": {
+      "one_ink": [
+        {
+          "id": "one_ink_blue",
+          "name": "Blue",
+          "day": [
+            "#1e33a8",
+            "#eff1f7",
+            "#eff1f7"
+          ],
+          "night": [
+            "#c3cfff",
+            "#0b1238",
+            "#0b1238"
+          ]
+        },
+        {
+          "id": "one_ink_red",
+          "name": "Red",
+          "day": [
+            "#a32216",
+            "#f8f0e9",
+            "#f8f0e9"
+          ],
+          "night": [
+            "#ffc2b5",
+            "#260a08",
+            "#260a08"
+          ]
+        }
+      ]
+    },
     "parts": {},
     "recipeSources": {
       "quiet": "pixel_presets.dart#quietStyle",
       "plain": "pixel_presets.dart#plainStyle",
       "chunky": "pixel_presets.dart#chunkyStyle",
-      "handheld": "pixel_presets.dart#handheldStyle"
+      "handheld": "pixel_presets.dart#handheldStyle",
+      "one_ink": "pixel_presets.dart#oneInkStyle"
     }
   },
   "polariscope": {

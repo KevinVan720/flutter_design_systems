@@ -21,6 +21,10 @@ List<String> palettesOf(Json look, String style) => [
 // Each sample imports the same public recipe as the live preview. A recipe
 // may take a colour set, a complete theme, or just a brightness.
 String presetSample(String id, Json look, String style, String palette) {
+  if (palette != 'preset' &&
+      ((look['stylePalettes'] as Map?)?.containsKey(style) ?? false)) {
+    return stylePaletteSample(id, look, style, palette);
+  }
   if (id == 'carbon') return carbonSample(look, style, palette);
   if (id == 'backlit') return backlitSample(style, palette);
   if (recipeStyles[id]?.contains(style) ?? false) {
@@ -36,8 +40,7 @@ String presetSample(String id, Json look, String style, String palette) {
   final app = theme.replaceAll('ThemeData', 'App');
   final package = look['package'] as String;
   final first = ((look['paletteOptions'] as List).first as Map)['id'];
-  final own = (look['stylePalettes'] as Map?)?.containsKey(style) ?? false;
-  final custom = palette != 'preset' && palette != first && !own;
+  final custom = palette != 'preset' && palette != first;
   final source = (look['recipeSources'] as Map)[style] as String?;
   final named = palette != 'preset';
   final base = custom
@@ -49,12 +52,10 @@ String presetSample(String id, Json look, String style, String palette) {
     final symbol = ref.length == 2
         ? ref.last
         : style.replaceAllMapped(RegExp(r'_(.)'), (m) => m[1]!.toUpperCase());
-    expression = named && own
-        ? 'preset.$symbol(${stylePaletteSample(id, palette)})'
-        : styleSample(id, style, symbol, named ? 'base' : null);
+    expression = styleSample(id, style, symbol, named ? 'base' : null);
   }
 
-  final helper = source != null && named && !own
+  final helper = source != null && named
       ? '$theme themeFor(Brightness brightness) {\n  final base = $base;\n  return $expression;\n}'
       : '$theme themeFor(Brightness brightness) =>\n    $expression;';
 
@@ -130,12 +131,30 @@ String paletteSample(String id, String palette) {
 }
 
 // A palette drawn for one style comes from the style's own file.
-String stylePaletteSample(String id, String palette) => switch (id) {
-  'ledger' => "preset.ledgerPresetPalette('$palette', brightness)",
-  'minimal' => "preset.minimalPresetPalette('$palette', brightness)",
-  'sketch' => "preset.sketchPresetPalette('$palette', brightness)",
-  _ => throw StateError('Missing style palette sample for $id'),
-};
+String stylePaletteSample(String id, Json look, String style, String palette) {
+  final package = look['package'] as String;
+  final theme = look['theme'] as String;
+  final name = theme.replaceAll('ThemeData', '');
+  final word = '${name[0].toLowerCase()}${name.substring(1)}';
+  final [file, symbol] = ((look['recipeSources'] as Map)[style] as String)
+      .split('#');
+  final (light, dark) = id == 'minimal'
+      ? ('light', 'dark')
+      : ('theme', 'darkTheme');
+  return '''import 'package:$package/$package.dart';
+import 'presets/$file' as preset;
+
+$theme themeFor(Brightness brightness) =>
+    preset.$symbol(preset.${word}PresetPalette('$palette', brightness));
+
+void main() => runApp(
+  ${name}App(
+    $light: themeFor(Brightness.light),
+    $dark: themeFor(Brightness.dark),
+${id == 'ledger' ? "    currency: 'USD',\n" : ''}    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
 
 String styleSample(String id, String style, String symbol, String? base) {
   final recipe = 'preset.$symbol';
@@ -218,7 +237,7 @@ ${dark ? '    brightness: Brightness.dark,\n' : ''}    home: const Center(child:
 // look's effects: each comes from the look's presets file, in its own colours
 // or in a palette's.
 const recipeStyles = {
-  'pixel_art': ['chunky', 'handheld'],
+  'pixel_art': ['chunky', 'handheld', 'one_ink'],
   'polariscope': ['amber'],
   'streamline': ['brushed'],
 };
