@@ -182,7 +182,7 @@ class _Row extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: least?.width ?? 0,
-          minHeight: least?.height ?? part.height(second == null ? 52 : 67),
+          minHeight: least?.height ?? part.height(second == null ? 52 : 70),
         ),
         child: Padding(
           padding: EdgeInsets.only(left: inner.left, right: inner.right),

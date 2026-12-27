@@ -451,10 +451,10 @@ abstract final class OneIcons {
   );
 
   /// A plus.
-  static const add = OneIconData('M5 12h14M12 5v14');
+  static const add = OneIconData('M3.600 12h16.800M12 3.600v16.800');
 
   /// A minus.
-  static const remove = OneIconData('M5 12h14');
+  static const remove = OneIconData('M3.600 12h16.800');
 
   /// A cross.
   static const close = OneIconData('M18 6 6 18M6 6l12 12');

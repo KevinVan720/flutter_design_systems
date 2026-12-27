@@ -100,17 +100,22 @@ class OneStatusView extends StatelessWidget {
                 header: true,
                 child: DefaultTextStyle(
                   style: part.text(
-                    compact ? type.secondary : type.body,
-                    part.ink(tone == OneTone.neutral ? c.inkMuted : c.ink),
+                    compact
+                        ? type.secondary
+                        : type.body.copyWith(letterSpacing: 0.35),
+                    part.ink(tone == OneTone.neutral ? c.inkSoft : c.ink),
                   ),
                   textAlign: TextAlign.center,
                   child: title,
                 ),
               ),
               if (more != null) ...[
-                const SizedBox(height: 6),
+                SizedBox(height: compact ? 6 : 13),
                 DefaultTextStyle(
-                  style: type.secondary.copyWith(color: c.inkMuted),
+                  style: (compact ? type.secondary : type.reading).copyWith(
+                    color: c.inkMuted,
+                    letterSpacing: 0,
+                  ),
                   textAlign: TextAlign.center,
                   child: more,
                 ),

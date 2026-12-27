@@ -64,7 +64,7 @@ class OneSectionHeader extends StatelessWidget {
       ),
     );
     return Padding(
-      padding: part.padding(const EdgeInsets.fromLTRB(18, 16, 18, 6)),
+      padding: part.padding(const EdgeInsets.fromLTRB(18, 16, 18, 8)),
       child: dotted && end == null
           ? Row(
               spacing: 12,

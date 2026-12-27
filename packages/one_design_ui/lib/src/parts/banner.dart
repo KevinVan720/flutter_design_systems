@@ -15,8 +15,8 @@ import 'common.dart';
 /// A message that stays on the page until it is dealt with: a trial that ends,
 /// a sync that failed.
 ///
-/// Its [tone] colours the icon, and what is wrong has a red line round it. For
-/// what has just happened take a toast.
+/// Its [tone] colours the icon and, faintly, the card. For what has just
+/// happened take a toast.
 ///
 /// ```dart
 /// OneBanner(
@@ -47,7 +47,8 @@ class OneBanner extends StatelessWidget {
   /// Its heading.
   final Widget? title;
 
-  /// What it says about its words: its icon and the icon's colour.
+  /// What it says about its words: its icon, and the icon's and the card's
+  /// colour.
   final OneTone tone;
 
   /// An icon in place of the tone's.
@@ -79,95 +80,129 @@ class OneBanner extends StatelessWidget {
     final c = part.colors;
     final type = part.theme.textTheme;
     final ink = part.ink(c.ink);
+    final name = title;
+    final dismiss = onDismiss;
+    // A card of a name, words and buttons has more room than a line of words.
+    final tall = name != null || actions.isNotEmpty;
     final room = part.padding(
-      EdgeInsetsDirectional.fromSTEB(16, 14, onDismiss == null ? 16 : 6, 14),
+      EdgeInsets.fromLTRB(18, tall ? 18 : 14, 18, tall ? 20 : 14),
     );
-    final tall = EdgeInsets.only(top: room.top, bottom: room.bottom);
+    final first = name == null ? type.reading : type.title;
+    final line = MediaQuery.textScalerOf(context)
+        .scale(first.fontSize! * first.height!);
+    final glyph = part.look.iconSize ?? 22;
+    final words = DefaultTextStyle(
+      style: name == null
+          ? part.text(type.reading, ink)
+          : type.reading.copyWith(color: ink),
+      child: message,
+    );
+    final card = Padding(
+      padding: room,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 13,
+            children: [
+              // It stands on the first line.
+              SizedBox(
+                height: math.max(line, glyph),
+                child: Center(
+                  child: IconTheme.merge(
+                    data: IconThemeData(
+                      color: part.iconInk(tone.of(c)),
+                      size: glyph,
+                    ),
+                    child: icon ?? OneIcon(_icon(tone)),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: name == null
+                    ? words
+                    : DefaultTextStyle(
+                        style: part.text(type.title, ink),
+                        child: name,
+                      ),
+              ),
+              // The room of the cross, which stands over it.
+              if (dismiss != null) const SizedBox(width: _cross),
+            ],
+          ),
+          if (name != null) ...[const SizedBox(height: 7), words],
+          if (actions.isNotEmpty) ...[
+            const SizedBox(height: 13),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8.5,
+              runSpacing: 10,
+              children: actions,
+            ),
+          ],
+        ],
+      ),
+    );
+    final reach = RawTapTargets.of(context).sizeOn();
     return Semantics(
       container: true,
       liveRegion: tone == OneTone.danger,
       child: part.surface(
-        OneFace(
-          fill: tone == OneTone.neutral
-              ? part.ground.cardColor(c)
-              : Color.alphaBlend(
-                  tone.of(c).withValues(alpha: c.isDark ? 0.18 : 0.1),
-                  part.ground.cardColor(c),
-                ),
-          radius: 20,
-        ),
+        tone == OneTone.neutral
+            ? oneCardFace(part)
+            : OneFace(
+                fill: tone
+                    .of(c)
+                    .withValues(
+                      alpha: c.isDark
+                          ? 0.18
+                          : tone == OneTone.accent
+                          ? 0.08
+                          : 0.1,
+                    ),
+                smooth: OneFace.running,
+              ),
         washes: false,
-        child: Padding(
-          padding: EdgeInsets.only(left: room.left, right: room.right),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: tall,
-                child: IconTheme.merge(
-                  data: IconThemeData(
-                    color: part.iconInk(tone.of(c)),
-                    size: part.look.iconSize ?? 22,
-                  ),
-                  child: icon ?? OneIcon(_icon(tone)),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Padding(
-                  padding: tall,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (title case final words?)
-                        DefaultTextStyle(
-                          style: part.text(type.bodyStrong, ink),
-                          child: words,
-                        ),
-                      DefaultTextStyle(
-                        style: title == null
-                            ? part.text(type.body, ink)
-                            : type.secondary.copyWith(color: c.inkMuted),
-                        child: message,
-                      ),
-                      if (actions.isNotEmpty) ...[
-                        const SizedBox(height: 14),
-                        Wrap(spacing: 10, runSpacing: 10, children: actions),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              if (onDismiss != null) ...[
-                const SizedBox(width: 4),
-                Padding(
-                  // The cross stands on the first line.
-                  padding: EdgeInsets.only(
-                    top: math.max(
+        child: dismiss == null
+            ? card
+            : Stack(
+                children: [
+                  card,
+                  PositionedDirectional(
+                    top: math.max(0, room.top + (line - reach.height) / 2),
+                    end: math.max(
                       0,
-                      room.top +
-                          11 -
-                          RawTapTargets.of(context).sizeOn().height / 2,
+                      (part.direction == TextDirection.ltr
+                              ? room.right
+                              : room.left) -
+                          (reach.width - _cross) / 2,
+                    ),
+                    child: OneIconButton.plain(
+                      style: OneStyle(
+                        minimumSize: const WidgetStatePropertyAll(
+                          Size.square(_cross),
+                        ),
+                        iconSize: const WidgetStatePropertyAll(14.5),
+                        backgroundColor: WidgetStatePropertyAll(
+                          c.ink.withValues(alpha: c.isDark ? 0.14 : 0.05),
+                        ),
+                      ),
+                      icon: const OneIcon(OneIcons.close),
+                      semanticLabel: RawWidgetsLocalizations.of(context)
+                          .closeButtonLabel,
+                      onPressed: dismiss,
                     ),
                   ),
-                  child: OneIconButton.plain(
-                    style: const OneStyle(
-                      minimumSize: WidgetStatePropertyAll(Size(30, 30)),
-                      iconSize: WidgetStatePropertyAll(18),
-                    ),
-                    icon: const OneIcon(OneIcons.close),
-                    semanticLabel: RawWidgetsLocalizations.of(context)
-                        .closeButtonLabel,
-                    onPressed: onDismiss,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
+                ],
+              ),
       ),
     );
   }
+
+  // How wide the round ground of the cross is.
+  static const double _cross = 20;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

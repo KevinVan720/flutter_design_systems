@@ -590,9 +590,9 @@ void main() {
       final page = tester.element(find.text('Place 0'));
       unawaited(
         showOneBottomSheet<void>(
-        context: page,
-        builder: (_) => const SizedBox(height: 200, child: Text('Sort by')),
-      ),
+          context: page,
+          builder: (_) => const SizedBox(height: 200, child: Text('Sort by')),
+        ),
       );
       await wait(tester);
       final sheet = tester.element(find.text('Sort by'));

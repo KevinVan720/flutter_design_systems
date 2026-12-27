@@ -62,14 +62,15 @@ class OneBadge extends StatelessWidget {
       OneTheme.of(context).badgeStyle,
     ], const {});
     final words = label;
+    final strong = MediaQuery.highContrastOf(context);
     final badge = Semantics(
       label: semanticLabel ?? words,
       excludeSemantics: true,
       child: part.surface(
-        _face(part),
+        _face(part, strong),
         washes: false,
         child: words == null
-            ? const SizedBox.square(dimension: 8)
+            ? const SizedBox.square(dimension: 6)
             : ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
                 child: Padding(
@@ -87,7 +88,7 @@ class OneBadge extends StatelessWidget {
                           fontVariations: const [FontVariation.weight(600)],
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
-                        part.ink(_ink(part)),
+                        part.ink(_ink(part, strong)),
                       ),
                     ),
                   ),
@@ -105,17 +106,24 @@ class OneBadge extends StatelessWidget {
     );
   }
 
-  // Red, as a count of what waits is; a tone or [active] gives it another.
-  Color _fill(OnePart part) => active
+  // What waits for the person; a tone or [active] gives it another colour.
+  static const Color _waits = Color(0xFFE65B18);
+
+  // White on it is too faint for someone who asks for more contrast.
+  Color _fill(OnePart part, bool strong) => active
       ? part.accent
       : tone == OneTone.neutral
-      ? part.colors.danger
+      ? strong
+            ? part.colors.danger
+            : _waits
       : tone.of(part.colors);
 
-  OneFace _face(OnePart part) => OneFace(fill: _fill(part), radius: 9);
+  OneFace _face(OnePart part, bool strong) =>
+      OneFace(fill: _fill(part, strong), radius: 9);
 
-  Color _ink(OnePart part) =>
-      active ? part.onAccent : oneOn(part.look.backgroundColor ?? _fill(part));
+  Color _ink(OnePart part, bool strong) => active
+      ? part.onAccent
+      : oneOn(part.look.backgroundColor ?? _fill(part, strong));
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

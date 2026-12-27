@@ -78,8 +78,8 @@ class OneListGroup extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(18, 9, 18, 0),
             child: DefaultTextStyle(
               style: part.theme.textTheme.secondary.copyWith(
-                fontSize: 13,
-                height: 17.5 / 13,
+                fontSize: 12.3,
+                height: 16.5 / 12.3,
               ),
               child: foot,
             ),
@@ -236,11 +236,12 @@ class OnePanel extends StatelessWidget {
   );
 }
 
-/// The line between two rows of a card, as long as their words. Not exported.
+/// The line between two rows of a card, a little longer than their words. Not
+/// exported.
 class OnePanelRule extends StatelessWidget {
-  /// A line as long as the rows' words.
+  /// A line across the card, to 16 from its sides.
   const OnePanelRule({super.key});
 
   @override
-  Widget build(BuildContext context) => const OneDivider(indent: 24);
+  Widget build(BuildContext context) => const OneDivider(indent: 16);
 }

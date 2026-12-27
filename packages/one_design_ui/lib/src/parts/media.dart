@@ -60,7 +60,10 @@ class OneMedia extends StatelessWidget {
     final picture = child;
     final radius =
         part.look.borderRadius?.resolve(part.direction) ??
-        BorderRadius.circular(20 * part.feel.corners!);
+        // As round as a card on the page, less so on a card.
+        BorderRadius.circular(
+          (part.ground.isPage ? 26 : 12) * part.feel.corners!,
+        );
     Widget frame = ColoredBox(
       color: part.look.backgroundColor ?? part.ground.fillColor(c),
       child:

@@ -28,6 +28,9 @@ import 'row_layout.dart';
 /// )
 /// ```
 ///
+/// Over a group of cards on a page, [OneDisclosure.section] is the group's name
+/// and folds all of it.
+///
 /// {@category Containers}
 class OneDisclosure extends StatelessWidget {
   /// A row that says [title] and opens [child].
@@ -44,7 +47,26 @@ class OneDisclosure extends StatelessWidget {
     this.enabled = true,
     this.maintainState = false,
     this.style,
-  });
+  }) : _isSection = false;
+
+  /// The name [title] over a group on a page, which shows and hides [child]:
+  /// cards, as wide as the page.
+  const OneDisclosure.section({
+    super.key,
+    required this.title,
+    required this.child,
+    this.trailing,
+    this.value,
+    this.expanded,
+    this.initiallyExpanded = true,
+    this.onExpansionChanged,
+    this.enabled = true,
+    this.maintainState = false,
+    this.style,
+  }) : leading = null,
+       _isSection = true;
+
+  final bool _isSection;
 
   /// The row's words.
   final Widget title;
@@ -115,18 +137,22 @@ class OneDisclosure extends StatelessWidget {
           ),
         ),
         child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            // Under the row's words.
-            leading == null ? 24 : 72,
-            0,
-            24,
-            16,
-          ),
+          padding: _isSection
+              ? EdgeInsets.zero
+              : EdgeInsetsDirectional.fromSTEB(
+                  // Under the row's words.
+                  leading == null ? 18 : 62.5,
+                  0,
+                  18,
+                  16,
+                ),
           child: DefaultTextStyle(
             style: theme.textTheme.reading.copyWith(
               color: theme.colors.inkSoft,
             ),
-            child: child,
+            child: _isSection
+                ? SizedBox(width: double.infinity, child: child)
+                : child,
           ),
         ),
       ),
@@ -152,21 +178,46 @@ class OneDisclosure extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minWidth: least?.width ?? 0,
-            minHeight: least?.height ?? part.height(52),
+            minHeight: least?.height ?? part.height(_isSection ? 45 : 52),
           ),
           child: Padding(
             padding: part.padding(
-              const EdgeInsets.symmetric(horizontal: 24, vertical: 9),
+              _isSection
+                  ? const EdgeInsetsDirectional.fromSTEB(18, 18, 13, 9)
+                  : EdgeInsetsDirectional.fromSTEB(
+                      leading == null ? 18 : 17,
+                      9,
+                      13,
+                      9,
+                    ),
             ),
             child: IconTheme.merge(
-              data: IconThemeData(color: part.iconInk(quiet), size: 24),
+              data: IconThemeData(color: part.iconInk(c.ink), size: 21),
               child: Row(
                 children: [
                   Expanded(
                     child: OneRowLayout(
-                      lead: leading,
+                      lead: leading == null
+                          ? null
+                          : ConstrainedBox(
+                              constraints: const BoxConstraints(minWidth: 31),
+                              child: Center(
+                                widthFactor: 1,
+                                heightFactor: 1,
+                                child: leading,
+                              ),
+                            ),
+                      gap: 14.5,
                       words: DefaultTextStyle(
-                        style: part.text(type.body, part.ink(c.ink)),
+                        style: part.text(
+                          _isSection
+                              ? type.heading.copyWith(
+                                  fontSize: 14.5,
+                                  height: 19 / 14.5,
+                                )
+                              : type.body,
+                          part.ink(c.ink),
+                        ),
                         child: title,
                       ),
                       end: trailing == null
@@ -186,8 +237,9 @@ class OneDisclosure extends StatelessWidget {
                     ),
                     child: OneIcon(
                       OneIcons.chevronDown,
-                      size: 18,
-                      color: part.isDisabled ? c.inkOff : c.inkMuted,
+                      size: 24,
+                      weight: 1.2,
+                      color: part.isDisabled ? c.inkOff : c.off,
                       applyTextScaling: false,
                     ),
                   ),

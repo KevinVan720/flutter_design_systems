@@ -6,7 +6,6 @@ import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
 import '../face/face.dart';
-import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -247,7 +246,7 @@ class OnePageDots extends StatelessWidget {
     final layers = [style, OneTheme.of(context).pageDotsStyle];
     final change = onPageChanged;
     final reach = change == null
-        ? const Size(18, 24)
+        ? const Size(19.2, 24)
         : RawTapTargets.of(context).sizeOn();
     String label(int index) =>
         pageLabel?.call(index, pageCount) ??
@@ -257,7 +256,7 @@ class OnePageDots extends StatelessWidget {
       constraints: BoxConstraints(
         // The room between two dots is part of them, so that a finger finds
         // them.
-        minWidth: math.max(18, reach.width),
+        minWidth: math.max(19.2, reach.width),
         minHeight: reach.height,
       ),
       child: Center(
@@ -303,14 +302,12 @@ class OnePageDots extends StatelessWidget {
       if (open) WidgetState.selected,
     });
     final c = part.colors;
-    return OneSprung(
-      value: open ? 18 : 6,
-      motion: OneMotion.pill,
-      builder: (context, width, dot) =>
-          SizedBox(width: math.max(6, width), height: 6, child: dot),
-      child: part.surface(
-        OneFace(fill: open ? part.accent : c.off, radius: 3, lineGap: 4),
-      ),
+    final fill = c.ink.withValues(
+      alpha: open ? (c.isDark ? 0.6 : 0.46) : (c.isDark ? 0.26 : 0.16),
+    );
+    return SizedBox.square(
+      dimension: 7.2,
+      child: part.surface(OneFace(fill: fill, radius: 3.6, lineGap: 4)),
     );
   }
 
