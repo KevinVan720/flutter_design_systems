@@ -10,6 +10,7 @@
 - `testLargeParts` reads a slide to confirm with `DesignTapTargetCheck`, `DesignCursorCheck` and
   `DesignDragCursorCheck`, and holds that a press on its track shows. Asks for ui_core 3.17.0.
 - `testLargeParts` reads a board in Arabic: the counts over its columns stand in the reader's digits.
+- `testLargeParts` scrolls a full column of a board: a card on its way out stays inside the column's round corners.
 
 ### Fixed
 
