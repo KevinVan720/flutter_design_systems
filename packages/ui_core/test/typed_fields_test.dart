@@ -102,4 +102,101 @@ void main() {
       expect(code, '1234');
     }, variant: TargetPlatformVariant.all());
   });
+
+  group('RawNumberField', () {
+    late StateSetter update;
+    double? value;
+    Future<void> show(
+      WidgetTester tester, {
+      double step = 1,
+      int? fractionDigits,
+      double? Function(double? next)? takes,
+    }) => tester.pumpWidget(
+      harness(
+        StatefulBuilder(
+          builder: (context, setState) {
+            update = setState;
+            return RawNumberField(
+              value: value,
+              step: step,
+              fractionDigits: fractionDigits,
+              onChanged: (next) =>
+                  setState(() => value = takes == null ? next : takes(next)),
+              fieldBuilder: (_, field) => plainField(
+                controller: field.controller,
+                focusNode: field.focusNode,
+              ),
+              buttonBuilder: (_, _) => const SizedBox.square(dimension: 48),
+            );
+          },
+        ),
+      ),
+    );
+
+    testWidgets('shows every decimal it keeps', (tester) async {
+      for (final (number, digits, text) in [
+        (1.2346, 4, '1.2346'),
+        (1.5, 4, '1.5'),
+        (2.0, 4, '2'),
+        (1.23456, 4, '1.2346'),
+        (0.12345678, 8, '0.12345678'),
+        (1234.5, 2, '1,234.5'),
+        (1.75, 0, '2'),
+      ]) {
+        value = number;
+        await tester.pumpWidget(const SizedBox());
+        await show(tester, fractionDigits: digits);
+        expect(_text(tester), text, reason: '$number in $digits');
+      }
+    });
+
+    testWidgets('a number too large for its step does not throw', (
+      tester,
+    ) async {
+      value = 1;
+      await show(tester, step: 0.01);
+      await tester.enterText(find.byType(EditableText), '123456789012345');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(value, greaterThanOrEqualTo(123456789012345));
+    });
+
+    testWidgets('shows what the app makes of it while it has the focus', (
+      tester,
+    ) async {
+      value = 5;
+      await show(tester, takes: (next) => next! > 6 ? 6 : next);
+      await tester.showKeyboard(find.byType(EditableText));
+      update(() => value = 3);
+      await tester.pump();
+      expect(_text(tester), '3');
+      // Clamped by the app.
+      for (var i = 0; i < 5; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await tester.pump();
+      }
+      expect(_text(tester), '6');
+      // Text the reader is changing stays theirs.
+      await tester.enterText(find.byType(EditableText), '4');
+      update(() => value = 1);
+      await tester.pump();
+      expect(_text(tester), '4');
+    });
+
+    testWidgets('going to another window takes no half typed number', (
+      tester,
+    ) async {
+      value = 5;
+      await show(tester);
+      await tester.enterText(find.byType(EditableText), '1');
+      await _lookAway(tester);
+      expect(value, 5);
+      await tester.enterText(find.byType(EditableText), '12');
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pump();
+      await tester.pump();
+      expect(value, 12);
+    }, variant: TargetPlatformVariant.desktop());
+  });
 }
