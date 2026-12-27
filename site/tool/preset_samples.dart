@@ -34,6 +34,7 @@ String presetSample(String id, Json look, String style, String palette) {
   if (id == 'nothing') return nothingSample(look, style, palette);
   if (id == 'one_ui') return oneSample(style, palette);
   if (id == 'hyper') return hyperSample(style, palette);
+  if (id == 'spectrum') return spectrumSample(look, palette);
   if (id == 'pixel_art') return pixelArtSample(look, style, palette);
   if (id == 'hologram') return hologramSample(look, style, palette);
   if (id == 'polariscope') return polariscopeSample(look, style, palette);
@@ -549,6 +550,23 @@ void main() => runApp(
   HyperApp(
     theme: ${theme('light', accent?.$1)},
     darkTheme: ${theme('dark', accent?.$2)},
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+// Spectrum: a site palette is one of its hues, as the accent.
+String spectrumSample(Json look, String palette) {
+  final first = ((look['paletteOptions'] as List).first as Map)['id'];
+  final given = palette == 'preset' || palette == first
+      ? '()'
+      : '(accent: SpectrumHue.$palette)';
+  return '''import 'package:spectrum_ui/spectrum_ui.dart';
+
+void main() => runApp(
+  SpectrumApp(
+    theme: SpectrumThemeData.light$given,
+    darkTheme: SpectrumThemeData.dark$given,
     home: const Center(child: Text('Hello')),
   ),
 );''';

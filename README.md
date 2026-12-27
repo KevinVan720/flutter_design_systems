@@ -13,6 +13,7 @@ For apps that follow an established design language.
 
 | Look | Package | What it is |
 | --- | --- | --- |
+| Adobe Spectrum | [`spectrum_ui`](packages/spectrum_ui) | Flutter controls after Adobe's Spectrum 2: grey frames round white panels, black headings, pills that decide and boxes that work. Independent, not affiliated with or endorsed by Adobe. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum/) · [pub.dev](https://pub.dev/packages/spectrum_ui) |
 | Fluent | [`fluent2_design_ui`](packages/fluent2_design_ui) | Fluent 2 widgets and themes for Flutter: forms, navigation, data grids and charts in Fluent's colours or your brand's, in light and dark mode, on acrylic with Fluent icons. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/) · [pub.dev](https://pub.dev/packages/fluent2_design_ui) |
 | Frosted Glass | [`frosted_ui`](packages/frosted_ui) | Frosted glass for Flutter: panes rimmed with light stand on a canvas lit by soft washes of colour, and one ink act carries each page, in light and dark mode. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/) · [pub.dev](https://pub.dev/packages/frosted_ui) |
 | HyperOS | [`hyper_design_ui`](packages/hyper_design_ui) | Flutter controls in white groups on pale grey, with one blue, large quiet titles and cards that give way under a finger. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper/) · [pub.dev](https://pub.dev/packages/hyper_design_ui) |
@@ -58,7 +59,7 @@ For apps with a creative or fun theme.
 | Studio | [`studio_ui`](packages/studio_ui) | Flutter controls for audio and media apps, with brushed studio panels, dimmable readouts, faders, transport keys, and coordinated light and dark themes. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/) · [pub.dev](https://pub.dev/packages/studio_ui) |
 | Terminal | [`terminal_ui`](packages/terminal_ui) | Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/) · [pub.dev](https://pub.dev/packages/terminal_ui) |
 
-Thirty looks are built on `ui_core`. The [demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/) shows each one's components side by side, with the Dart code
+Thirty-one looks are built on `ui_core`. The [demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/) shows each one's components side by side, with the Dart code
 behind them, and runs [Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/), a team planner, in every look.
 
 Fluent, IBM Carbon, Liquid Glass and Material 3 Expressive are independent Flutter implementations, not affiliated with

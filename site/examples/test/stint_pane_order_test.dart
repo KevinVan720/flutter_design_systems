@@ -40,7 +40,7 @@ List<String> runsOf(List<String> panes) {
 /// Where a stop stands: the app's bars and sidebar (null) or a pane.
 String paneOf(FocusNode node) => StintPane.of(node.context!)?.name ?? 'chrome';
 
-const paneOrder = ['chrome', 'body', 'list', 'detail'];
+const paneOrder = ['chrome', 'body', 'list', 'detail', 'side'];
 
 void main() {
   for (final look in looks) {

@@ -19,7 +19,7 @@ final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
     .cast<String>();
 
 // The name stands across the window's top, over the panes, not beside them.
-const across = {'civic', 'retro_desktop', 'terminal'};
+const across = {'civic', 'retro_desktop', 'spectrum', 'terminal'};
 
 typedef _Line = ({String text, Rect rect, double base, double size});
 
