@@ -1,6 +1,8 @@
 /// A board: columns of the app's own cards, moved from one to another.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -318,7 +320,19 @@ class _Bay extends StatelessWidget {
               ),
             ),
           ),
-          Expanded(child: child),
+          Expanded(
+            // A drawer that scrolls out goes round the bay's corners, inside its
+            // edge.
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 1),
+              child: ClipRRect(
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(math.max(0, theme.radiusTrough - 1)),
+                ),
+                child: child,
+              ),
+            ),
+          ),
         ],
       ),
     );
