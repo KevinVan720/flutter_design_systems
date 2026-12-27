@@ -134,24 +134,26 @@ class _Playing extends StatelessWidget {
                   if (shown != null) w.text(shown.title) else w.noTimerTasks,
                   if (spent != null) w.spentOfEstimate(spent.spent, spent.estimate),
                 ].join(w.listSeparator),
-                excludeSemantics: true,
                 mouseCursor: SystemMouseCursors.click,
                 builder: (context, states, _) => Opacity(
                   opacity: states.contains(WidgetState.pressed) ? .5 : 1,
                   child: Row(
                     spacing: 9,
                     children: [
-                      if (shown != null) kit.projectMark(context, shown.project, small: true),
+                      if (shown != null) ExcludeSemantics(child: kit.projectMark(context, shown.project, small: true)),
                       Expanded(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              shown == null ? w.noTimerTasks : w.text(shown.title),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 14, height: 18 / 14, fontWeight: FontWeight.w600),
+                            // Said with the button's name; the clock is heard after it.
+                            ExcludeSemantics(
+                              child: Text(
+                                shown == null ? w.noTimerTasks : w.text(shown.title),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 14, height: 18 / 14, fontWeight: FontWeight.w600),
+                              ),
                             ),
                             Row(
                               spacing: 6,

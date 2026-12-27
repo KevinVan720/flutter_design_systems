@@ -109,18 +109,20 @@ class _Plan extends StatelessWidget {
       onReorder: c.movePlan,
       itemBuilder: (context, task, grabber) {
         void check() => c.changeTasks([task.id], done: !task.done);
-        return Semantics(
-          checked: task.done,
-          child: GlassListRow(
-            key: ValueKey('plan-${task.id}'),
-            leading: ExcludeSemantics(
-              child: GlassCheckCircle(value: task.done, style: GlassCheckCircleStyle.completion, onChanged: (_) => check()),
+        return MergeSemantics(
+          child: Semantics(
+            checked: task.done,
+            child: GlassListRow(
+              key: ValueKey('plan-${task.id}'),
+              leading: ExcludeSemantics(
+                child: GlassCheckCircle(value: task.done, style: GlassCheckCircleStyle.completion, onChanged: (_) => check()),
+              ),
+              title: Text(w.text(task.title), style: task.done ? TextStyle(color: muted) : null),
+              subtitle: Text(c.projectName(task.project)),
+              onTap: check,
+              // A touch on the grabber alone is not one on the row.
+              trailing: GestureDetector(excludeFromSemantics: true, onTap: () {}, child: grabber),
             ),
-            title: Text(w.text(task.title), style: task.done ? TextStyle(color: muted) : null),
-            subtitle: Text(c.projectName(task.project)),
-            onTap: check,
-            // A touch on the grabber alone is not one on the row.
-            trailing: GestureDetector(excludeFromSemantics: true, onTap: () {}, child: grabber),
           ),
         );
       },

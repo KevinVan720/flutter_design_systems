@@ -71,8 +71,9 @@ class _SheetState extends State<_Sheet> {
     builder: (context, _) => GlassSheet(
       open: _begun && widget.animation.status.isForwardOrCompleted,
       onOpenChanged: (open) {
-        // Not once more while it goes already: that would close the page under it.
-        if (!open && widget.animation.status.isForwardOrCompleted) Navigator.maybePop(context);
+        // Not once more while it goes already: that would close the page under it. And at once, without asking: the sheet itself holds back a
+        // question, and would ask again.
+        if (!open && widget.animation.status.isForwardOrCompleted) Navigator.pop(context);
       },
       card: _mac(context) ? const Size(440, 640) : const Size(580, 660),
       grouped: true,

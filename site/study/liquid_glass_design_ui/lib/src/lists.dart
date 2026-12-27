@@ -68,6 +68,24 @@ class _Row extends StatelessWidget implements _Bleeds {
   }
 }
 
+/// What stands at a row's end, under each other; large text sets it on a line of its own under the row's words.
+class _Ends extends StatelessWidget {
+  const _Ends(this.parts);
+
+  final List<Widget> parts;
+
+  @override
+  Widget build(BuildContext context) => largeText(context)
+      ? Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: parts)
+      : Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          spacing: 4,
+          // One alone keeps to the line of the row's name.
+          children: [...parts, if (parts.length == 1) const SizedBox(height: 18)],
+        );
+}
+
 /// Rows that come and go: in a section they are its rows.
 class _Rows<T> extends StatelessWidget implements _HasRows {
   const _Rows(this.items, {required this.keyOf, required this.builder});

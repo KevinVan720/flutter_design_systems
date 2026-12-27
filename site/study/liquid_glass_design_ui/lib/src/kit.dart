@@ -196,7 +196,7 @@ class _GlassKit extends StudioKit {
 
   /// A chat's time stands on the line of its name whether or not there is something under it.
   @override
-  Widget ends(List<Widget> parts) => super.ends([...parts, if (parts.length == 1) const SizedBox(height: 18)]);
+  Widget ends(List<Widget> parts) => _Ends(parts);
 
   @override
   Widget row(
