@@ -4,6 +4,8 @@
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- A screen reader hears the count on a place in a `HyperScaffold`: "Today, 3". It heard the name alone.
+  `HyperDestination.badgeLabel` says the count in words.
 
 ## 0.2.0
 
