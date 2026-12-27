@@ -1,168 +1,195 @@
 part of '../stint_one_design.dart';
 
 extension _Time on _WorkspaceState {
-  Widget time() => screen(
-    title: w.time,
-    largeTitle: w.duration(c.totalMinutes(c.week)),
-    subtitle: w.toTarget(c.totalMinutes(c.week), c.settings.weekTarget),
-    actions: [
-      OneTooltip(
-        message: w.addEntry,
-        child: OneIconButton.plain(
-          icon: const OneIcon(OneIcons.timer),
-          semanticLabel: w.addEntry,
-          onPressed: addTime,
+  /// The week: what it comes to, large, and the entries it comes from.
+  Widget time() {
+    final ready = c.state == DataState.ready;
+    final total = ready ? c.totalMinutes(c.week) : 0;
+    final target = c.settings.weekTarget;
+    final views = Builder(
+      builder: (context) => kit.views(
+        context,
+        StudioViews(
+          label: w.time,
+          names: [for (final view in TimeView.values) w.timeView(view)],
+          open: c.timeView.index,
+          onChanged: (i) => c.showTime(TimeView.values[i]),
         ),
+        wide: true,
       ),
-    ],
-    slivers: (width) => [
-      SliverToBoxAdapter(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: _reading),
-                child: Column(
-                  children: [
-                    OneTabBar(
-                      semanticLabel: w.time,
-                      expand: true,
-                      tabs: [
-                        for (final view in TimeView.values)
-                          OneTab(label: w.timeView(view)),
-                      ],
-                      selectedIndex: c.timeView.index,
-                      onChanged: (i) => c.showTime(TimeView.values[i]),
-                    ),
-                    const SizedBox(height: 8),
-                    _weekSwitch(),
-                    const SizedBox(height: 8),
-                  ],
-                ),
-              ),
-            ),
-            dataBody(
-              () => switch (c.timeView) {
-                TimeView.report => _report(width),
-                TimeView.timesheet when width >= 760 * em => Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: _gap,
-                  children: [
-                    Expanded(child: _logged()),
-                    Expanded(child: _entryDays(all: true)),
-                  ],
-                ),
-                TimeView.timesheet => Column(
+    );
+    final report = c.timeView == TimeView.report;
+    final both = wide && !largeText(context) && !report && ready;
+    return _Page(
+      title: w.time,
+      answer: ready ? Text(w.duration(total)) : null,
+      under: ready ? Text(w.toTarget(total, target)) : null,
+      acts: [?searchAct, _begins(w.addEntry, addTime)],
+      views: views,
+      body: WhenReady(
+        this,
+        builder: (_) => both
+            ? kit.beside(
+                const Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: _gap,
-                  children: [_logged(), _entryDays(all: false)],
+                  children: [_WeekLine(), _WeekTotal(named: true)],
                 ),
-              },
-            ),
-          ],
-        ),
+                const _EntryDays(),
+                shares: (2, 3),
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const _WeekLine(),
+                  if (report)
+                    WeekReport(c.week, wide: wide)
+                  else ...[
+                    _WeekTotal(named: !_Page.isTall(context)),
+                    const SizedBox(height: 20),
+                    const _EntryDays(),
+                  ],
+                ],
+              ),
       ),
-    ],
-  );
-
-  Widget _weekSwitch() {
-    final range = w.weekRange(c.week);
-    return Row(
-      children: [
-        OneIconButton.plain(
-          icon: const OneIcon(OneIcons.back),
-          semanticLabel: w.previousWeek,
-          onPressed: () => c.shiftWeek(-1),
-        ),
-        Expanded(
-          child: Semantics(
-            label: range,
-            excludeSemantics: true,
-            child: LayoutBuilder(
-              builder: (ctx, box) {
-                final style = theme.textTheme.bodyStrong;
-                return Text(
-                  textWidth(ctx, range, style) <= box.maxWidth
-                      ? range
-                      : w.weekRange(c.week, compact: true),
-                  style: style,
-                  textAlign: TextAlign.center,
-                );
-              },
-            ),
-          ),
-        ),
-        OneIconButton.plain(
-          icon: const OneIcon(OneIcons.forward),
-          semanticLabel: w.nextWeek,
-          onPressed: () => c.shiftWeek(1),
-        ),
-      ],
     );
   }
+}
 
-  /// The week's hours, day by day.
-  Widget _logged() {
-    final type = theme.textTheme;
-    return OneCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+/// The week in view, and the ways to the one before and the one after.
+class _WeekLine extends StatelessWidget {
+  const _WeekLine();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 18, bottom: 4),
+      child: Row(
         children: [
-          Text(w.logged, style: type.secondary),
-          Text(w.duration(c.totalMinutes(c.week)), style: type.headline),
-          // An empty week has nothing to draw; the days beside it say so.
-          if (c.entriesFor(c.week).isNotEmpty) ...[
-            const SizedBox(height: 22),
-            _weekBars(c.week),
-          ],
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                w.weekRange(c.week),
+                style: context.look.textTheme.title,
+              ),
+            ),
+          ),
+          _Tool(
+            OneIcons.chevronStart,
+            label: w.previousWeek,
+            onPressed: () => c.shiftWeek(-1),
+          ),
+          _Tool(
+            OneIcons.chevronEnd,
+            label: w.nextWeek,
+            onPressed: () => c.shiftWeek(1),
+          ),
         ],
       ),
     );
   }
+}
 
-  /// The week's entries, a row that folds out for each day worked.
-  Widget _entryDays({required bool all}) {
+/// Each day's hours as a bar. [named], it says what they come to, where the page
+/// doesn't.
+class _WeekTotal extends StatelessWidget {
+  const _WeekTotal({required this.named});
+
+  final bool named;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, type = context.look.textTheme;
+    final week = c.week, total = c.totalMinutes(week);
+    final target = c.settings.weekTarget;
+    return OneCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (named) ...[
+            MergeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(w.weekTotal, style: context.kit.text(context).heading),
+                  const SizedBox(height: 2),
+                  Text(w.duration(total), style: type.largeTitle),
+                ],
+              ),
+            ),
+            Facts([w.ofTarget(total, target), w.toTarget(total, target)]),
+            const SizedBox(height: 22),
+          ],
+          _Days(
+            label: w.logged,
+            height: 120,
+            names: [
+              for (var i = 0; i < 7; i++) w.weekdayNarrow(addDays(week, i)),
+            ],
+            said: [for (var i = 0; i < 7; i++) w.weekday(addDays(week, i))],
+            minutes: c.dailyMinutes(week),
+            today: week == mondayOf(studyToday) ? studyToday.weekday - 1 : -1,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The week's entries, each day with its hours, its lines unfolding under it.
+class _EntryDays extends StatelessWidget {
+  const _EntryDays();
+
+  @override
+  Widget build(BuildContext context) {
+    final kit = context.kit, c = context.crew.c, w = c.words;
     final week = c.week, entries = c.entriesFor(week);
     if (entries.isEmpty) {
-      return OneStatusView(icon: OneIcons.clock, title: Text(w.noEntries));
+      return kit.empty(context, title: w.noEntries, sign: StudioSign.time);
     }
-    String logged(DateTime day) =>
-        w.duration(c.dailyMinutes(week)[day.weekday - 1]);
+    final large = largeText(context), daily = c.dailyMinutes(week);
+    final quiet = kit.text(context).small;
     return OneAccordion<DateTime>(
-      expanded: c.openDays(week, all: all),
+      expanded: c.openDays(week, all: !context.isPhone),
       onExpansionChanged: (days) => c.unfoldDays(week, days),
       children: [
         for (final day in c.daysWorked(week))
           OneDisclosure(
             value: day,
-            // Large text gives a day's length its own line.
+            // Large text gives a day's length a line of its own.
             title: Text(
               large
-                  ? '${w.dayHeading(day)}\n${logged(day)}'
+                  ? '${w.dayHeading(day)}\n${w.duration(daily[day.weekday - 1])}'
                   : w.dayHeading(day),
             ),
             trailing: large
                 ? null
-                : Text(logged(day), style: theme.textTheme.secondary),
+                : Text(w.duration(daily[day.weekday - 1]), style: quiet),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final e in entries.where((e) => e.date == day))
+                for (final entry in entries.where((e) => e.date == day))
                   OneListTile(
-                    // Under the day's own words and its hours.
-                    style: OneStyle(
-                      minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
+                    style: const OneStyle(
                       padding: WidgetStatePropertyAll(
-                        EdgeInsetsDirectional.fromSTEB(0, 5, large ? 0 : 26, 5),
+                        EdgeInsetsDirectional.fromSTEB(0, 7, 28, 7),
                       ),
                     ),
-                    title: Text(w.text(e.note), style: theme.textTheme.reading),
-                    subtitle: Text(
-                      '${w.timeRange(e)}${w.dot}${c.projectName(e.project)}'
-                      '${large ? '\n${w.duration(e.end - e.start)}' : ''}',
+                    leading: kit.projectMark(
+                      context,
+                      entry.project,
+                      small: true,
                     ),
-                    trailing: large ? null : Text(w.duration(e.end - e.start)),
+                    title: Text(w.text(entry.note)),
+                    subtitle: Facts([
+                      w.timeRange(entry),
+                      c.projectName(entry.project),
+                      if (large) w.duration(entry.end - entry.start),
+                    ]),
+                    trailing: large
+                        ? null
+                        : Text(w.duration(entry.end - entry.start)),
                   ),
               ],
             ),
@@ -170,85 +197,4 @@ extension _Time on _WorkspaceState {
       ],
     );
   }
-
-  Future<void> addTime() async {
-    final entry = GlobalKey<_EntryFormState>();
-    final saved = await raise(
-      title: w.addEntry,
-      builder: (_) => _EntryForm(c, key: entry),
-      action: w.addEntry,
-      onAction: () => entry.currentState?.add() ?? false,
-    );
-    if (saved == true && mounted) showOneToast(context, Text(w.entrySaved));
-  }
-}
-
-class _EntryForm extends StatefulWidget {
-  const _EntryForm(this.model, {super.key});
-  final StintController model;
-  @override
-  State<_EntryForm> createState() => _EntryFormState();
-}
-
-class _EntryFormState extends State<_EntryForm> {
-  late final d = EntryDraft(
-    widget.model.week == mondayOf(studyToday) ? studyToday : widget.model.week,
-  );
-
-  @override
-  void dispose() {
-    d.dispose();
-    super.dispose();
-  }
-
-  /// Adds the entry when it is whole; else its errors show.
-  bool add() => widget.model.addEntry(d);
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: d,
-    builder: (ctx, _) {
-      final c = widget.model, w = c.words;
-      final errors = d.submitted ? d.errors(w) : const <String, String>{};
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: _gap,
-        children: [
-          OneDateTimePicker(
-            labelText: w.starts,
-            value: d.startsAt,
-            firstDate: DateTime(2020),
-            lastDate: DateTime(2040, 12, 31),
-            currentDate: studyToday,
-            errorText: errors['start'],
-            onChanged: d.setStart,
-          ),
-          OneTimeField(
-            labelText: w.ends,
-            value: OneTimeOfDay(hour: d.end ~/ 60, minute: d.end % 60),
-            errorText: errors['end'],
-            onChanged: (v) {
-              if (v != null) d.update(() => d.end = v.hour * 60 + v.minute);
-            },
-          ),
-          OneSelect<String>(
-            labelText: w.project,
-            value: d.project,
-            items: [
-              for (final p in projects)
-                OneSelectItem(value: p.id, label: w.text(p.name)),
-            ],
-            onChanged: (v) => d.update(() => d.project = v),
-          ),
-          OneTextField(
-            labelText: w.note,
-            hintText: w.noteHint,
-            errorText: errors['note'],
-            onChanged: (v) => d.update(() => d.note = v),
-          ),
-        ],
-      );
-    },
-  );
 }

@@ -6,6 +6,7 @@ const sharedPages = {
   'frosted',
   'minimal',
   'nothing',
+  'one_ui',
   'spectrum',
   'terminal',
 };
