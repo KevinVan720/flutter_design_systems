@@ -34,7 +34,7 @@ dependencies:
   material_expressive_ui: ^5.5.0
   minimal_ui: ^5.5.0
   neumorphism_ui: ^5.8.0
-  northern_lights_ui: ^0.1.0
+  northern_lights_ui: ^0.2.0
   retro_desktop_ui: ^5.7.0
   sketch_ui: ^5.5.0
   streamline_ui: ^5.4.0

@@ -19,8 +19,33 @@ const view = [
 final first = DateTime(2020), last = DateTime(2032);
 final today = DateTime(2026, 6, 16);
 
+/// A part with a controller made for it and disposed with it.
+class _Owned<C extends ChangeNotifier> extends StatefulWidget {
+  const _Owned({required this.create, required this.builder});
+
+  final C Function() create;
+  final Widget Function(C controller) builder;
+
+  @override
+  State<_Owned<C>> createState() => _OwnedState<C>();
+}
+
+class _OwnedState<C extends ChangeNotifier> extends State<_Owned<C>> {
+  late final C _controller = widget.create();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_controller);
+}
+
 /// Each part by its name, as an app writes it.
 final Map<String, Widget Function()> everyPart = {
+  ..._largeParts,
   'buttons': () => const Wrap(
     spacing: 8,
     runSpacing: 8,
@@ -457,5 +482,99 @@ final Map<String, void Function(BuildContext context)> everyOpened = {
       AuroraSheetAction('Open', onPressed: none),
       AuroraSheetAction('Delete', onPressed: none, isDestructiveAction: true),
     ],
+  ),
+};
+
+Widget _picture(BuildContext context) =>
+    const ColoredBox(color: Color(0xFFB05A3C));
+
+const _pictures = [
+  RawViewerImage.builder(
+    _picture,
+    size: Size(1200, 800),
+    title: 'The old studio',
+  ),
+  RawViewerImage.builder(
+    _picture,
+    size: Size(1200, 800),
+    title: 'The new studio',
+  ),
+];
+
+// The parts that hold a piece of work: the large ones.
+final Map<String, Widget Function()> _largeParts = {
+  'slide to confirm': () =>
+      const AuroraSlideToConfirm(label: 'Slide to pay', onConfirm: none),
+  'hold to confirm': () => const AuroraHoldToConfirm(
+    label: 'Hold to delete',
+    isDestructiveAction: true,
+    onConfirm: none,
+  ),
+  'mentions': () => _Owned<RawMentionsController>(
+    create: () => RawMentionsController(
+      text: '@Ana Lee can look at it',
+      mentions: const [RawMention(start: 0, text: '@Ana Lee')],
+    ),
+    builder: (note) => AuroraMentions(
+      triggers: const [
+        RawMentionTrigger(
+          '@',
+          label: 'People',
+          options: [RawMentionOption('@Ana Lee')],
+        ),
+      ],
+      child: AuroraTextField(labelText: 'Comment', controller: note),
+    ),
+  ),
+  'suggested text': () => _Owned<TextEditingController>(
+    create: () => TextEditingController(text: 'Thank you'),
+    builder: (reply) => AuroraTextField(
+      labelText: 'Reply',
+      controller: reply,
+      suggestion: ' for the photos.',
+    ),
+  ),
+  'small picture': () => const SizedBox(
+    width: 160,
+    height: 110,
+    child: AuroraThumbnail(images: _pictures, index: 0),
+  ),
+  'board': () => SizedBox(
+    height: 420,
+    child: AuroraBoard<String>(
+      columns: const [
+        RawBoardColumn(
+          id: 'todo',
+          label: 'To do',
+          items: ['Write the text', 'Book a room'],
+        ),
+        RawBoardColumn(id: 'done', label: 'Done', items: ['Order paper']),
+      ],
+      labelOf: (item) => item,
+      onMove: (move) {},
+      itemBuilder: (context, item) => Text(item),
+    ),
+  ),
+  'data table with more': () => _Owned<AuroraDataTableController<String>>(
+    create: () => AuroraDataTableController(
+      rows: const ['Ink', 'Paper'],
+      rowKey: (item) => item,
+      columns: const [AuroraDataColumn(id: 'item', label: 'Item')],
+    )..toggleExpanded('Ink'),
+    builder: (stock) => AuroraDataTable(
+      controller: stock,
+      cellBuilder: (context, item, column) => Text(item),
+      detailBuilder: (context, item) => Text('$item is on its way.'),
+    ),
+  ),
+  'meter of parts': () => const AuroraMeter.parts(
+    [
+      RawMeterPart('Photos', 84),
+      RawMeterPart('Videos', 61),
+      RawMeterPart('Other', 9),
+    ],
+    total: 256,
+    freeLabel: 'Free',
+    semanticLabel: 'Storage',
   ),
 };

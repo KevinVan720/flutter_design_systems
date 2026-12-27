@@ -4,6 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../icons/icons.dart';
+import '../light/face.dart';
+import '../light/surface.dart';
 import '../light/touch.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -25,7 +28,8 @@ typedef AuroraDataTableController<R> = RawDataTableController<R>;
 /// A table that sorts by its headings and whose rows can be chosen.
 ///
 /// The rows are grey, chosen ones a step brighter; the light is only in their
-/// boxes. Where the columns have no room, the table goes sideways.
+/// boxes. A row with something inside ([detailBuilder]) opens below it. Where the
+/// columns have no room, the table goes sideways.
 ///
 /// ```dart
 /// AuroraDataTable<Item>(
@@ -46,6 +50,7 @@ class AuroraDataTable<R> extends StatelessWidget {
     required this.cellBuilder,
     this.selectable = true,
     this.onActivate,
+    this.detailBuilder,
     this.flexOf,
     this.selectAllLabel,
     this.style,
@@ -64,6 +69,11 @@ class AuroraDataTable<R> extends StatelessWidget {
   /// Called with a row that is opened: by Enter, or a double tap.
   final ValueChanged<R>? onActivate;
 
+  /// What is inside a row; null for a row with nothing inside. The arrow at the
+  /// row's start, or the right and left arrow keys, open it below the row. The
+  /// [controller] knows which rows are open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
+
   /// A column's share of the width; 1 for each when null.
   final int Function(AuroraDataColumn<R> column)? flexOf;
 
@@ -75,7 +85,11 @@ class AuroraDataTable<R> extends StatelessWidget {
   /// light, the cells' words and padding, and the cursor.
   final AuroraStyle? style;
 
-  static const double _box = 40;
+  static const double _box = 44, _arrow = 40;
+
+  // What stands before the first column.
+  double get _before =>
+      (selectable ? _box : 0) + (detailBuilder == null ? 0 : _arrow);
 
   int _flex(AuroraDataColumn<R> column) => flexOf?.call(column) ?? 1;
 
@@ -99,7 +113,7 @@ class AuroraDataTable<R> extends StatelessWidget {
       least = math.max(least, need * all / _flex(column));
     }
     painter.dispose();
-    return least + (selectable ? _box : 0);
+    return least + _before;
   }
 
   Widget _across(List<Widget> cells) => Row(
@@ -118,7 +132,7 @@ class AuroraDataTable<R> extends StatelessWidget {
       fontVariations: const [FontVariation.weight(500)],
     );
     // Tab goes through the box and the headings, then the rows.
-    final table = FocusTraversalGroup(
+    Widget table({double? inView}) => FocusTraversalGroup(
       policy: WidgetOrderTraversalPolicy(
         requestFocusCallback: FocusTraversalGroup.maybeOf(context)
             ?.requestFocusCallback,
@@ -129,6 +143,14 @@ class AuroraDataTable<R> extends StatelessWidget {
           controller: controller,
           selectable: selectable,
           onActivate: onActivate,
+          detailBuilder: detailBuilder,
+          viewportWidth: inView,
+          motion: const RawMotion.timed(
+            duration: Duration(milliseconds: 200),
+            curve: Cubic(0.2, 0.7, 0.2, 1),
+          ),
+          detailRowBuilder: (context, row, detail, animation) =>
+              _detail(context, layers, detail, animation),
           mouseCursor: AuroraPart.cursor(layers),
           headerRowBuilder: (context, cells) => DecoratedBox(
             decoration: BoxDecoration(
@@ -136,6 +158,7 @@ class AuroraDataTable<R> extends StatelessWidget {
             ),
             child: Row(
               children: [
+                if (detailBuilder != null) const SizedBox(width: _arrow),
                 if (selectable)
                   SizedBox(
                     width: _box,
@@ -205,6 +228,17 @@ class AuroraDataTable<R> extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
+                        if (detailBuilder != null)
+                          SizedBox(
+                            width: _arrow,
+                            child: switch (row.toggleExpanded) {
+                              null => null,
+                              final toggle => _RowArrow(
+                                isOpen: row.isExpanded,
+                                onTap: toggle,
+                              ),
+                            },
+                          ),
                         if (selectable)
                           SizedBox(
                             width: _box,
@@ -237,12 +271,47 @@ class AuroraDataTable<R> extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final least = _least(context, head);
-        if (box.maxWidth >= least) return table;
+        if (box.maxWidth >= least) return table();
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: SizedBox(width: least, child: table),
+          child: SizedBox(
+            width: least,
+            child: table(inView: box.maxWidth),
+          ),
         );
       },
+    );
+  }
+
+  // What is inside a row lies in a well under it, from the row's words on.
+  Widget _detail(
+    BuildContext context,
+    List<AuroraStyle?> layers,
+    Widget detail,
+    Animation<double> animation,
+  ) {
+    final part = AuroraPart(context, layers, const {});
+    final c = part.colors;
+    return SizeTransition(
+      sizeFactor: animation,
+      alignment: Alignment.topCenter,
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(start: _before, top: 3, bottom: 6),
+        child: AuroraSurface(
+          effects: part.effects,
+          face: AuroraFace(fill: c.tray, hairline: 0.06, radius: 11, reach: 0),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+            child: SizedBox(
+              width: double.infinity,
+              child: DefaultTextStyle(
+                style: part.text(part.theme.textTheme.body, part.ink(c.ink)),
+                child: detail,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -310,8 +379,80 @@ class AuroraDataTable<R> extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
+      ..add(ObjectFlagProperty.has('detailBuilder', detailBuilder))
       ..add(
         DiagnosticsProperty<AuroraStyle>('style', style, defaultValue: null),
       );
+  }
+}
+
+// The arrow at a row's start, which turns down as the row opens: a grey piece
+// under a pointer, no light. The row says whether it is open, and opens by the
+// arrow keys.
+class _RowArrow extends StatefulWidget {
+  const _RowArrow({required this.isOpen, required this.onTap});
+
+  final bool isOpen;
+  final VoidCallback onTap;
+
+  @override
+  State<_RowArrow> createState() => _RowArrowState();
+}
+
+class _RowArrowState extends State<_RowArrow> {
+  bool _over = false, _down = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AuroraTheme.of(context).colors;
+    final turn = Directionality.of(context) == TextDirection.rtl ? -0.25 : 0.25;
+    return ExcludeSemantics(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _over = true),
+        onExit: (_) => setState(() => _over = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => setState(() => _down = true),
+          onTapUp: (_) => setState(() => _down = false),
+          onTapCancel: () => setState(() => _down = false),
+          onTap: widget.onTap,
+          child: SizedBox(
+            height: 44,
+            child: Center(
+              child: AuroraSurface(
+                face: AuroraFace(
+                  fill: _down ? c.chosen : c.raisedOver,
+                  radius: 13,
+                  reach: 0,
+                  opacity: _over || _down ? 1 : 0,
+                ),
+                child: SizedBox.square(
+                  dimension: 26,
+                  child: AnimatedRotation(
+                    turns: widget.isOpen ? turn : 0,
+                    duration: RawMotion.durationOf(
+                      const RawMotion.timed(
+                        duration: Duration(milliseconds: 180),
+                      ),
+                      mode: RawMotionScope.of(context),
+                    ),
+                    curve: Curves.easeOutCubic,
+                    child: AuroraIcon(
+                      AuroraIcons.chevronEnd,
+                      size: MediaQuery.textScalerOf(context)
+                          .scale(16)
+                          .clamp(16, 23),
+                      applyTextScaling: false,
+                      color: c.inkMuted,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
