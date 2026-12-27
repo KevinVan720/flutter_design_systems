@@ -61,7 +61,10 @@ void checkContainers({
                 ),
               ),
             );
-            await tester.pumpAndSettle();
+            // The mark of an agent at work turns for as long as it works.
+            for (var i = 0; i < 20; i++) {
+              await tester.pump(const Duration(milliseconds: 50));
+            }
             for (final element
                 in find.byWidgetPredicate((w) => kind(w) != null).evaluate()) {
               final widget = element.widget, name = kind(widget)!;

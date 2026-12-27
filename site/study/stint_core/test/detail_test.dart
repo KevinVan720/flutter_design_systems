@@ -17,7 +17,11 @@ void main() {
       'on it', () async {
     await c.refresh();
     for (final t in c.data.tasks) {
-      expect(team.any((p) => p.id == t.createdBy), isTrue, reason: t.id);
+      expect(
+        team.any((p) => p.id == t.createdBy) || agentOf(t.createdBy) != null,
+        isTrue,
+        reason: t.id,
+      );
       expect(t.created.isAfter(t.edited), isFalse, reason: t.id);
       expect(t.edited.isAfter(studyMorning), isFalse, reason: t.id);
     }

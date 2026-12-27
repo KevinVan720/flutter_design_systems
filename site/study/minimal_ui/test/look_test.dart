@@ -1,0 +1,100 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:minimal_ui/minimal_ui.dart';
+import 'package:stint_core/stint_core.dart';
+import 'package:stint_minimal/design/theme.dart';
+import 'package:stint_minimal/fonts.dart';
+import 'package:stint_minimal/stint_minimal.dart';
+
+import '../../stint_core/test/support/screen.dart';
+
+// What is Minimal's own on the pages: one sheet whose lines begin on one edge,
+// and the styles it can wear.
+void main() {
+  const w = StintWords();
+  final studio = StudioTester(
+    (launch, repository) =>
+        StintMinimal(launch: launch, repository: repository),
+    loadFonts: loadMinimalSiteFonts,
+  );
+
+  for (final style in siteStyles.keys) {
+    testWidgets('every page fits in $style', (tester) async {
+      for (final width in [402.0, 1440.0]) {
+        for (final page in [
+          'today',
+          'tasks',
+          'tasks&layout=list',
+          'detail',
+          'time',
+          'report',
+          'projects',
+          'team',
+          'project&id=guide',
+          'chats',
+          'chat&id=tally',
+          'chat&id=new',
+          'settings',
+        ]) {
+          await studio.open(tester, 'page=$page&preset=$style', width: width);
+          fits(tester, '$page in $style at ${width.round()}');
+        }
+      }
+    });
+  }
+
+  testWidgets('a page begins where its title does', (tester) async {
+    for (final width in [1440.0, 1920.0]) {
+      for (final (page, title, edge) in [
+        ('today', w.today, find.text(w.greeting)),
+        ('time', w.time, find.text(w.timeView(TimeView.timesheet))),
+        ('projects', w.projects, find.text(w.name)),
+        ('team', w.projects, find.text(w.people.toUpperCase())),
+        ('tasks', w.tasks, find.byType(MinimalSegmentedButton<Arrangement>)),
+        (
+          'tasks&layout=list',
+          w.tasks,
+          find.byType(MinimalSegmentedButton<Arrangement>),
+        ),
+      ]) {
+        await studio.open(tester, 'page=$page', width: width);
+        final head = find.descendant(
+          of: find.byType(MinimalAppBar),
+          matching: find.byWidgetPredicate(
+            (v) => v is RichText && v.text.toPlainText().startsWith(title),
+          ),
+        );
+        expect(
+          tester.getRect(edge).left,
+          tester.getRect(head).left,
+          reason: '$page at $width',
+        );
+      }
+    }
+  });
+
+  testWidgets('a sheet is round at every corner', (tester) async {
+    for (final width in [402.0, 1440.0]) {
+      await studio.open(tester, 'page=time', width: width);
+      await press(tester, w.addEntry);
+      final sheet = tester.widget<MinimalBottomSheet>(
+        find.byType(MinimalBottomSheet),
+      );
+      expect(sheet.floating, isTrue, reason: 'at $width');
+    }
+  });
+
+  testWidgets('only an answer that waits for Maya is in the accent', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=today', width: 1440, height: 1600);
+    final accent = [
+      for (final button in tester.widgetList<MinimalButton>(
+        find.byType(MinimalButton),
+      ))
+        if (button.variant == MinimalButtonVariant.primary)
+          (button.child as Text).data,
+    ];
+    expect(accent, [w.sendNow, w.keep, w.saveBoth]);
+  });
+}

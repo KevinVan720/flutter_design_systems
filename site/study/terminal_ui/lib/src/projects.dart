@@ -1,485 +1,236 @@
 part of '../stint_terminal.dart';
 
-extension _Projects on _ConsoleState {
-  /// Projects: the projects by client and, side by side on a wide window,
-  /// the one open; or the team.
-  Widget projectsPlace() => NavigatorPopHandler<void>(
-    onPopWithResult: (_) => projectNavigator.currentState?.maybePop(),
-    child: Semantics(
-      explicitChildNodes: true,
-      child: Navigator(
-        key: projectNavigator,
-        onGenerateRoute: (_) => PageRouteBuilder<void>(
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-          pageBuilder: (ctx, _, _) => ListenableBuilder(
-            listenable: c,
-            builder: (ctx, _) => LayoutBuilder(
-              builder: (_, panes) {
-                if (c.projectView == ProjectView.team) {
-                  return _teamPage(panes.maxWidth);
-                }
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
-                return RawListDetail<String>(
-                  sideBySide: sideBySide,
-                  selectedItem: c.openedProject,
-                  onSelectedItemChanged: (id) {
-                    if (id == null) c.openProject(null);
-                  },
-                  listWidth: 400,
-                  listBuilder: (_) => _listPane(
-                    sideBySide,
-                    sideBySide
-                        ? StintPane.list(child: _projectList(tree: true))
-                        : _projectList(tree: false),
-                  ),
-                  detailRouteBuilder: (builder) =>
-                      TermPageRoute<void>(builder: builder),
-                  detailBuilder: (_, id) => sideBySide
-                      ? StintPane.detail(child: _projectPage(id, pushed: false))
-                      : _projectPage(id, pushed: true),
-                  emptyDetailBuilder: (_) => _Page(
-                    children: [
-                      const SizedBox.shrink(),
-                      _centred(
-                        Visibility(
-                          visible: c.state == DataState.ready,
-                          child: TermPane(
-                            title: Text(w.projectDetail),
-                            child: TermEmptyState(
-                              glyph: Text('>'),
-                              title: Text(w.chooseProject),
-                              message: Text(w.chooseProjectHelp),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
+extension _Projects on _WorkspaceState {
+  /// The projects as a list of processes, or the team.
+  Widget overview() => _Page(
+    title: w.projects,
+    acts: [
+      if (context.isPhone)
+        _SignKey(
+          _signs[StudioSign.add]!,
+          label: w.newProject,
+          onPressed: newProject,
+        )
+      else
+        TermButton(label: Text(w.newProject), onPressed: newProject),
+      ?searchAct,
+    ],
+    views: TermTabBar(
+      key: projectTabs,
+      showNumbers: false,
+      selectedIndex: c.projectView.index,
+      onTap: (i) => c.showProjects(ProjectView.values[i]),
+      tabs: [Text(w.projects), Text(w.team)],
+    ),
+    body: WhenReady(
+      this,
+      builder: (_) => c.projectView == ProjectView.team
+          ? const TeamList()
+          : const _ProjectList(),
     ),
   );
+}
 
-  /// The place's two views, under its bar.
-  Widget get _projectTabs => TermTabBar(
-    key: projectTabs,
-    selectedIndex: c.projectView.index,
-    onTap: (i) => c.showProjects(ProjectView.values[i]),
-    tabs: [Text(w.projects), Text(w.team)],
-  );
+/// The projects under way, a line for each with its figures in columns, as a
+/// monitor lists what runs; the ones delivered under them.
+class _ProjectList extends StatelessWidget {
+  const _ProjectList();
 
-  /// The place's bar.
-  Widget get _projectsBar => _Heading(w.projects);
-
-  /// The list pane, with its own notices beside the open project's.
-  Widget _listPane(bool sideBySide, Widget child) =>
-      notices.list(sideBySide: sideBySide, child: child);
-
-  /// [child] at most [width] wide, at the page's start.
-  Widget _measured(double width, Widget child) => Align(
-    alignment: AlignmentDirectional.topStart,
-    child: ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: width),
-      child: child,
-    ),
-  );
-
-  Widget _centred(Widget child) => child;
-
-  /// The projects under their clients: a tree on a wide window, a group of
-  /// rows for each client on a phone.
-  Widget _projectList({required bool tree}) => _Page(
-    children: [
-      _projectsBar,
-      Column(
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, kit = context.kit;
+    final grid = context.termGrid;
+    final plans = [
+      for (final project in c.everyProject) ?c.data.plans[project.id],
+    ];
+    if (plans.isEmpty) {
+      return kit.empty(
+        context,
+        title: w.nothingHere,
+        act: w.newProject,
+        sign: StudioSign.project,
+        onAct: context.host.newProject,
+      );
+    }
+    final under = plans.where((plan) => !plan.delivered).toList();
+    final delivered = plans.where((plan) => plan.delivered).toList();
+    return LayoutBuilder(
+      builder: (context, box) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12.0,
         children: [
-          _projectTabs,
-          content(
-            () => tree
-                ? TermTree<String>(
-                    controller: projectTree.controller,
-                    labelOf: projectTree.labelOf,
-                    onActivate: projectTree.activate,
-                    semanticLabel: w.projectsByClient,
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 16.0,
-                    children: [
-                      for (final client in c.clientsWithWork)
-                        _clientGroup(client.id, [
-                          for (final plan in c.projectsFor(client.id))
-                            TermListTile(
-                              semanticLabel: w.metaLine([
-                                c.projectName(plan.project),
-                                _projectLine(plan),
-                                w.peopleOn(c.peopleOn(plan.project)),
-                              ]),
-                              // Large text gives the name the whole line: the
-                              // project itself shows who is on it.
-                              title: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(c.projectName(plan.project)),
-                                  ),
-                                  if (!largeText(context))
-                                    _people(plan, most: 3),
-                                ],
-                              ),
-                              subtitle: Text(_projectLine(plan)),
-                              selected: plan.project == c.openedProject,
-                              onTap: () => c.openProject(plan.project),
-                            ),
-                        ]),
-                    ],
+          if (grid.colsIn(box.maxWidth) >= 96)
+            TermPane(
+              title: Text(w.projects),
+              trailing: Text(w.number(under.length)),
+              padding: EdgeInsets.zero,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ExcludeSemantics(
+                    child: _Columns([
+                      for (final name in [
+                        w.name,
+                        w.stage,
+                        w.hoursSeries,
+                        w.due,
+                        w.team,
+                      ])
+                        Text(
+                          name,
+                          maxLines: 1,
+                          style: context.termTheme.dimStyle,
+                        ),
+                    ]),
                   ),
-          ),
+                  for (final plan in under) _ProjectLine(plan),
+                ],
+              ),
+            )
+          else
+            kit.list(
+              context,
+              title: w.projects,
+              aside: w.number(under.length),
+              rows: [for (final plan in under) ProjectRow(plan)],
+            ),
+          if (delivered.isNotEmpty)
+            kit.list(
+              context,
+              title: w.stageName(ProjectStage.delivered),
+              rows: [for (final plan in delivered) ProjectRow(plan)],
+            ),
         ],
       ),
-    ],
-  );
-
-  /// A client's projects under its name.
-  Widget _clientGroup(String client, List<Widget> rows) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      TermSectionHeader(title: Text(c.clientName(client))),
-      ...rows,
-    ],
-  );
-
-  /// The line under a project's name: its stage and its hours of the budget.
-  String _projectLine(ProjectPlan plan) => w.metaLine([
-    w.stageName(plan.stage),
-    w.usedOfBudget(c.minutesOn(plan.project), plan.budget),
-  ]);
-
-  /// The people on [plan], their avatars overlapping, the lead first.
-  Widget _people(ProjectPlan plan, {int most = 4}) => TermAvatarGroup(
-    names: [for (final person in plan.members) c.personName(person)],
-    max: most,
-    semanticLabel: w.peopleOn(c.peopleOn(plan.project)),
-  );
-
-  /// [child], with [person]'s facts in a card as a pointer rests on it.
-  Widget _personCard(String person, Widget child) => KeyedSubtree(
-    key: ValueKey('person-$person'),
-    child: TermHoverCard(
-      title: Text(c.personName(person)),
-      builder: (_) => _personFacts(person),
-      child: child,
-    ),
-  );
-
-  /// What [person] does, what they are on now and their week so far: the
-  /// card's title names them.
-  Widget _personFacts(String person) {
-    final t = TermTheme.of(context);
-    final task = c.currentTask(person);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      spacing: 4.0,
-      children: [
-        Text(c.roleOf(person), style: t.dimStyle),
-        Text(
-          task == null ? w.noTimerRunning : w.nowOn(w.text(task.title)),
-          style: t.textStyle,
-        ),
-        Text(w.weekHours(c.weekMinutesOf(person)), style: t.dimStyle),
-      ],
     );
   }
+}
 
-  /// A section's name on a project's page.
-  Widget _heading(String text) => _Heading(text);
+/// The five columns of the projects' list, in cells.
+class _Columns extends StatelessWidget {
+  const _Columns(this.cells);
 
-  /// A project's page: its client and stage, its budget against the hours
-  /// used, its dates, its hours week by week, its people and its tasks.
-  /// [pushed]: a page over the list, with a key back to it.
-  Widget _projectPage(String id, {required bool pushed}) => ListenableBuilder(
-    listenable: budget,
-    builder: (ctx, _) {
-      if (c.data.plans[id] == null) return const SizedBox.shrink();
-      final plan = c.planOf(id), used = c.minutesOn(id);
-      final t = TermTheme.of(ctx);
-      final next = plan.stage.next;
-      final chart = c.chartOf(id);
-      final wide = MediaQuery.sizeOf(ctx).width >= 600;
-      final budgetField = TermTextField(
-        controller: budget.showing(id),
-        labelText: w.budget,
-        suffixText: w.hoursUnit,
-        keyboardType: TextInputType.number,
-        errorText: budget.error,
-        onChanged: budget.changed,
-      );
-      final meter = TermMeter(
-        label: Text(
-          w.hoursUsed,
-          style: t.textStyle.copyWith(color: t.foreground),
-        ),
-        value: used / plan.budget,
-        // The width the label and the reading leave it.
-        cols: 1000,
-        reading: Text(w.usedOfBudget(used, plan.budget)),
-        high: 0.9,
-        full: 1,
-      );
-      final dates = TermDateRangePicker(
-        labelText: w.dates,
-        value: RawDateRange(plan.start, plan.end),
-        firstDate: DateTime(2026),
-        lastDate: DateTime(2027, 12, 31),
-        currentDate: studyToday,
-        onChanged: (range) {
-          if (range.end case final end?) c.setDates(id, range.start, end);
+  final List<Widget> cells;
+
+  static const _shares = [30, 14, 36, 10, 24];
+
+  @override
+  Widget build(BuildContext context) {
+    final grid = context.termGrid;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: grid.cellWidth),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final all = grid.colsIn(box.maxWidth) - 2 * (cells.length - 1);
+          final sum = _shares.reduce((a, b) => a + b);
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: grid.cols(2),
+            children: [
+              for (final (i, cell) in cells.indexed)
+                if (i == 0)
+                  Expanded(child: cell)
+                else
+                  SizedBox(
+                    width: grid.cols(all * _shares[i] ~/ sum),
+                    child: cell,
+                  ),
+            ],
+          );
         },
-      );
-      return PopScope<Object?>(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) c.openProject(null);
-        },
-        child: _Page(
-          children: [
-            Row(
+      ),
+    );
+  }
+}
+
+/// A project at a glance: how far it is, its hours against its budget, until
+/// when, who is on it, and what waits for Maya in it.
+class _ProjectLine extends StatelessWidget {
+  const _ProjectLine(this.plan);
+
+  final ProjectPlan plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = context.termTheme, grid = context.termGrid;
+    final crew = context.crew, c = crew.c, w = c.words, id = plan.project;
+    final used = c.minutesOn(id), needs = crew.needsIn(id);
+    final share = plan.budget == 0 ? 0.0 : used / plan.budget;
+    return RawButton(
+      onPressed: () => context.host.openRoom(id),
+      semanticLabel: [
+        c.projectName(id),
+        w.stageName(plan.stage),
+        w.usedOfBudget(used, plan.budget),
+        if (needs > 0) w.waitingForYou(needs),
+      ].join(w.listSeparator),
+      excludeSemantics: true,
+      builder: (context, states, _) {
+        final focused = states.contains(WidgetState.focused);
+        final over =
+            states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.pressed);
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            border: focused
+                ? Border.all(
+                    color: ink.accent,
+                    width: 2 * termStrokeWidth(ink, grid),
+                  )
+                : null,
+          ),
+          child: _Columns([
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (pushed) ...[
-                  act(w.arabic ? '→' : '←', w.back, () => c.openProject(null)),
-                  SizedBox(width: context.termGrid.cellWidth),
-                ],
-                Expanded(child: _Heading(c.projectName(id))),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: grid.cellWidth,
+                  children: [
+                    _ProjectMark(id),
+                    Flexible(
+                      child: Text(
+                        c.projectName(id),
+                        style: ink.boldStyle.copyWith(
+                          color: over ? ink.accent : null,
+                        ),
+                      ),
+                    ),
+                    if (needs > 0)
+                      context.kit.badge(needs, w.waitingForYou(needs)),
+                  ],
+                ),
+                Padding(
+                  padding: EdgeInsetsDirectional.only(start: grid.cols(2)),
+                  child: Facts([c.clientName(plan.client)]),
+                ),
               ],
             ),
-            _measured(
-              720,
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 16.0,
+            Text(w.stageName(plan.stage)),
+            LayoutBuilder(
+              builder: (context, box) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12.0,
-                    children: [
-                      // The people at the line's end, or under a name that
-                      // needs the line.
-                      Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 12.0,
-                        children: [
-                          Text(c.clientName(plan.client), style: t.dimStyle),
-                          _people(plan),
-                        ],
-                      ),
-                      TermSteps(
-                        steps: [
-                          for (final stage in ProjectStage.values)
-                            (
-                              label: w.stageName(stage),
-                              state: stage.index < plan.stage.index
-                                  ? TermStepState.done
-                                  : stage == plan.stage
-                                  ? TermStepState.current
-                                  : TermStepState.upcoming,
-                            ),
-                        ],
-                      ),
-                      if (next != null)
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: TermButton(
-                            label: Text(w.moveTo(next)),
-                            onPressed: () => c.advanceStage(id),
-                          ),
-                        ),
-                    ],
+                  TermProgressBar(
+                    value: share.clamp(0.0, 1.0),
+                    cols: grid.colsIn(box.maxWidth),
+                    showPercent: false,
+                    color: share > 1 ? ink.danger : null,
                   ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _heading(w.brief),
-                      Text(c.briefOf(id), style: t.textStyle),
-                    ],
-                  ),
-                  if (wide)
-                    // Budget and Dates side by side, level, and the hours used under
-                    // them across the whole width: nothing stands alone in a half.
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 12.0,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: 16.0,
-                          children: [
-                            Expanded(child: budgetField),
-                            Expanded(child: dates),
-                          ],
-                        ),
-                        meter,
-                      ],
-                    )
-                  else
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 12.0,
-                      children: [budgetField, dates, meter],
-                    ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12.0,
-                    children: [
-                      _heading(w.hoursToDate),
-                      TermAreaChart(
-                        semanticLabel: w.hoursToDate,
-                        min: 0,
-                        xLabels: (chart.labels.first, chart.labels.last),
-                        series: [
-                          TermSeries(label: w.hoursSeries, values: chart.hours),
-                          TermSeries(label: w.budget, values: chart.budget),
-                        ],
-                      ),
-                    ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12.0,
-                    children: [
-                      _heading(w.team),
-                      Wrap(
-                        spacing: 16.0,
-                        runSpacing: 4.0,
-                        children: [
-                          for (final (i, person) in plan.members.indexed)
-                            _personCard(
-                              person,
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                spacing: 4.0,
-                                children: [
-                                  TermAvatar(name: c.personName(person)),
-                                  Flexible(
-                                    child: Text(
-                                      i == 0
-                                          ? w.metaLine([
-                                              c.personName(person),
-                                              w.lead,
-                                            ])
-                                          : c.personName(person),
-                                      style: t.textStyle,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12.0,
-                    children: [
-                      _heading(w.tasks),
-                      Text(
-                        w.openTaskCount(c.openTasksIn(id)),
-                        style: t.textStyle,
-                      ),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TermButton(
-                          label: Text(w.showTasks),
-                          onPressed: () => c.showProjectTasks(id),
-                        ),
-                      ),
-                    ],
-                  ),
+                  Facts([w.usedOfBudget(used, plan.budget)]),
                 ],
               ),
             ),
-          ],
-        ),
-      );
-    },
-  );
-
-  /// The team: each teammate's role, what they are on now and their week.
-  /// A row on one line (a desk's) has the role and the task beside the name
-  /// and the week at the end, a column of hours; a narrow one has them under
-  /// the name, the week on the role's line and the task on its own.
-  Widget _teamPage(double place) => _Page(
-    children: [
-      _projectsBar,
-      TabbedPage(
-        place: place,
-        margins: 2 * context.termGrid.cellWidth,
-        spacing: 12.0,
-        measure: 960,
-        tabs: _projectTabs,
-        body: content(
-          () => LayoutBuilder(
-            builder: (ctx, box) {
-              final grid = ctx.termGrid;
-              final oneLine =
-                  box.maxWidth >= grid.cols(TermListTile.besideCols);
-              // The names' column: an avatar (its initials and a cell
-              // either side), a cell, the longest name and two cells.
-              var longest = 0;
-              for (final person in team) {
-                final name = c.personName(person.id);
-                final cols = (grid.widthOf(name) / grid.cellWidth).ceil();
-                if (cols > longest) longest = cols;
-              }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final person in team)
-                    TermListTile(
-                      leading: TermAvatar(
-                        name: c.personName(person.id),
-                        lines: 2,
-                      ),
-                      title: Text(c.personName(person.id)),
-                      titleCols: 4 + 1 + longest + 2,
-                      subtitle: Text(
-                        oneLine
-                            ? w.metaLine([
-                                c.roleOf(person.id),
-                                _nowOf(person.id),
-                              ])
-                            : [
-                                w.metaLine([
-                                  c.roleOf(person.id),
-                                  w.weekHours(c.weekMinutesOf(person.id)),
-                                ]),
-                                _nowOf(person.id),
-                              ].join('\n'),
-                      ),
-                      trailing: oneLine
-                          ? Text(w.weekHours(c.weekMinutesOf(person.id)))
-                          : null,
-                    ),
-                ],
-              );
-            },
-          ),
-        ),
-      ),
-    ],
-  );
-
-  /// What [person] is on now.
-  String _nowOf(String person) => switch (c.currentTask(person)) {
-    final task? => w.nowOn(w.text(task.title)),
-    null => w.noTimerRunning,
-  };
+            Text(w.shortDate(plan.end)),
+            Wrap(
+              spacing: grid.cellWidth,
+              children: [
+                for (final who in ['maya', ...crew.roomOf(id).members])
+                  _Face(who),
+              ],
+            ),
+          ]),
+        );
+      },
+    );
+  }
 }

@@ -16,6 +16,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:ui_core/ui_core.dart' show RawChipGroup, RenderTapTargetPadding;
 
+import 'shared_pages.dart';
+
 final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
     .cast<String>()
     .toList();
@@ -263,6 +265,22 @@ void main() {
           await save(tester, w);
           final toast = noticeRect(tester, w);
           expect(toast, isNotNull, reason: 'no Changes saved notice');
+          if (sharedPages.contains(look)) {
+            final task = tester.getRect(
+              find
+                  .byWidgetPredicate(
+                    (w) => w is StintPane && w.kind == StintPaneKind.detail,
+                  )
+                  .last,
+            );
+            expect(
+              toast!.left >= task.left && toast.right <= task.right,
+              isTrue,
+              reason: 'notice $toast outside the task $task',
+            );
+            await close(tester);
+            return;
+          }
           // The list pane: the rows of the tasks not open.
           final titles = {
             for (final t in fixture.visible.skip(1))

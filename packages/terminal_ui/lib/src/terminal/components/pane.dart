@@ -381,7 +381,13 @@ class _TermPaneState extends State<TermPane> {
                       const Spacer(),
                     if (moved) ...[
                       SizedBox(width: cw),
-                      border(trailing!, trailingStyle, _trailingWidth),
+                      // Longer than the line itself, it is cut at its end.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: math.max(0, c.maxWidth - cw),
+                        ),
+                        child: border(trailing!, trailingStyle, _trailingWidth),
+                      ),
                     ],
                   ],
                 );

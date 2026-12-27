@@ -58,18 +58,18 @@ void main() {
     expect(weeks.first.monday, DateTime(2026, 10, 12));
     expect(weeks.length, 6);
     // Maya's 7h 45m last week and 8h 15m this week.
-    expect(weeks[4].minutes, 960 + 465);
-    expect(weeks.last.minutes, 720 + 495);
-    expect(c.minutesOn('studio'), 4200 + 960);
+    expect(weeks[4].minutes, 1620 + 465);
+    expect(weeks.last.minutes, 1800 + 495);
+    expect(c.minutesOn('studio'), 8100 + 960);
     expect(c.overBudget('studio'), isTrue);
     expect(
-      c.words.usedOfBudget(c.minutesOn('studio'), 80 * 60),
-      '86h of 80h, 6h\u00a0over',
+      c.words.usedOfBudget(c.minutesOn('studio'), 140 * 60),
+      '151h of 140h, 11h\u00a0over',
     );
     expect(c.overBudget('guide'), isFalse);
     expect(
-      c.words.usedOfBudget(c.minutesOn('guide'), 160 * 60),
-      '118h of 160h',
+      c.words.usedOfBudget(c.minutesOn('guide'), 680 * 60),
+      '478h of 680h',
     );
     expect(c.minutesOn('signs'), 57 * 60);
 
@@ -81,7 +81,7 @@ void main() {
         ..project = 'guide'
         ..note = 'Walk the canal path',
     );
-    expect(c.minutesOn('guide'), 6630 + 450 + 60);
+    expect(c.minutesOn('guide'), 28209 + 450 + 60);
   });
 
   test('the budget takes whole hours in any digits, and the stage moves on '
@@ -136,14 +136,14 @@ void main() {
       await c.refresh();
       final field = BudgetText(c);
       addTearDown(field.dispose);
-      expect(field.showing('guide').text, '160');
+      expect(field.showing('guide').text, '680');
       field.changed('170');
       expect((c.planOf('guide').budget, field.error), (170 * 60, null));
       field.text = '17x';
       field.changed('17x');
       expect(field.showing('guide').text, '17x');
       expect(field.error, c.words.budgetError);
-      expect(field.showing('studio').text, '80');
+      expect(field.showing('studio').text, '140');
       expect(field.error, isNull);
     },
   );
@@ -152,7 +152,7 @@ void main() {
     await c.refresh();
     expect(c.roleOf('sam'), 'Cartography');
     expect(c.currentTask('sam')?.id, 'ST-102');
-    expect(c.weekMinutesOf('sam'), 25 * 60 + 30);
+    expect(c.weekMinutesOf('sam'), 31 * 60 + 45);
     expect(c.weekMinutesOf('maya'), c.totalMinutes(mondayOf(studyToday)));
     expect(c.projectsWith('leo'), ['guide', 'workshops']);
     expect(c.peopleOn('studio'), ['Maya Reed', 'Inez Park', 'Sam Okafor']);

@@ -27,7 +27,7 @@ void main() {
       matching: find.byKey(ValueKey('task-frame-row-${task.id}')),
     );
     final built = rows.where((t) => row(t).evaluate().isNotEmpty).length;
-    expect(rows.length, 30);
+    expect(rows.length, seedTasks().where((t) => !t.done).length);
     expect(built, inInclusiveRange(1, 12), reason: '$built rows built');
     final scroll = tester.state<ScrollableState>(
       find

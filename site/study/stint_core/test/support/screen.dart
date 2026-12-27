@@ -1,0 +1,150 @@
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stint_core/stint_core.dart';
+
+/// Opens an edition's pages. What is on them is found by what a screen reader
+/// hears, so that a check reads the same for every look.
+class StudioTester {
+  const StudioTester(this.app, {required this.loadFonts});
+
+  final Widget Function(StintLaunch launch, StintRepository repository) app;
+
+  /// Loads the edition's own faces: the test font draws every letter an em
+  /// wide, and nothing would fit.
+  final Future<void> Function() loadFonts;
+
+  /// Opens the page [query] names, and gives back what the app keeps.
+  Future<StintRepository> open(
+    WidgetTester tester,
+    String query, {
+    double width = 402,
+    double height = 874,
+    StintRepository? repository,
+  }) async {
+    resize(tester, width, height);
+    addTearDown(tester.view.reset);
+    await tester.runAsync(loadFonts);
+    final launch = StintLaunch.fromUri(
+      Uri.parse('https://stint.example/?$query'),
+    );
+    final settings = StintSettings(launch);
+    addTearDown(settings.dispose);
+    final kept = repository ?? StintRepository(clock: () => studyMorning);
+    await tester.pumpWidget(
+      KeyedSubtree(
+        key: UniqueKey(),
+        child: app(launch.sharing(settings), kept),
+      ),
+    );
+    await settle(tester);
+    return kept;
+  }
+
+  void resize(WidgetTester tester, double width, [double height = 874]) {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = Size(width, height);
+  }
+}
+
+/// Lets a page come to rest. An agent's mark turns for as long as it works,
+/// so the page never does by itself.
+Future<void> settle(WidgetTester tester, [int milliseconds = 900]) async {
+  await tester.pump();
+  for (var at = 0; at < milliseconds; at += 50) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+/// Lets an agent finish what it is at.
+Future<void> letWork(WidgetTester tester) async {
+  for (var second = 0; second < 14; second++) {
+    await tester.pump(const Duration(seconds: 1));
+  }
+  await settle(tester);
+}
+
+/// What a screen reader is told, in reading order.
+List<SemanticsNode> heard(WidgetTester tester) {
+  final all = <SemanticsNode>[];
+  void visit(SemanticsNode node) {
+    if (!node.isMergedIntoParent) all.add(node);
+    node
+        .debugListChildrenInOrder(DebugSemanticsDumpOrder.traversalOrder)
+        .forEach(visit);
+  }
+
+  visit(
+    tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+  );
+  return all;
+}
+
+/// All of it as text, a line each.
+String words(WidgetTester tester) => [
+  for (final node in heard(tester))
+    if (node.getSemanticsData() case final data)
+      '${data.label} ${data.value} ${data.hint}'.trim(),
+].where((said) => said.isNotEmpty).join('\n');
+
+/// A control by its spoken name: the whole of it, or what a pattern finds.
+FinderBase<SemanticsNode> control(
+  Pattern label, [
+  SemanticsAction action = SemanticsAction.tap,
+]) => find.semantics.byPredicate((node) {
+  if (node.isMergedIntoParent) return false;
+  final data = node.getSemanticsData();
+  // An icon key may be named by its tooltip alone, as Material's is.
+  final said = (data.label.isEmpty ? data.tooltip : data.label).trim();
+  return data.hasAction(action) &&
+      (label is String ? said == label : said.contains(label));
+}, describeMatch: (_) => 'control "$label"');
+
+RegExp starting(String label) => RegExp('^${RegExp.escape(label)}');
+
+/// Presses the control [label], as a screen reader does.
+Future<void> press(WidgetTester tester, Pattern label) async {
+  final found = control(label);
+  expect(found, findsAtLeast(1), reason: '$label in\n${words(tester)}');
+  tester.semantics.tap(found.last);
+  await settle(tester);
+}
+
+/// Where a screen reader finds [control], in the window.
+Rect placeOf(SemanticsNode control) {
+  var place = control.rect;
+  for (SemanticsNode? node = control; node != null; node = node.parent) {
+    if (node.transform case final own?) {
+      place = MatrixUtils.transformRect(own, place);
+    }
+  }
+  return place;
+}
+
+/// Writes [text] in the field a screen reader calls [label].
+Future<void> write(WidgetTester tester, String label, String text) async {
+  final field = find.semantics.byPredicate((node) {
+    if (node.isMergedIntoParent) return false;
+    final data = node.getSemanticsData();
+    return data.flagsCollection.isTextField && data.label.startsWith(label);
+  }, describeMatch: (_) => 'field "$label"');
+  expect(field, findsAtLeast(1), reason: '$label in\n${words(tester)}');
+  tester.semantics.tap(field.last);
+  await settle(tester, 200);
+  tester.testTextInput.enterText(text);
+  await settle(tester, 300);
+}
+
+/// The words as they are drawn.
+Finder drawn(String words) => find.byWidgetPredicate(
+  (widget) => widget is RichText && widget.text.toPlainText().trim() == words,
+  description: 'the words "$words"',
+);
+
+/// Nothing runs over on this page.
+void fits(WidgetTester tester, String page) {
+  final fault = tester.takeException();
+  if (fault != null) {
+    fail('$page: ${fault is FlutterError ? fault.toStringDeep() : fault}');
+  }
+}
