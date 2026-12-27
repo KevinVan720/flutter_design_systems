@@ -199,4 +199,74 @@ void main() {
       expect(value, 12);
     }, variant: TargetPlatformVariant.desktop());
   });
+
+  group('RawCombobox', () {
+    Widget field(RawComboboxField field) =>
+        plainField(controller: field.controller, focusNode: field.focusNode);
+
+    testWidgets('searches once for the same words', (tester) async {
+      final searched = <String>[];
+      await tester.pumpWidget(
+        harness(
+          RawCombobox<String>(
+            search: (query) async {
+              searched.add(query);
+              await Future<void>.delayed(const Duration(milliseconds: 100));
+              return ['\u{306B}\u{307B}\u{3093}'];
+            },
+            fieldBuilder: (_, details) => field(details),
+            optionBuilder: (_, option, _) => Text('option $option'),
+          ),
+        ),
+      );
+      await tester.showKeyboard(find.byType(EditableText));
+      await tester.pumpAndSettle();
+      searched.clear();
+      // An input method ends the word while the search is under way, then the
+      // caret moves.
+      for (final value in const [
+        TextEditingValue(
+          text: '\u{306B}',
+          selection: TextSelection.collapsed(offset: 1),
+          composing: TextRange(start: 0, end: 1),
+        ),
+        TextEditingValue(
+          text: '\u{306B}',
+          selection: TextSelection.collapsed(offset: 1),
+        ),
+        TextEditingValue(
+          text: '\u{306B}',
+          selection: TextSelection.collapsed(offset: 0),
+        ),
+      ]) {
+        tester.testTextInput.updateEditingValue(value);
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      await tester.pumpAndSettle();
+      expect(searched, ['\u{306B}']);
+      expect(find.textContaining('option'), findsOne);
+    });
+
+    testWidgets('requireSelection: going to another window keeps the words', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        harness(
+          RawCombobox<String>(
+            options: const ['Bergen', 'Berlin'],
+            requireSelection: true,
+            fieldBuilder: (_, details) => field(details),
+            optionBuilder: (_, option, _) => Text(option),
+          ),
+        ),
+      );
+      await tester.enterText(find.byType(EditableText), 'Ber');
+      await tester.pumpAndSettle();
+      await _lookAway(tester);
+      expect(_text(tester), 'Ber');
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pumpAndSettle();
+      expect(_text(tester), isEmpty);
+    }, variant: TargetPlatformVariant.desktop());
+  });
 }
