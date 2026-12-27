@@ -14,6 +14,7 @@ void main() {
     ),
     loadFonts: civicLoadFonts,
     parts: {
+      'one-time code': () => const CivicCodeField(labelText: 'Code'),
       'avatar group': () => const CivicAvatarGroup(
         names: [
           'Ana Diaz',
