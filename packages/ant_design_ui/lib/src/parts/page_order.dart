@@ -10,7 +10,7 @@ import 'package:ui_core/ui_core.dart';
 /// this order to every page in it.
 ///
 /// A [FocusTraversalGroup] of an app's own has an order of its own; give it
-/// this one where it goes round a page with a [AntSliverNavBar]:
+/// this one where it goes round a page with such a bar:
 ///
 /// ```dart
 /// FocusTraversalGroup(
