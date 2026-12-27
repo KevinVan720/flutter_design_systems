@@ -64,7 +64,8 @@ class GlassMenuItem {
   /// line to a row, leaves it out.
   final String? subtitle;
 
-  /// Comes before the [label]. Left out at the largest text sizes, as Apple does.
+  /// Comes before the [label]. Left out at the largest text sizes, as Apple does. A Mac's menu shows it as well, though from macOS 27 on
+  /// Apple's usually come without them.
   final Widget? icon;
 
   /// Called when the row is chosen, once the menu has begun to close. The row is grey and can't be chosen when it and [items] are null.

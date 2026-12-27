@@ -24,6 +24,7 @@ import 'hover.dart' show presentsAsDesktop;
 import 'laws.dart';
 import 'mac_bezel.dart';
 import 'motion.dart';
+import 'over_all.dart' show navigatorOver;
 import 'ring.dart';
 import 'run.dart';
 import 'scroll_edge.dart';
@@ -165,6 +166,14 @@ const _second = Tones(
   Color(0x85EBEBF5),
 );
 
+// How the text could go on: Apple's predictions, the same grey in light and dark (iOS 27.2).
+const _suggested = Tones(
+  Color(0xFF8E8E93),
+  Color(0xFF8E8E93),
+  Color(0xFF6C6C70),
+  Color(0xFFAEAEB2),
+);
+
 const _black = Color(0xFF000000), _white = Color(0xFFFFFFFF);
 
 TextStyle _wordsIn(Color ink, double size) => TextStyle(
@@ -243,6 +252,7 @@ class GlassTextField extends StatefulWidget {
     this.leading,
     this.trailing,
     this.textAlign = TextAlign.start,
+    this.suggestion,
     this.brightness,
   });
 
@@ -315,6 +325,13 @@ class GlassTextField extends StatefulWidget {
   /// Where the words and the hint lie across the field: at its end for a number, as Apple's are.
   final TextAlign textAlign;
 
+  /// How the text could read: all of it, with what is typed so far. What it adds stands behind the caret in Apple's grey for predictions,
+  /// there and gone at once as theirs, and nothing while the two don't fit, so an answer that comes late does no harm.
+  ///
+  /// Tab takes it, Option (Ctrl on Windows and Linux) with the right arrow a word of it, and Escape hides it; a finger has a small key behind
+  /// the words. Not in a field that hides its text or can only be read.
+  final String? suggestion;
+
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
@@ -329,7 +346,8 @@ class GlassTextField extends StatefulWidget {
       ..add(EnumProperty('fieldStyle', fieldStyle))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(FlagProperty('obscureText', value: obscureText, ifTrue: 'obscured'))
-      ..add(IntProperty('maxLines', maxLines, defaultValue: 1));
+      ..add(IntProperty('maxLines', maxLines, defaultValue: 1))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null));
   }
 }
 
@@ -500,6 +518,18 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
           onChanged: widget.onChanged,
           onSubmitted: widget.onSubmitted,
           onEditingComplete: widget.onEditingComplete,
+          suggestion: widget.suggestion,
+          suggestionStyle: TextStyle(color: _suggested.at(dark, strong)),
+          suggestionButtonBuilder:
+              desk &&
+                  FocusManager.instance.highlightMode ==
+                      FocusHighlightMode.traditional
+              ? null
+              : (context, take) => _TakeKey(
+                  onTap: take,
+                  words: sizes.body,
+                  color: _suggested.at(dark, strong),
+                ),
           style: _wordsIn(ink, sizes.body).copyWith(height: apart),
           cursorColor: accent,
           selectionControls: _knobs(context, accent),
@@ -660,6 +690,78 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
       child: field,
     );
   }
+}
+
+// The key behind the suggested words that takes them, for a finger: Tab's arrow on a small grey capsule, no taller than the words.
+class _TakeKey extends StatelessWidget {
+  const _TakeKey({
+    required this.onTap,
+    required this.words,
+    required this.color,
+  });
+
+  final VoidCallback onTap;
+  // How large the words are.
+  final double words;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final high = MediaQuery.textScalerOf(context).scale(words);
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: CustomPaint(
+            size: Size(high * 1.6, high),
+            painter: _TakePainter(
+              color,
+              rtl: Directionality.of(context) == TextDirection.rtl,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TakePainter extends CustomPainter {
+  const _TakePainter(this.color, {required this.rtl});
+
+  final Color color;
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final h = size.height, c = size.center(Offset.zero), way = rtl ? -1 : 1;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(h / 2)),
+      Paint()..color = color.withValues(alpha: .2),
+    );
+    final pen = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = h * .09
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    Offset at(double x, double y) => c + Offset(x * way, y) * h;
+    canvas
+      ..drawLine(at(-.38, 0), at(.24, 0), pen)
+      ..drawPath(
+        Path()
+          ..moveTo(at(.04, -.2).dx, at(0, -.2).dy)
+          ..lineTo(at(.24, 0).dx, c.dy)
+          ..lineTo(at(.04, .2).dx, at(0, .2).dy),
+        pen,
+      )
+      ..drawLine(at(.4, -.22), at(.4, .22), pen);
+  }
+
+  @override
+  bool shouldRepaint(_TakePainter old) => old.color != color || old.rtl != rtl;
 }
 
 class _FieldPainter extends GlassStep {
@@ -1715,7 +1817,7 @@ class _GlassStepperState extends State<GlassStepper> {
       semanticLabel: widget.semanticLabel,
       semanticFormatterCallback:
           widget.semanticFormatterCallback ??
-          (v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v',
+          RawWidgetsLocalizations.of(context).formatDecimal,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       mouseCursor: MouseCursor.defer,
@@ -4008,7 +4110,7 @@ Future<void> showGlassCommandPalette(
   String? semanticLabel,
   Brightness? brightness,
 }) async {
-  final navigator = Navigator.of(context);
+  final (navigator, look) = navigatorOver(context);
   final dark =
       (brightness ?? MediaQuery.platformBrightnessOf(context)) ==
       Brightness.dark;
@@ -4048,83 +4150,87 @@ Future<void> showGlassCommandPalette(
       ),
       motion: _paletteComes,
       closeMotion: _paletteGoes,
-      builder: (context, details) {
-        close = details.close;
-        final safe = MediaQuery.paddingOf(context),
-            wide = MediaQuery.sizeOf(context).shortestSide >= 600,
-            under = math.max(
-              MediaQuery.viewInsetsOf(context).bottom,
-              safe.bottom,
-            );
-        // As wide as the navigator's room allows, which may be less than the screen's (a column of a split view).
-        return LayoutBuilder(
-          builder: (context, room) {
-            // Under the top bar's row: 44 high on a phone, 64 on a wide screen and 52 with a Mac's sizes, and 12 or 8 under it; 16 over
-            // the keyboard.
-            var top = GlassSizes.isDesktopOf(context)
-                    ? 60.0
-                    : wide
-                    ? 72.0
-                    : 56.0,
-                foot = 16.0;
-            // Too low for its field and one whole command there (a phone on its side, its keyboard up): it rises over the bar's row to 8
-            // under the top, then comes to 8 over the keyboard, then closer to both.
-            var short =
-                top +
-                foot -
-                (room.maxHeight - safe.top - under) +
-                _paletteLeast(
-                  context,
-                  icons: commands.any((c) => c.icon != null),
+      builder: (_, details) => look(
+        Builder(
+          builder: (context) {
+            close = details.close;
+            final safe = MediaQuery.paddingOf(context),
+                wide = MediaQuery.sizeOf(context).shortestSide >= 600,
+                under = math.max(
+                  MediaQuery.viewInsetsOf(context).bottom,
+                  safe.bottom,
                 );
-            if (short > 0) {
-              final rise = math.min(short, math.max(0.0, top - 8));
-              top -= rise;
-              short -= rise;
-              final fall = math.min(short, foot - 8);
-              foot -= fall;
-              short -= fall;
-              final both = math.min(short, 16.0) / 2;
-              top -= both;
-              foot -= both;
-            }
-            return Padding(
-              padding: EdgeInsets.only(
-                top: safe.top + top,
-                bottom: under + foot,
-              ),
-              child: Builder(
-                builder: (context) {
-                  final width = math.max(
-                    0.0,
-                    math.min(
-                      room.maxWidth - safe.horizontal - 32,
-                      wide ? 520.0 : 440.0,
-                    ),
-                  );
-                  return Align(
-                    alignment: Alignment.topCenter,
-                    child: SizedBox(
-                      width: width,
-                      child: _Settles(
-                        animation: details.animation,
-                        width: width,
-                        child: GlassCommandPalette(
-                          commands: offered,
-                          onClose: details.close,
-                          hintText: hintText,
-                          emptyText: emptyText,
-                          brightness: brightness,
+            // As wide as the navigator's room allows, which may be less than the screen's (a column of a split view).
+            return LayoutBuilder(
+              builder: (context, room) {
+                // Under the top bar's row: 44 high on a phone, 64 on a wide screen and 52 with a Mac's sizes, and 12 or 8 under it; 16 over
+                // the keyboard.
+                var top = GlassSizes.isDesktopOf(context)
+                        ? 60.0
+                        : wide
+                        ? 72.0
+                        : 56.0,
+                    foot = 16.0;
+                // Too low for its field and one whole command there (a phone on its side, its keyboard up): it rises over the bar's row to 8
+                // under the top, then comes to 8 over the keyboard, then closer to both.
+                var short =
+                    top +
+                    foot -
+                    (room.maxHeight - safe.top - under) +
+                    _paletteLeast(
+                      context,
+                      icons: commands.any((c) => c.icon != null),
+                    );
+                if (short > 0) {
+                  final rise = math.min(short, math.max(0.0, top - 8));
+                  top -= rise;
+                  short -= rise;
+                  final fall = math.min(short, foot - 8);
+                  foot -= fall;
+                  short -= fall;
+                  final both = math.min(short, 16.0) / 2;
+                  top -= both;
+                  foot -= both;
+                }
+                return Padding(
+                  padding: EdgeInsets.only(
+                    top: safe.top + top,
+                    bottom: under + foot,
+                  ),
+                  child: Builder(
+                    builder: (context) {
+                      final width = math.max(
+                        0.0,
+                        math.min(
+                          room.maxWidth - safe.horizontal - 32,
+                          wide ? 520.0 : 440.0,
                         ),
-                      ),
-                    ),
-                  );
-                },
-              ),
+                      );
+                      return Align(
+                        alignment: Alignment.topCenter,
+                        child: SizedBox(
+                          width: width,
+                          child: _Settles(
+                            animation: details.animation,
+                            width: width,
+                            child: GlassCommandPalette(
+                              commands: offered,
+                              onClose: details.close,
+                              hintText: hintText,
+                              emptyText: emptyText,
+                              brightness: brightness,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
             );
           },
-        );
-      },
+        ),
+      ),
     ),
   );
   chosen?.onSelected?.call();

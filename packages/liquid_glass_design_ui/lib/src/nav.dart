@@ -40,7 +40,8 @@ import 'package:ui_core/ui_core.dart'
         RawSwipeActions,
         RawSwipeActionsController,
         RawTapTargets,
-        RawWidgetsLocalizations;
+        RawWidgetsLocalizations,
+        rawFocusInView;
 
 import 'app.dart' show GlassPageRoute;
 import 'bar.dart';
@@ -49,6 +50,7 @@ import 'built_in_words.dart';
 import 'endless.dart';
 import 'float.dart' show GlassContextMenu, MenuChevron;
 import 'glass.dart';
+import 'ground.dart';
 import 'change.dart' show ColumnGlass, GlassFromBar, GlassPanel;
 import 'dim.dart';
 import 'enter.dart' show hearKeys;
@@ -2557,6 +2559,13 @@ class GlassSidebar<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final column = _column(context);
+    return column is _StackedSidebar<T>
+        ? column
+        : ColumnGround(brightness: brightness, child: column);
+  }
+
+  Widget _column(BuildContext context) {
     final stacked = _Stacked.maybeOf(context, _Column.side) != null;
     assert(
       (stacked ? false : _SplitScope.tabsOf(context) ?? _tabs) == _tabs,
@@ -4864,7 +4873,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
     return StripScope(
       source: _source,
       child: FocusTraversalGroup(
-        policy: OrderedTraversalPolicy(),
+        policy: OrderedTraversalPolicy(requestFocusCallback: rawFocusInView),
         child: ListenableBuilder(
           listenable: Listenable.merge([
             _sideIn,
@@ -5119,7 +5128,7 @@ class GlassSplitPage extends StatelessWidget {
           ),
         );
     return FocusTraversalGroup(
-      policy: OrderedTraversalPolicy(),
+      policy: OrderedTraversalPolicy(requestFocusCallback: rawFocusInView),
       child: Stack(
         children: [
           PositionedDirectional(
@@ -5661,7 +5670,10 @@ class _GlassInspectorState extends State<GlassInspector>
                                 ),
                               ),
                               child: OnGlass(
-                                child: BesideGlass(child: widget.inspector),
+                                child: ColumnGround(
+                                  brightness: widget.brightness,
+                                  child: BesideGlass(child: widget.inspector),
+                                ),
                               ),
                             ),
                           ),

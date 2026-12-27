@@ -16,8 +16,10 @@ import 'package:ui_core/ui_core.dart'
 import 'change.dart' show GlassPanel;
 import 'concentric.dart';
 import 'glass.dart';
+import 'ground.dart';
 import 'hover.dart';
 import 'laws.dart';
+import 'over_all.dart';
 import 'popover.dart';
 import 'ring.dart';
 import 'run.dart';
@@ -143,8 +145,7 @@ class _GlassHoverCardState extends State<GlassHoverCard>
     if (!mounted || open == _open) return;
     setState(() => _open = open);
     if (open) {
-      final safe =
-              MediaQuery.paddingOf(context) + MediaQuery.viewInsetsOf(context),
+      final safe = paddingOver(context) + insetsOver(context),
           more = RawPopoverPadding.of(context);
       _inset = Offset(safe.left + more.left, safe.top + more.top);
       if (_menu.isOpen) {
@@ -212,6 +213,7 @@ class _GlassHoverCardState extends State<GlassHoverCard>
         Brightness.dark;
     return RawPopover(
       controller: _menu,
+      useRootOverlay: goesOver(context),
       trigger: RawPopoverTrigger.manual,
       motion: RawMotion.none,
       focusOnOpen: false,
@@ -289,7 +291,9 @@ class _GlassHoverCardState extends State<GlassHoverCard>
                                     shape:
                                         alone(widget.shape) ??
                                         popoverShapeAt(context),
-                                    child: Builder(builder: widget.content),
+                                    child: Ground.unknown(
+                                      child: Builder(builder: widget.content),
+                                    ),
                                   ),
                                 ),
                               ),

@@ -90,6 +90,7 @@ class GlassLaws {
     this.light = 1,
     this.glass = true,
     this.amount,
+    this.face,
     double? thickest,
     double? thinnest,
   }) {
@@ -192,6 +193,7 @@ class GlassLaws {
     light,
     glass,
     amount,
+    face,
   ];
 
   /// Whether glass of [other]'s laws can flow into it: of the same settings ([GlassSettings]). The rest, as its kind and its tint, the two
@@ -208,6 +210,10 @@ class GlassLaws {
 
   /// How tinted it is, from -1 to 1, where a [GlassSettings] says so; null where it is as its page has it.
   final double? amount;
+
+  /// What it is filled with off glass ([glass] false) instead of [opaque], with no rim and no shadow: a button's own face, or none where the
+  /// button draws its face itself.
+  final ui.Color? face;
 
   /// The glass's size.
   final ui.Size size;

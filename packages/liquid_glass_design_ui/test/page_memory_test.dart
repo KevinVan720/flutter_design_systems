@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -62,4 +63,61 @@ void main() {
     });
     expect(late(), 0, reason: '${held()} of ${before.length} are held');
   });
+
+  testWidgets(
+    'glass that sways over a page at rest keeps no picture of where it was',
+    (t) async {
+      await t.runAsync(loadGlass);
+      final at = ValueNotifier(Offset.zero), alive = <ui.Image>{};
+      addTearDown(at.dispose);
+      final created = ui.Image.onCreate, disposed = ui.Image.onDispose;
+      ui.Image.onCreate = (image) {
+        alive.add(image);
+        created?.call(image);
+      };
+      ui.Image.onDispose = (image) {
+        alive.remove(image);
+        disposed?.call(image);
+      };
+      addTearDown(() {
+        ui.Image.onCreate = created;
+        ui.Image.onDispose = disposed;
+      });
+      await t.pumpWidget(
+        GlassApp(
+          home: Stack(
+            children: [
+              RepaintBoundary(
+                child: Column(
+                  children: [for (var i = 0; i < 12; i++) Text('Row $i')],
+                ),
+              ),
+              Center(
+                child: ValueListenableBuilder(
+                  valueListenable: at,
+                  builder: (context, offset, child) =>
+                      Transform.translate(offset: offset, child: child),
+                  child: const Glass(child: SizedBox(width: 44, height: 44)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      Future<int> sway(int frames, double turn) async {
+        for (var i = 0; i < frames; i++) {
+          at.value = Offset(
+            2 * math.sin(i * turn),
+            2 * math.cos(i * turn * .7),
+          );
+          await t.pump(const Duration(milliseconds: 16));
+        }
+        return alive.length;
+      }
+
+      final first = await sway(20, .31);
+      expect(first, greaterThan(0));
+      expect(await sway(60, .37), lessThanOrEqualTo(first + 2));
+    },
+  );
 }

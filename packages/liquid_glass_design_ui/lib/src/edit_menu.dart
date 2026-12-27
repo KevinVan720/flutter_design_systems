@@ -9,23 +9,25 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
         RawButton,
-        RawPlatformScope,
         RawTextSelectionMenu,
         RawTextSelectionMenuBar,
         RawWidgetsLocalizations;
 
 import 'change.dart';
+import 'desk_menu.dart' show DeskAnchor, DeskMenu;
 import 'float.dart'
     show MenuChevron, MenuLine, MenuRow, menuPad, menuRed, menuWidth;
 import 'built_in_words.dart';
 import 'glass.dart';
 import 'group.dart';
-import 'hover.dart' show hoverShown;
+import 'hover.dart' show hoverShown, presentsAsPhone;
 import 'laws.dart';
+import 'menu_item.dart' show GlassMenuItem;
 import 'motion.dart';
 import 'press_reach.dart';
 import 'rows.dart';
 import 'run.dart';
+import 'sizes.dart' show GlassSizes;
 import 'tone.dart' show ColourOnGlass;
 import 'tones.dart';
 
@@ -92,7 +94,8 @@ class GlassEditMenuItem {
   /// What it says; null for [button]'s.
   final String? label;
 
-  /// Its mark in the open menu, in the row's colour and size. Left out at the largest text sizes, as Apple does.
+  /// Its mark in the open menu, in the row's colour and size. Left out at the largest text sizes, as Apple does, and in a Mac's menu, which
+  /// has words alone from macOS 27 on.
   final Widget? icon;
 
   /// What choosing it does.
@@ -108,7 +111,14 @@ class GlassEditMenuItem {
 // The motion.
 /// The menu iOS shows at selected text, on glass: a capsule of what can be done with it (Cut, Copy, Paste...) under the selection, or
 /// over it where the keyboard leaves no room, with as many as fit in a phone's width. Its chevron opens all of them as a menu, Cut, Copy
-/// and Paste in a row of marks at its top. On a desktop the menu opens at the pointer. For a field's `contextMenuBuilder`.
+/// and Paste in a row of marks at its top. For a field's `contextMenuBuilder`.
+///
+/// With a Mac's sizes ([GlassSizes]) the menu that a right-click or the keys ask for is a Mac's, at the pointer, as the package's other
+/// menus are there. Its rows are AppKit's for the same text: Look Up, Search Web, Cut Copy Paste and Share, each a group of its own; Cut,
+/// Copy and Paste there whether or not they can do anything, grey where they can't; Copy alone over words that can only be selected; Cut,
+/// Copy, Paste, Delete and Select All in a field of hidden words. The arrows, Return and Escape go through it, and the field keeps its focus
+/// and its selection. A finger keeps the capsule. On an iPad a mouse opens the whole menu at once at the pointer, as iPadOS makes its edit
+/// menu a context menu for a secondary click; on an iPhone, which has no pointer, a mouse is a finger.
 ///
 /// ```dart
 /// RawTextField(
@@ -131,7 +141,8 @@ class GlassEditMenu extends StatefulWidget {
     required this.anchors,
     required this.items,
     this.brightness,
-  });
+  }) : _field = null,
+       _region = null;
 
   /// The menu of Flutter's [buttonItems] at [anchors].
   GlassEditMenu.buttonItems({
@@ -139,7 +150,9 @@ class GlassEditMenu extends StatefulWidget {
     required this.anchors,
     required List<ContextMenuButtonItem> buttonItems,
     this.brightness,
-  }) : items = [for (final b in buttonItems) GlassEditMenuItem.button(b)];
+  }) : items = [for (final b in buttonItems) GlassEditMenuItem.button(b)],
+       _field = null,
+       _region = null;
 
   /// The menu of what [editableTextState] can do with its selection, at the selection. At a caret in some text it offers to select the word
   /// there too, as iOS's does.
@@ -148,7 +161,9 @@ class GlassEditMenu extends StatefulWidget {
     required EditableTextState editableTextState,
     this.brightness,
   }) : anchors = editableTextState.contextMenuAnchors,
-       items = _itemsOf(editableTextState);
+       items = _itemsOf(editableTextState),
+       _field = editableTextState,
+       _region = null;
 
   static List<GlassEditMenuItem> _itemsOf(EditableTextState field) => [
     for (final b in field.contextMenuButtonItems) ...[
@@ -181,7 +196,9 @@ class GlassEditMenu extends StatefulWidget {
         : TextSelection(baseOffset: word.start, extentOffset: word.end);
   }
 
-  /// The menu of what [selectableRegionState] can do with its selection, for a `SelectionArea`'s `contextMenuBuilder`.
+  /// The menu of what [selectableRegionState] can do with its selection, for the `contextMenuBuilder` of a `SelectionArea` or a
+  /// [SelectableRegion]. A [SelectableRegion] asks for a menu only if its `selectionControls` mix in [TextSelectionHandleControls], which
+  /// [emptyTextSelectionControls] do not.
   GlassEditMenu.selectableRegion({
     super.key,
     required SelectableRegionState selectableRegionState,
@@ -190,7 +207,9 @@ class GlassEditMenu extends StatefulWidget {
        items = [
          for (final b in selectableRegionState.contextMenuButtonItems)
            GlassEditMenuItem.button(b),
-       ];
+       ],
+       _field = null,
+       _region = selectableRegionState;
 
   /// Where the selection is, on the screen.
   final TextSelectionToolbarAnchors anchors;
@@ -200,6 +219,10 @@ class GlassEditMenu extends StatefulWidget {
 
   /// Light or dark glass; null: the platform's.
   final Brightness? brightness;
+
+  // The field or the words it is for, where the constructor is told: a Mac's menu takes its rows from what they are.
+  final EditableTextState? _field;
+  final SelectableRegionState? _region;
 
   @override
   State<GlassEditMenu> createState() => _GlassEditMenuState();
@@ -309,6 +332,27 @@ class _Item {
       type == ContextMenuButtonType.paste;
 }
 
+// Whether a finger or a pen asked for the menu. A right-click's anchors are one point, where it pressed; a selection's are two, its top and
+// its foot, and then Flutter's highlight mode tells a finger or a pen (touch, after one of them) from the keys (traditional, after a key).
+bool _byFinger(TextSelectionToolbarAnchors anchors) =>
+    anchors.secondaryAnchor != null &&
+    FocusManager.instance.highlightMode == FocusHighlightMode.touch;
+
+// A Mac's groups of rows, in their order: Look Up, Search Web, the edits, Share, and what else Flutter offers (Scan Text).
+const _editGroup = 2, _otherGroup = 4;
+int? _deskGroupOf(ContextMenuButtonType type) => switch (type) {
+  ContextMenuButtonType.lookUp => 0,
+  ContextMenuButtonType.searchWeb => 1,
+  ContextMenuButtonType.cut ||
+  ContextMenuButtonType.copy ||
+  ContextMenuButtonType.paste ||
+  ContextMenuButtonType.delete ||
+  ContextMenuButtonType.selectAll => _editGroup,
+  ContextMenuButtonType.share => 3,
+  ContextMenuButtonType.liveTextInput => _otherGroup,
+  ContextMenuButtonType.custom => null,
+};
+
 // The capsule coming (from the double tap's lift: nothing for 50 ms, then .67 of its width 25 ms later, .87 at 58, .95 at 93, all there
 // by 140 and a hair past), and, with less motion, only fading in, as late.
 const _comeWait = .045;
@@ -411,6 +455,10 @@ class _GlassEditMenuState extends State<GlassEditMenu>
   // The fingers on the screen: a field loses its focus, and so its menu, as a finger comes down outside it; on an iPhone the menu goes
   // as that finger is lifted.
   final _fingers = <int>{};
+  // Which menu it is, settled as it comes: a Mac's (a pointer or the keys asked for it where the parts have a Mac's sizes), the whole menu
+  // at once at the pointer (a pointer on an iPad), or the capsule (a finger, and a mouse on an iPhone).
+  bool? _desk;
+  bool _list = false;
   // What the glass showed last, for its ghost to carry away.
   Widget? _words;
 
@@ -432,6 +480,12 @@ class _GlassEditMenuState extends State<GlassEditMenu>
     super.didChangeDependencies();
     _overlay = Overlay.maybeOf(context);
     _moves = Moves.of(context);
+    if (_desk == null) {
+      final pointer = !_byFinger(widget.anchors);
+      _desk = pointer && GlassSizes.isDesktopOf(context);
+      _list = pointer && !_desk! && !presentsAsPhone(context);
+    }
+    if (_desk!) return;
     if (_came) return;
     _came = true;
     if (_moves == Moves.none) {
@@ -538,19 +592,131 @@ class _GlassEditMenuState extends State<GlassEditMenu>
 
   void _shut() => setState(() => _sub = null);
 
+  // A Mac's menu at the pointer, or under the selection where the keys asked for it.
+  Widget _deskMenu(BuildContext context) {
+    final rows = _deskRows(context);
+    if (rows.isEmpty) return const SizedBox.shrink();
+    final a = widget.anchors;
+    return DeskMenu(
+      items: rows,
+      anchor: DeskAnchor.point(a.secondaryAnchor ?? a.primaryAnchor),
+      onClose: _hide,
+      brightness: widget.brightness,
+      keys: a.secondaryAnchor != null,
+      takesFocus: false,
+    );
+  }
+
+  void _hide() {
+    if (widget._field case final field?) {
+      field.hideToolbar(false);
+    } else if (widget._region case final region?) {
+      region.hideToolbar(false);
+    } else {
+      ContextMenuController.removeAny();
+    }
+  }
+
+  // The rows as AppKit gives them for the same text (macOS 27.3: an NSTextField's, an NSTextView's, a selectable label's and an
+  // NSSecureTextField's): Look Up, Search Web, Cut Copy Paste and Share in groups of their own, in that order; Cut, Copy and Paste whether
+  // or not they can do anything, grey where they can't; Copy alone over words that can only be selected; Cut, Copy, Paste, Delete and
+  // Select All in a field of hidden words; Select All nowhere else. An entry of the app's stays with the group before it. None has a mark:
+  // from macOS 27 on AppKit hides a menu's images.
+  List<GlassMenuItem> _deskRows(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context), field = widget._field;
+    final groups = [for (var g = 0; g <= _otherGroup; g++) <GlassMenuItem>[]];
+    final edits = <ContextMenuButtonType, GlassMenuItem>{},
+        afterEdits = <GlassMenuItem>[];
+    GlassMenuItem row(_Item e) => switch (e.items) {
+      final items? => GlassMenuItem.submenu(
+        label: e.label,
+        items: [for (final c in items) row(_Item.of(context, c))],
+      ),
+      null => GlassMenuItem(
+        label: e.label,
+        onSelected: e.onPressed,
+        destructive: e.of.destructive,
+      ),
+    };
+    var group = _editGroup;
+    for (final item in widget.items) {
+      // AppKit has no Select.
+      if (item._selects) continue;
+      final e = _Item.of(context, item), g = _deskGroupOf(e.type);
+      if (g == null) {
+        (group == _editGroup ? afterEdits : groups[group]).add(row(e));
+        continue;
+      }
+      group = g;
+      if (g == _editGroup) {
+        edits[e.type] = row(e);
+      } else {
+        groups[g].add(row(e));
+      }
+    }
+    GlassMenuItem edit(
+      ContextMenuButtonType type,
+      String label, [
+      VoidCallback? act,
+    ]) => edits[type] ?? GlassMenuItem(label: label, onSelected: act);
+    final cut = edit(ContextMenuButtonType.cut, words.cutButtonLabel),
+        copy = edit(ContextMenuButtonType.copy, words.copyButtonLabel),
+        paste = edit(ContextMenuButtonType.paste, words.pasteButtonLabel);
+    final has = edits.containsKey;
+    if (field != null && field.widget.obscureText) {
+      final value = field.textEditingValue, s = value.selection;
+      groups[_editGroup] = [
+        cut,
+        copy,
+        paste,
+        edit(
+          ContextMenuButtonType.delete,
+          words.deleteButtonTooltip,
+          field.widget.readOnly || !s.isValid || s.isCollapsed
+              ? null
+              : () => field.userUpdateTextEditingValue(
+                  value.replaced(s, ''),
+                  SelectionChangedCause.toolbar,
+                ),
+        ),
+        edit(
+          ContextMenuButtonType.selectAll,
+          words.selectAllButtonLabel,
+          value.text.isEmpty
+              ? null
+              : () => field.selectAll(SelectionChangedCause.toolbar),
+        ),
+        ...afterEdits,
+      ];
+    } else {
+      groups[_editGroup] = [
+        if (field != null ||
+            has(ContextMenuButtonType.cut) ||
+            has(ContextMenuButtonType.paste)) ...[
+          cut,
+          copy,
+          paste,
+        ] else if (widget._region != null || has(ContextMenuButtonType.copy))
+          copy,
+        if (edits[ContextMenuButtonType.delete] case final delete?) delete,
+        ...afterEdits,
+      ];
+    }
+    final rows = <GlassMenuItem>[];
+    for (final g in groups) {
+      if (g.isEmpty) continue;
+      if (rows.isNotEmpty) rows.add(const GlassMenuItem.divider());
+      rows.addAll(g);
+    }
+    return rows;
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_desk!) return _deskMenu(context);
     if (widget.items.isEmpty) return const SizedBox.shrink();
-    final list = switch (RawPlatformScope.of(context)) {
-      TargetPlatform.android ||
-      TargetPlatform.fuchsia ||
-      TargetPlatform.iOS => false,
-      _ => true,
-    };
-    final items = [
-      for (final i in widget.items)
-        if (!list || !i._selects) _Item.of(context, i),
-    ];
+    final items = [for (final i in widget.items) _Item.of(context, i)];
+    final list = _list;
     final media = MediaQuery.of(context),
         scaler = media.textScaler,
         rtl = Directionality.of(context) == TextDirection.rtl;

@@ -13,7 +13,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawPlatformScope, RawPopoverPadding, rawShortcutKeys;
+    show RawCapCenter, RawPlatformScope, RawPopoverPadding, rawShortcutKeys;
 
 import 'change.dart' show GlassPanel, ReadGlass;
 import 'float.dart' show MenuChevron;
@@ -194,6 +194,7 @@ class DeskMenu extends StatefulWidget {
     this.onAcross,
     this.hole,
     this.held,
+    this.takesFocus = true,
   });
 
   /// The rows.
@@ -222,6 +223,10 @@ class DeskMenu extends StatefulWidget {
 
   /// The press that opened it, still down: let go on a row, it chooses that row.
   final DeskHeld? held;
+
+  /// Whether it takes the focus while it is open. A field's menu doesn't: the field keeps it, with its selection and its caret, and every key
+  /// goes to the menu before it.
+  final bool takesFocus;
 
   @override
   State<DeskMenu> createState() => _DeskMenuState();
@@ -257,9 +262,12 @@ class _DeskMenuState extends State<DeskMenu> {
     super.initState();
     widget.held?.addListener(_lifted);
     if (widget.keys) _levels.first.at = _start(_levels.first);
+    if (!widget.takesFocus) {
+      FocusManager.instance.addEarlyKeyEventHandler(_before);
+    }
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _focus.requestFocus();
+      if (widget.takesFocus) _focus.requestFocus();
       // Taller than the window, it shows the value chosen.
       if (widget.anchor.words != null && _scroll.position.maxScrollExtent > 0) {
         final all = _scroll.position,
@@ -290,6 +298,7 @@ class _DeskMenuState extends State<DeskMenu> {
 
   @override
   void dispose() {
+    FocusManager.instance.removeEarlyKeyEventHandler(_before);
     widget.held?.removeListener(_lifted);
     _typing?.cancel();
     _grace?.cancel();
@@ -440,6 +449,13 @@ class _DeskMenuState extends State<DeskMenu> {
     return 0;
   }
 
+  // A key on its way to the part that keeps the focus: the menu has it, whether or not it can do anything with it.
+  KeyEventResult _before(KeyEvent event) {
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    _key(_focus, event);
+    return KeyEventResult.handled;
+  }
+
   KeyEventResult _key(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
@@ -529,6 +545,7 @@ class _DeskMenuState extends State<DeskMenu> {
     final pad = MediaQuery.paddingOf(context);
     return Focus(
       focusNode: _focus,
+      canRequestFocus: widget.takesFocus,
       onKeyEvent: _key,
       child: TonesChange(
         brightness: widget.brightness,
@@ -548,7 +565,8 @@ class _DeskMenuState extends State<DeskMenu> {
               CustomMultiChildLayout(
                 delegate: _Place(
                   anchor: widget.anchor,
-                  over: _topOf(_overRow) + _rowHigh / 2,
+                  // The middle of the row's words, half a point under its own.
+                  over: _topOf(_overRow) + _rowHigh / 2 + .5,
                   froms: [for (final l in _levels) l.from],
                   rtl: _rtl,
                   pad: pad,
@@ -884,7 +902,11 @@ class _Row extends StatelessWidget {
     final platform = RawPlatformScope.of(context);
     Widget sign(String k) => IconTheme(
       data: IconThemeData(size: _signSide(k, signSide), color: quiet),
-      child: _sign(k, platform) ?? Text(k, style: TextStyle(color: quiet)),
+      child:
+          _sign(k, platform) ??
+          RawCapCenter(
+            child: Text(k, style: TextStyle(color: quiet)),
+          ),
     );
     final inner = labelAt - _pad, end = _endAt - _pad;
     return Semantics(
@@ -926,8 +948,10 @@ class _Row extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                   ),
                 ),
-                child: SizedBox(
+                child: Container(
                   height: high,
+                  // The middle of the capitals, of the check and of the keys lies half a point under the row's, as in Apple's.
+                  padding: const EdgeInsets.only(top: 1),
                   child: Stack(
                     children: [
                       if (checks && entry.checked == true)
@@ -963,11 +987,13 @@ class _Row extends StatelessWidget {
                                 ),
                               ),
                             Expanded(
-                              child: Text(
-                                entry.label!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: main),
+                              child: RawCapCenter(
+                                child: Text(
+                                  entry.label!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(color: main),
+                                ),
                               ),
                             ),
                             if (more)

@@ -64,6 +64,7 @@ class BarPage {
 
   final _pieces = <_BarPieceState>{};
   final _titles = <_BarTitleState>{};
+  final _tabs = <_BarTabsState>{};
   final _root = GlobalKey();
 
   /// [child], the page, whose bars' groups come here.
@@ -72,8 +73,14 @@ class BarPage {
     child: KeyedSubtree(key: _root, child: child),
   );
 
+  RenderObject? get _box => _root.currentContext?.findRenderObject();
+
+  // The tab bar at its foot, if it shows one.
+  _BarTabsState? get _foot =>
+      _tabs.where((tabs) => tabs._place != null).firstOrNull;
+
   Rect? _at(State piece) {
-    final page = _root.currentContext?.findRenderObject(),
+    final page = _box,
         box = piece.mounted ? piece.context.findRenderObject() : null;
     if (page is! RenderBox ||
         !page.attached ||
@@ -135,6 +142,56 @@ class BarPage {
     }
     return places;
   }
+}
+
+/// [child], a tab bar at the foot of a page, as its page tells it to the flight: it stays in its place over both pages as another one comes
+/// over its own or goes.
+class BarTabs extends StatefulWidget {
+  /// Creates it.
+  const BarTabs({super.key, required this.child});
+
+  /// The tab bar.
+  final Widget child;
+
+  @override
+  State<BarTabs> createState() => _BarTabsState();
+}
+
+class _BarTabsState extends State<BarTabs> {
+  final _hidden = ValueNotifier(false);
+  BarPage? _page;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final page = _PageScope.of(context);
+    if (page == _page) return;
+    _page?._tabs.remove(this);
+    _page = page?.._tabs.add(this);
+  }
+
+  @override
+  void dispose() {
+    _page?._tabs.remove(this);
+    _hidden.dispose();
+    super.dispose();
+  }
+
+  _RenderLent? get _box =>
+      mounted ? context.findRenderObject() as _RenderLent? : null;
+
+  // Where it is on its page; null where it doesn't show there.
+  Offset? get _place {
+    final page = _page, box = _box;
+    final at = page?._at(this);
+    return at == null || _shownOf(box!, page!._box!) == 0 ? null : at.topLeft;
+  }
+
+  @override
+  Widget build(BuildContext context) => _Lent(
+    hidden: _hidden,
+    child: RepaintBoundary(child: widget.child),
+  );
 }
 
 /// [child], the title of a bar, as its page tells it to the flight: where a page grows out of something, the titles stay in the bar as its
@@ -602,6 +659,152 @@ class _RenderVeil extends RenderProxyBox {
   }
 }
 
+// A veil over a part that the flight draws as it is, and not a picture of it: what is in it hears a finger and knows where it is meanwhile, as if
+// its page stood still.
+class _Lent extends _Veil {
+  const _Lent({required super.hidden, super.child});
+
+  @override
+  _RenderLent createRenderObject(BuildContext context) => _RenderLent(hidden);
+}
+
+class _RenderLent extends _RenderVeil {
+  _RenderLent(super._hidden);
+
+  // What draws it meanwhile.
+  _RenderLentOver? _over;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _hidden.addListener(markNeedsSemanticsUpdate);
+  }
+
+  @override
+  void detach() {
+    _hidden.removeListener(markNeedsSemanticsUpdate);
+    _over?.markNeedsPaint();
+    super.detach();
+  }
+
+  @override
+  void applyPaintTransform(RenderObject child, Matrix4 transform) {
+    final over = _over, place = over?._tabs._place;
+    if (place == null || !_hidden.value) {
+      return super.applyPaintTransform(child, transform);
+    }
+    final back = Matrix4.tryInvert(getTransformTo(over));
+    if (back == null) return super.applyPaintTransform(child, transform);
+    transform
+      ..multiply(back)
+      ..translateByDouble(place.dx, place.dy, 0, 1);
+  }
+}
+
+// Draws a tab bar over the pages, where its page has it.
+class _LentOver extends LeafRenderObjectWidget {
+  const _LentOver({
+    super.key,
+    required this.tabs,
+    required this.there,
+    required this.takes,
+  });
+
+  final _BarTabsState tabs;
+  // How much of it there is.
+  final double there;
+  // Whether it takes a finger.
+  final bool takes;
+
+  @override
+  _RenderLentOver createRenderObject(BuildContext context) =>
+      _RenderLentOver(tabs, there, takes);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderLentOver renderObject) =>
+      renderObject
+        ..there = there
+        ..takes = takes;
+}
+
+class _RenderLentOver extends RenderBox {
+  _RenderLentOver(this._tabs, this._there, this.takes);
+
+  final _BarTabsState _tabs;
+  _RenderLent? _lent;
+  bool takes;
+  double _there;
+  set there(double value) {
+    if (value == _there) return;
+    _there = value;
+    markNeedsPaint();
+  }
+
+  final _faint = LayerHandle<OpacityLayer>();
+
+  @override
+  bool get sizedByParent => true;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  bool get isRepaintBoundary => true;
+
+  @override
+  bool get alwaysNeedsCompositing => true;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _lent = _tabs._box?.._over = this;
+  }
+
+  @override
+  void detach() {
+    if (_lent?._over == this) _lent!._over = null;
+    _lent = null;
+    super.detach();
+  }
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final place = takes ? _tabs._place : null;
+    return place != null &&
+        result.addWithPaintOffset(
+          offset: place,
+          position: position,
+          hitTest: (result, at) =>
+              _lent?.child?.hitTest(result, position: at) ?? false,
+        );
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final bar = _lent?.child,
+        place = _there > 0 && (bar?.attached ?? false) ? _tabs._place : null;
+    if (place == null || bar == null) {
+      _faint.layer = null;
+    } else if (_there == 1) {
+      _faint.layer = null;
+      context.paintChild(bar, offset + place);
+    } else {
+      _faint.layer = context.pushOpacity(
+        offset,
+        (_there * 255).round(),
+        (context, offset) => context.paintChild(bar, offset + place),
+        oldLayer: _faint.layer,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _faint.layer = null;
+    super.dispose();
+  }
+}
+
 /// The groups of buttons of a navigator's bars, on their way from one page's places to the next one's.
 class BarFlight extends ChangeNotifier {
   BarFlight._(this._nav);
@@ -625,10 +828,14 @@ class BarFlight extends ChangeNotifier {
   bool _due = false, _back = false;
   // Whether the page grows out of something on the one before it, or goes back into that.
   bool Function() _zooms = _never;
+  // Whether the pages are still on their way.
+  bool Function() _slides = _never;
   static bool _never() => false;
   ({BarPage under, double Function() out, bool zooms})? _hold;
   // Whether what is over the pages is there for that alone.
   bool _leans = false;
+  // The tab bar over the pages: that of the page that comes, or else of the one that goes. One of a page under a finger takes no finger itself.
+  ({_BarTabsState of, Fade there, bool takes})? _tabs;
   // Whether the glass at the top and at the foot flows together where it comes close.
   final _joined = {false: false, true: false};
 
@@ -641,25 +848,61 @@ class BarFlight extends ChangeNotifier {
   /// [out] of the way, 0 to 1. One that [zooms] back gets smaller by that much instead: nothing gives, and the titles change over.
   void hold(BarPage under, double Function() out, {bool zooms = false}) {
     _hold = (under: under, out: out, zooms: zooms);
-    // What is under way comes to its end first.
-    if (_entry == null) _lean();
+    if (_entry == null) return _lean();
+    // What is under way comes to its end first; a tab bar is there for the finger at once.
+    if (!zooms && _now != null) _keepTabs(_now!, under);
   }
 
   /// The finger has let go of the page, and it is back.
   void free() {
     if (_hold == null) return;
     _hold = null;
+    if (_tabs case final tabs? when tabs.of._page != _now) {
+      // The page that is back has no tab bar in the place of that one.
+      _leans = false;
+      _slides = _never;
+      return _fadeTabs();
+    }
     if (_leans) _land();
+  }
+
+  // Measured on Apple's: the tab bar of a page that another one comes over stays where it is and fades, its icons all but at once. That of a
+  // page that comes back is there whole from the first picture on, also for a finger, and over both pages the next page's own if it has one.
+  void _keepTabs(BarPage from, BarPage to, {bool takes = false}) {
+    final was = from._foot, next = to._foot;
+    for (final tabs in [?was, ?next]) {
+      _hidden[tabs] = tabs._hidden..value = true;
+    }
+    if (next != null) {
+      _tabs = (of: next, there: Fade(shown: true), takes: takes);
+      return;
+    }
+    if (was != null) {
+      _tabs ??= (of: was, there: Fade(shown: true), takes: false);
+    }
+    if (_tabs != null) _fadeTabs();
+  }
+
+  void _fadeTabs() {
+    final (:of, :there, takes: _) = _tabs!;
+    _tabs = (of: of, there: there, takes: false);
+    there.go(shown: false, time: .1, curve: Curves.easeOutCubic);
   }
 
   // The page beneath has been laid out once there is something of it to see.
   void _lean() => SchedulerBinding.instance.addPostFrameCallback((_) {
     final hold = _hold, page = _now;
-    if (hold == null || page == null || _entry != null || !_nav.mounted) return;
+    if (hold == null || page == null || _leans || !_nav.mounted) return;
+    // Something else has come over the pages since.
+    if (_flown.isNotEmpty || _titles.isNotEmpty) return;
     final next = hold.under._placed();
     _take(page);
-    if (hold.zooms) _retitle(page, hold.under);
-    if (_flown.isEmpty && next.isEmpty && _titles.isEmpty) return;
+    if (hold.zooms) {
+      _retitle(page, hold.under);
+    } else {
+      _keepTabs(page, hold.under);
+    }
+    if (_nothing && next.isEmpty) return;
     _leans = true;
     if (hold.zooms) return _cover([page, hold.under]);
     final search =
@@ -680,12 +923,20 @@ class BarFlight extends ChangeNotifier {
     if (_entry != null) _land();
   }
 
-  /// [page] comes in over the one that shows, or is uncovered as that one goes [back]. Its groups have their places only once it is laid out,
-  /// and by then the page knows whether it [zooms].
-  void turn(BarPage page, {bool back = false, bool Function() zooms = _never}) {
+  bool get _nothing => _flown.isEmpty && _titles.isEmpty && _tabs == null;
+
+  /// [page] comes in over the one that shows, or is uncovered as that one goes [back], on their way while the pages [slides]. Its groups have
+  /// their places only once it is laid out, and by then the page knows whether it [zooms].
+  void turn(
+    BarPage page, {
+    bool back = false,
+    bool Function() zooms = _never,
+    required bool Function() slides,
+  }) {
     _hold = null;
     _back = back;
     _zooms = zooms;
+    _slides = slides;
     _leans = false;
     _was ??= _now;
     _now = page;
@@ -781,11 +1032,16 @@ class BarFlight extends ChangeNotifier {
   void _start(BarPage from, BarPage to) {
     if (_entry == null) _take(from);
     final next = to._placed(), zooms = _zooms();
-    if (zooms) _retitle(from, to);
+    if (zooms) {
+      _retitle(from, to);
+      if (_tabs != null) _fadeTabs();
+    } else {
+      _keepTabs(from, to, takes: true);
+    }
     for (final title in _titles) {
       title.go(shown: title.of._page == to);
     }
-    if (_flown.isEmpty && next.isEmpty && _titles.isEmpty) return;
+    if (_nothing && next.isEmpty) return;
     _change(next);
     final pairs = _pairs(next),
         stay = [
@@ -931,6 +1187,10 @@ class BarFlight extends ChangeNotifier {
               : title.lean(out, comes: title.of._page == _hold!.under)) ||
           busy;
     }
+    if (_tabs case (of: _, :final there, takes: _)?) {
+      // The page that goes lies over the place of the bar until it is gone.
+      busy = there.step(dt) || !_leans && _slides() || busy;
+    }
     return busy;
   }
 
@@ -962,7 +1222,12 @@ class BarFlight extends ChangeNotifier {
       title.image.dispose();
     }
     _titles.clear();
+    _tabs = null;
   }
+
+  /// How much of a tab bar there is over the pages now; null where there is none.
+  @visibleForTesting
+  double? get tabs => _tabs?.there.x;
 
   /// The titles over the pages now, each with how much of it is there.
   @visibleForTesting
@@ -1000,16 +1265,21 @@ class BarFlight extends ChangeNotifier {
         ),
   ];
 
-  // Every group is where its page has it: the page draws them again.
+  // Every group is where its page has it: the page draws them again. A tab bar that a finger has uncovered stays over the pages.
   void _land() {
+    final kept = _hold == null ? null : _tabs;
     _drop();
-    for (final MapEntry(key: of, value: hidden) in _hidden.entries) {
+    _tabs = kept;
+    _hidden.removeWhere((of, hidden) {
+      if (kept != null && of is _BarTabsState) return false;
       if (of.mounted) hidden.value = false;
+      return true;
+    });
+    if (kept == null) {
+      _entry?.remove();
+      _entry?.dispose();
+      _entry = null;
     }
-    _hidden.clear();
-    _entry?.remove();
-    _entry?.dispose();
-    _entry = null;
     if (_hold != null) _lean();
   }
 }
@@ -1686,6 +1956,15 @@ class _FlyingState extends State<_Flying> with SingleTickerProviderStateMixin {
       listenable: widget.flight,
       builder: (context, _) => Stack(
         children: [
+          if (widget.flight._tabs case (:final of, :final there, :final takes)?)
+            Positioned.fill(
+              child: _LentOver(
+                key: ObjectKey(of),
+                tabs: of,
+                there: there.x,
+                takes: takes,
+              ),
+            ),
           for (final title in widget.flight._titles)
             Positioned(
               left: title.at.dx,
