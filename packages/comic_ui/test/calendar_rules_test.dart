@@ -64,7 +64,11 @@ void main() {
                 alignment: Alignment.topCenter,
                 child: SizedBox(
                   width: 336,
-                  child: ComicCalendar(controller: days, onChanged: (_) {}),
+                  child: ComicCalendar(
+                    controller: days,
+                    firstWeekday: DateTime.monday,
+                    onChanged: (_) {},
+                  ),
                 ),
               ),
             ),

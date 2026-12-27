@@ -1,0 +1,305 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../light/face.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'common.dart';
+import 'sheet.dart';
+
+/// One choice of an [AuroraActionSheet].
+///
+/// {@category Overlays}
+@immutable
+class AuroraSheetAction {
+  /// A choice that reads [label] and does [onPressed].
+  const AuroraSheetAction(
+    this.label, {
+    required this.onPressed,
+    this.icon,
+    this.isDestructiveAction = false,
+  });
+
+  /// Its words.
+  final String label;
+
+  /// What it does, once the sheet has closed; null turns it off.
+  final VoidCallback? onPressed;
+
+  /// An icon before its words.
+  final Widget? icon;
+
+  /// Whether it destroys something: its words are red.
+  final bool isDestructiveAction;
+}
+
+/// A short list of things to do with one thing, at the window's foot, with
+/// Cancel on a piece of its own under it. [showAuroraActionSheet] shows one.
+///
+/// It is a phone's: beside a button on a wide window, take an [AuroraMenu].
+///
+/// {@category Overlays}
+class AuroraActionSheet extends StatelessWidget {
+  /// A sheet of [actions].
+  const AuroraActionSheet({
+    super.key,
+    required this.actions,
+    required this.onCancel,
+    this.title,
+    this.message,
+    this.cancelLabel,
+    this.style,
+  });
+
+  /// The choices.
+  final List<AuroraSheetAction> actions;
+
+  /// Closes it without a choice.
+  final VoidCallback onCancel;
+
+  /// What the choices are about.
+  final Widget? title;
+
+  /// More about it.
+  final Widget? message;
+
+  /// The words on Cancel; the reader's language's when null.
+  final Widget? cancelLabel;
+
+  /// Its look over [AuroraThemeData.sheetStyle]: the light under a press, the
+  /// faces, the words and the corner.
+  final AuroraStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, AuroraTheme.of(context).sheetStyle];
+    final part = AuroraPart(context, layers, const {});
+    final c = part.colors;
+    final type = part.theme.textTheme;
+    Widget piece(List<Widget> rows) => part.surface(
+      AuroraFace(fill: c.float, hairline: 0.09, radius: 20, reach: 0, lift: 22),
+      child: Padding(
+        padding: const EdgeInsets.all(5),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: rows,
+        ),
+      ),
+    );
+    return SafeArea(
+      top: false,
+      minimum: AuroraSheetPlace.isOnBar(context)
+          ? const EdgeInsets.symmetric(horizontal: 14)
+          : const EdgeInsets.all(12),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: piece([
+                if (title != null || message != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                    child: Column(
+                      children: [
+                        if (title case final words?)
+                          Semantics(
+                            header: true,
+                            child: auroraWords(
+                              words,
+                              style: type.bodyStrong,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        if (message case final words?)
+                          auroraWords(
+                            words,
+                            style: type.secondary,
+                            textAlign: TextAlign.center,
+                          ),
+                      ],
+                    ),
+                  ),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final action in actions)
+                          _Row(
+                            label: Text(action.label),
+                            icon: action.icon,
+                            isDestructiveAction: action.isDestructiveAction,
+                            onPressed: action.onPressed,
+                            layers: layers,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 8),
+            piece([
+              _Row(
+                label:
+                    cancelLabel ??
+                    Text(RawWidgetsLocalizations.of(context).cancelButtonLabel),
+                strong: true,
+                onPressed: onCancel,
+                layers: layers,
+              ),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('actions', actions.length))
+      ..add(
+        DiagnosticsProperty<AuroraStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.label,
+    required this.onPressed,
+    required this.layers,
+    this.icon,
+    this.strong = false,
+    this.isDestructiveAction = false,
+  });
+
+  final Widget label;
+  final Widget? icon;
+  final VoidCallback? onPressed;
+  final List<AuroraStyle?> layers;
+  final bool strong;
+  final bool isDestructiveAction;
+
+  @override
+  Widget build(BuildContext context) => RawButton(
+    onPressed: onPressed,
+    builder: (context, states, _) {
+      final part = AuroraPart(context, [
+        for (final layer in layers) auroraItemStyle(layer),
+      ], states);
+      final type = part.theme.textTheme;
+      final ink = part.ink(isDestructiveAction ? part.danger : part.colors.ink);
+      return AuroraPressable(
+        child: part.surface(
+          AuroraFace(
+            fill: part.isPlain && part.isPressed
+                ? part.colors.chosen
+                : part.raisedOver,
+            hairline: 0.05,
+            radius: 15,
+            opacity: part.isOver || part.isFocused ? 1 : 0,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 50),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: auroraWords(
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (icon case final glyph?) ...[
+                      glyph,
+                      const SizedBox(width: 9),
+                    ],
+                    Flexible(child: label),
+                  ],
+                ),
+                style: part.text(
+                  (strong ? type.bodyStrong : type.body).copyWith(fontSize: 16),
+                  ink,
+                ),
+                iconSize: 19,
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// Shows an [AuroraActionSheet] of [actions] at the window's foot. The one
+/// chosen is done once the sheet has closed.
+///
+/// ```dart
+/// showAuroraActionSheet(
+///   context: context,
+///   title: const Text('Proof the studio map'),
+///   actions: [
+///     AuroraSheetAction('Duplicate', onPressed: duplicate),
+///     AuroraSheetAction(
+///       'Delete',
+///       isDestructiveAction: true,
+///       onPressed: delete,
+///     ),
+///   ],
+/// );
+/// ```
+///
+/// {@category Overlays}
+Future<void> showAuroraActionSheet({
+  required BuildContext context,
+  required List<AuroraSheetAction> actions,
+  Widget? title,
+  Widget? message,
+  Widget? cancelLabel,
+  String? semanticLabel,
+  AuroraStyle? style,
+}) async {
+  final theme = AuroraTheme.of(context);
+  final chosen = await Navigator.of(context, rootNavigator: true)
+      .push<AuroraSheetAction>(
+        RawBottomSheetRoute<AuroraSheetAction>(
+          barrierColor: theme.colors.scrim,
+          semanticLabel: semanticLabel,
+          builder: (context, details) => AuroraTheme(
+            data: theme,
+            child: AuroraSheetPlace(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                heightFactor: 1,
+                child: AuroraActionSheet(
+                  title: title,
+                  message: message,
+                  cancelLabel: cancelLabel,
+                  onCancel: details.close,
+                  style: style,
+                  actions: [
+                    for (final action in actions)
+                      AuroraSheetAction(
+                        action.label,
+                        icon: action.icon,
+                        isDestructiveAction: action.isDestructiveAction,
+                        onPressed: action.onPressed == null
+                            ? null
+                            : () => Navigator.of(context).pop(action),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+  chosen?.onPressed?.call();
+}

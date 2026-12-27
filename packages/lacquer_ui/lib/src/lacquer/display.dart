@@ -1162,30 +1162,30 @@ class LacquerAvatarGroup extends StatelessWidget {
     // Each face but the last is covered from its end by the next one's
     // ring. They overlap by 30%, less where a face's initials would run
     // under that ring: both letters stay whole.
-    var step = face.width * 0.7;
-    final lead = dir == TextDirection.ltr ? gap.left : gap.right;
-    for (final (i, a) in shown.indexed) {
-      if (a.image != null || i == count - 1) continue;
-      final own = RawStyleOf([
-        a.style?.merge(style) ?? style,
-        theme.avatarStyle,
-      ], const {});
-      final painter = TextPainter(
-        text: TextSpan(
-          text: LacquerAvatar.initialsOf(
-            a.name,
-            locale: Localizations.maybeLocaleOf(context),
-          ),
-          style: theme.textTheme.label
-              .copyWith(fontSize: size * 0.36, height: 1)
-              .merge(own.textStyle),
-        ),
-        textDirection: dir,
-        maxLines: 1,
-      )..layout();
-      step = math.max(step, lead + (face.width + painter.width) / 2 + 1);
-      painter.dispose();
-    }
+    final step = avatarGroupStep(
+      context,
+      step: face.width * 0.7,
+      size: face.width,
+      ring: dir == TextDirection.ltr ? gap.left : gap.right,
+      initials: [
+        for (final (i, a) in shown.indexed)
+          if (i < count - 1 && a.image == null)
+            (
+              LacquerAvatar.initialsOf(
+                a.name,
+                locale: Localizations.maybeLocaleOf(context),
+              ),
+              theme.textTheme.label
+                  .copyWith(fontSize: size * 0.36, height: 1)
+                  .merge(
+                    RawStyleOf([
+                      a.style?.merge(style) ?? style,
+                      theme.avatarStyle,
+                    ], const {}).textStyle,
+                  ),
+            ),
+      ],
+    );
     final round = outline == null ? null : RawCornerBorder.maybeFrom(outline);
     Widget ringed(Widget child) => DecoratedBox(
       decoration: outline == null
@@ -1235,6 +1235,8 @@ class LacquerAvatarGroup extends StatelessWidget {
                         child: Center(
                           child: Text(
                             '+$rest',
+                            // "+2" in either direction.
+                            textDirection: TextDirection.ltr,
                             textScaler: TextScaler.noScaling,
                             style: theme.textTheme.secondary
                                 .copyWith(

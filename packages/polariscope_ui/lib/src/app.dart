@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -57,21 +58,24 @@ class PolariscopeHost extends StatelessWidget {
       data: data,
       child: RestingScope(
         child: Builder(
-          builder: (context) => ColoredBox(
-            color: data.colors.stage,
-            child: _ScreenWarmUp(
-              ground: data.colors.stage,
-              child: DefaultTextStyle(
-                style: data.textTheme.body,
-                child: IconTheme(
-                  // A mark beside words grows with the reader's text, as
-                  // they do.
-                  data: IconThemeData(
-                    color: data.colors.ink,
-                    size: 20,
-                    applyTextScaling: true,
+          builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: _statusBarOver(data.colors.stage),
+            child: ColoredBox(
+              color: data.colors.stage,
+              child: _ScreenWarmUp(
+                ground: data.colors.stage,
+                child: DefaultTextStyle(
+                  style: data.textTheme.body,
+                  child: IconTheme(
+                    // A mark beside words grows with the reader's text, as
+                    // they do.
+                    data: IconThemeData(
+                      color: data.colors.ink,
+                      size: 20,
+                      applyTextScaling: true,
+                    ),
+                    child: PolariscopeToaster(child: child),
                   ),
-                  child: PolariscopeToaster(child: child),
                 ),
               ),
             ),
@@ -92,6 +96,17 @@ class PolariscopeHost extends StatelessWidget {
       EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
     );
   }
+}
+
+// The phone's status bar over [ground]: light signs over a dark page, dark
+// ones over a light page.
+SystemUiOverlayStyle _statusBarOver(Color ground) {
+  final light = ground.computeLuminance() > .18;
+  return SystemUiOverlayStyle(
+    statusBarColor: const Color(0x00000000),
+    statusBarBrightness: light ? Brightness.light : Brightness.dark,
+    statusBarIconBrightness: light ? Brightness.dark : Brightness.light,
+  );
 }
 
 /// An app in Polariscope: a [WidgetsApp] with Polariscope's theme, page

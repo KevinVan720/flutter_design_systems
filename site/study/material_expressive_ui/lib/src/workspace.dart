@@ -770,7 +770,6 @@ class _Page extends StatelessWidget {
   const _Page({
     this.topBar,
     this.scroll = true,
-    this.narrower,
     this.footer,
     this.floating,
     required this.body,
@@ -778,15 +777,12 @@ class _Page extends StatelessWidget {
   final Widget? topBar;
   final bool scroll;
 
-  /// The most it takes in a wide window, its margins and all.
-  final double? narrower;
   final Widget? footer;
   final Widget? floating;
   final Widget body;
 
   @override
   Widget build(BuildContext context) => WidePage(
-    narrower: narrower,
     builder: (context, beside, _) {
       final media = MediaQuery.of(context);
       Widget? over(Widget? part) => part == null || beside.horizontal == 0

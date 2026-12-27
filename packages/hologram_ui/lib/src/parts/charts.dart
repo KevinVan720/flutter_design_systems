@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
@@ -2443,13 +2444,15 @@ class HologramStat extends StatelessWidget {
             RawStatSentiment.negative => HologramTone.danger,
             RawStatSentiment.neutral => null,
           };
+          final ink = tone == null ? c.inkMuted : c.toneLight(tone);
           // The arrow says which way; the change stays whole in its own
           // direction, whatever the words round it.
           final moved = d.change == null ? null : '\u2068${d.change}\u2069';
+          // Drawn, not written: the look's typeface has no arrows.
           final arrow = switch (d.trend) {
-            RawStatTrend.up => '↑',
-            RawStatTrend.down => '↓',
-            _ => '→',
+            RawStatTrend.up => LucideIcons.arrowUp,
+            RawStatTrend.down => LucideIcons.arrowDown,
+            _ => LucideIcons.arrowRight,
           };
           return HologramSurface(
             kind: HologramSurfaceKind.plane,
@@ -2482,16 +2485,27 @@ class HologramStat extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         if (moved != null)
-                          Text(
-                            '$arrow $moved',
-                            style: t.labelSmall.copyWith(
-                              color: tone == null
-                                  ? c.inkMuted
-                                  : c.toneLight(tone),
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 3,
+                            children: [
+                              Icon(
+                                arrow,
+                                size: hologramGlyphSize(context, 13),
+                                color: ink,
+                              ),
+                              Flexible(
+                                child: Text(
+                                  moved,
+                                  style: t.labelSmall.copyWith(
+                                    color: ink,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         if (d.comparison != null)
                           Text(d.comparison!, style: t.caption),

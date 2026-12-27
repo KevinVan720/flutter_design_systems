@@ -100,6 +100,110 @@
       "calculator": "appliance_presets.dart#calculatorStyle"
     }
   },
+  "backlit": {
+    "name": "Backlit",
+    "group": "distinctive",
+    "package": "backlit_ui",
+    "swatch": "#ffb254",
+    "fontLoader": "loadBacklit",
+    "theme": "BacklitThemeData",
+    "sheetOnBar": true,
+    "version": "0.1.0",
+    "shipsPalettes": true,
+    "styles": {
+      "default": "Default",
+      "quiet": "Quiet",
+      "plain": "Plain"
+    },
+    "paletteOptions": [
+      {
+        "id": "daylight",
+        "name": "Daylight",
+        "day": [
+          "#ffb254",
+          "#76acff",
+          "#d6d3cd"
+        ],
+        "night": [
+          "#ffb254",
+          "#76acff",
+          "#1b1a1d"
+        ]
+      },
+      {
+        "id": "ember",
+        "name": "Ember",
+        "day": [
+          "#ffa03c",
+          "#ff6e48",
+          "#d6d3cd"
+        ],
+        "night": [
+          "#ffa03c",
+          "#ff6e48",
+          "#1b1a1d"
+        ]
+      },
+      {
+        "id": "reef",
+        "name": "Reef",
+        "day": [
+          "#3fda98",
+          "#3f9dff",
+          "#d6d3cd"
+        ],
+        "night": [
+          "#3fda98",
+          "#3f9dff",
+          "#1b1a1d"
+        ]
+      },
+      {
+        "id": "dusk",
+        "name": "Dusk",
+        "day": [
+          "#ff8fa6",
+          "#9a8bff",
+          "#d6d3cd"
+        ],
+        "night": [
+          "#ff8fa6",
+          "#9a8bff",
+          "#1b1a1d"
+        ]
+      },
+      {
+        "id": "citrus",
+        "name": "Citrus",
+        "day": [
+          "#ffd84d",
+          "#a9dc52",
+          "#d6d3cd"
+        ],
+        "night": [
+          "#ffd84d",
+          "#a9dc52",
+          "#1b1a1d"
+        ]
+      },
+      {
+        "id": "moon",
+        "name": "Moon",
+        "day": [
+          "#e4eaf4",
+          "#f4eadc",
+          "#d6d3cd"
+        ],
+        "night": [
+          "#e4eaf4",
+          "#f4eadc",
+          "#1b1a1d"
+        ]
+      }
+    ],
+    "parts": {},
+    "recipeSources": {}
+  },
   "brutal": {
     "name": "Brutal",
     "group": "distinctive",
@@ -1937,6 +2041,123 @@
       "moonstone": "neumorphic_presets.dart#moonstoneStyle",
       "hairline": "neumorphic_presets.dart#hairlineStyle"
     }
+  },
+  "northern_lights": {
+    "name": "Northern Lights",
+    "group": "distinctive",
+    "package": "northern_lights_ui",
+    "swatch": "#df48e8",
+    "fontLoader": "loadNorthernLights",
+    "theme": "AuroraThemeData",
+    "sheetOnBar": true,
+    "shipsPalettes": true,
+    "version": "0.1.0",
+    "styles": {
+      "default": "Default",
+      "quiet": "Quiet",
+      "line": "Line",
+      "plain": "Plain"
+    },
+    "paletteOptions": [
+      {
+        "id": "boreal",
+        "name": "Boreal",
+        "day": [
+          "#3ddb70",
+          "#3a78ff",
+          "#8657ff",
+          "#ff4674"
+        ],
+        "night": [
+          "#3ddb70",
+          "#3a78ff",
+          "#8657ff",
+          "#ff4674"
+        ]
+      },
+      {
+        "id": "storm",
+        "name": "Storm",
+        "day": [
+          "#ffca63",
+          "#ff6433",
+          "#a052ff",
+          "#ff4356"
+        ],
+        "night": [
+          "#ffca63",
+          "#ff6433",
+          "#a052ff",
+          "#ff4356"
+        ]
+      },
+      {
+        "id": "dusk",
+        "name": "Dusk",
+        "day": [
+          "#5796ff",
+          "#3a78ff",
+          "#665dff",
+          "#9d66ff"
+        ],
+        "night": [
+          "#5796ff",
+          "#3a78ff",
+          "#665dff",
+          "#9d66ff"
+        ]
+      },
+      {
+        "id": "fjord",
+        "name": "Fjord",
+        "day": [
+          "#4be06a",
+          "#0fa58c",
+          "#2e86e8",
+          "#33d49a"
+        ],
+        "night": [
+          "#4be06a",
+          "#0fa58c",
+          "#2e86e8",
+          "#33d49a"
+        ]
+      },
+      {
+        "id": "heather",
+        "name": "Heather",
+        "day": [
+          "#f7a1c4",
+          "#7f5bff",
+          "#9a5bff",
+          "#ff4e8e"
+        ],
+        "night": [
+          "#f7a1c4",
+          "#7f5bff",
+          "#9a5bff",
+          "#ff4e8e"
+        ]
+      },
+      {
+        "id": "moon",
+        "name": "Moon",
+        "day": [
+          "#f1f2f4",
+          "#a4a9b2",
+          "#8b9099",
+          "#d8dbe1"
+        ],
+        "night": [
+          "#f1f2f4",
+          "#a4a9b2",
+          "#8b9099",
+          "#d8dbe1"
+        ]
+      }
+    ],
+    "parts": {},
+    "recipeSources": {}
   },
   "pixel_art": {
     "name": "Pixel",

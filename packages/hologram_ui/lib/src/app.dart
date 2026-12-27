@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -106,18 +107,21 @@ class _HologramHostState extends State<HologramHost> {
       child: Builder(
         builder: (context) {
           final theme = HologramTheme.of(context);
-          return CustomPaint(
-            foregroundPainter: _priming
-                ? HologramShapePrimer(theme.colors.room.withAlpha(1))
-                : null,
-            child: ColoredBox(
-              color: theme.colors.room,
-              child: Listener(
-                behavior: HitTestBehavior.translucent,
-                onPointerHover: (e) => _track(context, e.position, e.kind),
-                child: HologramDepth(
-                  pointer: _pointer,
-                  child: HologramToaster(child: widget.child),
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: _statusBarOver(theme.colors.room),
+            child: CustomPaint(
+              foregroundPainter: _priming
+                  ? HologramShapePrimer(theme.colors.room.withAlpha(1))
+                  : null,
+              child: ColoredBox(
+                color: theme.colors.room,
+                child: Listener(
+                  behavior: HitTestBehavior.translucent,
+                  onPointerHover: (e) => _track(context, e.position, e.kind),
+                  child: HologramDepth(
+                    pointer: _pointer,
+                    child: HologramToaster(child: widget.child),
+                  ),
                 ),
               ),
             ),
@@ -139,6 +143,17 @@ class _HologramHostState extends State<HologramHost> {
       q((at.dy / size.height) * 2 - 1),
     );
   }
+}
+
+// The phone's status bar over [ground]: light signs over a dark page, dark
+// ones over a light page.
+SystemUiOverlayStyle _statusBarOver(Color ground) {
+  final light = ground.computeLuminance() > .18;
+  return SystemUiOverlayStyle(
+    statusBarColor: const Color(0x00000000),
+    statusBarBrightness: light ? Brightness.light : Brightness.dark,
+    statusBarIconBrightness: light ? Brightness.dark : Brightness.light,
+  );
 }
 
 /// The pointer's place over the view, for raised surfaces' parallax: a

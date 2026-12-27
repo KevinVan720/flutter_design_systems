@@ -27,7 +27,8 @@ import 'parts/words.dart';
 import 'theme.dart';
 
 /// One option of a [SketchSegmentedButton] or a [SketchTabBar]: its
-/// [value], its handwritten [label] and an optional [icon].
+/// [value], its handwritten [label] and an optional [icon] before it
+/// or [badge] after it.
 ///
 /// ```dart
 /// const SketchSegment(value: 'reading', label: 'Reading')
@@ -41,6 +42,7 @@ class SketchSegment<T> {
     required this.value,
     required this.label,
     this.icon,
+    this.badge,
     this.semanticLabel,
   });
 
@@ -53,7 +55,13 @@ class SketchSegment<T> {
   /// A glyph before its text.
   final Widget? icon;
 
-  /// Its name for a screen reader, when its text is not.
+  /// A small count after its text, beside it: a [SketchBadge], say. It leaves the
+  /// height as it is.
+  final Widget? badge;
+
+  /// Its name for a screen reader, when its text is not, or not alone: a
+  /// [badge]'s figure is not heard, so say what it counts here ("Open, 4
+  /// tasks").
   final String? semanticLabel;
 }
 
@@ -561,6 +569,14 @@ class SketchSwitch extends StatelessWidget {
   }
 }
 
+// A segment's count after its words, silent: the segment's own name says it.
+List<Widget> _segmentBadge(SketchSegment<Object?> s) => [
+  if (s.badge case final badge?) ...[
+    const SizedBox(width: 6),
+    ExcludeSemantics(child: badge),
+  ],
+];
+
 // One segment's face: its words (and a glyph) in a cell of the row's one
 // box; chosen, the cell is tinted and a pencil tick stands before the words
 // (as Material's check), in place of the glyph.
@@ -666,6 +682,7 @@ Widget _segmentFace(
                     ),
                   ),
                 ),
+                ..._segmentBadge(s),
               ],
             ),
           ),
@@ -674,6 +691,9 @@ Widget _segmentFace(
     ),
   );
 }
+
+// The room a segment has beside its padding, both sides together.
+const double _segmentAir = 12;
 
 // A segment's height: 40 (the touch floor) at the standard density; a
 // looser one gives it more, a tighter one never less.
@@ -800,6 +820,10 @@ class SketchSegmentedButton<T> extends StatelessWidget {
             textDirection: Directionality.of(context),
             divider: divider,
             roughness: theme.effects.line,
+            // A style's own padding is all the room there is.
+            air: row.padding(Directionality.of(context)) == null
+                ? _segmentAir
+                : 0,
             children: keys,
           ),
         ),
@@ -870,6 +894,7 @@ class _Segments extends MultiChildRenderObjectWidget {
     required this.textDirection,
     required this.divider,
     required this.roughness,
+    required this.air,
     required super.children,
   });
 
@@ -878,16 +903,20 @@ class _Segments extends MultiChildRenderObjectWidget {
   final Color divider;
   final double roughness;
 
+  // The room a segment takes beside its own, as far as the row has it.
+  final double air;
+
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderSegments(expand, textDirection, divider, roughness);
+      _RenderSegments(expand, textDirection, divider, roughness, air);
 
   @override
   void updateRenderObject(BuildContext context, _RenderSegments r) => r
     ..expand = expand
     ..textDirection = textDirection
     ..divider = divider
-    ..roughness = roughness;
+    ..roughness = roughness
+    ..air = air;
 }
 
 class _SegmentData extends ContainerBoxParentData<RenderBox> {}
@@ -901,6 +930,7 @@ class _RenderSegments extends RenderBox
     this._textDirection,
     this._divider,
     this._roughness,
+    this._air,
   );
 
   Color _divider;
@@ -915,6 +945,13 @@ class _RenderSegments extends RenderBox
     if (v == _roughness) return;
     _roughness = v;
     markNeedsPaint();
+  }
+
+  double _air;
+  set air(double v) {
+    if (v == _air) return;
+    _air = v;
+    markNeedsLayout();
   }
 
   // Whether the last layout stacked the segments.
@@ -947,11 +984,15 @@ class _RenderSegments extends RenderBox
   List<double>? _widths(double max) {
     final kids = _kids;
     if (kids.isEmpty) return const [];
-    final want = [
+    final words = [
       for (final k in kids) k.getMaxIntrinsicWidth(double.infinity),
     ];
-    final sum = want.fold<double>(0, (a, b) => a + b);
-    if (sum > max + 0.01) return null;
+    final least = words.fold<double>(0, (a, b) => a + b);
+    if (least > max + 0.01) return null;
+    // Less air where the row is narrow, before the segments stack.
+    final air = math.min(_air, math.max(0, max - least) / kids.length);
+    final want = [for (final w in words) w + air];
+    final sum = least + air * kids.length;
     if (!_expand || !max.isFinite) return want;
     final widest = want.reduce(math.max);
     if (widest * kids.length <= max) {
@@ -1026,8 +1067,10 @@ class _RenderSegments extends RenderBox
   );
 
   @override
-  double computeMaxIntrinsicWidth(double height) =>
-      _kids.fold(0, (a, k) => a + k.getMaxIntrinsicWidth(double.infinity));
+  double computeMaxIntrinsicWidth(double height) => _kids.fold(
+    0,
+    (a, k) => a + k.getMaxIntrinsicWidth(double.infinity) + _air,
+  );
 
   @override
   double computeMinIntrinsicHeight(double width) =>
@@ -1559,6 +1602,7 @@ class _SketchTabBarState<T> extends State<SketchTabBar<T>>
                             ),
                           ),
                         ),
+                        ..._segmentBadge(s),
                       ],
                     ),
                   ),

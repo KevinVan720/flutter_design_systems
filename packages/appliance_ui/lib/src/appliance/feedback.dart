@@ -662,8 +662,9 @@ class ApplianceMeter extends StatelessWidget {
        assert(value >= 0 && value <= 1),
        assert(high > 0 && high <= 1);
 
-  /// A meter of several [parts]: a display with a bar for each in the charts'
-  /// colours, as long as its share, and under it each one's name and amount.
+  /// A meter of several [parts]: a display with a bar for each, as long as its
+  /// share, and under it each one's name and amount. The bars stand in the
+  /// display's two inks: whole, then in strokes, then in rows.
   ///
   /// The pointer, a tap or the arrow keys pick a part: an arrow in the display points
   /// at it, and the others are dimmed.
@@ -998,14 +999,15 @@ class _GaugePainter extends CustomPainter {
       old.needle != needle;
 }
 
-// How a part's bar is cut, so that no two look alike once the colours come round
-// again: whole, in strokes, in two rows.
+// How a part's bar is cut: whole, in strokes, in two rows.
 enum _Cut { whole, strokes, rows }
 
-_Cut _cutOf(int index) => _Cut.values[(index ~/ 4) % _Cut.values.length];
+// The display has two inks. Each comes whole, then in strokes, then in rows, and
+// after that a step softer, so that no two parts of twelve look alike.
+_Cut _cutOf(int index) => _Cut.values[(index ~/ 2) % _Cut.values.length];
 
 Color _inkOf(ApplianceColors c, int index, RawMeterPartDetails part) =>
-    part.color ?? applianceTraces(c)[index % 4];
+    part.color ?? applianceTraces(c)[index % 2 + (index ~/ 6) % 2 * 2];
 
 // A meter's parts as bars in the display, an arrow over the one picked and a scale
 // under them.

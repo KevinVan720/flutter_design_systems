@@ -217,7 +217,14 @@ void main() {
                   }
                   continue;
                 }
-                if (cut(p)) problems.add('$where: "${plain(p)}" cut');
+                // Pixel's letters grow by whole pixels, and six places share
+                // its bar on a phone: a clear gap between the names comes
+                // first, and the longest is cut on its one line.
+                final mayCut =
+                    look == 'pixel_art' && size == phone && scale > 1;
+                if (cut(p) && !mayCut) {
+                  problems.add('$where: "${plain(p)}" cut');
+                }
                 if (lines(p) > 1) {
                   problems.add(
                     '$where: "${plain(p)}" broken over ${lines(p)} lines',

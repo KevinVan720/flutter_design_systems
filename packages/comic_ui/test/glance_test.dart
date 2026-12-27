@@ -160,13 +160,13 @@ void main() {
           );
           await tester.tap(find.byType(ComicButton).first);
           await tester.pumpAndSettle();
-          // November 2026's first is a Sunday: the grid's last column.
-          final sunday = tester.getRect(_day('Sunday, November 1, 2026'));
+          // A week begins on Sunday in American English: Saturday is the grid's last column.
+          final saturday = tester.getRect(_day('Saturday, November 7, 2026'));
           final choose = tester.getRect(find.byType(ComicButton).last);
           if (rtl) {
-            expect(choose.left, closeTo(sunday.left, 1));
+            expect(choose.left, closeTo(saturday.left, 1));
           } else {
-            expect(choose.right, closeTo(sunday.right, 1));
+            expect(choose.right, closeTo(saturday.right, 1));
           }
         } finally {
           semantics.dispose();
@@ -510,6 +510,7 @@ void main() {
               child: ComicDatePicker(
                 value: DateTime(2026, 11, 20),
                 currentDate: DateTime(2026, 11, 22),
+                firstWeekday: DateTime.monday,
                 onChanged: (_) {},
               ),
             ),

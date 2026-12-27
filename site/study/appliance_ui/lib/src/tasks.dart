@@ -266,6 +266,7 @@ extension _Jobs on _WorkspaceState {
     builder: (_, anchor) => ApplianceIconButton(
       icon: const Icon(LucideIcons.ellipsis, size: 17),
       semanticLabel: '${w.actions}${w.dot}${ids.single}',
+      style: rowMenuStyle(open: anchor.isOpen),
       onPressed: anchor.toggle,
     ),
   );

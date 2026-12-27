@@ -18,6 +18,7 @@ import 'press.dart';
 import 'raised.dart';
 import 'theme.dart';
 import 'component_themes.dart';
+import 'frames.dart' show comicPanelInset;
 import 'styled.dart';
 import 'parts/cap_label.dart';
 import 'parts/day_color.dart';
@@ -48,13 +49,13 @@ class ComicDatePicker extends StatefulWidget {
     this.firstDate,
     this.lastDate,
     this.currentDate,
-    this.firstWeekday = DateTime.monday,
+    this.firstWeekday,
     this.monthNames,
     this.dayNames,
     this.previousLabel,
     this.nextLabel,
     this.autofocus = false,
-  }) : assert(firstWeekday >= 1 && firstWeekday <= 7),
+  }) : assert((firstWeekday ?? 1) >= 1 && (firstWeekday ?? 7) <= 7),
        assert(monthNames == null || monthNames.length == 12),
        assert(dayNames == null || dayNames.length == 7);
 
@@ -82,8 +83,8 @@ class ComicDatePicker extends StatefulWidget {
   /// Overrides the device's current date.
   final DateTime? currentDate;
 
-  /// First column, with Monday as 1 and Sunday as 7.
-  final int firstWeekday;
+  /// First column, with Monday as 1 and Sunday as 7; null: the language's.
+  final int? firstWeekday;
 
   /// Optional month names, January first.
   final List<String>? monthNames;
@@ -150,13 +151,7 @@ class ComicDatePicker extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(
-        IntProperty(
-          'firstWeekday',
-          firstWeekday,
-          defaultValue: DateTime.monday,
-        ),
-      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
       ..add(
         IterableProperty<String>('monthNames', monthNames, defaultValue: null),
       )
@@ -231,6 +226,9 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
     }
   }
 
+  int get _firstWeekday =>
+      widget.firstWeekday ?? RawWidgetsLocalizations.of(context).firstDayOfWeek;
+
   DateTime _shiftMonth(int by) {
     final month = DateTime(_cursor.year, _cursor.month + by);
     return DateTime(
@@ -294,7 +292,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
       TextScaler.noScaling,
     );
     final count = DateTime(_month.year, _month.month + 1, 0).day;
-    final lead = (_month.weekday - widget.firstWeekday + 7) % 7;
+    final lead = (_month.weekday - _firstWeekday + 7) % 7;
     final heading = widget.monthNames == null
         ? dates.formatMonthYear(_month)
         : '${widget.monthNames![_month.month - 1]} ${_month.year}';
@@ -627,8 +625,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
                                 ),
                                 child: Text(
                                   (widget.dayNames ??
-                                      words.weekdaysShort)[(widget
-                                              .firstWeekday -
+                                      words.weekdaysShort)[(_firstWeekday -
                                           1 +
                                           i) %
                                       7],
@@ -1340,6 +1337,65 @@ ComicStyle? comicMonthDialogStyleOf(BuildContext context) {
       EdgeInsets.symmetric(horizontal: side, vertical: ComicSpace.gap),
     ),
   );
+}
+
+/// The range dialog's own style and how many months it shows: two side by side where the window has the room for days of
+/// a touch's width, else one. From the size a month needs up the dialog is as wide as its months, so nothing stands
+/// empty beside them. An app's own width for its dialogs, on the theme, stays.
+(ComicStyle?, int) comicRangeDialogOf(BuildContext context) {
+  final t = ComicTheme.of(context), media = MediaQuery.of(context);
+  final look = comicStyleOf([t.components.dialogStyle], const {});
+  final own = comicMonthDialogStyleOf(context);
+  final sides = _dialogSides(context);
+  final given = look.fixedSize?.width ?? look.maximumSize?.width;
+  final window =
+      media.size.width -
+      media.padding.horizontal -
+      2 * ComicSpace.gap -
+      comicRaisedPlate * t.depth;
+  final room = math.min(window, given ?? window) - sides;
+  final day = math.max(40, _dayWidths(context, null).$2);
+  final months = room >= 14 * day + ComicSpace.room ? 2 : 1;
+  if (given != null) return (own, months);
+  final width =
+      months * ComicDatePicker.maxWidth + (months - 1) * ComicSpace.room;
+  final size = ComicStyle(
+    maximumSize: WidgetStatePropertyAll(Size(sides + width, double.infinity)),
+  );
+  return (own == null ? size : own.merge(size), months);
+}
+
+// What a month's dialog keeps at its two sides: its padding and its rim.
+double _dialogSides(BuildContext context) {
+  final t = ComicTheme.of(context);
+  final look = comicStyleOf([
+    comicMonthDialogStyleOf(context),
+    t.components.dialogStyle,
+  ], const {});
+  return (look.padding(Directionality.of(context)) ?? comicPanelInset(t))
+          .horizontal +
+      2 * comicBorderSide(t, look, t.colors.darkModeLine, 3).width;
+}
+
+/// The width of a dialog that holds one month of the reader's text size, with the room it keeps to the window's sides.
+double comicMonthDialogWidthOf(BuildContext context) =>
+    comicMonthWidthOf(context) +
+    _dialogSides(context) +
+    comicRaisedPlate * ComicTheme.of(context).depth +
+    2 * ComicSpace.gap;
+
+/// Marks the months of a calendar as as wide as their dialog: they share its width, each half of it less the space
+/// between, where a calendar on a page keeps its own and wraps.
+class ComicMonthsAbreast extends InheritedWidget {
+  /// [child]'s months share its width.
+  const ComicMonthsAbreast({super.key, required super.child});
+
+  /// Whether the months at [context] share the width.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ComicMonthsAbreast>() != null;
+
+  @override
+  bool updateShouldNotify(ComicMonthsAbreast oldWidget) => false;
 }
 
 /// A month's text size where a day is [day] wide: the reader's, at most twice, down to the size at which its widest

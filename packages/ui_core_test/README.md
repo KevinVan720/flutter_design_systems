@@ -108,6 +108,12 @@ Reduce Motion.
 the board, suggested text, a table's rows that open and a meter with several colours: call `testLargeParts` with the
 app and the parts there are.
 
+`package:ui_core_test/avatar_group.dart` tests a row of overlapping avatars: `testAvatarGroup` holds that no avatar
+covers a letter of its neighbour, whatever the letters, the size, the text size and the direction.
+
+`package:ui_core_test/status_bar.dart` tests what an app tells the phone about its status bar: `testStatusBar` holds that
+the signs up there read over the page, in light and dark, on iOS and Android, whatever mode the phone is in.
+
 ## The checks
 
 What a control says and does, from the semantics tree, layout boxes and hit testing, each run from a screen's root

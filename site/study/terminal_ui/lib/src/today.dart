@@ -185,6 +185,8 @@ extension _ConsoleToday on _ConsoleState {
                     children: [
                       TermProgressBar(
                         value: (spent.spent / spent.estimate).clamp(0.0, 1.0),
+                        // The card's whole width.
+                        cols: 1000,
                         showPercent: false,
                         semanticLabel: w.againstEstimate,
                       ),

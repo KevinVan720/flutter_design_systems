@@ -1,0 +1,5 @@
+screenshots/stint/
+example/build/
+build/
+coverage/
+__pycache__/

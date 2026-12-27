@@ -454,23 +454,31 @@ extension _Register on _BookState {
 
   Widget rowActions(Task task) {
     final label = '${w.actions}${w.dot}${task.id}';
-    return action(LucideIcons.ellipsis, label, () async {
-      final run = await LedgerActionSheet.show<VoidCallback>(
-        context,
-        title: label,
-        cancelLabel: w.cancel,
-        actions: [
-          for (final act in acts({task.id}))
-            LedgerSheetAction(
-              act.label,
-              value: act.run,
-              icon: Icon(act.icon),
-              isDestructiveAction: act.label == w.delete,
-            ),
-        ],
-      );
-      if (mounted) run?.call();
-    });
+    return StintRowMenu(
+      open: (_) async {
+        final run = await LedgerActionSheet.show<VoidCallback>(
+          context,
+          title: label,
+          cancelLabel: w.cancel,
+          actions: [
+            for (final act in acts({task.id}))
+              LedgerSheetAction(
+                act.label,
+                value: act.run,
+                icon: Icon(act.icon),
+                isDestructiveAction: act.label == w.delete,
+              ),
+          ],
+        );
+        if (mounted) run?.call();
+      },
+      builder: (_, isOpen, open) => action(
+        LucideIcons.ellipsis,
+        label,
+        open,
+        style: rowMenuStyle(open: isOpen),
+      ),
+    );
   }
 
   void reset() {

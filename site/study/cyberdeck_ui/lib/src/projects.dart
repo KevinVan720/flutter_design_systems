@@ -39,7 +39,7 @@ extension _Projects on _WorkspaceState {
                       ? StintPane.detail(child: _projectPage(id, pushed: false))
                       : _projectPage(id, pushed: true),
                   emptyDetailBuilder: (_) => _Page(
-                    topBar: CyberdeckAppBar(title: Text(w.projects)),
+                    topBar: CyberdeckAppBar(title: Text(w.projectDetail)),
                     scroll: false,
                     body: _centred(
                       Visibility(
@@ -104,7 +104,17 @@ extension _Projects on _WorkspaceState {
                           CyberdeckListTile(
                             title: Text(c.projectName(plan.project)),
                             subtitle: Text(_projectLine(plan)),
-                            trailing: _people(plan, most: 3),
+                            // Their one line, as wide as they are with the
+                            // gaps between them: the row is as high as its
+                            // words beside them.
+                            trailing: SizedBox(
+                              width: switch (min(plan.members.length, 4)) {
+                                final n =>
+                                  n * 32 + (n - 1) * CyberdeckSpacing.tight,
+                              },
+                              height: 32,
+                              child: _people(plan, most: 3),
+                            ),
                             showRule: plan != c.projectsFor(client.id).last,
                             onTap: () => c.openProject(plan.project),
                           ),
@@ -323,6 +333,7 @@ extension _Projects on _WorkspaceState {
                     height: 220,
                     categories: chart.labels,
                     semanticLabel: w.hoursToDate,
+                    formatY: (hours) => w.wholeHours((hours * 60).round()),
                     series: [
                       // The budget behind, the hours to date in front of it.
                       RawChartSeries(

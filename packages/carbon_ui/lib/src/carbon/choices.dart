@@ -24,7 +24,8 @@ import 'parts/words.dart';
 import 'theme.dart';
 
 /// One option of a [CarbonSegmentedButton] or a [CarbonTabBar]: its
-/// [value], its [label] and an optional [icon].
+/// [value], its [label] and an optional [icon] before it
+/// or [badge] after it.
 ///
 /// ```dart
 /// const CarbonSegment(value: 'reading', label: 'Reading')
@@ -38,6 +39,7 @@ class CarbonSegment<T> {
     required this.value,
     required this.label,
     this.icon,
+    this.badge,
     this.semanticLabel,
   });
 
@@ -50,7 +52,13 @@ class CarbonSegment<T> {
   /// A glyph before its text.
   final Widget? icon;
 
-  /// Its name for a screen reader, when its text is not.
+  /// A small count after its text, beside it: a [CarbonBadge], say. It leaves the
+  /// height as it is.
+  final Widget? badge;
+
+  /// Its name for a screen reader, when its text is not, or not alone: a
+  /// [badge]'s figure is not heard, so say what it counts here ("Open, 4
+  /// tasks").
   final String? semanticLabel;
 }
 
@@ -878,6 +886,14 @@ class CarbonSwitch extends StatelessWidget {
   }
 }
 
+// A segment's count after its words, silent: the segment's own name says it.
+List<Widget> _segmentBadge(CarbonSegment<Object?> s) => [
+  if (s.badge case final badge?) ...[
+    const SizedBox(width: CarbonSpacing.spacing03),
+    ExcludeSemantics(child: badge),
+  ],
+];
+
 // One segment of Carbon's content switcher (`.cds--content-switcher-btn`):
 // its words in `body-compact-01` at the start, 16 in, in `text-secondary`;
 // `layer-hover` and `text-primary` under a pointer; chosen, a 4-round
@@ -961,6 +977,7 @@ Widget _segmentFace(
                         .copyWith(color: layered.foregroundColor ?? words),
                   ),
                 ),
+                ..._segmentBadge(s),
               ],
             ),
           ),
@@ -1796,6 +1813,7 @@ class _CarbonTabBarState<T> extends State<CarbonTabBar<T>>
                                     .copyWith(color: words),
                           ),
                         ),
+                        ..._segmentBadge(s),
                       ],
                     ),
                   ),

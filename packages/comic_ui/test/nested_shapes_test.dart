@@ -420,8 +420,12 @@ List<_Part> _parts() {
     (name: 'group, last row', build: () => group(false), focus: null),
     (
       name: 'date cell',
-      build: () =>
-          ComicDatePicker(value: day, currentDate: day, onChanged: (_) {}),
+      build: () => ComicDatePicker(
+        value: day,
+        currentDate: day,
+        firstWeekday: DateTime.monday,
+        onChanged: (_) {},
+      ),
       focus: 3,
     ),
     (

@@ -1,0 +1,179 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'option_views.dart';
+import 'select.dart';
+import 'text_field.dart';
+
+/// A field that is typed in and shows the choices that match under it.
+///
+/// For a few choices take an [AuroraSelect].
+///
+/// ```dart
+/// AuroraCombobox<City>(
+///   labelText: 'City',
+///   options: cities,
+///   displayStringForOption: (city) => city.name,
+///   value: city,
+///   onSelected: (next) => setState(() => city = next),
+/// )
+/// ```
+///
+/// {@category Inputs}
+class AuroraCombobox<T extends Object> extends StatelessWidget {
+  /// A field that finds one of [options], or one that [search] finds.
+  const AuroraCombobox({
+    super.key,
+    this.options = const [],
+    this.search,
+    this.debounceDuration,
+    this.displayStringForOption = _words,
+    required this.onSelected,
+    this.value,
+    this.labelText,
+    this.hintText,
+    this.helperText,
+    this.errorText,
+    this.required = false,
+    this.enabled = true,
+    this.requireSelection = false,
+    this.isOptionEnabled,
+    this.controller,
+    this.focusNode,
+    this.style,
+    this.menuStyle,
+  });
+
+  /// The choices.
+  final Iterable<T> options;
+
+  /// Finds the choices for what is typed, in place of matching [options]. The
+  /// list says that they are on their way, or that they did not come.
+  final FutureOr<Iterable<T>> Function(String query)? search;
+
+  /// How long typing has to rest before [search] runs; at every letter when
+  /// null.
+  final Duration? debounceDuration;
+
+  /// The words of a choice; typing is matched with them.
+  final String Function(T option) displayStringForOption;
+
+  /// Called with the choice made; null turns the list off.
+  final ValueChanged<T>? onSelected;
+
+  /// The choice that holds.
+  final T? value;
+
+  /// Its name, over it.
+  final String? labelText;
+
+  /// Words in the empty field.
+  final String? hintText;
+
+  /// A line of help under it.
+  final String? helperText;
+
+  /// What is wrong, in place of [helperText].
+  final String? errorText;
+
+  /// Whether it has to be filled in.
+  final bool required;
+
+  /// Whether it can be used.
+  final bool enabled;
+
+  /// Whether text that is no choice goes back to the last one when the field
+  /// loses the focus.
+  final bool requireSelection;
+
+  /// Whether a choice can be made; all can when null.
+  final bool Function(T option)? isOptionEnabled;
+
+  /// Its text; its own when null.
+  final TextEditingController? controller;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
+
+  /// Its look over [AuroraThemeData.textFieldStyle]: the light under the
+  /// caret, the face, the words, the corner and the padding.
+  final AuroraStyle? style;
+
+  /// The list's look over [AuroraThemeData.menuStyle].
+  final AuroraStyle? menuStyle;
+
+  static String _words(Object? value) => value.toString();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = AuroraTheme.of(context);
+    return RawCombobox<T>(
+      options: options,
+      search: search,
+      debounceDuration: debounceDuration,
+      loadingBuilder: auroraOptionsLoading,
+      errorBuilder: (context, error) =>
+          auroraOptionsFailed(context, error, style: menuStyle),
+      value: value,
+      onSelected: onSelected,
+      displayStringForOption: displayStringForOption,
+      requireSelection: requireSelection,
+      isOptionEnabled: isOptionEnabled,
+      controller: controller,
+      focusNode: focusNode,
+      semanticLabel: labelText,
+      fieldBuilder: (context, field) => AuroraTextField(
+        controller: field.controller,
+        focusNode: field.focusNode,
+        labelText: labelText,
+        hintText: hintText,
+        helperText: helperText,
+        errorText: errorText,
+        required: required,
+        enabled: enabled,
+        onSubmitted: (_) => field.submit(),
+        style: style,
+        trailing: AuroraTheme.glyph(
+          context,
+          field.isOpen ? RawGlyph.collapse : RawGlyph.expand,
+        ),
+      ),
+      optionBuilder: (context, option, states) => AuroraMenuRow(
+        label: Text(displayStringForOption(option)),
+        states: states,
+        chosen: option == value,
+        style: menuStyle,
+      ),
+      surfaceBuilder: (context, list) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: AuroraMenuPanel(
+          style: menuStyle,
+          child: Padding(padding: const EdgeInsets.all(5), child: list),
+        ),
+      ),
+      emptyBuilder: (context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Text(
+          RawWidgetsLocalizations.of(context).noResultsLabel,
+          style: theme.textTheme.body.copyWith(color: theme.colors.inkMuted),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<AuroraStyle>('style', style, defaultValue: null),
+      );
+  }
+}

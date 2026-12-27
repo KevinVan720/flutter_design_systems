@@ -1261,6 +1261,8 @@ class PolariscopeReorderableList<T extends Object> extends StatelessWidget {
                         ),
                   ),
                   const Gap(8),
+                  // At rest its dots alone; its plastic comes under the
+                  // pointer, a finger or the focus.
                   reorder.buildHandle(
                     (context, states, _) => SizedBox.square(
                       dimension: 36,
@@ -1270,6 +1272,7 @@ class PolariscopeReorderableList<T extends Object> extends StatelessWidget {
                           ground: groundOf(context),
                           radius: 10,
                           residual: 0,
+                          clear: true,
                         ),
                         pressed:
                             pressedIn(states) ||

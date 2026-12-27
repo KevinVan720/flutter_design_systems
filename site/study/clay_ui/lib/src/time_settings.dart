@@ -324,7 +324,7 @@ extension _TimeAndSettings on _WorkspaceState {
       header: Text(w.account),
       children: [
         ClayListTile(
-          leading: ClayAvatar(name: c.personName('maya'), size: 36),
+          leading: _avatar('maya'),
           title: Text(c.personName('maya')),
           subtitle: Text(w.teamName),
         ),

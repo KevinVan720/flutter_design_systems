@@ -6,6 +6,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
@@ -17,6 +18,7 @@ import 'package:ui_core/ui_core.dart'
 import 'behavior.dart' show RetroDesktopPageRoute;
 import 'localizations.dart' show RetroDesktopLocalizations;
 import 'raised.dart' show RetroDesktopToaster;
+import 'parts/status_bar.dart';
 import 'theme.dart';
 import 'desk.dart' show RetroDesktopDesk;
 import 'tokens.dart' show RetroDesktopDensity;
@@ -97,16 +99,19 @@ class RetroDesktopHost extends StatelessWidget {
           builder: (context) {
             final colors = RetroDesktopTheme.of(context).colors;
             final ink = _deskInk(colors);
-            return RetroDesktopDesk(
-              // Words and icons straight on the desk, with no window round them, take whichever of the window's two
-              // extremes reads on it (in light mode the classic desk's indigo is too deep for the ink, so the paper's
-              // white); every window, panel and row sets its own again.
-              child: DefaultTextStyle.merge(
-                style: TextStyle(color: ink),
-                child: IconTheme.merge(
-                  data: IconThemeData(color: ink),
-                  // The look's notices stand over the app, above its bars (showRetroDesktopSnackBar).
-                  child: RetroDesktopToaster(child: child),
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: retroDesktopStatusBarOver(colors.desktop),
+              child: RetroDesktopDesk(
+                // Words and icons straight on the desk, with no window round them, take whichever of the window's two
+                // extremes reads on it (in light mode the classic desk's indigo is too deep for the ink, so the paper's
+                // white); every window, panel and row sets its own again.
+                child: DefaultTextStyle.merge(
+                  style: TextStyle(color: ink),
+                  child: IconTheme.merge(
+                    data: IconThemeData(color: ink),
+                    // The look's notices stand over the app, above its bars (showRetroDesktopSnackBar).
+                    child: RetroDesktopToaster(child: child),
+                  ),
                 ),
               ),
             );

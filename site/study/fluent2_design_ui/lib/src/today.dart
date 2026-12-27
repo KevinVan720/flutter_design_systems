@@ -286,10 +286,7 @@ extension _Today on _WorkspaceState {
               spacing: 12,
               children: [
                 if (effectiveWidth >= 250)
-                  _personAvatar(
-                    team.firstWhere((p) => p.id == 'maya'),
-                    size: 44,
-                  ),
+                  _personAvatar(_personOf('maya'), size: 44),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

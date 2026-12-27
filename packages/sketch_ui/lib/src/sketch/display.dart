@@ -719,6 +719,8 @@ class SketchAvatarGroup extends StatelessWidget {
                         child: Center(
                           child: Text(
                             '+${words.formatDecimal(rest)}',
+                            // "+2" in either direction.
+                            textDirection: TextDirection.ltr,
                             textScaler: TextScaler.noScaling,
                             style: theme.textTheme.labelSmall
                                 .copyWith(color: c.text, fontSize: size * 0.34)

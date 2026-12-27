@@ -15,6 +15,7 @@ import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'card.dart';
 import 'common.dart';
+import 'latch.dart';
 import 'rolled.dart';
 
 /// A column of a [StreamlineTable]: its heading, its share of the width, and
@@ -898,44 +899,6 @@ class _Heading<R> extends StatelessWidget {
   }
 }
 
-/// The push-latch at a size for rows: latched in and lit, or, with [on]
-/// 0.5, half way with a lit dash on a dark jewel.
-class _RowLatch extends StatelessWidget {
-  const _RowLatch({required this.on, required this.states});
-
-  final double on;
-  final Set<WidgetState> states;
-
-  static const double _scale = 0.7;
-
-  @override
-  Widget build(BuildContext context) {
-    final m = Metal.of(context);
-    // The latch drawn at its own size and fitted: the pointer's place on it
-    // scales with it.
-    return SizedBox.square(
-      dimension: 40 * _scale,
-      child: FittedBox(
-        child: SizedBox.square(
-          dimension: 40,
-          child: MetalPart(
-            states: states,
-            on: on,
-            paint: (c, s, v) => m.latch(
-              c,
-              s,
-              v,
-              v.on,
-              lit: on == 0.5 ? 0 : v.on,
-              mixed: on == 0.5 ? 1 : 0,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// The latch over the rows': it chooses the whole page.
 class _PageLatch extends StatelessWidget {
   const _PageLatch({
@@ -956,7 +919,7 @@ class _PageLatch extends StatelessWidget {
     semanticLabel: label,
     onPressed: onPressed,
     minimumSize: const Size.square(44),
-    builder: (context, states, _) => _RowLatch(
+    builder: (context, states, _) => LatchFace(
       states: states,
       on: switch (selection) {
         RawDataTableSelection.all => 1,
@@ -1015,7 +978,7 @@ class _LedgerRow extends StatelessWidget {
                     width: StreamlineDataTable._latchRoom,
                     child: Center(
                       // The row is the button; its latch goes in with it.
-                      child: _RowLatch(
+                      child: LatchFace(
                         on: selected ? 1 : 0,
                         states: {
                           if (states.contains(WidgetState.pressed))

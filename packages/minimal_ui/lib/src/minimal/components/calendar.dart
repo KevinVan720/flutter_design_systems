@@ -609,13 +609,14 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
     super.dispose();
   }
 
-  String _range(MinimalLocalizations words, RawDateRange r) {
-    String day(DateTime d, {required bool year}) =>
-        '${words.digits(d.day)} ${words.monthsShort[d.month - 1]}'
-        '${year ? ' ${words.digits(d.year)}' : ''}';
+  // Both days as a [MinimalDatePicker]'s field writes one, in the language's
+  // own order; a year they share is written once, with the last day.
+  static String _range(RawWidgetsLocalizations words, RawDateRange r) {
     final end = r.end ?? r.start;
-    final sameYear = r.start.year == end.year;
-    return '${day(r.start, year: !sameYear)} – ${day(end, year: true)}';
+    final first = r.start.year == end.year
+        ? words.formatShortMonthDay(r.start)
+        : words.formatMediumDate(r.start);
+    return '$first – ${words.formatMediumDate(end)}';
   }
 
   @override
@@ -627,7 +628,7 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
     final label = widget.labelText;
     final text = value == null
         ? (widget.hintText ?? words.choose)
-        : _range(words, value);
+        : _range(RawWidgetsLocalizations.of(context), value);
     final wrong =
         widget.invalid ||
         widget.errorText != null ||

@@ -64,7 +64,7 @@ void main() {
     expect(c.overBudget('studio'), isTrue);
     expect(
       c.words.usedOfBudget(c.minutesOn('studio'), 80 * 60),
-      '86h of 80h, 6h over',
+      '86h of 80h, 6h\u00a0over',
     );
     expect(c.overBudget('guide'), isFalse);
     expect(

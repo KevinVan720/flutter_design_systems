@@ -24,7 +24,7 @@ abstract final class CivicMetrics {
   static const double controlHeight = 48;
 
   /// A checkbox's and a radio's box.
-  static const double box = 40;
+  static const double box = 24;
 
   /// The inset rule a hint, a warning or an error group stands on.
   static const double insetRule = 4;

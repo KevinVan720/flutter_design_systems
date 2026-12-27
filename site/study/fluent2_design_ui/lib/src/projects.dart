@@ -39,7 +39,7 @@ extension _Projects on _WorkspaceState {
                       ? StintPane.detail(child: _projectPage(id, pushed: false))
                       : _projectPage(id, pushed: true),
                   emptyDetailBuilder: (_) => _Page(
-                    topBar: Fluent2AppBar(title: Text(w.projects)),
+                    topBar: Fluent2AppBar(title: Text(w.projectDetail)),
                     scroll: false,
                     body: _centred(
                       Visibility(
@@ -163,8 +163,11 @@ extension _Projects on _WorkspaceState {
     child: ExcludeSemantics(
       child: Fluent2AvatarGroup(
         people: [
-          for (final person in plan.members)
-            Fluent2AvatarPerson(c.personName(person)),
+          for (final person in plan.members.map(_personOf))
+            Fluent2AvatarPerson(
+              person.name.$1,
+              initials: fluent2Initials(w.text(person.name)),
+            ),
         ],
         max: most,
         size: 28,
@@ -399,12 +402,7 @@ extension _Projects on _WorkspaceState {
                               mainAxisSize: MainAxisSize.min,
                               spacing: 8.0,
                               children: [
-                                ExcludeSemantics(
-                                  child: Fluent2Avatar(
-                                    name: c.personName(person),
-                                    size: 28,
-                                  ),
-                                ),
+                                _personAvatar(_personOf(person), size: 28),
                                 Flexible(
                                   child: Text(
                                     i == 0
@@ -461,9 +459,7 @@ extension _Projects on _WorkspaceState {
           children: [
             for (final person in team)
               Fluent2ListItem(
-                leading: ExcludeSemantics(
-                  child: Fluent2Avatar(name: c.personName(person.id), size: 36),
-                ),
+                leading: _personAvatar(person, size: 36),
                 title: Text(c.personName(person.id)),
                 subtitle: Text(
                   [

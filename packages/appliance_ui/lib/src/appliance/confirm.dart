@@ -141,6 +141,10 @@ class ApplianceSlideToConfirm extends StatelessWidget {
           builder: (context, box) {
             final at = (box.maxWidth - height) * details.progress;
             final clear = height + ApplianceSpacing.small;
+            final direction = Directionality.of(context);
+            // Under the middle of the latch.
+            final turn = at + height / 2;
+            final sliding = details.progress > 0 && !settled && !off;
             // Words too long for the middle take the room of the catch too, but
             // where it is waited for or holds.
             final long =
@@ -178,7 +182,7 @@ class ApplianceSlideToConfirm extends StatelessWidget {
                   start: _edge,
                   top: _edge,
                   bottom: _edge,
-                  width: at + height / 2,
+                  width: turn,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: shown.withValues(
@@ -206,15 +210,21 @@ class ApplianceSlideToConfirm extends StatelessWidget {
                       ),
                     ),
                   ),
-                line(settled && !off ? c.onColor(shown) : ink),
-                // The same words in the colour's own, where the latch has been.
-                if (details.progress > 0 && !settled && !off)
+                // The words in the colour's own ink where the latch has been, and
+                // in the rail's beyond it: never one over the other.
+                ClipRect(
+                  clipper: sliding
+                      ? _Side(turn, direction, behind: false)
+                      : null,
+                  child: Center(
+                    heightFactor: 1,
+                    child: line(settled && !off ? c.onColor(shown) : ink),
+                  ),
+                ),
+                if (sliding)
                   Positioned.fill(
                     child: ClipRect(
-                      clipper: _Upto(
-                        at + height / 2,
-                        Directionality.of(context),
-                      ),
+                      clipper: _Side(turn, direction, behind: true),
                       child: Center(child: line(c.onColor(shown))),
                     ),
                   ),
@@ -670,18 +680,23 @@ class _Grip extends CustomPainter {
   bool shouldRepaint(_Grip old) => old.shade != shade || old.light != light;
 }
 
-// What is from the start up to [at].
-class _Upto extends CustomClipper<Rect> {
-  const _Upto(this.at, this.direction);
+// From the start up to [at], or the rest.
+class _Side extends CustomClipper<Rect> {
+  const _Side(this.at, this.direction, {required this.behind});
 
   final double at;
   final TextDirection direction;
+  final bool behind;
 
   @override
-  Rect getClip(Size size) => direction == TextDirection.rtl
-      ? Rect.fromLTRB(size.width - at, 0, size.width, size.height)
-      : Rect.fromLTRB(0, 0, at, size.height);
+  Rect getClip(Size size) {
+    final x = direction == TextDirection.rtl ? size.width - at : at;
+    return behind == (direction == TextDirection.ltr)
+        ? Rect.fromLTRB(0, 0, x, size.height)
+        : Rect.fromLTRB(x, 0, size.width, size.height);
+  }
 
   @override
-  bool shouldReclip(_Upto old) => old.at != at || old.direction != direction;
+  bool shouldReclip(_Side old) =>
+      old.at != at || old.direction != direction || old.behind != behind;
 }

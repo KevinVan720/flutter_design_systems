@@ -16,22 +16,27 @@
 
 ### Added
 
-- Small parts for chats, agents and whatever else changes as it is read: `HologramSwap` (a word or an icon changes
-  where it stands and its width follows), `HologramAnimatedRows` (rows come, go and move over), `HologramCounter` (a
-  number that moves on digit by digit), `HologramArrivingText` (text that comes in pieces, what is there never
-  moving), `HologramFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+- Small parts for chats, agents and whatever else changes as it is read: `HologramSwap` (a word or an icon changes where
+  it stands and its width follows), `HologramAnimatedRows` (rows come, go and move over), `HologramCounter` (a number
+  that moves on digit by digit), `HologramArrivingText` (text that arrives in pieces, without moving what is already
+  there), `HologramFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
   `HologramWorkMark` (waiting, working, needs you, paused, done, failed), `HologramCodeBlock` (lines with numbers,
   additions, removals and copying) and `HologramSoundBars` (a recording drawn as bars, to move through or as it is
-  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
-  in the app's language and has a slot in the theme.
+  made). Each can be changed again midway without a jump, stays still under Reduce Motion, has its words in the app's
+  language and a slot in the theme.
 - A timeline's entry takes a `mark`, a `HologramWorkMark` for one, in place of its dot. The line makes room for it, at
   any text size.
-- The package brings Azeret Mono along, a typeface with letters all as wide, for `HologramCodeBlock`: a browser has
-  none. An app's own still wins, in the theme and at the block.
+- The package includes Azeret Mono, a fixed-width typeface, for `HologramCodeBlock`. On the web, Flutter has none of its
+  own. Your app's own still wins, in the theme or on the block.
 
 ### Fixed
 
-- A place's name longer than its place in a bar or a rail is set a little smaller, not cut: "Proyectos" in the rail.
+- A destination's name that is too long for its place in a bar or a rail is set a little smaller instead of being cut.
+- The count at the end of a `HologramAvatarGroup` reads "+2" from right to left too; it read "2+".
+- The time and icons in the phone's status bar are light over a dark page and dark over a light one, whatever mode the
+  phone itself is in.
+- The arrow beside a `HologramStat`'s change is an icon. It was a letter the look's typeface does not have, so a
+  browser showed an empty box until it had fetched another typeface, and went on showing it without a connection.
 
 ## 5.2.0
 

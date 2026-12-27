@@ -9,6 +9,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart' show FlexParentData, RenderFlex;
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -500,9 +501,12 @@ class StudioHost extends StatelessWidget {
       data: data,
       child: StudioToaster(
         child: Builder(
-          builder: (context) => ColoredBox(
-            color: context.studioTheme.colors.chassis,
-            child: child,
+          builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: _statusBarOver(context.studioTheme.colors.chassis),
+            child: ColoredBox(
+              color: context.studioTheme.colors.chassis,
+              child: child,
+            ),
           ),
         ),
       ),
@@ -542,6 +546,17 @@ class StudioHost extends StatelessWidget {
         ),
       );
   }
+}
+
+// The phone's status bar over [ground]: light signs over a dark page, dark
+// ones over a light page.
+SystemUiOverlayStyle _statusBarOver(Color ground) {
+  final light = ground.computeLuminance() > .18;
+  return SystemUiOverlayStyle(
+    statusBarColor: const Color(0x00000000),
+    statusBarBrightness: light ? Brightness.light : Brightness.dark,
+    statusBarIconBrightness: light ? Brightness.dark : Brightness.light,
+  );
 }
 
 /// A page: a panel of brushed metal with its [topBar] (a pushed page's way

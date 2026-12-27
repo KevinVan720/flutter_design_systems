@@ -24,7 +24,7 @@ enum CivicMark {
   dot,
 }
 
-/// One option of a group, a checkbox's or a radio's: the 40-point box (or
+/// One option of a group, a checkbox's or a radio's: the 24-point box (or
 /// circle) at the start, the text beside it with the first line on the
 /// box's middle, a hint under the text. The whole row is the target.
 /// Plumbing of [CivicCheckbox] and [CivicRadio]; pages never place one.
@@ -99,14 +99,24 @@ class CivicOptionRow extends StatelessWidget {
     mouseCursor: onPressed == null
         ? SystemMouseCursors.basic
         : SystemMouseCursors.click,
-    builder: (context, states, _) => CivicOptionContent(
-      states: states,
-      mark: mark,
-      round: round,
-      styles: styles,
-      labelText: labelText,
-      helperText: helperText,
-    ),
+    builder: (context, states, _) {
+      final face = CivicOptionContent(
+        states: states,
+        mark: mark,
+        round: round,
+        styles: styles,
+        labelText: labelText,
+        helperText: helperText,
+      );
+      // With words beside it the row is the target; a box alone keeps the
+      // least width a tap needs.
+      return labelText == null
+          ? RawTapTargetPadding(
+              alignment: AlignmentDirectional.centerStart,
+              child: face,
+            )
+          : face;
+    },
   );
 }
 
@@ -263,49 +273,55 @@ class CivicOptionContent extends StatelessWidget {
                       vertical: CivicSpacing.s8,
                     )
                   : const EdgeInsets.symmetric(vertical: CivicSpacing.s4)),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: label == null ? MainAxisSize.min : MainAxisSize.max,
-            children: [
-              if (label == null)
-                box
-              else
-                Padding(
-                  padding: EdgeInsets.only(top: boxDrop),
-                  child: box,
-                ),
-              if (label != null) ...[
-                const SizedBox(width: CivicSpacing.s12),
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(top: drop),
-                    child: _withLeading(
-                      leading,
-                      scaled,
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            label,
-                            style: words
-                                .merge(so.textStyle)
-                                .copyWith(color: ink),
-                          ),
-                          if (helper != null)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: CivicSpacing.s4,
-                              ),
-                              child: Text(helper, style: text.caption),
+          // One line stands on the middle of its row, which may be higher.
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            widthFactor: label == null ? 1 : null,
+            heightFactor: 1,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: label == null ? MainAxisSize.min : MainAxisSize.max,
+              children: [
+                if (label == null)
+                  box
+                else
+                  Padding(
+                    padding: EdgeInsets.only(top: boxDrop),
+                    child: box,
+                  ),
+                if (label != null) ...[
+                  const SizedBox(width: CivicSpacing.s12),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(top: drop),
+                      child: _withLeading(
+                        leading,
+                        scaled,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              label,
+                              style: words
+                                  .merge(so.textStyle)
+                                  .copyWith(color: ink),
                             ),
-                        ],
+                            if (helper != null)
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  top: CivicSpacing.s4,
+                                ),
+                                child: Text(helper, style: text.caption),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -492,8 +508,8 @@ class _MarkPainter extends CustomPainter {
     final a = amount.clamp(0.0, 1.0);
     if (a <= 0 || mark == CivicMark.none) return;
     final c = size.center(Offset.zero);
-    // Drawn for Civic's 40 box, grown or shrunk with a density's box.
-    final k = size.shortestSide / CivicMetrics.box;
+    // The strokes are given for a box of 40 and shrink or grow with it.
+    final k = size.shortestSide / 40;
     final paint = Paint()..color = color;
     switch (mark) {
       case CivicMark.none:

@@ -88,7 +88,7 @@ extension _Tasks on _WorkspaceState {
     return _Page(
       // The table's columns grow with their words, as far as the window goes.
       maxWidth:
-          ComicScaffold.readableWidth *
+          _Page.readableWidth *
           (table ? math.max(1, MediaQuery.textScalerOf(context).scale(1)) : 1),
       topBar: ComicAppBar(
         title: Text(w.tasks),
@@ -285,10 +285,18 @@ extension _Tasks on _WorkspaceState {
     ComicMenuItem('delete', w.delete, icon: const Icon(ComicGlyphs.delete)),
   ];
 
-  Widget actions(Set<String> ids, String name) => ComicMenuAnchor<String>(
-    items: _items(ids),
-    builder: (ctx, show) => icon(ComicGlyphs.more, name, show),
-    onSelected: (act) => _act(act, ids),
+  Widget actions(Set<String> ids, String name) => StintRowMenu(
+    open: (anchor) async {
+      final box = anchor.findRenderObject()! as RenderBox;
+      final act = await showComicMenu<String>(
+        anchor,
+        anchor: box.localToGlobal(Offset.zero) & box.size,
+        items: _items(ids),
+      );
+      if (act != null && mounted) await _act(act, ids);
+    },
+    builder: (_, isOpen, open) =>
+        icon(ComicGlyphs.more, name, open, style: rowMenuStyle(open: isOpen)),
   );
 
   Future<void> _act(String act, Set<String> ids) async {

@@ -380,11 +380,15 @@ extension _TaskDesk on _WorkspaceState {
     semanticLabel: label,
     alignEnd: true,
     items: _taskItems(ids),
-    builder: (_, toggle, expanded) => StudioIconButton(
-      icon: const Icon(LucideIcons.ellipsis),
-      selected: expanded,
-      tooltip: label,
-      onPressed: toggle,
+    builder: (_, toggle, expanded) => StintRowDots(
+      open: expanded,
+      dots: const Icon(LucideIcons.ellipsis, size: 20),
+      child: StudioIconButton(
+        icon: const Icon(LucideIcons.ellipsis),
+        selected: expanded,
+        tooltip: label,
+        onPressed: toggle,
+      ),
     ),
   );
 

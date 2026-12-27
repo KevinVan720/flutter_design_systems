@@ -34,6 +34,7 @@ dependencies:
   material_expressive_ui: ^5.5.0
   minimal_ui: ^5.5.0
   neumorphism_ui: ^5.8.0
+  northern_lights_ui: ^0.1.0
   retro_desktop_ui: ^5.7.0
   sketch_ui: ^5.5.0
   streamline_ui: ^5.4.0
@@ -42,6 +43,7 @@ dependencies:
   carbon_ui: ^5.6.0
   pixel_art_ui: ^5.5.0
   polariscope_ui: ^5.4.0
+  backlit_ui: ^0.1.0
   liquid_glass_design_ui: ^0.4.0
   stint_material:
     path: ../study/material_ui
@@ -99,6 +101,10 @@ dependencies:
     path: ../study/pixel_art_ui
   stint_polariscope:
     path: ../study/polariscope_ui
+  stint_backlit:
+    path: ../study/backlit_ui
+  stint_northern_lights:
+    path: ../study/northern_lights_ui
 
 dev_dependencies:
   flutter_test:

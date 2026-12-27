@@ -1,0 +1,53 @@
+name: backlit_ui
+description: >-
+  Flutter controls lit from behind: panels in front of a wall with a lamp behind them, and openings in the wall with
+  the light inside. Dark and light, for phone, web and desktop.
+version: 0.1.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/backlit/
+documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/backlit/
+repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/backlit_ui
+issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
+topics:
+  - design-system
+  - widgets
+  - ui
+  - theme
+  - shaders
+screenshots:
+  - description: "Backlit in light mode on a 1024 × 768 desktop: the running task on a panel with a lamp behind it, a black Stop button, and the week’s hours as bars of light."
+    path: screenshots/desktop_light.webp
+  - description: "Backlit in light mode on a 375 × 812 phone: the running task, the week’s hours and a bar of places with the open one raised."
+    path: screenshots/phone_light.webp
+  - description: "Backlit in dark mode on a 1024 × 768 desktop: warm light above and cool light below the running task and the open place, on a dark wall."
+    path: screenshots/desktop_dark.webp
+  - description: "Backlit in dark mode on a 375 × 812 phone: the running task lit from behind above the week’s hours, on a dark wall."
+    path: screenshots/phone_dark.webp
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ui_core: ^3.15.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  leak_tracker_flutter_testing: any
+  ui_core_test: ^2.6.0
+
+flutter:
+  shaders:
+    - shaders/backlit.frag
+  fonts:
+    - family: Hanken Grotesk
+      fonts:
+        - asset: assets/fonts/HankenGrotesk.ttf
+    - family: Overpass Mono
+      fonts:
+        - asset: assets/fonts/OverpassMono.ttf

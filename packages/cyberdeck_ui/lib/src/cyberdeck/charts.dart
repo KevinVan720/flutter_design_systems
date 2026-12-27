@@ -37,6 +37,7 @@ class CyberdeckLineChart extends StatelessWidget {
     required this.semanticLabel,
     this.height = 180,
     this.categories,
+    this.formatY,
     this.style,
     this.showTableToggle = false,
     this.labelHeader,
@@ -53,6 +54,10 @@ class CyberdeckLineChart extends StatelessWidget {
 
   /// Optional category labels along the x-axis.
   final List<String>? categories;
+
+  /// How a value is written on the axis, in the readout, in the table and for a
+  /// screen reader: "$1,200" where the chart would write 1200.
+  final String Function(double value)? formatY;
 
   /// Overrides, over [CyberdeckThemeData.chartStyle] and
   /// [CyberdeckThemeData.cardStyle]: the frame's `fill`, `edge` or `side`,
@@ -79,6 +84,7 @@ class CyberdeckLineChart extends StatelessWidget {
     semanticLabel: semanticLabel,
     height: height,
     categories: categories,
+    formatY: formatY,
     mode: _ChartMode.line,
     style: style,
     showTableToggle: showTableToggle,
@@ -116,6 +122,7 @@ class CyberdeckBarChart extends StatelessWidget {
     required this.semanticLabel,
     this.height = 180,
     this.categories,
+    this.formatY,
     this.style,
     this.showTableToggle = false,
     this.labelHeader,
@@ -132,6 +139,10 @@ class CyberdeckBarChart extends StatelessWidget {
 
   /// Optional category labels along the x-axis.
   final List<String>? categories;
+
+  /// How a value is written on the axis, in the readout, in the table and for a
+  /// screen reader: "$1,200" where the chart would write 1200.
+  final String Function(double value)? formatY;
 
   /// Overrides, over [CyberdeckThemeData.chartStyle] and
   /// [CyberdeckThemeData.cardStyle]: the frame's `fill`, `edge` or `side`,
@@ -158,6 +169,7 @@ class CyberdeckBarChart extends StatelessWidget {
     semanticLabel: semanticLabel,
     height: height,
     categories: categories,
+    formatY: formatY,
     mode: _ChartMode.bar,
     style: style,
     showTableToggle: showTableToggle,
@@ -195,6 +207,7 @@ class CyberdeckAreaChart extends StatelessWidget {
     required this.semanticLabel,
     this.height = 180,
     this.categories,
+    this.formatY,
     this.style,
     this.showTableToggle = false,
     this.labelHeader,
@@ -211,6 +224,10 @@ class CyberdeckAreaChart extends StatelessWidget {
 
   /// Optional category labels along the x-axis.
   final List<String>? categories;
+
+  /// How a value is written on the axis, in the readout, in the table and for a
+  /// screen reader: "$1,200" where the chart would write 1200.
+  final String Function(double value)? formatY;
 
   /// Overrides, over [CyberdeckThemeData.chartStyle] and
   /// [CyberdeckThemeData.cardStyle]: the frame's `fill`, `edge` or `side`,
@@ -237,6 +254,7 @@ class CyberdeckAreaChart extends StatelessWidget {
     semanticLabel: semanticLabel,
     height: height,
     categories: categories,
+    formatY: formatY,
     mode: _ChartMode.area,
     style: style,
     showTableToggle: showTableToggle,
@@ -677,6 +695,7 @@ class _DeckCartesianChart extends StatelessWidget {
     required this.semanticLabel,
     required this.height,
     required this.categories,
+    required this.formatY,
     required this.mode,
     this.style,
     this.showTableToggle = false,
@@ -687,6 +706,7 @@ class _DeckCartesianChart extends StatelessWidget {
   final String semanticLabel;
   final double height;
   final List<String>? categories;
+  final String Function(double value)? formatY;
   final _ChartMode mode;
   final CyberdeckStyle? style;
   final bool showTableToggle;
@@ -700,7 +720,7 @@ class _DeckCartesianChart extends StatelessWidget {
       series: series,
       xAxis: categories != null ? RawChartXAxis.band : RawChartXAxis.linear,
       categories: categories,
-      formatY: _sayIn(context),
+      formatY: formatY ?? _sayIn(context),
       xHeader: labelHeader ?? '',
       semanticLabel: semanticLabel,
       cellBuilder: _tableCell,
@@ -774,6 +794,7 @@ class _DeckCartesianChart extends StatelessWidget {
                 ? RawChartXAxis.band
                 : RawChartXAxis.linear,
             categories: categories,
+            formatY: formatY,
             // The value axis stands at the reading start: on the right in a
             // right-to-left app, where the x scale runs from the right too.
             padding: room,
@@ -804,7 +825,7 @@ class _DeckCartesianChart extends StatelessWidget {
                     ? c.focusMark
                     : null,
                 onPicked: c.onFocus,
-                say: _sayIn(context),
+                say: formatY ?? _sayIn(context),
                 inks: inks,
                 // The first series a column of the fill text colour, edged
                 // in the colour that holds it on paper; the reading picked

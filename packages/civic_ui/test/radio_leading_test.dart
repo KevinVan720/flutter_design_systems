@@ -49,7 +49,7 @@ void main() {
         final words = tester.getRect(find.text('Plum'));
         final hint = tester.getRect(find.text('Deep and warm'));
         final plain = tester.getRect(find.text('Slate'));
-        // 12 between it and the words, the circle's 40 and its gap before it.
+        // 12 between it and the words, the circle's 24 and its gap before it.
         expect(ltr ? words.left - swatch.right : swatch.left - words.right, 12);
         expect(
           ltr ? swatch.left : 600 - swatch.right,
