@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- `HologramDisclosure`: a `trailing` too long to stand beside the title goes under it. In a narrow row or with large text
+  it ran over the edge.
 - `HologramSlider.semanticFormatterCallback`: what a screen reader says for a value. It heard “38%” of a week's 20 hours.
 - `HologramDestination.semanticLabel`: what a screen reader says for a place whose icon has a badge. The badge was not heard.
 - A screen reader hears a control's name once where its `HologramTooltip` says the same. On the web it heard it twice.
