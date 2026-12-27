@@ -461,26 +461,24 @@ class _Page extends StatelessWidget {
   static const above = MinimalSpacing.s16;
 
   @override
-  Widget build(BuildContext context) => KeyboardInPage(
-    child: WidePage(
-      builder: (context, beside, width) => MinimalScaffold(
-        topBar: topBar,
-        scroll: scroll,
-        maxWidth: whole
-            ? (beside.horizontal == 0 ? null : width)
-            : math.min(measure, width),
-        padding: MinimalInsets.gutter.copyWith(
-          top: above,
-          bottom: MinimalSpacing.s32,
-        ),
-        footer: footer,
-        body: scroll
-            ? body
-            : Padding(
-                padding: MinimalInsets.gutter.copyWith(top: above),
-                child: body,
-              ),
+  Widget build(BuildContext context) => WidePage(
+    builder: (context, beside, width) => MinimalScaffold(
+      topBar: topBar,
+      scroll: scroll,
+      maxWidth: whole
+          ? (beside.horizontal == 0 ? null : width)
+          : math.min(measure, width),
+      padding: MinimalInsets.gutter.copyWith(
+        top: above,
+        bottom: MinimalSpacing.s32,
       ),
+      footer: footer,
+      body: scroll
+          ? body
+          : Padding(
+              padding: MinimalInsets.gutter.copyWith(top: above),
+              child: body,
+            ),
     ),
   );
 }
