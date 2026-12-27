@@ -1,541 +1,370 @@
 part of '../stint_retro_desktop.dart';
 
-const _places = [
-  RetroDesktopGlyphs.sunrise,
-  RetroDesktopGlyphs.folder,
-  LucideIcons.folderKanban,
-  RetroDesktopGlyphs.clock,
-  LucideIcons.sparkles,
-  LucideIcons.slidersHorizontal,
-];
+extension _Look on BuildContext {
+  RetroDesktopThemeData get desk => RetroDesktopTheme.of(this);
 
-class _WorkspaceState extends State<_Workspace> {
-  // The list's and the open task's notices, each in its pane side by side.
-  late final notices = PaneNotices((pane) => RetroDesktopToaster(child: pane));
+  /// The app round the page, as Retro Desktop has it.
+  _WorkspaceState get retro => host as _WorkspaceState;
+
+  /// Whether the app itself is on a phone. A small window on a desk has a
+  /// phone's room, and is none.
+  bool get inHand => host.context.isPhone;
+}
+
+class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
+  @override
   StintController get c => widget.model;
-  StintWords get w => c.words;
-  RetroDesktopThemeData get desk => RetroDesktopTheme.of(context);
-  final taskNavigator = GlobalKey<NavigatorState>();
-  final projectNavigator = GlobalKey<NavigatorState>();
+  @override
+  StudioKit get kit => const _DeskKit();
 
   /// Projects and Team are two pages with one control over them: under this key
   /// it goes from one to the other, so its mark moves rather than starts anew.
   final projectTabs = GlobalKey();
-  late final projectTree = ProjectTree(c, RawTreeController<String>.new);
-  late final budget = BudgetText(c);
-  final search = TextEditingController();
-  bool asking = false;
 
   // What the tour points at on Today.
-  final timerSpot = GlobalKey(),
+  final needsSpot = GlobalKey(),
+      timerSpot = GlobalKey(),
       planSpot = GlobalKey(),
-      weekSpot = GlobalKey(),
       commandSpot = GlobalKey();
 
   @override
-  void dispose() {
-    search.dispose();
-    projectTree.dispose();
-    budget.dispose();
-    super.dispose();
-  }
-
-  String keys(LogicalKeyboardKey key) {
-    final apple =
-        defaultTargetPlatform == TargetPlatform.macOS ||
-        defaultTargetPlatform == TargetPlatform.iOS;
-    return rawShortcutLabel(
-      context,
-      SingleActivator(key, meta: apple, control: !apple),
-      appleSymbols: false,
-    );
-  }
-
-  Future<bool> mayLeave() async {
-    if (c.draft?.dirty != true) return true;
-    if (asking) return false;
-    asking = true;
-    try {
-      final choice = await showRetroDesktopDialog<bool>(
+  List<Widget> get ownDisplay => [
+    SettingLine(
+      w.density,
+      kit.pick<bool>(
         context,
-        builder: (ctx) => RetroDesktopDialog(
-          tone: RetroDesktopTone.warning,
-          title: Text(w.dirty),
-          message: Text(w.leaveMessage),
-          actions: [
-            RetroDesktopDialogAction<bool>(Text(w.cancel)),
-            RetroDesktopDialogAction(Text(w.discard), value: false),
-            RetroDesktopDialogAction(
-              Text(w.save),
-              value: true,
-              isDefaultAction: true,
-            ),
-          ],
-        ),
-      );
-      return mounted && choice != null && (!choice || c.saveTask());
-    } finally {
-      asking = false;
-    }
-  }
+        label: w.density,
+        value: c.settings.compact,
+        options: [(false, w.standard), (true, w.compact)],
+        onChanged: (v) => c.settings.update(() => c.settings.compact = v),
+      ),
+    ),
+  ];
 
-  Future<void> go(Place place) async {
-    if (!await mayLeave() || !mounted) return;
-    if (c.draft != null) {
-      c.openTask(null);
-      await WidgetsBinding.instance.endOfFrame;
-    }
-    if (mounted) c.navigate(place);
-  }
-
-  Future<void> open(Task task) async {
-    if (c.draft?.task.id != task.id && await mayLeave() && mounted) {
-      c.openTask(task);
-    }
-  }
-
-  void save() {
-    if (c.signedIn && c.draft?.dirty == true && c.saveTask()) {
-      releaseSaveFocus();
-      showRetroDesktopSnackBar(notices.forDetail(context), w.saved);
-    }
-  }
-
-  Future<void> takeTour() async {
-    await go(Place.today);
-    if (mounted && c.place == Place.today) c.startTour();
-  }
-
-  Future<void> palette() async {
-    if (!c.signedIn || asking || c.tourStep != null) return;
-    final choice = await showRetroDesktopDialog<RawCommand>(
+  /// Search, over any page.
+  void openSearch() {
+    if (!maySearch) return;
+    _find(
       context,
-      builder: (ctx) => RetroDesktopDialog(
-        title: Text(w.commands),
-        content: [
-          RawCommandPalette(
-            semanticLabel: w.commands,
-            onSelected: (command) => Navigator.pop(ctx, command),
-            commands: [
-              for (final p in Place.values)
-                RawCommand(
-                  label: w.place(p),
-                  data: _places[p.index],
-                  onPressed: () => go(p),
-                ),
-              RawCommand(
-                label: w.addEntry,
-                data: RetroDesktopGlyphs.plus,
-                onPressed: addTime,
-              ),
-              RawCommand(
-                label: w.takeTour,
-                data: RetroDesktopGlyphs.info,
-                onPressed: takeTour,
-              ),
-              if (c.draft != null)
-                RawCommand(
-                  label: w.save,
-                  data: RetroDesktopGlyphs.check,
-                  shortcut: keys(LogicalKeyboardKey.keyS),
-                  onPressed: save,
-                ),
-            ],
-            fieldBuilder: (_, f) => RetroDesktopSearchField(
-              hintText: w.findCommand,
-              clearLabel: w.clear,
-              focusNode: f.focusNode,
-              controller: f.controller,
-              onEditingComplete: f.submit,
-            ),
-            emptyBuilder: (_) => Text(w.noCommands, style: desk.textTheme.body),
-            itemBuilder: (_, command, states) {
-              final active = states.contains(WidgetState.focused);
-              final ink = active ? desk.colors.onHighlight : desk.colors.text;
-              return ColoredBox(
-                color: active ? desk.colors.highlight : desk.colors.paper,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
-                  ),
-                  child: Row(
-                    spacing: 9,
-                    children: [
-                      Icon(command.data as IconData?, color: ink, size: 17),
-                      Expanded(
-                        child: Text(
-                          command.label,
-                          style: desk.textTheme.row.copyWith(color: ink),
-                        ),
-                      ),
-                      if (command.shortcut != null)
-                        Text(
-                          command.shortcut!,
-                          style: desk.textTheme.meta.copyWith(color: ink),
-                        ),
-                    ],
-                  ),
-                ),
-              );
-            },
+      label: w.searchOrAsk,
+      commands: [
+        for (final command in commands)
+          RawCommand(
+            label: command.label,
+            group: command.group,
+            keywords: command.keywords,
+            data: command.leading,
+            onPressed: command.run,
           ),
-        ],
-      ),
+      ],
     );
-    if (mounted) choice?.onPressed?.call();
   }
 
-  /// Whether the places stand along the window's foot: five fill it, and
-  /// Settings opens from Today.
-  bool get onPhone => MediaQuery.sizeOf(context).width < 660;
+  /// A desk holds the list of places, a page and a talk at once; less room holds
+  /// one window at a time.
+  @override
+  bool get beside => MediaQuery.sizeOf(context).width >= _deskFrom;
+  static const _deskFrom = 1024.0;
 
-  Widget data(Widget Function() ready) => switch (c.state) {
-    DataState.ready => ready(),
-    DataState.loading => Semantics(
-      liveRegion: true,
-      child: RetroDesktopSkeleton(semanticLabel: w.loading, lines: 5),
-    ),
-    DataState.error => RetroDesktopErrorState(
-      title: Text(w.loadError),
-      message: Text(w.retryHelp),
-      onRetry: c.refresh,
-    ),
+  // In a wider window Search stands in the menu bar.
+  @override
+  Widget? get searchAct => context.isPhone
+      ? _IconAct(
+          icon: LucideIcons.search,
+          label: w.searchOrAsk,
+          act: openSearch,
+        )
+      : null;
+
+  Widget _pageOf(Place place, String? project) => switch (place) {
+    Place.today => today(),
+    Place.tasks => TasksPlace(host: this),
+    Place.projects => switch (project) {
+      final id? => RoomPage(id, key: ValueKey(id)),
+      null => overview(),
+    },
+    Place.time => time(),
+    _ => SettingsPage(told: told),
   };
-
-  Widget get menuBar => RetroDesktopMenuBar(
-    semanticLabel: w.workspace,
-    leading: const ExcludeSemantics(child: RetroDesktopSystemMark()),
-    menus: [
-      RawMenuEntry(
-        label: 'Stint',
-        children: [
-          for (final p in Place.values)
-            RawMenuEntry(
-              label: w.place(p),
-              checked: c.place == p,
-              onPressed: () => go(p),
-            ),
-        ],
-      ),
-      RawMenuEntry(
-        label: w.file,
-        children: [
-          RawMenuEntry(label: w.addEntry, onPressed: addTime),
-          if (c.place == Place.assistant)
-            RawMenuEntry(label: w.newChat, onPressed: c.assistant.newChat),
-          RawMenuEntry(
-            label: w.save,
-            shortcut: keys(LogicalKeyboardKey.keyS),
-            onPressed: c.draft == null ? null : save,
-          ),
-          const RawMenuEntry.divider(),
-          RawMenuEntry(
-            label: w.commands,
-            shortcut: keys(LogicalKeyboardKey.keyK),
-            onPressed: palette,
-          ),
-        ],
-      ),
-    ],
-    // Its keys stand apart as a toolbar's tools do.
-    trailing: Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: RetroDesktopSpacing.s8,
-      children: [
-        // A phone's bar has no place for Settings.
-        if (onPhone && c.place == Place.today)
-          _ToolButton(
-            LucideIcons.slidersHorizontal,
-            label: w.settings,
-            onPressed: () => go(Place.settings),
-          ),
-        KeyedSubtree(
-          key: commandSpot,
-          child: RetroDesktopTooltip(
-            message: '${w.commands}${w.dot}${keys(LogicalKeyboardKey.keyK)}',
-            child: RetroDesktopIconButton(
-              Icon(RetroDesktopGlyphs.search),
-              semanticLabel: w.commands,
-              onPressed: palette,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: c,
-    builder: (ctx, _) {
-      if (!c.signedIn) {
-        return RetroDesktopScaffold(
-          body: RetroDesktopWindow(
-            title: Text(w.signedOut),
-            icon: Icon(RetroDesktopGlyphs.user),
-            child: RetroDesktopButton(
-              Text(w.returnToStudio),
-              isDefaultAction: true,
-              onPressed: () => c.signIn(true),
-            ),
+    listenable: crew,
+    builder: (context, _) {
+      if (!c.signedIn) return const _SignedOut();
+      final phone = context.isPhone, places = [...Place.tabs];
+      final Widget screen;
+      if (beside) {
+        screen = Column(
+          children: [
+            const _MenuBar(),
+            Expanded(child: _Desk(this)),
+          ],
+        );
+      } else {
+        final page = Semantics(
+          container: true,
+          child: StintPane.body(
+            child: switch (c.place) {
+              Place.projects => roomsPlace(this, overview: overview),
+              Place.chats => chatsPlace(this),
+              final place => _pageOf(place, null),
+            },
           ),
         );
+        screen = phone
+            ? RawAdaptiveShell(
+                mode: RawNavigationMode.bar,
+                showNavigation: !opened,
+                selectedIndex: places.indexOf(c.place.inBar),
+                onDestinationSelected: (i) => go(places[i]),
+                destinations: [
+                  for (final place in places)
+                    RawNavigationDestination(
+                      // What the mark stands for is said.
+                      label: [
+                        w.nameOf(place),
+                        if (waitingIn(place) > 0) waitingWords(place),
+                      ].join(w.listSeparator),
+                      icon: kit.sign(signOfPlace(place)),
+                    ),
+                ],
+                destinationBuilder: (context, destination, details) =>
+                    _Destination(
+                      places[details.index],
+                      icon: destination.icon,
+                      states: details.states,
+                    ),
+                navigationBuilder: (context, navigation) =>
+                    _Strip(places, navigation.destinations),
+                body: page,
+              )
+            : Column(
+                children: [
+                  const _MenuBar(),
+                  Expanded(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const _DeskIcons(),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              top: _Desk.edge,
+                              end: _Desk.edge,
+                              bottom: _Desk.edge,
+                            ),
+                            child: page,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
       }
-      final width = MediaQuery.sizeOf(ctx).width;
-      final mode = onPhone
-          ? RawNavigationMode.bar
-          : width < 1040
-          ? RawNavigationMode.rail
-          : RawNavigationMode.sidebar;
-      final places = onPhone ? Place.bar : Place.values;
       return RetroDesktopTour(
         steps: [
           for (final (i, (spot, side)) in [
-            (timerSpot, RawPopoverSide.below),
-            (planSpot, RawPopoverSide.above),
-            (weekSpot, RawPopoverSide.above),
+            // Beside it on a wide window, where it is as high as the page.
+            (needsSpot, beside ? RawPopoverSide.end : RawPopoverSide.below),
+            (timerSpot, beside ? RawPopoverSide.start : RawPopoverSide.below),
+            (planSpot, beside ? RawPopoverSide.start : RawPopoverSide.above),
             (commandSpot, RawPopoverSide.below),
           ].indexed)
             RetroDesktopTourStep(
               target: spot,
               side: side,
-              title: w.tour[i].$1,
-              description: Text(w.tour[i].$2),
+              title: w.tourSteps[i].$1,
+              description: Text(w.tourSteps[i].$2),
             ),
         ],
         step: c.tourStep,
         onStepChanged: c.showTourStep,
-        child: RetroDesktopScaffold(
-          scroll: false,
-          fullBleed: true,
-          appBar: menuBar,
-          // On a desk the last window stands as far from the screen's end
-          // as the windows stand apart: a pane's own 10 and 10 more.
-          body: Padding(
-            padding: EdgeInsetsDirectional.only(
-              end: mode == RawNavigationMode.bar ? 0 : 10,
-            ),
-            // The page makes room for the keyboard; the places stand aside then.
-            child: WithKeyboard(
-              builder: (_, keyboard) => RawAdaptiveShell(
-                mode: mode,
-                selectedIndex: places.indexOf(
-                  onPhone ? c.place.inBar : c.place,
-                ),
-                showNavigation:
-                    keyboard == 0 && c.draft == null && c.openedProject == null,
-                destinations: [
-                  for (final p in places)
-                    RawNavigationDestination(
-                      label: w.place(p),
-                      icon: Icon(_places[p.index]),
-                    ),
-                ],
-                onDestinationSelected: (i) => go(places[i]),
-                destinationBuilder: (ctx, d, s) {
-                  final bar = s.mode == RawNavigationMode.bar,
-                      rail = s.mode == RawNavigationMode.rail,
-                      selected = s.states.contains(WidgetState.selected);
-                  final style = bar
-                      ? desk.textTheme.caption
-                      : desk.textTheme.row;
-                  final ink = selected
-                      ? desk.colors.onHighlight
-                      : desk.colors.text;
-                  final name = StintTitle(
-                    d.label,
-                    style: style.copyWith(color: ink),
-                    alignment: bar
-                        ? Alignment.center
-                        : AlignmentDirectional.centerStart,
-                  );
-                  final icon = IconTheme(
-                    data: IconThemeData(size: bar ? 17 : 20, color: ink),
-                    child: d.icon,
-                  );
-                  final item = Container(
-                    key: ValueKey(places[s.index]),
-                    constraints: const BoxConstraints(minHeight: 44),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: bar ? 1 : 6,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? desk.colors.highlight
-                          : desk.colors.paper,
-                      border: Border.all(
-                        width: s.states.contains(WidgetState.focused) ? 2 : 1,
-                        color: s.states.contains(WidgetState.focused)
-                            ? desk.colors.text
-                            : selected
-                            ? desk.colors.highlightDark
-                            : desk.colors.paper,
-                      ),
-                    ),
-                    child: bar
-                        ? Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [icon, name],
-                          )
-                        : rail
-                        ? icon
-                        : Row(
-                            spacing: 9,
-                            children: [
-                              icon,
-                              Expanded(child: name),
-                            ],
-                          ),
-                  );
-                  return rail
-                      ? RetroDesktopTooltip(message: d.label, child: item)
-                      : item;
-                },
-                navigationBuilder: (ctx, n) {
-                  if (n.mode == RawNavigationMode.bar) {
-                    return RetroDesktopSurface(
-                      padding: const EdgeInsets.all(3),
-                      child: SafeArea(
-                        top: false,
-                        child: Row(
-                          children: [
-                            for (final (i, p) in places.indexed)
-                              Expanded(
-                                flex:
-                                    (TextPainter.computeWidth(
-                                              text: TextSpan(
-                                                text: w.place(p),
-                                                style: desk.textTheme.caption,
-                                              ),
-                                              textDirection: Directionality.of(
-                                                ctx,
-                                              ),
-                                              textScaler:
-                                                  MediaQuery.textScalerOf(ctx),
-                                            ) +
-                                            16)
-                                        .ceil(),
-                                child: n.destinations[i],
-                              ),
-                          ],
+        child: RetroDesktopDesk(child: screen),
+      );
+    },
+  );
+}
+
+/// The desk with nobody at it: a window with the way back in.
+class _SignedOut extends StatelessWidget {
+  const _SignedOut();
+
+  @override
+  Widget build(BuildContext context) {
+    final w = context.words, c = context.crew.c;
+    return RetroDesktopDesk(
+      child: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: RetroDesktopWindowScope(
+                active: true,
+                compact: false,
+                child: RetroDesktopWindow(
+                  title: Text(w.workspace),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 20,
+                      children: [
+                        Text(
+                          w.signedOut,
+                          textAlign: TextAlign.center,
+                          style: context.desk.textTheme.head,
                         ),
-                      ),
-                    );
-                  }
-                  final full = n.mode == RawNavigationMode.sidebar;
-                  // As wide as its longest place in large text: the 96 are the
-                  // window's own edges, a row's and its icon's.
-                  final longest = places
-                      .map(
-                        (p) => textWidth(ctx, w.place(p), desk.textTheme.row),
-                      )
-                      .reduce(math.max);
-                  return SizedBox(
-                    width: full ? math.max(220, longest + 96) : 72,
-                    child: Align(
-                      alignment: AlignmentDirectional.topStart,
-                      child: Padding(
-                        // The workspace window stands as far from the next as
-                        // the windows stand apart, 20 with the pane's own 10.
-                        padding: EdgeInsetsDirectional.fromSTEB(
-                          full ? 20 : 4,
-                          full ? 24 : 12,
-                          full ? 10 : 2,
-                          2,
+                        RetroDesktopButton(
+                          Text(w.returnToStudio),
+                          isDefaultAction: true,
+                          onPressed: () => c.signIn(true),
                         ),
-                        child: full
-                            // A window of its own, with a window's shadow.
-                            ? RetroDesktopSurface(
-                                floating: true,
-                                padding: const EdgeInsets.all(6),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Semantics(
-                                      header: true,
-                                      child: Padding(
-                                        padding:
-                                            const EdgeInsetsDirectional.fromSTEB(
-                                              4,
-                                              3,
-                                              4,
-                                              7,
-                                            ),
-                                        child: Text(
-                                          w.workspace,
-                                          style: desk.textTheme.chrome,
-                                        ),
-                                      ),
-                                    ),
-                                    RetroDesktopWell(
-                                      padding: EdgeInsets.zero,
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: n.destinations,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              )
-                            : RetroDesktopWell(
-                                padding: const EdgeInsets.all(2),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: n.destinations,
-                                ),
-                              ),
-                      ),
+                      ],
                     ),
-                  );
-                },
-                body: Semantics(
-                  container: true,
-                  child: StintPane.body(
-                    child: switch (c.place) {
-                      Place.today => today(),
-                      Place.tasks => tasks(),
-                      Place.projects => projectsPlace(),
-                      Place.time => time(),
-                      Place.assistant => assistant(),
-                      Place.settings => settings(),
-                    },
                   ),
                 ),
               ),
             ),
           ),
         ),
-      );
-    },
-  );
+      ),
+    );
+  }
 }
 
-// The flat icon keys carry their name on hover and keyboard focus as well.
-class _ToolButton extends StatelessWidget {
-  const _ToolButton(
-    this.icon, {
-    required this.label,
-    required this.onPressed,
-    this.style,
-  });
-  final RetroDesktopStyle? style;
-  final IconData icon;
-  final String label;
-  final VoidCallback? onPressed;
+/// A place in a phone's strip: a key of the machine, held in while its window is
+/// open.
+class _Destination extends StatelessWidget {
+  const _Destination(this.place, {required this.icon, required this.states});
+
+  final Place place;
+  final Widget icon;
+  final Set<WidgetState> states;
+
   @override
-  Widget build(BuildContext context) => RetroDesktopTooltip(
-    message: label,
-    child: RetroDesktopIconButton(
-      Icon(icon),
-      semanticLabel: label,
-      style: style,
-      onPressed: onPressed,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final t = context.desk, c = t.colors, host = context.host;
+    final selected = states.contains(WidgetState.selected);
+    final ink = selected ? c.onHighlight : c.text;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 50),
+      padding: const EdgeInsets.fromLTRB(2, 7, 2, 5),
+      decoration: BoxDecoration(
+        color: selected ? c.highlight : c.platinumLight,
+        border: Border.all(
+          color: states.contains(WidgetState.focused)
+              ? c.text
+              : selected
+              ? c.highlightDark
+              : c.outline,
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 2,
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              IconTheme(
+                data: IconThemeData(size: 20, color: ink),
+                child: icon,
+              ),
+              // A mark is enough here: the page says what and how many.
+              if (host.waitingIn(place) > 0)
+                PositionedDirectional(
+                  top: -3,
+                  end: -9,
+                  child: _Lamp(on: selected ? c.onHighlight : c.highlight),
+                ),
+            ],
+          ),
+          StintTitle(
+            context.words.nameOf(place),
+            alignment: Alignment.center,
+            style: t.textTheme.caption.copyWith(color: ink),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A phone's places in a strip along the foot of the screen.
+class _Strip extends StatelessWidget {
+  const _Strip(this.places, this.destinations);
+
+  final List<Place> places;
+  final List<Widget> destinations;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.desk, scaler = MediaQuery.textScalerOf(context);
+    // Enlarged, a longer name takes more of the strip.
+    int flexOf(Place place) => scaler.scale(1) <= 1.4
+        ? 1
+        : (TextPainter.computeWidth(
+                    text: TextSpan(
+                      text: context.words.nameOf(place),
+                      style: t.textTheme.caption,
+                    ),
+                    textDirection: Directionality.of(context),
+                    textScaler: scaler,
+                  ) +
+                  8)
+              .ceil();
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: t.colors.platinum,
+        border: Border(top: BorderSide(color: t.colors.outline)),
+      ),
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.all(4),
+        child: Row(
+          spacing: 3,
+          children: [
+            for (final (i, place) in places.indexed)
+              Expanded(flex: flexOf(place), child: destinations[i]),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The places as icons on the desk itself, beside the one window a middling
+/// screen has room for.
+class _DeskIcons extends StatelessWidget {
+  const _DeskIcons();
+
+  @override
+  Widget build(BuildContext context) {
+    final host = context.host, c = context.crew.c, w = c.words;
+    return SizedBox(
+      width: 104,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: _Desk.edge),
+        child: Column(
+          spacing: 8,
+          children: [
+            for (final place in [...Place.tabs, Place.settings])
+              RetroDesktopDeskIcon(
+                [
+                  w.nameOf(place),
+                  if (host.waitingIn(place) case final n when n > 0)
+                    w.number(n),
+                ].join('\u{a0}'),
+                art: _Tile(_signs[signOfPlace(place)]!, size: 40),
+                selected: c.place == place,
+                onPressed: () => host.go(place),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }

@@ -28,9 +28,9 @@ const noReport = {'material', 'cupertino'};
 const fades = {'liquid_glass'};
 
 /// A look's tab bar or segmented control, by its widget's name. Hyper's is the
-/// button HyperOS calls it.
+/// button HyperOS calls it, Retro Desktop's its keys joined in one frame.
 final _control = RegExp(
-  r'^_?\w*(TabBar|Tabs|TabList|SegmentedControl|HyperSegmentedButton)(<.*>)?$',
+  r'^_?\w*(TabBar|Tabs|TabList|SegmentedControl|HyperSegmentedButton|RetroDesktopSegmentedButton)(<.*>)?$',
 );
 
 /// The words drawn under [e], in small letters: some looks set capitals.
