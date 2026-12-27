@@ -38,8 +38,9 @@ import 'pane.dart';
 /// where the subtitle and it don't both fit (an author on a phone at large
 /// text), on a third line of its own, at the end, as it goes under the
 /// title of a row without a subtitle. An end of plain `Text`, a
-/// [TermAvatar] or a [TermAvatarGroup] is measured for this; another stays
-/// beside the subtitle. In a narrow row a [title] or
+/// [TermAvatar], a [TermAvatarGroup] or a `SizedBox` with a width is measured
+/// for this; another stays beside the subtitle. So is what leads the row:
+/// another widget there counts as one cell. In a narrow row a [title] or
 /// [subtitle] of plain `Text` longer than its line wraps at whole words, a
 /// line more for each, and keeps its line breaks, as Material's `ListTile`
 /// does; a word longer than
@@ -645,8 +646,8 @@ class TermListTile extends StatelessWidget {
   }
 
   // The room a row's [leading] takes with the cell after it: a glyph's
-  // words, an avatar's block (four cells, or the app's size for it), any
-  // other widget a cell.
+  // words, an avatar's block (four cells, or the app's size for it), a box's
+  // width, any other widget a cell.
   double _leadOf(BuildContext context, TermGrid grid) {
     final lead = leading;
     if (lead == null) return 0;
@@ -660,7 +661,7 @@ class TermListTile extends StatelessWidget {
   }
 
   // [child]'s width where it is read before layout: plain text, an avatar
-  // or a group of them. Null for another widget.
+  // or a group of them, a box of a given width. Null for another widget.
   static double? _widthOf(BuildContext context, TermGrid grid, Widget child) {
     final words = _plain(child);
     return switch (child) {
@@ -670,6 +671,7 @@ class TermListTile extends StatelessWidget {
         Size(grid.cols(4), grid.lines(lines)),
       ).width,
       TermAvatarGroup() => termAvatarGroupWidth(context, child),
+      SizedBox(:final width?) => width,
       _ => null,
     };
   }
@@ -747,24 +749,24 @@ class TermListTile extends StatelessWidget {
     return lines.isEmpty ? null : lines;
   }
 
-  // One line of words [text] broken between words to lines [room] wide.
+  // One line of words [text] broken between words to lines [room] wide; in a
+  // script without spaces, between its letters.
   static List<String> _wrappedLine(TermGrid grid, String text, double room) {
     final lines = <String>[];
     var line = '';
-    for (final word in text.split(RegExp('[ \t]+'))) {
-      if (word.isEmpty) continue;
-      final next = line.isEmpty ? word : '$line $word';
+    for (final (joint, piece) in _pieces(grid, text)) {
+      final next = line.isEmpty ? piece : '$line$joint$piece';
       if (grid.widthOf(next) <= room + 0.5) {
         line = next;
         continue;
       }
       if (line.isNotEmpty) lines.add(line);
       line = '';
-      if (grid.widthOf(word) <= room + 0.5) {
-        line = word;
+      if (grid.widthOf(piece) <= room + 0.5) {
+        line = piece;
       } else {
         var kept = '';
-        for (final letter in word.characters) {
+        for (final letter in piece.characters) {
           if (grid.widthOf('$kept$letter…') > room + 0.5) break;
           kept += letter;
         }
@@ -774,6 +776,39 @@ class TermListTile extends StatelessWidget {
     if (line.isNotEmpty) lines.add(line);
     return lines;
   }
+
+  // The pieces a line of [text] may break between, each with what joins it to
+  // the one before: its words, and in a word of letters two cells wide each of
+  // those, with the marks that may not begin a line kept on the letter before.
+  static Iterable<(String joint, String piece)> _pieces(
+    TermGrid grid,
+    String text,
+  ) sync* {
+    bool wide(String letter) => grid.widthOf(letter) > grid.cellWidth * 1.5;
+    for (final word in text.split(RegExp('[ \t]+'))) {
+      if (word.isEmpty) continue;
+      if (!word.characters.any(wide)) {
+        yield (' ', word);
+        continue;
+      }
+      var joint = ' ', piece = '', afterWide = false;
+      for (final letter in word.characters) {
+        final isWide = wide(letter);
+        if (piece.isNotEmpty &&
+            (isWide || afterWide) &&
+            !_neverFirst.contains(letter)) {
+          yield (joint, piece);
+          joint = '';
+          piece = '';
+        }
+        piece += letter;
+        afterWide = isWide;
+      }
+      yield (joint, piece);
+    }
+  }
+
+  static const _neverFirst = '，。、！？；：）》」』】〉”’…,.!?;:)';
 
   // The lines of an [end] on its own that is too long for one line [room]
   // wide: plain `Text` broken between words, and in a word longer than the
