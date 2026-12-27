@@ -203,7 +203,11 @@ class _ChatPageState extends State<ChatPage> {
     if (!kit.chatsHaveSide) return page(about ? aboutIt : view);
     return LayoutBuilder(
       builder: (context, box) {
-        final beside = box.maxWidth >= 920 && !largeText(context);
+        final beside = kit.hasRoomBeside(
+          context,
+          box.maxWidth,
+          fits: box.maxWidth >= 920 && !largeText(context),
+        );
         return kit.sided(
           context,
           page: (body) => page(body, beside: beside),

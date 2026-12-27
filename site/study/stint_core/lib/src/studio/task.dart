@@ -123,8 +123,13 @@ class _TaskPageState extends State<TaskPage> {
             context,
             d,
             // Over the board there is room for its facts beside the task.
-            wide:
-                box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 860,
+            wide: kit.hasRoomBeside(
+              context,
+              box.maxWidth,
+              fits:
+                  box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >=
+                  860,
+            ),
           ),
         ),
       );

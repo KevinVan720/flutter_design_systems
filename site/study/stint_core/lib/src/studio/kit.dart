@@ -532,6 +532,14 @@ abstract class StudioKit {
     required Widget? side,
   }) => page(side == null ? body : together(body, side));
 
+  /// Whether what belongs to a page stands beside it. The page has [room] for it
+  /// when it [fits]; a look may want more, or none of it on a tablet.
+  bool hasRoomBeside(
+    BuildContext context,
+    double room, {
+    required bool fits,
+  }) => fits;
+
   /// Whether what a chat is about stands beside its talk where there is room, as
   /// a project's does, rather than in a view of its own.
   bool get chatsHaveSide => false;

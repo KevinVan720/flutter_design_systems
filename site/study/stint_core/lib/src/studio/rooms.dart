@@ -50,7 +50,11 @@ class _RoomPageState extends State<RoomPage> {
       builder: (context, box) {
         // Where there is room, what the project is about stands beside the
         // talk; elsewhere it is a view of its own.
-        final beside = box.maxWidth >= 920 && !largeText(context);
+        final beside = kit.hasRoomBeside(
+          context,
+          box.maxWidth,
+          fits: box.maxWidth >= 920 && !largeText(context),
+        );
         final views = [
           for (final view in RoomView.values)
             if (view != RoomView.about || !beside) view,
