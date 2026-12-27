@@ -1446,7 +1446,8 @@ class RetroDesktopScaffold extends StatelessWidget {
         child: page,
       );
     }
-    if (clear > 0) {
+    // The page under a bar, which has kept clear of the status bar, or under the room left for it.
+    if (clear > 0 || head != null || other != null) {
       final page = content;
       content = Builder(
         builder: (context) => MediaQuery.removePadding(

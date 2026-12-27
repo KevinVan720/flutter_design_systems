@@ -4,6 +4,8 @@
 
 - `RetroDesktopScaffold` stands over a phone's keyboard with its footer, so a field at the foot of the page stays in
   sight. An app that padded the page for the keyboard itself has the room twice until it takes that out.
+- `RetroDesktopMenuBar` at the top of a phone's screen keeps clear of the status bar, its paper behind it, and asks for
+  signs that read on it. A page under a bar hears that the room is taken.
 
 ## 5.6.0
 
