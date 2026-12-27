@@ -398,6 +398,10 @@ abstract class StudioKit {
     ],
   );
 
+  /// A list of what is done, for a look that tells it apart from what is still
+  /// to do.
+  Widget settled(Widget list) => list;
+
   /// A row of a list: a task, a chat, a file, a teammate.
   Widget row(
     BuildContext context, {
