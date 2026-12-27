@@ -17,8 +17,12 @@ import 'parts/styled.dart';
 import 'layer.dart';
 import 'theme.dart';
 
-String _plain(double v) =>
-    v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
+/// A value as the slider writes it, in the reader's digits.
+String Function(double value) _plain(BuildContext context) {
+  final words = RawWidgetsLocalizations.of(context);
+  return (v) =>
+      words.formatDecimal(v, fractionDigits: v == v.roundToDouble() ? 0 : 1);
+}
 
 /// Carbon's slider (`Slider`): an optional [labelText] in `label-01` 8 over
 /// a row of the least value's label, the track, the most value's label and
@@ -181,7 +185,7 @@ class _CarbonSliderState extends State<CarbonSlider> {
     final c = theme.colors;
     final level = CarbonLayer.levelOf(context);
     final enabled = widget.onChanged != null;
-    final words = widget.valueText ?? _plain;
+    final words = widget.valueText ?? _plain(context);
     final track = _track(context, theme, level);
     final range = theme.textTheme.bodyCompact01.copyWith(
       color: enabled ? c.textPrimary : c.textDisabled,
@@ -392,7 +396,8 @@ class _CarbonSliderState extends State<CarbonSlider> {
                           dragging: _dragging,
                           semanticLabel:
                               widget.semanticLabel ?? widget.labelText,
-                          semanticFormatterCallback: widget.valueText ?? _plain,
+                          semanticFormatterCallback:
+                              widget.valueText ?? _plain(context),
                           focusNode: widget.focusNode,
                           autofocus: widget.autofocus,
                           minimumSize: const Size(2 * _inset, _trackHeight),
@@ -450,10 +455,18 @@ class _SliderInput extends StatefulWidget {
 }
 
 class _SliderInputState extends State<_SliderInput> {
-  late final TextEditingController _controller = TextEditingController(
-    text: _plain(widget.value),
-  );
+  final TextEditingController _controller = TextEditingController();
   final FocusNode _focus = FocusNode();
+
+  // The value in the reader's digits, as they type it.
+  String get _written {
+    final words = RawWidgetsLocalizations.of(context);
+    final v = widget.value;
+    return words.formatDecimal(
+      v,
+      fractionDigits: v == v.roundToDouble() ? 0 : 1,
+    );
+  }
 
   @override
   void initState() {
@@ -461,11 +474,25 @@ class _SliderInputState extends State<_SliderInput> {
     _focus.addListener(_onFocus);
   }
 
+  // What a number is typed with: the keyboard's digits or the reader's own,
+  // their separators and a minus.
+  RegExp get _typed {
+    final number = RawWidgetsLocalizations.of(context)
+        .formatDecimal(9876543210.5);
+    return RegExp('[0-9.${RegExp.escape(number)}\u{2212}-]');
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_focus.hasFocus) _controller.text = _written;
+  }
+
   @override
   void didUpdateWidget(_SliderInput old) {
     super.didUpdateWidget(old);
     if (old.value != widget.value && !_focus.hasFocus) {
-      _controller.text = _plain(widget.value);
+      _controller.text = _written;
     }
   }
 
@@ -475,9 +502,10 @@ class _SliderInputState extends State<_SliderInput> {
   }
 
   void _commit() {
-    final typed = double.tryParse(_controller.text.trim());
+    final typed = RawWidgetsLocalizations.of(context)
+        .parseDecimal(_controller.text);
     if (typed == null) {
-      _controller.text = _plain(widget.value);
+      _controller.text = _written;
       return;
     }
     widget.onSubmitted(typed);
@@ -527,9 +555,7 @@ class _SliderInputState extends State<_SliderInput> {
                     decimal: true,
                     signed: true,
                   ),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.\-]')),
-                  ],
+                  inputFormatters: [FilteringTextInputFormatter.allow(_typed)],
                   onEditingComplete: _commit,
                   enabled: widget.enabled,
                 ),
@@ -763,7 +789,7 @@ class CarbonRangeSlider extends StatelessWidget {
         ? (layered.backgroundColor ?? c.layerSelectedInverse)
         : c.borderDisabled;
     final level = CarbonLayer.levelOf(context);
-    final words = valueText ?? _plain;
+    final words = valueText ?? _plain(context);
     final track = RawRangeSlider(
       values: values,
       onChanged: onChanged,

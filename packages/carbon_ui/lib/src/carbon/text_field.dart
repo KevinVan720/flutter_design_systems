@@ -678,8 +678,13 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
           counter: switch (widget.maxLength) {
             final most? => ValueListenableBuilder<TextEditingValue>(
               valueListenable: _controller,
-              builder: (context, value, _) =>
-                  Text('${value.text.characters.length}/$most'),
+              builder: (context, value, _) {
+                final words = RawWidgetsLocalizations.of(context);
+                final typed = value.text.characters.length;
+                return Text(
+                  '${words.formatDecimal(typed)}/${words.formatDecimal(most)}',
+                );
+              },
             ),
             null => null,
           },
