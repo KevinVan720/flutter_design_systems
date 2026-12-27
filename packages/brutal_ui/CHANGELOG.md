@@ -6,6 +6,7 @@
   the clock.
 - A `BrutalPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in
   a preview. It asked the device alone.
+- A page of `BrutalScaffold` over its bar stands right on a phone's keyboard, not the bar's height over it.
 
 ## 5.4.0
 

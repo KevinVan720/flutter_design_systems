@@ -25,6 +25,19 @@ void main() {
     footerPage: (body, footer) => BrutalScreen(footer: footer, body: body),
   );
 
+  // The other frame, a screen with its places.
+  testPageKeyboard(
+    app: (home) => BrutalApp(home: home),
+    page: (body) =>
+        BrutalScaffold(body: BrutalScreen(scroll: false, body: body)),
+    overTabBar: (body) => BrutalScaffold(
+      destinations: _places,
+      onDestinationSelected: (_) {},
+      body: BrutalScreen(scroll: false, body: body),
+    ),
+    field: const BrutalTextField(labelText: 'Comment'),
+  );
+
   testSheetKeyboard(
     app: (home) => BrutalApp(home: home),
     open: (context, builder) => showBrutalSheet<void>(

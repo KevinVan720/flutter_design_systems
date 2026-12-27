@@ -125,7 +125,7 @@ void checkPhone({
       const edge = 874 - keyboard;
       expect(line.bottom, lessThanOrEqualTo(edge));
       // A button under the field at the most, and no gap of a bar's height.
-      expect(line.bottom, greaterThan(edge - 104));
+      expect(line.bottom, greaterThan(edge - 100));
       expect(FocusManager.instance.primaryFocus, same(focus));
       expect(typed('On the map now.'), findsOneWidget);
     }, variant: phone);
