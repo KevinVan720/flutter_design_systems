@@ -65,7 +65,9 @@ class SpectrumToaster extends StatelessWidget {
       reverseDuration: Duration(milliseconds: 200),
       curve: spectrumEaseOut,
     ),
-    constraints: const BoxConstraints(maxWidth: 336),
+    constraints: BoxConstraints(
+      maxWidth: 336 * SpectrumTheme.of(context).textTheme.scale.factor,
+    ),
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
   );

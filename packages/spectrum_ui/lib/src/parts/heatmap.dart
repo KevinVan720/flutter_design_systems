@@ -365,6 +365,7 @@ class _CellPainter extends CustomPainter {
             piece.deflate(0.5),
             Paint()
               ..style = PaintingStyle.stroke
+              ..strokeWidth = 1
               ..color = colors.gray[200],
           );
           continue;

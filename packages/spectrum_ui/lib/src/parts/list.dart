@@ -351,6 +351,7 @@ class SpectrumListTile extends StatelessWidget {
             : null,
       ),
       child: SpectrumSurface(
+        fades: false,
         face: SpectrumFace(
           fill: part.look.backgroundColor ?? fill,
           corners:

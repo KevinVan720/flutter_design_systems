@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 
 import '../icons/icons.dart';
@@ -131,39 +132,55 @@ class SpectrumInlineAlert extends StatelessWidget {
           children: [
             Padding(
               padding: room,
-              child: Row(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 12,
                 children: [
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (title case final words?) ...[
-                          DefaultTextStyle(
-                            style: part.text(part.type.title.s, ink),
-                            child: words,
-                          ),
-                          const SizedBox(height: 14),
-                        ],
-                        DefaultTextStyle(style: body, child: message),
-                        if (actions.isNotEmpty) ...[
-                          const SizedBox(height: 16),
-                          Wrap(spacing: 12, runSpacing: 12, children: actions),
-                        ],
-                      ],
-                    ),
-                  ),
-                  if (sign != null)
-                    IconTheme.merge(
-                      data: IconThemeData(
-                        color: signInk,
-                        size: part.look.iconSize ?? part.px(20),
+                  // The sign stands on the first line; what follows goes under
+                  // it.
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 12,
+                    children: [
+                      Expanded(
+                        child: DefaultTextStyle(
+                          style: title == null
+                              ? body
+                              : part.text(part.type.title.s, ink),
+                          child: title ?? message,
+                        ),
                       ),
-                      child: sign,
-                    ),
-                  if (onDismiss != null) SizedBox(width: cross - 8),
+                      if (sign != null)
+                        SizedBox(
+                          height: title == null
+                              ? null
+                              : MediaQuery.textScalerOf(context)
+                                        .scale(part.type.title.s.fontSize!) *
+                                    part.type.title.s.height!,
+                          child: OverflowBox(
+                            alignment: Alignment.topCenter,
+                            fit: OverflowBoxFit.deferToChild,
+                            maxHeight: double.infinity,
+                            child: IconTheme.merge(
+                              data: IconThemeData(
+                                color: signInk,
+                                size: part.look.iconSize ?? part.px(20),
+                              ),
+                              child: sign,
+                            ),
+                          ),
+                        ),
+                      if (onDismiss != null) SizedBox(width: cross - 8),
+                    ],
+                  ),
+                  if (title != null) ...[
+                    SizedBox(height: part.px(14)),
+                    DefaultTextStyle(style: body, child: message),
+                  ],
+                  if (actions.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    Wrap(spacing: 12, runSpacing: 12, children: actions),
+                  ],
                 ],
               ),
             ),

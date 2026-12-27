@@ -271,6 +271,7 @@ class SpectrumDataTable<R> extends StatelessWidget {
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(border: Border(bottom: line)),
       child: SpectrumSurface(
+        fades: false,
         face: SpectrumFace(
           fill: part.look.backgroundColor ?? spectrumRowFill(part),
           radius: 0,

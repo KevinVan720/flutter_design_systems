@@ -175,15 +175,16 @@ class SpectrumDialog extends StatelessWidget {
     }
     final foot = footer;
     final picture = image;
+    final route = _DialogScope.maybeOf(context);
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: math.min(widest, window.width * 0.9),
         maxHeight: window.height * 0.9,
       ),
       child: SpectrumOpening(
-        animation: _DialogScope.maybeOf(context),
+        animation: route?.fade,
+        rise: route?.rise,
         from: const Offset(0, 20),
-        wait: 160 / 410,
         child: SpectrumSurface(
           face: part.face(
             SpectrumFace(
@@ -423,17 +424,17 @@ class SpectrumAlertDialog extends StatelessWidget {
   }
 }
 
-// How open the dialog's route is.
+// The route the dialog stands on.
 class _DialogScope extends InheritedWidget {
-  const _DialogScope({required this.animation, required super.child});
+  const _DialogScope({required this.route, required super.child});
 
-  final Animation<double> animation;
+  final SpectrumDialogRoute<Object?> route;
 
-  static Animation<double>? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_DialogScope>()?.animation;
+  static SpectrumDialogRoute<Object?>? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_DialogScope>()?.route;
 
   @override
-  bool updateShouldNotify(_DialogScope old) => animation != old.animation;
+  bool updateShouldNotify(_DialogScope old) => route != old.route;
 }
 
 /// Opens the [SpectrumDialog] that [builder] builds over a darkened page, and
@@ -500,25 +501,23 @@ Future<T?> _show<T>(
   required String? semanticLabel,
 }) {
   final theme = SpectrumTheme.of(context);
-  return Navigator.of(context, rootNavigator: true).push<T>(
-    RawModalDialogRoute<T>(
-      motion: spectrumDialogMotion,
-      closeMotion: spectrumDialogExit,
-      isAlert: isAlert,
-      semanticLabel: semanticLabel,
-      barrierDismissible: barrierDismissible,
-      barrierColor: theme.colors.scrim,
-      builder: (context, details) => SpectrumTheme(
-        data: theme,
-        child: _DialogScope(
-          animation: details.animation,
-          child: RawAboveKeyboard(
-            child: SafeArea(
-              child: Center(child: Builder(builder: builder)),
-            ),
+  late final SpectrumDialogRoute<T> route;
+  route = SpectrumDialogRoute<T>(
+    isAlert: isAlert,
+    semanticLabel: semanticLabel,
+    barrierDismissible: barrierDismissible,
+    scrim: theme.colors.scrim,
+    builder: (context, details) => SpectrumTheme(
+      data: theme,
+      child: _DialogScope(
+        route: route,
+        child: RawAboveKeyboard(
+          child: SafeArea(
+            child: Center(child: Builder(builder: builder)),
           ),
         ),
       ),
     ),
   );
+  return Navigator.of(context, rootNavigator: true).push<T>(route);
 }

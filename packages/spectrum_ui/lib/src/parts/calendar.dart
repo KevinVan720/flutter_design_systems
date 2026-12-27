@@ -547,7 +547,8 @@ class _Band extends CustomPainter {
         ),
         Paint()
           ..color = color
-          ..style = PaintingStyle.stroke,
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
       )
       ..restore();
   }

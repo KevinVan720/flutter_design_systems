@@ -40,31 +40,148 @@ RawPopoverSide spectrumSideOf(SpectrumPlacement placement) => placement._side;
 const RawMotion spectrumOpeningMotion = RawMotion.timed(
   duration: Duration(milliseconds: 200),
   reverseDuration: Duration(milliseconds: 200),
-  curve: spectrumEaseOut,
+  curve: Curves.ease,
   reverseCurve: spectrumEaseIn,
 );
 
-/// A dialog: up from 20 lower, after the page has begun to darken.
-const RawMotion spectrumDialogMotion = RawMotion.timed(
-  duration: Duration(milliseconds: 410),
-  reverseDuration: Duration(milliseconds: 130),
-  curve: Curves.linear,
-);
+/// What a dialog comes in over a page on: the page darkens in a quarter of a
+/// second, and the dialog follows [wait] later in as long, 20 lower at first.
+/// Both leave at once and faster. Where the reader asked for less movement the
+/// whole fades. Not exported.
+class SpectrumDialogRoute<T> extends RawModalDialogRoute<T> {
+  /// Opens what [builder] builds.
+  SpectrumDialogRoute({
+    required super.builder,
+    super.isAlert,
+    super.semanticLabel,
+    super.barrierDismissible,
+    required this.scrim,
+    this.wait = const Duration(milliseconds: 160),
+  });
 
-/// A dialog's way out.
-const RawMotion spectrumDialogExit = RawMotion.timed(
-  duration: Duration(milliseconds: 130),
-);
+  static const Duration _in = Duration(milliseconds: 250);
+  static const Duration _out = Duration(milliseconds: 130);
+
+  /// The colour the page darkens with.
+  final Color scrim;
+
+  /// How long after the page the dialog starts.
+  final Duration wait;
+
+  // Whether it only fades.
+  bool _still = false;
+
+  // How far it had come when it was closed.
+  double? _turn;
+
+  late final Animation<double> _shade = _Share(
+    this,
+    Duration.zero,
+    isPage: true,
+  );
+
+  /// How much of the dialog shows.
+  late final Animation<double> fade = _Share(this, wait);
+
+  /// How near the dialog is to its place, where it stays as it leaves.
+  late final Animation<double> rise = _Share(this, wait, stays: true);
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  Simulation createSimulation({required bool forward}) {
+    final spring = super.createSimulation(forward: forward);
+    _still = rawReduceMotionOf(navigator!.context);
+    _turn = forward ? null : controller!.value;
+    if (_still) return spring;
+    return _Even(
+      from: controller!.value,
+      to: forward ? 1 : 0,
+      time: forward ? wait + _in : _out,
+    );
+  }
+
+  @override
+  Widget buildModalBarrier() => Stack(
+    fit: StackFit.expand,
+    children: [
+      IgnorePointer(
+        child: FadeTransition(
+          opacity: _shade,
+          child: ColoredBox(color: scrim),
+        ),
+      ),
+      super.buildModalBarrier(),
+    ],
+  );
+}
+
+// The part of a dialog's way that starts after [wait].
+class _Share extends Animation<double> with AnimationWithParentMixin<double> {
+  _Share(this.route, this.wait, {this.isPage = false, this.stays = false});
+
+  final SpectrumDialogRoute<Object?> route;
+  final Duration wait;
+  final bool isPage;
+  final bool stays;
+
+  @override
+  Animation<double> get parent => route.animation!;
+
+  double _in(double way) {
+    final now = (route.wait + SpectrumDialogRoute._in) * way - wait;
+    return spectrumEase.transform(
+      (now.inMicroseconds / SpectrumDialogRoute._in.inMicroseconds).clamp(
+        0.0,
+        1.0,
+      ),
+    );
+  }
+
+  @override
+  double get value {
+    final way = parent.value;
+    // The route fades all it holds itself then.
+    if (route._still) return isPage ? way : 1;
+    final turn = route._turn;
+    if (turn == null) return _in(way);
+    final left = turn == 0 ? 0.0 : spectrumEase.flipped.transform(way / turn);
+    final shown = _in(turn);
+    return stays ? 1 - (1 - shown) * left : shown * left;
+  }
+}
+
+// From one place to another at one speed.
+class _Even extends Simulation {
+  _Even({required this.from, required this.to, required Duration time})
+    : _seconds = time.inMicroseconds / Duration.microsecondsPerSecond;
+
+  final double from;
+  final double to;
+  final double _seconds;
+
+  @override
+  double x(double time) =>
+      from + (to - from) * (time / _seconds).clamp(0.0, 1.0);
+
+  @override
+  double dx(double time) => isDone(time) ? 0 : (to - from) / _seconds;
+
+  @override
+  bool isDone(double time) => time >= _seconds;
+}
 
 /// [child], which fades in as [animation] runs and moves to its place from
 /// [from] away. Not exported.
-class SpectrumOpening extends StatelessWidget {
+class SpectrumOpening extends StatefulWidget {
   /// Opens [child].
   const SpectrumOpening({
     super.key,
     required this.animation,
     required this.from,
-    this.wait = 0,
+    this.rise,
+    this.settles = false,
     required this.child,
   });
 
@@ -74,32 +191,81 @@ class SpectrumOpening extends StatelessWidget {
   /// How far from its place it starts.
   final Offset from;
 
-  /// The share of the way in that passes before it starts.
-  final double wait;
+  /// How near its place it is, where that isn't [animation].
+  final Animation<double>? rise;
+
+  /// Whether [animation] comes to rest as a spring does, as a popover's does
+  /// in ui_core; it is read back as time then, and eased as Spectrum eases.
+  final bool settles;
 
   /// What opens.
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final way = animation;
-    if (way == null) return child;
-    double at() {
-      final value = way.value.clamp(0.0, 1.0);
-      if (wait == 0 || way.status == AnimationStatus.reverse) return value;
-      return ((value - wait) / (1 - wait)).clamp(0.0, 1.0);
-    }
+  State<SpectrumOpening> createState() => _SpectrumOpeningState();
+}
 
+class _SpectrumOpeningState extends State<SpectrumOpening> {
+  // The spring's value and what was shown for it, now and where it last
+  // turned.
+  double _way = 0;
+  double _shown = 0;
+  double _wayFrom = 0;
+  double _shownFrom = 0;
+  bool _leaves = false;
+
+  double _eased(double way) {
+    if (way == _way) return _shown;
+    final leaves = way < _way;
+    if (leaves != _leaves) {
+      _leaves = leaves;
+      _wayFrom = _way;
+      _shownFrom = _shown;
+    }
+    _way = way;
+    final to = leaves ? 0.0 : 1.0;
+    final done = _wayFrom == to ? 1.0 : (way - _wayFrom) / (to - _wayFrom);
+    final curve = leaves ? spectrumEaseIn : Curves.ease;
+    final share = curve.transform(_timeOf(done));
+    return _shown = _shownFrom + (to - _shownFrom) * share;
+  }
+
+  // The share of its time after which a critically damped spring has gone
+  // [done] of its way: (1 + x)e^(-x) is left of it at x, and at 9.2334 none
+  // that shows.
+  static double _timeOf(double done) {
+    if (done <= 0) return 0;
+    if (done >= 0.999) return 1;
+    const rest = 9.2334;
+    var low = 0.0, high = rest;
+    for (var n = 0; n < 24; n++) {
+      final x = (low + high) / 2;
+      if (1 - (1 + x) * math.exp(-x) < done) {
+        low = x;
+      } else {
+        high = x;
+      }
+    }
+    return low / rest;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final way = widget.animation;
+    if (way == null) return widget.child;
     final still = rawReduceMotionOf(context);
     return AnimatedBuilder(
       animation: way,
-      child: child,
+      child: widget.child,
       builder: (context, child) {
-        final t = at();
+        final shown = widget.settles
+            ? _eased(way.value)
+            : way.value.clamp(0.0, 1.0);
+        final near = widget.rise?.value ?? shown;
         return Opacity(
-          opacity: t,
+          opacity: shown,
           child: Transform.translate(
-            offset: still ? Offset.zero : from * (1 - t),
+            offset: still ? Offset.zero : widget.from * (1 - near),
             child: child,
           ),
         );
@@ -188,6 +354,7 @@ class SpectrumFloating extends StatelessWidget {
     if (at == null) return words;
     return SpectrumOpening(
       animation: at.animation,
+      settles: true,
       from: spectrumOpensFrom(at, part.direction),
       child: showsArrow
           ? CustomPaint(
@@ -303,7 +470,8 @@ class _Arrow extends CustomPainter {
         _tip,
         Paint()
           ..color = edge
-          ..style = PaintingStyle.stroke,
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
       );
     }
     canvas.restore();

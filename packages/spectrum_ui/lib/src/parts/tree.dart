@@ -98,15 +98,16 @@ class SpectrumTree<T extends Object> extends StatelessWidget {
         focusGap: -2,
       ),
       sinks: false,
+      fades: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minHeight: part.look.minimumSize?.height ?? part.px(40),
         ),
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
-            4 + item.row.depth * 16,
+            part.px(4 + item.row.depth * 16),
             6,
-            12,
+            part.px(12),
             6,
           ),
           child: SpectrumWords(

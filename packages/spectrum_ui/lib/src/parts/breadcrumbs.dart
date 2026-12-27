@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -143,7 +145,7 @@ class SpectrumBreadcrumbs extends StatelessWidget {
   double _mark(SpectrumPart part) => part.px(10);
 
   // The room between a step and the arrow after it.
-  double _apart(SpectrumPart part) => part.px(6.86);
+  double _apart(SpectrumPart part) => math.max(6.86, part.px(6));
 
   TextStyle _words(SpectrumPart part, bool here) =>
       here ? spectrumWeight(part.words, 700) : part.words;

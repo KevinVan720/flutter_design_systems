@@ -68,7 +68,8 @@ class SpectrumPopover extends StatelessWidget {
   /// Where it stands; across the button where there is no room.
   final SpectrumPlacement placement;
 
-  /// How wide it is at most: 336, 416 or 576 in Spectrum.
+  /// How wide it is at most: 336, 416 or 576 in Spectrum, and a quarter more
+  /// under a finger.
   final double width;
 
   /// Whether an arrow points at the button; without one it stands nearer, at the
@@ -88,7 +89,7 @@ class SpectrumPopover extends StatelessWidget {
     semanticLabel: semanticLabel,
     placement: _placementOf(
       arrow: showsArrow,
-      width: width,
+      width: width * SpectrumTheme.of(context).textTheme.scale.factor,
       side: spectrumSideOf(placement),
       align: showsArrow ? RawPopoverAlign.center : RawPopoverAlign.start,
     ),
@@ -96,7 +97,7 @@ class SpectrumPopover extends StatelessWidget {
         SpectrumOpener(isOpen: anchor.isOpen, child: builder(context, anchor)),
     overlayBuilder: (context, info) => ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: width,
+        maxWidth: width * SpectrumTheme.of(context).textTheme.scale.factor,
         maxHeight: info.maxSize.height,
       ),
       child: SpectrumFloating(
@@ -169,13 +170,13 @@ class SpectrumHoverCard extends StatelessWidget {
     focusOnOpen: false,
     placement: _placementOf(
       arrow: false,
-      width: width,
+      width: width * SpectrumTheme.of(context).textTheme.scale.factor,
       align: RawPopoverAlign.start,
     ),
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: width,
+        maxWidth: width * SpectrumTheme.of(context).textTheme.scale.factor,
         maxHeight: info.maxSize.height,
       ),
       child: SpectrumFloating(

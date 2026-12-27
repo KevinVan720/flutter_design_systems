@@ -116,7 +116,7 @@ class SpectrumTour extends StatelessWidget {
               gap: 12,
               margin: 12,
               matchAnchorWidth: false,
-              maxWidth: 336,
+              maxWidth: 336 * SpectrumTheme.of(context).textTheme.scale.factor,
             ),
             padding: const EdgeInsets.all(_room),
             radius: _corner,
@@ -225,7 +225,7 @@ class _Card extends StatelessWidget {
     final type = theme.textTheme;
     final words = RawWidgetsLocalizations.of(context);
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 336),
+      constraints: BoxConstraints(maxWidth: 336 * type.scale.factor),
       child: SpectrumFloating(
         layers: [style, theme.popoverStyle],
         padding: const EdgeInsets.all(24),

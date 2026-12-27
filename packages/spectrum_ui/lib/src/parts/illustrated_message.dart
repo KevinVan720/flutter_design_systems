@@ -91,7 +91,7 @@ class SpectrumIllustratedMessage extends StatelessWidget {
           ),
         ),
         if (message case final more?) ...[
-          const SizedBox(height: 4),
+          SizedBox(height: part.px(4)),
           DefaultTextStyle(
             style: (small ? part.type.body.xs : part.type.body.s).copyWith(
               color: c.body,
@@ -116,11 +116,13 @@ class SpectrumIllustratedMessage extends StatelessWidget {
         data: IconThemeData(
           size:
               part.look.iconSize ??
-              (small
-                  ? 48
-                  : large
-                  ? 160
-                  : 96),
+              part.px(
+                small
+                    ? 48
+                    : large
+                    ? 160
+                    : 96,
+              ),
           color: part.iconInk(c.body),
         ),
         child: own,
@@ -136,7 +138,7 @@ class SpectrumIllustratedMessage extends StatelessWidget {
       child: Center(
         heightFactor: 1,
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: down ? 380 : 528),
+          constraints: BoxConstraints(maxWidth: part.px(down ? 380 : 528)),
           child: Padding(
             padding: part.padding(EdgeInsets.zero),
             child: down
@@ -145,7 +147,7 @@ class SpectrumIllustratedMessage extends StatelessWidget {
                     children: [
                       if (picture != null) ...[
                         picture,
-                        SizedBox(height: large ? 8 : 12),
+                        SizedBox(height: part.px(large ? 8 : 12)),
                       ],
                       words,
                     ],
@@ -155,7 +157,7 @@ class SpectrumIllustratedMessage extends StatelessWidget {
                     children: [
                       if (picture != null) ...[
                         picture,
-                        const SizedBox(width: 12),
+                        SizedBox(width: part.px(12)),
                       ],
                       Flexible(child: words),
                     ],

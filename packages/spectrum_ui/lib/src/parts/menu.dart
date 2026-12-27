@@ -596,6 +596,7 @@ class SpectrumMenuRow extends StatelessWidget {
           fill: c.gray[200].withValues(alpha: part.isActive ? null : 0),
           radius: part.radius,
         ),
+        fades: false,
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: spectrumMenuEdge(size),
@@ -623,9 +624,7 @@ class SpectrumMenuRow extends StatelessWidget {
                               },
                               width: tick,
                               color: part.iconInk(
-                                part.isDisabled
-                                    ? c.disabled
-                                    : part.step(c.accent, 900),
+                                part.isDisabled ? c.disabled : c.accent[900],
                               ),
                             ),
                           )

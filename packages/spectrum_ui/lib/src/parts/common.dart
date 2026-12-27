@@ -169,9 +169,14 @@ class SpectrumPart {
       (isLink && enabled ? SystemMouseCursors.click : SystemMouseCursors.basic);
 
   /// A piece with [own] as this part's face, which sinks under a press unless
-  /// it does not [sinks].
-  Widget surface(SpectrumFace own, {bool sinks = true, Widget? child}) {
-    final piece = SpectrumSurface(face: face(own), child: child);
+  /// it does not [sinks], and changes at once unless it [fades].
+  Widget surface(
+    SpectrumFace own, {
+    bool sinks = true,
+    bool fades = true,
+    Widget? child,
+  }) {
+    final piece = SpectrumSurface(face: face(own), fades: fades, child: child);
     return sinks
         ? SpectrumSink(pressed: isPressed && !isDisabled, child: piece)
         : piece;

@@ -221,10 +221,10 @@ class _SpectrumPromptFieldState extends State<SpectrumPromptField> {
             MediaQuery.textScalerOf(context).scale(words.fontSize!) *
             words.height!;
         // A finger finds one line as well.
-        final under = (RawTapTargets.of(context).sizeOn().height - line).clamp(
-          0.0,
-          20.0,
-        );
+        final finger = RawTapTargets.of(context).sizeOn().height;
+        final under = (finger - line).clamp(0.0, 20.0);
+        // What a finger needs round the buttons lies in the field's own room.
+        final round = ((finger - part.height) / 2).clamp(0.0, 8.0);
         return MouseRegion(
           onEnter: (_) => setState(() => _isHovered = true),
           onExit: (_) => setState(() => _isHovered = false),
@@ -246,18 +246,20 @@ class _SpectrumPromptFieldState extends State<SpectrumPromptField> {
                 isHovered: _isHovered && enabled,
               ),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                padding: EdgeInsets.only(top: 14, bottom: 16 - round),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (widget.attachments case final more?) ...[
-                      more,
-                      const SizedBox(height: 16),
-                    ],
+                    if (widget.attachments case final more?)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        child: more,
+                      ),
                     Padding(
                       padding: EdgeInsetsDirectional.only(
-                        start: compact ? 2 : 5,
+                        start: compact ? 18 : 21,
+                        end: 16,
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,8 +284,11 @@ class _SpectrumPromptFieldState extends State<SpectrumPromptField> {
                         ],
                       ),
                     ),
-                    SizedBox(height: (compact ? 31 : 30) - under),
-                    _foot(part, enabled),
+                    SizedBox(height: (compact ? 31 : 30) - under - round),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16 - round),
+                      child: _foot(part, enabled, round),
+                    ),
                   ],
                 ),
               ),
@@ -335,7 +340,7 @@ class _SpectrumPromptFieldState extends State<SpectrumPromptField> {
     ),
   );
 
-  Widget _foot(SpectrumPart part, bool enabled) {
+  Widget _foot(SpectrumPart part, bool enabled, double round) {
     final stops = widget.isGenerating && _isEmpty && widget.onStop != null;
     // Its buttons let the light through.
     final own = part.colors.isDark
@@ -360,7 +365,7 @@ class _SpectrumPromptFieldState extends State<SpectrumPromptField> {
         ),
         for (final button in widget.trailing) ...[
           tool(button),
-          const SizedBox(width: 8),
+          SizedBox(width: 8 - round),
         ],
         SpectrumButton.icon(
           size: part.size,

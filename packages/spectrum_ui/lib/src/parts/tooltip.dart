@@ -12,6 +12,13 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
 
+const AnimationStyle _motion = AnimationStyle(
+  duration: Duration(milliseconds: 200),
+  reverseDuration: Duration(milliseconds: 200),
+  curve: Curves.ease,
+  reverseCurve: FlippedCurve(spectrumEaseIn),
+);
+
 /// A word or two about a control, black, while a pointer rests on it or the
 /// keyboard's focus is on it. A finger sees it on a long press.
 ///
@@ -78,6 +85,7 @@ class SpectrumTooltip extends StatelessWidget {
         hoverDelay: wait,
         positionDelegate: position,
         tooltipBuilder: _build,
+        animationStyle: _motion,
         child: RawTooltipFocusTrigger(child: child),
       ),
     ),
@@ -95,7 +103,7 @@ class SpectrumTooltip extends StatelessWidget {
     final at = RawTooltipPlacement.sideOf(context) ?? spectrumSideOf(placement);
     final ltr = part.direction == TextDirection.ltr;
     // How far the tip of the arrow stands out of the box.
-    const tip = 5.0;
+    final tip = part.px(5);
     final room = part.edge;
     return SpectrumOpening(
       animation: animation,
@@ -106,11 +114,11 @@ class SpectrumTooltip extends StatelessWidget {
         RawPopoverSide.end => Offset(ltr ? -4 : 4, 0),
       },
       child: CustomPaint(
-        painter: _Arrow(at, fill, leftToRight: ltr),
+        painter: _Arrow(at, fill, tip: tip, leftToRight: ltr),
         child: Padding(
           padding: switch (at) {
-            RawPopoverSide.above => const EdgeInsets.only(bottom: tip),
-            RawPopoverSide.below => const EdgeInsets.only(top: tip),
+            RawPopoverSide.above => EdgeInsets.only(bottom: tip),
+            RawPopoverSide.below => EdgeInsets.only(top: tip),
             RawPopoverSide.start => EdgeInsets.only(
               right: ltr ? tip : 0,
               left: ltr ? 0 : tip,
@@ -164,10 +172,16 @@ class SpectrumTooltip extends StatelessWidget {
 
 // The small triangle that points at the control, with a rounded tip.
 class _Arrow extends CustomPainter {
-  const _Arrow(this.side, this.color, {required this.leftToRight});
+  const _Arrow(
+    this.side,
+    this.color, {
+    required this.tip,
+    required this.leftToRight,
+  });
 
   final RawPopoverSide side;
   final Color color;
+  final double tip;
   final bool leftToRight;
 
   @override
@@ -184,22 +198,26 @@ class _Arrow extends CustomPainter {
       _ => false,
     };
     final (place, turn) = switch (side) {
-      RawPopoverSide.above => (Offset(size.width / 2, size.height - 5), 0.0),
-      RawPopoverSide.below => (Offset(size.width / 2, 5), math.pi),
+      RawPopoverSide.above => (Offset(size.width / 2, size.height - tip), 0.0),
+      RawPopoverSide.below => (Offset(size.width / 2, tip), math.pi),
       _ =>
         atEnd
-            ? (Offset(size.width - 5, size.height / 2), -math.pi / 2)
-            : (Offset(5, size.height / 2), math.pi / 2),
+            ? (Offset(size.width - tip, size.height / 2), -math.pi / 2)
+            : (Offset(tip, size.height / 2), math.pi / 2),
     };
     canvas
       ..save()
       ..translate(place.dx, place.dy)
       ..rotate(turn)
+      ..scale(tip / 5)
       ..drawPath(path, Paint()..color = color)
       ..restore();
   }
 
   @override
   bool shouldRepaint(_Arrow old) =>
-      old.side != side || old.color != color || old.leftToRight != leftToRight;
+      old.side != side ||
+      old.color != color ||
+      old.tip != tip ||
+      old.leftToRight != leftToRight;
 }

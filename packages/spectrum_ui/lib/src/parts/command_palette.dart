@@ -91,7 +91,7 @@ class SpectrumCommandPalette extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _build(context, null);
 
-  Widget _build(BuildContext context, Animation<double>? animation) {
+  Widget _build(BuildContext context, SpectrumDialogRoute<Object?>? route) {
     final theme = SpectrumTheme.of(context);
     final layers = [style, theme.commandPaletteStyle];
     final part = SpectrumPart(context, layers, const {});
@@ -106,7 +106,8 @@ class SpectrumCommandPalette extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 560),
       child: SpectrumOpening(
-        animation: animation,
+        animation: route?.fade,
+        rise: route?.rise,
         from: const Offset(0, 8),
         child: SpectrumFloating(
           layers: layers,
@@ -192,36 +193,36 @@ Future<void> showSpectrumCommandPalette(
   SpectrumStyle? style,
 }) async {
   final theme = SpectrumTheme.of(context);
-  final chosen = await Navigator.of(context, rootNavigator: true)
-      .push<SpectrumCommand>(
-        RawModalDialogRoute<SpectrumCommand>(
-          motion: spectrumOpeningMotion,
-          semanticLabel: RawWidgetsLocalizations.of(context)
-              .commandPaletteLabel,
-          barrierColor: theme.colors.scrim,
-          builder: (context, details) => SpectrumTheme(
-            data: theme,
-            child: RawAboveKeyboard(
-              child: SafeArea(
-                child: _PalettePlace(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Builder(
-                      builder: (context) => SpectrumCommandPalette(
-                        commands: commands,
-                        hintText: hintText,
-                        style: style,
-                        onSelected: (command) =>
-                            Navigator.of(context).pop(command),
-                      )._build(context, details.animation),
-                    ),
-                  ),
-                ),
+  late final SpectrumDialogRoute<SpectrumCommand> route;
+  route = SpectrumDialogRoute<SpectrumCommand>(
+    semanticLabel: RawWidgetsLocalizations.of(context).commandPaletteLabel,
+    scrim: theme.colors.scrim,
+    wait: Duration.zero,
+    builder: (context, details) => SpectrumTheme(
+      data: theme,
+      child: RawAboveKeyboard(
+        child: SafeArea(
+          child: _PalettePlace(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Builder(
+                builder: (context) => SpectrumCommandPalette(
+                  commands: commands,
+                  hintText: hintText,
+                  style: style,
+                  onSelected: (command) => Navigator.of(context).pop(command),
+                )._build(context, route),
               ),
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
+  final chosen = await Navigator.of(
+    context,
+    rootNavigator: true,
+  ).push<SpectrumCommand>(route);
   chosen?.onPressed?.call();
 }
 

@@ -407,7 +407,8 @@ class SpectrumColorSwatch extends StatelessWidget {
   /// The colour; null for none.
   final Color? color;
 
-  /// How wide it is: 16, 24, 32 or 40 in Spectrum.
+  /// How wide it is: 16, 24, 32 or 40 in Spectrum. A quarter more under a
+  /// finger.
   final double size;
 
   /// What a screen reader says.
@@ -423,7 +424,7 @@ class SpectrumColorSwatch extends StatelessWidget {
       image: semanticLabel != null,
       label: semanticLabel,
       child: SizedBox.square(
-        dimension: size,
+        dimension: part.px(size),
         child: CustomPaint(
           painter: _Swatch(
             color,
@@ -480,7 +481,8 @@ class _Swatch extends CustomPainter {
       box.deflate(0.5),
       Paint()
         ..color = edge
-        ..style = PaintingStyle.stroke,
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
     );
   }
 
@@ -525,7 +527,7 @@ class SpectrumColorSwatches extends StatelessWidget {
   /// Called with the colour chosen; null turns them off.
   final ValueChanged<Color>? onChanged;
 
-  /// How wide each is.
+  /// How wide each is; a quarter more under a finger.
   final double size;
 
   /// The room between two.

@@ -39,12 +39,17 @@ class SpectrumSurface extends StatefulWidget {
   const SpectrumSurface({
     super.key,
     required this.face,
+    this.fades = true,
     this.overhang = EdgeInsets.zero,
     this.child,
   });
 
   /// How it looks.
   final SpectrumFace face;
+
+  /// Whether it passes from one face to the next; a row changes at once, so
+  /// that it keeps up with a pointer going down a list.
+  final bool fades;
 
   /// How far the box is drawn past [child], off the screen: a sheet's edge
   /// without its corners.
@@ -91,7 +96,7 @@ class _SpectrumSurfaceState extends State<SpectrumSurface>
   void didUpdateWidget(SpectrumSurface old) {
     super.didUpdateWidget(old);
     if (widget.face == _to) return;
-    if (RawMotionScope.of(context) == RawMotionMode.off) {
+    if (!widget.fades || RawMotionScope.of(context) == RawMotionMode.off) {
       _from = _to = widget.face;
       _shadowsFrom = _shadowsOf(_to);
       _clock?.value = 1;
