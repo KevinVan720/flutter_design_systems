@@ -3,11 +3,18 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import 'chrome_metrics.dart';
 
 import 'controls.dart';
 import 'frames.dart';
+import 'helpers/chart_relief.dart'
+    show neumorphicAtLightness, neumorphicLightness;
 import 'helpers/geometry.dart';
+import 'helpers/panel.dart' show NeumorphicPanelRowRaise;
 import 'helpers/part_layout.dart';
 import 'localizations.dart';
 import 'ornaments.dart';
@@ -459,8 +466,59 @@ class NeumorphicMeter extends StatelessWidget {
     this.high,
     this.optimum,
     this.valueLabel,
-  }) : assert((low ?? double.negativeInfinity) <= (high ?? double.infinity)),
+  }) : parts = null,
+       total = null,
+       freeLabel = null,
+       formatValue = null,
+       legend = false,
+       onActivePartChanged = null,
+       assert((low ?? double.negativeInfinity) <= (high ?? double.infinity)),
        assert(max > min);
+
+  /// A meter of several [parts], laid one after the other in the groove, each in a tone of the pigment, and under it a
+  /// line for each with its name and its value.
+  ///
+  /// The pointer, a tap or the arrow keys pick a part, and the others fade.
+  ///
+  /// ```dart
+  /// NeumorphicMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB')
+  /// ```
+  const NeumorphicMeter.parts(
+    List<RawMeterPart> this.parts, {
+    super.key,
+    this.style,
+    required this.label,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.valueLabel,
+  }) : value = 0,
+       min = 0,
+       max = 1,
+       low = null,
+       high = null,
+       optimum = null;
+
+  /// The parts, in order ([NeumorphicMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their sum.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick as the others; null: only the empty
+  /// groove.
+  final String? freeLabel;
+
+  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  final String Function(double value)? formatValue;
+
+  /// Whether each part has a line under the groove with its name and its value.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
 
   /// What it measures.
   final Widget label;
@@ -480,7 +538,7 @@ class NeumorphicMeter extends StatelessWidget {
   /// Where the reading is best; null: between [low] and [high].
   final double? optimum;
 
-  /// The reading as text; null: a percentage of the range.
+  /// The reading as text; null: a percentage of the range, or of [parts] nothing.
   final Widget? valueLabel;
 
   /// Whether the reading is outside the good range, per [low], [high] and [optimum].
@@ -492,7 +550,8 @@ class NeumorphicMeter extends StatelessWidget {
     return at != region;
   }
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.progressIndicatorStyle].
+  /// The part's own style, over the theme's [NeumorphicThemeData.progressIndicatorStyle]. [parts] have colours of their
+  /// own.
   ///
   /// Reads only `fill`, `foreground`, `shape`, `borderRadius`, `corners`,
   /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
@@ -500,6 +559,7 @@ class NeumorphicMeter extends StatelessWidget {
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
+    if (parts != null) return _PartsMeter(this);
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
     final words = NeumorphicLocalizations.of(context);
@@ -578,6 +638,12 @@ class NeumorphicMeter extends StatelessWidget {
       ..add(DoubleProperty('low', low, defaultValue: null))
       ..add(DoubleProperty('high', high, defaultValue: null))
       ..add(DoubleProperty('optimum', optimum, defaultValue: null))
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(ObjectFlagProperty.has('formatValue', formatValue))
+      ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'))
+      ..add(ObjectFlagProperty.has('onActivePartChanged', onActivePartChanged))
       ..add(
         DiagnosticsProperty<Widget>(
           'valueLabel',
@@ -586,6 +652,324 @@ class NeumorphicMeter extends StatelessWidget {
         ),
       );
   }
+}
+
+// The tones the parts of a meter lie in: the pigment's own first, and then steps of it as far apart as the wall leaves
+// room for, no two that meet close to each other. The two steps nearest the pigment's own are slate, the text's, so that
+// none of the five passes for another.
+Color _partInk(NeumorphicColors c, int index) => _partInks(c)[index % 5];
+
+final _partInksOf = Expando<List<Color>>();
+
+List<Color> _partInks(NeumorphicColors c) => _partInksOf[c] ??= () {
+  final wall = neumorphicLightness(c.background.computeLuminance());
+  final (low, high) = c.dark ? (wall + 20, 94.0) : (16.0, wall - 14);
+  final own = neumorphicLightness(c.mark.computeLuminance());
+  final steps = [for (var i = 0; i < 5; i++) low + (high - low) * i / 4];
+  // The pigment stands in for the step nearest it.
+  double nearest(double a, double b) =>
+      (a - own).abs() <= (b - own).abs() ? a : b;
+  steps.remove(steps.reduce(nearest));
+  final inks = [c.mark];
+  var last = own;
+  while (steps.isNotEmpty) {
+    final next = steps.reduce(
+      (a, b) => (a - last).abs() >= (b - last).abs() ? a : b,
+    );
+    steps.remove(next);
+    inks.add(
+      neumorphicAtLightness(inks.length < 3 ? c.mark : c.textSecondary, next),
+    );
+    last = next;
+  }
+  return inks;
+}();
+
+// A meter of several parts: its label and value, the parts in their groove, and a line for each.
+class _PartsMeter extends StatelessWidget {
+  const _PartsMeter(this.meter);
+
+  final NeumorphicMeter meter;
+
+  // How far a line of the legend reaches past the groove, so that its mark and value stand in line with the groove's
+  // ends, and the gap between two lines side by side.
+  static const double _past = 10, _between = 4;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = NeumorphicTheme.of(context);
+    final look = neumorphicStyleOf([
+      meter.style,
+      t.progressIndicatorStyle,
+    ], NeumorphicStatesScope.of(context));
+    final groove = neumorphicSizeOf(look, const Size(double.infinity, 16));
+    final motion = NeumorphicMotion.of(context);
+    return RawPartsMeter(
+      parts: meter.parts!,
+      total: meter.total,
+      freeLabel: meter.freeLabel,
+      formatValue: meter.formatValue,
+      onActivePartChanged: meter.onActivePartChanged,
+      semanticLabel: neumorphicStringOf(meter.label) ?? '',
+      motion: RawMotion.timed(duration: motion.travel, curve: motion.standard),
+      builder: (context, details) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [
+              neumorphicText(
+                meter.label,
+                style: t.textTheme.body
+                    .merge(look.textStyle)
+                    .copyWith(color: look.foregroundColor),
+              ),
+              if (meter.valueLabel case final said?)
+                neumorphicText(said, style: _figures(t)),
+            ],
+          ),
+          const SizedBox(height: 4),
+          RawPartsMeterBar(
+            child: Padding(
+              // A little more to point at than the groove itself.
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: SizedBox(
+                width: groove.width.isFinite ? groove.width : null,
+                height: groove.height,
+                child: _floors(context, details, look, motion),
+              ),
+            ),
+          ),
+          if (meter.legend) ...[
+            const SizedBox(height: 6),
+            _legend(context, details, look),
+          ],
+        ],
+      ),
+    );
+  }
+
+  TextStyle _figures(NeumorphicThemeData t) =>
+      t.textTheme.caption.tabular.copyWith(color: t.colors.textSecondary);
+
+  Color _colorOf(NeumorphicColors c, RawPartsMeterDetails details, int index) =>
+      details.parts[index].color ?? _partInk(c, index);
+
+  // The groove, and a floor of its own colour in it for each part.
+  Widget _floors(
+    BuildContext context,
+    RawPartsMeterDetails details,
+    RawStyleOf look,
+    NeumorphicMotion motion,
+  ) {
+    final t = NeumorphicTheme.of(context);
+    Widget floor(Color? tone, double from, double to) => CustomPaint(
+      painter: _FloorPainter(
+        colors: t.colors,
+        elevation: neumorphicElevation(t, look),
+        border: neumorphicCut(context, look, t.shapes.capsule),
+        tone: tone,
+        from: from,
+        to: to,
+        flat: NeumorphicFlatScope.of(context),
+        rtl: Directionality.of(context) == TextDirection.rtl,
+      ),
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        floor(null, 0, 1),
+        for (final (i, part) in details.parts.indexed)
+          if (part.share > 0)
+            // While one part is picked the others go to the groove's own grey, a shade of it, so that they still show
+            // where they lie.
+            TweenAnimationBuilder<double>(
+              tween: Tween(
+                end: details.active == null || details.active == i ? 0 : 1,
+              ),
+              duration: motion.state,
+              builder: (context, away, _) => floor(
+                Color.lerp(
+                  _colorOf(t.colors, details, i),
+                  Color.lerp(t.colors.background, t.colors.textSecondary, .14),
+                  away,
+                ),
+                part.start,
+                part.start + part.share,
+              ),
+            ),
+      ],
+    );
+  }
+
+  Widget _legend(
+    BuildContext context,
+    RawPartsMeterDetails details,
+    RawStyleOf look,
+  ) {
+    final t = NeumorphicTheme.of(context);
+    final c = t.colors;
+    final scaler = MediaQuery.textScalerOf(context);
+    final elevation = neumorphicElevation(t, look);
+    final band = t.shapes.corner(t.shapes.cap);
+    final all = [...details.parts, ?details.free];
+    final words = t.textTheme.body
+        .merge(look.textStyle)
+        .copyWith(color: look.foregroundColor);
+    Widget line(int i) => RawPartsMeterItem(
+      index: i,
+      // The part picked sinks a little, as a list's row does under the pointer.
+      child: CustomPaint(
+        painter: details.active == i
+            ? NeumorphicPanelRowRaise(
+                c,
+                elevation,
+                band,
+                focus: details.states.contains(WidgetState.focused),
+              )
+            : null,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: math.max(
+              36,
+              NeumorphicChromeMetrics.targetOf(context).height - 4,
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: _past, vertical: 6),
+            child: Row(
+              children: [
+                neumorphicOwnSize(
+                  width: scaler.scale(12),
+                  height: scaler.scale(12),
+                  child: CustomPaint(
+                    painter: _FloorPainter(
+                      colors: c,
+                      elevation: elevation,
+                      border: t.shapes.corner(4),
+                      // What is free is a groove left empty, as in the meter.
+                      tone: i == details.parts.length
+                          ? null
+                          : _colorOf(c, details, i),
+                      from: 0,
+                      to: 1,
+                      flat: NeumorphicFlatScope.of(context),
+                      rtl: Directionality.of(context) == TextDirection.rtl,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                // The value goes under its name where both have no room.
+                Expanded(
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    children: [
+                      Text(all[i].label, style: words),
+                      Text(all[i].valueText, style: _figures(t)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        final wide = box.maxWidth + 2 * _past;
+        final two = wide >= scaler.scale(210) * 2 + _between;
+        final across = two ? (wide - _between) / 2 : wide;
+        return OverflowBox(
+          maxWidth: wide,
+          fit: OverflowBoxFit.deferToChild,
+          child: Wrap(
+            spacing: _between,
+            children: [
+              for (var i = 0; i < all.length; i++)
+                SizedBox(width: across, child: line(i)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+// A stretch of a groove, its floor in [tone]: the wall's own when null. A crease of the groove shows between two.
+class _FloorPainter extends CustomPainter {
+  const _FloorPainter({
+    required this.colors,
+    required this.elevation,
+    required this.border,
+    required this.tone,
+    required this.from,
+    required this.to,
+    required this.flat,
+    required this.rtl,
+  });
+
+  final NeumorphicColors colors;
+  final NeumorphicReliefDepth elevation;
+  final OutlinedBorder border;
+  final Color? tone;
+  final double from, to;
+  final bool flat, rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & size;
+    final shape = border.getOuterPath(box);
+    final start = from * size.width + (from > 0 ? 1 : 0);
+    // A part of next to nothing still shows.
+    final end = math.max(
+      start + 2,
+      to * size.width - (tone != null && to < 1 ? 1 : 0),
+    );
+    canvas
+      ..save()
+      ..clipRect(
+        rtl
+            ? Rect.fromLTRB(
+                size.width - end,
+                0,
+                size.width - start,
+                size.height,
+              )
+            : Rect.fromLTRB(start, 0, end, size.height),
+      );
+    neumorphicPaintPressed(
+      canvas,
+      shape,
+      colors,
+      light: (const Offset(-1, -1), 2),
+      dark: (const Offset(1, 1), 2),
+      tone: tone,
+      surface: tone == null
+          ? null
+          : neumorphicLinearGradient(box, 90, [tone!, tone!]),
+      flat: flat,
+      elevation: elevation,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_FloorPainter old) =>
+      old.colors != colors ||
+      old.elevation != elevation ||
+      old.border != border ||
+      old.tone != tone ||
+      old.from != from ||
+      old.to != to ||
+      old.flat != flat ||
+      old.rtl != rtl;
 }
 
 class _MeterPainter extends CustomPainter {

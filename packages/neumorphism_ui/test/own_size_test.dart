@@ -218,6 +218,10 @@ const _flows = <String, String>{
   // Each of these paints its relief, rail or focus lift to the box its contents make.
   'NeumorphicTimeline': 'its rail paints the height of each stop, words beside',
   'NeumorphicMeter': 'a groove the width of its column',
+  'NeumorphicSlideToConfirm': 'a groove the width of its column',
+  'NeumorphicHoldToConfirm':
+      'a key as wide as its words at rest, its groove painted to it',
+  'NeumorphicBoard': 'columns sharing the width and the height they are given, cards the width of theirs',
   'NeumorphicSplitButton': 'two halves of one face, each painted to its half',
   'NeumorphicPanelRow': 'a row the width of its panel, pressed in when lit',
   'NeumorphicMenuBar':

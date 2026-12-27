@@ -38,6 +38,7 @@ export 'src/neumorphism/helpers/platform_words.dart';
 export 'src/neumorphism/helpers/reach.dart';
 export 'src/neumorphism/helpers/relief.dart';
 export 'src/neumorphism/helpers/risen_focus.dart';
+export 'src/neumorphism/helpers/searching.dart';
 export 'src/neumorphism/helpers/slot.dart';
 export 'src/neumorphism/helpers/text_entry.dart';
 export 'src/neumorphism/helpers/veil.dart';

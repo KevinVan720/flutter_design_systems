@@ -1368,6 +1368,10 @@ class NeumorphicThemeData with Diagnosticable {
     this.workMarkStyle,
     this.codeBlockStyle,
     this.soundBarsStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.imageViewerStyle,
+    this.boardStyle,
     this.dividerStyle,
     this.progressIndicatorStyle,
     this.skeletonStyle,
@@ -1448,6 +1452,10 @@ class NeumorphicThemeData with Diagnosticable {
     required this.workMarkStyle,
     required this.codeBlockStyle,
     required this.soundBarsStyle,
+    required this.confirmStyle,
+    required this.mentionsStyle,
+    required this.imageViewerStyle,
+    required this.boardStyle,
     required this.dividerStyle,
     required this.progressIndicatorStyle,
     required this.skeletonStyle,
@@ -1748,6 +1756,18 @@ class NeumorphicThemeData with Diagnosticable {
   /// The style of every [NeumorphicSoundBars].
   final NeumorphicStyle? soundBarsStyle;
 
+  /// [NeumorphicSlideToConfirm] and [NeumorphicHoldToConfirm].
+  final NeumorphicStyle? confirmStyle;
+
+  /// [NeumorphicMentions]' list, over [menuStyle].
+  final NeumorphicStyle? mentionsStyle;
+
+  /// The image viewer's background and its title ([showNeumorphicImageViewer]).
+  final NeumorphicStyle? imageViewerStyle;
+
+  /// [NeumorphicBoard]'s cards.
+  final NeumorphicStyle? boardStyle;
+
   /// The engraved line's style ([NeumorphicDivider], [NeumorphicEngraved], [NeumorphicRuled]): its crease's colour and
   /// width, and the space round it.
   final NeumorphicStyle? dividerStyle;
@@ -1936,6 +1956,10 @@ class NeumorphicThemeData with Diagnosticable {
     NeumorphicStyle? workMarkStyle,
     NeumorphicStyle? codeBlockStyle,
     NeumorphicStyle? soundBarsStyle,
+    NeumorphicStyle? confirmStyle,
+    NeumorphicStyle? mentionsStyle,
+    NeumorphicStyle? imageViewerStyle,
+    NeumorphicStyle? boardStyle,
     NeumorphicStyle? dividerStyle,
     NeumorphicStyle? progressIndicatorStyle,
     NeumorphicStyle? skeletonStyle,
@@ -2010,6 +2034,10 @@ class NeumorphicThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle,
     codeBlockStyle: codeBlockStyle,
     soundBarsStyle: soundBarsStyle,
+    confirmStyle: confirmStyle,
+    mentionsStyle: mentionsStyle,
+    imageViewerStyle: imageViewerStyle,
+    boardStyle: boardStyle,
     dividerStyle: dividerStyle,
     progressIndicatorStyle: progressIndicatorStyle,
     skeletonStyle: skeletonStyle,
@@ -2086,6 +2114,10 @@ class NeumorphicThemeData with Diagnosticable {
     NeumorphicStyle? workMarkStyle,
     NeumorphicStyle? codeBlockStyle,
     NeumorphicStyle? soundBarsStyle,
+    NeumorphicStyle? confirmStyle,
+    NeumorphicStyle? mentionsStyle,
+    NeumorphicStyle? imageViewerStyle,
+    NeumorphicStyle? boardStyle,
     NeumorphicStyle? dividerStyle,
     NeumorphicStyle? progressIndicatorStyle,
     NeumorphicStyle? skeletonStyle,
@@ -2162,6 +2194,10 @@ class NeumorphicThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
     codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
     dividerStyle: dividerStyle ?? this.dividerStyle,
     progressIndicatorStyle:
         progressIndicatorStyle ?? this.progressIndicatorStyle,
@@ -2304,6 +2340,14 @@ class NeumorphicThemeData with Diagnosticable {
         b.soundBarsStyle,
         t,
       ),
+      confirmStyle: NeumorphicStyle.lerp(a.confirmStyle, b.confirmStyle, t),
+      mentionsStyle: NeumorphicStyle.lerp(a.mentionsStyle, b.mentionsStyle, t),
+      imageViewerStyle: NeumorphicStyle.lerp(
+        a.imageViewerStyle,
+        b.imageViewerStyle,
+        t,
+      ),
+      boardStyle: NeumorphicStyle.lerp(a.boardStyle, b.boardStyle, t),
       dividerStyle: NeumorphicStyle.lerp(a.dividerStyle, b.dividerStyle, t),
       progressIndicatorStyle: NeumorphicStyle.lerp(
         a.progressIndicatorStyle,
@@ -2491,6 +2535,10 @@ class NeumorphicThemeData with Diagnosticable {
           other.workMarkStyle == workMarkStyle &&
           other.codeBlockStyle == codeBlockStyle &&
           other.soundBarsStyle == soundBarsStyle &&
+          other.confirmStyle == confirmStyle &&
+          other.mentionsStyle == mentionsStyle &&
+          other.imageViewerStyle == imageViewerStyle &&
+          other.boardStyle == boardStyle &&
           other.dividerStyle == dividerStyle &&
           other.progressIndicatorStyle == progressIndicatorStyle &&
           other.skeletonStyle == skeletonStyle &&
@@ -2569,6 +2617,10 @@ class NeumorphicThemeData with Diagnosticable {
     workMarkStyle,
     codeBlockStyle,
     soundBarsStyle,
+    confirmStyle,
+    mentionsStyle,
+    imageViewerStyle,
+    boardStyle,
     dividerStyle,
     progressIndicatorStyle,
     skeletonStyle,
@@ -2908,6 +2960,34 @@ class NeumorphicThemeData with Diagnosticable {
         DiagnosticsProperty<NeumorphicStyle>(
           'soundBarsStyle',
           soundBarsStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'confirmStyle',
+          confirmStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'mentionsStyle',
+          mentionsStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'imageViewerStyle',
+          imageViewerStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'boardStyle',
+          boardStyle,
           defaultValue: null,
         ),
       )

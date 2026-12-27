@@ -53,9 +53,9 @@ dialog answered, and settings with Neumorphism's palette and Shelf's own.
 | Group | Parts |
 |---|---|
 | Shell and navigation | host, app shell, brand row, scaffold, app bar, navigation bar, navigation rail, navigation drawer, sections, tab bar, breadcrumb, pagination, step progress, shell, rail set, rail link, toolbar and more |
-| Forms | button, icon button, round button, button group, split button, link, form field, text field, text form field, text area, password field, search field, number field, input otp, select, select field, checkbox group, date-time picker, ruler picker and more |
-| Lists and data | list section, list tile, description list, reorderable list view, tree view, table, data table, card, well, slab, avatar, avatar group, monogram, media, dial, knob, accordion, message bubble, animated rows, followed list, code block, sound bars and more |
-| Overlays | dialog, bottom sheet, action sheet, menu, popover, hover card, tooltip, context menu, sheet, menu bar, command, tour |
+| Forms | button, icon button, round button, button group, split button, link, form field, text field, text form field, text area, password field, search field, number field, input otp, select, select field, checkbox group, date-time picker, ruler picker, slide to confirm, hold to confirm, mentions and more |
+| Lists and data | list section, list tile, description list, reorderable list view, tree view, table, data table, card, well, slab, avatar, avatar group, monogram, media, dial, knob, accordion, message bubble, animated rows, followed list, code block, sound bars, board, thumbnail and more |
+| Overlays | dialog, bottom sheet, action sheet, menu, popover, hover card, tooltip, context menu, sheet, menu bar, command, tour, image viewer |
 | Feedback | status, tag, badge, banner, empty state, error state, loading state, skeleton, linear progress indicator, circular progress indicator, meter, snack bar, toaster, status view, success state, nudge, work mark, swap, counter, arriving text and more |
 | Charts | line chart, area chart, bar chart, pie chart, sparkline, chart, legend, column bars, two way bars, step line, share bars, scatter chart, heatmap, gauge, stat, stat tile |
 | Text and headings | text, page head, section header, sub head, eyebrow, label, wall set |
@@ -95,7 +95,7 @@ its own `style:`.
   to copy into your app from `example/lib/presets/neumorphic_presets.dart`: Pillow, Console, Pebble, Linen, Moonstone and
   Hairline.
 - **A style for every part, on the theme.** `NeumorphicThemeData` has a style for every kind of part (`buttonStyle`,
-  `textFieldStyle`, `checkboxStyle`, `switchStyle`, `chipStyle`, `appBarStyle`, `listTileStyle` and more, 54 in all).
+  `textFieldStyle`, `checkboxStyle`, `switchStyle`, `chipStyle`, `appBarStyle`, `listTileStyle` and more, 58 in all).
 - **One part's own style.** A widget's `style:` (`NeumorphicStyle`) wins over the theme's, property by property, each
   by state.
 - **The relief.** `NeumorphicThemeData.relief` (`NeumorphicReliefStyle`) sets how every surface takes the light: how far
@@ -166,7 +166,7 @@ NeumorphicHolder(
 ## Platforms and requirements
 
 Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core
-^3.7.0 and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself,
+^3.16.0 and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself,
 as the 5.0.0 changelog shows.
 
 ## Licence and notices
