@@ -114,8 +114,9 @@ enum RawPopoverTrigger {
   /// or a menu.
   press,
 
-  /// A pointer resting on the anchor, keyboard focus on it, or a long press:
-  /// a hover card.
+  /// A pointer resting on the anchor, keyboard focus on it, a long press, or a
+  /// screen reader's action on it ([RawWidgetsLocalizations.showMoreLabel]): a
+  /// hover card.
   hover,
 
   /// Only its controller.
