@@ -697,6 +697,17 @@ class _ComicKit extends StudioKit {
     return ComicSegmentedButton<T>(
       semanticLabel: label,
       expandedInsets: wide ? EdgeInsets.zero : null,
+      // As wide as the longest name asks, at any size of text.
+      rowSegmentWidth: math.max(
+        104,
+        [
+              for (final (_, name) in options)
+                widthOfAll(context, [
+                  TextSpan(text: name),
+                ], context.comicTheme.type.title),
+            ].reduce(math.max) +
+            40,
+      ),
       segments: [
         for (final (value, name) in options) ComicButtonSegment(value, name),
       ],

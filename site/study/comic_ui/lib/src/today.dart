@@ -188,18 +188,24 @@ class _Splash extends StatelessWidget {
         ),
       ],
     );
-    final says = Row(
-      spacing: ComicSpace.close,
-      children: [
-        _Face('maya', size: context.isPhone ? 48 : 64),
-        Expanded(
-          // What she isn't at yet she only thinks of.
-          child: active
-              ? ComicBalloon(null, tail: ComicTail.side, child: words)
-              : _Cloud(child: words),
-        ),
-      ],
-    );
+    // What she isn't at yet she only thinks of.
+    Widget said(ComicTail tail) => active
+        ? ComicBalloon(null, tail: tail, child: words)
+        : _Cloud(child: words);
+    final face = _Face('maya', size: context.isPhone ? 48 : 64);
+    // Large words need the whole width: they stand under her then.
+    final says = context.isPhone && largeText(context)
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [face, said(ComicTail.top)],
+          )
+        : Row(
+            spacing: ComicSpace.close,
+            children: [
+              face,
+              Expanded(child: said(ComicTail.side)),
+            ],
+          );
     Widget start({required bool wide}) => ComicButton.filled(
       icon: active ? const _StopSign() : const Icon(LucideIcons.play),
       expand: wide,
@@ -242,9 +248,10 @@ class _Splash extends StatelessWidget {
                             spacing: ComicSpace.gap,
                             children: [
                               clock(104),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
+                              Wrap(
+                                alignment: WrapAlignment.center,
                                 spacing: ComicSpace.near,
+                                runSpacing: ComicSpace.near,
                                 children: [
                                   start(wide: false),
                                   turn(wide: false),

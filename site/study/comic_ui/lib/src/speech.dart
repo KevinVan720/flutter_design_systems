@@ -229,10 +229,12 @@ class _AtTask extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.comicTheme, agent = agentOf(who) != null;
+    // Large words need the end's room.
+    final under = context.isPhone && largeText(context);
     return _InkRow(
       onPressed: onPressed,
       leading: _Face(who, size: 40),
-      trailing: time,
+      trailing: under ? null : time,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: ComicSpace.tight,
@@ -250,6 +252,11 @@ class _AtTask extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(start: ComicSpace.wide),
             child: Text(facts, style: t.type.small),
           ),
+          if (under)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: ComicSpace.wide),
+              child: time,
+            ),
         ],
       ),
     );

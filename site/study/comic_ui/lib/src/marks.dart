@@ -791,8 +791,10 @@ class _Page extends StatelessWidget {
   final Widget? footer;
   final Widget body;
 
-  /// The most a page's panels take.
-  static const measure = 1200.0;
+  /// The most a page's panels take: what a window of 1440 leaves them beside
+  /// the list, and beside a sheet too.
+  static double measureOf(BuildContext context) =>
+      _HasSide.of(context) ? 1142 - _Workbench.width : 1142;
 
   static EdgeInsets marginsOf(BuildContext context) => context.comicTheme.desk
       ? const EdgeInsets.fromLTRB(
@@ -819,7 +821,8 @@ class _Page extends StatelessWidget {
         builder: (context, box) {
           final side = math.max(
             0.0,
-            ((box.maxWidth - margins.horizontal - measure) / 2).floorToDouble(),
+            ((box.maxWidth - margins.horizontal - measureOf(context)) / 2)
+                .floorToDouble(),
           );
           final inset = margins + EdgeInsets.symmetric(horizontal: side);
           return ComicScaffold(
@@ -892,6 +895,19 @@ class _Inset extends InheritedWidget {
   bool updateShouldNotify(_Inset oldWidget) => inset != oldWidget.inset;
 }
 
+/// Whether a page has a sheet beside it: its panels are narrower then.
+class _HasSide extends InheritedWidget {
+  const _HasSide(this.hasSide, {required super.child});
+
+  final bool hasSide;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_HasSide>()?.hasSide ?? false;
+
+  @override
+  bool updateShouldNotify(_HasSide oldWidget) => hasSide != oldWidget.hasSide;
+}
+
 /// A [page], with what belongs to it on a sheet of its own at the window's end.
 /// It stays the same page as its [side] comes and goes.
 class _Workbench extends StatelessWidget {
@@ -900,7 +916,7 @@ class _Workbench extends StatelessWidget {
   final Widget page;
   final Widget? side;
 
-  static const _width = 344.0;
+  static const width = 344.0;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -913,12 +929,12 @@ class _Workbench extends StatelessWidget {
             requestFocusCallback: FocusTraversalGroup.maybeOf(context)
                 ?.requestFocusCallback,
           ),
-          child: page,
+          child: _HasSide(side != null, child: page),
         ),
       ),
       if (side case final side?)
         SizedBox(
-          width: _width,
+          width: width,
           child: StintPane.side(
             child: DecoratedBox(
               decoration: BoxDecoration(

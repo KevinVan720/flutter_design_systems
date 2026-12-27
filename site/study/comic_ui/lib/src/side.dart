@@ -62,73 +62,80 @@ class _SideList extends StatelessWidget {
             child: _SearchLine(key: context.comic.commandSpot),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(8, 12, 8, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final place in const [
-                    Place.today,
-                    Place.tasks,
-                    Place.time,
-                  ])
-                    _SideRow(
-                      w.nameOf(place),
-                      lead: host.kit.sign(signOfPlace(place), size: 20),
-                      selected: c.place == place,
-                      count: place == Place.today ? needs : 0,
-                      counted: w.questionCount(needs),
-                      onPressed: () => host.go(place),
-                    ),
-                  heading(w.projects, w.newProject, host.newProject),
-                  for (final project in c.projects)
-                    _SideRow(
-                      c.projectName(project.id),
-                      lead: _ProjectMark(project.id, small: true),
-                      selected:
-                          c.place == Place.projects &&
-                          c.openedProject == project.id,
-                      count: crew.roomOf(project.id).unread,
-                      counted: w.unreadCount(crew.roomOf(project.id).unread),
-                      onPressed: () => host.openRoom(project.id),
-                    ),
-                  _SideRow(
-                    w.allProjects,
-                    lead: host.kit.sign(StudioSign.projects, size: 20),
-                    selected:
-                        c.place == Place.projects && c.openedProject == null,
-                    onPressed: () => host.go(Place.projects),
-                  ),
-                  heading(w.nameOf(Place.chats), w.newChat, host.newChat),
-                  ComicAnimatedRows<Talk>(
-                    items: crew.chats,
-                    keyOf: (talk) => talk.id,
-                    itemBuilder: (context, talk) {
-                      final agent = switch (talk.only) {
-                        final who? => agentOf(who),
-                        null => null,
-                      };
-                      return _SideRow(
-                        agent?.name ?? crew.titleOf(talk),
-                        lead: TalkFace(talk, size: 26),
+            // Tab walks what scrolls by itself, however far it has scrolled.
+            child: FocusTraversalGroup(
+              policy: StintPaneTraversalPolicy(
+                requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                    ?.requestFocusCallback,
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(8, 12, 8, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final place in const [
+                      Place.today,
+                      Place.tasks,
+                      Place.time,
+                    ])
+                      _SideRow(
+                        w.nameOf(place),
+                        lead: host.kit.sign(signOfPlace(place), size: 20),
+                        selected: c.place == place,
+                        count: place == Place.today ? needs : 0,
+                        counted: w.questionCount(needs),
+                        onPressed: () => host.go(place),
+                      ),
+                    heading(w.projects, w.newProject, host.newProject),
+                    for (final project in c.projects)
+                      _SideRow(
+                        c.projectName(project.id),
+                        lead: _ProjectMark(project.id, small: true),
                         selected:
-                            c.place == Place.chats && c.openedChat == talk.id,
-                        count: talk.unread,
-                        counted: w.unreadCount(talk.unread),
-                        state: agent == null ? null : crew.stateOf(agent.id),
-                        onPressed: () => host.openTalk(talk.id),
-                      );
-                    },
-                  ),
-                  if (c.place == Place.chats &&
-                      (c.openedChat == null || c.openedChat == 'new'))
+                            c.place == Place.projects &&
+                            c.openedProject == project.id,
+                        count: crew.roomOf(project.id).unread,
+                        counted: w.unreadCount(crew.roomOf(project.id).unread),
+                        onPressed: () => host.openRoom(project.id),
+                      ),
                     _SideRow(
-                      w.newChat,
-                      lead: host.kit.sign(StudioSign.write, size: 20),
-                      selected: true,
-                      onPressed: host.newChat,
+                      w.allProjects,
+                      lead: host.kit.sign(StudioSign.projects, size: 20),
+                      selected:
+                          c.place == Place.projects && c.openedProject == null,
+                      onPressed: () => host.go(Place.projects),
                     ),
-                ],
+                    heading(w.nameOf(Place.chats), w.newChat, host.newChat),
+                    ComicAnimatedRows<Talk>(
+                      items: crew.chats,
+                      keyOf: (talk) => talk.id,
+                      itemBuilder: (context, talk) {
+                        final agent = switch (talk.only) {
+                          final who? => agentOf(who),
+                          null => null,
+                        };
+                        return _SideRow(
+                          agent?.name ?? crew.titleOf(talk),
+                          lead: TalkFace(talk, size: 26),
+                          selected:
+                              c.place == Place.chats && c.openedChat == talk.id,
+                          count: talk.unread,
+                          counted: w.unreadCount(talk.unread),
+                          state: agent == null ? null : crew.stateOf(agent.id),
+                          onPressed: () => host.openTalk(talk.id),
+                        );
+                      },
+                    ),
+                    if (c.place == Place.chats &&
+                        (c.openedChat == null || c.openedChat == 'new'))
+                      _SideRow(
+                        w.newChat,
+                        lead: host.kit.sign(StudioSign.write, size: 20),
+                        selected: true,
+                        onPressed: host.newChat,
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
