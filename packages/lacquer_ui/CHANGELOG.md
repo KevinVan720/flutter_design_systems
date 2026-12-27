@@ -12,6 +12,10 @@
 - `LacquerMeter.parts`: a meter of several parts, each a lacquer of its own, picked by a pointer, a tap or the arrow
   keys.
 
+### Changed
+
+- The design system is called Art Deco. The package, its classes and its themes keep their names.
+
 ### Fixed
 
 - The chosen part of a `LacquerSegmentedButton` or a `LacquerToggleGroup` keeps its face under the pointer.
