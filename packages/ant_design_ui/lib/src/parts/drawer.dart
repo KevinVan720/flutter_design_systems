@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -230,7 +228,11 @@ Future<T?> showAntDrawer<T>({
   final theme = AntTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     _DrawerRoute<T>(
-      motion: const RawMotion.timed(duration: antSlow),
+      motion: const RawMotion.timed(
+        duration: antSlow,
+        curve: Curves.ease,
+        exact: true,
+      ),
       edge: edge,
       width: width,
       barrierDismissible: barrierDismissible,
@@ -254,8 +256,7 @@ Future<T?> showAntDrawer<T>({
   );
 }
 
-// Comes and goes on the curve of the original; let go half way it settles as a
-// spring.
+// The dark behind it goes at the same pace.
 class _DrawerRoute<T> extends RawSideSheetRoute<T> {
   _DrawerRoute({
     required super.builder,
@@ -267,35 +268,6 @@ class _DrawerRoute<T> extends RawSideSheetRoute<T> {
     required super.motion,
   });
 
-  // The dark behind it goes at the same pace.
   @override
   Curve get barrierCurve => Curves.linear;
-
-  @override
-  Simulation createSimulation({required bool forward}) {
-    final spring = super.createSimulation(forward: forward);
-    final from = controller!.value;
-    return (from == 0 || from == 1) && !rawReduceMotionOf(navigator!.context)
-        ? _Eased(from: from, to: forward ? 1 : 0)
-        : spring;
-  }
-}
-
-class _Eased extends Simulation {
-  _Eased({required this.from, required this.to});
-
-  final double from, to;
-
-  static final double _time = antSlow.inMilliseconds / 1000;
-
-  @override
-  double x(double time) => time >= _time
-      ? to
-      : from + (to - from) * Curves.ease.transform(math.max(0, time / _time));
-
-  @override
-  double dx(double time) => (x(time + 0.001) - x(time)) / 0.001;
-
-  @override
-  bool isDone(double time) => time >= _time;
 }

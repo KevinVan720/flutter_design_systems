@@ -705,26 +705,20 @@ class _Zoom extends StatelessWidget {
     final still = rawReduceMotionOf(context);
     final phone = AntTheme.of(context).isMobile;
     final middle = MediaQuery.sizeOf(context).center(Offset.zero);
-    return AntOnTime(
+    final least = phone ? 0.8 : 0.2;
+    return AntEased(
       animation: animation,
-      motion: phone ? antPhoneDialogMotion : antModalMotion,
-      closeMotion: phone ? null : antModalExit,
-      builder: (context, seconds, {required closing, child}) {
-        final t = phone
-            ? animation.value.clamp(0.0, 1.0)
-            : closing
-            ? 1 - antAt(seconds, antMid, antEaseInOutCirc)
-            : antAt(seconds, antSlow, antEaseOutCirc);
-        final least = phone ? 0.8 : 0.2;
-        return Opacity(
-          opacity: t,
-          child: Transform.scale(
-            scale: still ? 1 : least + (1 - least) * t,
-            origin: from == null || phone ? null : from! - middle,
-            child: child,
-          ),
-        );
-      },
+      // A phone's runs on a spring.
+      curve: phone ? Curves.linear : antEaseOutCirc,
+      reverseCurve: phone ? Curves.linear : antEaseInOutCirc,
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.scale(
+          scale: still ? 1 : least + (1 - least) * t,
+          origin: from == null || phone ? null : from! - middle,
+          child: child,
+        ),
+      ),
       child: child,
     );
   }
@@ -773,15 +767,12 @@ Future<T?> _raise<T>(
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       motion: antPopupMotion,
-      barrierBuilder: antMask(
-        theme.colors.mask,
-        motion: antPopupMotion,
-        phone: true,
-      ),
+      barrierBuilder: antPhoneMask(theme.colors.mask, motion: antPopupMotion),
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.mask,
       semanticLabel: semanticLabel,
       coversNavigationBar: true,
+      useSafeArea: true,
       builder: (context, details) => antThemed(
         theme,
         ConstrainedBox(
@@ -807,13 +798,9 @@ Future<T?> _push<T>(
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: theme.isMobile ? antPhoneDialogMotion : antModalMotion,
-      closeMotion: theme.isMobile ? null : antModalExit,
-      barrierBuilder: antMask(
-        theme.colors.mask,
-        motion: theme.isMobile ? antPhoneDialogMotion : antModalMotion,
-        closeMotion: theme.isMobile ? null : antModalExit,
-        phone: theme.isMobile,
-      ),
+      barrierBuilder: theme.isMobile
+          ? antPhoneMask(theme.colors.mask, motion: antPhoneDialogMotion)
+          : (context, animation) => antModalMask(theme.colors.mask, animation),
       isAlert: isAlert,
       semanticLabel: semanticLabel,
       barrierDismissible: barrierDismissible,

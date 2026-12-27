@@ -80,15 +80,13 @@ class AntMessenger extends StatelessWidget {
       maxVisible: phone ? 1 : 5,
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 24),
       swipeDirection: phone ? DismissDirection.none : DismissDirection.up,
-      motion: _motion,
+      motion: antPopoverMotion,
       constraints: BoxConstraints(maxWidth: phone ? 204 : 640),
       toastBuilder: (context, details) => _Message(details, style),
       child: child,
     );
   }
 }
-
-const RawMotion _motion = RawMotion.timed(duration: antMid);
 
 class _Message extends StatelessWidget {
   const _Message(this.details, this.style);
@@ -110,24 +108,20 @@ class _Message extends StatelessWidget {
     };
     final still = rawReduceMotionOf(context);
     final phone = part.isMobile;
-    return AntOnTime(
+    return AntEased(
       animation: details.animation,
-      motion: _motion,
+      curve: antEaseInOut,
       child: Center(
         heightFactor: 1,
         child: phone ? _large(part, type) : _box(part, type),
       ),
-      builder: (context, seconds, {required closing, child}) {
-        final gone = antAt(seconds, antMid, antEaseInOut);
-        final t = closing ? 1 - gone : gone;
-        return Opacity(
-          opacity: t,
-          child: Transform.translate(
-            offset: Offset(0, still || phone ? 0 : -64 * (1 - t)),
-            child: child,
-          ),
-        );
-      },
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, still || phone ? 0 : -64 * (1 - t)),
+          child: child,
+        ),
+      ),
     );
   }
 

@@ -140,8 +140,8 @@ class AntActionSheet extends StatelessWidget {
                   Text(RawWidgetsLocalizations.of(context).cancelButtonLabel),
               onPressed: onCancel,
               layers: layers,
-              atFoot: true,
             ),
+            const SafeArea(top: false, child: SizedBox.shrink()),
           ],
         ),
       ),
@@ -163,14 +163,13 @@ class _Row extends StatelessWidget {
     this.description,
     this.danger = false,
     this.strong = false,
-    this.atFoot = false,
     required this.onPressed,
     required this.layers,
   });
 
   final Widget label;
   final String? description;
-  final bool danger, strong, atFoot;
+  final bool danger, strong;
   final VoidCallback? onPressed;
   final List<AntStyle?> layers;
 
@@ -190,43 +189,39 @@ class _Row extends StatelessWidget {
           focus: part.isFocused && !part.isDisabled,
           focusGap: -3,
         ),
-        child: SafeArea(
-          top: false,
-          bottom: atFoot,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Opacity(
-              opacity: part.isDisabled ? antOffShare : 1,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  DefaultTextStyle(
-                    style: part.text(
-                      part.type.heading4.copyWith(
-                        fontWeight: strong ? FontWeight.w700 : FontWeight.w400,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Opacity(
+            opacity: part.isDisabled ? antOffShare : 1,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DefaultTextStyle(
+                  style: part.text(
+                    part.type.heading4.copyWith(
+                      fontWeight: strong ? FontWeight.w700 : FontWeight.w400,
+                      height: antOwnLine,
+                    ),
+                    part.ink(danger ? c.error.base : c.text),
+                  ),
+                  textAlign: TextAlign.center,
+                  child: label,
+                ),
+                if (more != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      more,
+                      textAlign: TextAlign.center,
+                      style: part.type.base.copyWith(
+                        fontSize: part.type.base.fontSize! * 14 / 15,
+                        color: c.textTertiary,
                         height: antOwnLine,
                       ),
-                      part.ink(danger ? c.error.base : c.text),
                     ),
-                    textAlign: TextAlign.center,
-                    child: label,
                   ),
-                  if (more != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(
-                        more,
-                        textAlign: TextAlign.center,
-                        style: part.type.base.copyWith(
-                          fontSize: part.type.base.fontSize! * 14 / 15,
-                          color: c.textTertiary,
-                          height: antOwnLine,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+              ],
             ),
           ),
         ),
@@ -263,14 +258,14 @@ Future<void> showAntActionSheet({
       .push<AntAction>(
         RawBottomSheetRoute<AntAction>(
           motion: antPopupMotion,
-          barrierBuilder: antMask(
+          barrierBuilder: antPhoneMask(
             theme.colors.mask,
             motion: antPopupMotion,
-            phone: true,
           ),
           barrierColor: theme.colors.mask,
           semanticLabel: semanticLabel,
           coversNavigationBar: true,
+          useSafeArea: true,
           builder: (context, details) => antThemed(
             theme,
             Align(

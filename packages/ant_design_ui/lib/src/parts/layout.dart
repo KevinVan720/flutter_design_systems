@@ -80,9 +80,20 @@ class AntLayout extends StatelessWidget {
                   constraints: const BoxConstraints(minHeight: 64),
                   child: top,
                 ),
-        Expanded(child: child),
+        // The bars keep clear of the clock and the home bar for the page.
+        Expanded(
+          child: MediaQuery(
+            data: MediaQuery.of(context)
+                .removePadding(
+                  removeTop: top != null,
+                  removeBottom: phone ? tabBar != null : foot != null,
+                )
+                .removeViewInsets(removeBottom: phone),
+            child: child,
+          ),
+        ),
         if (phone)
-          ?tabBar
+          _OverKeyboard(child: tabBar)
         else if (foot != null)
           DefaultTextStyle(
             style: part.type.base,
@@ -101,13 +112,15 @@ class AntLayout extends StatelessWidget {
     );
     return ColoredBox(
       color: part.look.backgroundColor ?? part.colors.layout,
-      child: side == null
+      child: phone
           ? column
+          : side == null
+          ? RawAboveKeyboard(child: column)
           : Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 side,
-                Expanded(child: column),
+                Expanded(child: RawAboveKeyboard(child: column)),
               ],
             ),
     );
@@ -118,6 +131,37 @@ class AntLayout extends StatelessWidget {
     super.debugFillProperties(properties);
     properties.add(
       DiagnosticsProperty<AntStyle>('style', style, defaultValue: null),
+    );
+  }
+}
+
+// The foot of a phone's page: the bar, or the keyboard over it where that is
+// higher, so that the page ends above both.
+class _OverKeyboard extends StatelessWidget {
+  const _OverKeyboard({required this.child});
+
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: media.viewInsets.bottom),
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        heightFactor: 1,
+        // It stays as high as it is while the keyboard comes up over it.
+        child: MediaQuery(
+          data: media
+              .removeViewInsets(removeBottom: true)
+              .copyWith(
+                padding: media.padding.copyWith(
+                  bottom: media.viewPadding.bottom,
+                ),
+              ),
+          child: child ?? const SizedBox.shrink(),
+        ),
+      ),
     );
   }
 }

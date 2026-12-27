@@ -115,6 +115,9 @@ class AntPopupCross extends StatelessWidget {
 /// Shows what [builder] builds on an [AntPopup] that rises from the window's
 /// foot. A drag down closes it.
 ///
+/// It is as high as what it holds, up to the clock, and rises over the keyboard;
+/// put what may be longer in a scroll view.
+///
 /// Its future ends with what `Navigator.pop` is given, or null.
 ///
 /// ```dart
@@ -138,15 +141,12 @@ Future<T?> showAntPopup<T>({
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       motion: antPopupMotion,
-      barrierBuilder: antMask(
-        theme.colors.mask,
-        motion: antPopupMotion,
-        phone: true,
-      ),
+      barrierBuilder: antPhoneMask(theme.colors.mask, motion: antPopupMotion),
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.mask,
       semanticLabel: semanticLabel,
       coversNavigationBar: true,
+      useSafeArea: true,
       builder: (context, details) => antThemed(
         theme,
         AntPopup(

@@ -65,7 +65,7 @@ class AntTooltip extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => MergeSemantics(
+  Widget build(BuildContext context) => RawTooltipSemantics(
     child: RawTooltipPlacement(
       placement: RawPopoverPlacement(
         side: antSideOf(placement),
@@ -86,7 +86,11 @@ class AntTooltip extends StatelessWidget {
           reverseCurve: Curves.linear,
         ),
         positionDelegate: position,
-        tooltipBuilder: _build,
+        // The control says the message.
+        tooltipBuilder: (context, animation) => ExcludeSemantics(
+          excluding: message != null,
+          child: _build(context, animation),
+        ),
         child: RawTooltipFocusTrigger(child: child),
       ),
     ),

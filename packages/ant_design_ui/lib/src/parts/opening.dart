@@ -14,14 +14,21 @@ import 'compact.dart';
 
 // How what stands over a page comes and goes. Not exported.
 
-/// A list or a small panel beside what opened it.
-const RawMotion antPopoverMotion = RawMotion.timed(duration: antMid);
+/// A list or a small panel beside what opened it, and a message. It runs evenly;
+/// [AntEased] gives it its curves.
+const RawMotion antPopoverMotion = RawMotion.timed(
+  duration: antMid,
+  curve: Curves.linear,
+  exact: true,
+);
 
-/// A dialog.
-const RawMotion antModalMotion = RawMotion.timed(duration: antSlow);
-
-/// A dialog's way out.
-const RawMotion antModalExit = RawMotion.timed(duration: antMid);
+/// A dialog, which goes faster than it comes.
+const RawMotion antModalMotion = RawMotion.timed(
+  duration: antSlow,
+  reverseDuration: antMid,
+  curve: Curves.linear,
+  exact: true,
+);
 
 /// A dialog on a phone, in and out.
 const RawMotion antPhoneDialogMotion = RawMotion.spring(
@@ -35,46 +42,39 @@ const RawMotion antPopupMotion = RawMotion.spring(
   stiffness: 750,
 );
 
-/// Builds [child] by how long [animation] has been on its way.
-///
-/// ui_core moves a page's parts on springs, and the original's curves run over
-/// time. A spring that was let go tells by where it is how long that was ago.
-class AntOnTime extends StatefulWidget {
-  /// Builds by the time of [animation], which runs on [motion], and back on
-  /// [closeMotion].
-  const AntOnTime({
+/// Builds [child] by how far it is on a curve while [animation] runs evenly: on
+/// [curve] as it comes and on [reverseCurve] as it goes, each over its time.
+class AntEased extends StatefulWidget {
+  /// Builds by [animation].
+  const AntEased({
     super.key,
     required this.animation,
-    required this.motion,
-    RawMotion? closeMotion,
+    required this.curve,
+    Curve? reverseCurve,
     required this.builder,
     this.child,
-  }) : closeMotion = closeMotion ?? motion;
+  }) : reverseCurve = reverseCurve ?? curve;
 
-  /// How far it is, from 0 to 1.
+  /// How much of its time it has had, from 0 to 1.
   final Animation<double> animation;
 
-  /// What it runs on.
-  final RawMotion motion, closeMotion;
+  /// How it comes.
+  final Curve curve;
 
-  /// Builds [child] some seconds after it began to open, or to close; at rest
-  /// that is [double.infinity].
-  final Widget Function(
-    BuildContext context,
-    double seconds, {
-    required bool closing,
-    Widget? child,
-  })
-  builder;
+  /// How it goes.
+  final Curve reverseCurve;
+
+  /// Builds [child] at 0, when it is gone, to 1, when it is there.
+  final ValueWidgetBuilder<double> builder;
 
   /// What moves.
   final Widget? child;
 
   @override
-  State<AntOnTime> createState() => _AntOnTimeState();
+  State<AntEased> createState() => _AntEasedState();
 }
 
-class _AntOnTimeState extends State<AntOnTime> {
+class _AntEasedState extends State<AntEased> {
   // Whether it stood open last. One that turns back half way goes back as it
   // came.
   late bool _wasOpen = _value > 0.999;
@@ -89,75 +89,73 @@ class _AntOnTimeState extends State<AntOnTime> {
       final value = _value;
       if (value > 0.999) _wasOpen = true;
       if (value < 0.001) _wasOpen = false;
-      final motion = _wasOpen ? widget.closeMotion : widget.motion;
       return widget.builder(
         context,
-        value > 0.999
-            ? double.infinity
-            : _since(motion, _wasOpen ? 1 - value : value),
-        closing: _wasOpen && value <= 0.999,
-        child: child,
+        _wasOpen
+            ? 1 - widget.reverseCurve.transform(1 - value)
+            : widget.curve.transform(value),
+        child,
       );
     },
   );
+}
 
-  // When a spring on [motion] has come this [way].
-  static double _since(RawMotion motion, double way) {
-    if (way <= 0) return 0;
-    final spring = SpringSimulation(
-      const RawMotionPolicy().springOf(motion),
-      0,
-      1,
-      0,
-    );
+/// The page behind a dialog while it goes dark, in a fifth of a second.
+Widget antModalMask(Color color, Animation<double> animation) => _mask(
+  color,
+  animation,
+  Interval(0, antMid.inMilliseconds / antSlow.inMilliseconds),
+  Curves.linear,
+);
+
+/// The page behind what comes up on a phone, which moves on [motion]: it goes
+/// dark on a spring of its own.
+RawBarrierBuilder antPhoneMask(Color color, {required RawMotion motion}) =>
+    (context, animation) =>
+        _mask(color, animation, _Beside(motion), _Beside(motion));
+
+Widget _mask(
+  Color color,
+  Animation<double> animation,
+  Curve curve,
+  Curve reverseCurve,
+) => AntEased(
+  animation: animation,
+  curve: curve,
+  reverseCurve: reverseCurve,
+  builder: (context, t, _) =>
+      ColoredBox(color: color.withValues(alpha: color.a * t)),
+);
+
+// How far the dark of a phone's page is when what runs on [motion] has come some
+// way: where that is tells how long ago it was let go.
+class _Beside extends Curve {
+  const _Beside(this.motion);
+
+  final RawMotion motion;
+
+  @override
+  double transformInternal(double t) {
+    SpringSimulation onItsWay(SpringDescription spring) =>
+        SpringSimulation(spring, 0, 1, 0);
+    final leading = onItsWay(const RawMotionPolicy().springOf(motion));
     var from = 0.0, to = 1.0;
     // It is there by then, or past it for the first time.
-    for (var t = 0.05; t < 1; t += 0.05) {
-      if (spring.x(t) >= way) {
-        to = t;
+    for (var time = 0.05; time < 1; time += 0.05) {
+      if (leading.x(time) >= t) {
+        to = time;
         break;
       }
     }
     for (var i = 0; i < 16; i++) {
       final middle = (from + to) / 2;
-      spring.x(middle) < way ? from = middle : to = middle;
+      leading.x(middle) < t ? from = middle : to = middle;
     }
-    return to;
+    return onItsWay(rawSpring(dampingRatio: 0.949, stiffness: 250))
+        .x(to)
+        .clamp(0.0, 1.0);
   }
 }
-
-/// How far a curve has come [seconds] into [duration].
-double antAt(double seconds, Duration duration, Curve curve) =>
-    curve.transform((seconds * 1000 / duration.inMilliseconds).clamp(0.0, 1.0));
-
-/// The page behind a dialog or a popup while it goes dark: in a fifth of a
-/// second, on a phone on a spring of its own.
-RawBarrierBuilder antMask(
-  Color color, {
-  required RawMotion motion,
-  RawMotion? closeMotion,
-  required bool phone,
-}) =>
-    (context, animation) => AntOnTime(
-      animation: animation,
-      motion: motion,
-      closeMotion: closeMotion,
-      builder: (context, seconds, {required closing, child}) {
-        final gone = phone
-            ? seconds.isInfinite
-                  ? 1.0
-                  : SpringSimulation(
-                      rawSpring(dampingRatio: 0.949, stiffness: 250),
-                      0,
-                      1,
-                      0,
-                    ).x(seconds).clamp(0.0, 1.0)
-            : antAt(seconds, antMid, Curves.linear);
-        return ColoredBox(
-          color: color.withValues(alpha: color.a * (closing ? 1 - gone : gone)),
-        );
-      },
-    );
 
 /// [child], which unrolls from the side of what opened it as it fades in, or
 /// grows from its corner where it stands beside it. Not exported.
@@ -187,13 +185,11 @@ class AntUnrolling extends StatelessWidget {
         ltr ? Alignment.topRight : Alignment.topLeft,
       ),
     };
-    return AntOnTime(
+    return AntEased(
       animation: info.animation,
-      motion: antPopoverMotion,
-      builder: (context, seconds, {required closing, child}) {
-        final t = closing
-            ? 1 - antAt(seconds, antMid, antEaseInQuint)
-            : antAt(seconds, antMid, antEaseOutQuint);
+      curve: antEaseOutQuint,
+      reverseCurve: antEaseInQuint,
+      builder: (context, t, child) {
         final scale = still ? 1.0 : 0.8 + 0.2 * t;
         return Opacity(
           opacity: t,
@@ -271,21 +267,13 @@ class AntGrowing extends StatelessWidget {
   const AntGrowing({
     super.key,
     required this.animation,
-    this.motion,
-    this.duration = antMid,
     required this.side,
     this.tip,
     required this.child,
   });
 
-  /// How far it is.
+  /// How much of its time it has had.
   final Animation<double> animation;
-
-  /// What moves it: ui_core's spring for this; over time when null.
-  final RawMotion? motion;
-
-  /// How long it takes.
-  final Duration duration;
 
   /// Where it stands.
   final RawPopoverSide side;
@@ -300,50 +288,35 @@ class AntGrowing extends StatelessWidget {
   Widget build(BuildContext context) {
     final still = rawReduceMotionOf(context);
     final ltr = Directionality.of(context) == TextDirection.ltr;
-    Widget at(double t, Widget? child) => Opacity(
-      opacity: t,
-      child: tip == null
-          ? Transform.scale(
-              scale: still ? 1 : 0.8 + 0.2 * t,
-              alignment: switch (side) {
-                RawPopoverSide.above => Alignment.bottomCenter,
-                RawPopoverSide.below => Alignment.topCenter,
-                RawPopoverSide.start =>
-                  ltr ? Alignment.centerRight : Alignment.centerLeft,
-                RawPopoverSide.end =>
-                  ltr ? Alignment.centerLeft : Alignment.centerRight,
-              },
-              child: child,
-            )
-          : Transform.scale(
-              scale: still ? 1 : 0.8 + 0.2 * t,
-              alignment: Alignment.topLeft,
-              origin: tip!(),
-              child: child,
-            ),
-    );
-    final motion = this.motion;
-    if (motion == null) {
-      return AnimatedBuilder(
-        animation: animation,
-        child: child,
-        builder: (context, child) => at(
-          animation.status == AnimationStatus.reverse
-              ? 1 - antEaseInOutCirc.transform(1 - animation.value)
-              : antEaseOutCirc.transform(animation.value),
-          child,
-        ),
-      );
-    }
-    return AntOnTime(
+    return AntEased(
       animation: animation,
-      motion: motion,
-      builder: (context, seconds, {required closing, child}) => at(
-        closing
-            ? 1 - antAt(seconds, duration, antEaseInOutCirc)
-            : antAt(seconds, duration, antEaseOutCirc),
-        child,
-      ),
+      curve: antEaseOutCirc,
+      reverseCurve: antEaseInOutCirc,
+      builder: (context, t, child) {
+        final scale = still ? 1.0 : 0.8 + 0.2 * t;
+        return Opacity(
+          opacity: t,
+          child: tip == null
+              ? Transform.scale(
+                  scale: scale,
+                  alignment: switch (side) {
+                    RawPopoverSide.above => Alignment.bottomCenter,
+                    RawPopoverSide.below => Alignment.topCenter,
+                    RawPopoverSide.start =>
+                      ltr ? Alignment.centerRight : Alignment.centerLeft,
+                    RawPopoverSide.end =>
+                      ltr ? Alignment.centerLeft : Alignment.centerRight,
+                  },
+                  child: child,
+                )
+              : Transform.scale(
+                  scale: scale,
+                  alignment: Alignment.topLeft,
+                  origin: tip!(),
+                  child: child,
+                ),
+        );
+      },
       child: child,
     );
   }
@@ -535,7 +508,6 @@ class AntFloating extends StatelessWidget {
 
     return AntGrowing(
       animation: at.animation,
-      motion: antPopoverMotion,
       side: at.side,
       tip: () {
         final size = at.surfaceRect.value?.size ?? Size.zero;

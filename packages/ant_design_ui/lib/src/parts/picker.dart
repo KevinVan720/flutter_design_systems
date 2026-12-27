@@ -462,14 +462,11 @@ Route<List<int>> antPickerRoute(
   final theme = AntTheme.of(context);
   return RawBottomSheetRoute<List<int>>(
     motion: antPopupMotion,
-    barrierBuilder: antMask(
-      theme.colors.mask,
-      motion: antPopupMotion,
-      phone: true,
-    ),
+    barrierBuilder: antPhoneMask(theme.colors.mask, motion: antPopupMotion),
     barrierColor: theme.colors.mask,
     semanticLabel: semanticLabel,
     coversNavigationBar: true,
+    useSafeArea: true,
     // The wheels are dragged, not the panel.
     enableDrag: false,
     builder: (context, details) => antThemed(
