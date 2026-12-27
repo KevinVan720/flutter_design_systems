@@ -75,6 +75,354 @@ Future<void> _drag(WidgetTester tester, Offset from, Offset by) async {
 }
 
 void main() {
+  group('RawDialPicker', () {
+    late _App<double> app;
+    late RawDialDetails shown;
+    Widget dial({double step = 1, double sweep = 3 * 3.14159265 / 2}) =>
+        app.show(
+          (onChanged) => RawDialPicker(
+            value: app.value,
+            step: step,
+            sweepAngle: sweep,
+            onChanged: onChanged,
+            onChangeEnd: app.ended.add,
+            autofocus: true,
+            builder: (_, details) {
+              shown = details;
+              return const SizedBox.square(key: _picker, dimension: 160);
+            },
+          ),
+        );
+    setUp(() => app = _App(50));
+
+    testWidgets('in a page, a drag round the ring turns it and any other '
+        'scrolls', (tester) async {
+      await tester.pumpWidget(_inPage(dial()));
+      final centre = tester.getCenter(find.byKey(_picker));
+      for (final (from, by, turns) in const [
+        // Up from the text in the middle, and across the ring's top.
+        (Offset(20, 5), Offset(0, -100), false),
+        (Offset(0, -70), Offset(0, -100), false),
+        // Up the left side, as the ring goes.
+        (Offset(-75, 30), Offset(0, -80), true),
+        (Offset(75, 30), Offset(0, -80), true),
+      ]) {
+        app.changed.clear();
+        app.ended.clear();
+        await _drag(tester, centre + from, by);
+        expect(app.changed.isNotEmpty, turns, reason: '$from');
+        expect(app.ended.length, turns ? 1 : 0, reason: '$from');
+        expect(_scrolled(tester) > 50, !turns, reason: '$from');
+        tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position
+            .jumpTo(0);
+        await tester.pump();
+      }
+    });
+
+    testWidgets('a mouse and a tap point it at once', (tester) async {
+      await tester.pumpWidget(_inPage(dial()));
+      final top = tester.getCenter(find.byKey(_picker)) + const Offset(1, -70);
+      final mouse = await tester.startGesture(
+        top + const Offset(69, 70),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pump();
+      expect(app.changed, hasLength(1));
+      expect(shown.states, contains(WidgetState.dragged));
+      await mouse.up();
+      await tester.pump();
+      expect(shown.states, isNot(contains(WidgetState.dragged)));
+      await tester.tapAt(top);
+      await tester.pump();
+      expect(app.value, 50);
+      expect(app.ended, hasLength(2));
+    });
+
+    testWidgets('through the gap it does not get from one end to the other', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_centred(dial()));
+      final centre = tester.getCenter(find.byKey(_picker));
+      final finger = await tester.startGesture(centre + const Offset(70, 40));
+      Future<void> across(double from, double to) async {
+        for (var i = 0; i <= 12; i++) {
+          await finger.moveTo(centre + Offset(from + (to - from) * i / 12, 75));
+          await tester.pump();
+        }
+      }
+
+      await across(60, -60);
+      expect(app.value, 100);
+      expect(app.changed, isNot(contains(0)));
+      // On up the other side it stays there, and turns back with the finger.
+      await finger.moveTo(centre + const Offset(-75, 0));
+      expect(app.value, 100);
+      await across(-60, 60);
+      await finger.moveTo(centre + const Offset(75, 10));
+      await tester.pump();
+      expect(app.value, inInclusiveRange(80, 95));
+      await finger.up();
+    });
+
+    testWidgets('disabled while a finger holds it, nobody does any more', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_centred(dial()));
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byKey(_picker)) + const Offset(0, -70),
+      );
+      await finger.moveBy(const Offset(40, 10));
+      await tester.pump();
+      expect(shown.states, contains(WidgetState.dragged));
+      app.update(() => app.enabled = false);
+      await tester.pump();
+      await finger.up();
+      app.update(() => app.enabled = true);
+      await tester.pump();
+      expect(shown.states, isNot(contains(WidgetState.dragged)));
+    });
+  });
+
+  // Its values are 0, 30, 60 and 90, as a browser's range input has them.
+  for (final (name, build) in <(String, Widget Function(_App<double> app))>[
+    (
+      'RawDialPicker',
+      (app) => app.show(
+        (onChanged) => RawDialPicker(
+          value: app.value,
+          step: 30,
+          onChanged: onChanged,
+          autofocus: true,
+          builder: (_, _) => const SizedBox.square(dimension: 160),
+        ),
+      ),
+    ),
+    (
+      'RawRulerPicker',
+      (app) => app.show(
+        (onChanged) => SizedBox(
+          width: 400,
+          height: 60,
+          child: RawRulerPicker(
+            value: app.value,
+            step: 30,
+            onChanged: onChanged,
+            autofocus: true,
+            tickBuilder: (_, _) => const SizedBox(),
+          ),
+        ),
+      ),
+    ),
+  ]) {
+    testWidgets('$name: the keys go step by step where the steps do not fill '
+        'the range', (tester) async {
+      final app = _App<double>(0);
+      await tester.pumpWidget(_centred(build(app)));
+      await tester.pumpAndSettle();
+      Future<void> press(LogicalKeyboardKey key, double value) async {
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+        expect(app.value, value, reason: key.debugName);
+      }
+
+      for (final value in [30.0, 60.0, 90.0, 90.0]) {
+        await press(LogicalKeyboardKey.arrowRight, value);
+      }
+      await press(LogicalKeyboardKey.arrowLeft, 60);
+      await press(LogicalKeyboardKey.home, 0);
+      await press(LogicalKeyboardKey.end, 90);
+      // From a value between two steps, the next one that way.
+      app.update(() => app.value = 45);
+      await tester.pumpAndSettle();
+      await press(LogicalKeyboardKey.arrowRight, 60);
+      app.update(() => app.value = 45);
+      await tester.pumpAndSettle();
+      await press(LogicalKeyboardKey.arrowLeft, 30);
+      app.update(() => app.value = 100);
+      await tester.pumpAndSettle();
+      await press(LogicalKeyboardKey.arrowRight, 100);
+      await press(LogicalKeyboardKey.arrowLeft, 90);
+    });
+  }
+
+  group('RawRulerPicker', () {
+    late _App<double> app;
+    late RawRulerDetails shown;
+    Widget ruler({
+      double max = 100,
+      Axis axis = Axis.horizontal,
+      RawRulerTickBuilder? tickBuilder,
+    }) => app.show(
+      (onChanged) => SizedBox(
+        key: _picker,
+        width: axis == Axis.horizontal ? 400 : 60,
+        height: axis == Axis.horizontal ? 60 : 400,
+        child: RawRulerPicker(
+          value: app.value,
+          max: max,
+          axis: axis,
+          spacing: app.space,
+          onChanged: onChanged,
+          onChangeEnd: app.ended.add,
+          tickBuilder: tickBuilder ?? (_, _) => const SizedBox(width: 2),
+          builder: (_, details, scale) {
+            shown = details;
+            return scale;
+          },
+        ),
+      ),
+    );
+    setUp(() => app = _App(50));
+
+    Future<void> wheel(WidgetTester tester, Offset by) async {
+      final mouse = TestPointer(1, PointerDeviceKind.mouse)
+        ..hover(tester.getCenter(find.byKey(_picker)));
+      await tester.sendEventToBinding(mouse.scroll(by));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('it shows its value while the spacing changes', (tester) async {
+      await tester.pumpWidget(_centred(ruler()));
+      app.update(() => app.space = 20);
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 32));
+        expect(shown.value, 50);
+      }
+      // In a drag too.
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byKey(_picker)),
+      );
+      await finger.moveBy(const Offset(-40, 0));
+      await tester.pump();
+      expect(shown.value, 52);
+      app.update(() => app.space = 10);
+      await tester.pump();
+      expect(shown.value, 52);
+      await finger.moveBy(const Offset(-10, 0));
+      await tester.pump();
+      expect(shown.value, 53);
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect((app.value, app.ended.single), (53, 53));
+    });
+
+    testWidgets('a tick stays the same one as the scale moves', (tester) async {
+      await tester.pumpWidget(
+        _centred(ruler(tickBuilder: (_, tick) => _Tick(tick.value))),
+      );
+      await _drag(
+        tester,
+        tester.getCenter(find.byKey(_picker)),
+        const Offset(-90, 0),
+      );
+      expect(app.value, isNot(50));
+      for (final tick in tester.stateList<_TickState>(find.byType(_Tick))) {
+        expect(tick.first, tick.widget.value);
+      }
+    });
+
+    testWidgets('a wheel over it scrolls the page, unless it turns the way '
+        'of the scale', (tester) async {
+      await tester.pumpWidget(_inPage(ruler()));
+      await wheel(tester, const Offset(0, 100));
+      expect((_scrolled(tester), app.value), (100, 50));
+      await wheel(tester, const Offset(0, -100));
+      await wheel(tester, const Offset(30, 4));
+      expect((_scrolled(tester), app.value), (0, 53));
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await wheel(tester, const Offset(0, 30));
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      expect((_scrolled(tester), app.value), (0, 56));
+      // Nothing round it scrolls: the wheel is its own, as before.
+      app.value = 50;
+      await tester.pumpWidget(_centred(ruler()));
+      await tester.pumpAndSettle();
+      await wheel(tester, const Offset(0, 30));
+      expect(app.value, 53);
+      // Upright, it takes the wheel until it is at its end.
+      app.value = 98;
+      await tester.pumpWidget(_inPage(ruler(axis: Axis.vertical)));
+      await tester.pumpAndSettle();
+      await wheel(tester, const Offset(0, -100));
+      expect((_scrolled(tester), app.value), (0, 100));
+      app.value = 0;
+      await tester.pumpWidget(_inPage(ruler(axis: Axis.vertical)));
+      await tester.pumpAndSettle();
+      await wheel(tester, const Offset(0, 100));
+      expect((_scrolled(tester), app.value), (100, 0));
+    });
+
+    testWidgets('disabled in a drag it stands at the value', (tester) async {
+      await tester.pumpWidget(_centred(ruler()));
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byKey(_picker)),
+      );
+      for (var i = 0; i < 10; i++) {
+        if (i == 5) app.update(() => app.enabled = false);
+        await finger.moveBy(const Offset(-14, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(shown.value, app.value);
+      expect(app.ended, everyElement(app.value));
+      expect(shown.states, isNot(contains(WidgetState.dragged)));
+    });
+
+    testWidgets('it goes back where the app does not take the value', (
+      tester,
+    ) async {
+      app.takes = false;
+      await tester.pumpWidget(_centred(ruler()));
+      await _drag(
+        tester,
+        tester.getCenter(find.byKey(_picker)),
+        const Offset(-100, 0),
+      );
+      expect(app.changed.last, 60);
+      expect(shown.value, 50);
+    });
+
+    testWidgets('after a fling it only gets slower', (tester) async {
+      double? place;
+      await tester.pumpWidget(
+        _centred(
+          ruler(
+            max: 1000,
+            tickBuilder: (_, tick) {
+              if (tick.value == 60) place = tick.distance;
+              return const SizedBox(width: 2);
+            },
+          ),
+        ),
+      );
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byKey(_picker)),
+      );
+      const frame = Duration(milliseconds: 16);
+      var time = Duration.zero;
+      for (var i = 0; i < 6; i++) {
+        time += frame;
+        await finger.moveBy(const Offset(-8, 0), timeStamp: time);
+        await tester.pump(frame);
+      }
+      await finger.up(timeStamp: time);
+      var last = 8.5;
+      for (var i = 0; i < 8; i++) {
+        final before = place!;
+        await tester.pump(frame);
+        final by = before - place!;
+        expect(by, lessThanOrEqualTo(last + 0.01));
+        if (i > 0) last = by;
+      }
+      await tester.pumpAndSettle();
+      expect(app.ended, [app.value]);
+      expect(app.value, greaterThan(55));
+    });
+  });
+
   group('RawPicker', () {
     late _App<int> app;
     late Set<int> selected;
