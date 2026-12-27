@@ -164,6 +164,11 @@ void main() {
                     if (!near(0) && !(ownFrame && near(more / 2))) {
                       wrong.add('$text left the edge by ${by.round()}');
                     }
+                  // What belongs to a page keeps to the window's end.
+                  case StintPaneKind.side:
+                    if (!near(more)) {
+                      wrong.add('$text left the end by ${(by - more).round()}');
+                    }
                   case StintPaneKind.body || StintPaneKind.detail:
                     if (name == 'the team' && (near(0) || near(more))) {
                       continue;
