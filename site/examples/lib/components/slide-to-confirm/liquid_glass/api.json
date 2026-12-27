@@ -1,6 +1,8 @@
 {
   "widget": "GlassSlideToConfirm",
-  "keyboardNote": "On a Mac, ask such things in an alert, as macOS does: the slide is for a phone and an iPad first.",
+  "keyboardNote": {
+    "pay-invoice": "On a Mac, ask such things in an alert, as macOS does: the slide is for a phone and an iPad first."
+  },
   "parameters": {
     "label": "What it asks for, such as “Slide to pay”.",
     "onConfirm": "The action. It shows that it is working while the Future runs, and goes back if that throws.",

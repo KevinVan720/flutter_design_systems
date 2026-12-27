@@ -15,7 +15,7 @@ The room holds eight people. Add two at a time and watch the level and count cha
 
 ## Show what uses the storage
 
-A meter can show several parts, each in its own colour with its name below. Point at a part, tap it or use the arrow keys, and the line above gives its size.
+A meter can show several parts, each in its own colour with its name below. Point at a part, tap it or use the arrow keys, and its size shows above.
 
 ## Shared behaviour
 
