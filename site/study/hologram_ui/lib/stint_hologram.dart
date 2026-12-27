@@ -19,12 +19,16 @@ part 'src/today.dart';
 part 'src/projects.dart';
 part 'src/time.dart';
 
-Future<void>? _light;
+Future<void>? _site;
 
-/// Loads Hologram's typeface and its light, once, before a host app mounts the
-/// study: both are there in its first frame.
+/// Hologram's typeface and its light, once, for a host whose font manifest
+/// leaves the look's fonts out to load them on demand, as the docs site does.
+Future<void> loadHologramSite() =>
+    _site ??= Future.wait([hologramLoadFonts(), warmUpHologram()]);
+
+/// Opens the study with both there in its first frame.
 Future<Widget> openStintHologram(StintLaunch launch) async {
-  await (_light ??= Future.wait([hologramLoadFonts(), warmUpHologram()]));
+  await loadHologramSite();
   return StintHologram(launch: launch);
 }
 
