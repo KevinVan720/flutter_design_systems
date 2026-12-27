@@ -31,73 +31,64 @@ class _Page extends StatelessWidget {
   Widget build(BuildContext context) {
     final phone = context.isPhone, side = sideOf(context);
     final colors = context.colors, safe = MediaQuery.paddingOf(context).bottom;
-    return KeyboardInPage(
-      child: ColoredBox(
-        color: colors.layout,
-        child: Builder(
-          builder: (context) => Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.viewInsetsOf(context).bottom,
+    return ColoredBox(
+      color: colors.layout,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final margins = EdgeInsets.symmetric(
+            horizontal: math.max(
+              side,
+              ((box.maxWidth - measure) / 2).floorToDouble(),
             ),
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final margins = EdgeInsets.symmetric(
-                  horizontal: math.max(
-                    side,
-                    ((box.maxWidth - measure) / 2).floorToDouble(),
+          );
+          final head = phone ? null : this.head;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (phone) ?bar,
+              if (phone && under != null) _InCard(child: under!),
+              if (!scroll && head != null)
+                Padding(
+                  padding: margins.copyWith(top: side),
+                  child: head,
+                ),
+              Expanded(
+                child: scroll
+                    ? SingleChildScrollView(
+                        padding: margins.copyWith(
+                          top: side,
+                          bottom: side + (footer == null ? safe : 0),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: context.look.metrics.base,
+                          children: [?head, body],
+                        ),
+                      )
+                    : Padding(
+                        padding: margins.copyWith(
+                          top: head == null ? side : 16,
+                        ),
+                        child: body,
+                      ),
+              ),
+              if (footer case final footer?)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.container,
+                    border: Border(top: BorderSide(color: colors.split)),
                   ),
-                );
-                final head = phone ? null : this.head;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (phone) ?bar,
-                    if (phone && under != null) _InCard(child: under!),
-                    if (!scroll && head != null)
-                      Padding(
-                        padding: margins.copyWith(top: side),
-                        child: head,
-                      ),
-                    Expanded(
-                      child: scroll
-                          ? SingleChildScrollView(
-                              padding: margins.copyWith(
-                                top: side,
-                                bottom: side + (footer == null ? safe : 0),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                spacing: context.look.metrics.base,
-                                children: [?head, body],
-                              ),
-                            )
-                          : Padding(
-                              padding: margins.copyWith(
-                                top: head == null ? side : 16,
-                              ),
-                              child: body,
-                            ),
+                  child: Padding(
+                    padding: margins.copyWith(
+                      top: phone ? 12 : 16,
+                      bottom: (phone ? 12 : 16) + safe,
                     ),
-                    if (footer case final footer?)
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: colors.container,
-                          border: Border(top: BorderSide(color: colors.split)),
-                        ),
-                        child: Padding(
-                          padding: margins.copyWith(
-                            top: phone ? 12 : 16,
-                            bottom: (phone ? 12 : 16) + safe,
-                          ),
-                          child: footer,
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
+                    child: footer,
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     );
   }

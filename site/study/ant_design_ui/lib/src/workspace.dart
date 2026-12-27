@@ -142,12 +142,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                       ),
                   ],
                 ),
-          child: MediaQuery.removePadding(
-            context: context,
-            removeTop: !phone,
-            removeBottom: phone && shown,
-            child: page,
-          ),
+          child: page,
         ),
       );
     },
