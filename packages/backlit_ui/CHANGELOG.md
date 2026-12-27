@@ -1,3 +1,10 @@
+## 0.1.1
+
+### Fixed
+
+- A page in `BacklitScaffold` ends at the top of a phone's keyboard, so a field at its foot stays in sight. An app that
+  padded the page for the keyboard itself has the room twice until it takes that out.
+
 ## 0.1.0
 
 The first release of Backlit: buttons and panels in front of a wall with a lamp behind them, and fields, sliders and
