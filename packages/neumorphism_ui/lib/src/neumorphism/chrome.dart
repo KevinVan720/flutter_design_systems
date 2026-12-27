@@ -1457,6 +1457,8 @@ class _ActKey extends StatelessWidget {
 /// [NeumorphicAppShell], the shell's [NeumorphicAppShell.header]) with its [lead] and [actions], a pushed page under its [topBar]; in a
 /// sheet, the sheet's own head. [body] is usually `NeumorphicSections(children: [...])`.
 ///
+/// While a phone's keyboard is up the page and its footer stand over it.
+///
 /// ```dart
 /// NeumorphicScaffold(topBar: NeumorphicAppBar(title: Text('A page')), body: NeumorphicSections(children: [NeumorphicRow(spans: const [7, 5], children: [a, b])]))
 /// ```
@@ -1710,6 +1712,7 @@ class NeumorphicScaffold extends StatelessWidget {
         child: page,
       );
     }
+    page = RawAboveKeyboard(child: page);
     return ColoredBox(
       color: look.backgroundColor ?? t.colors.background,
       // The pilaster and the page are two traversal groups: Tab walks the pilaster, then the page from its top, and never
