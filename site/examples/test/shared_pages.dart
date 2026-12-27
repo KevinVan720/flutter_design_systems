@@ -5,6 +5,7 @@ const sharedPages = {
   'ant',
   'backlit',
   'clay',
+  'cupertino',
   'frosted',
   'hologram',
   'material',

@@ -320,18 +320,17 @@ class _PlanRow extends StatelessWidget {
       },
       child: ReorderableDelayedDragStartListener(
         index: at,
-        child: Semantics(
-          container: true,
-          checked: task.done,
-          label: [
-            w.text(task.title),
-            c.projectName(task.project),
-            if (running) w.runningTimer,
-          ].join(w.listSeparator),
-          onTap: change,
-          excludeSemantics: true,
-          child: Material(
-            type: MaterialType.transparency,
+        child: Material(
+          type: MaterialType.transparency,
+          child: _Told(
+            checked: task.done,
+            label: [
+              w.text(task.title),
+              c.projectName(task.project),
+              if (running) w.runningTimer,
+            ].join(w.listSeparator),
+            onTap: change,
+            radius: 0,
             child: ListTile(
               contentPadding: const EdgeInsetsDirectional.only(start: 8),
               horizontalTitleGap: 8,
@@ -367,7 +366,6 @@ class _PlanRow extends StatelessWidget {
                   ),
                 ),
               ),
-              onTap: change,
             ),
           ),
         ),

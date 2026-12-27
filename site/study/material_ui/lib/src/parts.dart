@@ -549,30 +549,25 @@ class _Opens extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    value: value ?? hint,
-    hint: error,
-    onTap: onPressed,
-    excludeSemantics: true,
-    child: Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(4),
-        onTap: onPressed,
-        child: InputDecorator(
-          isEmpty: value == null,
-          decoration: InputDecoration(
-            labelText: label,
-            hintText: hint,
-            errorText: error,
-            suffixIcon: Icon(icon),
-          ),
-          child: value == null
-              ? null
-              : Text(value!, style: context.type.bodyLarge),
+  Widget build(BuildContext context) => Material(
+    type: MaterialType.transparency,
+    child: _Told(
+      label: label,
+      value: value ?? hint,
+      hint: error,
+      radius: 4,
+      onTap: onPressed,
+      child: InputDecorator(
+        isEmpty: value == null,
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: hint,
+          errorText: error,
+          suffixIcon: Icon(icon),
         ),
+        child: value == null
+            ? null
+            : Text(value!, style: context.type.bodyLarge),
       ),
     ),
   );
@@ -1408,71 +1403,65 @@ class _Days extends StatelessWidget {
         children: [
           for (final (i, name) in names.indexed)
             Expanded(
-              child: Semantics(
+              child: _Told(
                 label: spoken?[i] ?? name,
                 value: w.duration(minutes[i]),
                 selected: onPressed == null ? null : i == lit,
-                button: onPressed != null,
-                excludeSemantics: true,
                 onTap: onPressed == null ? null : () => onPressed!(i),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: onPressed == null ? null : () => onPressed!(i),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 6,
-                    children: [
-                      SizedBox(
-                        height: 112,
-                        child: Stack(
-                          alignment: Alignment.bottomCenter,
-                          children: [
-                            Positioned.fill(
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: colors.surfaceContainerHigh,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 6,
+                  children: [
+                    SizedBox(
+                      height: 112,
+                      child: Stack(
+                        alignment: Alignment.bottomCenter,
+                        children: [
+                          Positioned.fill(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: colors.surfaceContainerHigh,
+                                borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                            AnimatedFractionallySizedBox(
+                          ),
+                          AnimatedFractionallySizedBox(
+                            duration: context.still
+                                ? Duration.zero
+                                : Durations.medium2,
+                            curve: Easing.standard,
+                            widthFactor: 1,
+                            heightFactor: minutes[i] == 0
+                                ? 0
+                                : (.16 + .84 * minutes[i] / most),
+                            child: AnimatedContainer(
                               duration: context.still
                                   ? Duration.zero
-                                  : Durations.medium2,
-                              curve: Easing.standard,
-                              widthFactor: 1,
-                              heightFactor: minutes[i] == 0
-                                  ? 0
-                                  : (.16 + .84 * minutes[i] / most),
-                              child: AnimatedContainer(
-                                duration: context.still
-                                    ? Duration.zero
-                                    : Durations.short4,
-                                decoration: BoxDecoration(
-                                  color: i == lit
-                                      ? colors.primary
-                                      : colors.primaryContainer,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
+                                  : Durations.short4,
+                              decoration: BoxDecoration(
+                                color: i == lit
+                                    ? colors.primary
+                                    : colors.primaryContainer,
+                                borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        name,
-                        maxLines: 1,
-                        softWrap: false,
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.fade,
-                        style: small.copyWith(
-                          color: i == lit
-                              ? colors.primary
-                              : colors.onSurfaceVariant,
-                        ),
+                    ),
+                    Text(
+                      name,
+                      maxLines: 1,
+                      softWrap: false,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.fade,
+                      style: small.copyWith(
+                        color: i == lit
+                            ? colors.primary
+                            : colors.onSurfaceVariant,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -1480,6 +1469,45 @@ class _Days extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What a press on [child] does, told in words of its own: the focus a keyboard
+/// gives it is heard with them.
+class _Told extends StatelessWidget {
+  const _Told({
+    required this.label,
+    this.value,
+    this.hint,
+    this.selected,
+    this.checked,
+    this.radius = 12,
+    required this.onTap,
+    required this.child,
+  });
+
+  final String label;
+  final String? value, hint;
+  final bool? selected, checked;
+  final double radius;
+  final VoidCallback? onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      button: onTap != null && checked == null,
+      label: label,
+      value: value,
+      hint: hint,
+      selected: selected,
+      checked: checked,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(radius),
+        onTap: onTap,
+        child: ExcludeSemantics(child: child),
+      ),
+    ),
+  );
 }
 
 /// How much of an estimate or a budget is gone; what goes over it has a colour

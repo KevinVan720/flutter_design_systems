@@ -181,26 +181,23 @@ class _Upload extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Semantics(
-      button: true,
-      label: label,
-      hint: hint,
-      onTap: onPressed,
-      excludeSemantics: true,
-      child: Card.outlined(
-        color: over ? colors.primaryContainer : Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: over ? colors.primary : colors.outlineVariant,
-            width: over ? 2 : 1,
-          ),
+    return Card.outlined(
+      color: over ? colors.primaryContainer : Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: over ? colors.primary : colors.outlineVariant,
+          width: over ? 2 : 1,
         ),
+      ),
+      child: _Told(
+        label: label,
+        hint: hint,
+        onTap: onPressed,
         child: ListTile(
           leading: Icon(Icons.upload_file, color: colors.primary),
           title: Text(label, style: TextStyle(color: colors.primary)),
           subtitle: Text(hint),
-          onTap: onPressed,
         ),
       ),
     );
