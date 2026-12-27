@@ -72,6 +72,22 @@ void main() {
       },
     );
 
+    testWidgets('its figure stands alone: no gap round a 1', (tester) async {
+      await tester.pumpWidget(
+        host(const NeumorphicStatTile(label: 'Hours', value: '11h 10m')),
+      );
+      final figure = tester.widget<Text>(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Text && widget.textSpan?.toPlainText() == '11h 10m',
+        ),
+      );
+      expect(
+        figure.style?.fontFeatures ?? const <FontFeature>[],
+        isNot(contains(const FontFeature.tabularFigures())),
+      );
+    });
+
     testWidgets('a fall, a fall that is good, and no change', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(

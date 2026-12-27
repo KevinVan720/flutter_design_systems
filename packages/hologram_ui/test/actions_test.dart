@@ -1,5 +1,6 @@
 // The action parts: joined keys, toggles, the segmented well, the split
 // key, the link, key caps and the toolbar.
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hologram_ui/hologram_ui.dart';
@@ -195,6 +196,36 @@ void main() {
           semanticLabel: 'Span',
           onChanged: onChanged,
         );
+
+    testWidgets('in a narrow row its words stay whole', (tester) async {
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 210,
+            child: HologramSegmentedButton<int>(
+              options: const [
+                HologramToggleOption(value: 7, label: 'Specimen 7'),
+                HologramToggleOption(value: 8, label: 'Specimen 8'),
+                HologramToggleOption(value: 9, label: 'Specimen 9'),
+              ],
+              value: 7,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final words = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text('Specimen 7'),
+          matching: find.byType(RichText),
+        ),
+      );
+      final boxes = words.getBoxesForSelection(
+        const TextSelection(baseOffset: 0, extentOffset: 8),
+      );
+      expect(boxes.map((box) => box.top).toSet(), hasLength(1));
+    });
 
     testWidgets('a tap chooses; the arrows move the choice', (tester) async {
       var value = 'day';
