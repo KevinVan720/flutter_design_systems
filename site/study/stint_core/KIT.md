@@ -30,6 +30,7 @@ These have an answer already. Replace one only where the look has a better idea.
 - **Forms and filters.** `fields` holds fields that belong together, such as from when to when. `controls` wraps the search and the filters over the tasks, for a look that sets them on a ground of their own.
 - **Questions.** `need` wraps each question that waits, for a look whose questions are cards of their own.
 - **Rows.** `rule`, `ends`, `over`, `rowMenu`, `swipe`.
+- **What is done.** `settled` is given each list of finished tasks, for a look that tells them apart from the ones still to do.
 - **People.** `faces`.
 - **Answers.** `run`, `answers`. Only an answer that waits for the reader takes the accent.
 - **A whole message.** `message` is given the `MessageLine` and may set it as a log, a letter or a card.

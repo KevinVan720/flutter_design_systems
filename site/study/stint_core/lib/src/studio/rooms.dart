@@ -253,6 +253,8 @@ class _RoomTasks extends StatelessWidget {
             if (task.project == project && crew.stageOf(task) == stage) task,
         ]..sort((a, b) => a.due.compareTo(b.due)),
     };
+    Widget told(Stage stage, Widget list) =>
+        stage == Stage.done ? kit.settled(list) : list;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: kit.between(20),
@@ -274,21 +276,24 @@ class _RoomTasks extends StatelessWidget {
         else
           for (final MapEntry(key: stage, value: of) in tasks.entries)
             if (of.isNotEmpty)
-              kit.list(
-                context,
-                title: w.taskStage(stage),
-                aside: w.number(of.length),
-                rows: [
-                  for (final task in of)
-                    kit.row(
-                      context,
-                      leading: kit.state(workOf(stage)),
-                      title: w.text(task.title),
-                      facts: crew.doingOf(task.id) ?? w.shortDate(task.due),
-                      act: GiveTo(task),
-                      onPressed: () => context.host.open(task, from: project),
-                    ),
-                ],
+              told(
+                stage,
+                kit.list(
+                  context,
+                  title: w.taskStage(stage),
+                  aside: w.number(of.length),
+                  rows: [
+                    for (final task in of)
+                      kit.row(
+                        context,
+                        leading: kit.state(workOf(stage)),
+                        title: w.text(task.title),
+                        facts: crew.doingOf(task.id) ?? w.shortDate(task.due),
+                        act: GiveTo(task),
+                        onPressed: () => context.host.open(task, from: project),
+                      ),
+                  ],
+                ),
               ),
       ],
     );
