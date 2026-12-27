@@ -7,6 +7,8 @@
 - An iPhone's swipe from the screen's start edge goes back from a `PixelPageRoute`.
 - A bottom sheet with a long content, or over the keyboard, keeps clear of a phone's status bar. Its title went behind
   the clock.
+- A page of a `PixelPageRoute` stands on the app's ground: the page under it no longer shows through while one comes or
+  goes.
 
 ## 5.4.0
 
