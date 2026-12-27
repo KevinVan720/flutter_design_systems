@@ -25,6 +25,51 @@
   control is open, also where a screen reader pressed the control. It lay over the menu and took the first Escape.
 - A field in a `RawTextEntryBox` stays the same field as its `hint` comes or goes. It was built anew, so a tag field lost
   its place in the text input as the first tag came.
+- A year typed in two digits is the one near today, 80 years back to 19 ahead: 6/20/27 is in 2027 and 6/20/64 in 1964.
+  It was the year 27. Where the field's `firstDate` and `lastDate` leave only another century, it is that one.
+  `currentDate` on `RawDateField` and `RawDateTimeField` is the today it counts from.
+- `RawOtpField`: a new code in place of a wrong one calls `onCompleted` too, and a mouse can press Paste in its menu.
+- `RawNumberField` shows every decimal it keeps (1.2346 with `fractionDigits: 4` was 1.235), and what the app makes of the
+  number while it has the focus. An arrow key on a number of 15 digits with a step of 0.01 no longer throws.
+- `RawCombobox` and `RawTagInput` search once for the same words: an input method that ended a word searched again.
+- `RawCombobox` with `requireSelection` and `RawNumberField` keep what is half typed while the app's window is not the
+  active one.
+- `RawTagInput`: a picked name with a comma in it is one tag. With `onChanged` null it is disabled: a tag takes no focus
+  and offers a screen reader no "Remove".
+- `RawInputDecorator`: controls can come in beside a list in the field while a screen reader is on. It threw.
+- `RawDataTable`: an edited copy of a row keeps the state of its cells, by its `rowKey`.
+- `RawReorderableList` with `shrinkWrap` in a page: an item held at the edge scrolls the page. In a browser a screen
+  reader finds a button for each move of an item.
+- `RawSwipeActions` can stand in an `IntrinsicHeight`, and `RawSplitView` in a page that scrolls, as tall as its taller
+  pane. Past a limit the divider waits until the pointer is back at it.
+- `RawRefreshIndicator`: a list with `reverse: true` refreshes at its top, not at its bottom. A page with little in it
+  fills its room, so a pull below its content counts.
+- `RawSegmentedButton`, or any roving group, inside an item of another group or in an open section of a `RawAccordion`:
+  the arrow keys work.
+- `RawCarousel`: the app can turn to a slide it has just added, a slide added ends no swipe, and with fewer slides the
+  controller and `onPageChanged` hear where it is. A text field in a slide keeps its arrow keys. With `focusable: false`
+  an arrow key no longer sends the focus out of the carousel. One slide left under a finger no longer throws.
+- `RawPicker` can be disabled, or left with one row, while a finger turns it. It goes back from a row the app does not
+  take, and tells it once. With fewer rows the one in the middle is selected, it stays at its row as rows get higher,
+  and a finger past a disabled row gets to the next one.
+- `RawDialPicker` in a page: a drag round the ring turns it, any other scrolls the page and changes nothing. A drag
+  through the gap stays at the end it came from. Disabled while a finger holds it, it is no longer held.
+- `RawRulerPicker`: a wheel over it scrolls the page, unless it turns the way of the scale. A tick keeps its state as the
+  scale moves, and a fling only gets slower. Disabled in a drag it stands at its value, and it goes back from one the app
+  does not take.
+- `RawDialPicker` and `RawRulerPicker`: where the steps do not fill the range (30 up to 100), the arrow keys go 30, 60,
+  90, as a drag does. They went by 33.3.
+- `RawColorArea` in a page: a finger can go up and down on it, and a screen reader can set the saturation. A finger that
+  scrolls the page from a `RawColorSlider` changes no colour.
+- `RawCalendarDatePicker`: a screen reader hears the day as the days get the focus, no longer at the arrow of the month.
+- `RawChart`, `RawPieChart` and `RawHeatmap` take a number that is none (an average of nothing, `0 / 0`) or infinite as a
+  gap. They threw. `RawProgress`, `RawMeter` and `RawGauge` show it as the least value: it was 100 %.
+- `RawChartTable` has a row for each point, also for several at one x. It showed the first.
+- `RawHeatmap`: where all numbers are equal, each has the middle of the scale. It had the strongest colour.
+- `RawButton`: what is in it keeps its state as a name for screen readers comes or goes.
+- `RawToolbarOverflow`: a control with a key keeps its state as one comes before it.
+- `RawToolbarOverflow`, `RawChipGroup`, `RawActionBar` and `RawAnimatedRows` can stand on a line of text in an
+  `IntrinsicHeight`.
 
 ## 3.17.1
 
