@@ -5,6 +5,7 @@
 - A screen reader hears a control's name once where its `SketchTooltip` says the same. On the web it heard it twice.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- An empty `SketchTagInput` shows its whole hint. It was cut after a few letters.
 
 ## 5.5.0
 

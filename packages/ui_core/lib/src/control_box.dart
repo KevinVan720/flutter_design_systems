@@ -200,10 +200,12 @@ class RawTextEntryBox extends StatelessWidget {
         hint: showHint ? ExcludeSemantics(child: hint) : null,
       ),
     );
-    if (hint == null) return layout(showHint: false);
-    return ValueListenableBuilder<TextEditingValue>(
-      valueListenable: controller!,
-      builder: (context, value, _) => layout(showHint: value.text.isEmpty),
+    // The same widgets with a hint and without, so that the editable keeps its
+    // state as a hint comes or goes.
+    return ListenableBuilder(
+      listenable: Listenable.merge([if (hint != null) controller]),
+      builder: (context, _) =>
+          layout(showHint: hint != null && controller!.text.isEmpty),
     );
   }
 

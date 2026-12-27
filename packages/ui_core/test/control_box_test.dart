@@ -365,6 +365,30 @@ void main() {
       );
     });
 
+    testWidgets('the field stays the one that is typed in as its hint comes '
+        'and goes', (tester) async {
+      Widget entry({required bool hint}) => _app(
+        RawTextEntryBox(
+          minHeight: 40,
+          controller: controller,
+          hint: hint ? const Text('HINT', style: _field) : null,
+          child: TextField(
+            controller: controller,
+            style: _field,
+            decoration: null,
+          ),
+        ),
+      );
+      await tester.pumpWidget(entry(hint: true));
+      final typed = tester.state(editable);
+      await tester.pumpWidget(entry(hint: false));
+      expect(tester.state(editable), same(typed));
+      expect(find.text('HINT'), findsNothing);
+      await tester.pumpWidget(entry(hint: true));
+      expect(tester.state(editable), same(typed));
+      expect(find.text('HINT'), findsOneWidget);
+    });
+
     test('a hint needs the controller that says when it shows', () {
       expect(
         () => RawTextEntryBox(

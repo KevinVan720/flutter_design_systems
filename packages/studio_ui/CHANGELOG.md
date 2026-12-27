@@ -12,6 +12,7 @@
 - A `StudioTooltip` in a toast no longer fails for want of an overlay: a screen reader hears its words.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- An empty `StudioTagInput` shows its whole hint. It was cut after a few letters.
 
 ## 5.5.0
 
