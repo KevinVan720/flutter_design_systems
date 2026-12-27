@@ -704,15 +704,15 @@
     "stylePalettes": {
       "cushion": [
         {
-          "id": "cushion_mint",
-          "name": "Mint",
+          "id": "cushion_lilac",
+          "name": "Lilac",
           "day": [
-            "#9be3c0",
-            "#e4f6ed"
+            "#c9a8ff",
+            "#f0e9ff"
           ],
           "night": [
-            "#9be3c0",
-            "#101815"
+            "#c9a8ff",
+            "#14121d"
           ]
         },
         {
