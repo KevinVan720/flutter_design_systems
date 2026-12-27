@@ -1,4 +1,11 @@
-## 5.6.1
+## 5.7.0
+
+### Added
+
+- `namedRanges` on `CarbonCalendar.range` and `CarbonDateRangePicker`: ranges to choose by their names, "Last 7 days"
+  or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is
+  marked. They stand beside the calendar, and on a phone in a row over it.
+- `CarbonChip.focusNode`.
 
 ### Fixed
 
