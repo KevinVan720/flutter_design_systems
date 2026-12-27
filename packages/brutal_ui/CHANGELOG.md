@@ -1,3 +1,20 @@
+## 5.5.0
+
+### Added
+
+- `BrutalSlideToConfirm` and `BrutalHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
+  its time and may fail: the part shows both.
+- `BrutalMentions` round a text field: people after @, commands after /, each one piece of the text.
+- `BrutalThumbnail` and `showBrutalImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `BrutalBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `suggestion` on `BrutalTextField`: how the text could go on, quieter than what is typed.
+- `BrutalDataTable.detailBuilder`: rows that open.
+- `BrutalMeter.parts`: a meter of several parts, flat blocks of colour, picked by a pointer, a tap or the arrow keys.
+
+### Fixed
+
+- `BrutalDataTable`: the numbers of a numeric column stand at its end, under their heading.
+
 ## 5.4.0
 
 ### Added

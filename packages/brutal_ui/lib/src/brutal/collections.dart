@@ -56,7 +56,9 @@ class BrutalTableController<R> extends RawDataTableController<R> {
 /// A table that sorts, selects and pages: its header in the text colour (a press on a
 /// sortable heading sorts by it, its arrow says which way), each row on a
 /// rule with a box for its selection ([BrutalColors.lead] once chosen, text colour while pressed),
-/// and pages under it when [BrutalTableController.pageSize] is set.
+/// and pages under it when [BrutalTableController.pageSize] is set. With
+/// [detailBuilder] a row has something inside: a plus at its start, or the right
+/// and left arrow keys, open it below the row.
 ///
 /// Up and Down move through the rows, Space (or a press) selects one,
 /// Shift extends the selection, Ctrl or Cmd A selects the page, and Enter
@@ -78,6 +80,7 @@ class BrutalDataTable<R> extends StatelessWidget {
     required this.controller,
     required this.cell,
     this.cellBuilder,
+    this.detailBuilder,
     this.selectable = true,
     this.onActivate,
     this.emptyText,
@@ -98,6 +101,11 @@ class BrutalDataTable<R> extends StatelessWidget {
   final Widget Function(BuildContext context, R row, String columnId)?
   cellBuilder;
 
+  /// What is inside a row; null for a row with nothing inside. A plus at the
+  /// row's start, or the right and left arrow keys, open it below the row, over
+  /// the table's whole width. Sorting and turning the page keep what is open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
+
   /// Whether a press and Space select rows.
   final bool selectable;
 
@@ -117,12 +125,14 @@ class BrutalDataTable<R> extends StatelessWidget {
   final BrutalStyle? style;
 
   static const double _box = 48;
+  static const double _opener = 40;
 
   @override
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
+    final opens = detailBuilder != null;
     final layers = [style, theme.dataTableStyle];
     final frame = RawStyleOf(layers, const {});
     final rule = frame.side?.color ?? frame.sideColor ?? theme.ruleColor;
@@ -166,10 +176,60 @@ class BrutalDataTable<R> extends StatelessWidget {
           horizontal: BrutalSpacing.medium,
           vertical: BrutalSpacing.medium,
         );
-    final table = RawDataTable<R>(
+    // The plus a press opens the row by; a row with nothing inside keeps its
+    // room. The row itself says whether it is open.
+    Widget opener(RawDataRowDetails<R> row, Color ink) => SizedBox(
+      width: _opener,
+      child: switch (row.toggleExpanded) {
+        null => null,
+        final toggle => ExcludeSemantics(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: toggle,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: Center(
+                child: _OpenMark(open: row.isExpanded, color: ink),
+              ),
+            ),
+          ),
+        ),
+      },
+    );
+    Widget table(double? view) => RawDataTable<R>(
       controller: controller,
       selectable: selectable,
       onActivate: onActivate,
+      detailBuilder: detailBuilder,
+      viewportWidth: view,
+      motion: theme.motion.move,
+      // Under a rule, on the page's own colour, from the plus's rule on.
+      detailRowBuilder: (context, row, detail, animation) => SizeTransition(
+        sizeFactor: animation,
+        alignment: Alignment.topCenter,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BrutalRule(color: rule),
+            ColoredBox(
+              color: c.paper,
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: _opener + theme.borderWidth + BrutalSpacing.medium,
+                  end: BrutalSpacing.regular,
+                  top: BrutalSpacing.medium,
+                  bottom: BrutalSpacing.regular,
+                ),
+                child: DefaultTextStyle.merge(
+                  style: t.secondary.copyWith(color: c.foreground),
+                  child: detail,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
       headerBuilder: (context, column, sort, states) {
         final lit = states.contains(WidgetState.pressed);
         final words = Text(
@@ -231,7 +291,9 @@ class BrutalDataTable<R> extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (selectable)
+                if (opens) const SizedBox(width: _opener),
+                if (selectable) ...[
+                  if (opens) BrutalRule(color: c.paper, vertical: true),
                   RawButton(
                     onPressed: controller.pageRows.isEmpty
                         ? null
@@ -261,8 +323,9 @@ class BrutalDataTable<R> extends StatelessWidget {
                       );
                     },
                   ),
+                ],
                 for (final (i, cellWidget) in cells.indexed) ...[
-                  if (i > 0 || selectable)
+                  if (i > 0 || selectable || opens)
                     BrutalRule(color: c.paper, vertical: true),
                   Expanded(
                     flex: brutal(controller.columns[i]).flex,
@@ -346,15 +409,20 @@ class BrutalDataTable<R> extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (selectable)
+                        if (opens) opener(row, ink),
+                        if (selectable) ...[
+                          if (opens) BrutalRule(color: ink, vertical: true),
                           ExcludeSemantics(child: check(row.selected, ink)),
+                        ],
                         for (final (i, cellWidget) in cells.indexed) ...[
-                          if (i > 0 || selectable)
+                          if (i > 0 || selectable || opens)
                             BrutalRule(color: ink, vertical: true),
                           Expanded(
                             flex: brutal(controller.columns[i]).flex,
                             child: Align(
-                              alignment: AlignmentDirectional.centerStart,
+                              alignment: controller.columns[i].numeric
+                                  ? AlignmentDirectional.centerEnd
+                                  : AlignmentDirectional.centerStart,
                               widthFactor: 1,
                               child: cellWidget,
                             ),
@@ -393,7 +461,16 @@ class BrutalDataTable<R> extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  table,
+                  _Roomy(
+                    least: opens
+                        ? controller.columns.length *
+                                  (MediaQuery.textScalerOf(context).scale(72) +
+                                      pad.horizontal) +
+                              _opener +
+                              (selectable ? _box : 0)
+                        : null,
+                    builder: table,
+                  ),
                   if (controller.pageRows.isEmpty) ...[
                     BrutalRule(color: rule),
                     Padding(
@@ -439,10 +516,60 @@ class BrutalDataTable<R> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      FlagProperty('selectable', value: selectable, ifTrue: 'selectable'),
+    properties
+      ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
+      ..add(
+        ObjectFlagProperty<Widget? Function(BuildContext context, R row)>.has(
+          'detailBuilder',
+          detailBuilder,
+        ),
+      );
+  }
+}
+
+// A table whose rows open: where large text on a phone leaves a column no room
+// for a word, it scrolls sideways, what is inside a row staying in view.
+class _Roomy extends StatelessWidget {
+  const _Roomy({required this.least, required this.builder});
+
+  // The narrowest it is laid out; null: as wide as it is given.
+  final double? least;
+  final Widget Function(double? view) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final least = this.least;
+    if (least == null) return builder(null);
+    return LayoutBuilder(
+      builder: (context, box) => box.maxWidth >= least
+          ? builder(null)
+          : SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(width: least, child: builder(box.maxWidth)),
+            ),
     );
   }
+}
+
+// What opens a row: a disclosure's plus, its upright gone while the row is open.
+class _OpenMark extends StatelessWidget {
+  const _OpenMark({required this.open, required this.color});
+
+  final bool open;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 14,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        SizedBox(width: 14, height: 2, child: ColoredBox(color: color)),
+        if (!open)
+          SizedBox(width: 2, height: 14, child: ColoredBox(color: color)),
+      ],
+    ),
+  );
 }
 
 /// [child], a scroll view on [controller], with a square text colour thumb on a
