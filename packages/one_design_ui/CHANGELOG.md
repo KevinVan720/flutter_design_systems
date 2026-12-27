@@ -4,6 +4,8 @@
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - Under Reduce Motion a dialog, a sheet and a command list fade in and out as a whole. Their words faded, but the panel
   was there only at the end, and gone at once on the way out. A dialog fades evenly.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
 
 ## 0.2.0
 

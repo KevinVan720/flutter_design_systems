@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show rawWithKeySigns;
 
 import '../theme.dart';
 
@@ -7,9 +8,9 @@ import '../theme.dart';
 TextStyle brutalFieldBaseStyle(BrutalThemeData theme) => TextStyle(
   inherit: false,
   fontFamily: theme.typeface.fontFamily,
-  fontFamilyFallback: theme.typeface.fallback.isEmpty
-      ? null
-      : theme.typeface.fallback,
+  fontFamilyFallback: rawWithKeySigns(
+    theme.typeface.fallback.isEmpty ? null : theme.typeface.fallback,
+  ),
   fontSize: 16,
   fontWeight: FontWeight.w400,
   letterSpacing: 0.5,

@@ -1155,6 +1155,10 @@ final Map<String, DocExample> _examples = {
     family: 'Inter',
     capHeight: 0.728,
   ).apply(const TextStyle(fontSize: 14)),
+  'rawWithKeySigns': (context) => TextStyle(
+    fontFamily: 'packages/planner_ui/Planner Sans',
+    fontFamilyFallback: rawWithKeySigns(null),
+  ),
   'RawTypefaceScope': (context) => const RawTypefaceScope(
     typefaces: [RawTypeface(family: 'Mine', capHeight: 0.7)],
     child: Text('Save', style: TextStyle(fontFamily: 'Mine')),

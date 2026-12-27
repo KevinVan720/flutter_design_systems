@@ -988,7 +988,9 @@ class NeumorphicTextTheme {
       display ? typeface.display : typeface.text,
       display ? typeface.displayPackage : typeface.textPackage,
     ),
-    fontFamilyFallback: typeface.fallback.isEmpty ? null : typeface.fallback,
+    fontFamilyFallback: rawWithKeySigns(
+      typeface.fallback.isEmpty ? null : typeface.fallback,
+    ),
     fontSize: size,
     height: _lh(size, px),
     letterSpacing: size * tracking,

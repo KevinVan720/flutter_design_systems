@@ -1383,7 +1383,7 @@ class RetroDesktopTextTheme {
     final behind = [...face.fallback, ...fallback];
     return style.copyWith(
       fontFamily: face.fontFamily,
-      fontFamilyFallback: behind.isEmpty ? null : behind,
+      fontFamilyFallback: rawWithKeySigns(behind.isEmpty ? null : behind),
     );
   }
 

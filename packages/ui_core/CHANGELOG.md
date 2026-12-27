@@ -12,6 +12,10 @@
   is given, there and back. Without it they run on the spring that settles in that time, as before. Use it to follow an
   original's curve. When a finger or a new target turns the movement on its way, it goes on from there on the spring.
   `RawMotionPolicy.simulationOf` gives a part of your own the same.
+- The signs of a keyboard, ⌘ ⇧ ⌥ ⌃ ↵ ⌫ ⇪ ⎋ ⇥ and the four arrows, have a font in a browser: 4.6 kB, in every weight, in
+  ui_core (`rawKeySignsFamily`). A browser drew boxes until it had fetched a font for them. `RawTypeface.apply` puts it
+  behind a style's own fallbacks, and `rawWithKeySigns` does so where a design system builds its styles by hand. On a
+  phone and a computer nothing changes.
 
 ### Fixed
 

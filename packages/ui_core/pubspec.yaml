@@ -36,3 +36,9 @@ dev_dependencies:
     sdk: flutter
   leak_tracker_flutter_testing: any
   material_color_utilities: any
+
+flutter:
+  fonts:
+    - family: RawKeySigns
+      fonts:
+        - asset: assets/fonts/RawKeySigns.ttf

@@ -59,6 +59,7 @@ class PolariscopeTextTheme with Diagnosticable {
     }) => TextStyle(
       inherit: false,
       fontFamily: registered,
+      fontFamilyFallback: rawWithKeySigns(null),
       fontSize: size,
       height: line / size,
       fontWeight: weight,

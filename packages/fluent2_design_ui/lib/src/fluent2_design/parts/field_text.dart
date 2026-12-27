@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show rawWithKeySigns;
 
 import '../theme.dart';
 
@@ -24,9 +25,9 @@ TextStyle _body(
   fontFamily: theme.typeface
       .style(fontSize, fontSize * height, 400, theme.textPrimary)
       .fontFamily,
-  fontFamilyFallback: theme.fontFamilyFallback.isEmpty
-      ? null
-      : theme.fontFamilyFallback,
+  fontFamilyFallback: rawWithKeySigns(
+    theme.fontFamilyFallback.isEmpty ? null : theme.fontFamilyFallback,
+  ),
   fontSize: fontSize,
   fontWeight: FontWeight.w400,
   letterSpacing: letterSpacing,
