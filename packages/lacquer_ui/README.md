@@ -51,9 +51,9 @@ date and a switch row, and settings with Laque noire and a lacquer of the app's 
 | Group | Parts |
 |---|---|
 | Shell and navigation | app, host, page route, page, scaffold, screen, app bar, navigation bar, navigation rail, navigation drawer, tab bar, breadcrumb, pagination, step progress, page dots, menu bar, toolbar and more |
-| Forms | button, icon button, button group, toggle group, split button, link, kbd, text field, text area, search field, password field, input group, otp field, number field, select, combobox, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | card, list tile, list group, section header, disclosure, disclosure group, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree, accordion, message bubble, animated rows, followed list, code block, sound bars and more |
-| Overlays | dialog, panel, sheet, popover, hover card, tooltip, menu, context menu, tour |
+| Forms | button, icon button, button group, toggle group, split button, link, kbd, text field, text area, search field, password field, input group, otp field, number field, select, combobox, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions and more |
+| Lists and data | card, list tile, list group, section header, disclosure, disclosure group, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree, accordion, message bubble, animated rows, followed list, code block, sound bars, board, thumbnail and more |
+| Overlays | dialog, panel, sheet, popover, hover card, tooltip, menu, context menu, tour, image viewer |
 | Feedback | toaster, banner, badge, tag, progress bar, spinner, skeleton, status view, meter, work mark, swap, counter, arriving text |
 | Theme | theme, animated lacquer theme, theme data, colors, text theme, ornament |
 | Charts | line chart, area chart, bar chart, pie chart, sparkline, scatter chart, heatmap, gauge, stat |
@@ -144,7 +144,7 @@ LacquerGroundScope(
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.16.0
 and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself, as the 5.0.0
 changelog shows.
 

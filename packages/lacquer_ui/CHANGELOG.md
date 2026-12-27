@@ -1,3 +1,21 @@
+## 5.7.0
+
+### Added
+
+- `LacquerSlideToConfirm` and `LacquerHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
+  its time and may fail: the part shows both.
+- `LacquerMentions` round a text field: people after @, commands after /, each one piece of the text.
+- `LacquerThumbnail` and `showLacquerImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `LacquerBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `suggestion` on `LacquerTextField` and `LacquerTextArea`: how the text could go on, quieter than what is typed.
+- `LacquerDataTable.detailBuilder`: rows that open.
+- `LacquerMeter.parts`: a meter of several parts, each a lacquer of its own, picked by a pointer, a tap or the arrow
+  keys.
+
+### Fixed
+
+- The chosen part of a `LacquerSegmentedButton` or a `LacquerToggleGroup` keeps its face under the pointer.
+
 ## 5.6.0
 
 ### Added

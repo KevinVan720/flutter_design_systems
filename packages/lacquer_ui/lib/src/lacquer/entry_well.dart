@@ -1,5 +1,7 @@
 // The well a Lacquer text entry stands in, without its label: the text
 // field's, and the search, password, add-on, combobox and tag fields'.
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -42,6 +44,7 @@ class LacquerEntryText extends StatelessWidget {
     this.onEditingComplete,
     this.maxLines = 1,
     this.minLines,
+    this.suggestion,
     this.textAlign = TextAlign.start,
   });
 
@@ -111,6 +114,9 @@ class LacquerEntryText extends StatelessWidget {
   /// Its fewest lines.
   final int? minLines;
 
+  /// How the text could go on, whole, from its first letter; null: none.
+  final String? suggestion;
+
   /// How its text aligns.
   final TextAlign textAlign;
 
@@ -141,6 +147,9 @@ class LacquerEntryText extends StatelessWidget {
       autofocus: autofocus,
       maxLines: maxLines,
       minLines: minLines,
+      suggestion: suggestion,
+      suggestionStyle: TextStyle(color: c.textMuted),
+      suggestionButtonBuilder: (context, take) => _TakeKey(take: take),
       keyboardAppearance: c.brightness,
       contextMenuBuilder: LacquerTextContextMenu.editable,
       selectionControls: LacquerTextSelectionControls.of(defaultTargetPlatform),
@@ -150,7 +159,8 @@ class LacquerEntryText extends StatelessWidget {
           minHeight: minHeight,
           controller: controller,
           maxLines: maxLines,
-          hint: hint == null && hintText == null
+          // Suggested words stand where the hint would.
+          hint: field.suggested != null || hint == null && hintText == null
               ? null
               : lacquerText(
                   hint ?? Text(hintText!),
@@ -207,6 +217,7 @@ class LacquerEntryWell extends StatefulWidget {
     this.onEditingComplete,
     this.maxLines = 1,
     this.minLines,
+    this.suggestion,
     this.leading,
     this.trailing,
     this.textAlign = TextAlign.start,
@@ -290,6 +301,9 @@ class LacquerEntryWell extends StatefulWidget {
 
   /// Its fewest lines.
   final int? minLines;
+
+  /// How the text could go on, whole, from its first letter; null: none.
+  final String? suggestion;
 
   /// A glyph at its start.
   final Widget? leading;
@@ -379,6 +393,7 @@ class _LacquerEntryWellState extends State<LacquerEntryWell> {
       onEditingComplete: widget.onEditingComplete,
       maxLines: widget.maxLines,
       minLines: widget.minLines,
+      suggestion: widget.suggestion,
       textAlign: widget.textAlign,
     );
     final pad = 14 + theme.density.paddingDelta / 2;
@@ -472,6 +487,79 @@ class _LacquerEntryWellState extends State<LacquerEntryWell> {
       focusNode: widget.focusNode,
       frame: frame,
       child: named,
+    );
+  }
+}
+
+// What takes the suggested words, behind them: the Tab key's cap, or on a phone a
+// small brass key with an arrow.
+class _TakeKey extends StatelessWidget {
+  const _TakeKey({required this.take});
+
+  final VoidCallback take;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final touch = switch (RawPlatformScope.of(context)) {
+      TargetPlatform.iOS || TargetPlatform.android => true,
+      _ => false,
+    };
+    // No taller than a line of the text.
+    final height = math.min(
+      21.0,
+      MediaQuery.textScalerOf(context).scale(15) * 1.3,
+    );
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: take,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: LacquerSpacing.small,
+          ),
+          child: SizedBox(
+            height: height,
+            width: touch ? 36 : null,
+            child: CustomPaint(
+              painter: LacquerPlatePainter(
+                LacquerPlate(
+                  shape: lacquerShape(theme, RawCorner.extraSmall),
+                  colors: c,
+                  fill: touch ? null : c.raised,
+                  brass: touch ? 1 : 0,
+                  edge: touch ? c.metalDark : c.lineStrong,
+                  stroke: theme.stroke,
+                ),
+                Directionality.of(context),
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: touch ? 0 : 7),
+                child: Center(
+                  widthFactor: touch ? null : 1,
+                  child: touch
+                      ? lacquerGlyph(
+                          context,
+                          RawGlyph.forward,
+                          size: 15,
+                          color: c.onMetal,
+                        )
+                      : Text(
+                          'Tab',
+                          textScaler: TextScaler.noScaling,
+                          style: theme.textTheme.secondary.copyWith(
+                            fontSize: 11.5,
+                            height: 1,
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
