@@ -67,6 +67,7 @@ workspace:
   - packages/backlit_ui/example
   - packages/northern_lights_ui
   - packages/northern_lights_ui/example
+  - packages/spectrum_ui
   # The repository's tools: the layout review, the Raw-name canary, the writer and test of the packages' agent skills,
   # and the skill's samples on the ui_core beside them (a core change that breaks the skill fails CI). These lines stay
   # below the packages.

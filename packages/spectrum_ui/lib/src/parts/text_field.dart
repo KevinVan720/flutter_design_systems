@@ -1,0 +1,499 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../icons/icons.dart';
+import '../icons/marks.dart';
+import '../surface/face.dart';
+import '../surface/surface.dart';
+import '../theme/scale.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'common.dart';
+import 'field.dart';
+
+/// A text field: a white box with a grey edge, which turns black (white on a
+/// dark page) while it is typed in.
+///
+/// With an [errorText] (or a [validator]'s) the edge is red, a sign stands at
+/// the end of the box, and the words under it say what to do.
+///
+/// ```dart
+/// SpectrumTextField(
+///   labelText: 'Email',
+///   keyboardType: TextInputType.emailAddress,
+///   errorText: missing ? 'Add the part after the @' : null,
+///   onChanged: check,
+/// )
+/// ```
+///
+/// {@category Inputs}
+class SpectrumTextField extends StatefulWidget {
+  /// A field for a line of text, or for more with [maxLines].
+  const SpectrumTextField({
+    super.key,
+    this.controller,
+    this.focusNode,
+    this.labelText,
+    this.hintText,
+    this.helperText,
+    this.errorText,
+    this.semanticLabel,
+    this.prefix,
+    this.suffix,
+    this.size,
+    this.onChanged,
+    this.onSubmitted,
+    this.onEditingComplete,
+    this.keyboardType,
+    this.textInputAction,
+    this.textCapitalization = TextCapitalization.none,
+    this.obscureText = false,
+    this.autofillHints,
+    this.inputFormatters,
+    this.enabled = true,
+    this.readOnly = false,
+    this.autofocus = false,
+    this.maxLines = 1,
+    this.minLines,
+    this.maxLength,
+    this.contextMenuBuilder = RawTextField.defaultContextMenuBuilder,
+    this.statesController,
+    this.style,
+    this.validator,
+    this.onSaved,
+    this.autovalidateMode,
+    this.required = false,
+  });
+
+  /// Its text; its own when null.
+  final TextEditingController? controller;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
+
+  /// Its name, over it.
+  final String? labelText;
+
+  /// What stands in it while it is empty.
+  final String? hintText;
+
+  /// A line of help under it.
+  final String? helperText;
+
+  /// What is wrong, in place of [helperText].
+  final String? errorText;
+
+  /// What a screen reader calls it when it has no [labelText].
+  final String? semanticLabel;
+
+  /// What stands before the text and is not part of it: an icon, or words such
+  /// as a currency.
+  final Widget? prefix;
+
+  /// What stands after the text and is not part of it: a unit, an icon, a
+  /// [SpectrumFieldButton].
+  final Widget? suffix;
+
+  /// How large it is; its form's size when null, and medium outside one.
+  final SpectrumSize? size;
+
+  /// Called with the text at each change.
+  final ValueChanged<String>? onChanged;
+
+  /// Called with the text when the reader is done with it.
+  final ValueChanged<String>? onSubmitted;
+
+  /// Called as [onSubmitted], in place of moving the focus on.
+  final VoidCallback? onEditingComplete;
+
+  /// The keyboard a phone shows.
+  final TextInputType? keyboardType;
+
+  /// The keyboard's action key.
+  final TextInputAction? textInputAction;
+
+  /// What the keyboard capitalises.
+  final TextCapitalization textCapitalization;
+
+  /// Whether the text is hidden, as a password's.
+  final bool obscureText;
+
+  /// What the platform can fill in.
+  final Iterable<String>? autofillHints;
+
+  /// What may be typed.
+  final List<TextInputFormatter>? inputFormatters;
+
+  /// Whether it can be used.
+  final bool enabled;
+
+  /// Whether it can be read and copied but not changed.
+  final bool readOnly;
+
+  /// Whether it takes the focus when the page opens.
+  final bool autofocus;
+
+  /// The most lines it shows; null grows with the text.
+  final int? maxLines;
+
+  /// The least lines it shows.
+  final int? minLines;
+
+  /// The most characters it takes.
+  final int? maxLength;
+
+  /// The menu over a selection.
+  final EditableTextContextMenuBuilder? contextMenuBuilder;
+
+  /// Its states, to read or to set.
+  final WidgetStatesController? statesController;
+
+  /// Its look over [SpectrumThemeData.textFieldStyle]: the box, its edge, the
+  /// text, the icons, the corner, the padding and the least size.
+  final SpectrumStyle? style;
+
+  /// Says what is wrong with the text, or null, in a [Form].
+  final FormFieldValidator<String>? validator;
+
+  /// Called with the text when the [Form] is saved.
+  final FormFieldSetter<String>? onSaved;
+
+  /// When [validator] runs by itself.
+  final AutovalidateMode? autovalidateMode;
+
+  /// Whether it has to be filled in.
+  final bool required;
+
+  @override
+  State<SpectrumTextField> createState() => _SpectrumTextFieldState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
+      ..add(FlagProperty('readOnly', value: readOnly, ifTrue: 'read only'))
+      ..add(
+        DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+class _SpectrumTextFieldState extends State<SpectrumTextField> {
+  TextEditingController? _ownText;
+  FocusNode? _ownFocus;
+
+  TextEditingController get _text =>
+      widget.controller ?? (_ownText ??= TextEditingController());
+
+  FocusNode get _focus =>
+      widget.focusNode ??
+      (_ownFocus ??= FocusNode(debugLabel: 'SpectrumTextField'));
+
+  @override
+  void didUpdateWidget(SpectrumTextField old) {
+    super.didUpdateWidget(old);
+    if (widget.controller != null) {
+      _ownText?.dispose();
+      _ownText = null;
+    }
+    if (widget.focusNode != null) {
+      _ownFocus?.dispose();
+      _ownFocus = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _ownText?.dispose();
+    _ownFocus?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final validator = widget.validator;
+    final saved = widget.onSaved;
+    if (validator == null && saved == null) {
+      return _field(context, widget.errorText, widget.onChanged);
+    }
+    return RawFormField<String>(
+      focusNode: _focus,
+      initialValue: _text.text,
+      validator: validator == null ? null : (_) => validator(_text.text),
+      onSaved: saved == null ? null : (_) => saved(_text.text),
+      autovalidateMode: widget.autovalidateMode,
+      enabled: widget.enabled,
+      builder: (state) =>
+          _field(context, widget.errorText ?? state.errorText, (value) {
+            state.didChange(value);
+            widget.onChanged?.call(value);
+          }),
+    );
+  }
+
+  Widget _field(
+    BuildContext context,
+    String? errorText,
+    ValueChanged<String>? onChanged,
+  ) {
+    final size = SpectrumFormScope.sizeOf(context, widget.size);
+    final theme = SpectrumTheme.of(context);
+    final layers = [widget.style, theme.textFieldStyle];
+    final steady = SpectrumPart(context, layers, {
+      if (!widget.enabled) WidgetState.disabled,
+    }, size: size);
+    final words = steady.text(steady.words, steady.ink(steady.inkOwn));
+    return spectrumField(
+      size: size,
+      // One node for the name and the entry: it stays the same node as a
+      // button comes and goes at the end of the field.
+      labelText: widget.labelText ?? widget.semanticLabel,
+      showsLabel: widget.labelText != null,
+      helperText: widget.helperText,
+      errorText: errorText,
+      required: widget.required,
+      enabled: widget.enabled,
+      focusNode: _focus,
+      child: RawTextField(
+        controller: _text,
+        focusNode: _focus,
+        statesController: widget.statesController,
+        hintText: widget.hintText,
+        keyboardType: widget.keyboardType,
+        textInputAction: widget.textInputAction,
+        textCapitalization: widget.textCapitalization,
+        obscureText: widget.obscureText,
+        autofillHints: widget.autofillHints,
+        inputFormatters: widget.inputFormatters,
+        enabled: widget.enabled,
+        readOnly: widget.readOnly,
+        autofocus: widget.autofocus,
+        maxLines: widget.maxLines,
+        minLines: widget.minLines,
+        maxLength: widget.maxLength,
+        onChanged: onChanged,
+        onSubmitted: widget.onSubmitted,
+        onEditingComplete: widget.onEditingComplete,
+        contextMenuBuilder: widget.contextMenuBuilder,
+        style: words,
+        cursorColor: steady.ink(theme.colors.body),
+        cursorWidth: 1,
+        builder: (context, details) =>
+            _box(context, details, layers, words, size),
+      ),
+    );
+  }
+
+  Widget _box(
+    BuildContext context,
+    RawTextFieldDetails details,
+    List<SpectrumStyle?> layers,
+    TextStyle words,
+    SpectrumSize size,
+  ) {
+    final oneLine = widget.maxLines == 1;
+    final part = SpectrumPart(context, layers, details.states, size: size);
+    final aside = part.words.copyWith(
+      color: part.isDisabled ? part.colors.disabled : part.colors.gray[600],
+    );
+    Widget beside(Widget child) => SpectrumWords(
+      style: aside,
+      icon: part.iconInk(aside.color!),
+      iconSize: part.look.iconSize ?? part.line,
+      child: child,
+    );
+    final suffix = widget.suffix;
+    return SpectrumFieldBox(
+      layers: layers,
+      states: details.states,
+      size: size,
+      isMultiline: !oneLine,
+      padding: suffix is SpectrumFieldButton
+          ? EdgeInsetsDirectional.only(start: part.edge)
+          : null,
+      leading: switch (widget.prefix) {
+        final before? => Padding(
+          padding: EdgeInsetsDirectional.only(end: part.gap),
+          child: beside(before),
+        ),
+        null => null,
+      },
+      trailing: switch (suffix) {
+        null => null,
+        SpectrumFieldButton() => suffix,
+        _ => Padding(
+          padding: EdgeInsetsDirectional.only(start: part.gap),
+          child: beside(suffix),
+        ),
+      },
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          vertical: oneLine ? 0 : (part.height - part.line) / 2,
+        ),
+        child: spectrumEntry(
+          details,
+          part,
+          words,
+          hintText: widget.hintText,
+          oneLine: oneLine,
+        ),
+      ),
+    );
+  }
+}
+
+/// A field's text with the words that show while it is empty. Not exported.
+Widget spectrumEntry(
+  RawTextFieldDetails details,
+  SpectrumPart part,
+  TextStyle words, {
+  required String? hintText,
+  required bool oneLine,
+}) => Stack(
+  children: [
+    if (details.isEmpty && hintText != null)
+      Positioned.fill(
+        child: ExcludeSemantics(
+          child: Text(
+            hintText,
+            style: words.copyWith(
+              color: part.isDisabled
+                  ? part.colors.disabled
+                  : part.colors.gray[600],
+            ),
+            maxLines: oneLine ? 1 : null,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ),
+    details.editableText,
+  ],
+);
+
+/// A small button at the end of a field: it clears, shows or copies what is in
+/// it.
+///
+/// ```dart
+/// SpectrumTextField(
+///   labelText: 'Address',
+///   suffix: SpectrumFieldButton(
+///     icon: const SpectrumIcon(SpectrumIcons.copy),
+///     semanticLabel: 'Copy',
+///     onPressed: copy,
+///   ),
+/// )
+/// ```
+///
+/// {@category Inputs}
+class SpectrumFieldButton extends StatelessWidget {
+  /// A button that shows [icon].
+  const SpectrumFieldButton({
+    super.key,
+    required Widget this.icon,
+    required this.semanticLabel,
+    required this.onPressed,
+    this.isSelected,
+    this.size,
+    this.style,
+  });
+
+  /// A cross that clears the field.
+  const SpectrumFieldButton.clear({
+    super.key,
+    required this.semanticLabel,
+    required this.onPressed,
+    this.size,
+    this.style,
+  }) : icon = null,
+       isSelected = null;
+
+  /// The icon; a cross when null.
+  final Widget? icon;
+
+  /// What it does, for a screen reader.
+  final String semanticLabel;
+
+  /// Called on a press; null turns it off.
+  final VoidCallback? onPressed;
+
+  /// Whether it is on, for one that toggles; null for one that acts.
+  final bool? isSelected;
+
+  /// The size of its field; its form's when null, and medium outside one.
+  final SpectrumSize? size;
+
+  /// Its look over [SpectrumThemeData.actionButtonStyle]: the icon.
+  final SpectrumStyle? style;
+
+  @override
+  Widget build(BuildContext context) => RawButton(
+    onPressed: onPressed,
+    semanticLabel: semanticLabel,
+    semanticSelected: isSelected,
+    selected: isSelected ?? false,
+    mouseCursor: SystemMouseCursors.basic,
+    builder: (context, states, _) {
+      final part = SpectrumPart(
+        context,
+        [style, spectrumItemStyle(SpectrumTheme.of(context).actionButtonStyle)],
+        states,
+        size: SpectrumFormScope.sizeOf(context, size),
+      );
+      final ink = part.iconInk(
+        part.isDisabled ? part.colors.disabled : part.colors.body,
+      );
+      final sign = icon;
+      return SpectrumSink(
+        pressed: part.isPressed,
+        child: SpectrumSurface(
+          face: SpectrumFace(
+            radius: double.infinity,
+            focus: part.isFocused,
+            focusGap: -4,
+          ),
+          child: SizedBox.square(
+            dimension: part.height - 2,
+            child: Center(
+              child: sign == null
+                  ? SpectrumMark(
+                      switch (part.size) {
+                        SpectrumSize.xs ||
+                        SpectrumSize.s => SpectrumMarks.cross75,
+                        SpectrumSize.m => SpectrumMarks.cross100,
+                        SpectrumSize.l => SpectrumMarks.cross200,
+                        SpectrumSize.xl => SpectrumMarks.cross300,
+                      },
+                      width: part.px(switch (part.size) {
+                        SpectrumSize.l => 10,
+                        SpectrumSize.xl => 12,
+                        _ => 8,
+                      }),
+                      color: ink,
+                    )
+                  : IconTheme.merge(
+                      data: IconThemeData(
+                        color: ink,
+                        size: part.look.iconSize ?? part.line,
+                      ),
+                      child: sign,
+                    ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed));
+  }
+}

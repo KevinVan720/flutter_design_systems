@@ -1,0 +1,32 @@
+/// Flutter controls after Adobe's Spectrum 2: grey frames, white panels, black
+/// headings and one blue.
+library;
+
+export 'package:flutter/services.dart'
+    show TextCapitalization, TextInputAction, TextInputType;
+export 'package:flutter/widgets.dart';
+export 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
+
+export 'src/icons/icons.dart'
+    show SpectrumIcon, SpectrumIconData, SpectrumIcons;
+export 'src/parts/action_button.dart' hide spectrumToolBox;
+export 'src/parts/action_group.dart' hide SpectrumToolSpot;
+export 'src/parts/button.dart' hide SpectrumPending, spectrumLabel;
+export 'src/parts/checkbox_group.dart';
+export 'src/parts/choices.dart'
+    show SpectrumCheckbox, SpectrumRadio, SpectrumRadioGroup, SpectrumSwitch;
+export 'src/parts/field.dart'
+    show SpectrumField, SpectrumForm, SpectrumLabelPosition;
+export 'src/parts/progress.dart' hide SpectrumBar;
+export 'src/parts/search_field.dart';
+export 'src/parts/text_field.dart' show SpectrumFieldButton, SpectrumTextField;
+export 'src/surface/face.dart';
+export 'src/surface/surface.dart' show RenderSpectrumSurface, SpectrumSurface;
+export 'src/theme/colors.dart';
+export 'src/theme/palette.dart';
+export 'src/theme/scale.dart';
+export 'src/theme/shape.dart';
+export 'src/theme/static_color.dart';
+export 'src/theme/style.dart';
+export 'src/theme/text_theme.dart';
+export 'src/theme/theme.dart' hide SpectrumDefaults;
