@@ -3,8 +3,7 @@
 Flutter controls in black, white and grey: pills and discs, figures made of dots, page names in a slab serif that shrink
 into the bar. One accent marks the one thing that matters.
 
-The look follows the interface of Nothing OS 5. The package is independent: Nothing Technology neither made nor endorsed
-it.
+An independent Flutter look after Nothing OS 5, not affiliated with or endorsed by Nothing Technology.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Stint's Today in Nothing on a dark desktop: the running timer as a dial of fine strokes with a yellow hand, and the day's figures made of dots.">

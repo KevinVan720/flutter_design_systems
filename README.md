@@ -61,7 +61,8 @@ Twenty-nine looks are built on `ui_core`. The [demo site](https://wenkaifan0720.
 behind them, and runs [Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/), a team planner, in every look.
 
 Liquid Glass, Material Expressive and Fluent 2 are independent Flutter implementations, not affiliated with or endorsed
-by Apple, Google or Microsoft.
+by Apple, Google or Microsoft. Hyper is an independent look after HyperOS 4 and Nothing one after Nothing OS 5, not
+affiliated with or endorsed by Xiaomi or Nothing Technology.
 
 ## For design-system authors
 

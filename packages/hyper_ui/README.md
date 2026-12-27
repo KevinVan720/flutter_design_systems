@@ -39,8 +39,8 @@ Stint, a sample app, in light and dark mode:
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=assistant"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/stint/assistant_dark.webp" width="96" alt="Assistant, dark mode"></a>
 </p>
 
-The look follows Xiaomi's HyperOS as closely as public material allows. The package is independent: it is not made or
-endorsed by Xiaomi, and has none of its artwork, icons or typefaces.
+An independent Flutter look after HyperOS 4, not affiliated with or endorsed by Xiaomi. It has none of Xiaomi's artwork,
+icons or typefaces.
 
 ## Install
 
