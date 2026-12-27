@@ -6,6 +6,8 @@
   was there only at the end, and gone at once on the way out. A dialog fades evenly.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- A menu, a popover and a command list open and close in One UI's own time: 230 ms and 140 ms. They were there sooner,
+  and took as long to go as to come.
 
 ## 0.2.0
 

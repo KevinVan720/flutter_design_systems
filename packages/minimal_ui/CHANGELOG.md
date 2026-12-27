@@ -32,7 +32,6 @@
 
 - What is inside a part keeps its state as the part is pointed at, pressed and focused.
 - A data table's words go on to the next line in large text; they were cut after a few letters.
-- The hint of an empty `MinimalMultiSelect` stands whole; it was cut after a few letters.
 - The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
   are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
   grouped: 1,284. A one-time code can be typed in the reader's digits.
