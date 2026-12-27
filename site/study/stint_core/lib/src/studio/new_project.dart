@@ -112,90 +112,85 @@ class _ProjectFormState extends State<ProjectForm> {
   Widget build(BuildContext context) {
     final kit = context.kit, w = c.words, crew = widget.crew;
     const other = 'other';
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: kit.between(14),
-      children: [
-        if (isNew) ...[
+    return kit.form(context, [
+      if (isNew) ...[
+        kit.write(
+          context,
+          label: w.name,
+          hint: w.projectNameHint,
+          autofocus: true,
+          error: sent ? _nameError : null,
+          onChanged: (v) => setState(() => name = v),
+        ),
+        kit.choose<String>(
+          context,
+          label: w.client,
+          hint: w.choose,
+          value: otherClient ? other : client,
+          error: sent && !otherClient ? _clientError : null,
+          options: [
+            for (final own in c.clients) (own.id, c.clientName(own.id)),
+            (other, w.newClient),
+          ],
+          onChanged: (v) => setState(() {
+            otherClient = v == other;
+            client = otherClient ? null : v;
+          }),
+        ),
+        if (otherClient)
           kit.write(
             context,
-            label: w.name,
-            hint: w.projectNameHint,
-            autofocus: true,
-            error: sent ? _nameError : null,
-            onChanged: (v) => setState(() => name = v),
+            label: w.newClientName,
+            error: sent ? _clientError : null,
+            onChanged: (v) => setState(() => newClient = v),
           ),
-          kit.choose<String>(
-            context,
-            label: w.client,
-            hint: w.choose,
-            value: otherClient ? other : client,
-            error: sent && !otherClient ? _clientError : null,
-            options: [
-              for (final own in c.clients) (own.id, c.clientName(own.id)),
-              (other, w.newClient),
-            ],
-            onChanged: (v) => setState(() {
-              otherClient = v == other;
-              client = otherClient ? null : v;
-            }),
-          ),
-          if (otherClient)
-            kit.write(
-              context,
-              label: w.newClientName,
-              error: sent ? _clientError : null,
-              onChanged: (v) => setState(() => newClient = v),
-            ),
-        ],
-        kit.dates(
-          context,
-          label: w.dates,
-          value: dates,
-          first: isNew ? DateTime(2026, 11) : DateTime(2026),
-          last: DateTime(2027, 12, 31),
-          onChanged: (v) => setState(() => dates = v),
-        ),
-        kit.write(
-          context,
-          label: w.budget,
-          controller: budgetText,
-          unit: w.hoursUnit,
-          error: sent ? _budgetError : null,
-          onChanged: (_) => setState(() {}),
-        ),
-        kit.chooseSeveral<String>(
-          context,
-          label: w.whoIsOnIt,
-          hint: w.whoIsOnItHint,
-          values: members,
-          options: [for (final id in everybody) (id, c.personName(id))],
-          onChanged: (v) => setState(() => members = v),
-        ),
-        kit.write(
-          context,
-          label: w.brief,
-          controller: briefText,
-          hint: w.briefHint,
-          lines: 2,
-          most: 5,
-          onChanged: (v) => brief = v,
-        ),
-        if (isNew)
-          kit.toggle(
-            context,
-            label: w.letDraft(crew.shortName('pin')),
-            note: w.letDraftHelp,
-            value: plan,
-            onChanged: (v) => setState(() => plan = v),
-          ),
-        kit.ways(
-          context,
-          other: (w.cancel, () => Navigator.pop(context)),
-          main: isNew ? (w.createProject, _create) : (w.save, _save),
-        ),
       ],
-    );
+      kit.dates(
+        context,
+        label: w.dates,
+        value: dates,
+        first: isNew ? DateTime(2026, 11) : DateTime(2026),
+        last: DateTime(2027, 12, 31),
+        onChanged: (v) => setState(() => dates = v),
+      ),
+      kit.write(
+        context,
+        label: w.budget,
+        controller: budgetText,
+        unit: w.hoursUnit,
+        error: sent ? _budgetError : null,
+        onChanged: (_) => setState(() {}),
+      ),
+      kit.chooseSeveral<String>(
+        context,
+        label: w.whoIsOnIt,
+        hint: w.whoIsOnItHint,
+        values: members,
+        options: [for (final id in everybody) (id, c.personName(id))],
+        onChanged: (v) => setState(() => members = v),
+      ),
+      kit.write(
+        context,
+        label: w.brief,
+        controller: briefText,
+        hint: w.briefHint,
+        lines: 2,
+        most: 5,
+        onChanged: (v) => brief = v,
+      ),
+      if (isNew)
+        kit.toggle(
+          context,
+          label: w.letDraft(crew.shortName('pin')),
+          note: w.letDraftHelp,
+          value: plan,
+          onChanged: (v) => setState(() => plan = v),
+        ),
+      kit.ways(
+        context,
+        other: (w.cancel, () => Navigator.pop(context)),
+        main: isNew ? (w.createProject, _create) : (w.save, _save),
+      ),
+    ]);
   }
 }

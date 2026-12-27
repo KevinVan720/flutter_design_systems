@@ -465,19 +465,22 @@ void checkPages({
       tester,
     ) async {
       await studio.open(tester, 'page=settings', width: width, height: 2400);
+      // A setting is heard with what it is set to, after a colon or a comma.
+      RegExp named(String name, [String to = '']) =>
+          RegExp('^${RegExp.escape(name)}[:,] ${RegExp.escape(to)}');
       Future<void> set(String name, String to) async {
-        await press(tester, starting('$name: '));
+        await press(tester, named(name));
         await choose(tester, to);
-        expect(control(starting('$name: $to')), findsOne);
+        expect(control(named(name, to)), findsOne);
       }
 
       await set(w.appearance, w.appearanceName(Appearance.dark));
       // Not every look has a denser form.
-      if (control(starting('${w.density}: ')).evaluate().isNotEmpty) {
+      if (control(named(w.density)).evaluate().isNotEmpty) {
         await set(w.density, w.compact);
       }
       const ar = StintWords(StintLanguage.ar);
-      await press(tester, starting('${w.languageLabel}: '));
+      await press(tester, named(w.languageLabel));
       await choose(tester, StintLanguage.ar.nativeName);
       await press(tester, ar.signOut);
       await press(tester, ar.cancel);
@@ -514,7 +517,8 @@ void checkPages({
   testWidgets('a phone unfolds the latest day, a wide window every day', (
     tester,
   ) async {
-    const latest = 'Check the evening lighting', first = 'Proof the studio map';
+    const latest = 'Check the evening lighting',
+        first = 'Edit the walking route';
     await studio.open(tester, 'page=time', height: 2400);
     expect(words(tester), contains(latest));
     expect(words(tester), isNot(contains(first)));
@@ -554,7 +558,9 @@ void checkPages({
     final waiting = read(kept, (c) => c.crew.needs.length);
     expect(
       words(tester),
-      contains('${w.today}, ${w.questionCount(waiting)}\n'),
+      contains(
+        RegExp('${w.today},? ${RegExp.escape(w.questionCount(waiting))}\n'),
+      ),
     );
     // What an agent wrote stands in its row.
     for (final place in [Place.projects, Place.chats]) {

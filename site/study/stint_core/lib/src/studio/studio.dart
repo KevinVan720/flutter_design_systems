@@ -76,10 +76,13 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
   /// The stage Tasks shows on a phone.
   Stage stage = Stage.todo;
 
+  /// The questions Today shows; a look may let Maya put one off.
+  List<Need> get needs => crew.needs;
+
   /// How much in [place] waits for Maya herself: the questions on Today, and
   /// what people wrote to her. An agent's news stands in its row.
   int waitingIn(Place place) => switch (place) {
-    Place.today => crew.needs.length,
+    Place.today => needs.length,
     Place.chats => crew.chats.fold(
       0,
       (sum, talk) => switch (talk.last?.who) {
