@@ -15,6 +15,7 @@ void main() {
     ),
     loadFonts: ledgerLoadFonts,
     parts: {
+      'one-time code': () => const LedgerCodeField(labelText: 'Code'),
       'avatar stack': () => const LedgerAvatarStack(
         names: [
           'Ana Diaz',
