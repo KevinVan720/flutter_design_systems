@@ -475,6 +475,10 @@ abstract class StudioKit {
     required Widget? side,
   }) => page(side == null ? body : together(body, side));
 
+  /// Whether a phone has the button for what can be begun beside its bar, on every
+  /// page. The head of a page then has none of its own.
+  bool get newBesideBar => false;
+
   /// Whether what a chat is about stands beside its talk where there is room, as
   /// a project's does, rather than in a view of its own.
   bool get chatsHaveSide => false;

@@ -39,7 +39,8 @@ class ChatList extends StatelessWidget {
       context,
       title: w.nameOf(Place.chats),
       acts: [
-        kit.signButton(context, StudioSign.write, w.newChat, host.newChat),
+        if (!(context.isPhone && kit.newBesideBar))
+          kit.signButton(context, StudioSign.write, w.newChat, host.newChat),
         ?host.searchAct,
       ],
       body: Measured(

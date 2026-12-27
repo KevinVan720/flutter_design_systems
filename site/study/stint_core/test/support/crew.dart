@@ -257,7 +257,7 @@ void checkCrew({
     ) async {
       final kept = await studio.open(tester, 'page=tasks', width: width);
       final before = kept.snapshot.tasks.length;
-      await press(tester, w.newTask);
+      await beginTask(tester, w);
       await write(tester, w.title, 'Hang the guide proofs');
       await tester.binding.handlePopRoute();
       await settle(tester);
