@@ -103,7 +103,7 @@ class _RunningTask extends StatelessWidget {
             textDirection: TextDirection.ltr,
             style: t.textTheme.display.copyWith(
               fontSize: small
-                  ? 22
+                  ? 24
                   : phone
                   ? 52
                   : 62,
@@ -149,10 +149,7 @@ class _RunningTask extends StatelessWidget {
                     name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: t.textTheme.secondary.copyWith(
-                      fontSize: 12.5,
-                      height: 17 / 12.5,
-                    ),
+                    style: _small(t),
                   ),
                   elapsed,
                 ],
@@ -182,7 +179,7 @@ class _RunningTask extends StatelessWidget {
       ),
     ];
     return GlossCard(
-      padding: EdgeInsets.all(phone ? 18 : 22),
+      padding: const EdgeInsets.all(_Well.inset),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -267,6 +264,9 @@ class _RunningTask extends StatelessWidget {
   }
 }
 
+/// What the marks of today's lists take: the words after them begin on one line.
+const _markWidth = 28.0;
+
 /// Everybody at work now, people and agents, a line each. A press opens the task.
 class _AtWork extends StatelessWidget {
   const _AtWork();
@@ -278,7 +278,7 @@ class _AtWork extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GlossSectionHeader(child: Text(w.atWorkNow)),
+        _Head(w.atWorkNow),
         _Well(
           child: GlossAnimatedRows<AtWork>(
             items: crew.atWork,
@@ -293,7 +293,9 @@ class _AtWork extends StatelessWidget {
                 children: [
                   if (now.who != crew.atWork.firstOrNull?.who) const _Seam(),
                   _Line(
-                    leading: ExcludeSemantics(child: _Face(now.who, size: 34)),
+                    leading: ExcludeSemantics(
+                      child: _Face(now.who, size: _markWidth),
+                    ),
                     onPressed: () => context.host.open(task),
                     words: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -6,6 +6,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_gloss/design/theme.dart';
 import 'package:stint_gloss/fonts.dart';
 import 'package:stint_gloss/stint_gloss.dart';
+import 'package:ui_core/ui_core.dart' show RawButton;
 
 import '../../stint_core/test/support/screen.dart';
 
@@ -119,6 +120,70 @@ void main() {
       expect(listed.first.right, lessThan(244), reason: name);
     }
   });
+
+  for (final width in [834.0, 1024.0, 1440.0, 1920.0, 2560.0]) {
+    for (final more in ['', '&lang=ar', '&scale=1.5', '&scale=2']) {
+      testWidgets('the bar at ${width.round()}$more: the name, the search in '
+          'the middle, every key at the end', (tester) async {
+        await studio.open(tester, 'page=today$more', width: width);
+        final rtl = more == '&lang=ar';
+        final w = StintWords(rtl ? StintLanguage.ar : StintLanguage.en);
+        // From the start of the line, whichever way it runs.
+        Rect at(Finder of) {
+          final r = tester.getRect(of);
+          return rtl
+              ? Rect.fromLTRB(width - r.right, r.top, width - r.left, r.bottom)
+              : r;
+        }
+
+        Rect? named(String name) => [
+          for (final e in find.text(name).evaluate())
+            if (tester.getRect(find.byWidget(e.widget)).bottom < 100)
+              at(find.byWidget(e.widget)),
+        ].firstOrNull;
+
+        final name = at(find.text('Stint'));
+        final search = named(w.searchOrAsk)!;
+        final places = [
+          for (final place in Place.values) ?named(w.nameOf(place)),
+        ]..sort((a, b) => a.left.compareTo(b.left));
+        final add = named(w.startNew)!;
+        expect(name.left, closeTo(22, .5));
+        // Nothing touches what is beside it, the name first and New last.
+        final line = [
+          name,
+          if (width > 834) search,
+          ...places,
+          if (width == 834) search,
+          add,
+        ];
+        for (final (i, part) in line.indexed.skip(1)) {
+          expect(part.left - line[i - 1].right, greaterThan(6));
+        }
+        // New stands a little apart from the places.
+        if (width > 834) {
+          expect(
+            add.center.dx - places.last.center.dx,
+            greaterThan(
+              places.last.center.dx - places[places.length - 2].center.dx + 10,
+            ),
+          );
+          final field = tester.getRect(
+            find
+                .ancestor(
+                  of: find.text(w.searchOrAsk).first,
+                  matching: find.byType(RawButton),
+                )
+                .first,
+          );
+          expect(field.center.dx, closeTo(width / 2, 1));
+          expect(field.width, inInclusiveRange(200, 600));
+          expect(field.center.dy, closeTo(name.center.dy, 1.5));
+        }
+        fits(tester, 'the bar');
+      });
+    }
+  }
 
   testWidgets('a task of the list slides out beside it', (tester) async {
     await studio.open(tester, 'page=tasks&layout=list', width: 1440);

@@ -123,7 +123,7 @@ class _Page extends StatelessWidget {
   /// the end of the line.
   List<Widget> _head(BuildContext context) {
     final t = context.glossTheme;
-    final name = t.textTheme.headline.copyWith(fontSize: 26, height: 32 / 26);
+    final name = t.textTheme.headline;
     return [
       if (back case final back?)
         context.kit.signButton(
@@ -139,10 +139,7 @@ class _Page extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (facts case final facts?)
-                Text(
-                  facts,
-                  style: t.textTheme.secondary.copyWith(height: 18 / 13.5),
-                ),
+                Text(facts, style: t.textTheme.secondary),
               Semantics(
                 header: true,
                 // One word is set smaller rather than broken.
@@ -286,11 +283,7 @@ class _Strip extends StatelessWidget {
                               header: true,
                               child: StintTitle(
                                 title,
-                                style: t.textTheme.title.copyWith(
-                                  color: t.colors.text,
-                                  fontSize: 19,
-                                  height: 24 / 19,
-                                ),
+                                style: t.textTheme.title,
                               ),
                             ),
                             if (facts case final facts?)
@@ -298,11 +291,7 @@ class _Strip extends StatelessWidget {
                                 facts,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: t.textTheme.secondary.copyWith(
-                                  fontSize: 13,
-
-                                  color: t.colors.textSecondary,
-                                ),
+                                style: _small(t),
                               ),
                           ],
                         ),

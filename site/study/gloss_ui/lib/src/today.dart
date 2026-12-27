@@ -82,14 +82,13 @@ class _Plan extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GlossSectionHeader(
+        _Head(
+          w.todaysPlan,
           trailing: tasks.isEmpty
               ? null
               : Text(
                   w.progress(tasks.where((t) => t.done).length, tasks.length),
-                  style: context.kit.text(context).small,
                 ),
-          child: Text(w.todaysPlan),
         ),
         _Well(
           child: tasks.isEmpty
@@ -179,12 +178,18 @@ class _PlanLine extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: _Line.reach,
-              vertical: 8,
+              vertical: 10,
             ),
             child: Row(
               spacing: GlossSpacing.medium,
               children: [
-                _Box(ticked: task.done, states: states),
+                SizedBox(
+                  width: _markWidth,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _Box(ticked: task.done, states: states),
+                  ),
+                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

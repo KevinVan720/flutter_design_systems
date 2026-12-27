@@ -91,7 +91,7 @@ class _WeekTubes extends StatelessWidget {
     final week = c.week, total = c.totalMinutes(week);
     final target = c.settings.weekTarget;
     return GlossCard(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(_Well.inset),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -103,8 +103,6 @@ class _WeekTubes extends StatelessWidget {
                 StintTitle(
                   w.duration(total),
                   style: t.textTheme.display.copyWith(
-                    fontSize: 38,
-                    height: 46 / 38,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -157,10 +155,7 @@ class _DayTubes extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.glossTheme, c = t.colors, w = context.words;
     final most = math.max(1, minutes.fold(0, math.max));
-    final small = t.textTheme.secondary.copyWith(
-      fontSize: 12.5,
-      height: 17 / 12.5,
-    );
+    final small = _small(t);
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -184,7 +179,7 @@ class _DayTubes extends StatelessWidget {
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            padding: const EdgeInsets.symmetric(horizontal: 1),
                             child: Text(
                               minutes[i] == 0 ? '' : w.duration(minutes[i]),
                               style: small.copyWith(

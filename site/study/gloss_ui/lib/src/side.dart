@@ -18,6 +18,33 @@ class _PlaceKey extends StatelessWidget {
   final int waits;
   final bool phone;
 
+  static const _round = 36.0, _mostGrown = 1.3;
+
+  static TextStyle _word(GlossThemeData t, {required bool open}) => _set(
+    t.textTheme.caption.copyWith(
+      height: 16 / 13,
+      letterSpacing: 0,
+      color: open ? t.colors.jadeText : t.colors.text,
+    ),
+    open ? FontWeight.w600 : FontWeight.w500,
+  );
+
+  /// How wide the key [name] is, its sign or its word.
+  static double widthOf(BuildContext context, String name) => math.max(
+    _round,
+    (TextPainter.computeWidth(
+              text: TextSpan(
+                text: name,
+                style: _word(context.glossTheme, open: true),
+              ),
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context)
+                  .clamp(maxScaleFactor: _mostGrown),
+            ) +
+            1)
+        .ceilToDouble(),
+  );
+
   @override
   Widget build(BuildContext context) {
     final t = context.glossTheme, c = t.colors;
@@ -26,7 +53,7 @@ class _PlaceKey extends StatelessWidget {
         ? GlossSurfaceDecoration.gel(c, radius: 18)
         : GlossSurfaceDecoration.pearl(c, radius: 18);
     return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: 1.3,
+      maxScaleFactor: _mostGrown,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
@@ -36,7 +63,7 @@ class _PlaceKey extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               SizedBox.square(
-                dimension: 36,
+                dimension: _round,
                 child: AnimatedGlossSurface(
                   decoration: _lit(
                     c,
@@ -58,15 +85,7 @@ class _PlaceKey extends StatelessWidget {
           StintTitle(
             name,
             alignment: Alignment.center,
-            style: _set(
-              t.textTheme.caption.copyWith(
-                fontSize: 12,
-                height: 15 / 12,
-                letterSpacing: 0,
-                color: open ? c.jadeText : c.text,
-              ),
-              open ? FontWeight.w600 : FontWeight.w500,
-            ),
+            style: _word(t, open: open),
           ),
         ],
       ),
@@ -99,13 +118,18 @@ class _PhoneBar extends StatelessWidget {
   );
 }
 
-/// The toolbar over the whole window: the app's name, its places on round keys,
-/// and at the end what begins something new and the search.
+/// The toolbar over the whole window: the app's name at its start, the search in
+/// the middle of the window, and at its end the places on round keys, what begins
+/// something new a little apart from them.
 class _Toolbar extends StatelessWidget {
   const _Toolbar({required this.beside});
 
   /// Whether the source list stands under it, with the projects and the chats.
   final bool beside;
+
+  /// What it leaves free at both ends, to the name and to the last key.
+  static const _edge = 22.0;
+  static const _apart = 18.0;
 
   @override
   Widget build(BuildContext context) {
@@ -114,60 +138,94 @@ class _Toolbar extends StatelessWidget {
     final places = beside
         ? const [Place.today, Place.tasks, Place.time]
         : [...Place.tabs, Place.settings];
+    final last = w.startNew;
+    double wide(String name) => _ToolKey.widthOf(context, name);
+    // A key's slot is wider than its sign or its word.
+    final keysEnd = _edge - (wide(last) - _PlaceKey.widthOf(context, last)) / 2;
+    final keysWidth =
+        places.fold(0.0, (sum, place) => sum + wide(w.nameOf(place))) +
+        _apart +
+        wide(last) +
+        keysEnd;
+    final name = MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.4,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(start: _edge),
+        child: StintTitle('Stint', style: t.textTheme.headline),
+      ),
+    );
+    Widget keys({required bool search}) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final place in places)
+          () {
+            final waits = host.waitingIn(place);
+            return _ToolKey(
+              sign: signOfPlace(place),
+              name: w.nameOf(place),
+              open: c.place == place,
+              waits: waits,
+              spoken: waits > 0 ? host.waitingWords(place) : null,
+              onPressed: () => host.go(place),
+            );
+          }(),
+        const SizedBox(width: _apart),
+        if (search)
+          KeyedSubtree(
+            key: host.commandSpot,
+            child: _ToolKey(
+              sign: null,
+              name: w.searchOrAsk,
+              onPressed: host.openSearch,
+            ),
+          ),
+        Builder(
+          builder: (anchor) => _ToolKey(
+            sign: StudioSign.add,
+            name: last,
+            onPressed: () => host.startNew(anchor),
+          ),
+        ),
+        SizedBox(width: math.max(0, keysEnd)),
+      ],
+    );
     return GlossBar(
       child: SafeArea(
         bottom: false,
         child: FocusTraversalGroup(
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(0, 8, 14, 8),
-            child: Row(
-              children: [
-                if (beside)
-                  SizedBox(
-                    width: _SourceList.widthIn(context),
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 22),
-                      child: StintTitle('Stint', style: t.textTheme.headline),
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                // As wide as the keys let it be in the middle of the window; where
+                // its words have no room it is a key among them.
+                final room = box.maxWidth - 2 * (keysWidth + 20);
+                final search = math.min(400 * _grown(context), room);
+                if (search < _SearchKey.leastWidth(context)) {
+                  return Row(
+                    children: [
+                      Expanded(child: name),
+                      keys(search: true),
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: name),
+                    SizedBox(
+                      key: host.commandSpot,
+                      width: search,
+                      child: const _SearchKey(),
                     ),
-                  )
-                else
-                  const SizedBox(width: 10),
-                const SizedBox(width: 14),
-                for (final place in places)
-                  () {
-                    final waits = host.waitingIn(place);
-                    return _ToolKey(
-                      sign: signOfPlace(place),
-                      name: w.nameOf(place),
-                      open: c.place == place,
-                      waits: waits,
-                      spoken: waits > 0 ? host.waitingWords(place) : null,
-                      onPressed: () => host.go(place),
-                    );
-                  }(),
-                const Spacer(),
-                Builder(
-                  builder: (anchor) => _ToolKey(
-                    sign: StudioSign.add,
-                    name: w.startNew,
-                    onPressed: () => host.startNew(anchor),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                KeyedSubtree(
-                  key: host.commandSpot,
-                  child: beside
-                      ? SizedBox(
-                          width: 248 * _grown(context),
-                          child: const _SearchKey(),
-                        )
-                      : _ToolKey(
-                          sign: null,
-                          name: w.searchOrAsk,
-                          onPressed: host.openSearch,
-                        ),
-                ),
-              ],
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: keys(search: false),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ),
@@ -185,6 +243,12 @@ class _ToolKey extends StatelessWidget {
     this.spoken,
     required this.onPressed,
   });
+
+  static const _free = 6.0;
+
+  /// How wide the slot of the key [name] is.
+  static double widthOf(BuildContext context, String name) =>
+      math.max(68, _PlaceKey.widthOf(context, name) + 2 * _free);
 
   /// The glass when null.
   final StudioSign? sign;
@@ -205,56 +269,77 @@ class _ToolKey extends StatelessWidget {
     semanticLabel: open == null
         ? spoken ?? name
         : [name, ?spoken].join(context.words.listSeparator),
-    builder: (context, states, _) => ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 68),
+    builder: (context, states, _) => SizedBox(
+      width: widthOf(context, name),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
+        padding: const EdgeInsets.symmetric(horizontal: _free),
         child: _PlaceKey(sign, name, states: states, waits: waits),
       ),
     ),
   );
 }
 
-/// The field that opens Search, a pill at the toolbar's end.
+/// The field that opens Search, a pill in the middle of the toolbar.
 class _SearchKey extends StatelessWidget {
   const _SearchKey();
+
+  // Its glass and what it leaves free.
+  static const _taken = 13 + 17 + 9 + 13.0;
+
+  static TextStyle _hint(GlossThemeData t) =>
+      t.textTheme.body.copyWith(color: t.colors.textSecondary);
+
+  /// The least it takes to say its words.
+  static double leastWidth(BuildContext context) =>
+      _taken +
+      widestOf(
+        context,
+        [context.words.searchOrAsk],
+        _hint(context.glossTheme),
+        least: 0,
+      );
 
   @override
   Widget build(BuildContext context) {
     final t = context.glossTheme, w = context.words;
     final keys = stintShortcut(context, LogicalKeyboardKey.keyK);
+    final hint = _hint(t);
+    final both =
+        leastWidth(context) + 9 + widestOf(context, [keys], hint, least: 0);
     return RawButton(
       onPressed: context.device.openSearch,
       semanticLabel: '${w.searchOrAsk}${w.dot}$keys',
       excludeSemantics: true,
-      builder: (context, states, _) => AnimatedGlossSurface(
-        decoration: _lit(
-          t.colors,
-          GlossSurfaceDecoration.well(t.colors, radius: 18),
-          states,
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 36),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
-            child: Row(
-              spacing: 9,
-              children: [
-                Icon(
-                  LucideIcons.search,
-                  size: 17,
-                  color: t.colors.textSecondary,
-                ),
-                Expanded(
-                  child: Text(
-                    w.searchOrAsk,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.textTheme.secondary.copyWith(fontSize: 14.5),
+      builder: (context, states, _) => LayoutBuilder(
+        builder: (context, box) => AnimatedGlossSurface(
+          decoration: _lit(
+            t.colors,
+            GlossSurfaceDecoration.well(t.colors, radius: 18),
+            states,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 36),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
+              child: Row(
+                spacing: 9,
+                children: [
+                  Icon(
+                    LucideIcons.search,
+                    size: 17,
+                    color: t.colors.textSecondary,
                   ),
-                ),
-                Text(keys, style: t.textTheme.secondary),
-              ],
+                  Expanded(
+                    child: Text(
+                      w.searchOrAsk,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: hint,
+                    ),
+                  ),
+                  if (box.maxWidth >= both) Text(keys, style: hint),
+                ],
+              ),
             ),
           ),
         ),
@@ -265,7 +350,7 @@ class _SearchKey extends StatelessWidget {
 
 /// How much wider what holds words beside a page is with larger text.
 double _grown(BuildContext context) =>
-    MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.4);
+    MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5);
 
 /// The source list beside every page of a wide window: the projects, the chats,
 /// and at its foot the task that runs.
@@ -449,10 +534,7 @@ class _Source extends StatelessWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: _name(t).copyWith(
-                      fontSize: 14.5,
-                      color: selected ? c.onJade : null,
-                    ),
+                    style: _name(t).copyWith(color: selected ? c.onJade : null),
                   ),
                 ),
                 if (marked)

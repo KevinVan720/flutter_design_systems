@@ -1,20 +1,42 @@
 part of '../stint_gloss.dart';
 
+/// The sizes of the words, from Gloss's own scale; nothing on a page is outside them.
+///
+/// The clock 62, 52 on a phone; a figure 32; a page's title 24, 18 on a phone; the
+/// name of a thing 18; a row, a key, a field and running words 15; the line under a
+/// name 14; what is small, and the head over a list with its count, 13.
+///
+/// A round key is as high as the keys and the fields it stands beside.
+GlossThemeData _sized(GlossThemeData theme) {
+  final type = theme.textTheme;
+  return theme.copyWith(
+    textTheme: type.copyWith(
+      label: type.label.copyWith(fontSize: 15, height: 20 / 15),
+      body: type.body.copyWith(fontSize: 15, height: 22 / 15),
+    ),
+    iconButtonStyle: GlossIconButton.styleFrom(
+      fixedSize: Size.square(theme.controlHeight),
+    ),
+  );
+}
+
+/// What is small: a date, a count, the words of a chart.
+TextStyle _small(GlossThemeData t) => t.textTheme.secondary.copyWith(
+  fontSize: 13,
+  height: 18 / 13,
+  fontFeatures: const [FontFeature.tabularFigures()],
+);
+
 /// [style] in another weight: the face carries its weight as an axis too.
 TextStyle _set(TextStyle style, FontWeight weight) =>
     style.copyWith(fontWeight: weight, fontVariations: glossWeightAxis(weight));
 
 /// A line of text that names something: a row's first words.
-TextStyle _name(GlossThemeData t) => _set(
-  t.textTheme.label.copyWith(fontSize: 15, height: 20 / 15),
-  FontWeight.w500,
-);
+TextStyle _name(GlossThemeData t) => _set(t.textTheme.label, FontWeight.w500);
 
 /// Figures in the running text's own face, all of one width.
 TextStyle _figure(GlossThemeData t, {bool strong = false}) => _set(
   t.textTheme.label.copyWith(
-    fontSize: 15,
-    height: 20 / 15,
     fontFeatures: const [FontFeature.tabularFigures()],
   ),
   strong ? FontWeight.w600 : FontWeight.w400,
@@ -102,8 +124,8 @@ class _Bead extends StatelessWidget {
               child: Text(
                 context.words.number(count),
                 style: _figure(t, strong: true).copyWith(
-                  fontSize: 12,
-                  height: 18 / 12,
+                  fontSize: 13,
+                  height: 18 / 13,
                   color: on ?? c.onDanger,
                 ),
               ),
@@ -214,7 +236,10 @@ class _ProjectMark extends StatelessWidget {
     );
     return ExcludeSemantics(
       child: small
-          ? SizedBox(width: 24, child: Center(child: sign))
+          ? SizedBox(
+              width: _markWidth,
+              child: Center(child: sign),
+            )
           : SizedBox.square(
               dimension: 40,
               child: GlossSurface(
@@ -319,6 +344,35 @@ class _Line extends StatelessWidget {
             ),
     );
   }
+}
+
+/// What stands over a well or cards: its name, and at the end of the line a count or
+/// a sum in the same size, over the end of what is under it.
+class _Head extends StatelessWidget {
+  const _Head(this.title, {this.trailing});
+
+  final String title;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => GlossSectionHeader(
+    trailing: switch (trailing) {
+      null => null,
+      final trailing => Padding(
+        padding: const EdgeInsetsDirectional.only(
+          end: _Well.inset - GlossSpacing.tight,
+        ),
+        child: trailing is Text && trailing.data != null
+            ? Text(
+                trailing.data!,
+                semanticsLabel: trailing.semanticsLabel,
+                style: _small(context.glossTheme),
+              )
+            : trailing,
+      ),
+    },
+    child: Text(title),
+  );
 }
 
 /// [rows] under each other in a well, an engraved line between two.
@@ -458,7 +512,7 @@ class _Well extends StatelessWidget {
   final double vertical;
   final Widget child;
 
-  static const inset = 14.0;
+  static const inset = 16.0;
 
   @override
   Widget build(BuildContext context) => GlossSurface(
@@ -582,7 +636,7 @@ class _HoursTable extends StatelessWidget {
       Text(
         text,
         textAlign: end ? TextAlign.end : TextAlign.start,
-        style: t.textTheme.secondary.copyWith(fontSize: 13),
+        style: _small(t),
       ),
       end: end,
     );
@@ -694,7 +748,7 @@ class _Pick<T> extends StatelessWidget {
             states,
             chosen: anchor.isOpen,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: 6,

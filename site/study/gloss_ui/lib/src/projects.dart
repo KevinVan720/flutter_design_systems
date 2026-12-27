@@ -168,13 +168,13 @@ class _Project extends StatelessWidget {
         role: RawButtonRole.link,
         onPressed: () => context.host.openRoom(id),
         builder: (context, states, _) => GlossCard(
-          padding: const EdgeInsets.all(6),
+          padding: const EdgeInsets.all(4),
           child: _RowFace(
             states,
             child: Padding(
               padding: flat
                   ? const EdgeInsets.all(12)
-                  : const EdgeInsets.fromLTRB(16, 16, 16, 14),
+                  : const EdgeInsets.fromLTRB(12, 14, 12, 12),
               child: flat
                   ? Row(
                       spacing: 18,

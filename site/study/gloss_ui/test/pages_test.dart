@@ -3,8 +3,27 @@ import 'package:stint_gloss/stint_gloss.dart';
 
 import '../../stint_core/test/support/pages.dart';
 
+// A key of the bar has its word under it. It is measured down its middle, which
+// in some words is a gap between two letters.
+const _word = 'the word under a key is measured with it in some keys only';
+
 void main() => checkPages(
   app: (launch, repository) =>
       StintGloss(launch: launch, repository: repository),
   loadFonts: loadGlossSiteFonts,
+  sizesUnless: const {
+    '"Settings" is 38 high': _word,
+    '"Settings" of 38': _word,
+    '"Tasks" is 55 high': _word,
+    '"Tasks" of 55': _word,
+    '("Close") and':
+        "a notice's Close is a sign without a key round it: what is "
+        'measured is the notice',
+    '"The new names stay" stands -19':
+        'the notice stands in the middle with its Close, which is no word',
+    '70.5 ("2 waiting for you")':
+        'the bead on the corner of a folder is measured with the folder',
+    'cards begin at 32 ("Thu,':
+        'the arrow before a day is measured, and it turns when the day opens',
+  },
 );

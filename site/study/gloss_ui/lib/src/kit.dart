@@ -46,13 +46,16 @@ const _signs = {
 class _GlossKit extends StudioKit {
   const _GlossKit();
 
-  /// A key beside words rather than under a page.
+  /// A key beside words: as high as every other, with less beside its own.
   static const small = GlossStyle(
-    minimumSize: WidgetStatePropertyAll(Size(0, 38)),
     padding: WidgetStatePropertyAll(
       EdgeInsets.symmetric(horizontal: 15, vertical: 6),
     ),
   );
+
+  /// Words on the page stand over the words in the wells and the cards.
+  @override
+  double get bare => _Well.inset;
 
   @override
   bool get columnsAtStart => true;
@@ -69,16 +72,12 @@ class _GlossKit extends StudioKit {
       title: type.headline.copyWith(
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
-      name: type.title,
+      name: _set(type.label, FontWeight.w600),
       row: _name(t),
-      body: type.body.copyWith(fontSize: 15, height: 22 / 15),
-      reading: type.body.copyWith(fontSize: 15, height: 23 / 15),
+      body: type.body,
+      reading: type.body,
       quiet: type.secondary,
-      small: type.secondary.copyWith(
-        fontSize: 13,
-        height: 18 / 13,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
+      small: _small(t),
       heading: _set(_name(t), FontWeight.w600),
       faint: c.textSecondary,
       good: c.jadeText,
@@ -106,6 +105,9 @@ class _GlossKit extends StudioKit {
   @override
   Widget face(BuildContext context, String who, {double size = 36}) =>
       _Face(who, size: size);
+
+  @override
+  double get faceOverMarks => _markWidth;
 
   @override
   Widget projectMark(
@@ -140,7 +142,7 @@ class _GlossKit extends StudioKit {
   Widget count(BuildContext context, int value) => GlossCounter(
     value: value,
     format: (value) => context.words.number(value.toInt()),
-    textStyle: _figure(context.glossTheme, strong: true),
+    textStyle: _small(context.glossTheme),
   );
 
   // A page.
@@ -250,8 +252,8 @@ class _GlossKit extends StudioKit {
     String? project,
   }) => GlossCard(
     padding: kind == StudioCard.picked
-        ? const EdgeInsets.symmetric(horizontal: 18, vertical: 8)
-        : const EdgeInsets.all(18),
+        ? const EdgeInsets.symmetric(horizontal: _Well.inset, vertical: 8)
+        : const EdgeInsets.all(_Well.inset),
     child: child,
   );
 
@@ -265,7 +267,7 @@ class _GlossKit extends StudioKit {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisSize: MainAxisSize.min,
     children: [
-      GlossSectionHeader(trailing: trailing, child: Text(title)),
+      _Head(title, trailing: trailing),
       if (_OnPage.of(context)) child else _Well(vertical: 8, child: child),
     ],
   );
@@ -280,13 +282,7 @@ class _GlossKit extends StudioKit {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisSize: MainAxisSize.min,
     children: [
-      if (title != null)
-        GlossSectionHeader(
-          trailing: aside == null
-              ? null
-              : Text(aside, style: text(context).small),
-          child: Text(title),
-        ),
+      if (title != null) _Head(title, trailing: stintText(aside)),
       _Rows(rows),
     ],
   );
@@ -317,7 +313,6 @@ class _GlossKit extends StudioKit {
       words: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 1,
         children: [
           Text(
             title,
@@ -354,7 +349,7 @@ class _GlossKit extends StudioKit {
     required bool last,
   }) => Padding(
     padding: EdgeInsets.only(top: first ? 0 : 14),
-    child: GlossCard(padding: const EdgeInsets.all(18), child: child),
+    child: GlossCard(padding: const EdgeInsets.all(_Well.inset), child: child),
   );
 
   /// The icon of who asks, the question in bold, and under it what one can answer.
@@ -373,7 +368,7 @@ class _GlossKit extends StudioKit {
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 14,
+          spacing: _gap,
           children: [
             _Face(who, size: _icon),
             Expanded(
@@ -394,7 +389,7 @@ class _GlossKit extends StudioKit {
         const SizedBox(height: 14),
         Padding(
           padding: EdgeInsetsDirectional.only(
-            start: context.isPhone ? 0 : _icon + 14,
+            start: context.isPhone ? 0 : _icon + _gap,
           ),
           child: body,
         ),
@@ -402,7 +397,8 @@ class _GlossKit extends StudioKit {
     );
   }
 
-  static const _icon = 46.0;
+  // As the marks in what it asks about: the words of both begin on one line.
+  static const _icon = 40.0, _gap = 10.0;
 
   @override
   Widget well(
@@ -539,9 +535,15 @@ class _GlossKit extends StudioKit {
       // Its words stand on the line of what is over them.
       StudioAct.quiet => GlossButton.text(
         icon: sign,
-        style: const GlossStyle(
-          minimumSize: WidgetStatePropertyAll(Size(0, 40)),
-          padding: WidgetStatePropertyAll(EdgeInsets.zero),
+        style: GlossStyle(
+          minimumSize: const WidgetStatePropertyAll(Size(0, 40)),
+          padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+          // In a line of words it has their size.
+          textStyle: small
+              ? const WidgetStatePropertyAll(
+                  TextStyle(fontSize: 14, height: 20 / 14),
+                )
+              : null,
         ),
         onPressed: onPressed,
         child: words,
@@ -706,6 +708,12 @@ class _GlossKit extends StudioKit {
           ],
           selected: {?value},
           emptySelectionAllowed: clears,
+          // The size of the name before it.
+          style: GlossStyle(
+            textStyle: WidgetStatePropertyAll(
+              context.glossTheme.textTheme.secondary,
+            ),
+          ),
           onSelectionChanged: (chosen) => onChanged(chosen.firstOrNull),
         )
       : _Segments<T>(
@@ -1117,18 +1125,8 @@ class _GlossKit extends StudioKit {
       spacing: GlossSpacing.small,
       children: [
         signButton(context, StudioSign.close, context.words.cancel, onCancel),
-        Expanded(
-          child: _Well(
-            vertical: 8,
-            child: Row(
-              spacing: GlossSpacing.medium,
-              children: [
-                Expanded(child: GlossSoundBars.recording(level)),
-                Text(length, style: _figure(t)),
-              ],
-            ),
-          ),
-        ),
+        Expanded(child: GlossSoundBars.recording(level)),
+        Text(length, style: _figure(t)),
         _SendKey(onPressed: onSend),
       ],
     );
@@ -1641,28 +1639,31 @@ class _ClockLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final time = context.words.clock(minute);
-    return Row(
-      children: [
-        Expanded(
-          child: ExcludeSemantics(
-            child: Text(label, style: context.kit.text(context).row),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: ExcludeSemantics(
+              child: Text(label, style: context.kit.text(context).row),
+            ),
           ),
-        ),
-        GlossPopover(
-          semanticLabel: label,
-          width: 280,
-          builder: (context, toggle, open) => GlossButton(
-            style: _GlossKit.small,
-            onPressed: toggle,
-            child: Text(time, semanticsLabel: '$label: $time'),
-          ),
-          content: (context, close) => GlossTimePicker(
+          GlossPopover(
             semanticLabel: label,
-            value: GlossTime(hour: minute ~/ 60, minute: minute % 60),
-            onChanged: (time) => onChanged(time.hour * 60 + time.minute),
+            width: 280,
+            builder: (context, toggle, open) => GlossButton(
+              style: _GlossKit.small,
+              onPressed: toggle,
+              child: Text(time, semanticsLabel: '$label: $time'),
+            ),
+            content: (context, close) => GlossTimePicker(
+              semanticLabel: label,
+              value: GlossTime(hour: minute ~/ 60, minute: minute % 60),
+              onChanged: (time) => onChanged(time.hour * 60 + time.minute),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -1752,7 +1753,7 @@ class _Segments<T> extends StatelessWidget {
             final widest = widestOf(
               plain,
               [for (final (_, name, _) in options) name],
-              context.glossTheme.textTheme.label.copyWith(fontSize: 15),
+              context.glossTheme.textTheme.label,
               least: 1,
             );
             final most = (box.maxWidth - 6) / options.length - 12;
@@ -1830,7 +1831,7 @@ class _Filter extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: 8,
             children: [
-              Text(label, style: _name(t).copyWith(fontSize: 14)),
+              Text(label, style: _name(t)),
               Icon(LucideIcons.x, size: 15, color: t.colors.jadeText),
             ],
           ),
