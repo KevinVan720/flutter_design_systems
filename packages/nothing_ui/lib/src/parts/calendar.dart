@@ -428,7 +428,7 @@ class NothingMonths extends StatelessWidget {
                 face: part.face(face),
                 child: Center(
                   child: Text(
-                    '${day.date.day}',
+                    day.label,
                     style: part.text(
                       (dense ? part.type.secondary : part.type.body).copyWith(
                         fontFeatures: const [FontFeature.tabularFigures()],
