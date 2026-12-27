@@ -162,6 +162,267 @@ void main() {
       handle.dispose();
     });
 
+    // What is to come into view inside it: the page shows it.
+    group('in a page', () {
+      final page = ScrollController();
+      tearDownAll(page.dispose);
+
+      Widget rows(
+        Widget Function(int item) row, {
+        double before = 200,
+        double after = 900,
+        bool slivers = false,
+      }) {
+        final list = StatefulBuilder(
+          builder: (context, setState) => RawReorderableList<int>(
+            items: items,
+            shrinkWrap: true,
+            labelOf: (item) => '$item',
+            padding: const EdgeInsets.only(top: 12),
+            onReorder: (from, to) =>
+                setState(() => items.insert(to, items.removeAt(from))),
+            itemBuilder: (_, item, _) => SizedBox(height: 40, child: row(item)),
+          ),
+        );
+        return slivers
+            ? CustomScrollView(
+                controller: page,
+                slivers: [
+                  SliverToBoxAdapter(child: SizedBox(height: before)),
+                  SliverPadding(
+                    padding: const EdgeInsets.all(8),
+                    sliver: SliverToBoxAdapter(child: list),
+                  ),
+                  SliverToBoxAdapter(child: SizedBox(height: after)),
+                ],
+              )
+            : SingleChildScrollView(
+                controller: page,
+                child: Column(
+                  children: [
+                    SizedBox(height: before),
+                    list,
+                    SizedBox(height: after),
+                  ],
+                ),
+              );
+      }
+
+      Widget button(int item) =>
+          RawButton(onPressed: () {}, builder: (_, _, _) => Text('item $item'));
+
+      Rect at(WidgetTester tester, int item) => tester.getRect(
+        find.ancestor(
+          of: find.text('item $item'),
+          matching: find.byWidgetPredicate(
+            (w) => w is SizedBox && w.height == 40,
+          ),
+        ),
+      );
+
+      for (final slivers in [false, true]) {
+        final kind = slivers ? 'slivers' : 'a box';
+        testWidgets('ensureVisible shows an item, $kind', (tester) async {
+          await tester.pumpWidget(harness(rows(button, slivers: slivers)));
+          final view = tester.getSize(find.byType(WidgetsApp));
+          for (final item in [30, 2, 20]) {
+            for (final (alignment, y) in [
+              (0.0, 0.0),
+              (0.5, (view.height - 40) / 2),
+              (1.0, view.height - 40),
+            ]) {
+              Scrollable.ensureVisible(
+                tester.element(
+                  find.ancestor(
+                    of: find.text('item $item'),
+                    matching: find.byType(RawButton),
+                  ),
+                ),
+                alignment: alignment,
+              ).ignore();
+              await tester.pumpAndSettle();
+              final most = page.position.maxScrollExtent;
+              if (page.offset > 0 && page.offset < most) {
+                expect(at(tester, item).top, moreOrLessEquals(y));
+              }
+              expect(find.text('item $item').hitTestable(), findsOne);
+            }
+          }
+        });
+
+        testWidgets('Tab shows an item, $kind', (tester) async {
+          await tester.pumpWidget(harness(rows(button, slivers: slivers)));
+          for (var item = 0; item < 30; item++) {
+            await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+            await tester.pumpAndSettle();
+            expect(
+              find.text('item $item').hitTestable(),
+              findsOne,
+              reason: '$item',
+            );
+          }
+          expect(page.offset, greaterThan(500));
+          page.jumpTo(page.position.maxScrollExtent);
+          await tester.pump();
+          await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+          await tester.pumpAndSettle();
+          expect(find.text('item 28').hitTestable(), findsOne);
+        });
+
+        testWidgets('a screen reader shows an item, $kind', (tester) async {
+          final handle = tester.ensureSemantics();
+          await tester.pumpWidget(
+            harness(
+              rows(
+                (item) => Semantics(container: true, child: Text('item $item')),
+                slivers: slivers,
+                // Near enough for the page to tell of it.
+                before: 480,
+              ),
+            ),
+          );
+          final node = tester.getSemantics(find.text('item 5'));
+          node.owner!.performAction(node.id, SemanticsAction.showOnScreen);
+          await tester.pumpAndSettle();
+          expect(find.text('item 5').hitTestable(), findsOne);
+          handle.dispose();
+        });
+      }
+
+      testWidgets('a text field shows itself over the keyboard', (
+        tester,
+      ) async {
+        items = [0, 1, 2];
+        final node = FocusNode();
+        final text = TextEditingController(text: 'words');
+        addTearDown(node.dispose);
+        addTearDown(text.dispose);
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          harness(
+            Builder(
+              builder: (context) => Padding(
+                padding: MediaQuery.viewInsetsOf(context),
+                child: rows(
+                  (item) => item < 2
+                      ? Text('item $item')
+                      : Align(
+                          alignment: Alignment.topLeft,
+                          child: EditableText(
+                            controller: text,
+                            focusNode: node,
+                            style: const TextStyle(fontSize: 14),
+                            cursorColor: const Color(0xFF000000),
+                            backgroundCursorColor: const Color(0xFF000000),
+                          ),
+                        ),
+                  before: 440,
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(tester.getRect(find.byType(EditableText)).top, 532);
+        await tester.showKeyboard(find.byType(EditableText));
+        tester.view.viewInsets = FakeViewPadding(
+          bottom: 300 * tester.view.devicePixelRatio,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.getRect(find.byType(EditableText)).bottom,
+          lessThanOrEqualTo(300),
+        );
+        // Typed on after the page has gone elsewhere.
+        page.jumpTo(700);
+        await tester.pump();
+        tester.testTextInput.enterText('other words');
+        await tester.pumpAndSettle();
+        expect(
+          tester.getRect(find.byType(EditableText)).top,
+          inInclusiveRange(0, 280),
+        );
+      });
+
+      testWidgets('in a sheet the sheet shows an item', (tester) async {
+        await tester.pumpWidget(harness(const SizedBox.expand()));
+        Navigator.of(tester.element(find.byType(SizedBox)))
+            .push(
+              RawBottomSheetRoute<void>(
+                builder: (_, _) =>
+                    SizedBox(height: 300, child: rows(button, before: 100)),
+              ),
+            )
+            .ignore();
+        await tester.pumpAndSettle();
+        for (var item = 0; item < 12; item++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+          expect(find.text('item $item').hitTestable(), findsOne);
+        }
+        expect(page.offset, greaterThan(200));
+        expect(
+          Focus.of(tester.element(find.text('item 11'))).hasPrimaryFocus,
+          isTrue,
+        );
+      });
+
+      testWidgets('that scrolls in another page, both show an item', (
+        tester,
+      ) async {
+        final outer = ScrollController();
+        addTearDown(outer.dispose);
+        await tester.pumpWidget(
+          harness(
+            SingleChildScrollView(
+              controller: outer,
+              child: Column(
+                children: [
+                  const SizedBox(height: 700),
+                  SizedBox(height: 300, child: rows(button)),
+                  const SizedBox(height: 700),
+                ],
+              ),
+            ),
+          ),
+        );
+        Scrollable.ensureVisible(
+          tester.element(find.text('item 12')),
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        ).ignore();
+        await tester.pumpAndSettle();
+        expect(page.offset, greaterThan(0));
+        expect(outer.offset, greaterThan(0));
+        expect(find.text('item 12').hitTestable(), findsOne);
+      });
+
+      testWidgets('a row that scrolls sideways in an item shows its own', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          harness(
+            rows(
+              (item) => ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  for (var i = 0; i < 5; i++)
+                    SizedBox(width: 300, child: Text('item $item, $i')),
+                ],
+              ),
+            ),
+          ),
+        );
+        Scrollable.ensureVisible(
+          tester.element(find.text('item 20, 3', skipOffstage: false)),
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        ).ignore();
+        await tester.pumpAndSettle();
+        expect(find.text('item 20, 3').hitTestable(), findsOne);
+        expect(page.offset, greaterThan(0));
+      });
+    });
+
     testWidgets('in less height than its items it scrolls itself', (
       tester,
     ) async {
