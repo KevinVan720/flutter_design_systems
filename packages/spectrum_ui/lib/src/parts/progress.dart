@@ -251,7 +251,8 @@ class _SpectrumProgressBarState extends State<SpectrumProgressBar>
         labelText: widget.labelText,
         valueText: fraction == null
             ? null
-            : widget.valueText ?? '${(fraction * 100).round()}%',
+            : widget.valueText ??
+                  RawWidgetsLocalizations.of(context).formatPercent(fraction),
         staticColor: widget.staticColor,
         fill:
             part.look.foregroundColor ??

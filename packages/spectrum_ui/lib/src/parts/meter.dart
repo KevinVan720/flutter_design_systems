@@ -165,7 +165,8 @@ class SpectrumMeter extends StatelessWidget {
 
   Widget _one(BuildContext context) {
     final share = ((value - min) / (max - min)).clamp(0.0, 1.0);
-    final words = valueText ?? '${(share * 100).round()}%';
+    final words =
+        valueText ?? RawWidgetsLocalizations.of(context).formatPercent(share);
     return RawMeter(
       value: value,
       min: min,
