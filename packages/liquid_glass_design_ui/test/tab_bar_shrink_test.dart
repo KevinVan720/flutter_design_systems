@@ -1,5 +1,4 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/rendering.dart' show RenderClipRRect;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -123,23 +122,30 @@ void main() {
     bar(of: page);
   });
 
-  testWidgets('a badge on the chosen tab is whole on its circle', (t) async {
-    await t.pumpWidget(app(waiting: 3));
-    await drag(t, -200, 300);
-    await t.pumpAndSettle();
-    expect(place, GlassAccessoryPlace.inline);
-    final count = t.renderObject<RenderBox>(find.text('3').last);
-    final words = count.localToGlobal(Offset.zero) & count.size;
-    for (var o = count.parent; o != null; o = o.parent) {
-      if (o is! RenderClipRRect) continue;
-      final clip = (o.borderRadius as BorderRadius).toRRect(
-        o.localToGlobal(Offset.zero) & o.size,
-      );
-      for (final corner in [words.topRight, words.bottomRight]) {
-        expect(clip.contains(corner), isTrue, reason: '$corner in $clip');
+  // It was cut off at the circle's edge, and past the edge of the sign's own picture it ran on as a red stripe.
+  for (final (count, wide) in [(3, 18.33), (128, 46.0)]) {
+    testWidgets('a badge of $count is whole on the circle, and ends there', (
+      t,
+    ) async {
+      await ready(t, size: size);
+      await t.pumpWidget(app(waiting: count));
+      await drag(t, -200, 300);
+      await t.pumpAndSettle();
+      expect(place, GlassAccessoryPlace.inline);
+      final seen = await see(t);
+      var red = Rect.zero;
+      for (var y = 0.0; y < seen.height; y++) {
+        for (var x = 0.0; x < seen.width; x++) {
+          final [r, g, b] = seen.colour(Offset(x, y));
+          if (r < 200 || g > 90 || b > 90) continue;
+          final at = Rect.fromLTWH(x, y, 1, 1);
+          red = red.isEmpty ? at : red.expandToInclude(at);
+        }
       }
-    }
-  });
+      expect(red.height, closeTo(18.33, 1.5), reason: '$red');
+      expect(red.width, closeTo(wide, 4), reason: '$red');
+    });
+  }
 
   testWidgets('unless it is asked to, it never shrinks', (t) async {
     await t.pumpWidget(app(follow: false));

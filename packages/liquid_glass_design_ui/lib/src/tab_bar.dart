@@ -2595,8 +2595,8 @@ class _HeldState extends State<_Held> with SingleTickerProviderStateMixin {
   }
 
   // The lens draws a picture of the sign, and what lies on that picture's edge is drawn on to the edge of the glass: so it has room for a sign
-  // that is larger than its place.
-  static const _room = 48.0;
+  // that is larger than its place, and for a badge on it with several figures.
+  static const _room = 120.0;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(

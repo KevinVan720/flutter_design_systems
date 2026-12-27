@@ -1408,8 +1408,9 @@ class _GlassUnfoldState extends State<GlassUnfold>
       trigger: RawPopoverTrigger.manual,
       arrowKeyNavigation: true,
       focusOnOpen: false,
-      // As it folds back the page is heard again at once, and what folds no longer.
-      blockSemantics: widget.open ? null : false,
+      // As it folds back the page is heard again at once, and what folds no longer. Closed it is as while open, so that nothing changes on the
+      // page as it opens.
+      blockSemantics: _away && !widget.open ? false : null,
       // A tap beside it only closes it, wherever it lands, as an iPad's menu does: the row under it is not pressed.
       // On its way back one counts again.
       consumeOutsideTaps: widget.open,
