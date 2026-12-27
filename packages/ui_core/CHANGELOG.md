@@ -14,6 +14,9 @@
   closes at the same moment as before.
 - `RawCombobox` and `RawTagInput`: Back closes what stands in the place of the list too, the words of `emptyBuilder` or
   of a search under way. It closed the page.
+- In a page's list with a `PageStorageKey`, a list in a `RawPopover` or a `RawSelect` opens at its top. It opened at the
+  place the page's list stood at. Under a `RawCombobox` or a `RawTagInput` whose first options can't be chosen, the list
+  no longer hides those.
 
 ## 3.17.0
 

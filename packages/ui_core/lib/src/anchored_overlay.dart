@@ -1032,6 +1032,8 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   );
   // Where the surface landed, for the look's tail.
   final RawSurfaceRect _placed = RawSurfaceRect();
+  // What is in the surface keeps its places here, as in a route of its own.
+  final PageStorageBucket _storage = PageStorageBucket();
   // The surface's extent along its side's axis as last laid out, measured
   // in the larger room round its anchor: what its side must hold.
   double? _extent;
@@ -1722,7 +1724,12 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       explicitChildNodes: true,
       label: widget.semanticLabel,
       role: widget.role,
-      child: widget.overlayBuilder(context, info),
+      // Not the page's storage, which the surface sees from its anchor: in a
+      // list that remembers its place, a list in here would open at that place.
+      child: PageStorage(
+        bucket: _storage,
+        child: widget.overlayBuilder(context, info),
+      ),
     );
     surface = _InSurface(
       owner: this,
