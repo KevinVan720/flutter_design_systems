@@ -44,8 +44,9 @@ class OneAvatarGroup extends StatelessWidget {
   /// How wide each is.
   final double size;
 
-  /// How much of each lies under the one before it; a seventh of [size] when
-  /// null.
+  /// How much of each lies under the one before it. When null a seventh of
+  /// [size], and less for all of them where that would cover the initials of an
+  /// [OneAvatar].
   final double? overlap;
 
   /// Who they are, for a screen reader; each says its own when null.
@@ -69,7 +70,19 @@ class OneAvatarGroup extends StatelessWidget {
         OneAvatar(initials: others, semanticLabel: others, style: style),
     ];
     final wide = OneAvatar.sizeAt(context, size);
-    final step = wide - (overlap ?? size / 7) * wide / size;
+    // The letters keep a point to the gap round the one before them.
+    final step = avatarGroupStep(
+      context,
+      step: wide - (overlap ?? size / 7) * wide / size,
+      size: wide,
+      ring: wide * _gap,
+      initials: [
+        if (overlap == null)
+          for (final avatar in all.skip(1).whereType<OneAvatar>())
+            if (avatar.image == null)
+              (avatar.initials, oneAvatarLetters(context, avatar, wide)),
+      ],
+    );
     return Semantics(
       container: true,
       label: semanticLabel,
@@ -118,6 +131,9 @@ class OneAvatarGroup extends StatelessWidget {
 }
 
 // An avatar without the piece that the one [step] before it takes.
+// How wide the gap round an avatar is, as a part of its width.
+const double _gap = 1 / 18;
+
 class _BesideClipper extends CustomClipper<Path> {
   const _BesideClipper(this.step, this.direction);
 
@@ -126,7 +142,7 @@ class _BesideClipper extends CustomClipper<Path> {
 
   @override
   Path getClip(Size size) {
-    final gap = size.width / 18;
+    final gap = size.width * _gap;
     final before = direction == TextDirection.ltr ? -step : step;
     return Path()
       ..fillType = PathFillType.evenOdd

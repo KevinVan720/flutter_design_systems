@@ -168,17 +168,12 @@ class OneAvatar extends StatelessWidget {
               child: Center(
                 child: Text(
                   initials,
+                  // A count reads "+2" in every language, never "2+".
+                  textDirection: initials.startsWith('+')
+                      ? TextDirection.ltr
+                      : null,
                   textScaler: TextScaler.noScaling,
-                  style: part
-                      .text(
-                        oneWeight(part.theme.textTheme.control, 600).copyWith(
-                          letterSpacing: 0,
-                          fontSize: size * 0.38,
-                          height: 1.2,
-                        ),
-                        ink,
-                      )
-                      .copyWith(color: ink),
+                  style: _lettersOf(part, size, ink).copyWith(color: ink),
                 ),
               ),
             ),
@@ -226,6 +221,25 @@ class OneAvatar extends StatelessWidget {
       ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
   }
 }
+
+TextStyle _lettersOf(OnePart part, double size, Color ink) => part.text(
+  oneWeight(
+    part.theme.textTheme.control,
+    600,
+  ).copyWith(letterSpacing: 0, fontSize: size * 0.38, height: 1.2),
+  ink,
+);
+
+/// The letters of [avatar] as it draws them [size] wide. Not exported.
+TextStyle oneAvatarLetters(
+  BuildContext context,
+  OneAvatar avatar,
+  double size,
+) => _lettersOf(
+  OnePart(context, [avatar.style, OneTheme.of(context).avatarStyle], const {}),
+  size,
+  const Color(0xFF000000),
+);
 
 /// A small disc in a colour with a white icon on it, before the words of a row
 /// that opens a page of settings.
