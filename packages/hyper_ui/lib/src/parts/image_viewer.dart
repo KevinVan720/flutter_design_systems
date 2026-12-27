@@ -471,7 +471,16 @@ class _Layout extends StatelessWidget {
                         child: Row(
                           children: [
                             for (final action in actions)
-                              Expanded(child: Center(child: action)),
+                              Expanded(
+                                child: Center(
+                                  // They keep clear of the bar's edge in large
+                                  // text.
+                                  child: MediaQuery.withClampedTextScaling(
+                                    maxScaleFactor: 1.4,
+                                    child: action,
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ),

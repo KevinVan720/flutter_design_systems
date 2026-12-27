@@ -387,10 +387,7 @@ class _PartsMeter extends StatelessWidget {
         const past = 10.0;
         final wide = box.maxWidth + 2 * past;
         final least = MediaQuery.textScalerOf(context).scale(132);
-        final across = math.max(
-          1,
-          math.min(all.length, wide ~/ math.max(1, least)),
-        );
+        final across = _columns(all.length, wide ~/ math.max(1, least));
         return OverflowBox(
           maxWidth: wide,
           fit: OverflowBoxFit.deferToChild,
@@ -405,4 +402,15 @@ class _PartsMeter extends StatelessWidget {
       },
     );
   }
+}
+
+// As many columns as there is room for, but fewer where that leaves less of the
+// last row empty: six go in three and three, not in four and two.
+int _columns(int count, int room) {
+  var best = 1, empty = count;
+  for (var n = 2; n <= math.min(count, room); n++) {
+    final left = -count % n;
+    if (left <= empty) (best, empty) = (n, left);
+  }
+  return best;
 }

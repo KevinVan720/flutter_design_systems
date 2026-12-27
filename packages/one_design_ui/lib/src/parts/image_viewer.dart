@@ -243,7 +243,7 @@ EdgeInsets _paddingOf(
   }
   return EdgeInsets.fromLTRB(
     math.max(84, edge.left),
-    edge.top + _barHeight(context, theme) + 16,
+    edge.top + _barHeight(context, theme) + _WayOut.under,
     math.max(84, edge.right),
     edge.bottom + (hasActions ? _foot + _underFoot + 20 : 32),
   );
@@ -290,14 +290,19 @@ class _Layout extends StatelessWidget {
         ),
       ),
     );
+    // As in the look's bars, buttons grow by a third at most in large text.
+    Widget inBar(Widget button) =>
+        MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: button);
     Widget button(String label, RawGlyph glyph, VoidCallback? press) =>
         OneTooltip(
           message: label,
-          child: OneIconButton.plain(
-            icon: OneTheme.glyph(context, glyph),
-            semanticLabel: label,
-            onPressed: press,
-            style: theme.imageViewerStyle,
+          child: inBar(
+            OneIconButton.plain(
+              icon: OneTheme.glyph(context, glyph),
+              semanticLabel: label,
+              onPressed: press,
+              style: theme.imageViewerStyle,
+            ),
           ),
         );
     // Buttons on one round face, as over a page.
@@ -443,7 +448,7 @@ class _Layout extends StatelessWidget {
                         child: Row(
                           children: [
                             for (final action in actions)
-                              Expanded(child: Center(child: action)),
+                              Expanded(child: Center(child: inBar(action))),
                           ],
                         ),
                       ),
