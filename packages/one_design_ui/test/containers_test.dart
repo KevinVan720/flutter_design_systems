@@ -585,4 +585,41 @@ void main() {
       );
     }
   });
+
+  testWidgets('a control in a row that opens is reached by itself', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final done = <String>[];
+    await show(
+      tester,
+      OneListGroup(
+        children: [
+          OneListTile(
+            leading: OneCheckbox(
+              value: false,
+              semanticLabel: 'Mark as done',
+              onChanged: (_) => done.add('checked'),
+            ),
+            title: const Text('Frame the prints'),
+            subtitle: const Text('Open studio'),
+            trailing: const Text('45m'),
+            onTap: () => done.add('opened'),
+          ),
+        ],
+      ),
+    );
+    final row = find.semantics.byLabel('Frame the prints\nOpen studio\n45m');
+    final box = find.semantics.byLabel('Mark as done');
+    expect(row, isSemantics(isButton: true, hasTapAction: true));
+    expect(
+      box,
+      isSemantics(hasCheckedState: true, isChecked: false, hasTapAction: true),
+    );
+    tester.semantics
+      ..tap(row)
+      ..tap(box);
+    expect(done, ['opened', 'checked']);
+    handle.dispose();
+  });
 }

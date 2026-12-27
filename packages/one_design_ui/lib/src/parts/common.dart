@@ -558,8 +558,14 @@ class OnePressable extends StatelessWidget {
     super.key,
     this.minSize,
     this.alignment = AlignmentDirectional.center,
+    this.merges = true,
     required this.child,
   });
+
+  /// Whether a screen reader hears all that is in it as one. A row with a
+  /// control in it doesn't: it is as high as a target by itself, and has no
+  /// room round it.
+  final bool merges;
 
   /// The least target; the app's when null.
   final Size? minSize;
@@ -572,15 +578,19 @@ class OnePressable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Listener(
+    // The room round a target takes a press anywhere in it, and so does a row.
+    behavior: merges ? HitTestBehavior.deferToChild : HitTestBehavior.opaque,
     onPointerDown: (_) {
       OnePressedPlace._note(context);
       OneRowPress._take(context);
     },
-    child: RawTapTargetPadding(
-      minSize: minSize,
-      alignment: alignment,
-      child: child,
-    ),
+    child: merges
+        ? RawTapTargetPadding(
+            minSize: minSize,
+            alignment: alignment,
+            child: child,
+          )
+        : child,
   );
 }
 
@@ -695,6 +705,27 @@ OneStyle? oneItemStyle(OneStyle? style) => style?.copyWith(
   padding: const WidgetStatePropertyAll(null),
   minimumSize: const WidgetStatePropertyAll(null),
 );
+
+/// One run of Tab's stops, in the app's own way of going to them: the bar at a
+/// page's top is one, and what goes by under it another. Sorted by their
+/// places alone, the rows that have gone up behind the bar would come before
+/// it, and its buttons between two rows. Not exported.
+class OneTabRun extends StatelessWidget {
+  /// Round a box or a sliver.
+  const OneTabRun({super.key, required this.child});
+
+  /// What Tab goes through as one.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => FocusTraversalGroup(
+    policy: ReadingOrderTraversalPolicy(
+      requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+          ?.requestFocusCallback,
+    ),
+    child: child,
+  );
+}
 
 /// A row that something in it can be pressed for itself: a switch, a button.
 /// That one shows the press then, and the row does not. Not exported.

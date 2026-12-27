@@ -106,6 +106,9 @@ class OneListTile extends StatelessWidget {
         ),
       );
     }
+    // A control in the row keeps a node of its own, which a screen reader
+    // reaches apart: a press there isn't a press on the row.
+    final alone = leading == null && trailing == null;
     return OneRowPress(
       builder: (context, own, inside) => RawButton(
         onPressed: enabled ? onTap ?? () {} : null,
@@ -113,10 +116,12 @@ class OneListTile extends StatelessWidget {
         selected: selected,
         semanticSelected: selected ? true : null,
         semanticLabel: semanticLabel,
+        mergeSemantics: alone,
         focusNode: focusNode,
         statesController: statesController,
         mouseCursor: OnePart.cursor(layers, enabled: enabled),
         builder: (context, states, _) => OnePressable(
+          merges: alone,
           child: inside(_row(OnePart(context, layers, own(states)))),
         ),
       ),

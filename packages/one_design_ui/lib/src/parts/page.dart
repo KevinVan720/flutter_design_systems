@@ -156,7 +156,9 @@ class _OnePageState extends State<OnePage> {
               padding:
                   room +
                   EdgeInsets.fromLTRB(aside, 0, aside, media.padding.bottom),
-              sliver: SliverMainAxisGroup(slivers: widget.slivers!),
+              sliver: OneTabRun(
+                child: SliverMainAxisGroup(slivers: widget.slivers!),
+              ),
             );
           },
         ),

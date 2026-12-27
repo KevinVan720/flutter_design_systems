@@ -1,4 +1,5 @@
 // A page's content: as wide as it is easy to read, in the middle of the room.
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:one_design_ui/one_design_ui.dart';
 
@@ -63,6 +64,84 @@ void main() {
   testWidgets('a room of its own', (tester) async {
     await open(tester, 402, page(padding: const EdgeInsets.all(30)));
     expect(tester.getRect(find.byType(OneListGroup)).left, 30);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Tab goes through the bar at the top, then through the page', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      402,
+      OnePage(
+        appBar: OneSliverAppBar(
+          title: const Text('Tasks'),
+          isLarge: false,
+          actions: [
+            for (final (icon, name) in [
+              (OneIcons.search, 'Search'),
+              (OneIcons.more, 'More'),
+            ])
+              OneIconButton.plain(
+                icon: OneIcon(icon),
+                semanticLabel: name,
+                onPressed: () {},
+              ),
+          ],
+        ),
+        slivers: [
+          SliverList.list(
+            children: [
+              for (var i = 1; i <= 30; i++)
+                OneButton(onPressed: () {}, child: Text('Row $i')),
+            ],
+          ),
+        ],
+      ),
+    );
+    // What has the focus: a row by its words, a button of the bar by its name.
+    Future<String> tab({bool back = false}) async {
+      if (back) await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      if (back) await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pumpAndSettle();
+      final at = FocusManager.instance.primaryFocus!.context! as Element;
+      final button = at.findAncestorWidgetOfExactType<OneIconButton>();
+      if (button != null) return button.semanticLabel;
+      final row = at.findAncestorWidgetOfExactType<OneButton>()!;
+      return (row.child as Text).data!;
+    }
+
+    final rows = [for (var i = 1; i <= 25; i++) 'Row $i'];
+    expect(
+      [for (var i = 0; i < 27; i++) await tab()],
+      ['Search', 'More', ...rows],
+    );
+    // Rows have gone up behind the bar, and none of them is lost there.
+    expect(
+      [for (var i = 0; i < 26; i++) await tab(back: true)],
+      [...rows.reversed.skip(1), 'More', 'Search'],
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the large name is no wider than the page', (tester) async {
+    await open(
+      tester,
+      1920,
+      const OnePage(
+        appBar: OneSliverAppBar(
+          title: Text('Tasks'),
+          largeTitle: Text('Thirty open tasks'),
+          isLarge: true,
+        ),
+        maxWidth: OnePage.forms,
+        slivers: [SliverToBoxAdapter(child: SizedBox(height: 40))],
+      ),
+    );
+    final name = tester.getRect(find.text('Thirty open tasks'));
+    expect(name.width, lessThanOrEqualTo(OnePage.forms));
+    expect(name.center.dx, 960);
     await tester.pumpWidget(const SizedBox());
   });
 }

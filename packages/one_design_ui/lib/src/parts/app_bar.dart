@@ -481,7 +481,7 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
         : wide
         ? math.min(size.height * 0.294, 130) * share / 0.294
         : size.height * share;
-    return _TopOfPage(
+    final top = _TopOfPage(
       tall: tall,
       wide: wide,
       above: MediaQuery.paddingOf(context).top,
@@ -502,6 +502,7 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
         title: _name,
       ),
     );
+    return OneTabRun(child: top);
   }
 
   Widget _large(BuildContext context) {
@@ -517,8 +518,8 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
       child: SafeArea(
         top: false,
         bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: _Head(
+          maxWidth: widget.maxWidth ?? OnePage.maxWidthOf(context),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -547,6 +548,26 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
       ),
     );
   }
+}
+
+// The large name, no wider than what is on the page.
+class _Head extends StatelessWidget {
+  const _Head({required this.maxWidth, required this.child});
+
+  final double maxWidth;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    heightFactor: 1,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: child,
+      ),
+    ),
+  );
 }
 
 enum _Slot { bar, large }
