@@ -321,7 +321,11 @@ Widget backlitSegmentWell(
   // part has round it.
   final painter = TextPainter(
     text: TextSpan(
-      text: first,
+      // In the reader's digits, as the part is.
+      text: first.replaceAll(
+        '0',
+        RawWidgetsLocalizations.of(context).formatDecimal(0),
+      ),
       style: DefaultTextStyle.of(context).style
           .merge(_segmentText(part, part.colors.ink)),
     ),
