@@ -8,7 +8,6 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
-import '../../parts/cap.dart';
 import '../../parts/chosen_plate.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
@@ -284,7 +283,9 @@ class FrostedMenuItem<T> {
   const FrostedMenuItem(
     this.value,
     this.label, {
+    this.leading,
     this.hue,
+    this.semanticLabel,
     this.trailing,
     this.checked = false,
     this.enabled = true,
@@ -295,8 +296,15 @@ class FrostedMenuItem<T> {
   /// What choosing it hands back.
   final T value;
 
-  /// The item's words.
+  /// The item's words: a [Text], or your own widget.
   final Widget label;
+
+  /// A sign before the words: an icon, a small picture, a face.
+  final Widget? leading;
+
+  /// What a screen reader says and typing finds; null: the text of [label].
+  /// Give it where [label] is no [Text].
+  final String? semanticLabel;
 
   /// A dot of this colour before the text.
   final Color? hue;
@@ -316,6 +324,8 @@ class FrostedMenuItem<T> {
 
   /// The walkthrough key set on its row.
   final Key? key;
+
+  String? get _said => semanticLabel ?? frostedPlainText(label);
 }
 
 /// A menu dropping from the control that opened it: a white card 288 wide, 6 inside, its corners at 16, a hairline round
@@ -557,6 +567,10 @@ class FrostedMenu<T> extends StatelessWidget {
             // lays every row out.
             child: LayoutBuilder(
               builder: (context, box) {
+                // Signs take the check's column where nothing needs it.
+                final marks =
+                    items.every((item) => item.leading == null) ||
+                    items.any((item) => item.checked || item.hue != null);
                 final rows = [
                   for (final (i, item) in items.indexed)
                     _MenuRow(
@@ -565,8 +579,11 @@ class FrostedMenu<T> extends StatelessWidget {
                       place: _place,
                       focusNode: _rows?[i],
                       autofocus: i == _focused,
-                      label: frostedPlainText(item.label) ?? '',
+                      label: item.label,
+                      semanticLabel: item._said,
                       outline: rowCut(i),
+                      marks: marks,
+                      leading: item.leading,
                       hue: item.hue,
                       end: item.trailing,
                       checked: item.checked,
@@ -656,6 +673,9 @@ class _MenuRow extends StatelessWidget {
     required this.label,
     required this.onTap,
     required this.checked,
+    this.semanticLabel,
+    this.leading,
+    this.marks = true,
     this.destructive = false,
     this.index = 0,
     this.outline,
@@ -676,7 +696,11 @@ class _MenuRow extends StatelessWidget {
   final OutlinedBorder? outline;
   final _MenuPlace? place;
   final FocusNode? focusNode;
-  final String label;
+  final Widget label;
+  final String? semanticLabel;
+  final Widget? leading;
+  // Whether the menu keeps a column for the check and the dot.
+  final bool marks;
   final VoidCallback? onTap;
   final bool checked;
   final Color? hue;
@@ -697,52 +721,59 @@ class _MenuRow extends StatelessWidget {
     );
     // Lit: under a pointer or held by the keyboard (law 7), its words in the
     // ink as a panel row's are.
-    Widget row(bool lit) => Row(
-      spacing: FrostedChromeMetrics.menuItemGap,
-      children: [
-        SizedBox(
-          width: FrostedChromeMetrics.menuItemGlyph,
-          child: checked
-              ? FrostedGlyph(
-                  RawGlyph.check,
-                  size: FrostedChromeMetrics.menuItemGlyph,
-                  color: t.colorScheme.textPrimary,
-                )
-              : swatch == null
-              ? null
-              : Center(child: FrostedHueDot(swatch)),
-        ),
-        Expanded(
-          child: frostedCapCentred(
+    Widget row(bool lit) {
+      final look = (checked ? t.textTheme.link.semibold : t.textTheme.link).c(
+        destructive
+            ? t.colorScheme.over
+            : checked || lit
+            ? t.colorScheme.textPrimary
+            : t.colorScheme.textSecondary,
+      );
+      return Row(
+        spacing: FrostedChromeMetrics.menuItemGap,
+        children: [
+          if (marks)
+            SizedBox(
+              width: FrostedChromeMetrics.menuItemGlyph,
+              child: checked
+                  ? FrostedGlyph(
+                      RawGlyph.check,
+                      size: FrostedChromeMetrics.menuItemGlyph,
+                      color: t.colorScheme.textPrimary,
+                    )
+                  : swatch == null
+                  ? null
+                  : Center(child: FrostedHueDot(swatch)),
+            ),
+          if (leading case final leading?)
+            IconTheme.merge(
+              data: IconThemeData(
+                size: FrostedChromeMetrics.menuItemGlyph,
+                color: look.color,
+              ),
+              child: leading,
+            ),
+          Expanded(
             // A long name wraps rather than losing its end beside an
             // amount that stays whole ("Augu…" at 200%).
-            Text(
+            child: frostedText(
+              context,
               label,
+              look,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: checked
-                  ? t.textTheme.link.semibold.c(
-                      destructive
-                          ? t.colorScheme.over
-                          : t.colorScheme.textPrimary,
-                    )
-                  : t.textTheme.link.c(
-                      destructive
-                          ? t.colorScheme.over
-                          : lit
-                          ? t.colorScheme.textPrimary
-                          : t.colorScheme.textSecondary,
-                    ),
+              cap: true,
             ),
           ),
-        ),
-        if (end != null)
-          DefaultTextStyle.merge(
-            style: t.textTheme.amountSmall.c(t.colorScheme.textPrimary),
-            child: end!,
-          ),
-      ],
-    );
+          if (end != null)
+            DefaultTextStyle.merge(
+              style: t.textTheme.amountSmall.c(t.colorScheme.textPrimary),
+              child: end!,
+            ),
+        ],
+      );
+    }
+
     // The row clears the frost under it, within its edge: the menu's inset
     // clear all round it, its corner concentric with the menu's. It draws
     // its own clearing (lit by its place as well as by focus), so the
@@ -752,7 +783,7 @@ class _MenuRow extends StatelessWidget {
         onPressed: onTap,
         focusNode: focusNode,
         autofocus: autofocus,
-        semanticLabel: label,
+        semanticLabel: semanticLabel,
         selected: checked,
         radius: t.corner(RawCorner.large, FrostedChromeMetrics.menuItemRadius),
         shape: outline,
@@ -883,8 +914,7 @@ class _MenuKeysState<T> extends State<_MenuKeys<T>> {
   // Each row's node; the row the keys move to becomes the place.
   List<FocusNode> _nodes() => [
     for (final (i, item) in widget.items.indexed)
-      FocusNode(debugLabel: frostedPlainText(item.label))
-        ..addListener(() => _focused(i)),
+      FocusNode(debugLabel: item._said)..addListener(() => _focused(i)),
   ];
 
   void _focused(int i) {
@@ -1032,9 +1062,7 @@ class _MenuKeysState<T> extends State<_MenuKeys<T>> {
       for (var k = 0; k < n; k++) {
         final i = ((start + k) % n + n) % n;
         if (_on(i) &&
-            (frostedPlainText(widget.items[i].label) ?? '')
-                .toLowerCase()
-                .startsWith(typed)) {
+            (widget.items[i]._said ?? '').toLowerCase().startsWith(typed)) {
           return i;
         }
       }

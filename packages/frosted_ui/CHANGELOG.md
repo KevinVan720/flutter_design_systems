@@ -9,11 +9,13 @@
 - `FrostedBoard`: columns of cards that move with a mouse, a finger or the keyboard.
 - `suggestion` on `FrostedTextField`, `FrostedTextArea` and `FrostedComposer`: how the text could go on, in grey.
 - `FrostedDataTable.detailBuilder`: rows that open.
+- `FrostedMenuItem.leading`: a sign before the words. Its `semanticLabel` names an item whose label is no text.
 - `FrostedTrack.legend`, `formatValue` and `onActiveBandChanged`: the track as a meter with several colours, its names
   and values below it, each picked by a pointer, a tap or the arrow keys.
 
 ### Fixed
 
+- A `FrostedMenuItem` draws any widget given as its label; one that was no `Text` left the row empty.
 - `FrostedTheme.darkOf` and `lightOf` keep to their word where an app gives one theme for both modes.
 
 ## 5.8.0
