@@ -17,7 +17,7 @@ class NeedsYou extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final kit = context.kit, needs = context.crew.needs, w = context.words;
+    final kit = context.kit, needs = context.host.needs, w = context.words;
     return kit.section(
       context,
       title: w.needsYou,
