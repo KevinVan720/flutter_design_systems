@@ -12,6 +12,7 @@
 - `TermDataTable.detailBuilder`: rows that open.
 - `TermMeter.parts`: a meter of several parts, each in a fill and a colour of its own, picked by a pointer, a tap or the
   arrow keys.
+- `TermMenuItem.leading`: a sign before the words.
 
 ## 5.6.0
 

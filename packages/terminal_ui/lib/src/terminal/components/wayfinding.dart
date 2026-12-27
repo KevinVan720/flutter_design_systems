@@ -631,13 +631,20 @@ Widget _menuRow(
   TermStyle? style,
 }) => TermMenuRow(
   style: style,
-  label: Text(
-    entry.isSubmenu
-        ? '${entry.label} ${context.termGlyphs.chevronEnd}'
-        : entry.label,
-  ),
+  leading: entry.leading,
+  label:
+      entry.labelWidget ??
+      Text(
+        entry.isSubmenu
+            ? '${entry.label} ${context.termGlyphs.chevronEnd}'
+            : entry.label,
+      ),
   states: states,
-  trailing: termKeysShown(context) ? entry.shortcut : null,
+  trailing: entry.isSubmenu && entry.labelWidget != null
+      ? context.termGlyphs.chevronEnd
+      : termKeysShown(context)
+      ? entry.shortcut
+      : null,
   checked: entry.checked,
   danger: entry.isDestructiveAction,
 );
