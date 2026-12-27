@@ -26,6 +26,7 @@ class HologramSlider extends StatelessWidget {
     this.max = 1,
     this.divisions,
     this.semanticLabel,
+    this.semanticFormatterCallback,
     this.onChangeStart,
     this.onChangeEnd,
     this.focusNode,
@@ -50,6 +51,9 @@ class HologramSlider extends StatelessWidget {
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// What a screen reader says for a value; its share of the whole when null.
+  final String Function(double value)? semanticFormatterCallback;
 
   /// Called as a drag starts.
   final ValueChanged<double>? onChangeStart;
@@ -80,6 +84,7 @@ class HologramSlider extends StatelessWidget {
         max: max,
         divisions: divisions,
         semanticLabel: semanticLabel,
+        semanticFormatterCallback: semanticFormatterCallback,
         onChangeStart: onChangeStart,
         onChangeEnd: onChangeEnd,
         focusNode: focusNode,

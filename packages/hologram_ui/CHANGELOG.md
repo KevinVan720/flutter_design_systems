@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- `HologramSlider.semanticFormatterCallback`: what a screen reader says for a value. It heard “38%” of a week's 20 hours.
+- `HologramDestination.semanticLabel`: what a screen reader says for a place whose icon has a badge. The badge was not heard.
 - A screen reader hears a control's name once where its `HologramTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
