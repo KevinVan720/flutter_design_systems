@@ -254,6 +254,93 @@ void main() {
     await tester.pumpAndSettle();
     expect(done, ['archive']);
   });
+
+  group('RawSplitView', () {
+    testWidgets('in a page that scrolls it is as tall as its taller pane', (
+      tester,
+    ) async {
+      for (final direction in TextDirection.values) {
+        await tester.pumpWidget(
+          harness(
+            textDirection: direction,
+            SingleChildScrollView(
+              child: RawSplitView(
+                initialFraction: 0.25,
+                first: const SizedBox(key: ValueKey('first'), height: 100),
+                second: const SizedBox(key: ValueKey('second'), height: 200),
+                dividerBuilder: (_, _, _) => const SizedBox(),
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        final first = tester.getRect(find.byKey(const ValueKey('first')));
+        final second = tester.getRect(find.byKey(const ValueKey('second')));
+        expect((first.height, second.height), (200, 200));
+        expect(first.width, moreOrLessEquals(799 / 4));
+        expect(second.width, moreOrLessEquals(799 * 3 / 4));
+        expect(first.left < second.left, direction == TextDirection.ltr);
+      }
+    });
+
+    for (final axis in Axis.values) {
+      for (final direction in TextDirection.values) {
+        testWidgets('past a limit the divider waits for the mouse, '
+            '${axis.name} ${direction.name}', (tester) async {
+          final sign = axis == Axis.horizontal && direction == TextDirection.rtl
+              ? -1.0
+              : 1.0;
+          Offset by(double along) => axis == Axis.horizontal
+              ? Offset(along * sign, 0)
+              : Offset(0, along);
+          var fraction = 0.5;
+          await tester.pumpWidget(
+            harness(
+              textDirection: direction,
+              Center(
+                child: SizedBox.square(
+                  dimension: 401,
+                  child: RawSplitView(
+                    axis: axis,
+                    minFirst: 100,
+                    minSecond: 100,
+                    onChanged: (value) => fraction = value,
+                    first: const SizedBox(),
+                    second: const SizedBox(),
+                    dividerBuilder: (_, _, _) => const SizedBox(),
+                  ),
+                ),
+              ),
+            ),
+          );
+          final mouse = await tester.startGesture(
+            tester.getCenter(find.byType(RawSplitView)),
+            kind: PointerDeviceKind.mouse,
+          );
+          Future<void> move(double along) async {
+            await mouse.moveBy(by(along));
+            await tester.pump();
+          }
+
+          await move(-30);
+          expect(fraction * 400, moreOrLessEquals(170));
+          await move(-150);
+          expect(fraction * 400, 100);
+          await move(50);
+          expect(fraction * 400, 100);
+          await move(60);
+          expect(fraction * 400, moreOrLessEquals(130));
+          await move(300);
+          expect(fraction * 400, 300);
+          await move(-120);
+          expect(fraction * 400, 300);
+          await move(-20);
+          expect(fraction * 400, moreOrLessEquals(290));
+          await mouse.up();
+        });
+      }
+    }
+  });
 }
 
 class _Item extends StatefulWidget {
