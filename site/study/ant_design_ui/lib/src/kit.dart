@@ -1647,7 +1647,9 @@ class _AntKit extends StudioKit {
     List<T> items, {
     required Object? Function(T item) keyOf,
     required RawAnimatedRowBuilder<T> builder,
-  }) => AntAnimatedRows<T>(items: items, keyOf: keyOf, itemBuilder: builder);
+  }) => _Rows(
+    rows: AntAnimatedRows<T>(items: items, keyOf: keyOf, itemBuilder: builder),
+  );
 
   // What opens.
 

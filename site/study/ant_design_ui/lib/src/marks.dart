@@ -181,6 +181,27 @@ class _Fold extends StatelessWidget {
   );
 }
 
+/// Marks what stands in a bubble, which is as wide as what it holds.
+class _InBubble extends InheritedWidget {
+  const _InBubble({required super.child});
+
+  @override
+  bool updateShouldNotify(_InBubble oldWidget) => false;
+}
+
+/// Rows that come and go, across the page or, in a bubble, as wide as the widest.
+class _Rows extends StatelessWidget {
+  const _Rows({required this.rows});
+
+  final Widget rows;
+
+  @override
+  Widget build(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_InBubble>() == null
+      ? rows
+      : IntrinsicWidth(child: rows);
+}
+
 /// What somebody else says, in a bubble beside their picture.
 class _Said extends StatelessWidget {
   const _Said(this.line);
@@ -189,7 +210,7 @@ class _Said extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final kit = context.kit, text = kit.text(context), c = context.colors;
+    final kit = context.kit, text = kit.text(context);
     final crew = context.crew, m = line.message, phone = context.isPhone;
     final corner = context.look.corners.lg;
     return Padding(
@@ -217,7 +238,8 @@ class _Said extends StatelessWidget {
                   ),
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    color: c.fillTertiary,
+                    // As a bubble of the package has it, on a phone too.
+                    color: context.look.desktop.colors.fillSecondary,
                     borderRadius: BorderRadius.circular(corner),
                   ),
                   child: Padding(
@@ -225,7 +247,7 @@ class _Said extends StatelessWidget {
                       horizontal: phone ? 12 : 16,
                       vertical: 12,
                     ),
-                    child: MessageBody(m),
+                    child: _InBubble(child: MessageBody(m)),
                   ),
                 ),
               ],

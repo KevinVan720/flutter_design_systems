@@ -106,6 +106,25 @@ void main() {
     }
   });
 
+  testWidgets('a bubble is as wide as what it holds', (tester) async {
+    await studio.open(tester, 'page=chat&id=quill', width: 1440);
+    double wide() => tester
+        .getSize(
+          find
+              .ancestor(
+                of: find.textContaining('Pasarela', findRichText: true),
+                matching: find.byType(DecoratedBox),
+              )
+              .first,
+        )
+        .width;
+    final shut = wide();
+    expect(shut, lessThan(400));
+    // With its steps open too.
+    await press(tester, starting('Worked'));
+    expect(wide(), inInclusiveRange(shut, 500));
+  });
+
   testWidgets('the arrow keys go from view to view', (tester) async {
     for (final (page, there, back) in [
       ('time', w.people, w.weekTotal),
