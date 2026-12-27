@@ -557,15 +557,21 @@ class _Switch extends StatelessWidget {
   Widget build(BuildContext context) => Align(
     alignment: AlignmentDirectional.centerStart,
     heightFactor: 1,
-    child: KeycapSegmentedButton<int>(
+    child: KeycapTabBar<int>(
       semanticLabel: label,
-      expand: context.isPhone ? true : null,
-      segments: [
+      // Four stages have equal keys beside each other on a phone.
+      style: context.isPhone && tabs.length > 3
+          ? KeycapButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              textStyle: const TextStyle(fontSize: 14),
+            )
+          : null,
+      tabs: [
         for (final (i, (name, said)) in tabs.indexed)
           KeycapSegment(value: i, label: name, semanticLabel: said),
       ],
-      selected: {open},
-      onSelectionChanged: (chosen) => onChanged(chosen.first),
+      value: open,
+      onChanged: onChanged,
     ),
   );
 }
