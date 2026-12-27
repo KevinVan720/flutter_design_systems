@@ -38,6 +38,17 @@ void main() {
         newCount: newCount,
         child: child,
       ),
+      followEndAt: (controller, alignment, child) => HyperFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        child: child,
+      ),
+      followEndInset: (controller, alignment, inset, child) => HyperFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        style: HyperStyle(padding: WidgetStatePropertyAll(inset)),
+        child: child,
+      ),
       workMark: (state, size) => HyperWorkMark(state: state, size: size),
       codeBlock: (lines, label) =>
           HyperCodeBlock.lines(lines, label: label, lineNumbers: true),

@@ -38,6 +38,17 @@ void main() {
         newCount: newCount,
         child: child,
       ),
+      followEndAt: (controller, alignment, child) => OneFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        child: child,
+      ),
+      followEndInset: (controller, alignment, inset, child) => OneFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        style: OneStyle(padding: WidgetStatePropertyAll(inset)),
+        child: child,
+      ),
       workMark: (state, size) => OneWorkMark(state: state, size: size),
       codeBlock: (lines, label) =>
           OneCodeBlock.lines(lines, label: label, lineNumbers: true),

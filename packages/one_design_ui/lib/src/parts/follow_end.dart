@@ -78,13 +78,17 @@ class OneFollowEnd extends StatelessWidget {
   final String Function(int count)? newLabel;
 
   /// The button's look over [OneThemeData.followEndStyle]: every value of
-  /// [OneStyle], and [RawStyle.motion] for the way the list goes to its end.
+  /// [OneStyle], with [RawStyle.padding] for its distance to the list's edges
+  /// and [RawStyle.motion] for the way the list goes to its end.
   final OneStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final name = semanticLabel ?? words.followEndLabel;
+    final edges =
+        (style?.padding ?? OneTheme.of(context).followEndStyle?.padding)
+            ?.resolve(const {});
     final count = newCount > 0
         ? (newLabel ?? words.newCountLabel)(newCount)
         : null;
@@ -106,7 +110,7 @@ class OneFollowEnd extends StatelessWidget {
           child,
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: edges ?? const EdgeInsets.all(12),
               child: Align(
                 alignment: details.alignment,
                 child: RawSwap<bool>(
@@ -159,11 +163,9 @@ class OneFollowEnd extends StatelessWidget {
                 minHeight: least?.height ?? 44,
               ),
               child: Padding(
-                padding: part.padding(
-                  EdgeInsets.symmetric(
-                    horizontal: count == null ? 11 : 16,
-                    vertical: 8,
-                  ),
+                padding: EdgeInsets.symmetric(
+                  horizontal: count == null ? 11 : 16,
+                  vertical: 8,
                 ),
                 child: Center(
                   widthFactor: 1,
