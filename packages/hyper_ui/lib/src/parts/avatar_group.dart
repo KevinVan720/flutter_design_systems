@@ -71,7 +71,8 @@ class HyperAvatarGroup extends StatelessWidget {
       ...shown,
       if (rest > 0)
         HyperAvatar(
-          initials: others,
+          // Left to right in every language: "+2", never "2+".
+          initials: '\u{200E}$others',
           semanticLabel: others,
           size: size,
           // Not a person: grey, unless the app gives them all a colour.
