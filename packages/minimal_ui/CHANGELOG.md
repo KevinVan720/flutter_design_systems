@@ -13,6 +13,11 @@
 - `MinimalMeter.parts`: a meter of several parts, each in a colour of its own, picked by a pointer, a tap or the arrow
   keys.
 
+### Changed
+
+- `MinimalComposer`: Enter on a computer's keyboard sends and Shift+Enter starts a line, as in a messenger; it started a
+  line. `sendOnEnter: false` keeps it so for long texts.
+
 ### Fixed
 
 - What is inside a part keeps its state as the part is pointed at, pressed and focused.

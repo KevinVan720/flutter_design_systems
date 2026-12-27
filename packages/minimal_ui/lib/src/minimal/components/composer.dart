@@ -49,8 +49,8 @@ enum MinimalComposerVariant {
 /// send (a dimmed arrow when there is not), the solid stop square while
 /// [busy],
 /// the mic when the draft is empty and [onVoice] is wired. [onSend]
-/// receives the trimmed draft and the field clears itself. Cmd+Enter (or
-/// Ctrl+Enter) sends from the keyboard; Enter alone breaks the line.
+/// receives the trimmed draft and the field clears itself. Enter on a computer's
+/// keyboard sends it too ([sendOnEnter]).
 ///
 /// ```dart
 /// MinimalComposer(controller: draft, onSend: send)
@@ -62,6 +62,7 @@ class MinimalComposer extends StatefulWidget {
     this.controller,
     this.hintText,
     this.onSend,
+    this.sendOnEnter = true,
     this.onAttach,
     this.onVoice,
     this.onDictate,
@@ -99,6 +100,12 @@ class MinimalComposer extends StatefulWidget {
 
   /// Sends the trimmed draft; the field then clears itself.
   final ValueChanged<String>? onSend;
+
+  /// Whether Enter on a computer's keyboard sends, as in a messenger, and
+  /// Shift+Enter starts a line. False, for long texts: Enter starts a line.
+  /// Cmd or Ctrl+Enter sends either way, and a phone's own keyboard always
+  /// starts a line.
+  final bool sendOnEnter;
 
   /// Reports each edit of the draft.
   final ValueChanged<String>? onChanged;
@@ -175,6 +182,13 @@ class MinimalComposer extends StatefulWidget {
       ..add(StringProperty('attachment', attachment, defaultValue: null))
       ..add(StringProperty('model', model, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<String>>.has('onSend', onSend))
+      ..add(
+        FlagProperty(
+          'sendOnEnter',
+          value: sendOnEnter,
+          ifFalse: 'sendOnEnter: false',
+        ),
+      )
       ..add(
         ObjectFlagProperty<ValueChanged<String>>.has('onChanged', onChanged),
       )
@@ -303,11 +317,10 @@ class _MinimalComposerState extends State<MinimalComposer> {
     // One node whose reach is its outline, outermost: a tap past the line
     // lands on the line.
     final field = MinimalFieldTarget(
-      child: CallbackShortcuts(
-        bindings: <ShortcutActivator, VoidCallback>{
-          const SingleActivator(LogicalKeyboardKey.enter, meta: true): _send,
-          const SingleActivator(LogicalKeyboardKey.enter, control: true): _send,
-        },
+      child: RawEnterToSend(
+        controller: _controller,
+        onSend: _send,
+        sendOnEnter: widget.sendOnEnter,
         child: MinimalBareTextField(
           controller: _controller,
           focusNode: _draft,
