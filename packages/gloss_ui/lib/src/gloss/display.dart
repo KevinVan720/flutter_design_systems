@@ -1387,15 +1387,18 @@ class GlossAvatar extends StatelessWidget {
                 // [size]): they do not grow with the reader's text size (the
                 // name is what a screen reader says). They take the ink, which
                 // reads on the bead in dark mode as well as in light mode.
-                child: LayoutBuilder(
-                  builder: (context, box) => Center(
-                    child: Text(
-                      _initials(name, Localizations.maybeLocaleOf(context)),
-                      textScaler: TextScaler.noScaling,
-                      style: _avatarLetters(
-                        theme,
-                        math.min(box.maxWidth, box.maxHeight),
-                      ).copyWith(color: layered.foregroundColor ?? c.text),
+                child: FittedBox(
+                  child: SizedBox.square(
+                    dimension: size,
+                    child: Center(
+                      child: Text(
+                        _initials(name, Localizations.maybeLocaleOf(context)),
+                        textScaler: TextScaler.noScaling,
+                        style: _avatarLetters(
+                          theme,
+                          size,
+                        ).copyWith(color: layered.foregroundColor ?? c.text),
+                      ),
                     ),
                   ),
                 ),

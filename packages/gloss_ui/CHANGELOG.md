@@ -7,6 +7,9 @@
 
 ### Fixed
 
+- `GlossThemeData.from` colours the wells with your `finish` too, as light as they were. They stayed a cool grey on a page
+  of another colour.
+- A `GlossAvatar` stands in a row or a grid whose cards are as high as each other. It threw there while debugging.
 - A screen reader hears a control's name once where its `GlossTooltip` says the same.
 - A `GlossTooltip` in a toast no longer fails for want of an overlay: a screen reader hears its words.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
