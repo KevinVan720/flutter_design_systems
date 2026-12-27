@@ -158,10 +158,13 @@ void main() {
             for (final part in [
               find.byKey(_title),
               find.byKey(_save),
-              find.byType(SingleChildScrollView),
               find.byType(Placeholder),
             ])
               tester.getRect(part),
+            // The body's reaches to its edges, the padding inside.
+            EdgeInsets.symmetric(
+              horizontal: column ? 0 : 20,
+            ).deflateRect(tester.getRect(find.byType(SingleChildScrollView))),
           ]);
         }
         expect(rects[1], rects[0], reason: '$height, holding $held');
