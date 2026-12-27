@@ -1192,10 +1192,11 @@
     "name": "One UI",
     "group": "general",
     "package": "one_design_ui",
-    "swatch": "#3482ff",
+    "swatch": "#387aff",
     "fontLoader": "oneLoadFonts",
     "theme": "OneThemeData",
     "sheetOnBar": true,
+    "note": "An independent Flutter look after One UI 9, not affiliated with or endorsed by Samsung.",
     "version": "0.1.0",
     "styles": {
       "default": "Default",
@@ -1206,55 +1207,55 @@
         "id": "blue",
         "name": "Blue",
         "day": [
-          "#3482ff",
-          "#ffffff",
-          "#f3f3f3"
+          "#387aff",
+          "#fcfcfe",
+          "#f3f3f5"
         ],
         "night": [
-          "#277af7",
-          "#242424",
+          "#387aff",
+          "#171719",
           "#000000"
         ]
       },
       {
-        "id": "orange",
-        "name": "Orange",
+        "id": "meadow",
+        "name": "Meadow",
         "day": [
-          "#f2660a",
-          "#ffffff",
-          "#f3f3f3"
+          "#3d8b58",
+          "#f9fafc",
+          "#eaeeed"
         ],
         "night": [
-          "#ff7a1f",
-          "#242424",
+          "#459d64",
+          "#191e1d",
           "#000000"
         ]
       },
       {
-        "id": "green",
-        "name": "Green",
+        "id": "clay",
+        "name": "Clay",
         "day": [
-          "#12a05f",
-          "#ffffff",
-          "#f3f3f3"
+          "#bc633c",
+          "#fbfafb",
+          "#f0ecec"
         ],
         "night": [
-          "#1fb871",
-          "#242424",
+          "#c87752",
+          "#201c1c",
           "#000000"
         ]
       },
       {
-        "id": "violet",
-        "name": "Violet",
+        "id": "plum",
+        "name": "Plum",
         "day": [
-          "#6a5ae8",
-          "#ffffff",
-          "#f3f3f3"
+          "#9468be",
+          "#fafafd",
+          "#eeecf2"
         ],
         "night": [
-          "#8577f5",
-          "#242424",
+          "#a17cc6",
+          "#1e1c22",
           "#000000"
         ]
       },
@@ -1262,27 +1263,27 @@
         "id": "rose",
         "name": "Rose",
         "day": [
-          "#e5407a",
-          "#ffffff",
-          "#f3f3f3"
+          "#ca527a",
+          "#fbf9fc",
+          "#f1ebef"
         ],
         "night": [
-          "#f05a8e",
-          "#242424",
+          "#d16b8d",
+          "#201b1f",
           "#000000"
         ]
       },
       {
-        "id": "graphite",
-        "name": "Graphite",
+        "id": "slate",
+        "name": "Slate",
         "day": [
-          "#3c4048",
-          "#ffffff",
-          "#f3f3f3"
+          "#677e99",
+          "#fafafc",
+          "#ecedf0"
         ],
         "night": [
-          "#d5d8de",
-          "#242424",
+          "#7a8ea6",
+          "#1c1d20",
           "#000000"
         ]
       }
