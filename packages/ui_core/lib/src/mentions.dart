@@ -531,6 +531,7 @@ class RawMentions extends StatefulWidget {
     this.piecePadding = const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
     this.highlightFollowsPointer = false,
     this.maxHeight = 300,
+    this.optionsPadding = EdgeInsets.zero,
     this.gap = 6,
     required this.child,
   }) : assert(maxHeight > 0);
@@ -575,6 +576,11 @@ class RawMentions extends StatefulWidget {
   /// The list's greatest height; past it, it scrolls.
   final double maxHeight;
 
+  /// The room round the options inside what scrolls, for a focus ring that is
+  /// drawn outside its row: the option the keyboard is on is scrolled into view
+  /// with it. It counts in [maxHeight].
+  final EdgeInsetsGeometry optionsPadding;
+
   /// The space between the line and the list.
   final double gap;
 
@@ -616,6 +622,13 @@ class RawMentions extends StatefulWidget {
         ),
       )
       ..add(DoubleProperty('maxHeight', maxHeight, defaultValue: 300))
+      ..add(
+        DiagnosticsProperty<EdgeInsetsGeometry>(
+          'optionsPadding',
+          optionsPadding,
+          defaultValue: EdgeInsets.zero,
+        ),
+      )
       ..add(DoubleProperty('gap', gap, defaultValue: 6));
   }
 }
@@ -1151,6 +1164,7 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
       optionBuilder: widget.optionBuilder,
       surfaceBuilder: _surface,
       maxHeight: widget.maxHeight,
+      padding: widget.optionsPadding,
       semanticLabel: _opened?.title ?? _word?.trigger.label,
     );
   }

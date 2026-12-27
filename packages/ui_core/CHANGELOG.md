@@ -16,6 +16,8 @@
   ui_core (`rawKeySignsFamily`). A browser drew boxes until it had fetched a font for them. `RawTypeface.apply` puts it
   behind a style's own fallbacks, and `rawWithKeySigns` does so where a design system builds its styles by hand. On a
   phone and a computer nothing changes.
+- `optionsPadding` on `RawCombobox`, `RawTagInput` and `RawMentions`: room round the options inside what scrolls, so that
+  a focus ring drawn outside a row is whole, at the list's ends too.
 
 ### Fixed
 
