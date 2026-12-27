@@ -4,8 +4,8 @@ import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 /// The typeface Streamline sets its words in, Jost, bundled with the package.
 const String streamlineFontFamily = 'Jost';
 
-/// The typeface of code, its letters all as wide: Courier Prime (OFL), in one
-/// weight, with Latin letters and signs. A browser has none of its own to give.
+/// The typeface of code, monospaced: Courier Prime (OFL), in one weight, with
+/// Latin letters and signs. A browser has none of its own to give.
 const String streamlineCodeFontFamily = 'Courier Prime';
 
 /// The package Jost comes from.

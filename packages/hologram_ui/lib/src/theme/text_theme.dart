@@ -10,8 +10,8 @@ const String hologramFontPackage = 'hologram_ui';
 /// Sora's family name.
 const String hologramFontFamily = 'Sora';
 
-/// The typeface of code, its letters all as wide: Azeret Mono (OFL), in one
-/// weight, with Latin letters and signs. A browser has none of its own to give.
+/// The typeface of code, monospaced: Azeret Mono (OFL), in one weight, with
+/// Latin letters and signs. A browser has none of its own to give.
 const String hologramCodeFontFamily = 'Azeret Mono';
 
 /// Loads Sora, the typeface Hologram bundles, under the family the text

@@ -63,7 +63,7 @@ class AuroraPagination extends StatelessWidget {
     final figures = part.theme.textTheme.label.copyWith(
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    // The last page's number is the widest, as the figures are all as wide.
+    // The last page's number is the widest: all figures have one width.
     final widest = TextPainter(
       text: TextSpan(text: words.formatDecimal(count), style: figures),
       textDirection: TextDirection.ltr,

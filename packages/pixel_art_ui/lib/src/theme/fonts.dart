@@ -123,8 +123,8 @@ bool pixelTallScript(Locale? locale) => const {
   'th',
 }.contains(locale?.languageCode);
 
-/// The family of the letters code is set in, all as wide: Fusion Pixel's
-/// 10-pixel monospaced face, Latin alone. It stands on [PixelFace.ten]'s lines.
+/// The family code is set in: Fusion Pixel's 10-pixel monospaced face, Latin
+/// alone. It stands on [PixelFace.ten]'s lines.
 const String pixelCodeFontFamily = 'Pixel Art Mono 10';
 
 const Map<String, String> _files = {
