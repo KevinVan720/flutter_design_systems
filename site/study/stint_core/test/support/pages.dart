@@ -192,7 +192,11 @@ void checkPages({
       tester,
     ) async {
       await studio.open(tester, 'page=settings', width: width, height: 1800);
-      final target = find.semantics.byAction(SemanticsAction.decrease);
+      final target = find.semantics.byPredicate(
+        (node) =>
+            !node.isMergedIntoParent &&
+            node.getSemanticsData().hasAction(SemanticsAction.decrease),
+      );
       expect(
         target.evaluate().single.getSemanticsData().value,
         w.duration(20 * 60),
@@ -240,11 +244,17 @@ void checkPages({
           matches(RegExp('${w.people}\\D{0,4}${w.duration(total)}')),
         );
         for (final (name, sum, projects) in lines) {
-          final from = said.lastIndexOf(RegExp('^$name\$', multiLine: true));
+          // A look says a line cell by cell, or all of it at once.
+          final from = said.lastIndexOf(
+            RegExp('(^|: )$name(\$|,)', multiLine: true),
+          );
           expect(from, isNot(-1), reason: '$name in\n$said');
-          final line = said.substring(from).split('\n').skip(1);
           // Every project of theirs, and then all of it.
-          final own = line.take(projects.length + 2).join('\n');
+          final own = said
+              .substring(from)
+              .split('\n')
+              .take(projects.length + 3)
+              .join('\n');
           for (final minutes in [...projects, sum]) {
             expect(own, contains(w.duration(minutes)), reason: name);
           }
