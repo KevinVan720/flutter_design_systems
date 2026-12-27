@@ -24,7 +24,7 @@ String lookOptions({String? selected}) {
     // Stint edition's.
     final appearance = isReference(entry.key)
         ? drawn('data-palettes', colours?['palettes'])
-        : '${drawn('data-styles', look['styles'])}${drawn('data-palettes', look['paletteOptions'])}${drawn('data-style-colours', colours?['styles'])}${drawn('data-style-pairs', look['stylePairs'])}';
+        : '${drawn('data-styles', look['styles'])}${drawn('data-palettes', look['paletteOptions'])}${drawn('data-style-palettes', look['stylePalettes'])}${drawn('data-style-colours', colours?['styles'])}${drawn('data-style-pairs', look['stylePairs'])}';
     return '<option value="${entry.key}"${entry.key == selected ? ' selected' : ''}$appearance data-name="$name" data-swatch="${look['swatch']}" data-package="${look['package']}" data-study="${studyPackages.containsKey(entry.key)}"${look['wasm'] == true ? ' data-examples="${examplesOf(look)}"' : ''}${look['stintDensity'] == false ? ' data-density="false"' : ''}${look['tapFloor'] == null ? '' : ' data-tap-floor="${escape(look['tapFloor'])}"'}>$name</option>';
   }
 
@@ -295,6 +295,27 @@ void renderDirectories() {
   }
 }
 
+/// The names of the styles that offer palettes of their own.
+List<String> stylesWithPalettes(Json look) => [
+  for (final style in ((look['stylePalettes'] as Json?) ?? const {}).keys)
+    look['styles'][style] as String,
+];
+
+/// Names in a sentence: "Paper, Bento and Dairy".
+String listed(List<String> names) => names.length < 2
+    ? names.join()
+    : '${names.take(names.length - 1).join(', ')} and ${names.last}';
+
+/// Whose kit each style is after, one line a style: its name, the kit with a
+/// link, and the kit's licence. Empty where a look's styles are all its own.
+String styleCreditsHtml(Json look) {
+  final credits = (look['styleCredits'] as Json?) ?? const {};
+  if (credits.isEmpty) return '';
+  return '<ul class="style-credits">${[
+    for (final MapEntry(key: style, value: credit) in credits.entries) '<li>${escape(look['styles'][style])}, after ${external(credit['url'], credit['after'])} (${escape(credit['licence'])})</li>',
+  ].join()}</ul>\n';
+}
+
 String lookFacts(String id, Json look) {
   final package = look['package'] as String;
   final name = escape(look['name']);
@@ -329,7 +350,20 @@ String lookFacts(String id, Json look) {
         File.fromUri(destination.uri.resolve(file.uri.pathSegments.last)).path,
       );
     }
-    fontDownloads = '<p>For Instrument, download <a href="code/assets/IBMPlexSans.ttf" download>IBM Plex Sans</a> and its <a href="code/assets/IBMPlexSans-OFL.txt" download>font licence</a>. Declare <code>assets/IBMPlexSans.ttf</code> in your Flutter assets and call <code>await loadPorcelainFonts()</code> before starting the app.</p>';
+    fontDownloads =
+        '<p>For Instrument, download <a href="code/assets/IBMPlexSans.ttf" download>IBM Plex Sans</a> and its <a href="code/assets/IBMPlexSans-OFL.txt" download>font licence</a>. Declare <code>assets/IBMPlexSans.ttf</code> in your Flutter assets and call <code>await loadPorcelainFonts()</code> before starting the app.</p>';
+  }
+  for (final MapEntry(key: style, value: font)
+      in ((look['styleFonts'] as Json?) ?? const {}).entries) {
+    for (final name in [font['file'] as String, font['licence'] as String]) {
+      final copy = File.fromUri(
+        output.uri.resolve('looks/$id/code/assets/fonts/$name'),
+      )..parent.createSync(recursive: true);
+      File.fromUri(site.uri.resolve('study/$package/assets/$name'))
+          .copySync(copy.path);
+    }
+    fontDownloads +=
+        '<p>${escape(look['styles'][style])} sets its headings in ${escape(font['family'])}: put <a href="code/assets/fonts/${font['file']}" download>the font</a> and its <a href="code/assets/fonts/${font['licence']}" download>licence</a> in your app and list the file under <code>fonts:</code> in <code>pubspec.yaml</code> as the family <code>${escape(font['family'])}</code>.</p>';
   }
   final recipeLinks = files.where((file) => file.path.endsWith('.dart')).map((
     file,
@@ -376,10 +410,7 @@ String lookFacts(String id, Json look) {
       .join();
   final sampleTemplates = <String>[
     for (final style in (look['styles'] as Map).keys.cast<String>())
-      for (final palette in [
-        'preset',
-        for (final p in look['paletteOptions'] as List) p['id'] as String,
-      ])
+      for (final palette in ['preset', ...palettesOf(look, style)])
         '<template data-sample="$style/$palette">${breakImports(escape(presetSamples['$id/$style/$palette']!))}</template>',
   ].join();
   final paletteCode = File.fromUri(source.uri.resolve('palettes.dart'))
@@ -396,6 +427,11 @@ String lookFacts(String id, Json look) {
       : presets
       ? '$name ships its default palette. These ${numberWord(palettes.length - 1).toLowerCase()} additional palettes use the package’s public API.'
       : '${palettes.first} is $name’s own palette. The ${numberWord(palettes.length - 1).toLowerCase()} others use the package’s public API.';
+  // The styles with palettes of their own, which stand in place of the look's.
+  final own = stylesWithPalettes(look);
+  final ownPalettes = own.isEmpty
+      ? ''
+      : ' ${listed(own)} have palettes of their own instead, in the same file as the style.';
   // A picture of every style side by side, in light and dark mode, where a look has one.
   final picture = look['stylesPicture'] as Map?;
   final stylesPicture = picture == null
@@ -405,18 +441,18 @@ String lookFacts(String id, Json look) {
         ].join()}<figcaption>${escape(picture['caption'] as String)}</figcaption></figure>\n';
   return '''
 <section class="look-facts" id="styles"><h2>${presets ? 'Style presets' : 'Palettes'}</h2>
-<p>${presets ? 'Compare the same Stint workspace in $name’s default style and a preset. Choose a palette for both, or keep each preset’s own colours.' : 'The Stint workspace in $name. Choose a palette and a brightness.'}</p>
+<p>${presets ? 'Compare the same Stint workspace in $name’s default style and a preset. ${own.isEmpty ? 'Choose a palette for both, or keep each preset’s own colours.' : 'Choose a palette, or keep each preset’s own colours.'}' : 'The Stint workspace in $name. Choose a palette and a brightness.'}</p>
 $stylesPicture<div class="rows gallery-rows">${chipRow('label-gallery-style', 'Style', 'preset')}${chipRow('label-gallery-palette', 'Palette', 'palette')}<div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div>${segment('brightness', 'label-brightness', [
     ['day', 'Light'],
     ['night', 'Dark'],
   ])}</div></div></div>
 <div class="preset-pair">${presets ? '<figure><figcaption>Default</figcaption><div class="mini-app" aria-busy="true"><iframe title="Default Stint workspace"></iframe></div></figure>\n' : ''}<figure><figcaption id="preset-name"${presets ? '' : ' hidden'}></figcaption><div class="mini-app" aria-busy="true"><iframe title="${presets ? 'Selected preset in Stint' : 'Stint workspace'}"></iframe></div></figure></div>
-<p><a class="second-link" id="gallery-stint" href="../../stint/?look=$id">Open this ${presets ? 'style' : 'palette'} in Stint →</a></p>
+${styleCreditsHtml(look)}<p><a class="second-link" id="gallery-stint" href="../../stint/?look=$id">Open this ${presets ? 'style' : 'palette'} in Stint →</a></p>
 <h3>Use this ${presets ? 'preset' : 'palette'}</h3><pre tabindex="0"><code id="preset-code"></code></pre>$sampleTemplates
 <details id="style-recipe"><summary>See the selected style’s Dart recipe</summary><pre tabindex="0"><code id="selected-recipe"></code></pre></details>$recipeTemplates
 ${shipped ? '' : '<details><summary>Download the Dart recipes</summary><ul>$recipeLinks</ul>$fontDownloads</details>'}
 ${look['corners'] == null ? '' : '<p>${escape(look['corners'])}</p>'}
-${presets ? '</section>\n<section class="look-facts" id="palettes"><h2>Palettes</h2><p>' : '<p id="palettes">'}$palettesNote Select a swatch to preview it above.</p>
+${presets ? '</section>\n<section class="look-facts" id="palettes"><h2>Palettes</h2><p>' : '<p id="palettes">'}$palettesNote$ownPalettes Select a swatch to preview it above.</p>
 <div id="palette-swatches" class="swatch-grid"></div>
 ${shipped ? '' : '<details><summary>Copy palette definitions</summary><button type="button" class="copy" data-copy-palette>Copy Dart</button><pre tabindex="0"><code id="all-palette-code">${escape(paletteCode)}</code></pre></details>'}</section>
 ${parts.isEmpty ? '' : '<section class="look-facts"><h2>More in $name</h2><ul>$parts</ul></section>'}''';

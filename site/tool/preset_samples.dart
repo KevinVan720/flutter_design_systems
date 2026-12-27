@@ -4,17 +4,27 @@ part of 'generate.dart';
 final presetSamples = setSamples({
   for (final MapEntry(key: id, value: look) in looks.entries)
     if (look['reference'] == null)
-      for (final style in (look['styles'] as Map).keys)
-        for (final palette in [
-          'preset',
-          for (final p in look['paletteOptions'] as List) (p as Map)['id'],
-        ])
-          '$id/$style/$palette': presetSample(id, look, '$style', '$palette'),
+      for (final style in (look['styles'] as Map).keys.cast<String>())
+        for (final palette in ['preset', ...palettesOf(look, style)])
+          '$id/$style/$palette': presetSample(id, look, style, palette),
 });
+
+// The ids of the palettes [style] offers: those drawn for it alone, else the
+// look's.
+List<String> palettesOf(Json look, String style) => [
+  for (final palette
+      in (look['stylePalettes'] as Map?)?[style] as List? ??
+          look['paletteOptions'] as List)
+    (palette as Map)['id'] as String,
+];
 
 // Each sample imports the same public recipe as the live preview. A recipe
 // may take a colour set, a complete theme, or just a brightness.
 String presetSample(String id, Json look, String style, String palette) {
+  if (palette != 'preset' &&
+      ((look['stylePalettes'] as Map?)?.containsKey(style) ?? false)) {
+    return stylePaletteSample(id, look, style, palette);
+  }
   if (id == 'carbon') return carbonSample(look, style, palette);
   if (id == 'backlit') return backlitSample(style, palette);
   if (recipeStyles[id]?.contains(style) ?? false) {
@@ -120,6 +130,32 @@ String paletteSample(String id, String palette) {
   };
 }
 
+// A palette drawn for one style comes from the style's own file.
+String stylePaletteSample(String id, Json look, String style, String palette) {
+  final package = look['package'] as String;
+  final theme = look['theme'] as String;
+  final name = theme.replaceAll('ThemeData', '');
+  final word = '${name[0].toLowerCase()}${name.substring(1)}';
+  final [file, symbol] = ((look['recipeSources'] as Map)[style] as String)
+      .split('#');
+  final (light, dark) = id == 'minimal'
+      ? ('light', 'dark')
+      : ('theme', 'darkTheme');
+  return '''import 'package:$package/$package.dart';
+import 'presets/$file' as preset;
+
+$theme themeFor(Brightness brightness) =>
+    preset.$symbol(preset.${word}PresetPalette('$palette', brightness));
+
+void main() => runApp(
+  ${name}App(
+    $light: themeFor(Brightness.light),
+    $dark: themeFor(Brightness.dark),
+${id == 'ledger' ? "    currency: 'USD',\n" : ''}    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
 String styleSample(String id, String style, String symbol, String? base) {
   final recipe = 'preset.$symbol';
   if (id == 'civic' || id == 'comic' || id == 'terminal') {
@@ -201,7 +237,7 @@ ${dark ? '    brightness: Brightness.dark,\n' : ''}    home: const Center(child:
 // look's effects: each comes from the look's presets file, in its own colours
 // or in a palette's.
 const recipeStyles = {
-  'pixel_art': ['chunky', 'handheld'],
+  'pixel_art': ['chunky', 'handheld', 'one_ink'],
   'polariscope': ['amber'],
   'streamline': ['brushed'],
 };

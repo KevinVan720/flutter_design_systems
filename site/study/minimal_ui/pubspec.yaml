@@ -19,3 +19,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/BodoniModa.ttf
+    - assets/BodoniModa-OFL.txt
+    - assets/Outfit.ttf
+    - assets/Outfit-OFL.txt
