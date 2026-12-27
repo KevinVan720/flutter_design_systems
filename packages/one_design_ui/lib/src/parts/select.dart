@@ -440,6 +440,11 @@ class OneMenu extends StatelessWidget {
       placement: RawPopoverPlacement(
         gap: 6,
         margin: 12,
+        // It opens where all of its rows have room, a long one of eight.
+        preferredExtent:
+            12 +
+            math.min(entries.length, 8) *
+                math.max(48.5, MediaQuery.textScalerOf(context).scale(24) + 20),
         align: align,
         matchAnchorWidth: false,
         maxWidth: 300,
