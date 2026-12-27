@@ -6,6 +6,8 @@
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- The words of `ExpressiveSlideToConfirm` and `ExpressiveHoldToConfirm` stand on the middle, as every button's do. They
+  stood a little above it.
 
 ## 5.5.0
 
