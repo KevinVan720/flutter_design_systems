@@ -8,7 +8,7 @@ import 'workspace.dart';
 /// One look's own page in tool/package_skills/looks: all that is written by
 /// hand for its skill.
 class LookPage {
-  LookPage._(this.look, this._head, this.sections, this.json);
+  LookPage._(this.look, this._head, this.sections, this._looks);
 
   /// Reads [look]'s page.
   factory LookPage.read(Workspace workspace, String look) {
@@ -23,7 +23,7 @@ class LookPage {
       look,
       loadYaml(parts[1]!) as YamlMap,
       split(parts[2]!, '## '),
-      workspace.look(look),
+      workspace.looks(look),
     );
   }
 
@@ -35,14 +35,28 @@ class LookPage {
   /// The page's sections by title.
   final Map<String, String> sections;
 
+  /// Every look in site/looks.json.
+  final Map<String, Map<String, Object?>> _looks;
+
   /// The look in site/looks.json.
-  final Map<String, Object?> json;
+  Map<String, Object?> get json => _looks[look]!;
 
   /// The package.
   String get package => json['package']! as String;
 
   /// The look's name as people write it.
-  String get name => json['name']! as String;
+  String get name => named('{$look}');
+
+  /// [text] with a look's name in place of its id in braces, as the
+  /// documentation writes it: the name the published package knows ("names" in
+  /// the page's head), or that of site/looks.json.
+  String named(String text) => text.replaceAllMapped(
+    RegExp(r'\{([a-z0-9_]+)\}'),
+    (match) =>
+        (_head['names'] as YamlMap?)?[match[1]] as String? ??
+        _looks[match[1]]?['name'] as String? ??
+        match[0]!,
+  );
 
   /// The function that loads the look's fonts for a test.
   String get fontLoader =>

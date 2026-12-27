@@ -48,7 +48,7 @@ class DocsPart {
   late final List<(String heading, String text, String code)> examples;
 
   /// Every component, in the documentation's order, as [look] builds it.
-  static List<DocsPart> read(Workspace workspace, String look) {
+  static List<DocsPart> read(Workspace workspace, LookPage page) {
     final parts = <DocsPart>[];
     for (final folder in workspace.components.listSync()) {
       final file = File(p.join(folder.path, 'component.json'));
@@ -63,19 +63,20 @@ class DocsPart {
       );
       final headings = (json['examples']! as Map<String, Object?>)
           .cast<String, String>();
-      parts.add(part.._readLook(look, headings));
+      parts.add(part.._readLook(page, headings));
     }
     return parts..sort((a, b) => a.order.compareTo(b.order));
   }
 
-  void _readLook(String look, Map<String, String> headings) {
-    final api = _json(File(p.join(_folder.path, look, 'api.json')));
+  void _readLook(LookPage page, Map<String, String> headings) {
+    final look = page.look;
+    final api = _json(File(p.join(_folder.path, look, 'api.json')), page.named);
     widget = api['widget'] as String?;
     gap = api['gap'] as String?;
     notes = ((api['parameters'] as Map<String, Object?>?) ?? {})
         .cast<String, String>();
-    final content = File(p.join(_folder.path, 'content.md'))
-        .readAsStringSync()
+    final content = page
+        .named(File(p.join(_folder.path, 'content.md')).readAsStringSync())
         .replaceFirst(RegExp(r'^# .*\n'), '');
     final head = content.split(RegExp('^## ', multiLine: true)).first;
     final parted = RegExp(
@@ -114,8 +115,13 @@ class DocsPart {
     ];
   }
 
-  static Map<String, Object?> _json(File file) =>
-      jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+  static Map<String, Object?> _json(
+    File file, [
+    String Function(String text)? read,
+  ]) {
+    final text = file.readAsStringSync();
+    return jsonDecode(read?.call(text) ?? text) as Map<String, Object?>;
+  }
 }
 
 /// Writes [look]'s skill: its files by their path inside the skill's folder.
@@ -124,7 +130,7 @@ Future<Map<String, String>> buildSkill(
   LookPage page,
   PackageLibrary library,
 ) async {
-  final parts = DocsPart.read(workspace, page.look);
+  final parts = DocsPart.read(workspace, page);
   final more = split(
     page.section('More parts'),
     '### ',

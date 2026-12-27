@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'readme_looks.dart' show readmeLooks;
 import 'version.dart';
 
 /// Flutter's own libraries, shown beside the design systems for comparison.
@@ -349,7 +350,7 @@ Set<String> exports(Directory site, String package) {
 }
 
 /// What is wrong with the looks' tables in the repository's README: each of
-/// [groups] is a heading with its line and a row for each of its looks.
+/// [groups] is a heading with its line and a row for each of its looks, by name.
 List<String> readmeGroups(
   Directory repository,
   Map<String, Map> looks,
@@ -357,40 +358,20 @@ List<String> readmeGroups(
 ) {
   final readme = File.fromUri(repository.uri.resolve('README.md'))
       .readAsStringSync();
-  final sections = {
+  final headings = [
     for (final m in RegExp(
-      r'^### (.+)\n+((?:(?!#).*\n)*)',
+      r'^### (.+)\n\n(.+)$',
       multiLine: true,
     ).allMatches(readme))
-      m[1]!: m[2]!,
-  };
-  final names = [for (final group in groups.values) group['name'] as String];
-  if (sections.keys.join(', ') != names.join(', ')) {
-    return [
-      'README.md has the groups ${sections.keys.join(', ')}, not ${names.join(', ')}',
-    ];
-  }
-  final row = RegExp(r'^\| \[`(\w+)`\]', multiLine: true);
-  final problems = <String>[];
-  for (final MapEntry(key: id, value: group) in groups.entries) {
-    final section = sections[group['name']]!;
-    if (!section.startsWith('${group['line']}\n')) {
-      problems.add(
-        'README.md does not say of ${group['name']}: ${group['line']}',
-      );
-    }
-    final listed = row.allMatches(section).map((m) => m[1]).join(', ');
-    final members = looks.values
-        .where((look) => look['group'] == id)
-        .map((look) => look['package'])
-        .join(', ');
-    if (listed != members) {
-      problems.add(
-        'README.md lists $listed under ${group['name']}, not $members',
-      );
-    }
-  }
-  return problems;
+      '${m[1]}: ${m[2]}',
+  ].join('\n');
+  final wanted = [
+    for (final group in groups.values) '${group['name']}: ${group['line']}',
+  ].join('\n');
+  return [
+    if (headings != wanted) 'README.md has the groups $headings, not $wanted',
+    if (headings == wanted && readmeLooks(readme, looks, groups) != readme) 'README.md does not list the looks as looks.json does: run dart site/tool/readme_looks.dart',
+  ];
 }
 
 /// What is wrong with the pages' texts in [docs]: a page without one, a link to

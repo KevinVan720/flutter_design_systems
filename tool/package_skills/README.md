@@ -32,7 +32,7 @@ Copy `looks/frosted.md` to `looks/<look>.md`, named as in `site/looks.json`, and
 
 | Section | What it holds |
 | --- | --- |
-| head | `topic`, `description` (when an agent should take it up), `lists` (classes whose names are listed whole). `app`, `theme`, `prefix` and `fontLoader` only where they can't be told from `site/looks.json`. |
+| head | `topic`, `description` (when an agent should take it up), `lists` (classes whose names are listed whole). `names` where the published package calls a look something else than the site does. `app`, `theme`, `prefix` and `fontLoader` only where they can't be told from `site/looks.json`. |
 | Intro | Two sentences: what the look is made of. |
 | Set up, A page | Code that compiles together. |
 | Choices | Rows of the table only this look has. A row with the same need as one in `template/choices.md` replaces it. |

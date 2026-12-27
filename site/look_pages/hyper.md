@@ -10,9 +10,9 @@ The character is in how it moves and in what floats. The name of a page is large
 
 **Use instead:**
 
-- [Frosted](../frosted/) for glass panels everywhere, on a plain page too.
+- [{frosted}](../frosted/) for glass panels everywhere, on a plain page too.
 - [Minimal](../minimal/) for a website or a tool on a desktop that should not call attention to itself.
-- [Material Expressive](../material_expressive/) for an app that should feel at home on Android.
+- [{material_expressive}](../material_expressive/) for an app that should feel at home on Android.
 
 ## A page with a large title
 
