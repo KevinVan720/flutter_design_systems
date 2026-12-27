@@ -268,9 +268,9 @@ final class RawSelectPopover<T extends Object>
 
   /// How the popover comes and goes ([RawPopover.motion]): a spring
   /// ([RawMotion.spring]); a timed token or [RawMotion.none] runs as
-  /// [RawMotionPolicy.springOf] gives it. Null: `RawMotion.spring(dampingRatio:
-  /// 1, stiffness: 1400)`, or the deprecated [dampingRatio] and [stiffness]
-  /// when given.
+  /// [RawMotionPolicy.simulationOf] gives it. Null:
+  /// `RawMotion.spring(dampingRatio: 1, stiffness: 1400)`, or the deprecated
+  /// [dampingRatio] and [stiffness] when given.
   final RawMotion? motion;
 
   /// How the popover goes; null: [motion] ([RawPopover.closeMotion]).

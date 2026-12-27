@@ -168,7 +168,7 @@ class RawModalRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
        );
 
   /// How it opens, settles and closes: a spring ([RawMotion.spring]); a timed
-  /// token or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it.
+  /// token or [RawMotion.none] runs as [RawMotionPolicy.simulationOf] gives it.
   /// Under Reduce Motion it fades on the effects spring instead. Null:
   /// `RawMotion.spring(dampingRatio: 1, stiffness: 1400)`, or the deprecated
   /// [dampingRatio] and [stiffness] when given.

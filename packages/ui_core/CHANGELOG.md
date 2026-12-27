@@ -8,6 +8,10 @@
   round it.
 - `RawWrap`, a `Wrap` whose gaps count in the width it asks for. Flutter's leaves them out, so in an `IntrinsicWidth`
   its last child goes to a second line.
+- `RawMotion.timed(exact: true)`: a dialog, a popover, a menu, a sheet or a toast runs for the time and on the curve it
+  is given, there and back. Without it they run on the spring that settles in that time, as before. Use it to follow an
+  original's curve. When a finger or a new target turns the movement on its way, it goes on from there on the spring.
+  `RawMotionPolicy.simulationOf` gives a part of your own the same.
 
 ### Fixed
 

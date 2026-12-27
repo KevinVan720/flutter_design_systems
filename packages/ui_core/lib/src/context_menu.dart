@@ -193,7 +193,7 @@ class RawContextMenu extends StatefulWidget {
   final MouseCursor? mouseCursor;
 
   /// How the menu comes and goes: a spring ([RawMotion.spring]); a timed token
-  /// or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it. Null:
+  /// or [RawMotion.none] runs as [RawMotionPolicy.simulationOf] gives it. Null:
   /// `RawMotion.spring(dampingRatio: 1, stiffness: 1400)`, or the deprecated
   /// [dampingRatio] and [stiffness] when given.
   final RawMotion? motion;
