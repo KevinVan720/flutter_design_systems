@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -6,7 +7,11 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 void main() {
   late GlobalKey<NavigatorState> navigator;
 
-  Future<void> push(WidgetTester t, WidgetBuilder page) async {
+  Future<void> push(
+    WidgetTester t,
+    WidgetBuilder page, {
+    Set<PointerDeviceKind>? drags,
+  }) async {
     t.view
       ..devicePixelRatio = 1
       ..physicalSize = const Size(390, 844);
@@ -15,6 +20,12 @@ void main() {
     await t.pumpWidget(
       GlassApp(
         navigatorKey: navigator,
+        builder: drags == null
+            ? null
+            : (context, page) => ScrollConfiguration(
+                behavior: const ScrollBehavior().copyWith(dragDevices: drags),
+                child: page!,
+              ),
         home: const GlassScope(child: Text('First')),
       ),
     );
@@ -44,6 +55,31 @@ void main() {
     expect(open(), isFalse);
     expect(navigator.currentState!.userGestureInProgress, isFalse);
   });
+
+  testWidgets(
+    'a mouse leaves the page where it is, unless it drags lists too',
+    (t) async {
+      for (final drags in [false, true]) {
+        await push(
+          t,
+          (_) => const Text('Second'),
+          drags: {
+            ...const ScrollBehavior().dragDevices,
+            if (drags) PointerDeviceKind.mouse,
+          },
+        );
+        await t.pumpAndSettle();
+        await t.dragFrom(
+          const Offset(5, 400),
+          const Offset(300, 0),
+          kind: PointerDeviceKind.mouse,
+        );
+        await t.pumpAndSettle();
+        expect(open(), !drags);
+        await t.pumpWidget(const SizedBox());
+      }
+    },
+  );
 
   for (final ms in [16, 50, 120, 200, 260, 400]) {
     testWidgets('a tap at the edge $ms ms into a push leaves the page', (

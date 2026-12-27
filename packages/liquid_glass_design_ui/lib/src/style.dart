@@ -313,8 +313,11 @@ class GlassSettings extends StatelessWidget {
 
   /// Whether the parts in it are glass. When false every part has the colours of glass with Reduce Transparency, opaque: nothing of the
   /// page shows through it, it takes no picture of the page and costs less to draw, and its chosen place and its press are as on glass.
-  /// A button in a bar or in a sidebar's head, a menu's too, has no background, as Apple's `hidesSharedBackground` leaves it; one in a
-  /// colour of its own keeps that, flat and as deep as its sign needs to be read on it. A sidebar keeps a grey of its own beside the page.
+  /// A button has Apple's own face instead, as `.bordered` and `.borderedProminent` draw it: a grey with its words in the accent on an
+  /// iPhone and an iPad and near black or near white on a Mac, or a colour of its own with white words, pressed and off as Apple's. Apple's
+  /// grey lets the page through; this one is opaque, so that its words read over a photograph too. Its colours are as deep as Apple's, and
+  /// deeper only for someone who asks for more contrast. A button in a bar or in a sidebar's head, a menu's too, has no background, as
+  /// Apple's `hidesSharedBackground` leaves it; one in a colour of its own keeps that. A sidebar keeps a grey of its own beside the page.
   /// Apple's nearest for glass of an app's own is `Glass.identity`, which draws nothing.
   final bool? glass;
 
@@ -353,6 +356,19 @@ class _Settings extends InheritedWidget {
   @override
   bool updateShouldNotify(_Settings old) =>
       old.style != style || old.amount != amount || old.glass != glass;
+}
+
+/// Puts the settings at [context] round something elsewhere in the tree, as a dialog on another navigator is.
+Widget Function(Widget child) settingsAt(BuildContext context) {
+  final here = context.getInheritedWidgetOfExactType<_Settings>();
+  return here == null
+      ? (child) => child
+      : (child) => _Settings(
+          style: here.style,
+          amount: here.amount,
+          glass: here.glass,
+          child: child,
+        );
 }
 
 /// The style of the glass at [context]: as its [GlassSettings] or its page has it, or [GlassStyle.standard].

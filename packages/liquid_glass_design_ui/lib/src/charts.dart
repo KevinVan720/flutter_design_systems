@@ -75,9 +75,9 @@ const _hole = Tones(
   Color(0xFF000000),
 );
 
-// The colours a chart gives its series in turn, as Apple's do by foregroundStyle(by:): blue, green, orange, purple, red, cyan and yellow,
-// then blue again.
-const _palette = <Tones>[
+/// The colours a chart gives its series in turn, as Apple's do by foregroundStyle(by:): blue, green, orange, purple, red, cyan and yellow,
+/// then blue again. The library exports it not.
+const chartTones = <Tones>[
   blue,
   Tones(
     Color(0xFF34C759),
@@ -1273,7 +1273,7 @@ class _ChartState extends State<_Chart> {
           widget.series[i].color ??
               (widget.kind == _Kind.spark || widget.kind == _Kind.sparkArea
                   ? accentTone(context, dark, strong)
-                  : _palette[i % _palette.length].at(dark, strong)),
+                  : chartTones[i % chartTones.length].at(dark, strong)),
       ]);
 
   @override
@@ -2685,7 +2685,7 @@ class _GlassPieChartState extends State<GlassPieChart> {
       final look = _lookFor(context, dark, strong, [
         for (var i = 0; i < widget.slices.length; i++)
           widget.slices[i].color ??
-              _palette[i % _palette.length].at(dark, strong),
+              chartTones[i % chartTones.length].at(dark, strong),
       ]);
       // Apple's pie with no values draws nothing, not even its legend.
       if (widget.slices.every((s) => s.value <= 0)) {
@@ -2896,7 +2896,7 @@ class _GlassHeatmapState extends State<GlassHeatmap> {
   Widget build(BuildContext context) => TonesChange(
     brightness: widget.brightness,
     builder: (context, dark, strong) {
-      final color = widget.color ?? _palette.first.at(dark, strong),
+      final color = widget.color ?? chartTones.first.at(dark, strong),
           look = _lookFor(context, dark, strong, [color]);
       var lo = double.infinity, hi = -double.infinity;
       for (final row in widget.values) {

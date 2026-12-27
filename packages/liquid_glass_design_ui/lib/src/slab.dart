@@ -323,7 +323,9 @@ class GlassSlab implements Pane {
       }
       add(path, laws.dye);
     }
-    if (amount > 0) {
+    // A face of its own off glass has no shadow and no rim, as Apple's bordered buttons have none.
+    final own = !laws.glass && laws.face != null;
+    if (amount > 0 && !own) {
       c.drawPath(
         whole.shift(ui.Offset(0, drop)),
         ui.Paint()
@@ -333,23 +335,25 @@ class GlassSlab implements Pane {
     }
     c.drawPath(
       whole,
-      ui.Paint()..color = laws.glass ? laws.plain : laws.opaque,
+      ui.Paint()..color = laws.glass ? laws.plain : laws.face ?? laws.opaque,
     );
     // Off glass a column's tone is all of its look (see GlassLaws.opaque): its own dye is in it.
-    if (laws.glass || !laws.column) {
+    if (laws.glass || !laws.column && !own) {
       for (final (path, colour) in dyed) {
         c.drawPath(path, ui.Paint()..color = colour);
       }
     }
-    c.drawPath(
-      whole,
-      ui.Paint()
-        ..style = ui.PaintingStyle.stroke
-        ..strokeWidth = .5
-        ..color = laws.dark || laws.kind == GlassKind.clear
-            ? const ui.Color(0x33FFFFFF)
-            : const ui.Color(0x1F000000),
-    );
+    if (!own) {
+      c.drawPath(
+        whole,
+        ui.Paint()
+          ..style = ui.PaintingStyle.stroke
+          ..strokeWidth = .5
+          ..color = laws.dark || laws.kind == GlassKind.clear
+              ? const ui.Color(0x33FFFFFF)
+              : const ui.Color(0x1F000000),
+      );
+    }
     return rec.endRecording();
   }
 

@@ -163,11 +163,12 @@ class _Icon extends StatelessWidget {
   }
 }
 
-// Selection with no handles of its own, the menu left to the region's contextMenuBuilder.
-class _MenuOnly extends EmptyTextSelectionControls
+/// Selection with no handles of its own, the menu left to the region's contextMenuBuilder.
+class MenuOnly extends EmptyTextSelectionControls
     with TextSelectionHandleControls {}
 
-final _menuOnly = _MenuOnly();
+/// One for every page.
+final menuOnly = MenuOnly();
 
 class _Bars extends StatefulWidget {
   const _Bars({
@@ -658,7 +659,7 @@ class _BarsState extends State<_Bars> {
     child: Padding(
       padding: const EdgeInsets.fromLTRB(24, 4, 24, 14),
       child: SelectableRegion(
-        selectionControls: _menuOnly,
+        selectionControls: menuOnly,
         contextMenuBuilder: (context, region) => GlassEditMenu.selectableRegion(
           selectableRegionState: region,
           brightness: widget.brightness,
