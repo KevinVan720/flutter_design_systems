@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -43,29 +44,16 @@ class TasksPlace extends StatelessWidget {
                 builder: (context, panes) {
                   final wide = PaneNotices.sideBySideAt(panes.maxWidth);
                   final board = c.arrangement == Arrangement.board;
-                  return RawListDetail<String>(
-                    selectedItem: c.draft?.task.id,
-                    onSelectedItemChanged: (id) {
-                      if (id == null) host.leaveTask();
-                    },
-                    listWidth: 478,
-                    sideBySide: wide && !board && !context.isPhone,
-                    listBuilder: (_) => StintPane.list(
-                      child: context.isPhone
-                          ? _StagesPage(host)
-                          : board
-                          ? _BoardPage(host, wide: wide)
-                          : _ListPage(host, wide: wide),
-                    ),
-                    detailRouteBuilder: host.kit.route,
-                    detailBuilder: (_, id) => StintPane.detail(
-                      child: LayoutBuilder(
-                        builder: (_, pane) => pane.maxWidth < 96
-                            ? const SizedBox.shrink()
-                            : TaskPage(key: ValueKey(id), host: host, id: id),
-                      ),
-                    ),
-                    emptyDetailBuilder: (context) => _NoTask(host),
+                  final phone = context.isPhone;
+                  return _Panes(
+                    host: host,
+                    width: panes.maxWidth,
+                    sideBySide: wide && !board && !phone,
+                    list: phone
+                        ? _StagesPage(host)
+                        : board
+                        ? _BoardPage(host, wide: wide)
+                        : _ListPage(host, wide: wide),
                   );
                 },
               ),
@@ -77,40 +65,67 @@ class TasksPlace extends StatelessWidget {
   }
 }
 
-/// The pane beside the list while no task is open.
-class _NoTask extends StatelessWidget {
-  const _NoTask(this.host);
+/// The tasks and the open one. Side by side, the list has the whole width until
+/// a task is opened, and then makes room for it.
+class _Panes extends StatelessWidget {
+  const _Panes({
+    required this.host,
+    required this.width,
+    required this.sideBySide,
+    required this.list,
+  });
 
   final StudioHost host;
+  final double width;
+  final bool sideBySide;
+  final Widget list;
+
+  static const _listWidth = 478.0;
 
   @override
-  Widget build(BuildContext context) => context.kit.page(
-    context,
-    title: null,
-    whole: true,
-    scroll: false,
-    // In the middle of the pane, both ways; it scrolls in a shorter one.
-    body: LayoutBuilder(
-      builder: (context, box) => SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: box.maxHeight),
-          child: Center(
-            child: SizedBox(
-              width: double.infinity,
-              child: Visibility(
-                visible: host.c.hasRowToOpen,
-                child: context.kit.empty(
-                  context,
-                  title: host.w.chooseTask,
-                  body: host.w.chooseTaskHelp,
-                ),
-              ),
-            ),
-          ),
+  Widget build(BuildContext context) {
+    final open = host.c.draft?.task.id;
+    // What a window wider than the pages leaves beside them.
+    final beside = WideWindow.beside(context);
+    final list = this.list;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: sideBySide && open == null ? 0 : 1),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+      builder: (context, room, _) => RawListDetail<String>(
+        selectedItem: open,
+        onSelectedItemChanged: (id) {
+          if (id == null) host.leaveTask();
+        },
+        listWidth: lerpDouble(width, _listWidth, room)!,
+        sideBySide: sideBySide,
+        listBuilder: (_) => StintPane.list(
+          side: sideBySide ? beside * (1 - room) : null,
+          child: list,
         ),
+        detailRouteBuilder: host.kit.route,
+        detailBuilder: (_, id) {
+          final page = TaskPage(key: ValueKey(id), host: host, id: id);
+          return StintPane.detail(
+            // It stands where it stays, and the list uncovers it.
+            child: sideBySide
+                ? ClipRect(
+                    child: OverflowBox(
+                      alignment: AlignmentDirectional.topEnd,
+                      minWidth: width - _listWidth,
+                      maxWidth: width - _listWidth,
+                      child: page,
+                    ),
+                  )
+                : page,
+          );
+        },
+        emptyDetailBuilder: (_) => const SizedBox.shrink(),
       ),
-    ),
-  );
+    );
+  }
 }
 
 List<Widget> _newTask(BuildContext context, StudioHost host) => [
@@ -179,16 +194,26 @@ class _Controls extends StatelessWidget {
         ),
       );
       final filters = FiltersKey(host, wide: wide, board: board);
-      controls = wide && board
-          ? Row(
-              spacing: kit.along(10),
-              children: [
-                views,
-                const Spacer(),
-                SizedBox(width: 280, child: field),
-                filters,
-              ],
-            )
+      // On one line, the search as wide as there is room for, so that nothing
+      // moves when a task opens beside the list.
+      final line = Row(
+        spacing: kit.along(10),
+        children: [
+          views,
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 280),
+                child: field,
+              ),
+            ),
+          ),
+          filters,
+        ],
+      );
+      controls = wide && !largeText(context)
+          ? line
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: kit.down(12),
@@ -459,16 +484,15 @@ class TaskRow extends StatelessWidget {
               spacing: kit.along(2),
               children: [
                 GiveTo(task),
-                Builder(
-                  builder: (anchor) {
-                    final name = '${w.actions}${w.dot}${task.id}';
-                    return kit.signButton(
-                      context,
-                      StudioSign.more,
-                      name,
-                      () => openTaskMenu(host, anchor, task, name),
-                    );
-                  },
+                kit.rowMenu(
+                  context,
+                  '${w.actions}${w.dot}${task.id}',
+                  open: (anchor) => openTaskMenu(
+                    host,
+                    anchor,
+                    task,
+                    '${w.actions}${w.dot}${task.id}',
+                  ),
                 ),
               ],
             ),

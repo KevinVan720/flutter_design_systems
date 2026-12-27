@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -194,6 +196,55 @@ void checkPages({
       if (width == phone) await press(tester, w.back);
       await press(tester, RegExp('^${w.time}\\b'));
       expect(words(tester), contains('over your target'));
+    });
+
+    testWidgets('the report says who worked on what, $at', (tester) async {
+      final kept = await studio.open(
+        tester,
+        'page=report',
+        width: width,
+        height: 2400,
+      );
+      void check(DateTime week) {
+        final (:total, :lines) = read(kept, (c) {
+          List<(String, int)> by(String who) =>
+              c.crew.byProject(who, week: week);
+          int sum(String who) => by(who).fold(0, (sum, p) => sum + p.$2);
+          return (
+            total: team.fold(0, (all, person) => all + sum(person.id)),
+            lines: [
+              for (final who in [
+                for (final person in team) person.id,
+                for (final agent in agents) agent.id,
+              ])
+                (
+                  c.personName(who),
+                  sum(who),
+                  [for (final (_, minutes) in by(who)) minutes],
+                ),
+            ],
+          );
+        });
+        final said = words(tester);
+        expect(
+          said,
+          matches(RegExp('${w.people}\\D{0,4}${w.duration(total)}')),
+        );
+        for (final (name, sum, projects) in lines) {
+          final from = said.lastIndexOf(RegExp('^$name\$', multiLine: true));
+          expect(from, isNot(-1), reason: '$name in\n$said');
+          final line = said.substring(from).split('\n').skip(1);
+          // Every project of theirs, and then all of it.
+          final own = line.take(projects.length + 2).join('\n');
+          for (final minutes in [...projects, sum]) {
+            expect(own, contains(w.duration(minutes)), reason: name);
+          }
+        }
+      }
+
+      check(mondayOf(studyToday));
+      await press(tester, w.previousWeek);
+      check(addDays(mondayOf(studyToday), -7));
     });
 
     testWidgets('a file is added, opens, and comes back after Remove, $at', (
@@ -467,6 +518,62 @@ void checkPages({
     expect(words(tester), allOf(contains(first), contains(latest)));
     await studio.open(tester, 'page=time', width: desktop);
     expect(words(tester), allOf(contains(first), contains(latest)));
+  });
+
+  testWidgets('arrow keys walk the days, and Enter folds one', (tester) async {
+    const thursday = 'Pack the welcome table';
+    await studio.open(tester, 'page=time', width: desktop, height: 2400);
+    expect(words(tester), contains(thursday));
+    final heading = w.dayHeading(DateTime(2026, 11, 20));
+    bool there() => heard(tester).any((node) {
+      final data = node.getSemanticsData();
+      return data.label.startsWith(heading) &&
+          data.flagsCollection.isFocused == Tristate.isTrue;
+    });
+    for (var i = 0; i < 60 && !there(); i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    expect(there(), isTrue, reason: 'Tab reaches the latest day');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await settle(tester);
+    expect(words(tester), isNot(contains(thursday)));
+    expect(words(tester), contains('Check the evening lighting'));
+  });
+
+  testWidgets('a phone\'s bar says what waits for Maya herself', (
+    tester,
+  ) async {
+    final kept = await studio.open(tester, 'page=today');
+    final waiting = read(kept, (c) => c.crew.needs.length);
+    expect(
+      words(tester),
+      contains('${w.today}, ${w.questionCount(waiting)}\n'),
+    );
+    // What an agent wrote stands in its row.
+    for (final place in [Place.projects, Place.chats]) {
+      expect(words(tester), contains('\n${w.nameOf(place)}\n'));
+    }
+  });
+
+  testWidgets('the list of tasks makes room for the one that opens', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=tasks&layout=list', width: desktop);
+    const title = 'Edit the walking route';
+    Rect row() => tester.getRect(find.text(title).first);
+    double end() =>
+        placeOf(control(starting('${w.actions}${w.dot}ST-102')).evaluate().last)
+            .right;
+    final before = row(), wide = end();
+    await press(tester, starting(title));
+    expect(words(tester), contains(w.taskDetail));
+    expect(row(), before, reason: 'the row that was pressed stays');
+    expect(end(), lessThan(wide - 400));
+    await press(tester, w.close);
+    expect(end(), wide);
   });
 
   testWidgets('a phone\'s comments are counted until they are opened', (

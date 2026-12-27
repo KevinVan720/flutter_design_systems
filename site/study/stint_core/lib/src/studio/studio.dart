@@ -67,6 +67,20 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
   /// The stage Tasks shows on a phone.
   Stage stage = Stage.todo;
 
+  /// How much in [place] waits for Maya herself: the questions on Today, and
+  /// what people wrote to her. An agent's news stands in its row.
+  int waitingIn(Place place) => switch (place) {
+    Place.today => crew.needs.length,
+    Place.chats => crew.chats.fold(
+      0,
+      (sum, talk) => switch (talk.last?.who) {
+        final who? when agentOf(who) == null => sum + talk.unread,
+        _ => sum,
+      },
+    ),
+    _ => 0,
+  };
+
   /// The view each project's room was left in: a task opened from it leads back
   /// there.
   final roomViews = <String, RoomView>{};

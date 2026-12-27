@@ -196,10 +196,10 @@ abstract class StudioKit {
   // A page.
 
   /// A page of the app under its head. [back] leads out of a page that stands
-  /// over another. Without a [title] it is the empty pane beside a list.
+  /// over another.
   Widget page(
     BuildContext context, {
-    required String? title,
+    required String title,
     VoidCallback? back,
     List<Widget> acts = const [],
 
@@ -349,6 +349,22 @@ abstract class StudioKit {
     bool small = false,
     (int, String)? badge,
   });
+
+  /// The key of a row's menu, which [open] opens at it: its dots alone, and the
+  /// look's own button under a pointer, with the keyboard's focus and while the
+  /// menu is open.
+  Widget rowMenu(
+    BuildContext context,
+    String label, {
+    required Future<void> Function(BuildContext anchor) open,
+  }) => StintRowMenu(
+    open: open,
+    builder: (context, isOpen, open) => StintRowDots(
+      open: isOpen,
+      dots: sign(StudioSign.more, size: 18, color: text(context).row.color),
+      child: signButton(context, StudioSign.more, label, open),
+    ),
+  );
 
   /// The answers to a question, the first the one an agent would give.
   Widget answers(BuildContext context, List<(String, VoidCallback)> answers) =>

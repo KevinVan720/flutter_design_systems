@@ -123,7 +123,7 @@ class _FrostedKit extends StudioKit {
   @override
   Widget page(
     BuildContext context, {
-    required String? title,
+    required String title,
     VoidCallback? back,
     List<Widget> acts = const [],
     bool whole = false,
@@ -135,13 +135,11 @@ class _FrostedKit extends StudioKit {
         ? RawRoutePresentation.root
         : RawRoutePresentation.pushed,
     child: _Page(
-      topBar: title == null
-          ? FrostedAppBar.none
-          : FrostedAppBar(
-              title: Text(title),
-              leading: back == null ? null : _backTo(context, back),
-              actions: acts,
-            ),
+      topBar: FrostedAppBar(
+        title: Text(title),
+        leading: back == null ? null : _backTo(context, back),
+        actions: acts,
+      ),
       scroll: scroll,
       footer: footer,
       body: whole ? body : _InTheMiddle(body),

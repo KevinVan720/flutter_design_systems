@@ -232,7 +232,11 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
               destinations: [
                 for (final p in places)
                   RawNavigationDestination(
-                    label: w.nameOf(p),
+                    // What the dot stands for is said.
+                    label: [
+                      w.nameOf(p),
+                      if (bar && waitingIn(p) > 0) _waiting(p),
+                    ].join(w.listSeparator),
                     icon: Icon(_placeIcons[p]),
                   ),
               ],
@@ -242,18 +246,18 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                         ? colors.textPrimary
                         : colors.textSecondary,
                     focus = state.states.contains(WidgetState.focused);
-                final news = newAt(places[state.index]);
+                final waiting = waitingIn(places[state.index]);
                 // A dot is enough here: the page says what and how many.
                 final icon = FrostedBadge.dot(
-                  isLabelVisible: news > 0,
-                  label: w.unreadCount(news),
+                  isLabelVisible: waiting > 0,
+                  label: _waiting(places[state.index]),
                   child: IconTheme(
                     data: IconThemeData(size: bar ? 19 : 21, color: ink),
                     child: d.icon,
                   ),
                 );
                 final label = StintTitle(
-                  d.label,
+                  w.nameOf(places[state.index]),
                   alignment: bar
                       ? Alignment.center
                       : AlignmentDirectional.centerStart,
@@ -315,7 +319,10 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                         ),
                 );
                 return rail
-                    ? FrostedTooltip(message: d.label, child: face)
+                    ? FrostedTooltip(
+                        message: w.nameOf(places[state.index]),
+                        child: face,
+                      )
                     : face;
               },
               navigationBuilder: (ctx, n) {
@@ -422,13 +429,10 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     _ => false,
   };
 
-  /// How much is new in a place: questions, or messages.
-  int newAt(Place place) => switch (place) {
-    Place.today => c.crew.needs.length,
-    Place.projects => c.crew.rooms.values.fold(0, (n, t) => n + t.unread),
-    Place.chats => c.crew.chats.fold(0, (n, t) => n + t.unread),
-    _ => 0,
-  };
+  /// What waits in [place], in words.
+  String _waiting(Place place) => place == Place.today
+      ? w.questionCount(waitingIn(place))
+      : w.unreadCount(waitingIn(place));
 
   /// A page: [footer] on the footer's glass.
   Widget page(
