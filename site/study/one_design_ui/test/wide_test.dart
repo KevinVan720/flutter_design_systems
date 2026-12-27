@@ -13,7 +13,8 @@ const _pages = {
   'comments': OnePage.forms,
   'projects': OnePage.cards,
   'project': OnePage.forms,
-  'team': OnePage.forms,
+  // The switch stands where the list of projects has it, and the team under it.
+  'team': double.infinity,
   'time': OnePage.cards,
   'report': OnePage.cards,
   'settings': OnePage.forms,

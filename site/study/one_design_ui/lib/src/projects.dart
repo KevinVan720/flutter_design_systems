@@ -383,33 +383,45 @@ extension _Projects on _WorkspaceState {
   Widget _teamPage(double place) => screen(
     title: w.projects,
     pane: PaneNotices.sideBySideAt(place),
-    reading: true,
+    whole: PaneNotices.sideBySideAt(place),
     pageKey: const PageStorageKey('team'),
     slivers: (width) => [
       SliverToBoxAdapter(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: TabbedPage(
+          place: place,
           spacing: _gap,
-          children: [
-            _projectTabs,
-            dataBody(
-              () => OneListGroup(
-                children: [
-                  for (final person in team)
-                    OneListTile(
-                      leading: face(person.id),
-                      title: Text(c.personName(person.id)),
-                      subtitle: Text(
-                        '${c.roleOf(person.id)}\n${_nowOf(person.id)}',
+          listWidth: _projectListWidth(place),
+          tabs: _projectTabs,
+          body: dataBody(
+            // It begins where the switch does, and is as wide as a page that
+            // is read.
+            () => Align(
+              alignment: AlignmentDirectional.topStart,
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: PaneNotices.sideBySideAt(place)
+                      ? _reading
+                      : double.infinity,
+                ),
+                child: OneListGroup(
+                  children: [
+                    for (final person in team)
+                      OneListTile(
+                        leading: face(person.id),
+                        title: Text(c.personName(person.id)),
+                        subtitle: Text(
+                          '${c.roleOf(person.id)}\n${_nowOf(person.id)}',
+                        ),
+                        trailing: large
+                            ? null
+                            : Text(w.duration(c.weekMinutesOf(person.id))),
                       ),
-                      trailing: large
-                          ? null
-                          : Text(w.duration(c.weekMinutesOf(person.id))),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ],
+          ),
         ),
       ),
     ],

@@ -341,6 +341,7 @@ class _WorkspaceState extends State<_Workspace> {
     List<Widget> actions = const [],
     bool pane = false,
     bool reading = false,
+    bool whole = false,
     bool small = false,
     OneGlow? glow,
     required List<Widget> Function(double width) slivers,
@@ -348,7 +349,11 @@ class _WorkspaceState extends State<_Workspace> {
     Key? pageKey,
   }) => LayoutBuilder(
     builder: (context, box) {
-      final most = reading ? OnePage.forms : OnePage.cards;
+      final most = whole
+          ? double.infinity
+          : reading
+          ? OnePage.forms
+          : OnePage.cards;
       return OnePage(
         key: pageKey ?? PageStorageKey(_here),
         maxWidth: most,
