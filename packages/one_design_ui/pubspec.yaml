@@ -21,7 +21,7 @@ environment:
 resolution: workspace
 
 screenshots:
-  - description: "Stint, a team planner, in the One UI look on a light desktop: three small counts, the running timer in large figures, the day’s tasks and the hours of the week on white cards."
+  - description: "Stint, a team planner, in the One UI look on a light desktop: the running timer in large figures, the day’s tasks and the hours of the week on white cards."
     path: screenshots/desktop_light.webp
   - description: "The same page on a phone: counts, the running timer and the day’s tasks in white groups on pale grey, over a floating bar and a round button."
     path: screenshots/phone_light.webp
