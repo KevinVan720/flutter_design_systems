@@ -294,6 +294,8 @@ class _CyberKit extends StudioKit {
         child is CyberdeckTable ||
         child is _Terms ||
         context.findAncestorWidgetOfExactType<TaskPage>() != null;
+    // Under a teammate's name nothing says it again.
+    if (child is _Terms && context.isPhone) return child;
     return _Section(
       title: title,
       end: trailing,

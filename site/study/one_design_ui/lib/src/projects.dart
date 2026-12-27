@@ -48,7 +48,10 @@ class _ProjectGroups extends StatelessWidget {
           _ProjectLine(plan, isOpen: plan.project == open),
       ],
     );
-    final now = group(w.projects, plans.where((plan) => !plan.delivered));
+    final now = group(
+      w.taskStage(Stage.working),
+      plans.where((plan) => !plan.delivered),
+    );
     final delivered = plans.where((plan) => plan.delivered);
     if (delivered.isEmpty) return now;
     final done = group(w.stageName(ProjectStage.delivered), delivered);
