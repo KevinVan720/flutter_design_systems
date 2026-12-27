@@ -1,0 +1,26 @@
+{
+  "widget": "AntLayout",
+  "parameters": {
+    "header": "What stands over the page on a computer, 64 high or as high as it needs.",
+    "sider": "What stands beside it on a computer: an `AntSider`.",
+    "footer": "What stands under it on a computer.",
+    "navBar": "What stands over the page on a phone: an `AntNavBar`.",
+    "tabBar": "What stands under it on a phone: an `AntTabBar`.",
+    "child": "The page."
+  },
+  "keyboardNote": "In a wide window it has the header and the list at its side, on a phone the two bars.",
+  "also": [
+    {
+      "widget": "AntSider",
+      "parameters": {
+        "child": "The menu.",
+        "collapsed": "Whether it is drawn in.",
+        "onCollapsed": "Called with whether it is to be drawn in: a bar at its foot when given.",
+        "width": "How wide it is.",
+        "dark": "Whether it is dark, in a light app too.",
+        "header": "What stands over the menu and does not scroll: the app's sign.",
+        "footer": "What stands under the menu and does not scroll."
+      }
+    }
+  ]
+}

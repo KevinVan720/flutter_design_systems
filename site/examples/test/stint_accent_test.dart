@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stint_ant_design/design/theme.dart' as ant;
 import 'package:stint_appliance/design/theme.dart' as appliance;
 import 'package:stint_backlit/design/theme.dart' as backlit;
 import 'package:stint_brutal/design/theme.dart' as brutal;
@@ -40,6 +41,7 @@ import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 
 final editionDesigns =
     <String, ({List<RawNamedPalette> palettes, Map<String, String> styles})>{
+      'ant': (palettes: ant.sitePalettes, styles: ant.siteStyles),
       'appliance': (
         palettes: appliance.sitePalettes,
         styles: appliance.siteStyles,

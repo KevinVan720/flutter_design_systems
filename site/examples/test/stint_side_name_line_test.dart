@@ -18,8 +18,9 @@ import 'package:stint_core/stint_core.dart';
 final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
     .cast<String>();
 
-// The name stands across the window's top, over the panes, not beside them.
-const across = {'civic', 'retro_desktop', 'terminal'};
+// The name stands across the window's top, over the panes, not beside them, or
+// beside the app's own header (Ant Design).
+const across = {'ant', 'civic', 'retro_desktop', 'terminal'};
 
 typedef _Line = ({String text, Rect rect, double base, double size});
 

@@ -13,9 +13,10 @@ final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
     .cast<String>()
     .toList();
 
-/// Flutter's own two and Liquid Glass have a bar of their own, and so has
-/// Nothing: it floats with the button beside it, and the two leave together.
-const ownBar = {'material', 'cupertino', 'liquid_glass', 'nothing'};
+/// Flutter's own two and Liquid Glass have a bar of their own, and so have Ant
+/// Design, whose bar stands under the page, and Nothing: there it floats with
+/// the button beside it, and the two leave together.
+const ownBar = {'ant', 'material', 'cupertino', 'liquid_glass', 'nothing'};
 
 Iterable<Element> _named(RegExp name) =>
     find.byWidgetPredicate((w) => name.hasMatch('${w.runtimeType}')).evaluate();
