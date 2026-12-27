@@ -21,6 +21,8 @@
 - The count at the end of a `HologramAvatarGroup` reads "+2" from right to left too; it read "2+".
 - The phone's status bar has light signs over a dark page and dark ones over a light page, whatever the system's own
   mode.
+- The arrow beside a `HologramStat`'s change is an icon. It was a letter the look's typeface does not have, so a
+  browser showed an empty box until it had fetched another typeface, and went on showing it without a connection.
 
 ## 5.2.0
 
