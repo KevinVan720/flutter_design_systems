@@ -197,6 +197,62 @@ final _controls = <String, Widget Function(ValueChanged<Object?> tell)>{
       return const SizedBox(width: 200, height: 12);
     },
   ),
+  'RawScrollArea': (tell) {
+    final controller = _held(ScrollController());
+    controller.addListener(() => tell(controller.offset));
+    return SizedBox(
+      width: 200,
+      height: 200,
+      child: RawScrollArea(
+        controller: controller,
+        thumbBuilder: (_, _) => _box(8),
+        child: SingleChildScrollView(
+          controller: controller,
+          child: const SizedBox(height: 2000),
+        ),
+      ),
+    );
+  },
+  'RawMenuBar': (tell) => RawMenuBar(
+    menus: const [
+      RawMenuEntry(
+        label: 'File',
+        children: [RawMenuEntry(label: 'New')],
+      ),
+      RawMenuEntry(
+        label: 'Edit',
+        children: [RawMenuEntry(label: 'Undo')],
+      ),
+    ],
+    itemBuilder: (_, entry, _, states) {
+      if (entry.label == 'Edit' && states.contains(WidgetState.focused)) {
+        tell('Edit');
+      }
+      return SizedBox(width: 60, height: 48, child: Text(entry.label));
+    },
+    surfaceBuilder: (_, _, items) {
+      tell('open');
+      return Column(children: items);
+    },
+  ),
+  'RawAdaptiveShell': (tell) => RawAdaptiveShell(
+    mode: RawNavigationMode.bar,
+    destinations: const [
+      RawNavigationDestination(label: 'Home', icon: Text('H')),
+      RawNavigationDestination(label: 'Search', icon: Text('S')),
+    ],
+    selectedIndex: 0,
+    onDestinationSelected: tell,
+    destinationBuilder: (_, destination, details) {
+      if (destination.label == 'Search' &&
+          details.states.contains(WidgetState.focused)) {
+        tell('Search');
+      }
+      return SizedBox(width: 60, height: 48, child: destination.icon);
+    },
+    navigationBuilder: (_, details) => Row(children: details.destinations),
+    body: const SizedBox.expand(),
+  ),
   'RawTagInput': (tell) => SizedBox(
     width: 300,
     child: RawTagInput<String>(

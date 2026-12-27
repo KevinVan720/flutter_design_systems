@@ -21,7 +21,8 @@
   `RawSlider`, `RawRangeSlider`, `RawRating`, `RawDialPicker`, `RawRulerPicker`, `RawSplitView`, `RawPicker`,
   `RawNumberField`, `RawCalendarDatePicker`, a part of a color picker, a chart, `RawPartsMeter`, `RawTree`, `RawCarousel`,
   `RawSwipeActions`, `RawTagInput`, `RawDataTable`, `RawSlideToConfirm` or an open list of `RawSelect` has the focus. They
-  took the arrow, and a wheel Cmd+K for the letter K.
+  took the arrow, and a wheel Cmd+K for the letter K. So did `RawMenuBar`, `RawScrollArea`, and the bar and the rail of
+  `RawAdaptiveShell`.
 - `RawTree`: the arrows, Home, End and the space bar are a text field's own where one in a row has the focus (a file's new
   name). They moved through the rows, closed one or selected it.
 
