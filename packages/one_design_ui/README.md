@@ -3,8 +3,8 @@
 Flutter controls for one hand: a page rests with its name in an empty upper third, and what you press stands within
 reach of the thumb. White groups on pale grey, one blue for what is on, and buttons that float over the page.
 
-The look follows Samsung's One UI as closely as public material allows. The package is independent: it is neither made
-nor endorsed by the company, and has none of its artwork, icons or typefaces.
+An independent Flutter look after One UI 9, not affiliated with or endorsed by Samsung. It has none of Samsung's artwork,
+icons or typefaces.
 
 ## Install
 
