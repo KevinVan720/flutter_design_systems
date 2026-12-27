@@ -864,27 +864,54 @@ class LensMotion extends ChangeNotifier {
     for (var i = 0; i < steps; i++) {
       _step(dt / steps);
     }
-    final still =
-        !_held &&
+    // Ours: once less than a third of a pixel is left of its way and its swinging, that goes within four frames. By itself it would take
+    // another second, which nobody sees and the battery pays.
+    if (!_held &&
         _next == null &&
-        _jolt.abs() < .0002 &&
-        (_x - _goal).abs() < .02 &&
-        _v.abs() < .2 &&
-        _rise.abs() < .001 &&
-        _stretch.abs() < .0002 &&
-        _stretchSpeed.abs() < .002 &&
+        _up >= _room!.feel.stay &&
+        _rise.abs() < .004 &&
         _glass < .004 &&
         _line < .004 &&
-        _speed < 1 &&
-        _shown == 1;
-    if (still && _up >= _room!.feel.stay) {
-      _ticker.stop();
-      _x = _goal;
-      _v = _rise = _riseSpeed = _stretch = _stretchSpeed = _speed = _soon =
-          _sooner = _glass = _clearing = _jolt = _line = 0;
-      _square = 1;
+        _shown == 1 &&
+        _apart < .1) {
+      final left = math.exp(-dt / .015);
+      _x = _goal + (_x - _goal) * left;
+      _v *= left;
+      _rise *= left;
+      _riseSpeed *= left;
+      _stretch *= left;
+      _stretchSpeed *= left;
+      _speed *= left;
+      _soon *= left;
+      _sooner *= left;
+      if (_apart < .002) {
+        _ticker.stop();
+        _x = _goal;
+        _v = _rise = _riseSpeed = _stretch = _stretchSpeed = _speed = _soon =
+            _sooner = _glass = _clearing = _jolt = _line = 0;
+        _square = 1;
+      }
     }
     notifyListeners();
+  }
+
+  // How far an edge of it will still get from where it comes to rest, in points: on its way there, as it sinks, and as it swings, now and
+  // from the speed it has yet to feel.
+  double get _apart {
+    final room = _room!, feel = room.feel, swings = feel.swings.rate;
+    double left(double d, double v, double rate) =>
+        math.sqrt(d * d + v * v / (rate * rate));
+    final felt = _glides
+        ? 0
+        : feel.swing *
+              math.max(_speed, math.max(_soon, _sooner)) /
+              (swings * math.max(1, feel.lag * swings));
+    return left(_x - _goal, _v, feel.go.rate) +
+        left(_rise, _riseSpeed, feel.fall.rate) *
+            feel.growth.longestSide *
+            room.grows +
+        (left(_stretch, _stretchSpeed, swings) + _jolt.abs() + felt) *
+            room.lengthOf(room.restAt(_goal));
   }
 
   void _step(double dt) {
@@ -1103,8 +1130,8 @@ class LensPane extends SingleChildRenderObjectWidget {
   /// Whether it lies on glass of a colour of its own: its rim, its shadow and the light inside it are stronger there.
   final bool tinted;
 
-  /// The contrast the chosen words keep at the least against the place under them, as 4.5 for 4.5:1: where they would have less, they are
-  /// drawn as much darker, or lighter in a dark interface, as that takes. 0 leaves them as they are.
+  /// For someone who asks for more contrast: what the chosen words keep of it at the least against the place under them. Where they would have
+  /// less, they are drawn as much darker, or lighter in a dark interface, as that takes. 0 leaves them and the place as they are.
   final double contrast;
 
   /// How dark the interface is: 0 light, 1 dark.
@@ -1249,7 +1276,7 @@ class _RenderLens extends RenderProxyBox {
                     green: 0,
                     blue: 0,
                   )
-                // Off glass, the mark of glass with Reduce Transparency (237 by day, black by night).
+                // Off glass, the mark of glass with Reduce Transparency (237 in the light, black in the dark).
                 : Color.lerp(
                     const Color(0xFFEDEDED),
                     const Color(0xFF000000),

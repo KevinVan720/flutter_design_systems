@@ -284,7 +284,7 @@ class _Plate extends StatelessWidget {
     final k = (style?.fontSize ?? 17) / 17,
         dark =
             (style?.color ?? const Color(0xFF000000)).computeLuminance() > .5;
-    // Measured on Apple's, by day and by night; with more contrast its words by night are dark.
+    // Measured on Apple's, in light and dark mode; with more contrast its words in the dark are dark.
     final ground = chosen
         ? GlassScope.accentOf(context)
         : dark

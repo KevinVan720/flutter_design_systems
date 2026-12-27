@@ -15,7 +15,7 @@ void main() {
   SceneBinding.instance;
   const view = Size(600, 200);
 
-  // [part] on a white page by day and one of 30, 30, 30 by night, as a Mac or as an iPhone presents it, three pixels a point.
+  // [part] on a white page in the light and one of 30, 30, 30 in the dark, as a Mac or as an iPhone presents it, three pixels a point.
   Future<Seen> show(
     WidgetTester t,
     Widget part, {
@@ -86,8 +86,8 @@ void main() {
 
   for (final brightness in Brightness.values) {
     final dark = brightness == Brightness.dark, mode = dark ? 'dark' : 'light';
-    // AppKit's over the page: the ground 20 of 255 of the ink, held 43, off 10; the line 13.6 % over the ground; the arrows 85 % by day and
-    // 90 % by night, 25 % where they can't be used.
+    // AppKit's over the page: the ground 20 of 255 of the ink, held 43, off 10; the line 13.6 % over the ground; the arrows 85 % in the light and
+    // 90 % in the dark, 25 % where they can't be used.
     final ground = dark ? 48 : 235,
         held = dark ? 68 : 212,
         off = dark ? 39 : 245,
@@ -128,7 +128,7 @@ void main() {
     );
 
     testWidgets(
-      'on a Mac a held half takes its own grey and the line goes; by night it lightens, $mode',
+      'on a Mac a held half takes its own grey and the line goes; in the dark it lightens, $mode',
       (t) async {
         await show(t, stepper(), brightness: brightness);
         final o = t.getRect(find.byType(GlassStepper)).topLeft;

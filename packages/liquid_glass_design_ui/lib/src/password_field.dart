@@ -341,7 +341,7 @@ class _EyeState extends State<_Eye> {
               const Color(0xFFFFFFFF),
               dark,
             )!;
-            // The field's quiet ink, as the chevron of a combo box: 3:1 at the least on the field, deeper for more contrast.
+            // The field's quiet ink, as the chevron of a combo box: plain to see on the field, deeper for more contrast.
             final alpha = !on
                 ? .25
                 : ui.lerpDouble(.5 + .05 * dark, .78, strong)!;

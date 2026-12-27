@@ -60,6 +60,7 @@ void main() {
     w.inProgress,
     w.dropFiles,
     w.choose,
+    w.select,
     w.find,
     w.replace,
     w.findReplace,

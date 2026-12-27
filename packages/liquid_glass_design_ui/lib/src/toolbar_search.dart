@@ -576,7 +576,7 @@ class TitleField extends ChangeNotifier implements ComesOut, _Way {
 
   late final Ticker _ticker;
   Duration _last = Duration.zero;
-  final _run = Run(), _slide = Run();
+  final _run = Run(), _slide = Run(points: true);
 
   // Measured on Apple's: the same spring as the page's under it.
   static final _rises = spring(340, .19), _slides = spring(350, 0);

@@ -1,7 +1,7 @@
 // The five accents beside the system's blue that the docs site gives to copy, built on the public API as an app builds its own: Apple's
-// indigo, purple, pink and brown, each as UIColor resolves it by day and by night, with and without Increase Contrast, and Apple's mint,
-// whose everyday tones are too pale for white words: by day it wears its Increase Contrast tone, by night its own darkened in its hue until
-// white reads at 3.1:1. The suite keeps checking them, so an accent built this way keeps its contrast.
+// indigo, purple, pink and brown, each as UIColor resolves it in light and dark mode, with and without Increase Contrast, and Apple's mint,
+// whose everyday tones are too pale for white words: in the light it wears its Increase Contrast tone, in the dark its own darkened in its hue until
+// white words read on it. The suite keeps checking them, so an accent built this way keeps its contrast.
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 

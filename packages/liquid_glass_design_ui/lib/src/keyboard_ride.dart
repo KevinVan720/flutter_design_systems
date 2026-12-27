@@ -1,12 +1,15 @@
 import 'dart:math' as math;
 
 // Measured on Apple's.
-/// A value on a critically damped spring of .22 s: the place and width of what comes and goes over the keyboard.
+/// A value on a critically damped spring: the place and width of what comes and goes over the keyboard.
 class GlideSpring {
+  /// Creates one that takes [time] seconds.
+  GlideSpring([double time = .22]) : _speed = 2 * math.pi / time;
+
   /// Where it is, how fast it goes and where it goes to.
   double x = 0, v = 0, goal = 0;
 
-  static const _speed = 2 * math.pi / .22;
+  final double _speed;
 
   /// Whether it is at rest where it goes to.
   bool get still => x == goal && v == 0;

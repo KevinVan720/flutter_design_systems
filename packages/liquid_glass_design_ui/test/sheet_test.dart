@@ -14,12 +14,16 @@ void main() {
         await test(t);
       });
 
-  // 500 points high: it closes when it would be more than 254 lower.
+  // Along the foot, what lies on it is drawn as much smaller as the sheet stands in from the screen's sides.
+  double drawn(double height, [double across = 440]) =>
+      height * across / (across - 16);
+
+  // 500 points high on the screen: it closes when it would be more than 254 lower.
   Widget page({
     required bool open,
     ValueChanged<bool>? onOpenChanged,
     bool still = false,
-    double height = 500,
+    double? height,
   }) => MediaQuery(
     data: MediaQueryData(disableAnimations: still),
     child: Directionality(
@@ -29,7 +33,8 @@ void main() {
           child: GlassSheet(
             open: open,
             onOpenChanged: onOpenChanged,
-            content: (context) => SizedBox(key: body, height: height),
+            content: (context) =>
+                SizedBox(key: body, height: height ?? drawn(500)),
             child: const SizedBox.expand(),
           ),
         ),
@@ -52,7 +57,10 @@ void main() {
       was = top(t);
     }
     await t.pumpAndSettle();
-    expect(t.getRect(find.byKey(body)), const Rect.fromLTWH(8, 92, 424, 500));
+    expect(
+      t.getRect(find.byKey(body)),
+      rectMoreOrLessEquals(const Rect.fromLTWH(8, 92, 424, 500), epsilon: .01),
+    );
     expect(t.binding.hasScheduledFrame, isFalse);
     await t.pumpWidget(page(open: false));
     await t.pumpAndSettle();
@@ -129,7 +137,7 @@ void main() {
     await t.pumpWidget(page(open: false, still: true));
     await t.pumpWidget(page(open: true, still: true));
     await t.pump();
-    expect(top(t), 92);
+    expect(top(t), moreOrLessEquals(92));
     // The keyboard goes in after that frame.
     await t.pump();
     expect(t.binding.hasScheduledFrame, isFalse);
@@ -169,7 +177,7 @@ void main() {
     expect(await drag(t, 200), isFalse);
     expect(top(t), inInclusiveRange(92 + 185, 92 + 202));
     await t.pumpAndSettle();
-    expect(top(t), 92);
+    expect(top(t), moreOrLessEquals(92));
   });
 
   on(phone, 'asks to close past half its height', (t) async {
@@ -192,7 +200,7 @@ void main() {
     expect(b.bottom, moreOrLessEquals(592, epsilon: 2));
     expect(b.top, inInclusiveRange(92 - 35, 92 - 20));
     await t.pumpAndSettle();
-    expect(top(t), 92);
+    expect(top(t), moreOrLessEquals(92));
   });
 
   on(phone, 'starts to follow after a few points, whatever lies on it', (
@@ -267,7 +275,13 @@ void main() {
     await t.pumpAndSettle();
     t.view.physicalSize = const Size(596, 1210);
     await t.pump();
-    expect(t.getRect(find.byKey(body)), const Rect.fromLTWH(8, 832, 580, 370));
+    expect(
+      t.getRect(find.byKey(body)),
+      rectMoreOrLessEquals(
+        const Rect.fromLTWH(8, 1202 - 370 * 580 / 596, 580, 370 * 580 / 596),
+        epsilon: .01,
+      ),
+    );
     t.view.physicalSize = const Size(597, 1210);
     await t.pump();
     expect(
@@ -311,6 +325,6 @@ void main() {
     expect(top(t), moreOrLessEquals(held, epsilon: 2));
     await finger.up();
     await t.pumpAndSettle();
-    expect(top(t), 92);
+    expect(top(t), moreOrLessEquals(92));
   });
 }

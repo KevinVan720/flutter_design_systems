@@ -631,7 +631,7 @@ void main() {
     );
 
     testWidgets(
-      'held, a row turns grey at once over its separators, and fades back on a spring of 0.28 s; at once where nothing may move',
+      'held, a row turns grey over its separators, and fades back on a spring of 0.28 s; at once where nothing may move',
       (t) async {
         await ready(t);
         for (final still in [false, true]) {
@@ -639,7 +639,8 @@ void main() {
           await t.pumpAndSettle();
           final places = _row(t, 'Places'), at = Offset(300, places.center.dy);
           final hand = await t.startGesture(at);
-          var seen = await see(t);
+          // A finger has to rest first.
+          var seen = await see(t, const Duration(milliseconds: 160));
           _near(seen.colour(at), [209, 209, 214], what: 'held');
           _near(
             seen.colour(Offset(300, places.top - .5)),

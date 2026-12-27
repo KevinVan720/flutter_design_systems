@@ -12,7 +12,7 @@ import 'package:ui_core/ui_core.dart'
         RawPopoverTapRegion,
         RawPopoverTrigger;
 
-import 'bar.dart' show bareInBar, glassScreenText;
+import 'bar.dart' show bareInBar, glassScreenText, inGlassBar;
 import 'change.dart' show GlassPanel;
 import 'check_mark.dart';
 import 'desk_menu.dart';
@@ -171,8 +171,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
 
   // It draws back towards its button.
   @override
-  Alignment get held =>
-      _side.above ? Alignment.bottomCenter : Alignment.topCenter;
+  Alignment get held => _side.held;
 
   @override
   void subComes() => _over.show();
@@ -248,6 +247,8 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
 
   @override
   void dispose() {
+    // The pointer goes on telling the button where it is when an app takes that away.
+    _heldAt = null;
     _held.dispose();
     super.dispose();
   }
@@ -330,6 +331,12 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
       bare: !widget.glass || widget.button && bareInBar(context),
       framed: widget.framed,
       below: widget.below,
+      // Measured on Apple's, two phones: past the button by 1.7 at the start and 3.7 at the end.
+      past: !inGlassBar(context)
+          ? null
+          : wide
+          ? (start: 0, end: 0)
+          : (start: 1.7, end: 3.7),
       side: _side,
       back: subs.isEmpty
           ? 1
@@ -387,11 +394,16 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
     double strong,
   ) {
     const pad = menuPad;
-    final menu = subAt[0].panel, top = subAt[0].row.top;
+    final menu = subAt[0].panel, top = subAt[0].row.top, up = _side.above;
     return CustomSingleChildLayout(
       delegate: _OverRow(
         menu: menu,
-        top: top - menuUp(top - menu.top) - pad,
+        // The heading over its row, which has gone towards the button with the menu.
+        top:
+            top -
+            pad +
+            (up ? .032 * (menu.bottom - top) - 1.1 : -menuUp(top - menu.top)),
+        foot: up ? menu.bottom - 12.1 : null,
         room: 16,
         safe: MediaQuery.paddingOf(context),
       ),
@@ -441,12 +453,16 @@ class _OverRow extends SingleChildLayoutDelegate {
   const _OverRow({
     required this.menu,
     required this.top,
+    required this.foot,
     required this.room,
     required this.safe,
   });
 
   final Rect menu;
   final double top, room;
+
+  // How far down it goes at the most; null: as far as there is room.
+  final double? foot;
   final EdgeInsets safe;
 
   @override
@@ -463,7 +479,10 @@ class _OverRow extends SingleChildLayoutDelegate {
       menu.left,
       top.clamp(
         least,
-        math.max(least, size.height - safe.bottom - room - child.height),
+        math.max(
+          least,
+          (foot ?? size.height - safe.bottom - room) - child.height,
+        ),
       ),
     );
   }
@@ -472,6 +491,7 @@ class _OverRow extends SingleChildLayoutDelegate {
   bool shouldRelayout(_OverRow old) =>
       menu != old.menu ||
       top != old.top ||
+      foot != old.foot ||
       room != old.room ||
       safe != old.safe;
 }

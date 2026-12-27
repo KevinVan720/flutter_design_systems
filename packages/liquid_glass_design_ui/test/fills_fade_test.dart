@@ -9,7 +9,8 @@ import 'scene.dart';
 // Parts with a fill of their own on glass that comes and goes in a group never flash dark or light: at every frame a fill is a step from
 // the glass beside it, no farther than at rest and never the other way, or else it lies between the page and itself at rest, as a plain
 // fill does while it comes with what lies on the glass a little before the glass's own light. A filled field's fill is a step from the glass
-// itself (darker by day, lighter at night); faded apart from the glass it showed as near black, 150 levels off its step and 82 below the page.
+// itself (darker in the light, lighter in the dark); faded apart from the glass it showed as near black, 150 levels off its step and 82 below the
+// page.
 //
 // Where words would lie on a fill this small, blurred as they come, their light would reach it: the segments and the chip have none.
 const _blank = SizedBox(width: 48, height: 16);

@@ -1,0 +1,320 @@
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../surface/face.dart';
+import '../surface/surface.dart';
+import '../theme/colors.dart';
+import '../theme/shape.dart';
+import '../theme/style.dart';
+import '../theme/text_theme.dart';
+import '../theme/theme.dart';
+
+// What every part shares. Not exported.
+
+/// How the look moves: fast first, then a long way to rest.
+const Curve nothingEase = Cubic(0.2, 0.9, 0.25, 1);
+
+/// One part at its states: its style and what its states say.
+class NothingPart {
+  /// The part whose styles are [layers] (the first wins), in [states].
+  NothingPart(BuildContext context, List<NothingStyle?> layers, this.states)
+    : theme = NothingTheme.of(context),
+      look = RawStyleOf(layers, states),
+      direction = Directionality.of(context);
+
+  /// Its states.
+  final Set<WidgetState> states;
+
+  /// The theme round it.
+  final NothingThemeData theme;
+
+  /// Its style read at [states].
+  final RawStyleOf look;
+
+  /// The reading direction.
+  final TextDirection direction;
+
+  /// The colours.
+  NothingColors get colors => theme.colors;
+
+  /// The type.
+  NothingTextTheme get type => theme.textTheme;
+
+  /// The corners.
+  NothingCorners get corners => theme.corners;
+
+  /// Whether it is drawn at a desktop's sizes.
+  bool get isCompact => type.density == NothingDensity.compact;
+
+  /// Under a pointer.
+  bool get isHovered => states.contains(WidgetState.hovered);
+
+  /// Under a press.
+  bool get isPressed => states.contains(WidgetState.pressed);
+
+  /// Under a pointer or a press.
+  bool get isOver => !isDisabled && (isHovered || isPressed);
+
+  /// Keyboard focus on it.
+  bool get isFocused => states.contains(WidgetState.focused);
+
+  /// Off.
+  bool get isDisabled => states.contains(WidgetState.disabled);
+
+  /// Wrong.
+  bool get isError => states.contains(WidgetState.error);
+
+  /// The height of a button, a round button's width.
+  double get height => isCompact ? 36 : 40;
+
+  /// The height of a button across a dialog or a page.
+  double get wideHeight => isCompact ? 42 : 48;
+
+  /// The height of a chip and of segments.
+  double get chipHeight => isCompact ? 32 : 36;
+
+  /// The height of a field.
+  double get fieldHeight => isCompact ? 44 : 56;
+
+  /// The height of a row with one line.
+  double get rowHeight => isCompact ? 44 : 52;
+
+  /// The height of a row with two lines.
+  double get tallRowHeight => isCompact ? 62 : 73;
+
+  /// The height of a menu's row.
+  double get menuRowHeight => isCompact ? 42 : 56;
+
+  /// How large an icon in a row is.
+  double get iconSize => isCompact ? 22 : 24;
+
+  /// [color] as its states change it: a little toward the ink under a
+  /// pointer, more under a press.
+  Color over(Color color) => isDisabled
+      ? color
+      : isPressed
+      ? colors.pressed(color)
+      : isHovered
+      ? colors.hovered(color)
+      : color;
+
+  /// A piece that shows only under a pointer or a press.
+  Color get veil => isDisabled || !(isHovered || isPressed)
+      ? colors.ink.withValues(alpha: 0)
+      : colors.ink.withValues(alpha: isPressed ? 0.1 : 0.045);
+
+  /// [color] under a pointer or a press, for a face as dark as the ink.
+  Color overSolid(Color color) =>
+      isOver ? Color.lerp(color, colors.page, isPressed ? 0.2 : 0.14)! : color;
+
+  /// [own] with what the style gives and what the states ask of every part:
+  /// faint when it is off, and the ring of focus.
+  NothingFace face(NothingFace own) => own.copyWith(
+    fill: look.backgroundColor,
+    line: look.sideColor,
+    corners: look.borderRadius?.resolve(direction),
+    opacity: isDisabled ? 0.38 * own.opacity : null,
+    focus: isFocused && !isDisabled ? 1 : null,
+  );
+
+  /// What is wrong or destroys something.
+  Color get danger => colors.danger;
+
+  /// The words' colour: the style's, or [own]. On a [solid] face the words of
+  /// a part that is off keep their colour, and the face alone goes faint.
+  Color ink(Color own, {bool solid = false}) {
+    final given = look.foregroundColor ?? own;
+    return isDisabled && !solid
+        ? given.withValues(alpha: given.a * 0.38)
+        : given;
+  }
+
+  /// An icon's colour: the style's, or [own].
+  Color iconInk(Color own, {bool solid = false}) {
+    final given = look.iconColor ?? look.foregroundColor ?? own;
+    return isDisabled && !solid
+        ? given.withValues(alpha: given.a * 0.38)
+        : given;
+  }
+
+  /// The words' style: [own] with the style's over it, in [ink].
+  TextStyle text(TextStyle own, Color ink) =>
+      own.merge(look.textStyle).copyWith(color: ink);
+
+  /// The room inside: the style's, or [own].
+  EdgeInsets padding(EdgeInsetsGeometry own) =>
+      look.padding(direction) ?? own.resolve(direction);
+
+  /// The pointer's shape over it.
+  static MouseCursor? cursor(
+    List<NothingStyle?> layers, {
+    bool enabled = true,
+  }) {
+    final given = RawStyleOf(layers, {
+      if (!enabled) WidgetState.disabled,
+    }).mouseCursor;
+    return given;
+  }
+
+  /// A piece with [own] as this part's face. Under a press it shrinks to
+  /// [shrink] of its size.
+  Widget surface(NothingFace own, {double shrink = 1, Widget? child}) {
+    final piece = NothingSurface(face: face(own), child: child);
+    return shrink == 1
+        ? piece
+        : NothingShrink(
+            pressed: isPressed && !isDisabled,
+            to: shrink,
+            child: piece,
+          );
+  }
+}
+
+/// [child], smaller while it is [pressed]: a button at nine tenths.
+class NothingShrink extends StatelessWidget {
+  /// [child] at [to] of its size while [pressed].
+  const NothingShrink({
+    super.key,
+    required this.pressed,
+    this.to = 0.9,
+    required this.child,
+  });
+
+  /// Whether a finger or a pointer holds it.
+  final bool pressed;
+
+  /// How large it is then.
+  final double to;
+
+  /// What shrinks.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedScale(
+    scale: pressed && !rawReduceMotionOf(context) ? to : 1,
+    duration: rawReduceMotionOf(context)
+        ? Duration.zero
+        : Duration(milliseconds: pressed ? 120 : 160),
+    curve: nothingEase,
+    child: child,
+  );
+}
+
+/// Words and icons in one colour.
+Widget nothingWords(
+  Widget child, {
+  required TextStyle style,
+  Color? icon,
+  double? iconSize,
+  int? maxLines,
+  TextAlign? textAlign,
+}) => IconTheme.merge(
+  data: IconThemeData(color: icon ?? style.color, size: iconSize),
+  child: DefaultTextStyle(
+    style: style,
+    maxLines: maxLines,
+    textAlign: textAlign,
+    overflow: maxLines == null ? TextOverflow.clip : TextOverflow.ellipsis,
+    child: child,
+  ),
+);
+
+/// Words that change colour quickly, never at once.
+class NothingWords extends StatefulWidget {
+  /// [child] in [style].
+  const NothingWords({
+    super.key,
+    required this.style,
+    this.maxLines,
+    this.textAlign,
+    required this.child,
+  });
+
+  /// The words' style; its colour is the icons' too.
+  final TextStyle style;
+
+  /// The most lines they take.
+  final int? maxLines;
+
+  /// How they stand.
+  final TextAlign? textAlign;
+
+  /// The words.
+  final Widget child;
+
+  @override
+  State<NothingWords> createState() => _NothingWordsState();
+}
+
+class _NothingWordsState extends State<NothingWords> {
+  NothingColors? _colors;
+
+  @override
+  Widget build(BuildContext context) {
+    // From dark to light the page turns at once, and the words with it: a slow
+    // turn would show them white on white.
+    final colors = NothingTheme.of(context).colors;
+    final turned = _colors != null && _colors != colors;
+    _colors = colors;
+    final maxLines = widget.maxLines;
+    return AnimatedDefaultTextStyle(
+      duration: turned || RawMotionScope.of(context) == RawMotionMode.off
+          ? Duration.zero
+          : const Duration(milliseconds: 150),
+      style: widget.style,
+      maxLines: maxLines,
+      textAlign: widget.textAlign,
+      overflow: maxLines == null ? TextOverflow.clip : TextOverflow.ellipsis,
+      child: Builder(
+        builder: (context) => IconTheme.merge(
+          data: IconThemeData(color: DefaultTextStyle.of(context).style.color),
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
+/// A pressable part: its target at least what a finger or a pointer needs.
+class NothingPressable extends StatelessWidget {
+  /// A target round [child].
+  const NothingPressable({
+    super.key,
+    this.minSize,
+    this.alignment = AlignmentDirectional.center,
+    required this.child,
+  });
+
+  /// The least target; the app's when null.
+  final Size? minSize;
+
+  /// Where the face stands in a larger target.
+  final AlignmentGeometry alignment;
+
+  /// The face.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTapTargetPadding(minSize: minSize, alignment: alignment, child: child);
+}
+
+/// The least height a dialog's or a sheet's content scrolls in by itself: a
+/// field with its name, at the reader's text size.
+double nothingFieldRoom(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(40) + 40;
+
+/// [layers] of a part as the one style of a part inside it, without the face
+/// and the corner: the nearest value wins.
+NothingStyle nothingInnerStyle(List<NothingStyle?> layers) =>
+    nothingItemStyle(RawStyle.layered(layers))!;
+
+/// [style] without its face and its corner, which are the whole part's: for
+/// the rows and items on it.
+NothingStyle? nothingItemStyle(NothingStyle? style) => style?.copyWith(
+  backgroundColor: const WidgetStatePropertyAll(null),
+  sideColor: const WidgetStatePropertyAll(null),
+  borderRadius: const WidgetStatePropertyAll(null),
+  padding: const WidgetStatePropertyAll(null),
+  minimumSize: const WidgetStatePropertyAll(null),
+);

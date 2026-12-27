@@ -23,6 +23,7 @@ void main() {
     bool dark = false,
     ScrollController? scroll,
     int rows = 1,
+    Widget? more,
   }) => MediaQuery(
     data: MediaQueryData(
       size: const Size(390, 844),
@@ -53,6 +54,7 @@ void main() {
                           onChanged: (_) {},
                         ),
                       ),
+                      ?more,
                     ],
                   ),
                   for (var i = 0; i < rows; i++)
@@ -94,8 +96,8 @@ void main() {
     'short of the full height a card is a tint over the glass and the value is in the label colour, the chevrons in the accent',
     (t) async {
       for (final (dark, tint, ink, chevron, solid, accent) in [
-        (false, 0x1A000000, 0xFF000000, 0xFF007BEC, 0xFFFFFFFF, 0xFF0088FF),
-        (true, 0x1FFFFFFF, 0xFFFFFFFF, 0xFF23B2FC, 0xFF2C2C2E, 0xFF0091FF),
+        (false, 0x12000000, 0xFF000000, 0xFF007BEC, 0xFFFFFFFF, 0xFF0088FF),
+        (true, 0x13FFFFFF, 0xFFFFFFFF, 0xFF23B2FC, 0xFF2C2C2E, 0xFF0091FF),
       ]) {
         await t.pumpWidget(const SizedBox());
         await show(t, sheet(dark: dark));
@@ -155,7 +157,7 @@ void main() {
         );
       for (final (dark, tint, solid) in [
         (false, 0x19000000, 0xFFE8E8E8),
-        (true, 0x25FFFFFF, 0xFF38383B),
+        (true, 0x3ABBBBBB, 0xFF404043),
       ]) {
         await t.pumpWidget(const SizedBox());
         await show(t, sheet(dark: dark));
@@ -166,6 +168,70 @@ void main() {
       }
     },
   );
+
+  testWidgets('short of the full height a value and the chevron are a step from the glass, at the full height the greys; a subtitle and a count are half '
+      'the ink at both', (t) async {
+    for (final (dark, value, chevron, grey, third, half, blend) in [
+      (
+        false,
+        102,
+        76,
+        0x993C3C43,
+        0x4D3C3C43,
+        0x80000000,
+        BlendMode.difference,
+      ),
+      (true, 77, 51, 0x99EBEBF5, 0x4DEBEBF5, 0x80FFFFFF, BlendMode.plus),
+    ]) {
+      await t.pumpWidget(const SizedBox());
+      await show(
+        t,
+        sheet(
+          dark: dark,
+          more: GlassListRow(
+            title: const Text('Route'),
+            subtitle: const Text('Along the shore'),
+            additionalInfo: const Text('Coast'),
+            badge: const Text('12'),
+            accessory: GlassRowAccessory.chevron,
+            onTap: () {},
+          ),
+        ),
+      );
+      TextStyle style(String words) =>
+          t.renderObject<RenderParagraph>(find.text(words)).text.style!;
+      final row = find.ancestor(
+        of: find.text('Route'),
+        matching: find.byType(GlassListRow),
+      );
+      PaintPattern arrow(int color, BlendMode mode) =>
+          paints..something((method, args) {
+            if (method != #drawPath) return false;
+            final paint = args[1] as Paint;
+            return paint.style == PaintingStyle.stroke &&
+                paint.color.toARGB32() == color &&
+                paint.blendMode == mode;
+          });
+      final step = style('Coast').foreground!;
+      expect((step.color.r * 255).round(), value);
+      expect(step.blendMode, blend);
+      void still() {
+        expect(style('Along the shore').color!.toARGB32(), half);
+        expect(style('12').color!.toARGB32(), half);
+      }
+
+      still();
+      expect(row, arrow(0xFF000000 | chevron * 0x010101, blend));
+      await grab(t);
+      await t.pump();
+      await t.pump(frame);
+      expect(style('Coast').color!.toARGB32(), grey, reason: 'on its way up');
+      await t.pumpAndSettle();
+      expect(style('Coast').color!.toARGB32(), grey);
+      still();
+      expect(row, arrow(third, BlendMode.srcOver));
+    }
+  });
 
   testWidgets(
     'on a sheet without the grouped colour a card stays opaque and the value the accent\'s',

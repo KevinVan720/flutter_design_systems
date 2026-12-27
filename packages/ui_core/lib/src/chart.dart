@@ -189,7 +189,8 @@ class RawChartDetails {
   final Size size;
 
   /// Where the marks go: the size, less [RawChart.padding] and, at the
-  /// reading start, [RawChart.yLabelGutter]'s room for the y labels.
+  /// reading start or as [RawChart.yLabelsAtEnd] says at its end,
+  /// [RawChart.yLabelGutter]'s room for the y labels.
   final Rect plotArea;
 
   /// The way the x values run ([RawChart.direction]): across, or down (bars
@@ -366,6 +367,7 @@ class RawChart extends StatefulWidget {
     this.formatY,
     this.valueFormat,
     this.yLabelGutter,
+    this.yLabelsAtEnd = false,
     this.semanticSummary,
     this.onActivePointChanged,
     this.onShowTable,
@@ -449,6 +451,10 @@ class RawChart extends StatefulWidget {
   /// the widest as the design system sets it ([RawScaleTick.widestLabel]) and
   /// any gap. Null: none, [padding] alone.
   final double Function(List<RawScaleTick> yTicks)? yLabelGutter;
+
+  /// Whether [yLabelGutter]'s room is at the reading end instead: the right,
+  /// or the left when the reader's direction is right to left.
+  final bool yLabelsAtEnd;
 
   /// What a screen reader hears of the data; null: a sentence built from
   /// it.
@@ -555,6 +561,13 @@ class RawChart extends StatefulWidget {
         ObjectFlagProperty<double Function(List<RawScaleTick>)>.has(
           'yLabelGutter',
           yLabelGutter,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'yLabelsAtEnd',
+          value: yLabelsAtEnd,
+          ifTrue: 'y labels at the end',
         ),
       )
       ..add(
@@ -1368,13 +1381,13 @@ class _RawChartState extends State<RawChart>
     final yTicks = widget.formatY != null
         ? labelled(yRaw, widget.formatY)
         : widget.valueFormat?.labelTicks(yRaw, l) ?? yRaw;
-    // The y labels' room, at the reading start.
+    // The y labels' room, at the reading start or end.
     final gutter = math.min(
       plot.width,
       math.max(0.0, widget.yLabelGutter?.call(yTicks) ?? 0),
     );
     if (gutter > 0 && !vertical) {
-      plot = rtl
+      plot = rtl != widget.yLabelsAtEnd
           ? Rect.fromLTRB(plot.left, plot.top, plot.right - gutter, plot.bottom)
           : Rect.fromLTRB(
               plot.left + gutter,

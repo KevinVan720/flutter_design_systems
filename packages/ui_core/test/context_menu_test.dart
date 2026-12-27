@@ -753,4 +753,60 @@ void main() {
       await p.tester.pump();
     },
   );
+
+  testWidgets('consumeOutsideTaps: the tap that closes the menu goes no '
+      'further, on the region and beside it; without it both go through', (
+    tester,
+  ) async {
+    for (final consumes in [false, true]) {
+      var inside = 0;
+      var beside = 0;
+      await tester.pumpWidget(
+        harness(
+          Stack(
+            children: [
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => beside++,
+                ),
+              ),
+              RawContextMenu(
+                consumeOutsideTaps: consumes,
+                menuChildren: _entries(),
+                itemBuilder: (context, entry, level, states) =>
+                    SizedBox(width: 160, height: 44, child: Text(entry.label)),
+                surfaceBuilder: (context, info, items) => ColoredBox(
+                  key: _surfaceKey,
+                  color: const Color(0xFFEEEEEE),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: items,
+                  ),
+                ),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => inside++,
+                  child: const SizedBox(width: 300, height: 200),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      for (final at in [const Offset(20, 20), const Offset(500, 500)]) {
+        await _rightClick(tester, const Offset(100, 100));
+        expect(find.byKey(_surfaceKey), findsOneWidget);
+        await tester.tapAt(at);
+        await tester.pumpAndSettle();
+        expect(find.byKey(_surfaceKey), findsNothing);
+      }
+      expect((inside, beside), consumes ? (0, 0) : (1, 1));
+      // Closed, the region and what is beside it take a press again.
+      await tester.tapAt(const Offset(20, 20));
+      await tester.tapAt(const Offset(500, 500));
+      expect((inside, beside), consumes ? (1, 1) : (2, 2));
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
 }

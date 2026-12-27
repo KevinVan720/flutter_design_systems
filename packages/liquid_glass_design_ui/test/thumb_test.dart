@@ -410,6 +410,45 @@ void main() {
       );
     });
 
+    testWidgets('a finger that rests before it leaves throws it too', (
+      t,
+    ) async {
+      for (final (rest, far) in [
+        (100, 750 * .083),
+        (480, 750 * .083),
+        (700, 0),
+      ]) {
+        value = 50;
+        await t.pumpWidget(one());
+        await t.pumpAndSettle();
+        final finger = await t.startGesture(lens(t).center);
+        await pull(t, finger, 60, steps: 5);
+        final before = value;
+        await t.pump(Duration(milliseconds: rest));
+        await finger.up(timeStamp: frame * 5 + Duration(milliseconds: rest));
+        expect(
+          value - before,
+          moreOrLessEquals(far / wide * 100, epsilon: .1),
+          reason: '$rest ms',
+        );
+        await t.pumpAndSettle();
+      }
+    });
+
+    testWidgets('a slow throw runs on a little, a slower one stays', (t) async {
+      for (final (way, runs) in [(24.0, true), (12.0, false)]) {
+        value = 50;
+        await t.pumpWidget(one());
+        await t.pumpAndSettle();
+        final finger = await t.startGesture(lens(t).center);
+        await pull(t, finger, way, steps: 10);
+        final before = value;
+        await finger.up(timeStamp: frame * 10);
+        expect(value, runs ? greaterThan(before + 2) : before);
+        await t.pumpAndSettle();
+      }
+    });
+
     testWidgets('past the end it gives way a little, and comes back', (
       t,
     ) async {

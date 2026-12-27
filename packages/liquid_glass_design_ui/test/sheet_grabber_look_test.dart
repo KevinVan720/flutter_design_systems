@@ -8,7 +8,7 @@ import 'scene.dart';
 // in the light and lighter by 71 in the dark, the same on Apple's glass and on its opaque white.
 void main() {
   SceneBinding.instance;
-  final bar = find.byWidgetPredicate((w) => w is SizedBox && w.width == 57);
+  final bar = find.byWidgetPredicate((w) => w is SizedBox && w.width == 60);
 
   Widget page({required bool dark}) => MediaQuery(
     data: MediaQueryData(

@@ -16,6 +16,10 @@ class LensPull extends OneSequenceGestureRecognizer {
   /// Whether a finger that leaves the row is let go of even when nothing else takes it.
   bool leaves = true;
 
+  /// How long a finger may rest before it leaves and still leave with the speed it had. A mouse has stopped sooner.
+  Duration rest = _stopped;
+  static const _stopped = Duration(milliseconds: 40);
+
   /// Whether a finger or a mouse that comes down so can take the lens; always when null.
   bool Function(PointerDownEvent event)? reach;
 
@@ -111,7 +115,8 @@ class LensPull extends OneSequenceGestureRecognizer {
       _way.removeAt(0);
     }
     if (_way.length < 2 ||
-        now - _way.last.$1 > const Duration(milliseconds: 40)) {
+        now - _way.last.$1 >
+            (kind == PointerDeviceKind.mouse ? _stopped : rest)) {
       return 0;
     }
     final time = (_way.last.$1 - _way.first.$1).inMicroseconds / 1e6;

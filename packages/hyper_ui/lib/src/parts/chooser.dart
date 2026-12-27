@@ -1,0 +1,116 @@
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../theme/style.dart';
+import 'calendar.dart' show HyperDayWidth;
+import 'popover.dart';
+import 'select.dart' show hyperOpeningMotion;
+import 'sheet.dart';
+
+/// Builds the field of a [HyperChooser].
+typedef HyperChooserFieldBuilder = Widget Function(
+  BuildContext context, {
+  required bool isOpen,
+  required VoidCallback open,
+});
+
+/// What a field gives to choose from: beside the field in a popover, and in a
+/// sheet under a finger on a phone. Not exported.
+class HyperChooser extends StatefulWidget {
+  /// The field of [fieldBuilder], which opens what [builder] builds.
+  const HyperChooser({
+    super.key,
+    required this.title,
+    this.semanticLabel,
+    required this.fieldBuilder,
+    required this.builder,
+  });
+
+  /// The sheet's heading.
+  final String title;
+
+  /// The popover's name for a screen reader; [title] when null.
+  final String? semanticLabel;
+
+  /// The field.
+  final HyperChooserFieldBuilder fieldBuilder;
+
+  /// What there is to choose from. It closes what it stands on with its second
+  /// argument.
+  final Widget Function(BuildContext context, VoidCallback close) builder;
+
+  @override
+  State<HyperChooser> createState() => _HyperChooserState();
+}
+
+class _HyperChooserState extends State<HyperChooser> {
+  static const double _pad = 14;
+
+  bool _sheet = false;
+
+  // A calendar keeps its own height; where it has no room under its field it
+  // opens over it.
+  static const _placement = RawPopoverPlacement(
+    gap: 8,
+    align: RawPopoverAlign.start,
+    fit: RawPopoverFit.whole,
+    matchAnchorWidth: false,
+  );
+
+  static bool _onPhone(BuildContext context) {
+    final window = MediaQuery.sizeOf(context);
+    return RawTapTargets.of(context).inputOn() == RawInput.touch &&
+        window.width < 600 &&
+        window.height > window.width;
+  }
+
+  Future<void> _showSheet() async {
+    setState(() => _sheet = true);
+    await showHyperBottomSheet<void>(
+      context: context,
+      title: Text(widget.title),
+      semanticLabel: widget.semanticLabel ?? widget.title,
+      builder: (context) => Center(
+        heightFactor: 1,
+        child: widget.builder(context, Navigator.of(context).pop),
+      ),
+    );
+    if (mounted) setState(() => _sheet = false);
+  }
+
+  @override
+  Widget build(BuildContext context) => RawPopover(
+    motion: hyperOpeningMotion,
+    consumeOutsideTaps: true,
+    semanticLabel: widget.semanticLabel ?? widget.title,
+    placement: _placement,
+    anchorBuilder: (context, anchor) => widget.fieldBuilder(
+      context,
+      isOpen: _sheet || anchor.isOpen,
+      open: _onPhone(context) ? _showSheet : anchor.toggle,
+    ),
+    overlayBuilder: (context, info) => ConstrainedBox(
+      constraints: BoxConstraints.loose(info.maxSize),
+      child: HyperFloating(
+        info: info,
+        style: const HyperStyle(
+          padding: WidgetStatePropertyAll(EdgeInsets.all(_pad)),
+        ),
+        // In a phone's window a calendar is as wide as its field; in a wider
+        // one it keeps its own width.
+        child: HyperDayWidth(
+          width: MediaQuery.sizeOf(context).width < 600
+              ? (math.min(info.anchorRect.width, info.maxSize.width) -
+                        2 * _pad) /
+                    7
+              : 0,
+          child: SingleChildScrollView(
+            child: widget.builder(context, info.close),
+          ),
+        ),
+      ),
+    ),
+  );
+}

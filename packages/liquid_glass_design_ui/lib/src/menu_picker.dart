@@ -290,7 +290,7 @@ class _MacPopUp extends StatefulWidget {
 class _MacPopUpState extends State<_MacPopUp> {
   bool _down = false;
 
-  void _up() => _down ? setState(() => _down = false) : null;
+  void _up() => mounted && _down ? setState(() => _down = false) : null;
 
   @override
   Widget build(BuildContext context) => Listener(

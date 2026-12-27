@@ -337,12 +337,8 @@ class _Typed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The part being typed in lies on the accent, as in AppKit's, deep enough for white words to read.
-    final chosen = RawPalette.readableTone(
-      accentUnderWhite(context, dark, strong),
-      on: const [_white],
-      ratio: 4.6,
-    );
+    // The part being typed in lies on the accent of a chosen row, as in AppKit's.
+    final chosen = accentRow(context, dark, strong);
     Widget words(String text, {bool lit = false}) => Text(
       text,
       maxLines: 1,

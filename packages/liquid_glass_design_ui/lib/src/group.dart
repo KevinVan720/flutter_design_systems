@@ -27,12 +27,22 @@ class GlassGroup extends SingleChildRenderObjectWidget {
     this.spacing = 8,
     @internal this.lean = true,
     super.child,
-  }) : melt = 0;
+  }) : melt = 0,
+       held = false;
 
   /// Glass that turns into other glass: where pieces overlap, their outlines run into each other over [melt] points.
   const GlassGroup.melting({super.key, required this.melt, super.child})
     : spacing = 2 * melt,
-      lean = true;
+      lean = true,
+      held = false;
+
+  /// The glass of a bar, whose pieces rest [spacing] apart: each is by itself, and only while a finger holds one of them, and until that has
+  /// come to rest, it flows together with the one beside it that it grows up to. Pieces of another kind or brightness stay by themselves.
+  @internal
+  const GlassGroup.held({super.key, required this.spacing, super.child})
+    : melt = 0,
+      lean = true,
+      held = true;
 
   /// How near glass has to be to other glass, in points, to reach for it. It touches at half of that.
   ///
@@ -49,6 +59,10 @@ class GlassGroup extends SingleChildRenderObjectWidget {
   @internal
   final bool lean;
 
+  /// See [GlassGroup.held].
+  @internal
+  final bool held;
+
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderGlassGroup(
     spacing,
@@ -58,6 +72,7 @@ class GlassGroup extends SingleChildRenderObjectWidget {
     _stickiness(context),
     _growth(context),
     Moves.of(context) != Moves.all,
+    held,
   );
 
   // The page's feel, where everything may move.
@@ -89,7 +104,11 @@ class _RenderGlassGroup extends RenderProxyBox {
     this._stickiness,
     this._growth,
     this._calm,
+    this._held,
   );
+
+  // One group is one or the other for good.
+  final bool _held;
 
   double _spacing, _melt, _dpr, _stickiness, _growth;
   bool _lean, _calm;
@@ -124,6 +143,17 @@ class _RenderGlassGroup extends RenderProxyBox {
 
   final _group = LayerHandle<GlassGroupLayer>();
 
+  // What draws two pieces as one is made at the first touch, so that it is there when they meet.
+  @override
+  void handleEvent(PointerEvent event, HitTestEntry entry) {
+    if (_held &&
+        !_calm &&
+        event is PointerDownEvent &&
+        event.kind != ui.PointerDeviceKind.mouse) {
+      GlassPrograms.want(.group);
+    }
+  }
+
   @override
   bool get alwaysNeedsCompositing => true;
 
@@ -131,6 +161,7 @@ class _RenderGlassGroup extends RenderProxyBox {
   void paint(PaintingContext context, Offset offset) {
     final layer = _group.layer ??= GlassGroupLayer();
     layer
+      ..held = _held
       ..spacing = _spacing
       ..stickiness = _stickiness
       ..growth = _growth
@@ -321,6 +352,12 @@ class GlassGroupLayer extends PaneLayer {
   /// Whether less motion is asked for: then glass that names glass out of reach fades where it is ([Glass.from]).
   bool calm = false;
 
+  /// Whether each piece draws itself but for those that a finger brings together ([GlassGroup.held]).
+  bool held = false;
+
+  @override
+  bool get apart => !held;
+
   /// Device pixels per point.
   double dpr = 1;
 
@@ -353,6 +390,8 @@ class GlassGroupLayer extends PaneLayer {
           // Turned glass stays by itself, and so do glass on glass and glass whose lower corners are others, as a sheet's.
           final m = wayUp(c, this),
               straight =
+                  // What comes or goes in a bar does so by itself.
+                  !(held && (c.presence?.changing ?? false)) &&
                   c.laws.foot == c.laws.radius &&
                   m.entry(0, 1).abs() + m.entry(1, 0).abs() < 1e-6 &&
                   m.entry(0, 0) > 0 &&
@@ -366,19 +405,16 @@ class GlassGroupLayer extends PaneLayer {
     }
 
     visit(this);
+    _drops = [];
+    if (held) return _join(pieces);
     assert(
-      pieces.every(
-        (p) =>
-            p.layer.laws.kind.alike(pieces.first.layer.laws.kind) &&
-            p.layer.laws.dark == pieces.first.layer.laws.dark,
-      ),
+      pieces.every((p) => _alike(p.layer, pieces.first.layer)),
       'All glass in a GlassGroup must be of the same kind and brightness.',
     );
     _pieces = {for (final p in pieces) p.layer: p};
     _findHosts(pieces);
     _move(pieces);
     _unite(pieces);
-    _drops = [];
     if (pieces.isEmpty) return;
 
     // Glass that comes or goes changes the measure of the whole group along with its own.
@@ -399,16 +435,7 @@ class GlassGroupLayer extends PaneLayer {
         if (!p.giver) p,
     ]);
     for (var i = 0; i < together.length; i++) {
-      if (i == _slabs.length) {
-        _slabs.add(GlassSlab(this));
-        _keys.add(const []);
-      }
-      final drop = _Drop(together[i], _slabs[i]);
-      _drops.add(drop);
-      for (final p in drop.pieces) {
-        p.drop = drop;
-      }
-      _set(i, drop.pieces, thickest, thinnest, _spacings[i]);
+      _drop(together[i], thickest, thinnest, _spacings[i]);
     }
     // Glass that has turned into other glass is drawn by that, under what lies on either.
     final order = {for (var i = 0; i < pieces.length; i++) pieces[i]: i};
@@ -417,6 +444,59 @@ class GlassGroupLayer extends PaneLayer {
       if (order[g]! < order[drop.at]!) drop.at = g;
     }
   }
+
+  // Draws [pieces] as one.
+  void _drop(
+    List<_Piece> pieces,
+    double thickest,
+    double thinnest,
+    double spacing,
+  ) {
+    final i = _drops.length;
+    if (i == _slabs.length) {
+      _slabs.add(GlassSlab(this));
+      _keys.add(const []);
+    }
+    final drop = _Drop(pieces, _slabs[i]);
+    _drops.add(drop);
+    for (final p in pieces) {
+      p.drop = drop;
+    }
+    _set(i, pieces, thickest, thinnest, spacing);
+  }
+
+  // The pieces of a bar that have flowed together, each with the number of its drop. They stay one until all rest: as they swing back they
+  // come within reach of each other again and again, and each time would need the page afresh.
+  Map<GlassLayer, int> _met = {};
+
+  // Of a bar's glass only what a finger holds flows together with what it grows up to, each as thick as it is by itself.
+  void _join(List<_Piece> pieces) {
+    final still =
+        calm || pieces.every((p) => identical(p.layer.pose, GlassPose.rest));
+    final together = still ? const <List<_Piece>>[] : _together(pieces);
+    _met = {};
+    _pieces = {};
+    for (final p in pieces) {
+      p.layer.group = null;
+    }
+    for (final (i, set) in together.indexed) {
+      if (set.length < 2) continue;
+      for (final p in set) {
+        p.layer.group = this;
+        _pieces[p.layer] = p;
+        _met[p.layer] = i;
+      }
+      _drop(
+        set,
+        set.map((p) => p.thick).reduce(math.max),
+        set.map((p) => p.short).reduce(math.min),
+        _spacings[i],
+      );
+    }
+  }
+
+  static bool _alike(GlassLayer a, GlassLayer b) =>
+      a.laws.kind.alike(b.laws.kind) && a.laws.dark == b.laws.dark;
 
   // New glass comes out of the nearest glass within reach, or within reach of a neighbour. What is further away fades in where it is.
   void _findHosts(List<_Piece> pieces) {
@@ -806,10 +886,18 @@ class GlassGroupLayer extends PaneLayer {
         if (sets[i].length + sets[j].length > GlassLaws.most ||
             !sets[i].any(
               (a) => sets[j].any((b) {
+                if (_met[a.layer] case final met? when met == _met[b.layer]) {
+                  return true;
+                }
                 final reach = math.min(a.reach, b.reach);
                 return reach > 0 && a.gap(b) < _reach(a, b, reaches) * reach;
               }),
             ) ||
+            // Two bars' buttons can be of two kinds.
+            held &&
+                !sets[i].every(
+                  (a) => sets[j].every((b) => _alike(a.layer, b.layer)),
+                ) ||
             // Glass of other settings stands apart (GlassSettings), but for that of one union, which the first one draws.
             !sets[i].every(
               (a) => sets[j].every(

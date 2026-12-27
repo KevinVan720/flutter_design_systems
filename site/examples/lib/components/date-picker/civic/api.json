@@ -6,5 +6,5 @@
     "monthLabel": "Label on the month entry.",
     "yearLabel": "Label on the year entry."
   },
-  "keyboardNote": "Civic takes the day, month and year as three text fields. The date remains visible in those fields."
+  "keyboardNote": "{civic} takes the day, month and year as three text fields. The date remains visible in those fields."
 }

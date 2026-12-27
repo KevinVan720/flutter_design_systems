@@ -35,13 +35,14 @@ extension _Time on _Desk {
           padding: room,
           children: [
             Padding(
-              padding: _sides(context).copyWith(bottom: 16),
-              child: Center(
-                child: GlassSegmentedControl<TimeView>(value: c.timeView, onChanged: c.showTime, tabs: true, children: {for (final v in TimeView.values) v: Text(w.timeView(v))}),
+              // On a phone the chevrons under it have room round them of their own.
+              padding: _sides(context).copyWith(bottom: _tabsFor(context) == _Tabs.bar ? 6 : 16),
+              child: _viewsLine(
+                GlassSegmentedControl<TimeView>(value: c.timeView, onChanged: c.showTime, tabs: true, children: {for (final v in TimeView.values) v: Text(w.timeView(v))}),
               ),
             ),
             _weekSwitch(),
-            const SizedBox(height: 16),
+            SizedBox(height: _tabsFor(context) == _Tabs.bar ? 7 : 16),
             if (report) ..._report() else ..._timesheet(),
           ],
         ),
@@ -49,13 +50,18 @@ extension _Time on _Desk {
     );
   }
 
+  // A key to the week [by] weeks from the one shown: on a phone a plain chevron, as it stands inside the page.
+  Widget _weekKey(int by, String label, IconData icon) => _tabsFor(context) == _Tabs.bar
+      ? _PlainKey(icon, label: label, onPressed: () => c.shiftWeek(by))
+      : GlassButton.round(diameter: 40, semanticLabel: label, onPressed: () => c.shiftWeek(by), icon: Icon(icon, size: 18));
+
   // The week shown, with keys to the one before and after.
   Widget _weekSwitch() => Padding(
     padding: _sides(context),
     child: Row(
       spacing: 12,
       children: [
-        GlassButton.round(diameter: 40, semanticLabel: w.previousWeek, onPressed: () => c.shiftWeek(-1), icon: const Icon(CupertinoIcons.left_chevron, size: 18)),
+        _weekKey(-1, w.previousWeek, CupertinoIcons.left_chevron),
         Expanded(
           child: Text(
             // Between the keys, large text has room for the month once.
@@ -65,7 +71,7 @@ extension _Time on _Desk {
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
           ),
         ),
-        GlassButton.round(diameter: 40, semanticLabel: w.nextWeek, onPressed: () => c.shiftWeek(1), icon: const Icon(CupertinoIcons.right_chevron, size: 18)),
+        _weekKey(1, w.nextWeek, CupertinoIcons.right_chevron),
       ],
     ),
   );
@@ -84,23 +90,38 @@ extension _Time on _Desk {
     final all = MediaQuery.sizeOf(context).width >= 600;
     final open = c.openDays(week, all: all);
     final muted = _Ink.secondary.at(context);
+    // On a phone everything starts at the page's start: the target's name and figure at the two ends of a line, the meter under them.
+    final phone = _tabsFor(context) == _Tabs.bar;
     return [
       _Card(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
-            GlassGauge(
-              value: progress.hours,
-              max: progress.scale,
-              label: Text(w.weekTarget),
-              valueLabel: Text(w.ofTarget(total, s.weekTarget), textAlign: TextAlign.center),
-              semanticLabel: w.weekTarget,
-            ),
-            // Centred, as the gauge's name and value are (SwiftUI's Gauge in a Form).
+            if (phone) ...[
+              MergeSemantics(
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 12,
+                  children: [
+                    Text(w.weekTarget, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text(w.ofTarget(total, s.weekTarget), style: TextStyle(color: muted)),
+                  ],
+                ),
+              ),
+              ExcludeSemantics(child: GlassGauge(value: progress.hours, max: progress.scale, semanticLabel: w.weekTarget)),
+            ] else
+              GlassGauge(
+                value: progress.hours,
+                max: progress.scale,
+                label: Text(w.weekTarget),
+                valueLabel: Text(w.ofTarget(total, s.weekTarget), textAlign: TextAlign.center),
+                semanticLabel: w.weekTarget,
+              ),
+            // Under the gauge centred, as its name and value are (SwiftUI's Gauge in a Form).
             Text(
               w.toTarget(total, s.weekTarget),
-              textAlign: TextAlign.center,
+              textAlign: phone ? TextAlign.start : TextAlign.center,
               style: TextStyle(fontSize: 15, color: muted),
             ),
           ],
@@ -133,7 +154,20 @@ extension _Time on _Desk {
                 controller: _fold(day, open.contains(day)),
                 initiallyExpanded: open.contains(day),
                 onExpansionChanged: (on) => c.unfoldDays(week, on ? {...c.openDays(week, all: all), day} : ({...c.openDays(week, all: all)}..remove(day))),
-                title: Text('${w.dayHeading(day)}${w.dot}${w.duration(daily[day.weekday - 1])}'),
+                title: phone
+                    // The day's hours at the row's end, over those of its entries; under the day where the two don't fit.
+                    ? SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          spacing: 8,
+                          children: [
+                            Text(w.dayHeading(day)),
+                            Text(w.duration(daily[day.weekday - 1]), style: TextStyle(color: muted)),
+                          ],
+                        ),
+                      )
+                    : Text('${w.dayHeading(day)}${w.dot}${w.duration(daily[day.weekday - 1])}'),
                 children: [
                   for (final e in c.entriesFor(week).where((e) => e.date == day))
                     GlassListRow(
@@ -153,24 +187,26 @@ extension _Time on _Desk {
     final grid = c.hoursGrid;
     final measured = c.measuredTasks;
     final series = c.estimateSeries;
+    final inset = _tabsFor(context) == _Tabs.bar ? _statInset : null;
+    final stats = [
+      GlassStat(
+        label: w.weekTotal,
+        value: w.duration(review.total),
+        change: review.change == 0 ? null : w.duration(review.change.abs()),
+        trend: review.change == 0 ? null : (review.change > 0 ? RawStatTrend.up : RawStatTrend.down),
+        comparison: w.weekBefore,
+        shadow: false,
+        padding: inset,
+      ),
+      GlassStat(label: w.averageDay, value: w.duration(review.average), comparison: w.overDays(review.days), shadow: false, padding: inset),
+    ];
     return [
       Padding(
         padding: _sides(context),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            GlassStat(
-              label: w.weekTotal,
-              value: w.duration(review.total),
-              change: review.change == 0 ? null : w.duration(review.change.abs()),
-              trend: review.change == 0 ? null : (review.change > 0 ? RawStatTrend.up : RawStatTrend.down),
-              comparison: w.weekBefore,
-              shadow: false,
-            ),
-            GlassStat(label: w.averageDay, value: w.duration(review.average), comparison: w.overDays(review.days), shadow: false),
-          ],
-        ),
+        // On a phone side by side, as on Today.
+        child: _tabsFor(context) == _Tabs.bar && !largeText(context)
+            ? _Even(children: stats)
+            : Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: stats),
       ),
       _cardRoom,
       _Section(

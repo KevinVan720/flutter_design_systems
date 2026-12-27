@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawComboboxField, RawPalette, RawTagDetails, RawTagInput;
+    show RawComboboxField, RawTagDetails, RawTagInput;
 
 import 'fields.dart' show GlassTextField, GlassTextFieldStyle, fieldStyleOf;
 import 'glass.dart';
@@ -15,14 +15,14 @@ import 'sizes.dart';
 import 'suggestions.dart';
 import 'tones.dart';
 
-// A tag's grey on a phone or an iPad: Apple's, deepened so that white words read on it at 4.5:1, and with more contrast deeper still.
+// A tag's grey on a phone or an iPad: Apple's, and with more contrast deeper.
 const _grey = Tones(
-  Color(0xFF6E6E73),
-  Color(0xFF636366),
+  Color(0xFF8C8C91),
+  Color(0xFF9E9EA3),
   Color(0xFF48484A),
   Color(0xFF48484A),
 );
-// Marked to be removed: darker by day, lighter by night (its words black then).
+// Marked to be removed: darker in the light, lighter in the dark (its words black then).
 const _greyMarked = Tones(
   Color(0xFF2C2C2E),
   Color(0xFFAEAEB2),
@@ -347,7 +347,7 @@ class _StripState extends State<_Strip> {
 }
 
 // A tag: on a phone or an iPad grey and rounded by 6, 24 high at 17 points, as iOS's tokens; with a Mac's sizes tinted with the accent, 18
-// high and rounded by 4. Marked, it is darker (by night lighter), or on a Mac the accent itself.
+// high and rounded by 4. Marked, it is darker (in the dark lighter), or on a Mac the accent itself.
 class _Tag extends StatefulWidget {
   const _Tag({
     required this.label,
@@ -422,11 +422,7 @@ class _TagState extends State<_Tag> {
         final Color fill;
         if (desk) {
           fill = marked
-              ? RawPalette.readableTone(
-                  accentUnderWhite(context, dark, strong),
-                  on: const [_white],
-                  ratio: 4.6,
-                )
+              ? accentRow(context, dark, strong)
               : Color.alphaBlend(
                   accentTone(
                     context,
@@ -438,9 +434,10 @@ class _TagState extends State<_Tag> {
         } else {
           fill = (marked ? _greyMarked : _grey).at(dark, strong);
         }
-        // The ink that reads best on it.
+        // White, or on an accent and on a marked tag the ink that reads best.
         final light = fill.computeLuminance();
-        final ink = (1.05 / (light + .05)) >= ((light + .05) / .05)
+        final ink =
+            !desk && !marked || (1.05 / (light + .05)) >= ((light + .05) / .05)
             ? _white
             : _black;
         return MouseRegion(

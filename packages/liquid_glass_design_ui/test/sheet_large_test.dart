@@ -566,6 +566,69 @@ void main() {
       },
     );
 
+    testWidgets(
+      'a finger that takes it down across the middle turns the grouped colour off at once, over a white that goes on its spring',
+      (t) async {
+        await showBare(t, grouped: true);
+        await grab(t);
+        await t.pumpAndSettle();
+        // White, and the grouped colour over it.
+        double white() =>
+            drawn(t)
+                .where((c) => c.toARGB32() & 0xFFFFFF == 0xFFFFFF)
+                .firstOrNull
+                ?.a ??
+            0;
+        final g = await t.startGesture(Offset(195, top(t) + 20));
+        final seen = <(double, double)>[];
+        for (var i = 0; i < 200 && (seen.isEmpty || seen.last.$1 == 1); i++) {
+          await g.moveBy(const Offset(0, 3));
+          await t.pump(frame);
+          seen.add((ground(t), white()));
+        }
+        expect(seen.last.$1, 0, reason: 'gone in one picture');
+        expect(white(), greaterThan(.9));
+        for (var i = 0; i < 24; i++) {
+          await t.pump(frame);
+        }
+        expect(ground(t), 0);
+        expect(white(), lessThan(.05), reason: 'the finger holds it still');
+        await g.up();
+        await t.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      'let go of on its way down, it loses the grouped colour in 180 ms',
+      (t) async {
+        await showBare(t, grouped: true);
+        await grab(t);
+        await t.pumpAndSettle();
+        final g = await t.startGesture(Offset(195, top(t) + 20));
+        for (var i = 1; i <= 6; i++) {
+          await g.moveBy(const Offset(0, 16), timeStamp: frame * i);
+          await t.pump(frame);
+        }
+        expect(ground(t), 1, reason: 'short of the middle');
+        await g.up(timeStamp: frame * 7);
+        final shown = <double>[];
+        for (var i = 0; i < 24; i++) {
+          await t.pump(frame);
+          shown.add(ground(t));
+        }
+        final from = shown.indexWhere((s) => s < 1);
+        for (final i in [2, 5, 8]) {
+          expect(
+            shown[from + i],
+            closeTo(1 - (i + 1) / 60 / .18, .06),
+            reason: 'frame $i',
+          );
+        }
+        expect(shown[from + 11], 0);
+        await t.pumpAndSettle();
+      },
+    );
+
     testWidgets('when nothing may move it turns at once both ways', (t) async {
       await showBare(t, grouped: true, still: true);
       await grab(t);

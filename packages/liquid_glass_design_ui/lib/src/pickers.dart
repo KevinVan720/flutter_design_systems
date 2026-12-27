@@ -3137,7 +3137,7 @@ class _ColourSliderState extends State<_ColourSlider> {
   bool _held = false;
 
   void _hold(bool held) {
-    if (held != _held) setState(() => _held = held);
+    if (mounted && held != _held) setState(() => _held = held);
   }
 
   @override

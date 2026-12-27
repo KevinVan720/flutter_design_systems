@@ -17,6 +17,7 @@ void main() {
     bool? dense,
     bool contrast = false,
     bool plain = false,
+    GlassKind kind = .regular,
     GlassStyle? style,
   }) => stage(
     GlassScope(
@@ -25,7 +26,11 @@ void main() {
         alignment: Alignment.center,
         children: [
           Positioned.fill(child: plain ? const SizedBox() : const _Stripes()),
-          Glass(key: key, child: const SizedBox(width: 200, height: 64)),
+          Glass(
+            key: key,
+            kind: kind,
+            child: const SizedBox(width: 200, height: 64),
+          ),
         ],
       ),
     ),
@@ -48,6 +53,33 @@ void main() {
     }
     return (spread: hi - lo, mean: sum / 121);
   }
+
+  testWidgets(
+    'clear glass goes over to the soft colours of the page towards the tinted end, and keeps its tone',
+    (t) async {
+      await ready(t);
+      final seen = <double, ({double spread, double mean})>{};
+      for (final amount in [0.0, .5, 1.0]) {
+        await t.pumpWidget(striped(amount: amount, kind: GlassKind.clear));
+        seen[amount] = await through(t);
+      }
+      final (all, half, none) = (seen[0]!, seen[.5]!, seen[1]!);
+      expect(none.spread, lessThan(.3 * all.spread));
+      expect(half.spread, closeTo((all.spread + none.spread) / 2, 12));
+      // On a page of one colour nothing changes.
+      final plain = [
+        for (final amount in [0.0, 1.0]) ...[
+          await () async {
+            await t.pumpWidget(
+              striped(amount: amount, kind: GlassKind.clear, plain: true),
+            );
+            return (await through(t)).mean;
+          }(),
+        ],
+      ];
+      expect(plain.last, closeTo(plain.first, 1));
+    },
+  );
 
   testWidgets('at 0 the glass is as with no amount, to the pixel', (t) async {
     await ready(t);
@@ -77,7 +109,7 @@ void main() {
   });
 
   testWidgets(
-    'towards the clear end more of the page shows through the glass, towards the tinted end less, and by day the glass gets lighter',
+    'towards the clear end more of the page shows through the glass, towards the tinted end less, and in the light the glass gets lighter',
     (t) async {
       await ready(t);
       for (final brightness in Brightness.values) {
