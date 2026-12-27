@@ -15,8 +15,8 @@
   `copiedLabel`, `codeLineAddedLabel`, `codeLineRemovedLabel`, `voiceMessageLabel`, `recordingLabel` and
   `playbackPositionLabel`. An app's own words override them; words of an app's own that extend `RawWidgetsLocalizations`
   say these in English until it translates them.
-- `avatarGroupStep` says how far apart the faces of an avatar group stand: as far as the design overlaps them, and
-  further where a face would cover the initials beside it. One distance for the whole row, at any text size.
+- `avatarGroupStep` says how far apart the avatars of a group stand: as far as the design overlaps them, and further
+  where one would cover the initials beside it. One distance for the whole row, at any text size.
 
 ## 3.14.0
 
