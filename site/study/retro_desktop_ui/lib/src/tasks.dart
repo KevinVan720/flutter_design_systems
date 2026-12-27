@@ -704,15 +704,17 @@ class _Desk extends RetroDesktopDesktop {
   /// screen's foot where they come near it.
   final bool fits;
 
+  // One box in both cases: a page that turns from one to the other, as Time
+  // does, keeps its windows and the tab bar in them.
   @override
   Widget build(BuildContext context) => Padding(
     padding: WideWindow.padding(context, EdgeInsets.zero),
-    child: fits
-        ? Align(
-            alignment: Alignment.topCenter,
-            heightFactor: 1,
-            child: super.build(context),
-          )
-        : super.build(context),
+    child: ConstraintsTransformBox(
+      alignment: Alignment.topCenter,
+      constraintsTransform: fits
+          ? (room) => room.copyWith(minHeight: 0)
+          : ConstraintsTransformBox.unmodified,
+      child: super.build(context),
+    ),
   );
 }
