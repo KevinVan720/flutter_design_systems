@@ -6,11 +6,11 @@ import 'presets/porcelain.dart' as recipes;
 final sitePalettes = <RawNamedPalette>[
   for (final entry in colors.glossPalettes) entry.named,
 ];
-final _styles = {for (final p in recipes.PorcelainEdition.values) p.name: p};
+const _styles = recipes.porcelainEditions;
 final siteStyles = <String, String>{
   'default': 'Default',
-  for (final MapEntry(key: id, value: p) in _styles.entries.skip(1))
-    id: p.name[0].toUpperCase() + p.name.substring(1),
+  for (final id in _styles.keys.skip(1))
+    id: id[0].toUpperCase() + id.substring(1),
 };
 
 GlossThemeData siteTheme(
@@ -20,16 +20,12 @@ GlossThemeData siteTheme(
 ) {
   final p = siteStyles.containsKey(style) ? _styles[style] : null;
   if (!sitePalettes.any((entry) => entry.id == palette)) {
-    return p == null
-        ? GlossThemeData.jade(brightness)
-        : recipes.porcelainEdition(p, brightness);
+    return p == null ? GlossThemeData.jade(brightness) : p(brightness);
   }
   final base = colors.glossPalettes
       .firstWhere((entry) => entry.id == palette)
       .theme(brightness);
-  return p == null
-      ? base
-      : recipes.porcelainEdition(p, brightness).copyWith(colors: base.colors);
+  return p == null ? base : p(brightness).copyWith(colors: base.colors);
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

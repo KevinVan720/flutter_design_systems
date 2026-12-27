@@ -1,0 +1,294 @@
+part of 'generate.dart';
+
+// The Presets pages: every style of every look as a picture of the same screen,
+// and a page for each with the style live, what it changes and its whole code.
+
+/// A style of a look, as the Presets pages show it.
+class Preset {
+  Preset(this.look, this.style);
+
+  /// The look's and the style's ids.
+  final String look, style;
+
+  late final Json _look = looks[look]!;
+  late final name = _look['styles'][style] as String;
+  late final lookName = _look['name'] as String;
+
+  /// Whether it is the look as it ships.
+  late final isDefault = style == (_look['styles'] as Map).keys.first;
+
+  /// The kit it is after.
+  late final credit = (_look['styleCredits'] as Json?)?[style] as Json?;
+
+  /// What it is, in one sentence: from its recipe, or from looks.json where the
+  /// recipe says nothing.
+  late final line = isDefault
+      ? lookLine(look)!
+      : (_look['styleLines'] as Json?)?[style] as String? ??
+            _recipeLine(_look, style) ??
+            (throw StateError('$look/$style needs a line in styleLines'));
+
+  /// The one brightness it has, where it is dark or light by nature.
+  late final only =
+      ((_look['stylePairs'] as Json?)?[style] as List?)?.first as String?;
+
+  /// Whether its picture tells it from the others of its look.
+  late final pictured = !((_look['stylesAlike'] as List?) ?? const []).contains(
+    style,
+  );
+
+  /// Whether its picture is a card of its own shape, not a phone's screen.
+  late final onCard = (_look['stylesPicture'] as Json?)?['cards'] != null;
+
+  late final path = 'presets/$look/$style';
+
+  /// Its picture, taken by preset_pictures.mjs.
+  String picture(String mode) => 'assets/presets/$look-$style-$mode.webp';
+
+  late final file = '${look}_$style.dart'.replaceAll('-', '_');
+  late final code = '${wholePresets['$look/$style']!}\n';
+
+  /// What it changes: a setting's name, its value in the look, and here.
+  late final List<List<String>> changes = [
+    for (final line in ((_changes[look] as Json?)?[style] as List?) ?? const [])
+      (line as List).cast<String>(),
+  ];
+
+  /// The colours a chip draws for it in light mode, and for its look.
+  late final colours = _colours(style);
+  late final lookColours = _colours((_look['styles'] as Map).keys.first);
+  List<String> _colours(String of) =>
+      (((swatches[look] as Json?)?['styles'] as Json?)?[of]?[only ?? 'day']
+              as List?)
+          ?.cast<String>() ??
+      const [];
+}
+
+/// What each preset changes, which build.sh reads from the looks' themes
+/// (examples/tool/site_presets.dart) before it generates the pages.
+final _changes = () {
+  final file = File.fromUri(site.uri.resolve('../build/site-presets.json'));
+  return file.existsSync() ? readJson(file.uri) : <String, dynamic>{};
+}();
+
+/// A preset's description in its look's recipe: the one beside its id or its
+/// name.
+String? _recipeLine(Json look, String style) {
+  final source = (look['recipeSources'] as Json)[style] as String?;
+  if (source == null) return null;
+  final folder = site.uri.resolve(
+    'study/${look['package']}/lib/design/presets/',
+  );
+  final recipe = _Recipe.at(folder.resolve(source.split('#').first));
+  // The strings that stand from [token] on, as one.
+  String words(Token? token) {
+    final said = StringBuffer();
+    while (token?.type == TokenType.STRING) {
+      final text = token!.lexeme;
+      said.write(
+        text
+            .substring(1, text.length - 1)
+            .replaceAllMapped(RegExp(r'\\(.)'), (escaped) => escaped[1]!),
+      );
+      token = token.next;
+    }
+    return '$said';
+  }
+
+  var beside = <String>{};
+  for (var token = recipe.unit.beginToken; !token.isEof; token = token.next!) {
+    if (token.next?.lexeme != ':') continue;
+    final given = words(token.next!.next);
+    if (given.isEmpty) continue;
+    switch (token.lexeme) {
+      case 'id' || 'name':
+        beside.add(given);
+      case 'description':
+        if (beside.contains(style) || beside.contains(look['styles'][style])) {
+          return given;
+        }
+        beside = {};
+    }
+  }
+  return null;
+}
+
+/// The presets of every look, in the groups' order.
+final presets = {
+  for (final group in lookGroups)
+    group: [
+      for (final look in group.looks)
+        [
+          for (final style in (look.value['styles'] as Map).keys.cast<String>())
+            Preset(look.key, style),
+        ],
+    ],
+};
+
+/// The two pictures of [preset], of which presets.js shows one, over its name,
+/// or, [named] for it, its look's.
+String presetTile(Preset preset, String root, {bool named = false}) {
+  final after = preset.credit?['after'] as String?;
+  final day = preset.only ?? 'day';
+  String source(String mode) => '$root${versioned(preset.picture(mode))}';
+  return '<a class="preset-tile${preset.onCard ? ' on-card' : ''}" href="$root${preset.path}/" data-find="${escape([preset.name, preset.lookName, ?after].join(' '))}">'
+      '<span class="preset-picture"><img loading="lazy" decoding="async" alt="" ${preset.onCard ? 'width="630" height="778"' : 'width="402" height="874"'} src="${source(day)}"'
+      '${preset.only == null ? ' data-day="${source('day')}" data-night="${source('night')}"' : ''}></span>'
+      '<strong>${escape(named ? preset.lookName : preset.name)}</strong>${after == null ? '' : '<span>after ${escape(after)}</span>'}</a>';
+}
+
+String _lightSwitch(String id) =>
+    '<div class="light-switch"><span class="sr-only" id="$id">Brightness</span>${segment('theme', id, [
+      ['day', 'Light'],
+      ['night', 'Dark'],
+    ])}</div>';
+
+/// A group's looks, a row or two of pictures each; those with one style share
+/// a row, the last.
+String _presetGroup(LookGroup group, List<List<Preset>> looks) {
+  String row(String title, String? link, Iterable<String> tiles) =>
+      '<section class="preset-look"><div><h3>$title</h3>${link ?? ''}</div><div class="preset-grid">${tiles.join()}</div></section>';
+  final alone = [
+    for (final look in looks)
+      if (look.length == 1) look.single,
+  ];
+  return '<section class="preset-group" data-group="${group.id}"><h2>${escape(group.name)}</h2><p>${escape(group.line)}</p>'
+      '${[
+        for (final look in looks)
+          if (look.length > 1) row(escape(look.first.lookName), '<a href="../looks/${look.first.look}/">About this look</a>', [for (final preset in look) presetTile(preset, '../')]),
+        if (alone.isNotEmpty) row('In one style', null, [for (final preset in alone) presetTile(preset, '../', named: true)]),
+      ].join('\n')}</section>';
+}
+
+void renderPresets() {
+  final pictured = {
+    for (final MapEntry(key: group, value: looks) in presets.entries)
+      group: [for (final look in looks) look.where((p) => p.pictured).toList()],
+  };
+  int count(Iterable<List<Preset>> looks) =>
+      looks.fold(0, (sum, look) => sum + look.length);
+  String chip(String id, String name, int count) =>
+      '<button type="button" class="filter" data-group="$id" aria-pressed="${id == 'all'}">${escape(name)} <span>$count</span></button>';
+  const intro =
+      'A preset is a finished style of a look: its colours, corners, type and depth. Try one in Stint, copy its code, and change what you like.';
+  pageFile(
+    'presets/index.html',
+    root: '../',
+    slug: 'presets',
+    title: 'Presets',
+    description: intro,
+    script: 'presets.js',
+    content:
+        '''
+      <div class="page-head"><h1>Presets</h1>${pageText('../', textPath('presets'))}
+      <p class="lead">$intro</p></div>
+      <div class="preset-bar"><div class="filters" role="group" aria-label="Show">${chip('all', 'All', count(pictured.values.expand((l) => l)))}${[for (final MapEntry(key: group, value: looks) in pictured.entries) chip(group.id, group.name, count(looks))].join()}</div>
+        ${_lightSwitch('presets-light')}
+        <label class="search"><span class="search-icon" aria-hidden="true"></span><input type="search" id="find-preset" autocomplete="off" placeholder="Find a preset, look or kit" aria-label="Find a preset, look or kit"></label></div>
+      <p class="sr-only" role="status" id="preset-count"></p>
+      <p id="no-preset" hidden>No preset is called that. Try a look or a kit, such as Minimal or HeroUI.</p>
+      ${[for (final MapEntry(key: group, value: looks) in pictured.entries) _presetGroup(group, looks)].join('\n')}''',
+  );
+  textFile(textPath('presets'), [
+    '# Presets',
+    intro,
+    for (final MapEntry(key: group, value: looks) in presets.entries) ...[
+      '## ${group.name}',
+      [
+        for (final look in looks)
+          for (final preset in look)
+            '- ${textLink('${preset.name}, ${preset.lookName}', '${preset.path}.md')}${preset.credit == null ? '' : ', after ${preset.credit!['after']}'}: ${preset.line}',
+      ].join('\n'),
+    ],
+  ]);
+  for (final look in presets.values.expand((looks) => looks)) {
+    for (final preset in look) {
+      _presetPage(preset, [
+        for (final other in look)
+          if (other != preset) other,
+      ]);
+    }
+  }
+}
+
+/// A setting's value on the page, a colour with a dot of it.
+String _value(String value) => value.startsWith('#')
+    ? '<span class="dots"><i style="background:$value"></i></span> $value'
+    : escape(value);
+
+void _presetPage(Preset preset, List<Preset> others) {
+  const root = '../../../';
+  final look = looks[preset.look]!;
+  final package = look['package'] as String;
+  final app = RegExp(r'\b([A-Z]\w*App)\(').firstMatch(preset.code)![1]!;
+  final stint = '${root}stint/?look=${preset.look}&amp;preset=${preset.style}';
+  String dots(List<String> colours) =>
+      '<span class="dots">${[for (final colour in colours) '<i style="background:$colour"></i>'].join()}</span>';
+  final repaints =
+      !preset.isDefault && '${preset.colours}' != '${preset.lookColours}';
+  // A preset that is a matter of colours tells them one by one.
+  final told = preset.changes.any((change) => change[2].startsWith('#'));
+  final changes = [
+    if (repaints && !told)
+      '<div><dt>Colours</dt><dd>${dots(preset.lookColours)} <span aria-hidden="true">→</span><span class="sr-only">to</span> ${dots(preset.colours)}</dd></div>',
+    for (final [name, from, to] in preset.changes.take(
+      repaints && !told ? 5 : 6,
+    ))
+      '<div><dt>${escape(name)}</dt><dd>${_value(from)} <span aria-hidden="true">→</span><span class="sr-only">to</span> ${_value(to)}</dd></div>',
+  ];
+  final credit = preset.credit;
+  final code = highlight.parse(preset.code.trimRight(), language: 'dart');
+  write(
+    File.fromUri(output.uri.resolve('${preset.path}/${preset.file}')),
+    preset.code,
+  );
+  pageFile(
+    '${preset.path}/index.html',
+    root: root,
+    slug: preset.path,
+    title: '${preset.name}, a preset of ${preset.lookName}',
+    description: preset.line,
+    script: 'presets.js',
+    content:
+        '''
+      <div class="breadcrumb"><a href="../../">Presets</a> <span aria-hidden="true">/</span> <a href="${root}looks/${preset.look}/">${escape(preset.lookName)}</a></div>
+      <div class="page-head"><h1>${escape(preset.name)}</h1>${pageText(root, '${preset.path}.md')}
+      <p class="lead">${escape(preset.line)}</p></div>
+      ${actions(['<button type="button" class="primary-link" data-copy-preset>Copy code</button>', '<a class="second-link" href="$stint">Open in Stint <span aria-hidden="true">→</span></a>'])}
+      <div class="preset-page">
+        <div class="preset-live" data-look="${preset.look}" data-style="${preset.style}"${look['wasm'] == true ? ' data-examples="${examplesOf(look)}"' : ''}${preset.only == null ? '' : ' data-only="${preset.only}"'}>
+          <div class="preset-tools"><div><span class="sr-only" id="preset-device">Device</span>${segment('width', 'preset-device', [
+          ['phone', 'Phone', 'phone'],
+          ['desktop', 'Desktop', 'monitor'],
+        ])}</div>${preset.only == null ? _lightSwitch('preset-light') : ''}</div>
+          <div class="preset-stage"><div class="preset-frame" aria-busy="true"><iframe title="Stint in ${escape(preset.name)}"></iframe></div></div>
+          <noscript><p><a href="$stint">Open Stint in ${escape(preset.name)}</a>. The preview requires JavaScript.</p></noscript>
+        </div>
+        <div class="preset-about">
+          <section><h2>About</h2><dl><div><dt>Look</dt><dd><a href="${root}looks/${preset.look}/">${escape(preset.lookName)}</a></dd></div>${credit == null ? '' : '<div><dt>After</dt><dd>${external(credit['url'], escape(credit['after']))} <small>${escape(credit['licence'])}</small></dd></div>'}<div><dt>Package</dt><dd><a href="https://pub.dev/packages/$package"><code>$package</code></a></dd></div></dl></section>
+          ${changes.isEmpty ? '' : '<section><h2>What it changes</h2><dl>${changes.join()}</dl></section>'}
+          <section><h2>Use it</h2><p>Add <code>$package</code>, then put the code below into your app and give its theme to <code>$app</code>. It uses the look’s public settings only, so everything in it is yours to change.</p></section>
+        </div>
+      </div>
+      <div class="workbench preset-code"><div class="source-head"><span class="filename">${escape(preset.file)}</span><button type="button" class="copy" data-copy-preset>Copy code</button></div><pre tabindex="0" aria-label="Dart source"><code>${code.toHtml()}</code></pre></div>
+      ${others.isEmpty ? '' : '<section class="preset-look more"><h2>More of ${escape(preset.lookName)}</h2><div class="preset-grid">${[for (final other in others.where((p) => p.pictured)) presetTile(other, root)].join()}</div></section>'}''',
+  );
+  textFile('${preset.path}.md', [
+    '# ${preset.name}, a preset of ${preset.lookName}',
+    preset.line,
+    [
+      '- Look: ${textLink(preset.lookName, textPath('looks', preset.look))}',
+      if (credit != null)
+        '- After: [${credit['after']}](${credit['url']}), ${credit['licence']}',
+      '- Package: [`$package`](https://pub.dev/packages/$package), added with `flutter pub add $package`',
+    ].join('\n'),
+    if (preset.changes.isNotEmpty) ...[
+      '## What it changes',
+      [for (final [name, from, to] in preset.changes) '- $name: $from → $to']
+          .join('\n'),
+    ],
+    '## Its code',
+    'It runs as it is; give its theme to the `$app` of your app.',
+    codeBlock(preset.code),
+  ]);
+}

@@ -17,6 +17,9 @@
 //   The three devices keep one line in text of twice the size.
 // - Copy page and the link beside it stand on one line and never take a line from the page's title. The button copies the
 //   page's text for the chosen look.
+// - The Presets page has six pictures on a line from 1200 px up and two on a phone, each the whole of a phone's screen;
+//   its filter, its search (a kit's name too) and its Dark switch change what it shows, and the address keeps them.
+//   Copy code on a preset's page copies that preset's file, and its preview is drawn whole in the page.
 // - The home page shows Stint in the look that is picked, and its sample, like a look's page's, has no line
 //   too long for it.
 //
@@ -58,6 +61,10 @@ const PAGES = Object.entries({
   'look-long': 'looks/material_expressive/',
   'look-reference': 'looks/material/',
   looks: 'looks/',
+  presets: 'presets/',
+  preset: 'presets/minimal/bento/',
+  'preset-long': 'presets/hologram/full_projection/?theme=night',
+  'preset-dark': 'presets/carbon/g100/',
   missing: 'no/such/page/',
 }).filter(([name]) => !args.pages || args.pages.split(',').includes(name));
 
@@ -281,6 +288,7 @@ for (const [name, path] of PAGES) {
       navigator.clipboard.write = async ([item]) => {
         window.copiedText = await (await item.getType('text/plain')).text();
       };
+      navigator.clipboard.writeText = async text => { window.copiedText = text; };
     });
     try {
       await open(tab, name, path);
@@ -361,6 +369,9 @@ for (const [name, path] of PAGES) {
         check(name, width, [...(follows ? [] : ['the picture is not of the picked look']), ...await tab.evaluate(readRows)]);
       }
 
+      if (name === 'presets') check(name, width, await presetsPage(tab, width));
+      if (name.startsWith('preset-') || name === 'preset') check(name, width, await presetPage(tab));
+
       // Copy page, on a component page in another look than the one it opened in.
       if (await tab.locator('.copy-page').count()) {
         if (name === 'component') {
@@ -390,6 +401,74 @@ for (const [name, path] of PAGES) {
       await tab.close();
     }
   }
+}
+
+// What is wrong with the pictures, the filter, the search and the light switch of the Presets page.
+async function presetsPage(tab, width) {
+  const problems = [];
+  const read = () => tab.evaluate(() => {
+    const shown = [...document.querySelectorAll('.preset-tile')].filter(tile => tile.getClientRects().length);
+    const first = shown[0]?.closest('.preset-grid');
+    const [top] = shown.map(tile => tile.getBoundingClientRect().top);
+    const {width, height} = shown[0]?.querySelector('img').getBoundingClientRect() ?? {};
+    return {
+      names: shown.map(tile => tile.querySelector('strong').textContent),
+      row: shown.filter(tile => tile.closest('.preset-grid') === first && tile.getBoundingClientRect().top === top).length,
+      columns: first ? getComputedStyle(first).gridTemplateColumns.split(' ').length : 0,
+      shape: height / width,
+      dark: shown.filter(tile => tile.querySelector('img').src.includes('-night')).length,
+      none: document.querySelector('#no-preset').getClientRects().length > 0,
+      counted: Number(document.querySelector('.filter[aria-pressed="true"] span').textContent),
+      search: location.search,
+    };
+  });
+  const all = await read();
+  if (width >= 1200 && all.columns !== 6) problems.push(`${all.columns} pictures on a line, not six`);
+  if (width <= 485 && all.columns !== 2) problems.push(`${all.columns} pictures on a line, not two`);
+  if (Math.abs(all.shape - 874 / 402) > .02) problems.push('a picture is not a whole phone screen');
+  if (all.names.length !== all.counted) problems.push(`All says ${all.counted} and shows ${all.names.length}`);
+  await tab.click('.filter[data-group="themed"]');
+  const themed = await read();
+  if (themed.names.length !== themed.counted || themed.names.length >= all.names.length || !themed.search.includes('group=themed')) {
+    problems.push('Themed does not show its presets alone');
+  }
+  await tab.click('.filter[data-group="all"]');
+  await tab.fill('#find-preset', 'heroui');
+  const found = await read();
+  if (found.names.join() !== 'Bento' || !found.search.includes('q=heroui')) problems.push('HeroUI finds ' + (found.names.join() || 'nothing'));
+  await tab.fill('#find-preset', 'no such kit');
+  if (!(await read()).none) problems.push('nothing says that no preset was found');
+  await tab.fill('#find-preset', '');
+  await tab.click('.light-switch [data-value="night"]');
+  const dark = await read();
+  if (dark.dark < dark.names.length - 4 || !dark.search.includes('theme=night')) problems.push('Dark leaves pictures light');
+  await tab.click('.light-switch [data-value="day"]');
+  return problems;
+}
+
+// What is wrong with a preset's own page: its preview, and the code its button copies.
+async function presetPage(tab) {
+  const problems = [];
+  const drawn = await tab.waitForFunction(() => document.querySelector('.preset-frame[aria-busy="false"]'), null, {timeout: 60000})
+    .then(() => true, () => false);
+  if (!drawn) problems.push('its preview never starts');
+  for (const device of ['desktop', 'phone']) {
+    await tab.click(`.preset-tools [data-value="${device}"]`);
+    problems.push(...await tab.evaluate(device => {
+      const frame = document.querySelector('.preset-frame').getBoundingClientRect();
+      const app = document.querySelector('.preset-frame iframe').getBoundingClientRect();
+      const stage = document.querySelector('.preset-stage').getBoundingClientRect();
+      return [
+        ...(Math.abs(app.width - frame.width) > 1 || Math.abs(app.height - frame.height) > 1 ? [device + ': the preview is cut'] : []),
+        ...(frame.left < stage.left - 1 || frame.right > stage.right + 1 ? [device + ': the preview runs past its place'] : []),
+      ];
+    }, device));
+  }
+  const file = await tab.evaluate(() => new URL(document.querySelector('.preset-code .filename').textContent, location.origin + location.pathname).href);
+  const code = await (await tab.request.get(file)).text();
+  await tab.click('.preset-code [data-copy-preset]');
+  if (await tab.evaluate(() => window.copiedText) !== code) problems.push('Copy code does not copy ' + file);
+  return problems;
 }
 
 // One window, dragged narrow and wide again.
