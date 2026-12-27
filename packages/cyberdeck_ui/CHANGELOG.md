@@ -9,6 +9,8 @@
 - A `CyberdeckAvatar`'s initials stay inside a small tile in large text. They were cut.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- The words of `CyberdeckSlideToConfirm` and `CyberdeckHoldToConfirm` stand exactly where a button's do. They were a
+  fraction of a pixel off.
 
 ## 5.8.0
 

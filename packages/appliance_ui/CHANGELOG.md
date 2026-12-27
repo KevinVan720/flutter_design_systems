@@ -7,6 +7,8 @@
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
 - An empty `ApplianceTagInput` shows its whole hint. It was cut after a few letters.
+- The words of `ApplianceSlideToConfirm` and `ApplianceHoldToConfirm` stand exactly where a button's do. They were a
+  fraction of a pixel off.
 
 ## 5.7.0
 
