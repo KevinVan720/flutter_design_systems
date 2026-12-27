@@ -1156,7 +1156,12 @@ void checkParts({
   testWidgets("Show tasks shows the project's open tasks", (tester) async {
     await open(tester, 'page=project', height: 2400);
     // Named so, or by how many there are: on a phone the count is the row that goes there.
-    await tap(tester, control(w.showTasks).evaluate().isEmpty ? RegExp('^${RegExp.escape(w.openTaskCount(10))}\$') : w.showTasks);
+    await tap(
+      tester,
+      control(w.showTasks).evaluate().isEmpty
+          ? RegExp('^${RegExp.escape(w.openTaskCount(10))}\$')
+          : w.showTasks,
+    );
     expect(words(tester), contains('Edit the walking route'));
     expect(words(tester), isNot(contains('Proof the studio map')));
   });
