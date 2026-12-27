@@ -14,6 +14,7 @@ void main() {
     ),
     loadFonts: cyberdeckLoadFonts,
     parts: {
+      'one-time code': () => const CyberdeckOtpField(semanticLabel: 'Code'),
       'line chart': () => const CyberdeckLineChart(
         series: [
           RawChartSeries(
