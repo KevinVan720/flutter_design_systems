@@ -1014,8 +1014,9 @@ class ClayTextTheme with Diagnosticable {
 
 /// How strong Clay's relief is, each a factor of Clay's own (1): the light
 /// inside a raised part's lit edge, the shade inside its far edge, its drop
-/// shadow, and how soft all three fall. How far a part stands from the background
-/// is [RawShapeScheme.depth].
+/// shadow, and how soft all three fall, the two at the edges on their own if
+/// asked ([edgeSoftness]). How far a part stands from the background is
+/// [RawShapeScheme.depth].
 ///
 /// ```dart
 /// ClayThemeData.clay(Brightness.light).copyWith(relief: const ClayRelief(light: 1.2, shadow: 0.6))
@@ -1028,6 +1029,7 @@ class ClayRelief with Diagnosticable {
     this.shade = 1,
     this.shadow = 1,
     this.softness = 1,
+    this.edgeSoftness,
   });
 
   /// Clay's own relief.
@@ -1046,17 +1048,24 @@ class ClayRelief with Diagnosticable {
   /// above 1 softer.
   final double softness;
 
+  /// How far the light and the shade inside a part's edges spread, apart from
+  /// its shadow: 0 leaves them as crisp bands, like the seam of a cushion.
+  /// Null takes [softness].
+  final double? edgeSoftness;
+
   /// A copy with the given strengths changed.
   ClayRelief copyWith({
     double? light,
     double? shade,
     double? shadow,
     double? softness,
+    double? edgeSoftness,
   }) => ClayRelief(
     light: light ?? this.light,
     shade: shade ?? this.shade,
     shadow: shadow ?? this.shadow,
     softness: softness ?? this.softness,
+    edgeSoftness: edgeSoftness ?? this.edgeSoftness,
   );
 
   /// Between [a] and [b].
@@ -1070,6 +1079,9 @@ class ClayRelief with Diagnosticable {
       shade: l(a.shade, b.shade),
       shadow: l(a.shadow, b.shadow),
       softness: l(a.softness, b.softness),
+      edgeSoftness: a.edgeSoftness == null && b.edgeSoftness == null
+          ? null
+          : l(a.edgeSoftness ?? a.softness, b.edgeSoftness ?? b.softness),
     );
   }
 
@@ -1079,10 +1091,11 @@ class ClayRelief with Diagnosticable {
       other.light == light &&
       other.shade == shade &&
       other.shadow == shadow &&
-      other.softness == softness;
+      other.softness == softness &&
+      other.edgeSoftness == edgeSoftness;
 
   @override
-  int get hashCode => Object.hash(light, shade, shadow, softness);
+  int get hashCode => Object.hash(light, shade, shadow, softness, edgeSoftness);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -1091,7 +1104,8 @@ class ClayRelief with Diagnosticable {
       ..add(DoubleProperty('light', light, defaultValue: 1.0))
       ..add(DoubleProperty('shade', shade, defaultValue: 1.0))
       ..add(DoubleProperty('shadow', shadow, defaultValue: 1.0))
-      ..add(DoubleProperty('softness', softness, defaultValue: 1.0));
+      ..add(DoubleProperty('softness', softness, defaultValue: 1.0))
+      ..add(DoubleProperty('edgeSoftness', edgeSoftness, defaultValue: null));
   }
 }
 

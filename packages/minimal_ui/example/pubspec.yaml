@@ -27,3 +27,13 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
+
+flutter:
+  # The headings of two of the presets (lib/presets/minimal_presets.dart).
+  fonts:
+    - family: Bodoni Moda
+      fonts:
+        - asset: assets/fonts/BodoniModa.ttf
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit.ttf

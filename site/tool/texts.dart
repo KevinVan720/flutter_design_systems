@@ -165,6 +165,16 @@ void lookText(String id) {
       '${styles.values.join(', ')}. ${styles.values.first} is the package’s own.${recipes.isEmpty ? '' : ' The others are Dart recipes to copy into the app: ${recipeLinks({for (final recipe in recipes.values) 'presets/${recipe.split('#').first}'})}.'}',
       '${styles[preset]}, as an example:',
       codeBlock(presetSamples['$id/$preset/preset']!),
+      if (look['styleCredits'] case final Json credits)
+        [
+          for (final MapEntry(key: style, value: credit) in credits.entries)
+            '- ${styles[style]}, after [${credit['after']}](${credit['url']}) (${credit['licence']})',
+        ].join('\n'),
+      if (look['styleFonts'] case final Json fonts)
+        [
+          for (final MapEntry(key: style, value: font) in fonts.entries)
+            '- ${styles[style]} sets its headings in ${font['family']}: [the font](${code}assets/fonts/${font['file']}), listed under `fonts:` in the app’s `pubspec.yaml` ([licence](${code}assets/fonts/${font['licence']})).',
+        ].join('\n'),
     ],
     if (palettes.isNotEmpty) ...[
       '## Palettes',
@@ -172,7 +182,7 @@ void lookText(String id) {
           ? ' The others come with the package too.'
           : palettes.length > 1 && File.fromUri(folder.uri.resolve('palettes.dart')).existsSync()
           ? ' The others are in ${recipeLinks(['palettes.dart'])}, to copy into the app.'
-          : ''}',
+          : ''}${stylesWithPalettes(look).isEmpty ? '' : ' ${listed(stylesWithPalettes(look))} have palettes of their own instead, in the same file as the style.'}',
     ],
     if (palettes.length > 1) ...[
       '${palettes[1]['name']}, as an example:',

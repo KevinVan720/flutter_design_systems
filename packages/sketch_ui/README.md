@@ -111,8 +111,8 @@ Start from a preset below, or from Sketch's own theme, and change what you need.
   course, a circle not quite closed).
 - **The pencil.** `SketchFrame` draws any widget's frame from a `SketchDecoration` (its paper, its line, a second pass, a
   tint, hatching and a drawn shadow), and `SketchRule` one line along a side.
-- **Presets.** `example/lib/presets/sketch_presets.dart` builds six from the public API, as code to copy: Marker,
-  Draftsman, Print hand, Notebook, Blueprint and Charcoal.
+- **Presets.** `example/lib/presets/sketch_presets.dart` builds seven from the public API, as code to copy: Marker,
+  Draftsman, Print hand, Notebook, Blueprint, Charcoal and Screen print.
 
 ## Good to know
 

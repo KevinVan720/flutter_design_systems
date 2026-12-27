@@ -1,4 +1,4 @@
-// Clay's five style presets (example/lib/presets): each builds, by day and by
+// Clay's six style presets (example/lib/presets): each builds, by day and by
 // night, differs from Clay's own, shows its chosen row, chip, tab and segment
 // apart from their neighbours, and is drawn on the same screen at a phone's
 // width and a desk's (goldens/presets), the presets sheet; each style also
@@ -150,9 +150,34 @@ void main() {
     }
   }
 
+  test("a preset's palettes begin with its own colours, each its own", () {
+    for (final preset in clayPresets) {
+      if (preset.palettes.isEmpty) continue;
+      for (final b in Brightness.values) {
+        final colors = [
+          for (final palette in preset.palettes)
+            clayPresetPalette(palette.id, b),
+        ];
+        expect(colors.first, preset.colors(b), reason: preset.name);
+        expect(colors.toSet(), hasLength(colors.length), reason: preset.name);
+      }
+    }
+  });
+
+  test("the edges' softness follows the shadow's unless it is given", () {
+    const own = ClayRelief(softness: 1.5);
+    const seam = ClayRelief(softness: 1.5, edgeSoftness: 0);
+    expect(own.edgeSoftness, isNull);
+    expect(own.copyWith(edgeSoftness: 0), seam);
+    expect(own, isNot(seam));
+    expect(ClayRelief.lerp(own, ClayRelief.standard, .5).edgeSoftness, isNull);
+    expect(ClayRelief.lerp(own, seam, .5).edgeSoftness, .75);
+    expect(ClayRelief.lerp(own, seam, 1), seam);
+  });
+
   test('every preset builds by day and by night, each its own', () {
-    expect(clayPresets, hasLength(6));
-    expect(clayPresets.map((p) => p.id).toSet(), hasLength(6));
+    expect(clayPresets, hasLength(7));
+    expect(clayPresets.map((p) => p.id).toSet(), hasLength(7));
     for (final b in Brightness.values) {
       final own = clayPresets.first.theme(b);
       expect(own, ClayThemeData.clay(b));

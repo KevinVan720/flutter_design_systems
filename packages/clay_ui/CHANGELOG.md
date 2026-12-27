@@ -11,6 +11,8 @@
 - `ClayDataTable.detailBuilder`: rows that open.
 - `ClayMeter.parts`: a meter of several parts, each a piece of clay of its own, picked by a pointer, a tap or the arrow
   keys.
+- `ClayRelief.edgeSoftness`: how soft the light and the shade inside a part's edges are, apart from its shadow. 0 draws
+  them as crisp bands, like the seam of a cushion; left out, they follow `softness` as before.
 
 ### Changed
 

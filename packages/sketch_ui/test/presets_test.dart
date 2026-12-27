@@ -1,4 +1,4 @@
-// Sketch's six style presets (example/lib/presets): each builds, by night
+// Sketch's seven style presets (example/lib/presets): each builds, by night
 // and by day, differs from Sketch's own past its colours (paper, pen, hatch,
 // the hand, sizes), keeps the look's laws, and is drawn on a strip of parts
 // by day and by night (goldens/presets), the presets sheet.
@@ -148,15 +148,8 @@ void main() {
           .readAsStringSync()
           .replaceAll(RegExp(r'\s+'), ' ');
       expect(readme, contains('`$path`'));
-      final names = [
-        for (final m in RegExp(
-          r"name: '([^']+)'",
-        ).allMatches(File(path).readAsStringSync()))
-          m.group(1)!,
-      ].skip(1);
-      expect(names, isNotEmpty);
-      for (final name in names) {
-        expect(readme, contains(name), reason: name);
+      for (final preset in sketchPresets.skip(1)) {
+        expect(readme, contains(preset.name), reason: preset.name);
       }
     },
   );
@@ -183,7 +176,11 @@ void main() {
             expect(worn.paper.kind, own.paper.kind, reason: preset.name);
             expect(worn.paper.gap, own.paper.gap, reason: preset.name);
             expect(worn.effects, own.effects, reason: preset.name);
-            expect(worn.shadow, own.shadow, reason: preset.name);
+            expect(
+              (worn.shadow?.offset, worn.shadow?.hatch),
+              (own.shadow?.offset, own.shadow?.hatch),
+              reason: preset.name,
+            );
             expect(worn.shapes, own.shapes, reason: preset.name);
             expect(worn.metrics, own.metrics, reason: preset.name);
             expect(worn.density, own.density, reason: preset.name);
@@ -198,9 +195,23 @@ void main() {
     },
   );
 
+  test("a preset's palettes begin with its own colours, each its own", () {
+    for (final b in Brightness.values) {
+      for (final preset in sketchPresets) {
+        if (preset.palettes.isEmpty) continue;
+        final colors = [
+          for (final palette in preset.palettes)
+            sketchPresetPalette(palette.id, b),
+        ];
+        expect(colors.first, preset.palette(b), reason: preset.name);
+        expect(colors.toSet(), hasLength(preset.palettes.length));
+      }
+    }
+  });
+
   test('every preset builds by night and by day, each its own', () {
-    expect(sketchPresets, hasLength(7));
-    expect(sketchPresets.map((p) => p.id).toSet(), hasLength(7));
+    expect(sketchPresets, hasLength(8));
+    expect(sketchPresets.map((p) => p.id).toSet(), hasLength(8));
     for (final b in Brightness.values) {
       final own = sketchPresets.first.theme(b);
       expect(own, SketchThemeData.of(b));
@@ -228,7 +239,7 @@ void main() {
       SketchPaperKind.grid,
       SketchPaperKind.dots,
     });
-    expect(all((t) => t.pen), hasLength(6));
+    expect(all((t) => t.pen), hasLength(7));
     expect(
       all((t) => t.effects.hatch.pattern),
       containsAll([
@@ -244,8 +255,8 @@ void main() {
     expect(all((t) => t.controlHeight), containsAll(<double>[36, 40, 44, 48]));
     expect(all((t) => t.metrics.checkSide), hasLength(greaterThanOrEqualTo(5)));
     expect(all((t) => t.metrics.switchSize), hasLength(6));
-    expect(themes.where((t) => t.shadow != null), hasLength(1));
-    expect(themes.where((t) => t.shapes.corners.medium > 0), hasLength(2));
+    expect(themes.where((t) => t.shadow != null), hasLength(2));
+    expect(themes.where((t) => t.shapes.corners.medium > 0), hasLength(3));
     expect(
       all((t) => t.textTheme.handTypeface),
       containsAll([SketchTextTheme.caveat, SketchTextTheme.shantellSans]),
