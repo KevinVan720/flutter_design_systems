@@ -9,6 +9,8 @@
 
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- A `ComicTabBar` with a `padding` of its own is measured with it: four tabs that fit a phone stand still there, where
+  they scrolled as if they kept Comic's 16.
 
 ## 5.8.0
 
