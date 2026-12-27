@@ -19,6 +19,8 @@ It needs ui_core 3.17.
 - It goes by the parts' sizes (`GlassSizes`), as the other parts do, not by the platform: an app that presents as an iPhone at a Mac's
   sizes got an iPhone's capsule. A finger keeps the capsule. On an iPad a mouse opens the whole menu at once at the pointer, as iPadOS
   makes its edit menu a context menu for a secondary click; on an iPhone a mouse is a finger.
+- **With a Mac's sizes a page's bar stands in a low or a narrow window as in any other.** It had the room a phone on its side keeps over its
+  buttons, 14 points further down, and in a sidebar's head too; in the image viewer its title lay on the picture.
 - In a Mac's menus the words, the check and the keys stand a little lower in their rows, as in Apple's, whatever the typeface.
 - **Off glass (`GlassSettings(glass: false)`) a button has Apple's own face, `.bordered` or `.borderedProminent`.** On an iPhone and an iPad a
   light grey, dark in dark mode, with its words in the accent; on a Mac a grey with near-black or near-white words; in a colour of its own

@@ -431,6 +431,11 @@ double glassToolbarFoot(BuildContext context, double safe) {
 bool _isPad(BuildContext context) =>
     MediaQuery.sizeOf(context).shortestSide >= 600;
 
+// Whether a page's bar has an iPad's row, 64 high with its buttons 10 in: on an iPad, and with a Mac's sizes in every window, since a low or a
+// narrow one is no phone.
+bool _padRow(BuildContext context) =>
+    _isPad(context) || GlassSizes.isDesktopOf(context);
+
 /// The same, asked once by something else on the page, which doesn't hear when that changes. Not exported.
 bool liesInGlassBar(BuildContext context) =>
     context.getInheritedWidgetOfExactType<_PlaceScope>()?.place != null;
@@ -471,9 +476,7 @@ bool bareInBar(BuildContext context) =>
 /// middle, so that their titles stand on one line. Not exported.
 double glassHeadTop(BuildContext context) {
   final top = GlassNavigationBar.topOf(context);
-  return MediaQuery.sizeOf(context).shortestSide >= 600
-      ? math.max(top - 10, 0)
-      : top - 10;
+  return _padRow(context) ? math.max(top - 10, 0) : top - 10;
 }
 
 /// [child] with its words and symbols no larger than a bar's grow. Not exported.
@@ -2420,17 +2423,13 @@ class GlassNavigationBar extends StatefulWidget {
   /// room for the bar takes its top from here.
   static double topOf(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
-    return top > 0 || MediaQuery.sizeOf(context).shortestSide >= 600
-        ? top
-        : bareTop;
+    return top > 0 || _padRow(context) ? top : bareTop;
   }
 
   // Measured on Apple's, on a phone and on an iPad: a page starts 10 points under the buttons' row of 44 (122 under a safe area of 68, 86 under
   // 32), and 52 further down under a large title (174 and 138). An iPad's bar has 10 points over its buttons where there is no safe area.
-  static double _buttonsTop(BuildContext context) => math.max(
-    topOf(context),
-    MediaQuery.sizeOf(context).shortestSide >= 600 ? 10 : 0,
-  );
+  static double _buttonsTop(BuildContext context) =>
+      math.max(topOf(context), _padRow(context) ? 10 : 0);
   double _roomIn(BuildContext context) =>
       _buttonsTop(context) +
       54 +
@@ -2823,7 +2822,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     // On an iPad the bar is 64 high, its buttons 10 from the top and from the sides, its title in the middle (circles 9.5 to 54.5 and 9.5
     // in, the title's ink 26 to 38). Under a status bar it starts 10 points higher, its buttons at the safe area's top, and all under it
     // with them (circles 31.5 to 76 under a safe area of 32). On a phone they and the large title keep the phone's side margin.
-    final pad = MediaQuery.sizeOf(context).shortestSide >= 600,
+    final pad = _padRow(context),
         high = pad ? 64.0 : GlassBarPlace.top.height,
         side = pad ? 10.0 : sideMargin(context);
     if (pad) safe = safe.copyWith(top: math.max(safe.top - 10, 0));
@@ -3805,7 +3804,7 @@ class SidebarToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     // As a page's bar lays out its first button (see GlassNavigationBar's build).
     final media = MediaQuery.of(context),
-        pad = media.size.shortestSide >= 600,
+        pad = _padRow(context),
         side = pad ? 10.0 : sideMargin(context),
         top = pad
             ? math.max(GlassNavigationBar.topOf(context) - 10, 0.0)
