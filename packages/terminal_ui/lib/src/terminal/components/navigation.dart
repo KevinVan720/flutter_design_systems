@@ -503,24 +503,26 @@ class TermTopBar extends StatelessWidget {
           child: Row(
             children: [
               if (leading != null) ...[leading!, SizedBox(width: cw)],
-              if (subtitle == null) ...[
-                Flexible(
-                  flex: 0,
-                  child: Semantics(
-                    container: true,
-                    header: true,
-                    child: termLabel(
-                      context,
-                      title,
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      style: titleStyle,
+              if (subtitle == null)
+                // As wide as its words, and cut where the actions begin.
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Semantics(
+                      container: true,
+                      header: true,
+                      child: termLabel(
+                        context,
+                        title,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        style: titleStyle,
+                      ),
                     ),
                   ),
-                ),
-                const Spacer(),
-              ] else
+                )
+              else
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, c) {

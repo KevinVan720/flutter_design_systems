@@ -741,12 +741,18 @@ class TermMenuItem {
     required this.label,
     required this.onPressed,
     this.leading,
+    this.checked,
     this.shortcut,
     this.isDestructiveAction = false,
   });
 
   /// Its text.
   final Widget label;
+
+  /// Whether it is the choice in force: a mark before it, and its row in
+  /// inverse video. Null where the item is no choice; in a menu of choices the
+  /// others are false, so that all their words begin in one column.
+  final bool? checked;
 
   /// A sign before its text, in the text's colour; a destructive item's
   /// stands in place of the `✗`.
@@ -861,12 +867,14 @@ class TermMenu extends StatelessWidget {
                                   },
                             semanticLabel: termTextOf(item.label),
                             excludeSemantics: termTextOf(item.label) != null,
+                            checked: item.checked,
                             mouseCursor: termMouseCursor([
                               style,
                               TermTheme.of(context).components.menu,
                             ], enabled: item.onPressed != null),
                             builder: (context, states, _) => TermMenuRow(
                               label: item.label,
+                              checked: item.checked,
                               leading: item.leading,
                               states: states,
                               trailing: termKeysShown(context)

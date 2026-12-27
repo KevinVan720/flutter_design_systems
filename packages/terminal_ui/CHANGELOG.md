@@ -14,6 +14,7 @@
 - `TermMeter.parts`: a meter of several parts, each in a fill and a colour of its own, picked by a pointer, a tap or the
   arrow keys.
 - `TermMenuItem.leading`: something before the words, such as an icon.
+- `TermMenuItem.checked`: the choice in force is marked, and said to be checked.
 
 ### Fixed
 
@@ -26,6 +27,8 @@
   is taken. An app that padded the bar for it takes that out; one in a `SafeArea` stays as it is.
 - A `TermPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in a
   preview. It asked the device alone.
+- A `TermTopBar` title with no subtitle ends before the actions; a long one, or larger text, ran under them.
+- Under a pointer, the grip of a `TermReorderableList` row of several lines stands on its first line, not between two.
 
 ## 5.6.0
 
@@ -550,3 +553,4 @@ Run `dart fix --apply` first: it makes the renames below. Then:
 - First release; `TermThemeData.from(palette, accentSlot:, accent:)` holds the accent to 4.5:1 (`termReadable` pulls
   a colour until it does); `TermThemeData` with night, paper and monochrome presets, `copyWith`, `lerp` and value
   equality; tap floors on the lattice; open lists by the keys.
+
