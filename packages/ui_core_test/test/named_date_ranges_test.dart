@@ -37,12 +37,8 @@ class _CalendarState extends State<_Calendar> {
         controller: _controller,
         ranges: widget.tested.namedRanges,
         onChanged: widget.tested.onChanged,
-        layoutBuilder: beside
-            ? null
-            : (context, ranges) => SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(spacing: 12, children: ranges),
-              ),
+        direction: beside ? Axis.vertical : Axis.horizontal,
+        spacing: beside ? 0 : 12,
       );
       final days = RawCalendarDatePicker(
         controller: _controller,

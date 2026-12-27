@@ -1,6 +1,7 @@
 // Ranges with a name beside a calendar: "Last 7 days".
 import 'dart:ui' show Tristate;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -344,10 +345,8 @@ void main() {
                     controller: controller,
                     ranges: named,
                     rangeBuilder: _button,
-                    layoutBuilder: (_, ranges) => SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(spacing: 8, children: ranges),
-                    ),
+                    direction: Axis.horizontal,
+                    spacing: 8,
                   ),
                 ),
               ),
@@ -364,6 +363,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Today *').hitTestable(), findsOne);
       expect(page.offset, 5);
+      // A mouse has no other way along it.
+      await tester.drag(
+        find.text('Today *'),
+        const Offset(-900, 0),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Last month').hitTestable(), findsOne);
     });
 
     testWidgets('a screen reader hears the name, its days and whether it is '

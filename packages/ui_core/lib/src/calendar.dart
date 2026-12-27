@@ -15,6 +15,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -299,6 +300,8 @@ class RawNamedDateRanges extends StatefulWidget {
     this.dayLabel,
     this.mouseCursor,
     this.rangeBuilder,
+    this.direction = Axis.vertical,
+    this.spacing = 0,
     this.layoutBuilder,
   });
 
@@ -330,8 +333,14 @@ class RawNamedDateRanges extends StatefulWidget {
   /// Builds one range's button; null shows its name.
   final RawNamedDateRangeBuilder? rangeBuilder;
 
-  /// Lays the ranges out, one under the other or in a row that scrolls; null
-  /// puts them in a column.
+  /// Whether they stand one under the other, each as wide as the widest, or in
+  /// a row that scrolls.
+  final Axis direction;
+
+  /// The room between two of them.
+  final double spacing;
+
+  /// Lays the ranges out in another way than [direction] and [spacing] do.
   final Widget Function(BuildContext context, List<Widget> ranges)?
   layoutBuilder;
 
@@ -377,6 +386,10 @@ class RawNamedDateRanges extends StatefulWidget {
           rangeBuilder,
         ),
       )
+      ..add(
+        EnumProperty<Axis>('direction', direction, defaultValue: Axis.vertical),
+      )
+      ..add(DoubleProperty('spacing', spacing, defaultValue: 0))
       ..add(
         ObjectFlagProperty<
           Widget Function(BuildContext context, List<Widget> ranges)
@@ -463,6 +476,34 @@ class _RawNamedDateRangesState extends State<RawNamedDateRanges> {
     });
   }
 
+  Widget _layout(BuildContext context, List<Widget> items) {
+    if (widget.direction == Axis.vertical) {
+      return IntrinsicWidth(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: widget.spacing,
+          children: items,
+        ),
+      );
+    }
+    // No scrollbar lies over the row, so a mouse drags it too.
+    return ScrollConfiguration(
+      behavior: ScrollConfiguration.of(context).copyWith(
+        scrollbars: false,
+        dragDevices: PointerDeviceKind.values.toSet(),
+      ),
+      child: ClipRect(
+        clipper: const _RoundRow(),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: Row(spacing: widget.spacing, children: items),
+        ),
+      ),
+    );
+  }
+
   Widget _button(BuildContext context, RawNamedDateRangeDetails range) =>
       RawButton(
         focusNode: range.focusNode,
@@ -541,14 +582,22 @@ class _RawNamedDateRangesState extends State<RawNamedDateRanges> {
       child: RawRovingFocusGroup(
         child:
             widget.layoutBuilder?.call(context, items) ??
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: items,
-            ),
+            _layout(context, items),
       ),
     );
   }
+}
+
+// A row that scrolls, cut a little outside it: a focus ring round a button at
+// its edge is whole.
+class _RoundRow extends CustomClipper<Rect> {
+  const _RoundRow();
+
+  @override
+  Rect getClip(Size size) => (Offset.zero & size).inflate(5);
+
+  @override
+  bool shouldReclip(_RoundRow oldClipper) => false;
 }
 
 /// How a calendar selects.
