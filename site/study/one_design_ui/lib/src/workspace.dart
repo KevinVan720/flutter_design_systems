@@ -83,24 +83,21 @@ class _WorkspaceState extends State<_Workspace> {
   // A page's sides.
   double get margin => wide ? 20 : 10;
 
-  // What stands open over its list on a phone: it goes back as a page does,
-  // whatever closed it.
-  String? _openTask, _openProject;
-  _Setting? _openSetting;
+  // The task that was open when the app last told of itself.
+  String? _openTask;
+  // On the way to another place there is nothing to see of the task.
   bool _leaves = false;
 
   @override
   void initState() {
     super.initState();
     c.addListener(_follow);
-    setting.addListener(_follow);
     _follow();
   }
 
   void _follow() {
     final task = c.draft?.task.id;
     final closed = _openTask != null && task == null;
-    if (closed) _goBack(taskNavigator);
     _openTask = task;
     if (closed && !wide && !_leaves && c.place == Place.tasks) {
       // Back to where it was called from.
@@ -110,19 +107,6 @@ class _WorkspaceState extends State<_Workspace> {
       if (_base != c.place) _asksSearch = false;
       _base = c.place;
     }
-    final project = c.openedProject;
-    if (_openProject != null && project == null) _goBack(projectNavigator);
-    _openProject = project;
-    final page = setting.value;
-    if (_openSetting != null && page == null) _goBack(settingsNavigator);
-    _openSetting = page;
-  }
-
-  void _goBack(GlobalKey<NavigatorState> pages) {
-    // On the way to another place there is nothing to see of it.
-    if (_leaves) return;
-    final navigator = pages.currentState;
-    if (navigator != null && navigator.canPop()) navigator.pop();
   }
 
   @override

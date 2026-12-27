@@ -62,7 +62,7 @@ class _OneAssistant extends AssistantKit {
     AssistantThing.week: (OneIcons.chart, Color(0xFF7667F8)),
     AssistantThing.monday: (OneIcons.calendarFilled, Color(0xFFFF6700)),
     AssistantThing.brief: (OneIcons.book, Color(0xFF17B26A)),
-    AssistantThing.reminder: (OneIcons.bell, Color(0xFF3482FF)),
+    AssistantThing.reminder: (OneIcons.bell, Color(0xFF3979FF)),
   };
 
   OneTextTheme _type(BuildContext context) => OneTheme.of(context).textTheme;
