@@ -282,7 +282,8 @@ RawDateRange? _offeredOf(
 ///
 /// A press calls [onChanged] with the whole range. The one with the days of
 /// [value] is marked. They are one tab stop: the arrow keys, Home and End move
-/// between them, Enter or Space chooses.
+/// between them, Enter or Space chooses. In a row that scrolls the one marked
+/// is in sight.
 ///
 /// ```dart
 /// RawNamedDateRanges(
@@ -425,6 +426,9 @@ class _RawNamedDateRangesState extends State<RawNamedDateRanges> {
   // The one last pressed: marked where another has the same days.
   int? _pressed;
 
+  // The place of the one marked; -1 for none, null before the first build.
+  int? _marked;
+
   @override
   void dispose() {
     for (final node in _nodes) {
@@ -446,6 +450,33 @@ class _RawNamedDateRangesState extends State<RawNamedDateRanges> {
     ]) {
       Scrollable.ensureVisible(node.context!, alignmentPolicy: policy).ignore();
     }
+  }
+
+  // Shows the one marked in a row that scrolls: in the middle of it at first,
+  // and later no further than it needs. What is round the row stays.
+  void _marks(int index) {
+    final first = _marked == null;
+    if (index == _marked) return;
+    _marked = index;
+    if (index < 0) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || index >= _nodes.length) return;
+      final button = _nodes[index].context;
+      final row = button == null ? null : Scrollable.maybeOf(button);
+      if (row == null || row == Scrollable.maybeOf(context)) return;
+      final box = button!.findRenderObject();
+      if (box == null) return;
+      if (first) {
+        row.position.ensureVisible(box, alignment: .5).ignore();
+        return;
+      }
+      for (final policy in const [
+        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      ]) {
+        row.position.ensureVisible(box, alignmentPolicy: policy).ignore();
+      }
+    });
   }
 
   Widget _button(BuildContext context, RawNamedDateRangeDetails range) =>
@@ -485,6 +516,7 @@ class _RawNamedDateRangesState extends State<RawNamedDateRanges> {
               offered[pressed] == value
         ? pressed
         : offered.indexOf(value);
+    _marks(marked);
     final dayLabel = widget.dayLabel ?? words.formatFullDate;
     Widget item(int i) {
       final range = offered[i];

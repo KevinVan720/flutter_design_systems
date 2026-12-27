@@ -2,9 +2,9 @@
 // one; a press chooses both ends.
 import 'dart:ui' show Tristate;
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
+import 'package:ui_core_test/named_date_ranges.dart';
 
 final _today = DateTime(2026, 11, 18);
 final _firstDate = DateTime(2025);
@@ -138,49 +138,34 @@ void main() {
       expect(find.text('November 2026'), findsOne);
       handle.dispose();
     });
-
-    testWidgets('on a phone in a row over the month that scrolls: '
-        '${direction.name}', (tester) async {
-      final told = await _pump(
-        tester,
-        const Size(390, 844),
-        value: _october,
-        direction: direction,
-      );
-      expect(tester.takeException(), isNull);
-      final month = tester.getRect(find.text('October 2026'));
-      for (final range in _named) {
-        expect(
-          tester.getRect(find.text(range.label)).bottom,
-          lessThan(month.top),
-        );
-      }
-      // The chosen one stands in sight, though it is the sixth.
-      expect(find.text('Last month').hitTestable(), findsOne);
-      expect(find.text('Today').hitTestable(), findsNothing);
-      await tester.drag(find.text('Last month'), Offset(rtl ? -900 : 900, 0));
-      await tester.pumpAndSettle();
-      expect(told, isEmpty);
-      final today = tester.getRect(find.text('Today'));
-      expect(rtl ? 390 - today.right : today.left, inInclusiveRange(16, 32));
-      await tester.tap(find.text('Last 7 days'));
-      await tester.pumpAndSettle();
-      expect(told, [_week]);
-      expect(find.text('November 2026'), findsOne);
-    });
   }
 
-  testWidgets('from the keyboard: one tab stop, arrows, Enter', (tester) async {
-    final told = await _pump(tester, const Size(1200, 800), value: _week);
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.pumpAndSettle();
-    expect(told, isEmpty);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    expect(told, [RawDateRange(_today, _today)]);
-  });
+  testNamedDateRanges(
+    app: (child, direction) => FrostedApp(
+      debugShowCheckedModeBanner: false,
+      builder: (context, app) =>
+          Directionality(textDirection: direction, child: app!),
+      home: child,
+    ),
+    calendar: (tested) => FrostedDateRangePicker(
+      firstDate: tested.firstDate,
+      lastDate: tested.lastDate,
+      currentDate: tested.currentDate,
+      value: tested.value,
+      onChanged: tested.onChanged,
+      namedRanges: tested.namedRanges,
+    ),
+    field: (tested) => FrostedDateRangeField(
+      labelText: 'Period',
+      firstDate: tested.firstDate,
+      lastDate: tested.lastDate,
+      currentDate: tested.currentDate,
+      value: tested.value,
+      onChanged: tested.onChanged,
+      namedRanges: tested.namedRanges,
+    ),
+    confirm: 'OK',
+  );
 
   testWidgets('a field: the card has them beside the month where there is '
       'room, all in sight', (tester) async {

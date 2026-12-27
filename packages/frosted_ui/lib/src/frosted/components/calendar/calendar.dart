@@ -820,46 +820,15 @@ class _NamedRanges extends StatelessWidget {
 
 /// A range by its name: a chip of the filter chips' glass over the months, a
 /// line of the sidebar's beside them; chosen, the glass lit under it.
-class _NamedRange extends StatefulWidget {
+class _NamedRange extends StatelessWidget {
   const _NamedRange(this.range, {required this.beside});
 
   final RawNamedDateRangeDetails range;
   final bool beside;
 
   @override
-  State<_NamedRange> createState() => _NamedRangeState();
-}
-
-class _NamedRangeState extends State<_NamedRange> {
-  @override
-  void initState() {
-    super.initState();
-    if (widget.range.selected) _show();
-  }
-
-  @override
-  void didUpdateWidget(_NamedRange old) {
-    super.didUpdateWidget(old);
-    if (widget.range.selected && !old.range.selected) _show();
-  }
-
-  // The chosen chip comes into sight in its row, and nothing round the row
-  // moves.
-  void _show() {
-    if (widget.beside) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      Scrollable.maybeOf(context, axis: Axis.horizontal)?.position
-          .ensureVisible(context.findRenderObject()!, alignment: .5)
-          .ignore();
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final range = widget.range;
     final on = range.selected;
-    final beside = widget.beside;
     // A chip's words and the chosen line's stand on their glass, another
     // line's straight on the page.
     final t = beside && !on
