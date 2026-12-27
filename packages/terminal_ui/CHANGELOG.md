@@ -31,6 +31,7 @@
 - A long line of Chinese or Japanese in a narrow `TermListTile` wraps between its letters; it was cut.
 - A `TermListTile` measures a `SizedBox` with a width at its start and end: words beside an app's own mark wrapped as
   if it were one cell wide, and the last of them was cut.
+- The words at the end of a `TermPane`'s line are cut where they are longer than the line; they ran past the frame.
 - Under a pointer, the grip of a `TermReorderableList` row of several lines stands on its first line, not between two.
 
 ## 5.6.0
