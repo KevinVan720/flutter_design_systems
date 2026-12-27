@@ -24,7 +24,7 @@ extension _Projects on _Desk {
   /// Projects: the list, or the team; on a phone and an upright iPad an open project pushed over them. The bar and the control between the two
   /// views stand over both and stay as one fades into the other, so that its pill slides and it keeps the finger, the lens and the keyboard.
   Widget projectsPlace() {
-    if (projectPushed(context) && _tabsFor(context) != _Tabs.bar) return _project(openPlan!);
+    if (projectPushed(context)) return _project(openPlan!);
     return Builder(
       builder: (context) {
         final mac = _mac(context), columns = projectColumns(context), media = MediaQuery.of(context), rtl = Directionality.of(context) == TextDirection.rtl;
@@ -205,7 +205,7 @@ extension _Projects on _Desk {
     large: false,
     foot: false,
     leading: [
-      if (projectPushed(context) || _tabsFor(context) == _Tabs.bar) ...[if (sidebarKey(context)) sidebarButton(), _backGroup(closeProject)],
+      if (projectPushed(context)) ...[if (sidebarKey(context)) sidebarButton(), _backGroup(closeProject)],
     ],
     body: (room) => ListenableBuilder(
       listenable: ownOf(id).budget,

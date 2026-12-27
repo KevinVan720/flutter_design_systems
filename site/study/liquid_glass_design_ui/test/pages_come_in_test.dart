@@ -6,7 +6,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_liquid_glass_design/stint_liquid_glass_design.dart';
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
-// How one of the tabs' pages comes in after another: they fade, all of a page as one, each where it stands.
+// How one page comes in after another: they fade, all of a page as one, each where it stands.
 void main() {
   final w = StintWords(StintLanguage.en);
 

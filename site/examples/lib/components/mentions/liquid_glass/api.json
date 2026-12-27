@@ -1,7 +1,3 @@
 {
-  "widget": "GlassMentions",
-  "parameters": {
-    "triggers": "The signs people type, and what each one finds: a list, or a search that may take a while.",
-    "child": "The text field, with a RawMentionsController."
-  }
+  "gap": "It comes with the next version."
 }

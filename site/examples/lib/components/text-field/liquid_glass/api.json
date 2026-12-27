@@ -11,7 +11,10 @@
     "maxLength": "The most characters it takes.",
     "leading": "Comes before the text, such as a small icon.",
     "trailing": "Comes after the text, such as a button that clears it.",
-    "semanticLabel": "What a screen reader calls it.",
-    "suggestion": "The whole text as it could go on. The part after the caret shows in a faint grey."
+    "semanticLabel": "What a screen reader calls it."
+  },
+  "without": {
+    "take-suggestion": "It comes with the next version.",
+    "edit-in-place": "It comes with the next version."
   }
 }

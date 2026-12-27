@@ -3,17 +3,17 @@ part of '../stint_liquid_glass_design.dart';
 extension _Detail on _Desk {
   /// An open task, pushed over Tasks: its fields as a form, or what the team wrote on it, a segmented control between them.
   Widget taskDetail() {
-    // As they are now: a page on its way out keeps its own while another task opens.
-    final d = c.draft!, comments = !d.isNew && c.taskView == TaskView.comments, view = c.taskView, viewsKey = taskViews;
+    final d = c.draft!;
     return ListenableBuilder(
       listenable: d,
       builder: (context, _) {
+        final comments = !d.isNew && c.taskView == TaskView.comments;
         // As wide as its words want.
         final Widget? views = d.isNew
             ? null
             : GlassSegmentedControl<TaskView>(
-                key: viewsKey,
-                value: view,
+                key: taskViews,
+                value: c.taskView,
                 onChanged: c.showTask,
                 tabs: true,
                 children: {TaskView.details: Text(w.details), TaskView.comments: _commentsTab(c.unread(d.task.id))},

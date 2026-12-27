@@ -13,5 +13,8 @@
     "endLabel": "What a screen reader calls the lower and the upper knob; the words of `RawWidgetsLocalizations` when null.",
     "semanticFormatterCallback": "How a screen reader says a value; as a share of the way in percent when null.",
     "spanLabel": "Words above the span while a knob is pulled, such as \"3 nights\"; none when null."
+  },
+  "without": {
+    "show-prices": "It comes with the next version."
   }
 }
