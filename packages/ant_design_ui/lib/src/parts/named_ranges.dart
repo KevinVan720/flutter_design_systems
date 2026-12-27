@@ -90,7 +90,9 @@ class AntNamedRanges extends StatelessWidget {
       );
       return Row(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        // The first name on the line of the month's.
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
         children: [
           ConstrainedBox(
             constraints: const BoxConstraints(

@@ -861,7 +861,9 @@ class _NamedRanges extends StatelessWidget {
     return beside
         ? Row(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            // The first name on the line of the month's.
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             spacing: MinimalSpacing.s16,
             children: [
               // Long names, or large ones, take some of the months' room.
@@ -870,11 +872,7 @@ class _NamedRanges extends StatelessWidget {
                   minWidth: _namedWidth,
                   maxWidth: 1.5 * _namedWidth,
                 ),
-                // The first name on the line of the month's.
-                child: Padding(
-                  padding: EdgeInsets.only(top: (_slotOf(context) - 32) / 2),
-                  child: list,
-                ),
+                child: list,
               ),
               Flexible(
                 child: SizedBox(width: width, child: grid),
