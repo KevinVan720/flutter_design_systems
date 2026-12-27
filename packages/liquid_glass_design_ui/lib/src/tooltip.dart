@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawTooltipFocusTrigger;
+import 'package:ui_core/ui_core.dart'
+    show RawTooltipFocusTrigger, RawTooltipSemantics;
 
 import 'hover.dart' show presentsAsPhone;
 import 'tones.dart';
@@ -109,11 +110,11 @@ class _GlassTooltipState extends State<GlassTooltip> {
   Widget build(BuildContext context) {
     // An iPhone shows no tips: it has no pointer to rest on a part.
     if (!widget.enabled || presentsAsPhone(context)) {
-      return MergeSemantics(
+      return RawTooltipSemantics(
         child: Semantics(tooltip: widget.message, child: widget.child),
       );
     }
-    return MergeSemantics(
+    return RawTooltipSemantics(
       child: RawTooltip(
         semanticsTooltip: widget.message,
         hoverDelay: GlassTooltip.wait,
@@ -126,9 +127,14 @@ class _GlassTooltipState extends State<GlassTooltip> {
           reverseDuration: Duration(milliseconds: 100),
         ),
         positionDelegate: _place,
-        tooltipBuilder: (context, animation) => FadeTransition(
-          opacity: animation,
-          child: _Plate(message: widget.message, brightness: widget.brightness),
+        tooltipBuilder: (context, animation) => ExcludeSemantics(
+          child: FadeTransition(
+            opacity: animation,
+            child: _Plate(
+              message: widget.message,
+              brightness: widget.brightness,
+            ),
+          ),
         ),
         child: RawTooltipFocusTrigger(
           child: MouseRegion(

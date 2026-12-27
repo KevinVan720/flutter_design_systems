@@ -235,20 +235,9 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
       double.infinity,
     );
     // The page stands over a phone's keyboard, its foot with it, and the
-    // backdrop runs on behind the keys. Over a tab bar it is that much higher
-    // already.
-    final lift = math.max(
-      0.0,
-      mq.viewInsets.bottom -
-          (barUnder
-              ? FrostedSpacing.s8 +
-                    FrostedChromeMetrics.slabHeight +
-                    math.max(
-                      FrostedChromeMetrics.tabBarBottom,
-                      mq.padding.bottom,
-                    )
-              : 0),
-    );
+    // backdrop runs on behind the keys. Over a tab bar the shell tells it only
+    // what of the keyboard reaches past the bar.
+    final lift = mq.viewInsets.bottom;
     final slabFoot = barUnder
         ? math.min(lift, FrostedChromeMetrics.tabBarBottom)
         : math.max(FrostedChromeMetrics.tabBarBottom, safe);

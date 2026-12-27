@@ -342,12 +342,38 @@ class BacklitPageRoute<T> extends PageRoute<T> {
     Animation<double> secondaryAnimation,
   ) => BacklitSight(child: builder(context));
 
+  // An iPhone's swipe back from the start edge round it.
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    const change = _BacklitPageTransitions();
+    final builder = RawPlatformScope.of(context) == TargetPlatform.iOS
+        ? const SwipeBackPageTransitionsBuilder(change)
+        : change;
+    return builder.buildTransitions<T>(
+      this,
+      context,
+      animation,
+      secondaryAnimation,
+      child,
+    );
+  }
+}
+
+class _BacklitPageTransitions extends PageTransitionsBuilder {
+  const _BacklitPageTransitions();
+
   static final Animatable<double> _ease = CurveTween(
     curve: const Cubic(0.2, 0.7, 0.2, 1),
   );
 
   @override
-  Widget buildTransitions(
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,

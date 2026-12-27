@@ -377,6 +377,8 @@ class MinimalBottomSheet extends StatelessWidget {
     final gap = floating ? bottomGap(context) : 0.0;
     final maxHeight = cap(context, floating: floating);
     return RawBottomSheetRoute<T>(
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       motion: const RawMotion.spring(
         dampingRatio: MinimalChromeMetrics.routeDamping,
         stiffness: MinimalChromeMetrics.sheetStiffness,
@@ -635,6 +637,8 @@ Future<T?> showMinimalBottomSheet<T>(
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
   return navigator.push<T>(
     RawBottomSheetRoute<T>(
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       motion: const RawMotion.spring(
         dampingRatio: MinimalChromeMetrics.routeDamping,
         stiffness: MinimalChromeMetrics.sheetStiffness,

@@ -958,6 +958,22 @@ class _RenderOverlap extends RenderShiftedBox {
     markNeedsLayout();
   }
 
+  double _less(double width) => math.max(0, width - _by);
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _less(super.computeMinIntrinsicWidth(height));
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _less(super.computeMaxIntrinsicWidth(height));
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final box = child?.getDryLayout(constraints.loosen()) ?? Size.zero;
+    return constraints.constrain(Size(_less(box.width), box.height));
+  }
+
   @override
   void performLayout() {
     final box = child;

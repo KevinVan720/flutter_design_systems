@@ -20,6 +20,7 @@ import 'package:flutter/semantics.dart' show SemanticsRole;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/anchor_open.dart';
 import 'internal/back.dart';
 import 'internal/focus_visible.dart';
 import 'internal/kept_clear.dart';
@@ -749,7 +750,7 @@ class RawPopover extends StatefulWidget {
   final bool useRootOverlay;
 
   /// How the surface comes and goes: a spring ([RawMotion.spring]); a timed
-  /// token or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it.
+  /// token or [RawMotion.none] runs as [RawMotionPolicy.simulationOf] gives it.
   /// Null: `RawMotion.spring(dampingRatio: 1, stiffness: 1400)`, or the
   /// deprecated [dampingRatio] and [stiffness] when given.
   final RawMotion? motion;
@@ -1359,8 +1360,15 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   bool get _consumesTaps =>
       widget.consumeOutsideTaps && !(_closing && widget.closeMotion != null);
 
-  SpringDescription _springOf(RawMotion token) =>
-      RawMotionPolicy.of(context).springOf(token);
+  // The surface's presence to [target] on [token], from where it is.
+  TickerFuture _run(double target, RawMotion token) => _presence.animateWith(
+    RawMotionPolicy.of(context).simulationOf(
+      token,
+      from: _presence.value,
+      to: target,
+      velocity: _presence.velocity,
+    ),
+  );
 
   void _onOpenRequested(Offset? position, VoidCallback showOverlay) {
     _closing = false;
@@ -1373,7 +1381,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     }
     _holdBack(true);
     showOverlay();
-    _presence.springTo(1, _springOf(widget._token));
+    _run(1, widget._token);
   }
 
   void _onOpen() {
@@ -1449,11 +1457,9 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       hideOverlay();
       return;
     }
-    _presence
-        .springTo(0, _springOf(widget.closeMotion ?? widget._token))
-        .whenComplete(() {
-          if (mounted && _presence.value <= 0.001) hideOverlay();
-        });
+    _run(0, widget.closeMotion ?? widget._token).whenComplete(() {
+      if (mounted && _presence.value <= 0.001) hideOverlay();
+    });
   }
 
   void _onClose() {
@@ -1918,6 +1924,10 @@ class _RawAnchoredOverlayState extends State<RawPopover>
             child: anchor,
           );
         }
+        anchor = AnchorOpen(
+          open: _open || AnchorOpen.of(context),
+          child: anchor,
+        );
         final intent = _intent;
         if (intent != null) {
           anchor = MouseRegion(

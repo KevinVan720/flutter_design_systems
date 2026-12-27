@@ -1,3 +1,8 @@
+## 0.2.1
+
+- A screen reader hears the name of any control once where its `HyperTooltip` says the same, not only an icon button's.
+- The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
+
 ## 0.2.0
 
 - `HyperSlideToConfirm` and `HyperHoldToConfirm`, for a step that should not happen by accident. The slide's knob grows
@@ -14,6 +19,10 @@
 - The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
   are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
   grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A field at the foot of a page stands over a phone's keyboard, with the bar under the page and without.
+- A long `HyperActionSheet` ends under the status bar and scrolls.
+- A `HyperTooltip` shows also where it says its `HyperIconButton`'s own name, and where it has only a `richMessage`.
+  Neither came up.
 
 ## 0.1.0
 

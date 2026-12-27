@@ -2,7 +2,6 @@
 // button, the link and the key cap; and what a mouse over a key shows.
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sketch_ui/sketch_parts.dart' show SketchHandHighlight;
 import 'package:sketch_ui/sketch_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -28,7 +27,7 @@ Future<void> _hover(WidgetTester tester, Finder over) async {
 
 void main() {
   // A key under a mouse looks it: the main key's ink deepens toward its
-  // pressed ink, and a chosen segment takes the pointer's wash over its tint.
+  // pressed ink. (Segments: chosen_segment_pointer_test.dart.)
   group('under a mouse', () {
     testWidgets('the main key deepens its ink', (tester) async {
       await pumpSketch(
@@ -50,35 +49,6 @@ void main() {
       expect(fill(), c.accent);
       await _hover(tester, find.text('Save'));
       expect(fill(), c.accentHovered);
-    });
-
-    testWidgets('a chosen segment takes the wash over its tint', (
-      tester,
-    ) async {
-      await pumpSketch(
-        tester,
-        SketchSegmentedButton<String>(
-          segments: const [
-            SketchSegment(value: 'week', label: 'Week'),
-            SketchSegment(value: 'month', label: 'Month'),
-          ],
-          selected: const {'week'},
-          onSelectionChanged: (_) {},
-        ),
-      );
-      Color? tint() => tester
-          .widget<SketchHandHighlight>(
-            find
-                .ancestor(
-                  of: find.text('Week'),
-                  matching: find.byType(SketchHandHighlight),
-                )
-                .first,
-          )
-          .color;
-      final rest = tint();
-      await _hover(tester, find.text('Week'));
-      expect(tint(), isNot(rest));
     });
   });
 

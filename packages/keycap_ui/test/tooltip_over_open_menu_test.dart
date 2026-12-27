@@ -207,11 +207,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       final button = find.byType(KeycapIconButton);
-      expect(tester.getSemantics(button), isSemantics(tooltip: _name));
+      expect(tester.getSemantics(button), isSemantics(label: _name));
       await tester.tap(button);
       await tester.pumpAndSettle();
       expect(find.text('Delete'), findsOneWidget);
-      expect(tester.getSemantics(button), isSemantics(tooltip: _name));
+      expect(tester.getSemantics(button), isSemantics(label: _name));
       semantics.dispose();
     });
 

@@ -185,69 +185,18 @@ Future<T?> showOneDialog<T>({
   );
 }
 
-// How much of its time a dialog's route has had: the route runs on a spring
-// that rests after as long as its motion says.
-class _Time extends Curve {
-  const _Time();
-
-  // A spring is within a thousandth of its end after this many of its steps.
-  static const _rest = 9.2334;
-
-  @override
-  double transformInternal(double t) {
-    var least = 0.0, most = _rest;
-    for (var i = 0; i < 24; i++) {
-      final half = (least + most) / 2;
-      final way = 1 - (1 + half) * math.exp(-half);
-      if (way < t) {
-        least = half;
-      } else {
-        most = half;
-      }
-    }
-    return most / _rest;
-  }
-}
-
-CurvedAnimation _timeOf(Animation<double> route) => CurvedAnimation(
-  parent: route,
-  curve: const _Time(),
-  reverseCurve: const FlippedCurve(_Time()),
-);
-
 // The dark over the page behind a dialog, which comes and goes evenly.
-class _Dark extends StatefulWidget {
+class _Dark extends StatelessWidget {
   const _Dark({required this.animation, required this.color});
 
   final Animation<double> animation;
   final Color color;
 
   @override
-  State<_Dark> createState() => _DarkState();
-}
-
-class _DarkState extends State<_Dark> {
-  late CurvedAnimation _time = _timeOf(widget.animation);
-
-  @override
-  void didUpdateWidget(_Dark old) {
-    super.didUpdateWidget(old);
-    if (old.animation == widget.animation) return;
-    _time.dispose();
-    _time = _timeOf(widget.animation);
-  }
-
-  @override
-  void dispose() {
-    _time.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _time,
+    animation: animation,
     builder: (context, _) => ColoredBox(
-      color: widget.color.withValues(alpha: widget.color.a * _time.value),
+      color: color.withValues(alpha: color.a * animation.value),
       child: const SizedBox.expand(),
     ),
   );
@@ -270,40 +219,26 @@ class _Place extends StatefulWidget {
 }
 
 class _PlaceState extends State<_Place> {
-  late CurvedAnimation _time, _way;
+  late CurvedAnimation _way = _wayOf(widget.animation);
 
-  @override
-  void initState() {
-    super.initState();
-    _follow();
-  }
-
-  void _follow() {
-    _time = _timeOf(widget.animation);
-    // The dialog is gone long before the page behind it is light again.
-    _way = CurvedAnimation(
-      parent: _time,
-      curve: OneMotion.dialogCurve,
-      reverseCurve: const Interval(0.62, 1),
-    );
-  }
-
-  void _leave() {
-    _way.dispose();
-    _time.dispose();
-  }
+  // The dialog is gone long before the page behind it is light again.
+  static CurvedAnimation _wayOf(Animation<double> animation) => CurvedAnimation(
+    parent: animation,
+    curve: OneMotion.dialogCurve,
+    reverseCurve: const Interval(0.62, 1),
+  );
 
   @override
   void didUpdateWidget(_Place old) {
     super.didUpdateWidget(old);
     if (old.animation == widget.animation) return;
-    _leave();
-    _follow();
+    _way.dispose();
+    _way = _wayOf(widget.animation);
   }
 
   @override
   void dispose() {
-    _leave();
+    _way.dispose();
     super.dispose();
   }
 

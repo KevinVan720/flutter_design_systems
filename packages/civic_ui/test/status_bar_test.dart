@@ -6,6 +6,10 @@ void main() {
   testStatusBar(
     app: (brightness, home) => CivicApp(brightness: brightness, home: home),
     pages: {
+      'a scaffold with a top bar': (context) => const CivicScaffold(
+        topBar: CivicTopBar(title: Text('Today')),
+        body: SizedBox.expand(),
+      ),
       'a page with a top bar': (context) => const CivicScreen(
         topBar: CivicTopBar(title: Text('Today')),
         body: SizedBox(height: 200),

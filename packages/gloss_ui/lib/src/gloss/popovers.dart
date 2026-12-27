@@ -829,7 +829,19 @@ class GlossTooltip extends StatelessWidget {
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) => RawTooltipPlacement(
+  Widget build(BuildContext context) {
+    final words = message ?? richMessage!.toPlainText();
+    // A toast's key stands over the app's navigator, with no overlay to show a
+    // capsule in: a screen reader alone hears the words.
+    if (Overlay.maybeOf(context) == null) {
+      return RawTooltipSemantics(
+        child: Semantics(tooltip: words, child: child),
+      );
+    }
+    return _tip(words);
+  }
+
+  Widget _tip(String words) => RawTooltipPlacement(
     placement: const RawPopoverPlacement(
       side: RawPopoverSide.above,
       align: RawPopoverAlign.center,
@@ -837,23 +849,22 @@ class GlossTooltip extends StatelessWidget {
       margin: GlossSpacing.small,
       matchAnchorWidth: false,
     ),
-    builder: (context, positionDelegate) => MergeSemantics(
-      // One node for the control and its tip, as the published tooltip
-      // made: a screen reader hears the tip with the control. RawTooltip's
-      // own tooltip semantics do not merge, and went to the node above.
+    builder: (context, positionDelegate) => RawTooltipSemantics(
       child: RawTooltip(
-        semanticsTooltip: message ?? richMessage!.toPlainText(),
+        semanticsTooltip: words,
         hoverDelay: const Duration(milliseconds: 500),
         dismissDelay: const Duration(milliseconds: 80),
         positionDelegate: positionDelegate,
         // The capsule settles toward the side it took: above, until it has
         // been laid out once.
-        tooltipBuilder: (context, animation) => _arrival(
-          animation,
-          RawTooltipPlacement.sideOf(context) ?? RawPopoverSide.above,
-          _Smoke(
-            message: richMessage ?? TextSpan(text: message),
-            style: style,
+        tooltipBuilder: (context, animation) => ExcludeSemantics(
+          child: _arrival(
+            animation,
+            RawTooltipPlacement.sideOf(context) ?? RawPopoverSide.above,
+            _Smoke(
+              message: richMessage ?? TextSpan(text: message),
+              style: style,
+            ),
           ),
         ),
         child: RawTooltipFocusTrigger(child: child),

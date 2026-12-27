@@ -258,11 +258,8 @@ extension _Projects on _ServiceState {
           if (range?.end case final end?) c.setDates(id, range!.start, end);
         },
       );
-      return PopScope<Object?>(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) c.openProject(null);
-        },
+      return StintBack(
+        onBack: () => c.openProject(null),
         child: _page(
           (Text(c.projectName(id)), pushed ? () => c.openProject(null) : null),
           Column(

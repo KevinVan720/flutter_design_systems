@@ -23,7 +23,7 @@ export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 /// is a window with its title bar: the name and a copy button. A line that a
 /// change adds is tinted behind a `+`, one it takes away behind a `−`.
 ///
-/// It is set in Pixel Art Mono 10, the look's small letters all as wide, which
+/// It is set in Pixel Art Mono 10, the look's small monospaced letters, which
 /// it brings along. [style] and the theme's slot set another. Long lines scroll
 /// sideways together, by the arrow keys as well, or [wrap]. A screen reader
 /// hears which lines a change adds and takes away. The copy leaves out the

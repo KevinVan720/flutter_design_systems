@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
 import '../helpers/cap_label.dart';
+import '../helpers/field_room.dart';
 import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../helpers/slots.dart';
@@ -107,31 +108,32 @@ class MinimalActionSheet extends StatelessWidget {
     final firstEnabled = actions.indexWhere(
       (action) => action.onPressed != null,
     );
+    final Widget? top = !header
+        ? null
+        : Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: MinimalSpacing.s16,
+              vertical: MinimalSpacing.s12,
+            ),
+            decoration: BoxDecoration(border: Border(bottom: so.rule(t.rule))),
+            child: Column(
+              children: [
+                if (title != null)
+                  minimalText(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: t.bodySmall.medium.c(t.foreground),
+                  ),
+                if (message != null)
+                  minimalText(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: t.bodySmall.c(t.mutedForeground),
+                  ),
+              ],
+            ),
+          );
     final rows = <Widget>[
-      if (header)
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: MinimalSpacing.s16,
-            vertical: MinimalSpacing.s12,
-          ),
-          decoration: BoxDecoration(border: Border(bottom: so.rule(t.rule))),
-          child: Column(
-            children: [
-              if (title != null)
-                minimalText(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: t.bodySmall.medium.c(t.foreground),
-                ),
-              if (message != null)
-                minimalText(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: t.bodySmall.c(t.mutedForeground),
-                ),
-            ],
-          ),
-        ),
       for (var i = 0; i < actions.length; i++)
         _Row(
           action: actions[i],
@@ -146,35 +148,42 @@ class MinimalActionSheet extends StatelessWidget {
           ),
           last: i == actions.length - 1 && cancel == null,
         ),
-      if (cancel != null)
-        _Row(
-          action: MinimalActionSheetAction(
-            Text(MinimalLocalizations.of(context).cancel),
-            onPressed: cancel,
-          ),
-          style: layered,
-          shape: minimalCell(
-            shape,
-            index: count - 1,
-            count: count,
-            inset: rim,
-            axis: Axis.vertical,
-          ),
-          last: true,
-          quiet: true,
-          autofocus: modal && firstEnabled == -1,
-        ),
     ];
+    final Widget? bottom = cancel == null
+        ? null
+        : _Row(
+            action: MinimalActionSheetAction(
+              Text(MinimalLocalizations.of(context).cancel),
+              onPressed: cancel,
+            ),
+            style: layered,
+            shape: minimalCell(
+              shape,
+              index: count - 1,
+              count: count,
+              inset: rim,
+              axis: Axis.vertical,
+            ),
+            last: true,
+            quiet: true,
+            autofocus: modal && firstEnabled == -1,
+          );
     return MinimalBottomSheet.frame(
       t,
       floating: true,
       style: layered,
       child: Padding(
         padding: EdgeInsets.all(rim),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: rows,
+        // More actions than fit scroll between the title and Cancel.
+        child: RawScrollingBody(
+          minChildHeight: minimalFieldRoom(context),
+          top: top,
+          bottom: bottom,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: rows,
+          ),
         ),
       ),
     );
@@ -297,6 +306,8 @@ Future<void> showMinimalActionSheet(
       ),
       barrierColor: t.overlay,
       barrierLabel: MinimalLocalizations.of(context).dismiss,
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       semanticLabel: minimalSlotText(title),
       builder: (sheet, details) {
         void close() => Navigator.of(sheet).pop();
@@ -313,25 +324,31 @@ Future<void> showMinimalActionSheet(
                   MinimalChromeMetrics.sheetInset,
                   MinimalBottomSheet.bottomGap(sheet),
                 ),
-                child: MinimalActionSheet(
-                  title: title,
-                  message: message,
-                  onCancel: close,
-                  style: style,
-                  actions: [
-                    for (final a in actions)
-                      MinimalActionSheetAction(
-                        a.label,
-                        icon: a.icon,
-                        destructive: a.destructive,
-                        onPressed: a.onPressed == null
-                            ? null
-                            : () {
-                                close();
-                                a.onPressed!();
-                              },
-                      ),
-                  ],
+                // The actions hand a drag at their top to the sheet.
+                child: PrimaryScrollController(
+                  controller: details.scrollController,
+                  automaticallyInheritForPlatforms: TargetPlatform.values
+                      .toSet(),
+                  child: MinimalActionSheet(
+                    title: title,
+                    message: message,
+                    onCancel: close,
+                    style: style,
+                    actions: [
+                      for (final a in actions)
+                        MinimalActionSheetAction(
+                          a.label,
+                          icon: a.icon,
+                          destructive: a.destructive,
+                          onPressed: a.onPressed == null
+                              ? null
+                              : () {
+                                  close();
+                                  a.onPressed!();
+                                },
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

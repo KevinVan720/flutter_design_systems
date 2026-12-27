@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart' show PredictiveBackEvent, SwipeEdge;
@@ -12,7 +14,8 @@ import 'theme/theme.dart';
 /// before it, which moves a little aside and gets darker.
 ///
 /// A finger that pulls from an edge of the screen makes the page smaller and
-/// takes it back, and so does Android's own back gesture.
+/// takes it back, and so does Android's own back gesture. On an iPhone the page
+/// goes with the finger, from the edge it came in at.
 ///
 /// [OnePageRoute.fade] is for a page that belongs to the one under it, as a
 /// search does to the list it looks through.
@@ -95,16 +98,20 @@ class OnePageRoute<T> extends PageRoute<T> {
     );
     return _BackSwipe<T>(
       route: this,
-      builder: (context, peel) =>
-          peel == null && (fades || rawReduceMotionOf(context))
-          ? FadeTransition(opacity: animation, child: page)
-          : _Slide(
-              animation: animation,
-              over: secondaryAnimation,
-              peel: peel,
-              aside: !(navigator?.userGestureInProgress ?? false),
-              child: page,
-            ),
+      builder: (context, peel, follows) {
+        final held = navigator?.userGestureInProgress ?? false;
+        final pulled = peel != null || follows && held;
+        return !pulled && (fades || rawReduceMotionOf(context))
+            ? FadeTransition(opacity: animation, child: page)
+            : _Slide(
+                animation: animation,
+                over: secondaryAnimation,
+                peel: peel,
+                follows: follows && held,
+                aside: follows || !held,
+                child: page,
+              );
+      },
     );
   }
 }
@@ -126,12 +133,17 @@ class _Slide extends StatefulWidget {
     required this.animation,
     required this.over,
     required this.peel,
+    required this.follows,
     required this.aside,
     required this.child,
   });
 
   final Animation<double> animation, over;
   final _Peel? peel;
+
+  // Whether a finger has a page of this navigator, on an iPhone: both pages are
+  // where the finger has them.
+  final bool follows;
 
   // Whether it goes aside for the page over it: not for one a finger has.
   final bool aside;
@@ -194,13 +206,16 @@ class _SlideState extends State<_Slide> {
   Widget build(BuildContext context) {
     final way = Directionality.of(context) == TextDirection.ltr ? 1.0 : -1.0;
     return AnimatedBuilder(
-      animation: Listenable.merge([_in, _aside, _dim]),
+      animation: Listenable.merge([widget.animation, widget.over]),
       builder: (context, page) {
         final peel = widget.peel;
-        final gone = 1 - _in.value;
+        final follows = widget.follows;
+        final gone = 1 - (follows ? widget.animation : _in).value;
         final far = peel?.far ?? 0;
         final side = peel == null ? way : peel.side;
-        final aside = widget.aside ? _aside.value : 0.0;
+        final aside = widget.aside
+            ? (follows ? widget.over : _aside).value
+            : 0.0;
         // Let go, it goes the rest of the way from where the finger had it.
         final x =
             side * (0.09 * far + (1 - 0.09 * far) * gone) - way * 0.3 * aside;
@@ -219,7 +234,9 @@ class _SlideState extends State<_Slide> {
                     0,
                     0,
                     0,
-                    widget.aside ? 0.13 * _dim.value : 0,
+                    widget.aside
+                        ? 0.13 * (follows ? widget.over : _dim).value
+                        : 0,
                   ),
                 ),
                 child: page,
@@ -239,7 +256,8 @@ class _BackSwipe<T> extends StatefulWidget {
   const _BackSwipe({required this.route, required this.builder});
 
   final PageRoute<T> route;
-  final Widget Function(BuildContext context, _Peel? peel) builder;
+  final Widget Function(BuildContext context, _Peel? peel, bool follows)
+  builder;
 
   @override
   State<_BackSwipe<T>> createState() => _BackSwipeState<T>();
@@ -261,11 +279,15 @@ class _BackSwipeState<T> extends State<_BackSwipe<T>>
         ..onEnd = _let
         ..onCancel = (() => _settle(back: false));
   late final AnimationController _far = AnimationController(vsync: this)
-    ..addListener(() => setState(() {}));
+    ..addListener(_moved);
   NavigatorState? _navigator;
   double _side = 1;
   double _pulled = 0;
   bool _held = false;
+
+  // Whether the page goes with the finger, as an iPhone's do, and doesn't get
+  // smaller.
+  bool _follows = false;
 
   PageRoute<T> get _route => widget.route;
 
@@ -283,12 +305,20 @@ class _BackSwipeState<T> extends State<_BackSwipe<T>>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_navigator == null) {
+      _follows = RawPlatformScope.of(context) == TargetPlatform.iOS;
+    }
+  }
+
+  @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _drag.dispose();
     _far.dispose();
     final navigator = _navigator;
-    if (navigator != null && _held) {
+    if (navigator != null && (_held || _follows)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (navigator.mounted) navigator.didStopUserGesture();
       });
@@ -306,10 +336,20 @@ class _BackSwipeState<T> extends State<_BackSwipe<T>>
     _route.handleStartBackGesture(progress: 0.9999);
   }
 
+  void _moved() {
+    if (_follows && _navigator != null) {
+      _route.handleUpdateBackGestureProgress(
+        progress: math.min(0.9999, 1 - _far.value),
+      );
+    }
+    setState(() {});
+  }
+
   void _follow(DragUpdateDetails details) {
     if (!_held) return;
     _pulled += (details.primaryDelta ?? 0) * _side;
-    _far.value = (_pulled / _way).clamp(0.0, 1.0);
+    final way = _follows ? context.size!.width : _way;
+    _far.value = (_pulled / way).clamp(0.0, 1.0);
   }
 
   void _let(DragEndDetails details) {
@@ -322,20 +362,22 @@ class _BackSwipeState<T> extends State<_BackSwipe<T>>
   void _settle({required bool back}) {
     if (!_held) return;
     _held = false;
-    if (back) {
+    if (back && !_follows) {
       _route.handleCommitBackGesture();
       return;
     }
     _far
         .animateTo(
-          0,
+          back ? 1 : 0,
           duration: const Duration(milliseconds: 200),
           curve: OneMotion.curve,
         )
         .whenCompleteOrCancel(() {
           if (!mounted || _navigator == null) return;
           _navigator = null;
-          _route.handleCancelBackGesture();
+          back
+              ? _route.handleCommitBackGesture()
+              : _route.handleCancelBackGesture();
         });
   }
 
@@ -360,6 +402,7 @@ class _BackSwipeState<T> extends State<_BackSwipe<T>>
   @override
   Widget build(BuildContext context) {
     final padding = MediaQuery.paddingOf(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     Widget edge(double side, double inset) => Positioned(
       left: side > 0 ? 0 : null,
       right: side > 0 ? null : 0,
@@ -380,11 +423,13 @@ class _BackSwipeState<T> extends State<_BackSwipe<T>>
       children: [
         widget.builder(
           context,
-          _navigator == null ? null : _Peel(_far.value, _side),
+          _navigator == null || _follows ? null : _Peel(_far.value, _side),
+          _follows,
         ),
+        // On an iPhone only from where the page came in.
         if (!_route.isFirst) ...[
-          edge(1, padding.left),
-          edge(-1, padding.right),
+          if (!_follows || !rtl) edge(1, padding.left),
+          if (!_follows || rtl) edge(-1, padding.right),
         ],
       ],
     );

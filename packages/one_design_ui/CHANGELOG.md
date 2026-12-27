@@ -1,3 +1,9 @@
+## 0.2.1
+
+- A screen reader hears a control's name once where its `OneTooltip` says the same. On the web it heard it twice.
+- The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
+- Under Reduce Motion a dialog fades evenly, in the same 150 ms.
+
 ## 0.2.0
 
 - `OneSlideToConfirm` and `OneHoldToConfirm`, for a step that should not happen by accident. A blue disc goes into the
@@ -14,6 +20,11 @@
 - The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
   are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
   grouped: 1,284. A one-time code can be typed in the reader's digits.
+- An `OnePage` stands over a phone's keyboard, with the bar under it and without, and its foot no longer covers the line
+  being typed on.
+- On an iPhone the swipe back takes the page with the finger, from the edge it came in at. On Android it is as it was.
+- A long `OneActionSheet` ends under the status bar and scrolls.
+- A `OneTooltip` with only a `richMessage` shows; it never came up.
 
 ## 0.1.0
 

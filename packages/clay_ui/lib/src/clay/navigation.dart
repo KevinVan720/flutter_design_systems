@@ -1244,13 +1244,17 @@ class ClayScaffold extends StatelessWidget {
     children: [
       ?topBar,
       Expanded(
-        child: MediaQuery.removePadding(
-          context: context,
-          removeTop: topBar != null,
-          child: Semantics(
-            container: true,
-            explicitChildNodes: true,
-            child: page,
+        // Its own context: inside the shell, which says what of the window
+        // the page has.
+        child: Builder(
+          builder: (context) => MediaQuery.removePadding(
+            context: context,
+            removeTop: topBar != null,
+            child: Semantics(
+              container: true,
+              explicitChildNodes: true,
+              child: page,
+            ),
           ),
         ),
       ),

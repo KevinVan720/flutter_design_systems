@@ -1,4 +1,29 @@
+## 3.18.0
+
+### Added
+
+- `RawTooltipSemantics` round a `RawTooltip`: a screen reader hears the tooltip with its control, as in a
+  `MergeSemantics`, and a tooltip that repeats the control's name isn't heard. On the web "Save" on a Save button was
+  "Save Save". `RawTooltipSemantics.isRound` tells a control that shows its own name whether an app has put a tooltip
+  round it.
+- `RawWrap`, a `Wrap` whose gaps count in the width it asks for. Flutter's leaves them out, so in an `IntrinsicWidth`
+  its last child goes to a second line.
+- `RawMotion.timed(exact: true)`: a dialog, a popover, a menu, a sheet or a toast runs for the time and on the curve it
+  is given, there and back. Without it they run on the spring that settles in that time, as before. Use it to follow an
+  original's curve. When a finger or a new target turns the movement on its way, it goes on from there on the spring.
+  `RawMotionPolicy.simulationOf` gives a part of your own the same.
+
+### Fixed
+
+- A tooltip in a `RawTooltipPlacement` or round a `RawTooltipFocusTrigger` stays down while the menu or panel of its
+  control is open, also where a screen reader pressed the control. It lay over the menu and took the first Escape.
+
 ## 3.17.0
+
+### Added
+
+- `RawAdaptiveShell.resizeToAvoidBottomInset`: the shell's body stands over the on-screen keyboard, as with Material's
+  `Scaffold`, for a design system whose shell is the page's frame.
 
 ### Changed
 
@@ -16,6 +41,9 @@
   as 0 to 9, and the boxes show the reader's digits.
 - `RawRating`: the number keys work in another script's digits too (٢ sets two).
 - `RawPicker`: a typed digit finds its row in whichever script the row and the digit are.
+- A page over `RawAdaptiveShell`'s bar hears how much of the on-screen keyboard reaches into it, not how high the
+  keyboard is: a page that made that room stood the bar's height too high. A page that took the bar's height off itself
+  takes it off twice until it stops. A page under the bar (`extendBody`) hears of no bar while the keyboard covers it.
 
 ## 3.16.0
 

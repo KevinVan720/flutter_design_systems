@@ -929,7 +929,7 @@ class StudioPageRoute<T> extends PageRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => (defaultTargetPlatform == TargetPlatform.iOS ? _swipe : _change)
+  ) => (RawPlatformScope.of(context) == TargetPlatform.iOS ? _swipe : _change)
       .buildTransitions<T>(this, context, animation, secondaryAnimation, child);
 }
 

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:ui_core_test/action_sheet.dart';
 
 import 'support/centred_host.dart';
 
@@ -44,4 +45,28 @@ void main() {
       await tester.pumpAndSettle();
     }
   });
+
+  // With more actions than fit it keeps clear of a phone's bars and scrolls.
+  testActionSheet(
+    app: (home) => MinimalApp(home: home),
+    open: (context, rows) => showMinimalActionSheet(
+      context,
+      title: const Text('Move to'),
+      actions: [
+        for (final row in rows)
+          MinimalActionSheetAction(Text(row), onPressed: () {}),
+      ],
+    ),
+  );
+
+  testMenuSheet(
+    app: (home) => MinimalApp(home: home),
+    control: (rows) => MinimalSelect<String>(
+      labelText: 'Move to',
+      value: null,
+      presentation: MinimalSelectPresentation.sheet,
+      options: [for (final row in rows) MinimalSelectOption(row, row)],
+      onChanged: (_) {},
+    ),
+  );
 }

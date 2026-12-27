@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -125,31 +126,19 @@ class _CivicScaffoldState extends State<CivicScaffold> {
         child: widget.body,
       ),
     );
-    if (bottom != null || keyboard > 0) {
-      // The body's foot clears the bar, or the keyboard.
-      main = MediaQuery.removePadding(
-        context: context,
-        removeBottom: true,
-        child: MediaQuery.removeViewInsets(
-          context: context,
-          removeBottom: true,
-          child: main,
-        ),
-      );
-    }
-    if (keyboard > 0) {
-      main = Padding(
-        padding: EdgeInsets.only(bottom: keyboard),
+    // The body's foot clears the bar, or the keyboard. The same widgets with a
+    // keyboard and without one: the page keeps its state as it comes, and the
+    // field its focus.
+    final clear = bottom != null || keyboard > 0;
+    main = Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: MediaQuery(
+        data: MediaQuery.of(context)
+            .removePadding(removeTop: top != null, removeBottom: clear)
+            .removeViewInsets(removeBottom: clear),
         child: main,
-      );
-    }
-    if (top != null) {
-      main = MediaQuery.removePadding(
-        context: context,
-        removeTop: true,
-        child: main,
-      );
-    }
+      ),
+    );
     final frame = widget.pageWidth ?? CivicFrameScope.pageWidthOf(context);
     final column = CivicFrameScope(
       // Beside its own side navigation, or inside a frame's that stands one.
@@ -160,7 +149,12 @@ class _CivicScaffoldState extends State<CivicScaffold> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (top != null) CivicBarSlot(child: top),
+          // The bar's band is ink in light and dark mode: the status bar over it takes light signs.
+          if (top != null)
+            AnnotatedRegion<SystemUiOverlayStyle>(
+              value: SystemUiOverlayStyle.light,
+              child: CivicBarSlot(child: top),
+            ),
           Expanded(
             child: side == null
                 ? main

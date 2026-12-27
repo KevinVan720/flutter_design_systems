@@ -507,6 +507,8 @@ RawBottomSheetRoute<T> _sheetRoute<T>({
   bool barrierDismissible = true,
   RouteSettings? settings,
 }) => RawBottomSheetRoute<T>(
+  // Clear of a phone's status bar.
+  useSafeArea: true,
   motion: RawMotion.spring(
     dampingRatio: theme.motion.overlaySpring.dampingRatio,
     stiffness: theme.motion.overlaySpring.stiffness,

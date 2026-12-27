@@ -1,14 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart'
-    show RenderMergeSemantics, SemanticsConfiguration, SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../parts/face.dart';
+import '../../parts/field_room.dart';
 import '../../parts/soft_routes.dart';
 import '../../parts/styled.dart';
 import '../../theme.dart';
@@ -296,43 +295,55 @@ class FrostedActionSheet<T> extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: FrostedSpacing.s8,
               children: [
-                card(
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (head.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            FrostedSpacing.s16,
-                            FrostedSpacing.s14,
-                            FrostedSpacing.s16,
-                            FrostedSpacing.s14,
-                          ),
-                          child: Column(
-                            spacing: FrostedSpacing.s4,
-                            children: head,
-                          ),
-                        ),
-                      for (final (i, act) in actions.indexed)
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            border: i == 0 && head.isEmpty
-                                ? null
-                                : Border(top: rule),
-                          ),
-                          child: row(
-                            act.label,
-                            act.isDestructiveAction
-                                ? t.textTheme.bodyLarge.c(t.colorScheme.over)
-                                : t.textTheme.bodyLarge.c(
-                                    t.colorScheme.textPrimary,
-                                  ),
-                            () => choose(act),
-                            key: act.key,
-                          ),
-                        ),
-                    ],
+                // More acts than fit scroll under the title.
+                Flexible(
+                  child: card(
+                    RawScrollingBody(
+                      minChildHeight: frostedFieldRoom(context),
+                      top: head.isEmpty
+                          ? null
+                          : DecoratedBox(
+                              decoration: BoxDecoration(
+                                border: Border(bottom: rule),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  FrostedSpacing.s16,
+                                  FrostedSpacing.s14,
+                                  FrostedSpacing.s16,
+                                  FrostedSpacing.s14,
+                                ),
+                                child: Column(
+                                  spacing: FrostedSpacing.s4,
+                                  children: head,
+                                ),
+                              ),
+                            ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final (i, act) in actions.indexed)
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                border: i == 0 ? null : Border(top: rule),
+                              ),
+                              child: row(
+                                act.label,
+                                act.isDestructiveAction
+                                    ? t.textTheme.bodyLarge.c(
+                                        t.colorScheme.over,
+                                      )
+                                    : t.textTheme.bodyLarge.c(
+                                        t.colorScheme.textPrimary,
+                                      ),
+                                () => choose(act),
+                                key: act.key,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
                 card(
@@ -409,9 +420,15 @@ Future<T?> showFrostedActionSheet<T>(
       pageBuilder: (sheetContext, _, _) => themes.wrap(
         RawRoutePresentationScope(
           presentation: RawRoutePresentation.sheet,
-          child: Align(
-            alignment: wide ? Alignment.center : Alignment.bottomCenter,
-            child: Builder(builder: builder),
+          // However many acts, it ends under a phone's status bar.
+          child: SafeArea(
+            left: false,
+            right: false,
+            bottom: false,
+            child: Align(
+              alignment: wide ? Alignment.center : Alignment.bottomCenter,
+              child: Builder(builder: builder),
+            ),
           ),
         ),
       ),
@@ -500,9 +517,7 @@ class FrostedTooltip extends StatelessWidget {
       FrostedStyleLayers.stockMedium,
       8,
     );
-    // One node, the tooltip on its control, as the published look read; a
-    // tooltip that repeats the control's label leaves it.
-    return _SaidOnce(
+    return RawTooltipSemantics(
       child: RawTooltipPlacement(
         placement: _placement,
         builder: (context, positionDelegate) => RawTooltip(
@@ -510,19 +525,21 @@ class FrostedTooltip extends StatelessWidget {
           hoverDelay: waitDuration,
           touchDelay: showDuration,
           positionDelegate: positionDelegate,
-          tooltipBuilder: (context, animation) => _TooltipBubble(
-            presence: animation,
-            message: message,
-            slab: bubble.fill ?? t.colorScheme.surfaceInverse,
-            style: bubble.resolveTextStyle(
-              t.textTheme.labelMedium.c(t.colorScheme.textInverse),
+          tooltipBuilder: (context, animation) => ExcludeSemantics(
+            child: _TooltipBubble(
+              presence: animation,
+              message: message,
+              slab: bubble.fill ?? t.colorScheme.surfaceInverse,
+              style: bubble.resolveTextStyle(
+                t.textTheme.labelMedium.c(t.colorScheme.textInverse),
+              ),
+              shadows: bubble.lift(t.shadows.menu),
+              shape: cut,
+              radius: corner,
+              padding: bubble.padding,
+              constraints: bubble.sizeConstraints,
+              side: bubble.side,
             ),
-            shadows: bubble.lift(t.shadows.menu),
-            shape: cut,
-            radius: corner,
-            padding: bubble.padding,
-            constraints: bubble.sizeConstraints,
-            side: bubble.side,
           ),
           // It shows on the keyboard's focus as well.
           child: RawTooltipFocusTrigger(child: child),
@@ -553,52 +570,6 @@ class FrostedTooltip extends StatelessWidget {
       ..add(
         DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
       );
-  }
-}
-
-/// Merges a tooltip's control and its text into one node, as
-/// [MergeSemantics] does, and drops the tooltip when it says the merged label
-/// again: "Back" heard once, not "Back, Back".
-class _SaidOnce extends SingleChildRenderObjectWidget {
-  const _SaidOnce({required super.child});
-
-  @override
-  RenderMergeSemantics createRenderObject(BuildContext context) =>
-      _RenderSaidOnce();
-}
-
-class _RenderSaidOnce extends RenderMergeSemantics {
-  @override
-  void assembleSemanticsNode(
-    SemanticsNode node,
-    SemanticsConfiguration config,
-    Iterable<SemanticsNode> children,
-  ) {
-    final tooltip = config.tooltip.trim();
-    super.assembleSemanticsNode(
-      node,
-      tooltip.isNotEmpty && tooltip == _label(config, children)
-          ? (config.copy()..tooltip = '')
-          : config,
-      children,
-    );
-  }
-
-  /// The label the node is heard with: its own and those of the nodes merged
-  /// into it (a control that stands a node of its own keeps its label there).
-  static String _label(
-    SemanticsConfiguration config,
-    Iterable<SemanticsNode> children,
-  ) {
-    final words = <String>[config.label.trim()];
-    bool visit(SemanticsNode node) {
-      words.add(node.label.trim());
-      node.visitChildren(visit);
-      return true;
-    }
-
-    children.forEach(visit);
-    return words.where((w) => w.isNotEmpty).join('\n');
   }
 }
 

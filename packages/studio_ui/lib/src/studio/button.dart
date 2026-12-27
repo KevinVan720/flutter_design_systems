@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
 import 'parts/control_light.dart';
+import 'parts/named_key.dart';
 
 import 'surface.dart';
 import 'theme.dart';
@@ -341,7 +342,8 @@ class StudioButton extends StatelessWidget {
 /// A square key with a glyph: the bar's back key, a toolbar's action.
 /// [selected] latches it down with its glyph lit, as a key that stays in.
 ///
-/// A null [onPressed] disables it. [tooltip] names it to a screen reader.
+/// A null [onPressed] disables it. [tooltip] names it: a readout over the key
+/// while a pointer rests on it or the keyboard is on it, and to a screen reader.
 ///
 /// Reads [style]'s `fill`, `foreground`, `minimumSize` (its side) and
 /// `iconSize`, then [StudioComponentThemes.iconButton].
@@ -368,7 +370,8 @@ class StudioIconButton extends StatelessWidget {
   /// What a press does; null disables the key.
   final VoidCallback? onPressed;
 
-  /// What it is called, for a screen reader.
+  /// What it is called: shown in a [StudioTooltip] over the key, and its name
+  /// to a screen reader.
   final String tooltip;
 
   /// Whether it is latched in; null for a key that does not latch.
@@ -392,7 +395,7 @@ class StudioIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    return RawButton(
+    final key = RawButton(
       onPressed: onPressed,
       focusNode: focusNode,
       autofocus: autofocus,
@@ -457,6 +460,7 @@ class StudioIconButton extends StatelessWidget {
         );
       },
     );
+    return studioNamed(context, tooltip, child: key);
   }
 
   @override
@@ -478,7 +482,8 @@ class StudioIconButton extends StatelessWidget {
 /// [record] gives it a red lamp, lit while [lit] (recording). A press sinks
 /// it.
 ///
-/// A null [onPressed] disables it. [tooltip] names it to a screen reader.
+/// A null [onPressed] disables it. [tooltip] names it, over the key and to a
+/// screen reader.
 ///
 /// ```dart
 /// StudioTransportKey(icon: const Icon(LucideIcons.play), tooltip: 'Play', onPressed: play)
@@ -509,7 +514,8 @@ class StudioTransportKey extends StatelessWidget {
   /// Its glyph.
   final Widget icon;
 
-  /// What it does, for a screen reader.
+  /// What it does: shown in a [StudioTooltip] over the key, and its name to a
+  /// screen reader.
   final String tooltip;
 
   /// What a press does; null disables it.
@@ -541,7 +547,7 @@ class StudioTransportKey extends StatelessWidget {
   Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    return RawButton(
+    final key = RawButton(
       onPressed: onPressed,
       focusNode: focusNode,
       autofocus: autofocus,
@@ -617,5 +623,6 @@ class StudioTransportKey extends StatelessWidget {
         );
       },
     );
+    return studioNamed(context, tooltip, child: key);
   }
 }

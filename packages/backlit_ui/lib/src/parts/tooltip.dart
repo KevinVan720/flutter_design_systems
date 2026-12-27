@@ -43,8 +43,8 @@ class BacklitTooltip extends StatelessWidget {
          'A tooltip needs a message or a richMessage.',
        );
 
-  /// The words; a screen reader reads them too, unless they are the
-  /// [BacklitIconButton.semanticLabel] of [child].
+  /// The words; a screen reader reads them too, unless they only repeat the
+  /// name of [child].
   final String? message;
 
   /// What is shown in place of [message]: words in several styles, a key.
@@ -57,15 +57,8 @@ class BacklitTooltip extends StatelessWidget {
   /// What it is about.
   final Widget child;
 
-  // The web joins a control's name and its tooltip: the same words would be
-  // read twice.
-  bool get _repeatsName => switch (child) {
-    BacklitIconButton(:final semanticLabel) => semanticLabel == message,
-    _ => false,
-  };
-
   @override
-  Widget build(BuildContext context) => MergeSemantics(
+  Widget build(BuildContext context) => RawTooltipSemantics(
     child: RawTooltipPlacement(
       placement: const RawPopoverPlacement(
         side: RawPopoverSide.above,
@@ -76,10 +69,13 @@ class BacklitTooltip extends StatelessWidget {
         preferredExtent: 48,
       ),
       builder: (context, position) => RawTooltip(
-        semanticsTooltip: _repeatsName ? null : message,
+        semanticsTooltip: message,
         hoverDelay: const Duration(milliseconds: 500),
         positionDelegate: position,
-        tooltipBuilder: _build,
+        tooltipBuilder: (context, animation) => ExcludeSemantics(
+          excluding: message != null,
+          child: _build(context, animation),
+        ),
         child: RawTooltipFocusTrigger(child: child),
       ),
     ),

@@ -2,6 +2,8 @@
 import 'dart:async' show unawaited;
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:one_design_ui/one_design_ui.dart';
@@ -389,10 +391,20 @@ void main() {
         await finger.moveBy(Offset(by / 10, 0));
         await tester.pump(const Duration(milliseconds: 60));
       }
-      // It gets smaller under the finger, a little to its side.
       final page = find.byType(CustomScrollView);
-      expect(tester.getTopLeft(page).dx, greaterThan(by * 0.2));
-      expect(tester.getRect(page).width, lessThan(402 * 0.98));
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        // An iPhone's page goes with the finger, from where it is clear that it
+        // pulls, and keeps its size.
+        expect(
+          tester.getTopLeft(page).dx,
+          inInclusiveRange(by - 2 * kTouchSlop, by),
+        );
+        expect(tester.getRect(page).width, 402);
+      } else {
+        // It gets smaller under the finger, a little to its side.
+        expect(tester.getTopLeft(page).dx, greaterThan(by * 0.2));
+        expect(tester.getRect(page).width, lessThan(402 * 0.98));
+      }
       await tester.pump(const Duration(milliseconds: 300));
       await finger.up();
       await wait(tester);

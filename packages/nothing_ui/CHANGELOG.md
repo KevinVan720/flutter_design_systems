@@ -1,3 +1,8 @@
+## 0.2.1
+
+- A screen reader hears a control's name once where its `NothingTooltip` says the same. On the web it heard it twice.
+- The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
+
 ## 0.2.0
 
 - `NothingSlideToConfirm` and `NothingHoldToConfirm`, for a step that should not happen by accident. The slide's disc
@@ -15,6 +20,9 @@
 - The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
   are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
   grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A field at the foot of a page stands over a phone's keyboard, with the bar under the page and without.
+- A sheet and an action sheet with much on them end under the status bar.
+- A `NothingTooltip` with only a `richMessage` shows; it never came up.
 
 ## 0.1.0
 

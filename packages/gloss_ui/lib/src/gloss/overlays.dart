@@ -541,6 +541,8 @@ Future<T?> showGlossSheet<T>({
       motion: theme.motion,
       barrierLabel: words.modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim, 380),
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       semanticLabel: title == null ? null : glossLabelText(title),
       builder: (context, details) => GlossTheme(
         data: theme,
@@ -682,6 +684,7 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> {
     required super.barrierBuilder,
     super.semanticLabel,
     super.snapSizes,
+    super.useSafeArea,
     required GlossMotion motion,
     int ms = 380,
   }) : super(
@@ -948,6 +951,8 @@ class GlossSheetPage<T> extends Page<T> {
           .modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim, 300),
       snapSizes: drawer ? null : const [0.88],
+      // Clear of a phone's status bar, however tall its content.
+      useSafeArea: drawer,
       ms: 300,
       builder: (context, details) => scoped(
         _Fade(
@@ -1254,6 +1259,8 @@ Future<T?> showGlossActionSheet<T>({
       barrierLabel: words.modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim, 340),
       semanticLabel: title == null ? null : glossLabelText(title),
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       ms: 340,
       builder: (context, details) => GlossTheme(
         data: theme,
@@ -1267,6 +1274,7 @@ Future<T?> showGlossActionSheet<T>({
               message: message,
               actions: actions,
               cancelLabel: cancelLabel ?? Text(words.cancelButtonLabel),
+              scrollController: details.scrollController,
             ),
           ),
         ),
@@ -1281,6 +1289,7 @@ class _ActionSheet<T> extends StatelessWidget {
     required this.message,
     required this.actions,
     required this.cancelLabel,
+    required this.scrollController,
   });
 
   final Widget? title;
@@ -1288,12 +1297,16 @@ class _ActionSheet<T> extends StatelessWidget {
   final List<GlossSheetAction<T>> actions;
   final Widget cancelLabel;
 
+  // The route's: a drag on the keys at their top moves the sheet.
+  final ScrollController scrollController;
+
   @override
   Widget build(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final pad = MediaQuery.paddingOf(context);
     final navigator = Navigator.of(context);
+    final panel = _panel(theme);
     // The route names it for a screen reader (its title).
     return Semantics(
       explicitChildNodes: true,
@@ -1310,56 +1323,96 @@ class _ActionSheet<T> extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              GlossSurface(
-                decoration: _panel(theme),
-                child: GlossGroundScope(
-                  ground: GlossGround.glaze,
-                  child: Padding(
-                    padding: const EdgeInsets.all(GlossSpacing.regular),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (title != null)
-                          Semantics(
-                            header: true,
-                            child: glossContent(
-                              title!,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.label.copyWith(
-                                color: c.textSecondary,
+              // More keys than fit scroll under the title, to the panel's edge.
+              Flexible(
+                child: GlossSurface(
+                  decoration: panel,
+                  child: GlossGroundScope(
+                    ground: GlossGround.glaze,
+                    child: ClipRRect(
+                      borderRadius:
+                          panel.corners ??
+                          BorderRadius.circular(panel.radius ?? 0),
+                      child: RawScrollingBody(
+                        controller: scrollController,
+                        minChildHeight: glossFieldRoom(context),
+                        top: title == null && message == null
+                            ? null
+                            : Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  GlossSpacing.regular,
+                                  GlossSpacing.regular,
+                                  GlossSpacing.regular,
+                                  GlossSpacing.small,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (title != null)
+                                      Semantics(
+                                        header: true,
+                                        child: glossContent(
+                                          title!,
+                                          textAlign: TextAlign.center,
+                                          style: theme.textTheme.label.copyWith(
+                                            color: c.textSecondary,
+                                          ),
+                                        ),
+                                      ),
+                                    if (message != null) ...[
+                                      const SizedBox(
+                                        height: GlossSpacing.tight,
+                                      ),
+                                      glossContent(
+                                        message!,
+                                        textAlign: TextAlign.center,
+                                        style: theme.textTheme.secondary,
+                                      ),
+                                    ],
+                                  ],
+                                ),
                               ),
-                            ),
+                        child: Padding(
+                          // The rest of the gap to the title scrolls: there the first
+                          // key's shadow falls.
+                          padding: EdgeInsets.fromLTRB(
+                            GlossSpacing.regular,
+                            GlossSpacing.regular -
+                                (title == null && message == null
+                                    ? 0
+                                    : GlossSpacing.small),
+                            GlossSpacing.regular,
+                            GlossSpacing.regular,
                           ),
-                        if (message != null) ...[
-                          const SizedBox(height: GlossSpacing.tight),
-                          glossContent(
-                            message!,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.secondary,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final (i, a) in actions.indexed) ...[
+                                if (i > 0)
+                                  const SizedBox(height: GlossSpacing.small),
+                                GlossButton(
+                                  icon: a.icon,
+                                  isDestructiveAction: a.isDestructiveAction,
+                                  onPressed: a.enabled
+                                      ? () => navigator.pop<T>(a.value)
+                                      : null,
+                                  child: a.label,
+                                ),
+                              ],
+                            ],
                           ),
-                        ],
-                        if (title != null || message != null)
-                          const SizedBox(height: GlossSpacing.regular),
-                        for (final (i, a) in actions.indexed) ...[
-                          if (i > 0) const SizedBox(height: GlossSpacing.small),
-                          GlossButton(
-                            icon: a.icon,
-                            isDestructiveAction: a.isDestructiveAction,
-                            onPressed: a.enabled
-                                ? () => navigator.pop<T>(a.value)
-                                : null,
-                            child: a.label,
-                          ),
-                        ],
-                      ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
               const SizedBox(height: GlossSpacing.small),
               GlossSurface(
-                decoration: _panel(theme),
+                decoration: panel,
                 child: GlossGroundScope(
                   ground: GlossGround.glaze,
                   child: Padding(

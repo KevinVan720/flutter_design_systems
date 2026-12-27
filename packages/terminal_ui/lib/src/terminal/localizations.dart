@@ -372,7 +372,8 @@ class _SharedTermLocalizations extends DefaultTermLocalizations {
 
   @override
   String avatarGroupLabel(List<String> names) =>
-      '${_shared.formatDecimal(names.length)}: '
+      '${_shared.formatDecimal(names.length)} '
+      '${names.length == 1 ? 'person' : 'people'}: '
       '${names.join(_shared.listSeparator)}';
 
   @override

@@ -1163,6 +1163,9 @@ class _RailColumn extends StatelessWidget {
 /// frames the app's own [body] instead (an `IndexedStack`, or a router's
 /// branches). Mount the app in a [TermHost] above either.
 ///
+/// While a phone's keyboard is up the page ends at its top. The bar stays
+/// where it is, under the keyboard.
+///
 /// ```dart
 /// TermScaffold(
 ///   topBar: const TermTopBar(title: Text('slipway')),
@@ -1285,13 +1288,15 @@ class TermScaffold extends StatelessWidget {
     if (destinations.isEmpty) {
       return ColoredBox(
         color: theme.background,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ?topBar,
-            Expanded(child: body!),
-            ?footLine,
-          ],
+        child: RawAboveKeyboard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ?topBar,
+              Expanded(child: _underBar(body!)),
+              ?footLine,
+            ],
+          ),
         ),
       );
     }
@@ -1370,6 +1375,7 @@ class TermScaffold extends StatelessWidget {
     // both.
     final shell = pages == null
         ? RawAdaptiveShell(
+            resizeToAvoidBottomInset: true,
             mode: mode,
             destinations: places,
             selectedIndex: selectedIndex,
@@ -1379,6 +1385,7 @@ class TermScaffold extends StatelessWidget {
             body: body!,
           )
         : RawAdaptiveShell.branches(
+            resizeToAvoidBottomInset: true,
             mode: mode,
             hideBarOnPush: hideBarOnPush,
             backBehavior: backBehavior,
@@ -1390,16 +1397,30 @@ class TermScaffold extends StatelessWidget {
             navigationBuilder: navigation,
             branches: pages,
           );
+    final frame = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ?topBar,
+        Expanded(child: _underBar(shell)),
+        if (!bar) ?footLine,
+      ],
+    );
     return ColoredBox(
       color: theme.background,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ?topBar,
-          Expanded(child: shell),
-          if (!bar) ?footLine,
-        ],
-      ),
+      // A phone's keyboard covers the window list. A status line at the
+      // screen's foot stands over it with the page.
+      child: bar || statusLine == null ? frame : RawAboveKeyboard(child: frame),
     );
   }
+
+  // The page, under a top bar that has kept clear of the status bar.
+  Widget _underBar(Widget page) => topBar == null
+      ? page
+      : Builder(
+          builder: (context) => MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: page,
+          ),
+        );
 }

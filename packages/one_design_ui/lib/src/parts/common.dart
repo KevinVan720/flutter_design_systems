@@ -187,7 +187,7 @@ void onePaintWayOut(Canvas canvas, Rect box, Color page, double shown) =>
 /// [ground].
 class OneFootFade extends Decoration {
   /// The lowest [share] of [ground].
-  const OneFootFade(this.ground, {this.share = 0.2});
+  const OneFootFade(this.ground, {this.share = 0.2, this.under = 0});
 
   /// The page's colours.
   final OneGroundLook ground;
@@ -195,16 +195,22 @@ class OneFootFade extends Decoration {
   /// How much of the page's height it takes.
   final double share;
 
+  /// How much of the page's height lies under it, behind a keyboard.
+  final double under;
+
   @override
   BoxPainter createBoxPainter([VoidCallback? onChanged]) =>
       _FootFadePainter(this);
 
   @override
   bool operator ==(Object other) =>
-      other is OneFootFade && other.ground == ground && other.share == share;
+      other is OneFootFade &&
+      other.ground == ground &&
+      other.share == share &&
+      other.under == under;
 
   @override
-  int get hashCode => Object.hash(ground, share);
+  int get hashCode => Object.hash(ground, share, under);
 }
 
 class _FootFadePainter extends BoxPainter {
@@ -216,7 +222,13 @@ class _FootFadePainter extends BoxPainter {
   void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) =>
       onePaintRows(canvas, offset & configuration.size!, [
         for (final (i, much) in const [0.0, 0.1, 0.38, 0.78, 0.95].indexed)
-          (i / 4, _thin(fade.ground.at(1 - fade.share * (1 - i / 4)), much)),
+          (
+            i / 4,
+            _thin(
+              fade.ground.at(1 - fade.under - fade.share * (1 - i / 4)),
+              much,
+            ),
+          ),
       ]);
 }
 
@@ -229,6 +241,12 @@ OneFace oneCardFace(OnePart part) => OneFace(
   smooth: OneFace.running,
   lift: part.ground == OneGroundKind.glow ? OneLift.slight : OneLift.none,
 );
+
+/// The room a field keeps round the line being typed on as the page scrolls to
+/// it: clear of what floats at the page's foot. Not exported.
+EdgeInsets oneRoomRoundLine(BuildContext context) =>
+    const EdgeInsets.all(20) +
+    EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom);
 
 /// Says that the parts in [child] stand at the foot of a page, over it: a button
 /// is large there, and one that [isAlone] has a shadow. Not exported.
