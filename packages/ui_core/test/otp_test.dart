@@ -126,6 +126,57 @@ void main() {
     expect(done, ['123456', '123459']);
   });
 
+  testWidgets('digits of another script are held as 0 to 9 and shown in the '
+      "reader's", (tester) async {
+    final done = <String>[];
+    Widget app(Locale locale, {RawOtpController? code}) => harness(
+      Localizations(
+        locale: locale,
+        delegates: const [
+          RawWidgetsLocalizations.delegate,
+          DefaultWidgetsLocalizations.delegate,
+        ],
+        child: Center(
+          child: RawOtpField(
+            key: ValueKey((locale, code)),
+            controller: code,
+            length: 4,
+            slotBuilder: _slot,
+            onCompleted: done.add,
+          ),
+        ),
+      ),
+    );
+    final input = find.byType(EditableText);
+    await tester.pumpWidget(app(const Locale('ar')));
+    await tester.enterText(input, '٤٢');
+    await tester.pump();
+    expect(_shown(), '٤٢');
+    // Persian's, and 0 to 9 between them.
+    await tester.enterText(input, '٤٢-۷5');
+    await tester.pump();
+    expect(_shown(), '٤٢٧٥');
+    expect(done, ['4275']);
+    await tester.pumpWidget(app(const Locale('en')));
+    await tester.enterText(input, '٤٢٧٥');
+    await tester.pump();
+    expect(_shown(), '4275');
+
+    // A code with letters stands as it is; one that takes any character keeps
+    // each as typed.
+    final letters = RawOtpController(length: 4, allowed: RegExp('[A-Z0-9]'));
+    addTearDown(letters.dispose);
+    await tester.pumpWidget(app(const Locale('ar'), code: letters));
+    await tester.enterText(input, 'A٤b7');
+    await tester.pump();
+    expect(letters.value, 'A47');
+    expect(_shown(), 'A47');
+    final any = RawOtpController(length: 4, allowed: RegExp(r'\S'))
+      ..fill('٤ 2');
+    addTearDown(any.dispose);
+    expect(any.value, '٤2');
+  });
+
   testWidgets('a paste fills every box, cut to length, separators dropped', (
     tester,
   ) async {

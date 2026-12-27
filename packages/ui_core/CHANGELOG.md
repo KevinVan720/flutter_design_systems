@@ -11,6 +11,8 @@
 
 - `RawSlideToConfirm`: the mouse's hand is closed from the press on, not from the middle of the drag, and stays closed
   where it runs ahead of the knob.
+- `RawOtpField` takes a code typed or pasted in another script's digits (٤٢٧٥): it was dropped. The code is 0 to 9 for
+  the app, and its boxes show the reader's digits.
 
 ## 3.16.0
 
