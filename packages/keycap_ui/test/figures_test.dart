@@ -14,6 +14,7 @@ void main() {
     ),
     loadFonts: keycapLoadFonts,
     parts: {
+      'one-time code': () => const KeycapOtpField(semanticLabel: 'Code'),
       'line chart': () => const KeycapLineChart(
         labels: ['Mon', 'Tue', 'Wed'],
         series: [
