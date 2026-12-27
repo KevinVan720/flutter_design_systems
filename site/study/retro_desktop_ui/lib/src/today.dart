@@ -320,24 +320,30 @@ class _PlanRow extends StatelessWidget {
   }
 }
 
-/// A task's box, checked once it is done.
+/// A task's box, checked once it is done: the look's own, which the row presses.
 class _Tick extends StatelessWidget {
   const _Tick(this.done);
 
   final bool done;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.desk.colors;
-    return Container(
-      width: 20,
-      height: 20,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: c.paper,
-        border: Border.all(color: c.outline),
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: ExcludeFocus(
+      child: IgnorePointer(
+        child: SizedBox.square(
+          dimension: 20,
+          child: OverflowBox(
+            maxWidth: double.infinity,
+            maxHeight: double.infinity,
+            alignment: AlignmentDirectional.centerStart,
+            child: RetroDesktopCheckbox(
+              value: done,
+              onChanged: (_) {},
+              semanticLabel: '',
+            ),
+          ),
+        ),
       ),
-      child: done ? Icon(LucideIcons.check, size: 16, color: c.text) : null,
-    );
-  }
+    ),
+  );
 }
