@@ -309,6 +309,7 @@ class StreamlineTextField extends StatelessWidget {
     this.maxLines = 1,
     this.minLines,
     this.maxLength,
+    this.suggestion,
     this.inputFormatters,
     this.autofillHints = const <String>[],
     this.leading,
@@ -375,6 +376,13 @@ class StreamlineTextField extends StatelessWidget {
 
   /// The most characters it takes.
   final int? maxLength;
+
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small key beside it takes it.
+  /// Null: none.
+  final String? suggestion;
 
   /// Formatters run on every change.
   final List<TextInputFormatter>? inputFormatters;
@@ -443,6 +451,11 @@ class StreamlineTextField extends StatelessWidget {
         maxLines: maxLines,
         minLines: minLines,
         maxLength: maxLength,
+        suggestion: suggestion,
+        suggestionStyle: TextStyle(
+          color: Color.lerp(c.inkSoft, c.dial, c.isLight ? 0.22 : 0.3),
+        ),
+        suggestionButtonBuilder: (context, take) => _TakeKey(take: take),
         inputFormatters: inputFormatters,
         autofillHints: autofillHints,
         style: style,
@@ -512,8 +525,11 @@ class StreamlineTextField extends StatelessWidget {
                             context,
                             RawTextFieldHint(
                               field: field,
+                              // Suggested words stand where the hint would.
                               hint: Text(
-                                field.hintText ?? '',
+                                field.suggested == null
+                                    ? field.hintText ?? ''
+                                    : '',
                                 style: TextStyle(color: c.inkSoft),
                                 strutStyle: StrutStyle.fromTextStyle(
                                   field.style ?? style,
@@ -540,6 +556,80 @@ class StreamlineTextField extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+// What takes the suggested words, behind them: the Tab key's cap, or on a phone
+// a small catalin key with an arrow.
+class _TakeKey extends StatefulWidget {
+  const _TakeKey({required this.take});
+
+  final VoidCallback take;
+
+  @override
+  State<_TakeKey> createState() => _TakeKeyState();
+}
+
+class _TakeKeyState extends State<_TakeKey> {
+  bool _down = false;
+
+  void _press(bool down) => setState(() => _down = down);
+
+  @override
+  Widget build(BuildContext context) {
+    final m = Metal.of(context);
+    final touch = switch (RawPlatformScope.of(context)) {
+      TargetPlatform.iOS || TargetPlatform.android => true,
+      _ => false,
+    };
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => _press(true),
+        onTapUp: (_) => _press(false),
+        onTapCancel: () => _press(false),
+        onTap: widget.take,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 8),
+          child: SizedBox(
+            // No taller than a line of the text.
+            height: 21,
+            width: touch ? 38 : null,
+            child: MetalPart(
+              states: {if (_down) WidgetState.pressed},
+              paint: (c, s, v) =>
+                  m.catalin(c, m.seat(c, rr(Offset.zero & s, 6)), m.neutral, v),
+              travel: (v) => v.press,
+              child: Center(
+                widthFactor: touch ? null : 1,
+                child: touch
+                    ? KeyIcon(
+                        size: 13,
+                        most: 13,
+                        color: m.colors.onNeutral,
+                        child: m.theme.glyphs.build(context, RawGlyph.forward),
+                      )
+                    : MediaQuery.withNoTextScaling(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Text(
+                            'Tab',
+                            style: m.theme.textTheme.small.copyWith(
+                              color: m.colors.onNeutral,
+                              fontSize: 11,
+                              height: 1.1,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

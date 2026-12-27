@@ -122,6 +122,7 @@ class StreamlineMenuItem extends StatelessWidget {
   const StreamlineMenuItem({
     super.key,
     required this.label,
+    this.labelWidget,
     required this.states,
     this.highlighted = false,
     this.chosen = false,
@@ -133,6 +134,9 @@ class StreamlineMenuItem extends StatelessWidget {
 
   /// Its words.
   final String label;
+
+  /// Its words as a widget, in place of [label]; the row grows with it.
+  final Widget? labelWidget;
 
   /// Its states, from its control.
   final Set<WidgetState> states;
@@ -163,8 +167,16 @@ class StreamlineMenuItem extends StatelessWidget {
     final off = states.contains(WidgetState.disabled);
     final ink = off ? c.inkSoft : (destructive ? c.error : c.ink);
     final keys = shortcut;
-    return SizedBox(
-      height: menuRowHeight,
+    final words = theme.textTheme.body.copyWith(
+      color: ink,
+      fontWeight: chosen ? FontWeight.w600 : FontWeight.w400,
+    );
+    final given = labelWidget;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: menuRowHeight,
+        maxHeight: given == null ? menuRowHeight : double.infinity,
+      ),
       child: MetalPart(
         // The lamp is the highlight: focus and the pointer both bring it,
         // never both at once.
@@ -178,22 +190,24 @@ class StreamlineMenuItem extends StatelessWidget {
         paint: (cv, s, v) =>
             m.flush(cv, rr(Offset.zero & s, theme.shapes.row), v, lamp: v.on),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: given == null ? 0 : 5,
+          ),
           child: IconTheme.merge(
             data: IconThemeData(color: ink, size: 18),
             child: Row(
               children: [
                 if (icon != null) ...[icon!, const Gap(10)],
                 Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.body.copyWith(
-                      color: ink,
-                      fontWeight: chosen ? FontWeight.w600 : FontWeight.w400,
-                    ),
-                  ),
+                  child: given == null
+                      ? Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: words,
+                        )
+                      : DefaultTextStyle.merge(style: words, child: given),
                 ),
                 if (keys != null) ...[
                   const Gap(16),
@@ -391,6 +405,7 @@ class StreamlineMenuEntry {
   /// An action named [label].
   const StreamlineMenuEntry({
     required this.label,
+    this.labelWidget,
     this.onPressed,
     this.icon,
     this.shortcut,
@@ -401,6 +416,7 @@ class StreamlineMenuEntry {
   /// A line between groups of entries.
   const StreamlineMenuEntry.divider()
     : label = '',
+      labelWidget = null,
       onPressed = null,
       icon = null,
       shortcut = null,
@@ -410,6 +426,10 @@ class StreamlineMenuEntry {
 
   /// Its words.
   final String label;
+
+  /// Its words as a widget, such as a [StreamlineSwap] that changes while the
+  /// menu is open; a screen reader hears [label].
+  final Widget? labelWidget;
 
   /// Called when chosen; null turns it off.
   final VoidCallback? onPressed;
@@ -434,6 +454,7 @@ class StreamlineMenuEntry {
       ? const RawMenuEntry.divider()
       : RawMenuEntry(
           label: label,
+          labelWidget: labelWidget,
           leading: icon,
           onPressed: onPressed,
           shortcut: shortcut,
@@ -647,6 +668,7 @@ class _RulePainter extends CustomPainter {
 Widget _row(RawMenuEntry entry, Set<WidgetState> states) => _Highlit(
   builder: (context, lit) => StreamlineMenuItem(
     label: entry.label,
+    labelWidget: entry.labelWidget,
     states: {
       ...states,
       if (entry.onPressed == null && entry.children == null)

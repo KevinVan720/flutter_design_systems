@@ -1,3 +1,20 @@
+## 5.4.0
+
+### Added
+
+- `StreamlineSlideToConfirm` and `StreamlineHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
+  take its time and may fail: the part shows both.
+- `StreamlineMentions` round a text field: people after @, commands after /, each one piece of the text.
+- `StreamlineThumbnail` and `showStreamlineImageViewer`: a picture opens out of its small one, to turn, zoom and pull
+  away.
+- `StreamlineBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `suggestion` on `StreamlineTextField`: how the text could go on, quieter than what is typed.
+- `StreamlineDataTable.detailBuilder`: rows that open.
+- `StreamlineMeter.parts`: a meter of several parts, each its own pane of glass, picked by a pointer, a tap or the arrow
+  keys.
+- `StreamlineMenuEntry.labelWidget`: an entry's words as a widget, such as a `StreamlineSwap` that changes while the menu
+  is open.
+
 ## 5.3.0
 
 ### Added
