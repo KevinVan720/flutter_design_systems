@@ -1091,7 +1091,11 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
     // The well is at least its height and grows with larger text; the sign
     // and figure stand on its centre line by alignment, which at the
     // figure's own size is the source's 12 under the top.
-    final well = ConstrainedBox(
+    // The figure's line answers a tap anywhere in the well: a stepper's, which
+    // is no wider than its figure, across all of it.
+    Widget inWell(Widget line) =>
+        widget.centered ? line : FrostedFieldLineBox(child: line);
+    Widget well = ConstrainedBox(
       constraints: layers.constraintsOr(
         small
             ? FrostedChromeMetrics.amountWellSmall
@@ -1115,9 +1119,8 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
         ),
         // heightFactor: given room to spare (a dialog, a tile with a
         // ceiling) the well keeps its own height rather than filling it.
-        // The figure's line answers a tap anywhere in the well.
-        child: FrostedFieldLineBox(
-          child: Align(
+        child: inWell(
+          Align(
             alignment: AlignmentDirectional.centerStart,
             heightFactor: 1,
             // The sign before the figure, and the figure typed left to right,
@@ -1139,6 +1142,7 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
         ),
       ),
     );
+    if (widget.centered) well = FrostedFieldLineBox(across: true, child: well);
     if (!widget.showLabel &&
         fw.helperPlainText == null &&
         widget.helper == null) {
