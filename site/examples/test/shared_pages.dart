@@ -11,6 +11,7 @@ const sharedPages = {
   'minimal',
   'neumorphism',
   'northern_lights',
+  'polariscope',
   'spectrum',
   'terminal',
 };

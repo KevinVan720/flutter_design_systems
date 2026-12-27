@@ -15,8 +15,8 @@ final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
 
 /// Flutter's own two and Liquid Glass have a bar of their own, and so have Ant
 /// Design, Backlit, Hologram, Neumorphism, Northern Lights and Spectrum, whose
-/// bar stands under the page, and Nothing: there it floats with the button
-/// beside it, and the two leave together.
+/// bar stands under the page, and Nothing and Polariscope: there it floats with
+/// the button beside it, and the two leave together.
 const ownBar = {
   'ant',
   'backlit',
@@ -27,6 +27,7 @@ const ownBar = {
   'neumorphism',
   'northern_lights',
   'nothing',
+  'polariscope',
   'spectrum',
 };
 
