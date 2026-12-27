@@ -247,10 +247,17 @@ class _SideRow extends StatelessWidget {
         style: const PolariscopeStyle(
           minimumSize: WidgetStatePropertyAll(Size(0, 40)),
           padding: WidgetStatePropertyAll(
-            EdgeInsets.symmetric(horizontal: 13, vertical: 4),
+            EdgeInsets.symmetric(horizontal: 15, vertical: 4),
           ),
         ),
-        leading: SizedBox(width: 28, child: Center(child: mark)),
+        // Every sign and face begins under the app's name.
+        leading: SizedBox(
+          width: 28,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: mark,
+          ),
+        ),
         title: Text(
           label,
           semanticsLabel: [

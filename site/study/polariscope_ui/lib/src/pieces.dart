@@ -185,7 +185,11 @@ class _Line extends StatelessWidget {
               : Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 8,
-                  children: [?trailing, if (act != null) const StintRowSpace()],
+                  children: [
+                    // In a narrow row its words take a second line.
+                    if (trailing != null) Flexible(child: trailing!),
+                    if (act != null) const StintRowSpace(),
+                  ],
                 ),
           selected: selected,
           onTap: onPressed,
