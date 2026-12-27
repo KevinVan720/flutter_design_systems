@@ -8,6 +8,9 @@
   fetched a font for them.
 - A screen reader comes to the button of an `ExpressiveFabMenu` with a scrim inside an `ExpressiveTour`, or inside
   anything else that puts something over its page. It passed it by.
+- An `ExpressiveTable` leaves out no cell that is a widget: a screen reader hears it under its column's name, a button in
+  it can be reached, and on a narrow page all of them show. There only the first one did.
+- A screen reader hears a row of a narrow `ExpressiveTable` once. It heard it twice.
 
 ## 5.5.0
 
