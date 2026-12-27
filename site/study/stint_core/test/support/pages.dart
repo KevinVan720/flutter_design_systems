@@ -148,7 +148,8 @@ void checkPages({
         row(first).centerRight - const Offset(14, 0),
       );
       await tester.pump(kLongPressTimeout);
-      final step = row(third).center.dy - row(second).center.dy;
+      // A little past the middle of the next.
+      final step = row(third).center.dy - row(second).center.dy + 4;
       for (var i = 0; i < 8; i++) {
         await drag.moveBy(Offset(0, step / 8));
         await tester.pump(const Duration(milliseconds: 16));
@@ -320,14 +321,16 @@ void checkPages({
         (w.assignee, ['Maya Reed', 'Sam Okafor']),
         (w.labels, [w.labelName(Label.review)]),
       ]) {
+        var opened = false;
         for (final option in options) {
-          // A phone has them in a field that opens.
+          // A phone may have them in a field that opens.
           if (control(option).evaluate().isEmpty) {
             await press(tester, starting(field));
+            opened = width == phone;
           }
           await press(tester, option);
         }
-        if (width == phone) await escape(tester);
+        if (opened) await escape(tester);
       }
       // A wide window's change the tasks as they go.
       width == phone ? await press(tester, w.apply) : await escape(tester);
