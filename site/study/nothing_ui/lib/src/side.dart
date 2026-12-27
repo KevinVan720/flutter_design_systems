@@ -3,8 +3,27 @@ part of '../stint_nothing.dart';
 /// Everything there is to open, beside the page of a wide window: the places,
 /// the projects and the chats, each with what is new in it. At the foot stands
 /// what runs, on every page but Today, and Maya.
-class _SideList extends StatelessWidget {
+class _SideList extends StatefulWidget {
   const _SideList();
+
+  @override
+  State<_SideList> createState() => _SideListState();
+}
+
+class _SideListState extends State<_SideList> {
+  /// The row of what is open.
+  _SideRowState? open;
+
+  /// How high the list is.
+  double? height;
+
+  /// What stands under the list comes and goes, and the open row stays in sight.
+  bool _measured(ScrollMetricsNotification list) {
+    final next = list.metrics.viewportDimension;
+    if (height != next && (open?.mounted ?? false)) open!.show();
+    height = next;
+    return false;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,75 +78,88 @@ class _SideList extends StatelessWidget {
               child: _SearchPill(key: host.commandSpot),
             ),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 8, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 2,
-                  children: [
-                    for (final place in const [
-                      Place.today,
-                      Place.tasks,
-                      Place.time,
-                    ])
-                      _SideRow(
-                        w.nameOf(place),
-                        sign: kit.sign(signOfPlace(place)),
-                        isOpen: c.place == place,
-                        count: place == Place.today ? needs : 0,
-                        counted: w.questionCount(needs),
-                        onPressed: () => host.go(place),
-                      ),
-                    heading(w.projects),
-                    for (final project in c.projects)
-                      _SideRow(
-                        c.projectName(project.id),
-                        sign: NothingIcon(_projectIcon(context, project.id)),
-                        isOpen:
-                            c.place == Place.projects &&
-                            c.openedProject == project.id,
-                        count: crew.roomOf(project.id).unread,
-                        counted: w.unreadCount(crew.roomOf(project.id).unread),
-                        onPressed: () => host.openRoom(project.id),
-                      ),
-                    _SideRow(
-                      w.allProjects,
-                      sign: kit.sign(StudioSign.projects),
-                      isOpen:
-                          c.place == Place.projects && c.openedProject == null,
-                      onPressed: () => host.go(Place.projects),
-                    ),
-                    heading(w.nameOf(Place.chats)),
-                    NothingAnimatedRows<Talk>(
-                      items: crew.chats,
-                      keyOf: (talk) => talk.id,
+              child: NotificationListener<ScrollMetricsNotification>(
+                onNotification: _measured,
+                child: _FadesUnder(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 8, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 2,
-                      itemBuilder: (context, talk) {
-                        final agent = switch (talk.only) {
-                          final who? => agentOf(who),
-                          null => null,
-                        };
-                        return _SideRow(
-                          agent?.name ?? crew.titleOf(talk),
-                          sign: TalkFace(talk, size: 28),
+                      children: [
+                        for (final place in const [
+                          Place.today,
+                          Place.tasks,
+                          Place.time,
+                        ])
+                          _SideRow(
+                            w.nameOf(place),
+                            sign: kit.sign(signOfPlace(place)),
+                            isOpen: c.place == place,
+                            count: place == Place.today ? needs : 0,
+                            counted: w.questionCount(needs),
+                            onPressed: () => host.go(place),
+                          ),
+                        heading(w.projects),
+                        for (final project in c.projects)
+                          _SideRow(
+                            c.projectName(project.id),
+                            sign: NothingIcon(
+                              _projectIcon(context, project.id),
+                            ),
+                            isOpen:
+                                c.place == Place.projects &&
+                                c.openedProject == project.id,
+                            count: crew.roomOf(project.id).unread,
+                            counted: w.unreadCount(
+                              crew.roomOf(project.id).unread,
+                            ),
+                            onPressed: () => host.openRoom(project.id),
+                          ),
+                        _SideRow(
+                          w.allProjects,
+                          sign: kit.sign(StudioSign.projects),
                           isOpen:
-                              c.place == Place.chats && c.openedChat == talk.id,
-                          count: talk.unread,
-                          counted: w.unreadCount(talk.unread),
-                          state: agent == null ? null : crew.stateOf(agent.id),
-                          onPressed: () => host.openTalk(talk.id),
-                        );
-                      },
+                              c.place == Place.projects &&
+                              c.openedProject == null,
+                          onPressed: () => host.go(Place.projects),
+                        ),
+                        heading(w.nameOf(Place.chats)),
+                        NothingAnimatedRows<Talk>(
+                          items: crew.chats,
+                          keyOf: (talk) => talk.id,
+                          spacing: 2,
+                          itemBuilder: (context, talk) {
+                            final agent = switch (talk.only) {
+                              final who? => agentOf(who),
+                              null => null,
+                            };
+                            return _SideRow(
+                              agent?.name ?? crew.titleOf(talk),
+                              sign: TalkFace(talk, size: 28),
+                              isOpen:
+                                  c.place == Place.chats &&
+                                  c.openedChat == talk.id,
+                              count: talk.unread,
+                              counted: w.unreadCount(talk.unread),
+                              state: agent == null
+                                  ? null
+                                  : crew.stateOf(agent.id),
+                              onPressed: () => host.openTalk(talk.id),
+                            );
+                          },
+                        ),
+                        if (c.place == Place.chats &&
+                            (c.openedChat == null || c.openedChat == 'new'))
+                          _SideRow(
+                            w.newChat,
+                            sign: kit.sign(StudioSign.write),
+                            isOpen: true,
+                            onPressed: host.newChat,
+                          ),
+                      ],
                     ),
-                    if (c.place == Place.chats &&
-                        (c.openedChat == null || c.openedChat == 'new'))
-                      _SideRow(
-                        w.newChat,
-                        sign: kit.sign(StudioSign.write),
-                        isOpen: true,
-                        onPressed: host.newChat,
-                      ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -157,7 +189,7 @@ class _SideList extends StatelessWidget {
 
 /// One of them: its sign, its name, and at the end what an agent is at and how
 /// much is new.
-class _SideRow extends StatelessWidget {
+class _SideRow extends StatefulWidget {
   const _SideRow(
     this.label, {
     required this.sign,
@@ -185,7 +217,42 @@ class _SideRow extends StatelessWidget {
   final RawWorkState? state;
 
   @override
+  State<_SideRow> createState() => _SideRowState();
+}
+
+class _SideRowState extends State<_SideRow> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isOpen) show();
+  }
+
+  @override
+  void didUpdateWidget(_SideRow old) {
+    super.didUpdateWidget(old);
+    if (widget.isOpen && !old.isOpen) show();
+  }
+
+  /// Brings the row whole into sight, with the list's own room round it.
+  void show() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted || !widget.isOpen) return;
+    context.findAncestorStateOfType<_SideListState>()?.open = this;
+    final row = context.findRenderObject()! as RenderBox;
+    row.showOnScreen(rect: (Offset.zero & row.size).inflate(16));
+  });
+
+  @override
   Widget build(BuildContext context) {
+    final _SideRow(
+      :label,
+      :sign,
+      :isOpen,
+      :onPressed,
+      :said,
+      :count,
+      :counted,
+      :state,
+    ) = widget;
     final asks = state == RawWorkState.needsYou || state == RawWorkState.paused;
     final marked = asks || state == RawWorkState.working;
     return NothingListTile(

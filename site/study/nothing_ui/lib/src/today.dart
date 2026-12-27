@@ -173,11 +173,12 @@ class _TimerTask extends StatelessWidget {
     );
 
     return _Square(
+      tight: context.isPhone,
       head: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Over(active ? w.runningTimer : w.stoppedTimer),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
             shown == null ? w.noTimerTasks : w.text(shown.title),
             maxLines: 3,

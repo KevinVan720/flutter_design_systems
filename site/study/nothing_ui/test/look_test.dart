@@ -57,6 +57,62 @@ void main() {
     }
   });
 
+  testWidgets('on a phone the dial is as high as the card beside it', (
+    tester,
+  ) async {
+    for (final lang in ['en', 'es', 'zh', 'ar']) {
+      await studio.open(tester, 'page=today&lang=$lang', width: 402);
+      final words = StintWords(StintLanguage.values.byName(lang));
+      final dial = tester.getRect(find.byType(NothingGauge).first);
+      final round = tester.getRect(
+        find
+            .ancestor(
+              of: find.byType(NothingGauge).first,
+              matching: find.byType(NothingCard),
+            )
+            .first,
+      );
+      final task = tester.getRect(
+        find
+            .ancestor(
+              of: find.bySemanticsLabel(words.switchTask),
+              matching: find.byType(NothingCard),
+            )
+            .first,
+      );
+      expect(dial.width, dial.height, reason: lang);
+      expect(round.top, moreOrLessEquals(task.top, epsilon: .5), reason: lang);
+      expect(
+        round.bottom,
+        moreOrLessEquals(task.bottom, epsilon: .5),
+        reason: lang,
+      );
+    }
+  });
+
+  testWidgets('the open row of the side list stands whole in sight', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=chat&id=new', width: 1440, height: 900);
+    final row = tester.getRect(
+      find
+          .ancestor(
+            of: find.text(w.newChat).first,
+            matching: find.byType(NothingListTile),
+          )
+          .first,
+    );
+    final list = tester.getRect(
+      find
+          .ancestor(
+            of: find.text(w.newChat).first,
+            matching: find.byType(SingleChildScrollView),
+          )
+          .first,
+    );
+    expect(row.bottom, lessThanOrEqualTo(list.bottom - 15));
+  });
+
   testWidgets('a glyph plays while its agent works, and rests with it', (
     tester,
   ) async {

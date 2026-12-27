@@ -66,6 +66,7 @@ class _Square extends StatelessWidget {
     required this.foot,
     this.label,
     this.onPressed,
+    this.tight = false,
   });
 
   final Widget head, foot;
@@ -73,6 +74,10 @@ class _Square extends StatelessWidget {
   /// What a screen reader hears for all of it; its own words when null.
   final String? label;
   final VoidCallback? onPressed;
+
+  /// With less room round what is on it, for the most that a phone's square can
+  /// hold.
+  final bool tight;
 
   @override
   Widget build(BuildContext context) => NothingCard(
@@ -82,13 +87,18 @@ class _Square extends StatelessWidget {
       borderRadius: WidgetStatePropertyAll(
         BorderRadius.circular(context.look.corners.dialog),
       ),
+      padding: tight
+          ? const WidgetStatePropertyAll(
+              EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+            )
+          : null,
     ),
     child: ExcludeSemantics(
       excluding: label != null,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
+        spacing: tight ? 6 : 12,
         children: [head, foot],
       ),
     ),
