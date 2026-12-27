@@ -103,29 +103,32 @@ class _Live extends StatelessWidget {
   }
 }
 
-/// Somebody's level: the meter moves while they are at work ([on]) and lies
-/// still when they are not.
-class _Level extends StatelessWidget {
-  const _Level({required this.who, required this.on, this.thickness = 10});
+/// How much of [whole] is done, along a long bar: what has run past it stands
+/// in red. Only what is counted has one; that somebody works, [_Bars] say.
+class _Share extends StatelessWidget {
+  const _Share(
+    this.done,
+    this.whole, {
+    this.thickness = 10,
+    this.segments = 20,
+  });
 
-  final String who;
-  final bool on;
+  final int done, whole;
   final double thickness;
+  final int segments;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: _Live(
-      on: on,
-      builder: (context, seconds) => StudioMeter(
-        level: on ? _loudness(seconds, _seedOf(who)) : 0,
-        thickness: thickness,
-        segments: 20,
-      ),
+    child: StudioMeter(
+      level: (done / math.max(1, whole)).clamp(0, 1),
+      clip: done > whole ? whole / done : 2,
+      thickness: thickness,
+      segments: segments,
     ),
   );
 }
 
-/// The same in a small place: four bars that move while an agent works.
+/// That somebody is at work: four bars that move while they are.
 class _Bars extends StatelessWidget {
   const _Bars({required this.who, required this.size, this.label});
 

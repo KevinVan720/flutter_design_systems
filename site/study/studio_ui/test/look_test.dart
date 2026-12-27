@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart';
 import 'package:stint_studio/design/theme.dart';
 import 'package:stint_studio/stint_studio.dart';
 import 'package:studio_ui/studio_ui.dart' show StudioMeter, studioLoadFonts;
@@ -9,8 +10,8 @@ import 'package:studio_ui/studio_ui.dart' show StudioMeter, studioLoadFonts;
 import '../../stint_core/test/support/screen.dart';
 
 // What is Studio's own on the pages: the running task on the transport, the
-// day's tasks as tracks on one scale, a level for everybody at work, and the
-// styles it can wear.
+// day's tasks as tracks on one scale, bars that move for everybody at work, and
+// the styles it can wear.
 void main() {
   const w = StintWords();
   final studio = StudioTester(
@@ -68,18 +69,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('everybody at work has a level that moves, or lies still', (
+  testWidgets('everybody at work has bars that move; a long bar is a share', (
     tester,
   ) async {
     await studio.open(tester, 'page=today', width: 1440, height: 1600);
-    final section = tester.getRect(find.text(w.atWorkNow.toUpperCase()));
-    final levels = [
-      for (final meter in find.byType(StudioMeter).evaluate())
-        if (tester.getRect(find.byWidget(meter.widget)).top > section.bottom)
-          meter,
-    ];
-    // Maya, four teammates, and the agents that are at something.
-    expect(levels.length, greaterThanOrEqualTo(6));
+    final crew = tester.element(find.text(w.atWorkNow.toUpperCase())).crew;
+    final head = tester.getRect(find.text(w.atWorkNow.toUpperCase()));
+    Iterable<Element> below(bool Function(Widget widget) test) =>
+        find.byWidgetPredicate(test).evaluate().where((e) {
+          final at = tester.getRect(find.byWidget(e.widget));
+          return at.top > head.bottom && at.left > head.left;
+        });
+    final bars = below(
+      (v) => v is CustomPaint && '${v.painter.runtimeType}' == '_BarsPainter',
+    );
+    expect(bars, hasLength(crew.atWork.length));
+    // Only what is counted has a long bar: an agent's items, Maya's timer.
+    expect(
+      below((v) => v is StudioMeter)
+          .map((e) => (e.widget as StudioMeter).level),
+      [
+        1,
+        for (final now in crew.atWork)
+          if (now.of case final of?) now.done! / of,
+      ],
+    );
   });
 
   testWidgets('Enter sends what is written to an agent', (tester) async {

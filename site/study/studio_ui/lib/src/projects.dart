@@ -103,13 +103,11 @@ class _ProjectTrack extends StatelessWidget {
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );
-    final meter = ExcludeSemantics(
-      child: StudioMeter(
-        level: (used / plan.budget).clamp(0, 1),
-        clip: over ? plan.budget / used : 2,
-        thickness: wide ? 14 : 10,
-        segments: wide ? 28 : 24,
-      ),
+    final meter = _Share(
+      used,
+      plan.budget,
+      thickness: wide ? 14 : 10,
+      segments: wide ? 28 : 24,
     );
     final stage = plan.delivered
         ? w.shortDate(plan.end)

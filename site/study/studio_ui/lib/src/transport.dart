@@ -89,7 +89,8 @@ class _Console extends StatelessWidget {
   }
 }
 
-/// The task that runs: what it is, how long, its level, and the keys to stop it
+/// The task that runs: what it is, how long and how much of its estimate that
+/// is, and the keys to stop it
 /// and to go on with another. [tall] is a phone's, which has the page's width to
 /// itself.
 class _Transport extends StatelessWidget {
@@ -184,6 +185,14 @@ class _Transport extends StatelessWidget {
         style: type.caption.copyWith(color: quiet),
       ),
     );
+    final share = minutely((now) {
+      final spent = c.estimateAt(now);
+      return _Share(
+        active ? spent?.spent ?? 0 : 0,
+        spent?.estimate ?? 1,
+        thickness: 12,
+      );
+    });
     final stop = (
       active ? w.stopTimer : w.startTimer,
       active ? LucideIcons.square : LucideIcons.play,
@@ -224,7 +233,7 @@ class _Transport extends StatelessWidget {
                   const SizedBox(height: 6),
                   clock,
                   const SizedBox(height: 8),
-                  _Level(who: 'maya', on: active, thickness: 12),
+                  share,
                 ],
               ),
             ),
@@ -271,11 +280,7 @@ class _Transport extends StatelessWidget {
                           children: [name, facts],
                         ),
                       ),
-                      if (room >= 760)
-                        SizedBox(
-                          width: 168,
-                          child: _Level(who: 'maya', on: active, thickness: 12),
-                        ),
+                      if (room >= 760) SizedBox(width: 168, child: share),
                       clock,
                     ],
                   ),

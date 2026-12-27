@@ -376,8 +376,8 @@ class _CheckKey extends StatelessWidget {
   }
 }
 
-/// Everybody at work, people and agents on one desk, each with a level that
-/// moves; a press opens what they are at.
+/// Everybody at work, people and agents on one desk, each with four bars that
+/// move; a press opens what they are at.
 class _AtWork extends StatelessWidget {
   const _AtWork();
 
@@ -404,11 +404,20 @@ class _AtWork extends StatelessWidget {
                       .firstOrNull;
                   // Deleted, it has no row to leave with.
                   if (task == null) return const SizedBox.shrink();
-                  final level = _Level(
-                    who: now.who,
-                    on: true,
-                    thickness: wide ? 10 : 8,
-                  );
+                  // Counted work has its share in a long bar: an agent's items,
+                  // and Maya's timer over its estimate.
+                  final share = switch (now) {
+                    AtWork(:final done?, :final of?) => (done, of),
+                    AtWork(who: 'maya') => switch (c.estimateAt(crew.now)) {
+                      final spent? => (spent.spent, spent.estimate),
+                      null => null,
+                    },
+                    _ => null,
+                  };
+                  final bar = share == null
+                      ? null
+                      : _Share(share.$1, share.$2, thickness: wide ? 10 : 8);
+                  final active = _Bars(who: now.who, size: 18);
                   final since = ValueListenableBuilder(
                     valueListenable: crew.seconds,
                     builder: (context, _, _) => Text(
@@ -434,30 +443,26 @@ class _AtWork extends StatelessWidget {
                           ].join(w.dot),
                           style: text.quiet,
                         ),
-                        if (!wide)
+                        if (!wide && bar != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 6),
-                            child: level,
+                            child: bar,
                           ),
                       ],
                     ),
-                    trailing: wide
-                        ? Row(
-                            spacing: StudioSpacing.medium,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(width: 132, child: level),
-                              SizedBox(
-                                width: MediaQuery.textScalerOf(context)
-                                    .scale(52),
-                                child: since,
-                              ),
-                            ],
-                          )
-                        : SizedBox(
-                            width: MediaQuery.textScalerOf(context).scale(52),
-                            child: since,
-                          ),
+                    trailing: Row(
+                      spacing: StudioSpacing.medium,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (wide && bar != null)
+                          SizedBox(width: 132, child: bar),
+                        active,
+                        SizedBox(
+                          width: MediaQuery.textScalerOf(context).scale(52),
+                          child: since,
+                        ),
+                      ],
+                    ),
                     onPressed: () => context.host.open(task),
                   );
                 },
