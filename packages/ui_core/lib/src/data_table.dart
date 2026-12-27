@@ -850,7 +850,7 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
             SizeTransition(
               sizeFactor: region.animation,
               alignment: Alignment.topCenter,
-              child: detail,
+              child: SizedBox(width: double.infinity, child: detail),
             );
         return switch (widget.viewportWidth) {
           null => inside,

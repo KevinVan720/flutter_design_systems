@@ -973,9 +973,12 @@ class _Tests {
         await tester.pump();
         await tester.pumpAndSettle();
         expect(find.text(inside), findsOneWidget);
+        final words = tester.getRect(find.text(inside));
+        expect(words.top, greaterThan(name.bottom));
         expect(
-          tester.getTopLeft(find.text(inside)).dy,
-          greaterThan(name.bottom),
+          rtl ? table.right - words.right : words.left - table.left,
+          lessThan(table.width / 4),
+          reason: 'a few words stand at the row’s start, not in its middle',
         );
         expect(
           tester.getTopLeft(find.text('Cover').first).dy,
