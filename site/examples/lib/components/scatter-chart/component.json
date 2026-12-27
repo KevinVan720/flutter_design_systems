@@ -3,6 +3,11 @@
   "group": "Charts",
   "title": "Scatter chart",
   "previewHeight": 330,
+  "lookPreviewHeights": {
+    "spectrum": {
+      "phonePreviewHeight": 370
+    }
+  },
   "examples": {
     "compare-pets": "Compare pets' age and weight"
   }
