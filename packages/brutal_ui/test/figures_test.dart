@@ -14,6 +14,7 @@ void main() {
     ),
     loadFonts: brutalLoadFonts,
     parts: {
+      'one-time code': () => const BrutalCodeField(labelText: 'Code'),
       'line chart': () => const BrutalLineChart(
         labels: ['Mon', 'Tue', 'Wed'],
         series: [
