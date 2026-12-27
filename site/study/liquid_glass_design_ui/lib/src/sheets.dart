@@ -17,10 +17,13 @@ Future<T?> _raise<T>(BuildContext context, {required String title, required List
     Navigator.of(context, rootNavigator: true).push(_SheetRoute<T>(title: title, builder: builder));
 
 class _SheetRoute<T> extends PopupRoute<T> {
-  _SheetRoute({required this.title, required this.builder});
+  _SheetRoute({required this.title, required this.builder, this.leave});
 
   final String title;
   final List<Widget> Function(BuildContext context) builder;
+
+  /// Asked in place of closing, where something could be lost.
+  final VoidCallback? leave;
 
   @override
   Color? get barrierColor => null;
@@ -32,15 +35,16 @@ class _SheetRoute<T> extends PopupRoute<T> {
   Duration get transitionDuration => const Duration(milliseconds: 500);
 
   @override
-  Widget buildPage(BuildContext context, Animation<double> animation, _) => _Sheet(animation: animation, title: title, builder: builder);
+  Widget buildPage(BuildContext context, Animation<double> animation, _) => _Sheet(animation: animation, title: title, leave: leave, builder: builder);
 }
 
 /// A sheet while its route is there: it comes up as that comes and goes down as it goes.
 class _Sheet extends StatefulWidget {
-  const _Sheet({required this.animation, required this.title, required this.builder});
+  const _Sheet({required this.animation, required this.title, this.leave, required this.builder});
 
   final Animation<double> animation;
   final String title;
+  final VoidCallback? leave;
   final List<Widget> Function(BuildContext context) builder;
 
   @override
@@ -73,7 +77,7 @@ class _SheetState extends State<_Sheet> {
       onOpenChanged: (open) {
         // Not once more while it goes already: that would close the page under it. And at once, without asking: the sheet itself holds back a
         // question, and would ask again.
-        if (!open && widget.animation.status.isForwardOrCompleted) Navigator.pop(context);
+        if (!open && widget.animation.status.isForwardOrCompleted) widget.leave != null ? widget.leave!() : Navigator.pop(context);
       },
       card: _mac(context) ? const Size(440, 640) : const Size(580, 660),
       grouped: true,
@@ -140,13 +144,41 @@ class _SheetState extends State<_Sheet> {
                 ? null
                 : GlassButtonGroup(
                     tint: _Ink.accent(context),
-                    items: [GlassBarItem(icon: const Icon(CupertinoIcons.checkmark), semanticLabel: ways.main.$1, onPressed: ways.main.$2)],
+                    items: [GlassBarItem(icon: const Icon(CupertinoIcons.checkmark), semanticLabel: ways.main.$1, onPressed: ways.ready ? ways.main.$2 : null)],
                   ),
           ),
         ),
       );
     },
   );
+}
+
+/// A new task on its sheet: the sheet's cross and its tick are the ways out, and the tick wakes up with a title.
+class _NewTask extends StatelessWidget {
+  const _NewTask({required this.back, required this.create, required this.body});
+
+  final VoidCallback? back;
+
+  /// The button a page has for it at its foot.
+  final Widget? create;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    final host = context.workspace, w = context.words, create = this.create, draft = host.c.draft;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Ways(
+          other: (w.cancel, back ?? host.leaveNew),
+          main: (w.createTask, create is _Button ? create.onPressed ?? () {} : () {}),
+          ready: draft != null && w.text(draft.task.title).trim().isNotEmpty,
+        ),
+        body,
+      ],
+    );
+  }
 }
 
 /// Opens a menu of [choices] out of [anchor], for a button that isn't the menu's own.

@@ -94,8 +94,51 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   @override
   Future<void> open(Task task, {String? from}) => _into(() => super.open(task, from: from));
 
+  /// The sheet a new task is written on, over the place it was begun from.
+  Route<void>? _writing;
+
+  bool get _isNew => c.draft?.isNew ?? false;
+
   @override
-  Future<void> create({String? project}) => _into(() => super.create(project: project));
+  String? get openTask => _isNew ? null : super.openTask;
+
+  @override
+  Future<void> create({String? project}) async {
+    if (!await mayLeave() || !mounted) return;
+    final from = shown;
+    cameFrom = project;
+    c.newTask(project: project);
+    final id = c.draft!.task.id;
+    setState(() => _from = from == Place.tasks ? null : from);
+    final sheet = _SheetRoute<void>(title: w.newTask, leave: leaveNew, builder: (_) => [TaskPage(host: this, id: id)]);
+    _writing = sheet;
+    await Navigator.of(context, rootNavigator: true).push(sheet);
+    // Gone by itself, untouched.
+    if (mounted && _isNew && c.draft?.task.id == id) leaveTask();
+  }
+
+  /// Leaves a new task; one that says something asks first.
+  Future<void> leaveNew() async {
+    if (await mayLeave() && mounted) leaveTask();
+  }
+
+  /// The sheet goes with the new task, however that was kept or left.
+  void _follow() {
+    final sheet = _writing;
+    if (sheet == null || _isNew) return;
+    _writing = null;
+    if (sheet.isCurrent) {
+      sheet.navigator!.pop();
+    } else if (sheet.isActive) {
+      sheet.navigator!.removeRoute(sheet);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    c.addListener(_follow);
+  }
 
   @override
   void leaveTask() {
@@ -114,6 +157,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
 
   @override
   void dispose() {
+    c.removeListener(_follow);
     toTop.dispose();
     super.dispose();
   }
@@ -140,7 +184,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                   : !opened
                   ? _Foot.roomOf(context) - MediaQuery.paddingOf(context).bottom + 8
                   // A task has no field at its foot, a talk has.
-                  : c.draft != null
+                  : openTask != null
                   ? 16
                   : 110),
             child: KeyedSubtree(
@@ -151,11 +195,11 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                 child: StintPane.body(
                   policy: GlassTraversalPolicy(),
                   child: !context.isPhone
-                      ? _place(c.place)
+                      ? _place(_isNew ? shown : c.place)
                       : PlaceThatOpens(
                           host: this,
                           navigator: _over,
-                          opened: () => _from == null ? null : c.draft?.task.id,
+                          opened: () => _from == null ? null : openTask,
                           close: leaveTask,
                           list: () => _place(shown),
                           page: (id, _) => StintPane.detail(child: TaskPage(host: this, id: id)),

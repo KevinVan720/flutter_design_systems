@@ -102,7 +102,11 @@ class _GlassKit extends StudioKit {
     bool scroll = true,
     Widget? footer,
     required Widget body,
-  }) => _Page(title: title, back: back, acts: acts, scroll: scroll, fills: body is _TalkFrame, footer: footer, body: body);
+  }) => Builder(
+    builder: (context) => _SheetBar.maybeOf(context) != null
+        ? _NewTask(back: back, create: footer, body: body)
+        : _Page(title: title, back: back, acts: acts, scroll: scroll, fills: body is _TalkFrame, footer: footer, body: body),
+  );
 
   @override
   Widget talkPage(
@@ -295,6 +299,10 @@ class _GlassKit extends StudioKit {
 
   @override
   Widget ways(BuildContext context, {required (String, VoidCallback) other, required (String, VoidCallback) main}) => _Ways(other: other, main: main);
+
+  /// A form's tick sleeps until the form can be kept.
+  @override
+  Widget until(Widget ways, {required bool ready}) => ways is _Ways ? _Ways(other: ways.other, main: ways.main, ready: ready) : ways;
 
   @override
   Widget unfolds(BuildContext context, String label, {required bool open, required VoidCallback onPressed}) => _Fold(label, open: open, onPressed: onPressed);

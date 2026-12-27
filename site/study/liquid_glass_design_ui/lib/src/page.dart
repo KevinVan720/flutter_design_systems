@@ -43,9 +43,11 @@ class _Page extends StatefulWidget {
   const _Page({
     required this.title,
     this.facts,
+    this.lead,
     this.mark,
     this.back,
     this.acts = const [],
+    this.spot,
     this.views,
     this.scroll = true,
     this.fills = false,
@@ -58,11 +60,17 @@ class _Page extends StatefulWidget {
 
   /// Words and a picture that go with the title.
   final String? facts;
+
+  /// One quiet line right under the title, on its edge.
+  final String? lead;
   final Widget? mark;
   final VoidCallback? back;
 
   /// What can be done, at the bar's end.
   final List<Widget> acts;
+
+  /// Where the keys that a place shares with the others stand.
+  final GlobalKey? spot;
 
   /// The page's views, which stay over it.
   final StudioViews? views;
@@ -117,7 +125,13 @@ class _PageState extends State<_Page> {
     final page = widget, media = MediaQuery.of(context), safe = media.padding, keys = media.viewInsets.bottom;
     final phone = context.isPhone, tabs = phone && page.back == null, sides = _sides(context);
     final bar = GlassNavigationBar.topOf(context) + GlassBarPlace.top.height;
-    final top = bar + (page.views == null ? 10 : _Page.viewsHigh + 20);
+    final top =
+        bar +
+        (page.views != null
+            ? _Page.viewsHigh + 20
+            : page.lead != null
+            ? 0
+            : 10);
     final foot = keys > 0
         ? keys
         : tabs
@@ -136,7 +150,19 @@ class _PageState extends State<_Page> {
           SingleChildScrollView(
             controller: _scroll,
             padding: EdgeInsets.fromLTRB(sides.left, top, sides.right, (keys > 0 ? 0 : foot) + _footerHigh + 24),
-            child: page.body,
+            child: switch (page.lead) {
+              final lead? => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: Text(lead, style: context.kit.text(context).quiet),
+                  ),
+                  page.body,
+                ],
+              ),
+              null => page.body,
+            },
           ),
         ),
       );
@@ -184,23 +210,14 @@ class _PageState extends State<_Page> {
 
   Widget _bar(BuildContext context, {required bool large}) {
     final page = widget;
-    // Keys with a sign alone that stand beside each other share one glass.
-    final acts = <Widget>[];
-    var together = <_SignKey>[];
-    void group() {
-      if (together.isNotEmpty) acts.add(GlassButtonGroup(items: [for (final key in together) key.item(context)]));
-      together = [];
-    }
-
-    for (final act in page.acts) {
-      if (act is _SignKey) {
-        together.add(act);
-      } else {
-        group();
-        acts.add(act);
-      }
-    }
-    group();
+    // The keys share one glass, search the last of them in every place; what isn't a sign stands beside it.
+    bool finds(Widget act) => act is _SignKey && act.sign == CupertinoIcons.search;
+    final search = page.acts.where(finds).firstOrNull ?? (page.back == null ? context.host.searchAct : null);
+    final keys = [...page.acts.where((act) => !finds(act)), ?search].whereType<_OnBar>();
+    final acts = <Widget>[
+      if (keys.isNotEmpty) GlassButtonGroup(key: page.spot, items: [for (final key in keys) key.item(context)]),
+      ...page.acts.where((act) => act is! _OnBar),
+    ];
     return _InBar(
       child: GlassNavigationBar(
         title: Text(page.title),

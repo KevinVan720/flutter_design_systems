@@ -149,8 +149,13 @@ class _Disc extends StatelessWidget {
   );
 }
 
+/// What stands on a bar's glass, together with the keys beside it.
+abstract interface class _OnBar {
+  GlassBarItem item(BuildContext context);
+}
+
 /// A sign for its words: on the bar a key of its glass, on a page plain, in the accent.
-class _SignKey extends StatelessWidget {
+class _SignKey extends StatelessWidget implements _OnBar {
   const _SignKey(this.sign, {required this.label, required this.onPressed, this.badge, this.small = false});
 
   final Object sign;
@@ -162,6 +167,7 @@ class _SignKey extends StatelessWidget {
   IconData get _icon => sign is IconData ? sign as IconData : _signs[sign]!;
 
   /// It as one of the keys on a bar's glass.
+  @override
   GlassBarItem item(BuildContext context) => GlassBarItem(
     icon: switch (badge) {
       (final count, final said) when count > 0 => GlassBadge(count: count, semanticLabel: said, child: Icon(_icon)),

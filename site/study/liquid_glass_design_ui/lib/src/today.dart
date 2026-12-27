@@ -7,11 +7,10 @@ extension _Today on _WorkspaceState {
     final phone = context.isPhone;
     return _Page(
       title: w.today,
+      spot: commandSpot,
+      // The day in one quiet line under the title.
+      lead: phone ? w.dayHeading(studyToday) : null,
       acts: [
-        KeyedSubtree(
-          key: commandSpot,
-          child: _InBar(child: searchAct!),
-        ),
         _New(beginnings),
         if (phone)
           GlassAvatar(
@@ -27,7 +26,7 @@ extension _Today on _WorkspaceState {
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _greeting(context),
+            if (!phone) _greeting(context),
             NeedsYou(spot: needsSpot),
             if (putOff > 0)
               GlassListSection(
@@ -71,21 +70,20 @@ extension _Today on _WorkspaceState {
 }
 
 /// New: its menu comes out of the key's own glass.
-class _New extends StatelessWidget {
+class _New extends StatelessWidget implements _OnBar {
   const _New(this.beginnings);
 
   final List<({StudioSign sign, String short, String name, Future<void> Function() act})> beginnings;
 
   @override
-  Widget build(BuildContext context) => GlassButtonGroup(
-    items: [
-      GlassBarItem.menu(
-        icon: const Icon(CupertinoIcons.plus),
-        semanticLabel: context.words.startNew,
-        menu: [for (final one in beginnings) GlassMenuItem(label: one.short, icon: ExcludeSemantics(child: Icon(_signs[one.sign])), onSelected: one.act)],
-      ),
-    ],
+  GlassBarItem item(BuildContext context) => GlassBarItem.menu(
+    icon: const Icon(CupertinoIcons.plus),
+    semanticLabel: context.words.startNew,
+    menu: [for (final one in beginnings) GlassMenuItem(label: one.short, icon: ExcludeSemantics(child: Icon(_signs[one.sign])), onSelected: one.act)],
   );
+
+  @override
+  Widget build(BuildContext context) => GlassButtonGroup(items: [item(context)]);
 }
 
 /// The day's plan in Maya's order: a press checks a task off, its grabber moves it.

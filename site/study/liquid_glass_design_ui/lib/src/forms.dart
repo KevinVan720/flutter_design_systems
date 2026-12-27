@@ -353,9 +353,12 @@ class _Dates extends StatelessWidget implements _Bleeds {
 /// The two ways out of a form. On a sheet they are its bar's: the cross at its start and the tinted check at its end; what doesn't merely
 /// close it stands under the form.
 class _Ways extends StatefulWidget {
-  const _Ways({required this.other, required this.main});
+  const _Ways({required this.other, required this.main, this.ready = true});
 
   final (String, VoidCallback) other, main;
+
+  /// Whether the main one is awake: until then the form lacks what it can't do without.
+  final bool ready;
 
   @override
   State<_Ways> createState() => _WaysState();
@@ -375,7 +378,7 @@ class _WaysState extends State<_Ways> {
           runSpacing: 8,
           children: [
             kit.button(context, widget.other.$1, widget.other.$2),
-            kit.button(context, widget.main.$1, widget.main.$2, act: StudioAct.main),
+            kit.button(context, widget.main.$1, widget.ready ? widget.main.$2 : null, act: StudioAct.main),
           ],
         ),
       );
