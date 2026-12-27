@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
 import 'form_field.dart' show RawInputDecorator;
+import 'internal/key_owner.dart';
 import 'internal/range_cursor.dart';
 import 'localizations.dart';
 import 'value_handle.dart';
@@ -277,6 +278,7 @@ class _RawColorAreaState extends State<RawColorArea> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (isShortcutHeld) return KeyEventResult.ignored;
     final step =
         widget.step * (HardwareKeyboard.instance.isShiftPressed ? 10 : 1);
     final v = _c.value;

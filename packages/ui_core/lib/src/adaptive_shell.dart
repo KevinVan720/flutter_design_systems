@@ -17,6 +17,7 @@ import 'package:flutter/widgets.dart';
 
 import 'above_keyboard.dart';
 import 'internal/kept_clear.dart';
+import 'internal/key_owner.dart';
 import 'internal/panes.dart';
 import 'internal/roving_focus.dart';
 import 'list_detail.dart' show RawListDetail;
@@ -1134,6 +1135,7 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
   }
 
   KeyEventResult _key(int i, KeyEvent event, RawNavigationMode mode) {
+    if (isShortcutHeld) return KeyEventResult.ignored;
     final to = RovingFocus.target(
       event,
       from: i,

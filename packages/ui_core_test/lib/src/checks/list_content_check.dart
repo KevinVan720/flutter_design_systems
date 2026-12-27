@@ -70,6 +70,18 @@ class DesignListContentCheck {
   static const _rows = 30;
   static const _rowHeight = 48.0;
 
+  // How far below its end each list builds rows ahead. Said here, as Flutter's
+  // own changes: 250 pixels, and from 3.52 a share of the list's height, with
+  // which a high list builds all thirty.
+  static const _ahead = 250.0;
+
+  static ListView _list(List<Widget> rows, {bool shrinkWrap = false}) =>
+      ListView(
+        shrinkWrap: shrinkWrap,
+        scrollCacheExtent: const ScrollCacheExtent.pixels(_ahead),
+        children: rows,
+      );
+
   /// Opens the overlay with each list and gives what it found.
   Future<DesignReport> check(WidgetTester tester) async {
     final found = <String>[];
@@ -119,11 +131,11 @@ class DesignListContentCheck {
   // is made of its rows.
   List<(String, bool, Widget Function(List<Widget> rows))> _contents() => [
     if (limitsHeight) ...[
-      ('a ListView', true, (rows) => ListView(children: rows)),
+      ('a ListView', true, _list),
       (
         'a ListView in a fixed width',
         true,
-        (rows) => SizedBox(width: 240, child: ListView(children: rows)),
+        (rows) => SizedBox(width: 240, child: _list(rows)),
       ),
       (
         'a Column with an Expanded ListView',
@@ -131,7 +143,7 @@ class DesignListContentCheck {
         (rows) => Column(
           children: [
             const Text('Head'),
-            Expanded(child: ListView(children: rows)),
+            Expanded(child: _list(rows)),
           ],
         ),
       ),
@@ -144,14 +156,14 @@ class DesignListContentCheck {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Text('Head'),
-          Flexible(child: ListView(shrinkWrap: true, children: rows)),
+          Flexible(child: _list(rows, shrinkWrap: true)),
         ],
       ),
     ),
     (
       'a ListView that shrinks to its rows',
       limitsHeight,
-      (rows) => ListView(shrinkWrap: true, children: rows),
+      (rows) => _list(rows, shrinkWrap: true),
     ),
   ];
 
@@ -179,8 +191,7 @@ class DesignListContentCheck {
     if (!builds) return const [];
     final shows = (screen.height / _rowHeight).ceil();
     // The rows a screen holds, and those a list keeps ready below them.
-    final ready = (RenderAbstractViewport.defaultCacheExtent / _rowHeight)
-        .ceil();
+    final ready = (_ahead / _rowHeight).ceil();
     return [
       if (built.length > shows + ready)
         'builds ${built.length} rows where a screen holds $shows',

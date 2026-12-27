@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/key_owner.dart';
 import 'localizations.dart';
 import 'value_handle.dart';
 
@@ -238,7 +239,8 @@ class _RawSplitViewState extends State<RawSplitView> {
           },
           onKeyEvent: (node, event) {
             if (event is! KeyDownEvent ||
-                event.logicalKey != LogicalKeyboardKey.enter) {
+                event.logicalKey != LogicalKeyboardKey.enter ||
+                isShortcutHeld) {
               return KeyEventResult.ignored;
             }
             final back = _restore;

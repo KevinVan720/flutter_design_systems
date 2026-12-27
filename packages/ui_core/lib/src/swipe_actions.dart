@@ -16,6 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'haptics.dart';
+import 'internal/key_owner.dart';
 import 'internal/row_actions.dart';
 import 'motion.dart';
 import 'pressable.dart';
@@ -638,7 +639,9 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
       x.abs() > _rest(x > 0);
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    if (event is! KeyDownEvent || isShortcutHeld) {
+      return KeyEventResult.ignored;
+    }
     final key = event.logicalKey;
     final toStart = _rtl
         ? LogicalKeyboardKey.arrowRight

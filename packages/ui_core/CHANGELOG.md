@@ -2,21 +2,43 @@
 
 ### Fixed
 
+- `RawDateField` and `RawTimeField`: what is typed is the date or the time the app gets. 06/20/2026 over 15 March 2025
+  was 15 June, and 6:30 PM over 9:45 was 6:45: the separator typed after a part that had gone on by itself went on once
+  more. It belongs to the part before now, and so does a Tab. 29 February and 31 March can be typed over any date, a day
+  the month lacks is its last day, and the app no longer hears of a month 0, or of an hour 0 on a 12-hour clock. A
+  12-hour clock takes 18:30 and 00:30 too. A whole word for AM or PM is read as one: Greek's AM ended as PM.
+- `RawDateField` and `RawTimeField`: a date or a time pasted from a phone's keyboard fills every part, or none where it
+  is in another order. A pasted 6/20/2026 filled the month over and over.
+- `RawDateField`: no error shows, and none is said, while the year is half typed. Going to another window on a computer
+  no longer ends it: the year was 20 then.
+- `RawDateTimeField`: typing goes on from the year to the hour, and a Backspace in an empty hour back to the year.
+- `RawDateField` and `RawTimeField` in a list: scrolled out of sight while typing, they keep the focus, the keyboard and
+  what is typed.
 - `RawSideSheetRoute` and `RawBottomSheetRoute`: a sheet that Back or the app closes while a finger holds it goes. It
   came back and covered the page, with no way to close it, or a fast finger closed the page below as well. A route that
   opens over a held sheet or a pulled picture (`RawImageViewerRoute`) stays; the finger closed it.
 - `RawPopover`, and with it every menu, select and hover card: it goes when its button gets hidden, on another tab of
   the app or behind a `Visibility`. It stayed over the app for good, and with `consumeOutsideTaps` it took every tap.
-- `RawContextMenu` and `RawPopover` (a hover card too): the arrow keys move the caret of a text field in the area of the
-  menu or in the anchor, and what is round it hears them. They moved nothing, also while the menu was closed.
-- On Android, a swipe back closes an open menu, popover, select, combobox or tag input list, and the page stays. The swipe
-  starts with a press at the side of the screen, which closed the menu, and the page went after it, or the app. A menu
-  closes at the same moment as before.
+- On Android, a swipe back closes an open menu, popover, select, combobox or tag input list, and the page stays. The
+  swipe starts with a press at the side of the screen, which closed the menu, and the page went after it, or the app. A
+  menu closes at the same moment as before.
 - `RawCombobox` and `RawTagInput`: Back closes what stands in the place of the list too, the words of `emptyBuilder` or
   of a search under way. It closed the page.
-- In a page's list with a `PageStorageKey`, a list in a `RawPopover` or a `RawSelect` opens at its top. It opened at the
-  place the page's list stood at. Under a `RawCombobox` or a `RawTagInput` whose first options can't be chosen, the list
-  no longer hides those.
+- In a list with a `PageStorageKey`, what scrolls inside starts at its own place, not where that list stands. A list in
+  a `RawPopover` or a `RawSelect` opened far down. `RawPicker` showed another row than its value, and `RawCarousel`
+  started at its last slide. So did a scrolling `RawTabBar`, a `RawTabBarView`, a `RawCodeBlock` and a `RawBoard`. Under
+  a `RawCombobox` or a `RawTagInput` whose first options can't be chosen, those were out of sight. A `RawCarousel` with
+  such a key of its own comes back to its slide, and its details and its controller say so.
+- Alt, Control or Cmd with an arrow or a letter goes on to the app and the browser: Alt and the left arrow go back while
+  `RawSlider`, `RawRangeSlider`, `RawRating`, `RawDialPicker`, `RawRulerPicker`, `RawSplitView`, `RawPicker`,
+  `RawNumberField`, `RawCalendarDatePicker`, a part of a color picker, a chart, `RawPartsMeter`, `RawTree`,
+  `RawCarousel`, `RawSwipeActions`, `RawTagInput`, `RawDataTable`, `RawSlideToConfirm` or an open list of `RawSelect`
+  has the focus. They took the arrow, and a wheel Cmd+K for the letter K. So did `RawMenuBar`, `RawScrollArea`, and the
+  bar and the rail of `RawAdaptiveShell`.
+- `RawContextMenu` and `RawPopover` (a hover card too): the arrow keys move the caret of a text field in the area of the
+  menu or in the anchor, and what is round it hears them. They moved nothing, also while the menu was closed.
+- `RawTree`: the arrows, Home, End and the space bar are a text field's own where one in a row has the focus (a file's
+  new name). They moved through the rows, closed one or selected it.
 
 ## 3.17.0
 

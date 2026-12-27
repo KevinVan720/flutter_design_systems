@@ -24,6 +24,7 @@ import 'internal/announce.dart';
 import 'internal/browser_menu.dart';
 import 'internal/dates.dart';
 import 'internal/focus_semantics.dart';
+import 'internal/key_owner.dart';
 import 'localizations.dart';
 import 'pressable.dart';
 import 'tap_target.dart';
@@ -729,6 +730,7 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (isShortcutHeld) return KeyEventResult.ignored;
     // The keys are the grid's while it holds the focus itself: on a part
     // inside it (a header's arrow) they are that part's, and move no day
     // out of sight, as Material's day grid leaves its header's keys alone.
