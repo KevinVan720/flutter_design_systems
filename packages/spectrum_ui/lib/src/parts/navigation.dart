@@ -9,6 +9,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'badge.dart';
 import 'common.dart';
+import 'opening.dart';
+import 'tooltip.dart';
 
 /// Where the places of a [SpectrumScaffold] stand: at the page's foot, or in a
 /// column beside it, as icons or with their names.
@@ -191,7 +193,14 @@ class SpectrumScaffold extends StatelessWidget {
             header: header,
             footer: footer,
             safe: true,
-            child: details.group(_stack(details.destinations)),
+            child: details.group(
+              _stack([
+                for (final (index, place) in details.destinations.indexed)
+                  details.mode == RawNavigationMode.rail
+                      ? _named(destinations[index], place)
+                      : place,
+              ]),
+            ),
           );
     if (branches case final pages?) {
       return RawAdaptiveShell.branches(
@@ -528,21 +537,27 @@ class SpectrumSideNavigation extends StatelessWidget {
         footer: footer,
         child: _stack([
           for (final (index, destination) in destinations.indexed)
-            RawButton(
-              onPressed: change == null ? null : () => change(index),
-              selected: index == selectedIndex,
-              semanticSelected: index == selectedIndex,
-              semanticLabel: _spoken(destination),
-              excludeSemantics: true,
-              mouseCursor: SpectrumPart.cursor(layers, enabled: change != null),
-              builder: (context, states, _) => _Place(
-                destination: destination,
-                isOpen: index == selectedIndex,
-                states: states,
-                layers: layers,
-                mode: isCollapsed
-                    ? RawNavigationMode.rail
-                    : RawNavigationMode.sidebar,
+            (isCollapsed ? _named : _plain)(
+              destination,
+              RawButton(
+                onPressed: change == null ? null : () => change(index),
+                selected: index == selectedIndex,
+                semanticSelected: index == selectedIndex,
+                semanticLabel: _spoken(destination),
+                excludeSemantics: true,
+                mouseCursor: SpectrumPart.cursor(
+                  layers,
+                  enabled: change != null,
+                ),
+                builder: (context, states, _) => _Place(
+                  destination: destination,
+                  isOpen: index == selectedIndex,
+                  states: states,
+                  layers: layers,
+                  mode: isCollapsed
+                      ? RawNavigationMode.rail
+                      : RawNavigationMode.sidebar,
+                ),
               ),
             ),
         ]),
@@ -564,6 +579,17 @@ class SpectrumSideNavigation extends StatelessWidget {
       );
   }
 }
+
+// An icon alone says its name to a pointer that rests on it and to the keys; a
+// screen reader has it already.
+Widget _named(SpectrumDestination destination, Widget place) => SpectrumTooltip(
+  richMessage: Text(destination.label),
+  placement: SpectrumPlacement.end,
+  wait: const Duration(milliseconds: 500),
+  child: place,
+);
+
+Widget _plain(SpectrumDestination _, Widget place) => place;
 
 // One place: a tile in the bar, an icon or a row in the column.
 class _Place extends StatelessWidget {

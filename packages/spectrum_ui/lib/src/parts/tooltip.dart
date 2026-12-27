@@ -81,7 +81,7 @@ class SpectrumTooltip extends StatelessWidget {
         preferredExtent: 48,
       ),
       builder: (context, position) => RawTooltip(
-        semanticsTooltip: message ?? '',
+        semanticsTooltip: message,
         hoverDelay: wait,
         positionDelegate: position,
         tooltipBuilder: _build,
