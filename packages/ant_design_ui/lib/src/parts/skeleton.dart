@@ -404,8 +404,10 @@ class _Light extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final box = Offset.zero & size;
-    final paint = Paint()..color = low;
-    if (low != high) {
+    final paint = Paint();
+    if (low == high) {
+      paint.color = low;
+    } else {
       paint.shader =
           LinearGradient(
             colors: [low, high, low],
