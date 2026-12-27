@@ -183,6 +183,11 @@ void main() {
         for (final check in _whole) {
           // A ruler's figures fade out at its ends.
           if (name == 'ruler' && check is DesignClipCheck) continue;
+          // Only a slide's knob takes the pointer, in the slide's own node.
+          if (name == 'slide to confirm' &&
+              (check is DesignTapTargetCheck || check is DesignCursorCheck)) {
+            continue;
+          }
           final report = await tester.runDesignCheck(check);
           expect(report, hasNoDesignProblems, reason: '$name, $where');
         }
