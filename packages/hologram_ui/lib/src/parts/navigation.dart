@@ -137,14 +137,19 @@ class HologramDestination {
   const HologramDestination({
     required this.icon,
     required this.label,
+    this.semanticLabel,
     this.key,
   });
 
   /// Its glyph.
   final Widget icon;
 
-  /// Its name, also what a screen reader says.
+  /// Its name, also what a screen reader says unless [semanticLabel] is given.
   final String label;
+
+  /// What a screen reader says for it, where the icon says more than the name
+  /// does: "Today, 3 questions" for one with a badge.
+  final String? semanticLabel;
 
   /// A key for the place's own widget, to find it in a test or a tour.
   final Key? key;
@@ -314,7 +319,7 @@ List<Widget> _ownPlaces(
         onPressed: () => onSelected(i),
         selected: i == selectedIndex,
         semanticSelected: i == selectedIndex,
-        semanticLabel: d.label,
+        semanticLabel: d.semanticLabel ?? d.label,
         excludeSemantics: true,
         builder: (context, states, _) => face(d, states, i == selectedIndex),
       ),
@@ -856,7 +861,10 @@ class HologramScaffold extends StatelessWidget {
     final look = RawStyleOf([style, theme.scaffoldStyle], const {});
     final places = [
       for (final d in destinations)
-        RawNavigationDestination(label: d.label, icon: d.icon),
+        RawNavigationDestination(
+          label: d.semanticLabel ?? d.label,
+          icon: d.icon,
+        ),
     ];
     final cursor = hologramCursor([
       style,

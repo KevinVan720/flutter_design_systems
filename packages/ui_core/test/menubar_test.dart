@@ -385,4 +385,39 @@ void main() {
     );
     semantics.dispose();
   });
+
+  testWidgets('Enter held since it opened a menu runs none of its commands', (
+    tester,
+  ) async {
+    var deleted = 0;
+    await tester.pumpWidget(
+      harness(
+        RawMenuBar(
+          menus: [
+            RawMenuEntry(
+              label: 'File',
+              children: [
+                RawMenuEntry(label: 'Delete', onPressed: () => deleted++),
+              ],
+            ),
+          ],
+          itemBuilder: (context, entry, level, states) => Text(entry.label),
+          surfaceBuilder: (context, info, items) => Column(children: items),
+        ),
+      ),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 4; i++) {
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
+      await tester.pump(const Duration(milliseconds: 33));
+    }
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+    expect(find.text('Delete'), findsOneWidget);
+    expect(deleted, 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(deleted, 1);
+  });
 }

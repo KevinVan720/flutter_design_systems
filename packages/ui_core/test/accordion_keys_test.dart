@@ -6,6 +6,7 @@
 // Reduce Motion.
 import 'dart:ui' show Tristate;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -412,9 +413,13 @@ void main() {
     await tester.pumpWidget(harness(Center(child: _accordion())));
     final data = tester.getSemantics(find.text('Returns')).getSemanticsData();
     expect(data.flagsCollection.isHeader, isTrue);
-    expect(data.headingLevel, 0);
+    // TalkBack finds a heading by its level alone; elsewhere it has none.
+    expect(
+      data.headingLevel,
+      defaultTargetPlatform == TargetPlatform.android ? 2 : 0,
+    );
     handle.dispose();
-  });
+  }, variant: TargetPlatformVariant.all());
 
   testWidgets('one open, not collapsible: the open header offers no Collapse; '
       'the others offer Expand', (tester) async {

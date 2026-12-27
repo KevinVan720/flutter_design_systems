@@ -1,4 +1,4 @@
-import 'dart:ui' show Tristate;
+import 'dart:ui' show CheckedState, Tristate;
 
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/rendering.dart';
@@ -106,7 +106,7 @@ void checkPages({
         repository: kept,
       );
       final entries = kept.snapshot.entries.length;
-      expect(find.text('01:42:00'), findsOne);
+      expect(words(tester), contains(w.elapsedLabel('01:42:00')));
       final spent = read(kept, (c) => c.estimateAt(now))!;
       expect(
         words(tester),
@@ -114,7 +114,7 @@ void checkPages({
       );
       now = now.add(const Duration(seconds: 2));
       await settle(tester, 1000);
-      expect(find.text('01:42:02'), findsOne);
+      expect(words(tester), contains(w.elapsedLabel('01:42:02')));
       await press(tester, w.switchTask);
       final field = find.byType(EditableText).last;
       await tester.enterText(field, 'Edit the walking route');
@@ -157,9 +157,18 @@ void checkPages({
       await settle(tester);
       expect(plan().take(3).map((t) => t.id), [second.id, first.id, third.id]);
       expect(plan()[1].done, first.done, reason: 'a drag is not a press');
-      await press(tester, starting(w.text(second.title)));
+      // Its row in the plan: who is at work on it may be named on the page too.
+      final box = find.semantics.byPredicate((node) {
+        if (node.isMergedIntoParent) return false;
+        final data = node.getSemanticsData();
+        return data.flagsCollection.isChecked != CheckedState.none &&
+            data.label.startsWith(w.text(second.title));
+      }, describeMatch: (_) => 'the plan\'s ${w.text(second.title)}');
+      tester.semantics.tap(box);
+      await settle(tester);
       expect(plan().first.done, isTrue);
-      await press(tester, starting(w.text(second.title)));
+      tester.semantics.tap(box);
+      await settle(tester);
       expect(plan().first.done, isFalse);
     });
 
@@ -168,7 +177,7 @@ void checkPages({
     ) async {
       final kept = await studio.open(tester, 'page=time', width: width);
       final before = kept.snapshot.entries.length;
-      await press(tester, w.addEntry);
+      await begin(tester, w, w.addEntry, w.anEntry);
       await press(tester, w.addEntry);
       expect(words(tester), contains(w.noteError));
       expect(kept.snapshot.entries, hasLength(before));
@@ -320,14 +329,16 @@ void checkPages({
         (w.assignee, ['Maya Reed', 'Sam Okafor']),
         (w.labels, [w.labelName(Label.review)]),
       ]) {
+        var opened = false;
         for (final option in options) {
-          // A phone has them in a field that opens.
+          // A phone may have them in a field that opens.
           if (control(option).evaluate().isEmpty) {
             await press(tester, starting(field));
+            opened = true;
           }
           await press(tester, option);
         }
-        if (width == phone) await escape(tester);
+        if (opened) await escape(tester);
       }
       // A wide window's change the tasks as they go.
       width == phone ? await press(tester, w.apply) : await escape(tester);

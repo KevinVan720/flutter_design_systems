@@ -228,6 +228,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a narrow carousel of many slides keeps to its width', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        SizedBox(
+          width: 240,
+          child: PolariscopeCarousel(
+            itemCount: 12,
+            height: 160,
+            itemBuilder: (context, i) => Text('Slide $i'),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.bySemanticsLabel('Next page'));
+    await tester.pumpAndSettle();
+    expect(find.text('Slide 1'), findsOneWidget);
+  });
+
   testWidgets('page dots say which page is on', (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(

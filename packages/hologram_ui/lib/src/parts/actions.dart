@@ -11,6 +11,7 @@ import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'menu.dart';
+import 'whole_words.dart';
 
 /// A link: words in the light's colour that underline on hover, with no plane
 /// of their own; a press drives them harder (the light's core in dark mode, the
@@ -445,14 +446,16 @@ class _Part extends StatelessWidget {
                       ),
                       child: glyph,
                     )
-                  : HologramLabel(
-                      label: Text(label, textAlign: TextAlign.center),
-                      icon: glyph,
-                      color: ink,
-                      iconColor: look.iconColor,
-                      style: theme.textTheme.label.merge(look.textStyle),
-                      // Keys that share a narrow row wrap their words.
-                      maxLines: 3,
+                  // Keys that share a narrow row wrap between their words.
+                  : WholeWords(
+                      child: HologramLabel(
+                        label: Text(label, textAlign: TextAlign.center),
+                        icon: glyph,
+                        color: ink,
+                        iconColor: look.iconColor,
+                        style: theme.textTheme.label.merge(look.textStyle),
+                        maxLines: 3,
+                      ),
                     ),
             ),
           ),

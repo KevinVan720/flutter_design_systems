@@ -399,7 +399,9 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   bool _armed = false;
   // The size the drag began at.
   double _from = 1;
-  bool _popped = false;
+  // Popped or taken away: it is on its way out, or out, and a finger still on
+  // it moves it no more.
+  bool _gone = false;
   bool _disposed = false;
 
   bool get _snaps => snapSizes.isNotEmpty;
@@ -508,15 +510,21 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
 
   @override
   bool didPop(T? result) {
-    _popped = true;
     final popped = super.didPop(result);
-    _focus.giveBack();
+    if (popped) _focus.giveBack();
     return popped;
+  }
+
+  @override
+  void didComplete(T? result) {
+    _gone = true;
+    super.didComplete(result);
   }
 
   @override
   void dispose() {
     _disposed = true;
+    if (_dragging.value) stopGestureLater(navigator);
     final sheetController = this.sheetController;
     if (sheetController != null) {
       _size?.removeListener(sheetController._changed);
@@ -577,6 +585,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   // [dy]: logical pixels, down positive. Returns what it did not take.
   double _dragUpdate(double dy, {required bool stretch}) {
     if (!_dragging.value) return dy;
+    if (_gone) return 0;
     final c = controller!;
     final s = _size!;
     final unit = _unit;
@@ -630,12 +639,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
     if (_disposed || !_dragging.value) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_disposed || !_dragging.value) return;
-      if (_popped || !isActive) {
-        _dragging.value = false;
-        navigator?.didStopUserGesture();
-      } else {
-        _dragEnd(0);
-      }
+      _dragEnd(0);
     }, debugLabel: 'RawBottomSheetRoute.dragAbandon');
   }
 
@@ -648,6 +652,8 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
     if (!_dragging.value) return;
     _dragging.value = false;
     navigator?.didStopUserGesture();
+    // Closed under the finger (Back, the app): the pop took the finger away.
+    if (_gone) return;
     final c = controller!;
     final s = _size!.value;
     final unit = _unit;
@@ -673,11 +679,12 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
     } else {
       to = c.value < 0.5 ? null : _nearest(s);
     }
-    if (to == null) {
+    // Under a route that came over it meanwhile it stays: that one is on top.
+    if (to == null && isCurrent) {
       _dismiss(velocity, smallest);
       return;
     }
-    _settle(to, velocity, smallest, unit);
+    _settle(to ?? _min, velocity, smallest, unit);
   }
 
   void _settle(double to, double velocity, double smallest, double unit) {
@@ -711,7 +718,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
     requestClose(RawOpenChangeReason.drag).then((_) {
       _spring.carry = null;
       // Refused (a PopScope): back open.
-      if (!_popped && isActive) _settle(_min, 0, smallest, _unit);
+      if (!_gone && isActive) _settle(_min, 0, smallest, _unit);
     });
   }
 

@@ -152,6 +152,8 @@ typedef RawTourBarrierBuilder = Widget Function(
 ///   start and end follow the reading direction.
 /// - Moving from step to step glides the spotlight and the card; under
 ///   Reduce Motion they move at once.
+/// - It fades in and out. As it ends the screen takes pointers and the focus
+///   at once.
 /// - The barrier holds every pointer (the target's too, unless
 ///   [RawTourStep.targetInteractive]).
 ///
@@ -247,13 +249,27 @@ class RawTour extends StatefulWidget {
   }
 }
 
-class _RawTourState extends State<RawTour> {
+class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
   final OverlayPortalController _portal = OverlayPortalController();
+  // The tour fading in, and out as it ends.
+  late final AnimationController _seen;
+  // What shows, as it was built last: a tour that ends fades out as this.
+  Widget? _layers;
+  // From one step to the next: the spotlight and the card go over together.
+  late final AnimationController _way;
+  late final CurvedAnimation _along;
+  // Where each was as it set out, and where the card was last laid.
+  Rect? _holeFrom;
+  Offset? _cardFrom;
+  Offset? _cardAt;
   final FocusScopeNode _scope = FocusScopeNode(debugLabel: 'RawTour card');
   final GlobalKey _card = GlobalKey(debugLabel: 'RawTour card');
   FocusNode? _before;
   Rect? _target;
   bool _checking = false;
+  // The step has changed, and its target is not measured yet: all stands as it
+  // did.
+  bool _changes = false;
 
   int? get _step {
     final s = widget.step;
@@ -263,6 +279,19 @@ class _RawTourState extends State<RawTour> {
   @override
   void initState() {
     super.initState();
+    _way = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 250),
+      value: 1,
+    );
+    _along = CurvedAnimation(parent: _way, curve: Curves.easeInOut);
+    _seen =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 150),
+        )..addStatusListener((status) {
+          if (status.isDismissed && _step == null) _gone();
+        });
     if (_step != null) {
       SchedulerBinding.instance.addPostFrameCallback((_) => _opened(null));
     }
@@ -273,35 +302,77 @@ class _RawTourState extends State<RawTour> {
     super.didUpdateWidget(oldWidget);
     final old = oldWidget.step;
     if (widget.step != old) {
+      _changes = true;
       SchedulerBinding.instance.addPostFrameCallback((_) => _opened(old));
     }
   }
 
+  // In a hidden tab nothing moves: a tour that ends there would stay.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (TickerMode.valuesOf(context).enabled || !_seen.isAnimating) return;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _seen.value = _step == null ? 0 : 1;
+    });
+  }
+
   @override
   void dispose() {
+    _along.dispose();
+    _way.dispose();
+    _seen.dispose();
     _scope.dispose();
     super.dispose();
+  }
+
+  // The spotlight now: on its way to the target, or round it, wherever the
+  // target scrolls to.
+  Rect? get _hole {
+    final from = _holeFrom, to = _target;
+    return from == null || to == null ? to : Rect.lerp(from, to, _along.value);
+  }
+
+  // Whether the tour fades: not with motion off, nor in a hidden tab.
+  bool get _fades =>
+      RawMotionPolicy.of(context).mode != RawMotionMode.off &&
+      TickerMode.valuesOf(context).enabled;
+
+  // The tour has ended, and faded out.
+  void _gone() {
+    if (_portal.isShowing) _portal.hide();
+    _holeFrom = _target = _cardFrom = _cardAt = _layers = null;
   }
 
   // The step changed from [old]: open, move or close.
   void _opened(int? old) {
     if (!mounted) return;
+    _changes = false;
     final step = _step;
     if (step == null) {
-      if (_portal.isShowing) _portal.hide();
+      if (_fades && _portal.isShowing) {
+        _seen.reverse();
+      } else {
+        _seen.value = 0;
+        _gone();
+      }
       final before = _before;
       _before = null;
       if (before != null && before.context != null && before.canRequestFocus) {
         before.requestFocus();
       }
-      setState(() => _target = null);
       return;
     }
-    if (!_portal.isShowing) {
-      _before = FocusManager.instance.primaryFocus;
-      _portal.show();
-    }
+    final glides =
+        _portal.isShowing &&
+        RawMotionPolicy.of(context).mode == RawMotionMode.full;
+    _before ??= FocusManager.instance.primaryFocus;
+    if (!_portal.isShowing) _portal.show();
+    _fades ? _seen.forward() : _seen.value = 1;
+    _holeFrom = glides ? _hole : null;
+    _cardFrom = glides ? _cardAt : null;
     _target = _measure();
+    glides ? _way.forward(from: 0) : _way.value = 1;
     setState(() {});
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _step != step) return;
@@ -438,7 +509,7 @@ class _RawTourState extends State<RawTour> {
     SchedulerBinding.instance.addPostFrameCallback((_) {
       _checking = false;
       if (!mounted || _step == null) return;
-      final now = _measure();
+      final now = _changes ? _target : _measure();
       if (now != _target) setState(() => _target = now);
       _follow();
     });
@@ -459,15 +530,29 @@ class _RawTourState extends State<RawTour> {
     return KeyEventResult.handled;
   }
 
+  // The tour; ended, it fades out as it stood, and the page has the pointers,
+  // the focus and the screen reader back at once.
   Widget _overlay(BuildContext context) {
     final step = _step;
-    if (step == null) return const SizedBox.shrink();
+    if (step != null) _layers = _layersOf(context, step);
+    return IgnorePointer(
+      ignoring: step == null,
+      child: ExcludeSemantics(
+        excluding: step == null,
+        child: ExcludeFocus(
+          excluding: step == null,
+          child: FadeTransition(opacity: _seen, child: _layers),
+        ),
+      ),
+    );
+  }
+
+  Widget _layersOf(BuildContext context, int step) {
     _follow();
     final s = widget.steps[step];
     final count = widget.steps.length;
     final l = RawWidgetsLocalizations.of(context);
     final direction = Directionality.of(context);
-    final glide = RawMotionPolicy.of(context).mode == RawMotionMode.full;
     final target = _target;
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -492,25 +577,38 @@ class _RawTourState extends State<RawTour> {
           targetRect: target,
           side: side,
         );
-        Widget layers(Rect? hole) => Stack(
+        return Stack(
           children: [
             Positioned.fill(
-              child: _Barrier(
-                hole: s.targetInteractive ? hole : null,
-                child: ExcludeSemantics(
-                  child:
-                      widget.barrierBuilder?.call(context, hole, s.radius) ??
-                      RawTourBarrier(hole: hole, radius: s.radius),
-                ),
+              child: AnimatedBuilder(
+                animation: _along,
+                builder: (context, _) {
+                  final hole = _hole;
+                  return _Barrier(
+                    hole: s.targetInteractive ? hole : null,
+                    child: ExcludeSemantics(
+                      child:
+                          widget.barrierBuilder?.call(
+                            context,
+                            hole,
+                            s.radius,
+                          ) ??
+                          RawTourBarrier(hole: hole, radius: s.radius),
+                    ),
+                  );
+                },
               ),
             ),
             Positioned.fill(
               child: CustomSingleChildLayout(
                 delegate: _CardLayout(
-                  target: hole,
+                  target: target,
                   side: side,
                   placement: s.placement,
                   direction: direction,
+                  from: _changes ? _cardAt : _cardFrom,
+                  along: _changes ? kAlwaysDismissedAnimation : _along,
+                  onPlaced: (at) => _cardAt = at,
                 ),
                 child: FocusScope(
                   node: _scope,
@@ -533,13 +631,6 @@ class _RawTourState extends State<RawTour> {
               ),
             ),
           ],
-        );
-        if (target == null) return layers(null);
-        return TweenAnimationBuilder<Rect?>(
-          tween: RectTween(end: target),
-          duration: glide ? const Duration(milliseconds: 250) : Duration.zero,
-          curve: Curves.easeInOut,
-          builder: (context, hole, _) => layers(hole),
         );
       },
     );
@@ -595,7 +686,17 @@ class _CardLayout extends SingleChildLayoutDelegate {
     required this.side,
     required this.placement,
     required this.direction,
-  });
+    this.from,
+    this.along,
+    this.onPlaced,
+  }) : super(relayout: along);
+
+  /// Where the card sets out from as [along] runs; null: it is there.
+  final Offset? from;
+  final Animation<double>? along;
+
+  /// Told where the card is laid.
+  final ValueChanged<Offset>? onPlaced;
 
   final Rect? target;
   final RawPopoverSide? side;
@@ -616,6 +717,14 @@ class _CardLayout extends SingleChildLayoutDelegate {
 
   @override
   Offset getPositionForChild(Size size, Size child) {
+    final from = this.from;
+    final to = _placeOf(size, child);
+    final at = from == null ? to : Offset.lerp(from, to, along?.value ?? 1)!;
+    onPlaced?.call(at);
+    return at;
+  }
+
+  Offset _placeOf(Size size, Size child) {
     final m = placement.margin;
     double clampX(double x) =>
         x.clamp(m, math.max(m, size.width - child.width - m));
@@ -662,7 +771,9 @@ class _CardLayout extends SingleChildLayoutDelegate {
       old.target != target ||
       old.side != side ||
       old.placement != placement ||
-      old.direction != direction;
+      old.direction != direction ||
+      old.from != from ||
+      old.along != along;
 }
 
 // Holds every pointer but those inside [hole].

@@ -429,6 +429,9 @@ class _RawDisclosureState extends State<RawDisclosure>
     final control = Semantics(
       expanded: expanded,
       controlsNodes: expanded ? {_regionId} : null,
+      // TalkBack says whether it is open only where it can also change that.
+      onExpand: widget.enabled && !expanded ? _toggle : null,
+      onCollapse: widget.enabled && expanded && !kept ? _toggle : null,
       onTapHint: widget.enabled && !kept
           ? (expanded ? words.expandedIconTapHint : words.collapsedIconTapHint)
           : null,
@@ -752,19 +755,24 @@ class _RawAccordionState<T> extends State<RawAccordion<T>> {
 }
 
 // The arrows' move between an accordion's headers: enabled while one has
-// the focus, so a key pressed elsewhere in it (in an open region) goes on.
+// the focus, so a key pressed elsewhere in it (in an open region) goes on. A
+// group in an open region finds this one as the action that overrides its own
+// ([callingAction]), and keeps its own.
 class _HeaderMove extends Action<RawRovingFocusIntent> {
   _HeaderMove(this._accordion);
 
   final _RawAccordionState<Object?> _accordion;
 
-  @override
-  bool isEnabled(RawRovingFocusIntent intent) =>
-      _accordion.mounted && _accordion._focused() != null;
+  bool get _isOwn => _accordion.mounted && _accordion._focused() != null;
 
   @override
-  Object? invoke(RawRovingFocusIntent intent) =>
-      _accordion._moveFocus(intent.move);
+  bool isEnabled(RawRovingFocusIntent intent) =>
+      _isOwn || (callingAction?.isEnabled(intent) ?? false);
+
+  @override
+  Object? invoke(RawRovingFocusIntent intent) => _isOwn
+      ? _accordion._moveFocus(intent.move)
+      : callingAction?.invoke(intent);
 }
 
 // What an accordion's disclosures read of it.

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
 import 'faces.dart';
@@ -192,13 +193,37 @@ class SettingLine extends StatelessWidget {
     final kit = context.kit;
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: kit.down(52)),
-      child: Row(
-        spacing: kit.along(12),
-        children: [
-          Expanded(child: Text(name, style: kit.text(context).row)),
-          control,
-        ],
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        heightFactor: 1,
+        // Large controls would touch from one line to the next.
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            vertical: largeText(context) ? kit.down(8) : 0,
+          ),
+          child: NameAndControl(name, control),
+        ),
       ),
+    );
+  }
+}
+
+/// What is set, and what sets it at the row's end; under the name where large text
+/// leaves its words no room beside it.
+class NameAndControl extends StatelessWidget {
+  const NameAndControl(this.name, this.control, {super.key});
+
+  final String name;
+  final Widget control;
+
+  @override
+  Widget build(BuildContext context) {
+    final kit = context.kit;
+    return RawBesideOrUnder(
+      spacing: kit.along(12),
+      underSpacing: kit.down(8),
+      end: control,
+      child: Text(name, style: kit.text(context).row),
     );
   }
 }

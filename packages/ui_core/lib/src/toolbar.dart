@@ -582,7 +582,13 @@ class _RawToolbarOverflowState extends State<RawToolbarOverflow> {
       onLaidOut: _laidOut,
       children: [
         for (final (i, child) in children.indexed)
-          ExcludeFocus(excluding: !stands(i), child: child),
+          ExcludeFocus(
+            // A child is known by its own key, so it keeps its state as one
+            // comes or goes before it.
+            key: child.key == null ? null : ValueKey<Key>(child.key!),
+            excluding: !stands(i),
+            child: child,
+          ),
         Focus(
           focusNode: _more,
           canRequestFocus: false,
@@ -646,6 +652,15 @@ class _OverflowLine extends MultiChildRenderObjectWidget {
 }
 
 class _OverflowParentData extends ContainerBoxParentData<RenderBox> {}
+
+// What a layout of the line finds: which children it keeps, whether the
+// overflow control stands, and where those that stand go.
+typedef _LaidLine = ({
+  Size size,
+  List<bool> kept,
+  bool folded,
+  List<(RenderBox, Offset)> placed,
+});
 
 class _RenderOverflowLine extends RenderBox
     with
@@ -810,9 +825,16 @@ class _RenderOverflowLine extends RenderBox
     return stand;
   }
 
-  Size _layout(BoxConstraints constraints, {required bool dry}) {
+  _LaidLine _lay(BoxConstraints constraints, {required bool dry}) {
     final children = getChildrenAsList();
-    if (children.isEmpty) return constraints.smallest;
+    if (children.isEmpty) {
+      return (
+        size: constraints.smallest,
+        kept: const [],
+        folded: false,
+        placed: const [],
+      );
+    }
     final more = children.last;
     final items = children.sublist(0, children.length - 1);
     // Each child at its own size, told the room the line has: with no widest
@@ -866,45 +888,74 @@ class _RenderOverflowLine extends RenderBox
     final size = constraints.constrain(
       _horizontal ? Size(along, cross) : Size(cross, along),
     );
-    if (!dry) {
-      _kept = kept;
-      _folded = folded;
-      final rtl = _horizontal && _textDirection == TextDirection.rtl;
-      var at = 0.0;
-      void place(RenderBox child, Size s) {
-        final across = (_cross(size) - _cross(s)) / 2;
-        final from = rtl ? size.width - at - s.width : at;
-        (child.parentData! as _OverflowParentData).offset = _horizontal
-            ? Offset(from, across)
-            : Offset(across, from);
-        at += _main(s) + _spacing;
-      }
-
-      for (var i = 0; i < items.length; i++) {
-        if (kept[i]) {
-          place(items[i], sizes[i]);
-        } else {
-          (items[i].parentData! as _OverflowParentData).offset = Offset.zero;
-        }
-      }
-      if (folded) {
-        place(more, moreSize);
-      } else {
-        (more.parentData! as _OverflowParentData).offset = Offset.zero;
-      }
-      onLaidOut(kept);
+    final rtl = _horizontal && _textDirection == TextDirection.rtl;
+    final placed = <(RenderBox, Offset)>[];
+    var at = 0.0;
+    void place(RenderBox child, Size s) {
+      final across = (_cross(size) - _cross(s)) / 2;
+      final from = rtl ? size.width - at - s.width : at;
+      placed.add((
+        child,
+        _horizontal ? Offset(from, across) : Offset(across, from),
+      ));
+      at += _main(s) + _spacing;
     }
-    return size;
+
+    for (var i = 0; i < items.length; i++) {
+      if (kept[i]) place(items[i], sizes[i]);
+    }
+    if (folded) place(more, moreSize);
+    return (size: size, kept: kept, folded: folded, placed: placed);
   }
 
   @override
   Size computeDryLayout(BoxConstraints constraints) =>
-      _layout(constraints, dry: true);
+      _lay(constraints, dry: true).size;
 
   @override
   void performLayout() {
-    size = _layout(constraints, dry: false);
+    final laid = _lay(constraints, dry: false);
+    size = laid.size;
+    if (childCount == 0) return;
+    _kept = laid.kept;
+    _folded = laid.folded;
+    for (final child in getChildrenAsList()) {
+      (child.parentData! as _OverflowParentData).offset = Offset.zero;
+    }
+    for (final (child, offset) in laid.placed) {
+      (child.parentData! as _OverflowParentData).offset = offset;
+    }
+    onLaidOut(laid.kept);
   }
+
+  // The highest line of text of the children that stand, as a Wrap's.
+  double? _baseline(
+    Iterable<(RenderBox, Offset)> placed,
+    double? Function(RenderBox child) of,
+  ) {
+    double? highest;
+    for (final (child, offset) in placed) {
+      final at = of(child);
+      if (at == null) continue;
+      highest = math.min(highest ?? double.infinity, at + offset.dy);
+    }
+    return highest;
+  }
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) => _baseline([
+    for (final child in _visible)
+      (child, (child.parentData! as _OverflowParentData).offset),
+  ], (child) => child.getDistanceToActualBaseline(baseline));
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) => _baseline(
+    _lay(constraints, dry: true).placed,
+    (child) => child.getDryBaseline(constraints.loosen(), baseline),
+  );
 
   // Along the line: every child at its widest, or, at the least, the
   // overflow control alone.

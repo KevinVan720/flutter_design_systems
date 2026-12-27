@@ -19,6 +19,7 @@ import 'combobox.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'internal/field_words.dart';
 import 'internal/focus_visible.dart';
+import 'internal/key_owner.dart';
 import 'internal/list_side.dart';
 import 'internal/option_list.dart';
 import 'localizations.dart';
@@ -141,7 +142,10 @@ class RawTagInput<T extends Object> extends StatefulWidget {
   final List<T> values;
 
   /// Called with the new list when a tag is added or removed.
-  final ValueChanged<List<T>> onChanged;
+  ///
+  /// {@macro design.nullDisables} The field and the tags are drawn so by
+  /// [fieldBuilder] and [tagBuilder].
+  final ValueChanged<List<T>>? onChanged;
 
   /// Paints the field.
   final RawComboboxFieldBuilder fieldBuilder;
@@ -420,7 +424,9 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
     }
   }
 
-  void _emit(List<T> next) => widget.onChanged(List.unmodifiable(next));
+  bool get _isEnabled => widget.onChanged != null;
+
+  void _emit(List<T> next) => widget.onChanged?.call(List.unmodifiable(next));
 
   bool _has(T value) => widget.values.contains(value);
 
@@ -430,7 +436,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
   }
 
   void _remove(int index) {
-    if (index < 0 || index >= widget.values.length) return;
+    if (!_isEnabled || index < 0 || index >= widget.values.length) return;
     final hadFocus = _tagNodes[index].hasFocus;
     _emit([...widget.values]..removeAt(index));
     if (hadFocus) {
@@ -469,6 +475,13 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
     final separator = widget.separators.where(text.contains);
     if (separator.isEmpty ||
         (widget.onCreate == null && widget.options.isEmpty)) {
+      return;
+    }
+    // One suggestion's whole name is no list of tags: the autocomplete puts
+    // "Chen, Mara" in the field as it is picked.
+    if (widget.options
+        .followedBy(_run.found)
+        .any((option) => widget.displayStringForOption(option) == text)) {
       return;
     }
     var parts = [text];
@@ -516,6 +529,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (isShortcutHeld) return KeyEventResult.ignored;
     final selection = _controller.selection;
     final atStart =
         selection.isCollapsed && selection.baseOffset <= 0 ||
@@ -538,6 +552,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (isShortcutHeld) return KeyEventResult.ignored;
     final key = event.logicalKey;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final before = rtl
@@ -572,6 +587,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
     return Focus(
       key: ValueKey<Object>(value),
       focusNode: node,
+      canRequestFocus: _isEnabled,
       skipTraversal: true,
       // The tag's own node takes the focus: a screen reader stops once on
       // each tag, never on a blank node round it.
@@ -586,22 +602,25 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
       child: RawFieldWordsTag(
         child: Semantics(
           container: true,
-          focusable: node.canRequestFocus,
+          focusable: _isEnabled && node.canRequestFocus,
           focused: _focusedTag == index,
           // As Focus does for its own node (not on iOS: flutter/flutter#150030).
           onFocus:
-              defaultTargetPlatform != TargetPlatform.iOS &&
+              _isEnabled &&
+                  defaultTargetPlatform != TargetPlatform.iOS &&
                   node.canRequestFocus
               ? node.requestFocus
               : null,
-          customSemanticsActions: {
-            CustomSemanticsAction(
-              label:
-                  widget.deleteLabel ??
-                  RawWidgetsLocalizations.of(context).tagInputDeleteLabel,
-            ): () =>
-                _remove(index),
-          },
+          customSemanticsActions: !_isEnabled
+              ? null
+              : {
+                  CustomSemanticsAction(
+                    label:
+                        widget.deleteLabel ??
+                        RawWidgetsLocalizations.of(context).tagInputDeleteLabel,
+                  ): () =>
+                      _remove(index),
+                },
           child: widget.tagBuilder(
             context,
             value,

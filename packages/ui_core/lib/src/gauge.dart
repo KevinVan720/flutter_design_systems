@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'chart_scale.dart';
+import 'internal/decimal.dart' show heldBetween;
 import 'internal/slider_track.dart';
 import 'localizations.dart';
 import 'progress.dart';
@@ -182,7 +183,7 @@ class RawGauge extends StatelessWidget {
     final start = mirrored ? math.pi - startAngle : startAngle;
     final sweep = mirrored ? -sweepAngle : sweepAngle;
     final format = valueFormat;
-    final held = value.clamp(min, max);
+    final held = heldBetween(value, min, max);
     final written = format?.format(held, l) ?? l.formatDecimal(held);
     final scale = RawLinearScale(
       min: min,

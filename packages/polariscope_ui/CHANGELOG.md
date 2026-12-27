@@ -2,6 +2,11 @@
 
 ### Fixed
 
+- A `PolariscopeCarousel` too narrow for a dot a slide no longer overflows: its dots then only show the page.
+- `PolariscopeDisclosure`: a `trailing` too long to stand beside the title goes under it. In a narrow row or with large text
+  it ran over the edge.
+- `PolariscopeDestination.semanticLabel`: what a screen reader says for a place whose icon has a badge.
+  The badge was not heard.
 - A screen reader hears a control's name once where its `PolariscopeTooltip` says the same. On the web it heard it
   twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.

@@ -655,4 +655,28 @@ void main() {
     final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
     expect(box.right, greaterThan(width - 20));
   });
+
+  testWidgets('its animation says that it closes', (tester) async {
+    Animation<double>? animation;
+    await tester.pumpWidget(
+      _app(
+        toastBuilder: (context, details) {
+          animation = details.animation;
+          return Text(details.toast.message);
+        },
+      ),
+    );
+    final toast = _toaster.show(const RawToast(message: 'Saved'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(animation!.status, AnimationStatus.forward);
+    await tester.pumpAndSettle();
+    expect(animation!.status, AnimationStatus.completed);
+    toast.dismiss();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(animation!.status, AnimationStatus.reverse);
+    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsNothing);
+  });
 }

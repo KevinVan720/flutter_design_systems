@@ -25,6 +25,8 @@ class _ArabicPlasterWords extends NeumorphicLocalizationsEn {
   const _ArabicPlasterWords() : super(localeName: 'ar');
   static const words = StintWords(StintLanguage.ar);
   @override
+  String remove(String label) => words.remove(label);
+  @override
   String pageOf(int page, int count) => words.pageOf(page, count);
   @override
   String get breadcrumbs => words.breadcrumb;
@@ -145,6 +147,8 @@ class _ChinesePlasterWords extends NeumorphicLocalizationsEn {
   const _ChinesePlasterWords() : super(localeName: 'zh');
   static const words = StintWords(StintLanguage.zh);
   @override
+  String remove(String label) => words.remove(label);
+  @override
   String pageOf(int page, int count) => words.pageOf(page, count);
   @override
   String get breadcrumbs => words.breadcrumb;
@@ -264,6 +268,8 @@ class _ChinesePlasterWords extends NeumorphicLocalizationsEn {
 class _SpanishPlasterWords extends NeumorphicLocalizationsEn {
   const _SpanishPlasterWords() : super(localeName: 'es');
   static const words = StintWords(StintLanguage.es);
+  @override
+  String remove(String label) => words.remove(label);
   @override
   String pageOf(int page, int count) => words.pageOf(page, count);
   @override

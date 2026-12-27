@@ -1,5 +1,6 @@
 ## 0.2.1
 
+- `BacklitSlider.semanticFormatterCallback`: what a screen reader says for a value. It heard “38%” of a week's 20 hours.
 - A screen reader hears the name of any control once where its `BacklitTooltip` says the same, not only an icon
   button's.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.

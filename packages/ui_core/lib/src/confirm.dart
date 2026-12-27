@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'focus_shown.dart';
 import 'haptics.dart';
 import 'internal/announce.dart';
+import 'internal/key_owner.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'work_mark.dart' show RawWorkState;
@@ -159,7 +160,7 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
   void help(String text, {Duration? time}) {
     _helpTimer?.cancel();
     setState(() => _help = text);
-    rawAnnounce(context, text);
+    rawAnnounce(context, text, ownRegion: true);
     if (time == null) return;
     _helpTimer = Timer(time, () => setState(() => _help = null));
   }
@@ -204,14 +205,14 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
       if (result is Future<void>) {
         if (mounted) {
           setState(() => work = RawWorkState.working);
-          rawAnnounce(context, _label);
+          rawAnnounce(context, _label, ownRegion: true);
         }
         await result;
       }
     } on Object catch (error, stack) {
       if (mounted) {
         setState(() => work = RawWorkState.failed);
-        rawAnnounce(context, _label);
+        rawAnnounce(context, _label, ownRegion: true);
         goBack(failed: true);
         _helpTimer = Timer(_failedTime, () => setState(begin));
       }
@@ -231,7 +232,7 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
     }
     if (!mounted) return;
     setState(() => work = RawWorkState.done);
-    rawAnnounce(context, _label);
+    rawAnnounce(context, _label, ownRegion: true);
   }
 
   String get _label => switch (work) {
@@ -616,7 +617,7 @@ class _RawSlideToConfirmState extends State<RawSlideToConfirm>
 
   @override
   KeyEventResult onKey(KeyEvent event) {
-    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    if (event is KeyUpEvent || isShortcutHeld) return KeyEventResult.ignored;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.enter ||
@@ -922,6 +923,7 @@ class _RawHoldToConfirmState extends State<RawHoldToConfirm>
         key != LogicalKeyboardKey.space) {
       return KeyEventResult.ignored;
     }
+    if (event is KeyDownEvent && isShortcutHeld) return KeyEventResult.ignored;
     if (event is KeyDownEvent && !pressed) {
       _hold();
       _heldKey = key;
