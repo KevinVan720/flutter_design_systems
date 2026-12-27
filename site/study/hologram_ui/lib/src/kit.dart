@@ -440,7 +440,13 @@ class _ProjectorKit extends StudioKit {
   }) {
     // The words say it.
     final icon = sign == null ? null : ExcludeSemantics(child: sign);
-    final words = Text(label);
+    // Large text takes a second line rather than lose its end.
+    final words = Text(
+      label,
+      maxLines: 2,
+      softWrap: true,
+      textAlign: TextAlign.center,
+    );
     final button = switch (act) {
       StudioAct.main => HologramButton.primary(
         icon: icon,
