@@ -24,8 +24,7 @@ export 'package:ui_core/ui_core.dart'
 /// Typing one of the [triggers]' signs opens a list at that line. Typing on
 /// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes
 /// it for this word. What is chosen is one piece of the text, on a small engraved
-/// plate:
-/// one Backspace takes it, and it is copied as its words.
+/// plate: one Backspace takes it, and it is copied as its words.
 ///
 /// Give the field a [RawMentionsController]: its `mentions` are the pieces,
 /// with their places in the text.
