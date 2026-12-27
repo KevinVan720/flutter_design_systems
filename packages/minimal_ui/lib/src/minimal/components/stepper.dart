@@ -191,7 +191,8 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final format = widget.format ?? (int v) => '$v';
+    final format =
+        widget.format ?? RawWidgetsLocalizations.of(context).formatDecimal;
     final unit = widget.unit;
     final wrong =
         widget.invalid ||

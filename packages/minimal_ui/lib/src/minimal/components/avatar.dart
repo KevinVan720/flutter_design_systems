@@ -392,7 +392,7 @@ class MinimalAvatarGroup extends StatelessWidget {
                       // ink on the pale disc only just clears AA and, this
                       // small, all but disappears.
                       child: Text(
-                        '+$overflow',
+                        '+${RawWidgetsLocalizations.of(context).formatDecimal(overflow)}',
                         // "+2" in either direction.
                         textDirection: TextDirection.ltr,
                         maxLines: 1,

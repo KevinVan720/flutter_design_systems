@@ -127,7 +127,10 @@ class _MinimalCircularProgressIndicatorState
     final value = widget.value;
     return Semantics(
       label: widget.semanticLabel ?? MinimalLocalizations.of(context).loading,
-      value: value == null ? null : '${(value.clamp(0.0, 1.0) * 100).round()}%',
+      value: value == null
+          ? null
+          : RawWidgetsLocalizations.of(context)
+                .formatPercent(value.clamp(0.0, 1.0)),
       child: SizedBox.square(
         dimension: math.min(box.width, box.height),
         child: AnimatedBuilder(
@@ -511,7 +514,8 @@ class MinimalMeter extends StatelessWidget {
         : warn != null && f >= warn
         ? t.warning
         : so.foregroundColor ?? t.foreground;
-    final reading = valueLabel ?? '${(f * 100).round()}%';
+    final reading =
+        valueLabel ?? RawWidgetsLocalizations.of(context).formatPercent(f);
     final shape = so.outlineOr(t, RawCorner.full, t.shapes.pill);
     final rim = so.borderSide(null, t.hairline);
     final bar = so.boxSize(const Size(double.infinity, _height));

@@ -278,7 +278,7 @@ class _PageCell extends StatelessWidget {
           child: ExcludeSemantics(
             child: minimalCapLabel(
               Text(
-                '$number',
+                RawWidgetsLocalizations.of(context).formatDecimal(number),
                 style: so.text(
                   current ? t.mono.semibold : t.mono,
                   so.foregroundColor ??
@@ -860,7 +860,7 @@ class _StepMark extends StatelessWidget {
               color: so.iconColor ?? t.card,
             )
           : Text(
-              '$number',
+              RawWidgetsLocalizations.of(context).formatDecimal(number),
               style: so.text(
                 t.mono.copyWith(fontSize: 11),
                 // An upcoming step's number is read: the secondary ink.
