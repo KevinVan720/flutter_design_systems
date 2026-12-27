@@ -14,6 +14,7 @@ void main() {
     ),
     loadFonts: lacquerLoadFonts,
     parts: {
+      'one-time code': () => const LacquerOtpField(semanticLabel: 'Code'),
       'line chart': () => const LacquerLineChart(
         series: [
           RawChartSeries(
