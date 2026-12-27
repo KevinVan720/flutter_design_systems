@@ -1239,6 +1239,8 @@ class _PageFact extends StatelessWidget {
 /// page can't come out with no window or no hero. A pushed page keeps its way back at the menu bar's start. In a sheet
 /// there is no desktop: the sheet is the window.
 ///
+/// While a phone's keyboard is up the page and its footer stand over it.
+///
 /// ```dart
 /// RetroDesktopScaffold(appBar: RetroDesktopAppBar(title: Text('Today')), body: RetroDesktopDesktop(active: 'Today', tiles: [RetroDesktopWindowColumn(span: 8, windows: [RetroDesktopWindow(title: Text('Today'), child: hero)]), RetroDesktopWindowColumn(span: 4, windows: [RetroDesktopWindow(title: Text('Recent'), child: list)])]))
 /// ```
@@ -1445,10 +1447,13 @@ class RetroDesktopScaffold extends StatelessWidget {
       );
     }
     if (clear > 0) {
-      content = MediaQuery.removePadding(
-        context: context,
-        removeTop: true,
-        child: content,
+      final page = content;
+      content = Builder(
+        builder: (context) => MediaQuery.removePadding(
+          context: context,
+          removeTop: true,
+          child: page,
+        ),
       );
     }
     return Stack(
@@ -1457,25 +1462,27 @@ class RetroDesktopScaffold extends StatelessWidget {
         Positioned.fill(
           child: RepaintBoundary(child: _DesktopBackground(colors: c)),
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ?head,
-            ?other,
-            if (clear > 0) SizedBox(height: clear),
-            Expanded(
-              child: Stack(
-                clipBehavior: Clip.hardEdge,
-                children: [
-                  // No soft shadow under the menu bar: the bar ends in its
-                  // one-pixel rule, and the only shadow in the look is a
-                  // window's hard one.
-                  Positioned.fill(child: content),
-                ],
+        RawAboveKeyboard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ?head,
+              ?other,
+              if (clear > 0) SizedBox(height: clear),
+              Expanded(
+                child: Stack(
+                  clipBehavior: Clip.hardEdge,
+                  children: [
+                    // No soft shadow under the menu bar: the bar ends in its
+                    // one-pixel rule, and the only shadow in the look is a
+                    // window's hard one.
+                    Positioned.fill(child: content),
+                  ],
+                ),
               ),
-            ),
-            if (footer != null) _Foot(column: column, child: footer!),
-          ],
+              if (footer != null) _Foot(column: column, child: footer!),
+            ],
+          ),
         ),
       ],
     );

@@ -1,37 +1,35 @@
 part of '../stint_retro_desktop.dart';
 
 extension _Assistant on _WorkspaceState {
-  Widget assistant() => AboveKeyboard(
-    child: LayoutBuilder(
-      builder: (context, box) => _Pane(
-        scroll: false,
-        window: RetroDesktopWindow(
-          title: Text(w.assistant),
-          icon: const Icon(LucideIcons.sparkles),
-          fills: true,
-          // In a short window the talk has the foot's room, and the File menu a
-          // new chat.
-          statusAction:
-              box.maxHeight < MediaQuery.textScalerOf(context).scale(300)
-              ? null
-              : ListenableBuilder(
-                  listenable: c.assistant,
-                  builder: (_, _) => RetroDesktopButton(
-                    Text(w.newChat),
-                    onPressed: c.assistant.entries.isEmpty
-                        ? null
-                        : c.assistant.newChat,
-                  ),
+  Widget assistant() => LayoutBuilder(
+    builder: (context, box) => _Pane(
+      scroll: false,
+      window: RetroDesktopWindow(
+        title: Text(w.assistant),
+        icon: const Icon(LucideIcons.sparkles),
+        fills: true,
+        // In a short window the talk has the foot's room, and the File menu a
+        // new chat.
+        statusAction:
+            box.maxHeight < MediaQuery.textScalerOf(context).scale(300)
+            ? null
+            : ListenableBuilder(
+                listenable: c.assistant,
+                builder: (_, _) => RetroDesktopButton(
+                  Text(w.newChat),
+                  onPressed: c.assistant.entries.isEmpty
+                      ? null
+                      : c.assistant.newChat,
                 ),
-          // The page ends above the keyboard, so the window needn't.
-          child: Builder(
-            builder: (context) => MediaQuery.removeViewInsets(
-              context: context,
-              removeBottom: true,
-              child: c.state == DataState.ready
-                  ? AssistantPage(model: c, kit: const _RetroDesktopAssistant())
-                  : data(SizedBox.shrink),
-            ),
+              ),
+        // The page ends above the keyboard, so the window needn't.
+        child: Builder(
+          builder: (context) => MediaQuery.removeViewInsets(
+            context: context,
+            removeBottom: true,
+            child: c.state == DataState.ready
+                ? AssistantPage(model: c, kit: const _RetroDesktopAssistant())
+                : data(SizedBox.shrink),
           ),
         ),
       ),
