@@ -574,6 +574,49 @@ void main() {
     });
   });
 
+  // Flutter takes the focus away with the window, and gives it back.
+  testWidgets('going to another window ends no typing', (tester) async {
+    void window(AppLifecycleState state) =>
+        tester.binding.handleAppLifecycleStateChanged(state);
+    addTearDown(() => window(AppLifecycleState.resumed));
+    Future<void> lookAway() async {
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        window(state);
+        await tester.pump();
+        await tester.pump();
+      }
+    }
+
+    await _typed(tester, _Kind.date, DateTime(2025, 3, 15), '6/20/20');
+    await lookAway();
+    expect(_focused(), 'year');
+    expect(tester.testTextInput.hasAnyClients, isTrue);
+    await _type(tester, '26');
+    expect(_host<DateTime>(tester).value, DateTime(2026, 6, 20));
+
+    // The reader comes back to something else: the field settles.
+    await _typed(tester, _Kind.date, DateTime(2025, 3, 15), '6/20/2027');
+    await _type(tester, '20');
+    window(AppLifecycleState.inactive);
+    await tester.pump();
+    expect(_host<DateTime>(tester).value, DateTime(2027, 6, 20));
+    final other = Focus.of(
+      tester.element(find.byType(SizedBox).last),
+      scopeOk: true,
+    );
+    other.requestFocus();
+    window(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.pump();
+    expect(_focused(), isNull);
+    expect(_host<DateTime>(tester).value, DateTime(20, 6, 20));
+  }, variant: TargetPlatformVariant.desktop());
+
   // An EditableText stays there while it has the focus.
   testWidgets('a field that scrolls out of a list keeps what is typed, the '
       'focus and the keyboard', (tester) async {

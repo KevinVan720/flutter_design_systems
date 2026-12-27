@@ -18,6 +18,7 @@ import 'package:flutter/widgets.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'internal/announce.dart';
 import 'internal/dates.dart';
+import 'internal/focus_leaving.dart';
 import 'internal/joined_segments.dart';
 import 'internal/key_owner.dart';
 import 'internal/range_cursor.dart';
@@ -891,6 +892,10 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
   // The segments typed into since the field took the focus.
   final Set<RawDateSegmentType> _typedIn = {};
   List<SegmentedField?>? _joined;
+  late final RawFocusLeaving _leaving = RawFocusLeaving(
+    hasFocus: () => !mounted || _hasFocus,
+    left: () => _left(_focused),
+  );
   bool _hovered = false;
   TextInputConnection? _connection;
   // The keyboard [_connection] was opened with.
@@ -959,7 +964,7 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
   bool get _hasFocus => _nodes.values.any((node) => node.hasFocus);
 
   @override
-  bool get wantKeepAlive => _hasFocus;
+  bool get wantKeepAlive => _hasFocus || _focused != null;
 
   @override
   void initState() {
@@ -1007,6 +1012,7 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
   @override
   void dispose() {
     if (_joined?[_place] == this) _joined![_place] = null;
+    _leaving.dispose();
     _closeInput();
     for (final node in _nodes.values) {
       node.dispose();
@@ -1039,20 +1045,29 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
         if (_at != type) _reach(type);
         if (left != null) _commit(left, more: true);
         _openInput();
+      } else if (!(_connection?.attached ?? false)) {
+        // Back from another window.
+        _openInput();
       }
     } else if (_focused == type) {
-      _focused = null;
-      final within = _hasFocus;
-      if (!within || _at == type) _reach(null);
-      _commit(type, more: within);
-      if (!within) _typedIn.clear();
-      // Focus moved on within the field, or left it.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _focused == null) _closeInput();
-      });
+      _leaving.lost();
     }
     updateKeepAlive();
     setState(() {});
+  }
+
+  // Focus moved on from [type] within the field, or left it.
+  void _left(RawDateSegmentType? type) {
+    if (type == null) return;
+    _focused = null;
+    final within = _hasFocus;
+    if (!within || _at == type) _reach(null);
+    _commit(type, more: within);
+    if (!within) _typedIn.clear();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _focused == null) _closeInput();
+    });
+    updateKeepAlive();
   }
 
   // Typing is at [type], the text [gap] typed before it.

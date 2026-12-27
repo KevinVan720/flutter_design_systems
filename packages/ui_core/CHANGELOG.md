@@ -9,7 +9,8 @@
   12-hour clock takes 18:30 and 00:30 too. A whole word for AM or PM is read as one: Greek's AM ended as PM.
 - `RawDateField` and `RawTimeField`: a date or a time pasted from a phone's keyboard fills every part, or none where it
   is in another order. A pasted 6/20/2026 filled the month over and over.
-- `RawDateField`: no error shows, and none is said, while the year is half typed.
+- `RawDateField`: no error shows, and none is said, while the year is half typed. Going to another window on a
+  computer no longer ends it: the year was 20 then.
 - `RawDateTimeField`: typing goes on from the year to the hour, and a Backspace in an empty hour back to the year.
 - `RawDateField` and `RawTimeField` in a list: scrolled out of sight while typing, they keep the focus, the keyboard and
   what is typed.
