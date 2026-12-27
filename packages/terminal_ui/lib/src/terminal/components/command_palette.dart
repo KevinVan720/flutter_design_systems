@@ -202,9 +202,12 @@ class _TermCommandPaletteState extends State<TermCommandPalette> {
     final layered = TermStyle.layered([widget.style, theme.components.menu]);
     final rest = RawStyleOf([layered], const {});
 
+    final digits = RawWidgetsLocalizations.of(context);
     final palette = TermPane(
       title: Text(widget.title ?? TermLocalizations.of(context).commandsLabel),
-      trailing: Text('$_matching/${widget.commands.length}'),
+      trailing: Text(
+        '${digits.formatDecimal(_matching)}/${digits.formatDecimal(widget.commands.length)}',
+      ),
       footer: termKeysShown(context)
           ? Text(TermLocalizations.of(context).paletteKeysHint)
           : null,

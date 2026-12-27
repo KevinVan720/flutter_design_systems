@@ -2296,7 +2296,12 @@ class TermAvatarGroup extends StatelessWidget {
     final rest = names.length - n;
     return each * n +
         grid.cols(n - 1) +
-        (rest > 0 ? grid.cellWidth + grid.widthOf('+$rest') : 0);
+        (rest > 0
+            ? grid.cellWidth +
+                  grid.widthOf(
+                    '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
+                  )
+            : 0);
   }
 
   @override
@@ -2331,7 +2336,7 @@ class TermAvatarGroup extends StatelessWidget {
                 SizedBox(width: grid.cellWidth),
                 // Isolated, so a right-to-left line keeps it `+3`.
                 Text(
-                  '\u2068+$rest\u2069',
+                  '\u2068+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}\u2069',
                   style: theme.dimStyle.merge(own.textStyle),
                 ),
               ],
