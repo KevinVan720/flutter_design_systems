@@ -1592,7 +1592,7 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
                   const EdgeInsets.symmetric(horizontal: ClaySpacing.small),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: claySlot(
+                child: switch (claySlot(
                   tab.data! as Widget,
                   theme.textTheme.label
                       .copyWith(
@@ -1614,7 +1614,17 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                ),
+                )) {
+                  // Words in a span stand on the other tabs' line.
+                  final slot
+                      when clayTextOf(tab.data! as Widget) != null &&
+                          (tab.data! as Text).data == null =>
+                    RawCapCenter(
+                      capHeightFactor: theme.capHeightFactor,
+                      child: slot,
+                    ),
+                  final slot => slot,
+                },
               ),
             ),
           ),
