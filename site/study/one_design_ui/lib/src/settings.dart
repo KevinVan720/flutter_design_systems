@@ -277,7 +277,7 @@ extension _Settings on _WorkspaceState {
             const SizedBox(height: 24),
             Row(
               children: [
-                for (final a in const [Appearance.day, Appearance.night])
+                for (final a in const [Appearance.light, Appearance.dark])
                   Expanded(
                     child: Column(
                       spacing: 8,
@@ -285,10 +285,10 @@ extension _Settings on _WorkspaceState {
                         GestureDetector(
                           excludeFromSemantics: true,
                           onTap: () => p.update(() => p.appearance = a),
-                          child: _Preview(dark: a == Appearance.night),
+                          child: _Preview(dark: a == Appearance.dark),
                         ),
                         OneRadio<bool>(
-                          value: a == Appearance.night,
+                          value: a == Appearance.dark,
                           groupValue: dark,
                           label: Text(w.appearanceName(a)),
                           onChanged: (_) => p.update(() => p.appearance = a),
@@ -310,8 +310,8 @@ extension _Settings on _WorkspaceState {
                 () => p.appearance = on
                     ? Appearance.system
                     : dark
-                    ? Appearance.night
-                    : Appearance.day,
+                    ? Appearance.dark
+                    : Appearance.light,
               ),
             ),
           ],

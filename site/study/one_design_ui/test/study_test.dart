@@ -220,7 +220,7 @@ void main() {
     await launch(tester, const StintLaunch(place: Place.settings));
     BuildContext context(String words) =>
         tester.element(find.text(words).first);
-    await tester.tap(find.text(w.appearanceName(Appearance.night)).last);
+    await tester.tap(find.text(w.appearanceName(Appearance.dark)).last);
     await rest(tester);
     expect(OneTheme.of(context(w.weekTarget)).isDark, isTrue);
     final size = tester.getRect(find.byType(OneSlider));
