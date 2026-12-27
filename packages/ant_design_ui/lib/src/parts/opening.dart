@@ -218,22 +218,50 @@ enum AntPlacement {
   /// Over it.
   top(RawPopoverSide.above),
 
+  /// Over it, from its start on.
+  topStart(RawPopoverSide.above, RawPopoverAlign.start),
+
+  /// Over it, up to its end.
+  topEnd(RawPopoverSide.above, RawPopoverAlign.end),
+
   /// Under it.
   bottom(RawPopoverSide.below),
+
+  /// Under it, from its start on.
+  bottomStart(RawPopoverSide.below, RawPopoverAlign.start),
+
+  /// Under it, up to its end.
+  bottomEnd(RawPopoverSide.below, RawPopoverAlign.end),
 
   /// Before it in the reading direction.
   start(RawPopoverSide.start),
 
-  /// After it in the reading direction.
-  end(RawPopoverSide.end);
+  /// Before it, from its top on.
+  startTop(RawPopoverSide.start, RawPopoverAlign.start),
 
-  const AntPlacement(this._side);
+  /// Before it, down to its foot.
+  startBottom(RawPopoverSide.start, RawPopoverAlign.end),
+
+  /// After it in the reading direction.
+  end(RawPopoverSide.end),
+
+  /// After it, from its top on.
+  endTop(RawPopoverSide.end, RawPopoverAlign.start),
+
+  /// After it, down to its foot.
+  endBottom(RawPopoverSide.end, RawPopoverAlign.end);
+
+  const AntPlacement(this._side, [this._align = RawPopoverAlign.center]);
 
   final RawPopoverSide _side;
+  final RawPopoverAlign _align;
 }
 
 /// The side [placement] means. Not exported.
 RawPopoverSide antSideOf(AntPlacement placement) => placement._side;
+
+/// How [placement] lines up with the control. Not exported.
+RawPopoverAlign antAlignOf(AntPlacement placement) => placement._align;
 
 /// [child], which grows to its size out of the point it stands at, as it fades
 /// in: what has an arrow. Not exported.

@@ -11,6 +11,9 @@ import 'face.dart';
 /// How a button's colours change, and what slides or unfolds: slow at both ends.
 const Curve antEaseInOut = Cubic(0.645, 0.045, 0.355, 1);
 
+/// How what comes slows down to its place. Not exported.
+const Curve antEaseOut = Cubic(0.215, 0.61, 0.355, 1);
+
 /// How a piece comes to rest: fast at first, then for long.
 const Curve antEaseOutCirc = Cubic(0.08, 0.82, 0.17, 1);
 

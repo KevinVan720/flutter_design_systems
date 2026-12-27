@@ -5,20 +5,26 @@ import 'package:ui_core/ui_core.dart';
 import '../icons/icons.dart';
 import '../parts/action_sheet.dart';
 import '../parts/alert.dart';
+import '../parts/animated_rows.dart';
 import '../parts/avatar.dart';
 import '../parts/badge.dart';
+import '../parts/board.dart';
 import '../parts/breadcrumb.dart';
 import '../parts/button.dart';
 import '../parts/calendar.dart';
 import '../parts/card.dart';
+import '../parts/carousel.dart';
 import '../parts/choices.dart';
 import '../parts/collapse.dart';
+import '../parts/color_picker.dart';
+import '../parts/counter.dart';
 import '../parts/descriptions.dart';
 import '../parts/divider.dart';
 import '../parts/drawer.dart';
 import '../parts/dropdown.dart';
 import '../parts/empty.dart';
 import '../parts/float_button.dart';
+import '../parts/image.dart';
 import '../parts/input.dart';
 import '../parts/layout.dart';
 import '../parts/link.dart';
@@ -33,7 +39,10 @@ import '../parts/popover.dart';
 import '../parts/popup.dart';
 import '../parts/progress.dart';
 import '../parts/rate.dart';
+import '../parts/refresh_indicator.dart';
+import '../parts/reorderable_list.dart';
 import '../parts/result.dart';
+import '../parts/scroll_area.dart';
 import '../parts/segmented.dart';
 import '../parts/select.dart';
 import '../parts/skeleton.dart';
@@ -42,14 +51,17 @@ import '../parts/spin.dart';
 import '../parts/splitter.dart';
 import '../parts/statistic.dart';
 import '../parts/steps.dart';
+import '../parts/swap.dart';
 import '../parts/swipe_action.dart';
 import '../parts/tab_bar.dart';
 import '../parts/table.dart';
 import '../parts/tabs.dart';
 import '../parts/tag.dart';
 import '../parts/timeline.dart';
+import '../parts/toolbar.dart';
 import '../parts/tooltip.dart';
 import '../parts/tree.dart';
+import '../parts/upload.dart';
 import 'colors.dart';
 import 'metrics.dart';
 import 'resolve.dart';
@@ -135,6 +147,18 @@ class AntThemeData with Diagnosticable {
     this.floatButtonStyle,
     this.layoutStyle,
     this.siderStyle,
+    this.reorderableListStyle,
+    this.boardStyle,
+    this.carouselStyle,
+    this.refreshIndicatorStyle,
+    this.animatedRowsStyle,
+    this.swapStyle,
+    this.counterStyle,
+    this.toolbarStyle,
+    this.scrollAreaStyle,
+    this.imageStyle,
+    this.uploadStyle,
+    this.colorPickerStyle,
   }) : glyphs = glyphs ?? antGlyphs;
 
   /// The light look.
@@ -212,6 +236,18 @@ class AntThemeData with Diagnosticable {
     AntStyle? floatButtonStyle,
     AntStyle? layoutStyle,
     AntStyle? siderStyle,
+    AntStyle? reorderableListStyle,
+    AntStyle? boardStyle,
+    AntStyle? carouselStyle,
+    AntStyle? refreshIndicatorStyle,
+    AntStyle? animatedRowsStyle,
+    AntStyle? swapStyle,
+    AntStyle? counterStyle,
+    AntStyle? toolbarStyle,
+    AntStyle? scrollAreaStyle,
+    AntStyle? imageStyle,
+    AntStyle? uploadStyle,
+    AntStyle? colorPickerStyle,
   }) => AntThemeData(
     desktop: _desktop(
       dark: false,
@@ -291,6 +327,18 @@ class AntThemeData with Diagnosticable {
     floatButtonStyle: floatButtonStyle,
     layoutStyle: layoutStyle,
     siderStyle: siderStyle,
+    reorderableListStyle: reorderableListStyle,
+    boardStyle: boardStyle,
+    carouselStyle: carouselStyle,
+    refreshIndicatorStyle: refreshIndicatorStyle,
+    animatedRowsStyle: animatedRowsStyle,
+    swapStyle: swapStyle,
+    counterStyle: counterStyle,
+    toolbarStyle: toolbarStyle,
+    scrollAreaStyle: scrollAreaStyle,
+    imageStyle: imageStyle,
+    uploadStyle: uploadStyle,
+    colorPickerStyle: colorPickerStyle,
   );
 
   /// The dark look, with the same values to give as [AntThemeData.light].
@@ -359,6 +407,18 @@ class AntThemeData with Diagnosticable {
     AntStyle? floatButtonStyle,
     AntStyle? layoutStyle,
     AntStyle? siderStyle,
+    AntStyle? reorderableListStyle,
+    AntStyle? boardStyle,
+    AntStyle? carouselStyle,
+    AntStyle? refreshIndicatorStyle,
+    AntStyle? animatedRowsStyle,
+    AntStyle? swapStyle,
+    AntStyle? counterStyle,
+    AntStyle? toolbarStyle,
+    AntStyle? scrollAreaStyle,
+    AntStyle? imageStyle,
+    AntStyle? uploadStyle,
+    AntStyle? colorPickerStyle,
   }) => AntThemeData(
     desktop: _desktop(
       dark: true,
@@ -438,6 +498,18 @@ class AntThemeData with Diagnosticable {
     floatButtonStyle: floatButtonStyle,
     layoutStyle: layoutStyle,
     siderStyle: siderStyle,
+    reorderableListStyle: reorderableListStyle,
+    boardStyle: boardStyle,
+    carouselStyle: carouselStyle,
+    refreshIndicatorStyle: refreshIndicatorStyle,
+    animatedRowsStyle: animatedRowsStyle,
+    swapStyle: swapStyle,
+    counterStyle: counterStyle,
+    toolbarStyle: toolbarStyle,
+    scrollAreaStyle: scrollAreaStyle,
+    imageStyle: imageStyle,
+    uploadStyle: uploadStyle,
+    colorPickerStyle: colorPickerStyle,
   );
 
   static AntTokens _desktop({
@@ -677,6 +749,42 @@ class AntThemeData with Diagnosticable {
   /// Every [AntSider]'s look.
   final AntStyle? siderStyle;
 
+  /// Every [AntReorderableList]'s look.
+  final AntStyle? reorderableListStyle;
+
+  /// Every [AntBoard]'s look.
+  final AntStyle? boardStyle;
+
+  /// Every [AntCarousel]'s look.
+  final AntStyle? carouselStyle;
+
+  /// Every [AntRefreshIndicator]'s look.
+  final AntStyle? refreshIndicatorStyle;
+
+  /// Every [AntAnimatedRows]'s look.
+  final AntStyle? animatedRowsStyle;
+
+  /// Every [AntSwap]'s look.
+  final AntStyle? swapStyle;
+
+  /// Every [AntCounter]'s look.
+  final AntStyle? counterStyle;
+
+  /// Every [AntToolbar]'s look.
+  final AntStyle? toolbarStyle;
+
+  /// Every [AntScrollArea]'s look.
+  final AntStyle? scrollAreaStyle;
+
+  /// Every [AntImage]'s look.
+  final AntStyle? imageStyle;
+
+  /// Every [AntUploadZone]'s, [AntUploadList]'s and [AntUploadPictures]' look.
+  final AntStyle? uploadStyle;
+
+  /// Every [AntColorPicker]'s look.
+  final AntStyle? colorPickerStyle;
+
   /// Whether the phone's parts show. [AntTheme.of] always knows.
   bool get isMobile => formFactor == AntFormFactor.mobile;
 
@@ -760,6 +868,18 @@ class AntThemeData with Diagnosticable {
     AntStyle? floatButtonStyle,
     AntStyle? layoutStyle,
     AntStyle? siderStyle,
+    AntStyle? reorderableListStyle,
+    AntStyle? boardStyle,
+    AntStyle? carouselStyle,
+    AntStyle? refreshIndicatorStyle,
+    AntStyle? animatedRowsStyle,
+    AntStyle? swapStyle,
+    AntStyle? counterStyle,
+    AntStyle? toolbarStyle,
+    AntStyle? scrollAreaStyle,
+    AntStyle? imageStyle,
+    AntStyle? uploadStyle,
+    AntStyle? colorPickerStyle,
   }) => AntThemeData(
     desktop: desktop ?? this.desktop,
     mobile: mobile ?? this.mobile,
@@ -817,6 +937,18 @@ class AntThemeData with Diagnosticable {
     floatButtonStyle: floatButtonStyle ?? this.floatButtonStyle,
     layoutStyle: layoutStyle ?? this.layoutStyle,
     siderStyle: siderStyle ?? this.siderStyle,
+    reorderableListStyle: reorderableListStyle ?? this.reorderableListStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
+    carouselStyle: carouselStyle ?? this.carouselStyle,
+    refreshIndicatorStyle: refreshIndicatorStyle ?? this.refreshIndicatorStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    toolbarStyle: toolbarStyle ?? this.toolbarStyle,
+    scrollAreaStyle: scrollAreaStyle ?? this.scrollAreaStyle,
+    imageStyle: imageStyle ?? this.imageStyle,
+    uploadStyle: uploadStyle ?? this.uploadStyle,
+    colorPickerStyle: colorPickerStyle ?? this.colorPickerStyle,
   );
 
   /// Between [a] and [b], for a change of theme that takes a while.
@@ -885,6 +1017,18 @@ class AntThemeData with Diagnosticable {
     floatButtonStyle,
     layoutStyle,
     siderStyle,
+    reorderableListStyle,
+    boardStyle,
+    carouselStyle,
+    refreshIndicatorStyle,
+    animatedRowsStyle,
+    swapStyle,
+    counterStyle,
+    toolbarStyle,
+    scrollAreaStyle,
+    imageStyle,
+    uploadStyle,
+    colorPickerStyle,
   ];
 
   @override

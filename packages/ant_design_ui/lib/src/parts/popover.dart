@@ -95,7 +95,7 @@ class AntPopover extends StatelessWidget {
       semanticLabel: semanticLabel,
       placement: RawPopoverPlacement(
         side: antSideOf(placement),
-        align: RawPopoverAlign.center,
+        align: antAlignOf(placement),
         gap: arrow ? 12 : 4,
         margin: 8,
         matchAnchorWidth: false,

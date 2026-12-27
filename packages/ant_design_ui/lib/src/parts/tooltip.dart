@@ -69,7 +69,7 @@ class AntTooltip extends StatelessWidget {
     child: RawTooltipPlacement(
       placement: RawPopoverPlacement(
         side: antSideOf(placement),
-        align: RawPopoverAlign.center,
+        align: antAlignOf(placement),
         gap: 12,
         margin: 8,
         matchAnchorWidth: false,

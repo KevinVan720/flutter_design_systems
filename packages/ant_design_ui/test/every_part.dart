@@ -56,6 +56,30 @@ final _jobs =
       ..toggle('Studio map')
       ..toggleExpanded('Harbour film');
 
+final _comment = RawMentionsController(text: 'Ask ');
+
+const _files = [
+  AntUploadFile(name: 'Script.pdf', onPressed: none, onRemove: none),
+  AntUploadFile(
+    name: 'Harbour.mov',
+    status: AntUploadStatus.uploading,
+    progress: 0.4,
+  ),
+  AntUploadFile(
+    name: 'Budget.xlsx',
+    status: AntUploadStatus.error,
+    onRemove: none,
+  ),
+];
+
+Widget _picture(BuildContext context) =>
+    const ColoredBox(color: Color(0xFF8AA9D6));
+
+const _pictures = [
+  RawViewerImage.builder(_picture, size: Size(300, 200), title: 'Harbour'),
+  RawViewerImage.builder(_picture, size: Size(200, 300), title: 'Studio'),
+];
+
 const _commands = [
   AntCommand(
     label: 'New task',
@@ -619,6 +643,110 @@ final Map<String, Widget Function()> everyPart = {
       child: Text('Harbour film'),
     ),
   ),
+  'reorderable list': () => AntReorderableList<String>(
+    items: const ['Order paper', 'Print the map'],
+    labelOf: (item) => item,
+    onReorder: (from, to) {},
+  ),
+  'board': () => SizedBox(
+    height: 400,
+    child: AntBoard<String>(
+      columns: const [
+        RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']),
+        RawBoardColumn(id: 'done', label: 'Done', items: ['Print the map']),
+      ],
+      labelOf: (item) => item,
+      itemBuilder: (context, item) => Text(item),
+      onMove: any,
+    ),
+  ),
+  for (final arrows in const [true, false])
+    arrows ? 'carousel with arrows' : 'carousel': () => AntCarousel(
+      itemCount: 3,
+      height: 160,
+      showArrows: arrows,
+      itemBuilder: (context, index) => Center(child: Text('$index')),
+    ),
+  'image': () => const SizedBox(
+    height: 120,
+    child: AntImage(images: _pictures, coverText: 'Open'),
+  ),
+  'refresh indicator': () => SizedBox(
+    height: 200,
+    child: AntRefreshIndicator(
+      onRefresh: () async {},
+      child: ListView(children: const [Text('Harbour film')]),
+    ),
+  ),
+  'animated rows': () => AntAnimatedRows<String>(
+    items: const ['Order paper', 'Print the map'],
+    itemBuilder: (context, item) => Text(item),
+  ),
+  'swap': () => AntSwap<bool>(
+    value: true,
+    builder: (context, copied) => Text(copied ? 'Copied' : 'Copy'),
+  ),
+  'counter': () => const AntCounter(value: 128),
+  'toolbar': () => const AntToolbar(
+    semanticLabel: 'Format',
+    children: [
+      AntButton.icon(
+        type: AntButtonType.text,
+        icon: AntIcon(AntIcons.editOutlined),
+        semanticLabel: 'Edit',
+        onPressed: none,
+      ),
+      AntToolbarDivider(),
+      AntButton.icon(
+        type: AntButtonType.text,
+        icon: AntIcon(AntIcons.deleteOutlined),
+        semanticLabel: 'Delete',
+        onPressed: none,
+      ),
+    ],
+  ),
+  'scroll area': () {
+    final scroll = ScrollController();
+    return SizedBox(
+      height: 160,
+      child: AntScrollArea(
+        controller: scroll,
+        child: SingleChildScrollView(
+          controller: scroll,
+          child: const SizedBox(height: 600, child: Text('Harbour film')),
+        ),
+      ),
+    );
+  },
+  'mentions': () => AntMentions(
+    triggers: const [
+      RawMentionTrigger(
+        '@',
+        label: 'People',
+        options: [RawMentionOption('@Ada Lovelace')],
+      ),
+    ],
+    child: AntInput(labelText: 'Comment', controller: _comment),
+  ),
+  'upload zone': () => const AntUploadZone(
+    title: 'Click or drag a file here',
+    hint: 'Up to 20 MB each',
+    onPressed: none,
+  ),
+  'upload list': () => const AntUploadList(files: _files),
+  'upload pictures': () =>
+      const AntUploadPictures(files: _files, onAdd: none, addLabel: 'Upload'),
+  'color picker': () => const AntColorPicker(
+    value: Color(0xFF1677FF),
+    showText: true,
+    semanticLabel: 'Colour',
+    onChanged: any,
+  ),
+  'color panel': () => const AntColorPanel(
+    value: Color(0xFF1677FF),
+    presets: {'Blue': Color(0xFF1677FF), 'Gold': Color(0xFFFAAD14)},
+    onChanged: any,
+  ),
 };
 
 /// Each part that opens over the page, by its name.
@@ -648,6 +776,8 @@ final Map<String, void Function(BuildContext context)> everyOpened = {
   ),
   'command palette': (context) =>
       showAntCommandPalette(context: context, commands: _commands),
+  'image viewer': (context) =>
+      showAntImageViewer(context: context, images: _pictures),
   'question': (context) => showAntConfirm(
     context: context,
     title: const Text('Delete the film?'),

@@ -108,7 +108,7 @@ class AntTour extends StatelessWidget {
             semanticLabel: step.semanticLabel,
             placement: RawPopoverPlacement(
               side: antSideOf(step.placement),
-              align: RawPopoverAlign.center,
+              align: antAlignOf(step.placement),
               gap: 12,
               margin: 12,
               matchAnchorWidth: false,
