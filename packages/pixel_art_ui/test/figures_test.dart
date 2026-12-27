@@ -14,6 +14,7 @@ void main() {
     ),
     loadFonts: pixelLoadFonts,
     parts: {
+      'one-time code': () => const PixelOtpField(labelText: 'Code'),
       'line chart': () => const PixelLineChart(
         labels: ['Mon', 'Tue', 'Wed'],
         series: [
