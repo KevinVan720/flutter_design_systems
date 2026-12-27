@@ -23,6 +23,34 @@
 
 - A tooltip in a `RawTooltipPlacement` or round a `RawTooltipFocusTrigger` stays down while the menu or panel of its
   control is open, also where a screen reader pressed the control. It lay over the menu and took the first Escape.
+- `RawPopover`:
+  - A press beside a menu that is open in a popover closes that menu, and the popover stays.
+  - A hover card stays while a menu opened from it is open. Escape closes a card a mouse opened. A screen reader opens it
+    with the action "Show more" on its anchor.
+  - Tab and the arrow keys go through a popover whose button is in a `RawToolbar`. They never left its first control.
+  - Page Down and iOS's tap on the status bar work while a list is open in it on a phone. They threw.
+  - Its `animation` says `reverse` as it closes, and so does a toast's.
+  - After Escape the focus is on the control a finger pressed, in an anchor with several.
+- Enter or Space held a moment longer than it takes to open a menu, a popover, a dialog, a sheet or the command palette
+  presses nothing in it.
+- `RawSplitButton`: a press on the main half closes the open menu.
+- `RawContextMenu`: a text field with `autofocus` that a command brings has the focus.
+- `RawCommandShortcut` hears its keys in a page where nothing has the focus yet. Around the app, pressing them again
+  opens no second palette.
+- `RawCommandPalette`: Enter and the arrow keys are an input method's own while that is at a word. When the app gives
+  other commands, the highlight stays on its command, or near where that was.
+- `RawTour`: the spotlight stays around a target that scrolls. The card goes over to its next place, also on another side
+  or to a step without a target. The tour fades in and out; it was there, and gone, at once.
+- `RawAdaptiveShell`: a screen reader can focus the places of a rail that follows a hidden bar.
+- `RawSideSheetRoute`: in a browser, Tab from its last control goes to its first. It left the page.
+- `RawForm` goes to the first wrong field without a `focusNode` too.
+- `RawChatMessage`: a screen reader reaches what can be pressed in a message, such as a link or a reaction.
+- `RawBoard`: a card in hand leaves none over the app when the board gets hidden.
+- A dialog keeps the focus where Back closes something in it (a `LocalHistoryEntry`).
+- TalkBack says whether a button's menu, a menu bar's menu or a `RawDisclosure` is open, and goes from heading to heading
+  through `RawPressableHeading`, a dialog's title and the groups of a `RawCommandPalette`.
+- TalkBack hears what other screen readers are told: where a moved row is now, a tour's next step, how many commands
+  there are. Android takes no announcement from an app; the words stand in a live region for a second.
 
 ## 3.17.1
 
