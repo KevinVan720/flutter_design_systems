@@ -364,6 +364,15 @@ class RawCalendarController extends ChangeNotifier {
   bool canGoForward([int months = 1]) =>
       _addMonths(_month, months - 1).isBefore(_monthOf(lastDate));
 
+  // Opens [months] at once on ones with days to choose: none stands after the
+  // last day's month while an earlier one could be shown.
+  void _open(int months) {
+    final latest = _monthOf(_addMonths(_monthOf(lastDate), 1 - months));
+    if (!_month.isAfter(latest)) return;
+    final earliest = _monthOf(firstDate);
+    _month = latest.isBefore(earliest) ? earliest : latest;
+  }
+
   /// Shows the month [delta] months on, the keyboard's day moving with it.
   void turn(int delta) {
     final next = _monthOf(_addMonths(_month, delta));
@@ -723,7 +732,8 @@ class RawCalendarDatePicker extends StatefulWidget {
   monthsBuilder;
 
   /// How many months show at once (two for a range picker on a wide
-  /// screen).
+  /// screen). They open on ones with days to choose: with the last day in
+  /// December, two show November and December.
   final int months;
 
   /// The day a week starts on ([DateTime.monday] … [DateTime.sunday]). Null
@@ -922,7 +932,9 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
   void initState() {
     super.initState();
     _focus = RawFocusShown((on) => setState(() => _keyboard = on));
-    widget.controller.addListener(_changed);
+    widget.controller
+      .._open(widget.months)
+      ..addListener(_changed);
     _node.addListener(_focusMoved);
   }
 
@@ -932,6 +944,10 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_changed);
       widget.controller.addListener(_changed);
+    }
+    if (oldWidget.controller != widget.controller ||
+        oldWidget.months != widget.months) {
+      widget.controller._open(widget.months);
     }
     if (oldWidget.focusNode != widget.focusNode) {
       (oldWidget.focusNode ?? _own)?.removeListener(_focusMoved);

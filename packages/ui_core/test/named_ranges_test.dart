@@ -167,6 +167,33 @@ void main() {
       expect(controller.month, DateTime(2026, 8));
     });
 
+    testWidgets('two months open on ones with days to choose', (tester) async {
+      await show(tester, months: 2, lastDate: today);
+      expect(controller.month, DateTime(2026, 10));
+      expect(controller.focusedDay, today);
+      await tester.tap(find.text('Last 7 days'));
+      await tester.pump();
+      expect(controller.month, DateTime(2026, 10));
+      // One month shows the day's own, and then a second one beside it.
+      await show(tester, lastDate: today);
+      expect(controller.month, DateTime(2026, 11));
+      await tester.pumpWidget(
+        harness(
+          RawCalendarDatePicker(
+            controller: controller,
+            months: 2,
+            dayBuilder: (_, day, _) => Text('${day.date.day}'),
+          ),
+        ),
+      );
+      expect(controller.month, DateTime(2026, 10));
+      await show(tester, months: 2);
+      expect(controller.month, DateTime(2026, 11));
+      // Never before the first day's month.
+      await show(tester, months: 14, lastDate: today);
+      expect(controller.month, DateTime(2026));
+    });
+
     testWidgets('one with the days chosen in the grid is marked', (
       tester,
     ) async {

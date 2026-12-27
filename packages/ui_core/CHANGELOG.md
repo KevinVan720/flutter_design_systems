@@ -28,6 +28,8 @@
 
 - `RawTagInput.onChanged` may be null, which disables the field. Code that calls it from the widget writes
   `input.onChanged?.call(tags)`. Code that only builds a `RawTagInput` stays as it is.
+- Two months side by side open on ones with days to choose. With today, in December, as the last day they were December
+  and a January all in grey. Now they are November and December.
 
 ### Fixed
 
