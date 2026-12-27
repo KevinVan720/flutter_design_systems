@@ -8,6 +8,7 @@ const sharedPages = {
   'frosted',
   'minimal',
   'neumorphism',
+  'northern_lights',
   'spectrum',
   'terminal',
 };
