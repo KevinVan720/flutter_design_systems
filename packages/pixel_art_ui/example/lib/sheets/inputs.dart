@@ -65,7 +65,7 @@ class _InputsSheetState extends State<InputsSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title, style: words.caption.copyWith(color: c.textFaint)),
+          Text(title, style: words.caption.copyWith(color: c.textMuted)),
           const PixelGapY(3),
           child,
         ],

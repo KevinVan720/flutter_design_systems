@@ -67,6 +67,12 @@ const _drawn = <({String? sheet, String check, String problem})>[
   // A tag input that is off: its tags are off with it (WCAG leaves an
   // inactive control's words out), which the field's own node says.
   (sheet: 'inputs', check: 'DesignContrastCheck', problem: 'words "Poetry"'),
+  // The label over a field that is off is off with it: it stands outside the
+  // field's own node, where the check does not see that.
+  (sheet: 'inputs', check: 'DesignContrastCheck', problem: 'words "Shelf"'),
+  (sheet: 'inputs', check: 'DesignContrastCheck', problem: 'words "Pages"'),
+  (sheet: 'inputs', check: 'DesignContrastCheck', problem: 'words "Genres"'),
+  (sheet: 'pickers', check: 'DesignContrastCheck', problem: 'words "Returned"'),
   // The states matrix is a desk's table, scrolled sideways on a phone; at
   // 200% a tab bar in it scrolls too, and a tab the two scrollers cut at
   // the screen's edge is outlined a hair past where its tap is cut.
