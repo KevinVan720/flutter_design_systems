@@ -258,15 +258,18 @@ class _InPageState extends State<_InPage> {
     if ((foot - (_foot ?? -1)).abs() > .5) setState(() => _foot = foot);
   }
 
+  // The window's keyboard: a shell tells the page less of it, as much as
+  // reaches past its bar.
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, page) {
-      final media = MediaQuery.of(context);
-      _window = media.size.height;
-      WidgetsBinding.instance.addPostFrameCallback(_measure);
-      final foot = _foot ?? _window - page.maxHeight;
-      return widget.builder(context, max(0, media.viewInsets.bottom - foot));
-    },
+  Widget build(BuildContext context) => WithKeyboard(
+    builder: (context, keyboard) => LayoutBuilder(
+      builder: (context, page) {
+        _window = MediaQuery.sizeOf(context).height;
+        WidgetsBinding.instance.addPostFrameCallback(_measure);
+        final foot = _foot ?? _window - page.maxHeight;
+        return widget.builder(context, max(0, keyboard - foot));
+      },
+    ),
   );
 }
 
