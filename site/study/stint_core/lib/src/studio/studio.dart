@@ -98,9 +98,13 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
       ? w.questionCount(waitingIn(place))
       : w.unreadCount(waitingIn(place));
 
+  /// The task whose page is open, by its ID. A look that writes a new one
+  /// elsewhere, on a sheet, opens no page for it.
+  String? get openTask => c.draft?.task.id;
+
   /// Whether a page stands over its place's list.
   bool get opened => switch (c.place) {
-    Place.tasks => c.draft != null,
+    Place.tasks => openTask != null,
     Place.projects => c.openedProject != null,
     Place.chats => c.openedChat != null,
     Place.settings => true,

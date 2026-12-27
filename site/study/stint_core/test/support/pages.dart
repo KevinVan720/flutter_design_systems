@@ -18,6 +18,10 @@ import 'screen.dart';
 void checkPages({
   required Widget Function(StintLaunch launch, StintRepository repository) app,
   required Future<void> Function() loadFonts,
+
+  /// Whether a form's button sleeps until the form has what it can't do
+  /// without ([StudioKit.until]).
+  bool sleeps = false,
 }) {
   const w = StintWords();
   final studio = StudioTester(app, loadFonts: loadFonts);
@@ -178,8 +182,12 @@ void checkPages({
       final kept = await studio.open(tester, 'page=time', width: width);
       final before = kept.snapshot.entries.length;
       await press(tester, w.addEntry);
-      await press(tester, w.addEntry);
-      expect(words(tester), contains(w.noteError));
+      if (sleeps) {
+        expect(asleep(tester, w.addEntry), isTrue);
+      } else {
+        await press(tester, w.addEntry);
+        expect(words(tester), contains(w.noteError));
+      }
       expect(kept.snapshot.entries, hasLength(before));
       await write(tester, w.note, 'Sort the plates');
       await press(tester, w.addEntry);
@@ -499,8 +507,8 @@ void checkPages({
       await press(tester, ar.signOut);
       expect(words(tester), contains(ar.signedOut));
       await press(tester, ar.returnToStudio);
-      expect(words(tester), contains(ar.greeting));
-      final page = tester.element(drawn(ar.greeting).first);
+      expect(words(tester), contains(ar.needsYou));
+      final page = tester.element(drawn(ar.needsYou).first);
       expect(Directionality.of(page), TextDirection.rtl);
     });
 
@@ -521,7 +529,7 @@ void checkPages({
       }
       await press(tester, 'Done');
       expect(words(tester), isNot(contains(w.tourSteps.last.$2)));
-      expect(words(tester), contains(w.greeting));
+      expect(words(tester), contains(w.needsYou));
     });
   }
 

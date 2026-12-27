@@ -88,15 +88,18 @@ class _EntryFormState extends State<EntryForm> {
           most: 5,
           onChanged: (note) => draft.update(() => draft.note = note),
         ),
-        kit.ways(
-          context,
-          other: (w.cancel, () => Navigator.pop(context)),
-          main: (
-            w.addEntry,
-            () {
-              if (c.addEntry(draft)) Navigator.pop(context, true);
-            },
+        kit.until(
+          kit.ways(
+            context,
+            other: (w.cancel, () => Navigator.pop(context)),
+            main: (
+              w.addEntry,
+              () {
+                if (c.addEntry(draft)) Navigator.pop(context, true);
+              },
+            ),
           ),
+          ready: draft.note.trim().isNotEmpty,
         ),
       ]);
     },

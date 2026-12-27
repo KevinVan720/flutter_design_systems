@@ -727,6 +727,11 @@ abstract class StudioKit {
     required (String, VoidCallback) main,
   });
 
+  /// The [ways] out of a form, which is [ready] once it has what it can't do
+  /// without. Pressed before, its button says what is missing, unless a look
+  /// lets it sleep until then.
+  Widget until(Widget ways, {required bool ready}) => ways;
+
   /// A quiet line that unfolds what is under it.
   Widget unfolds(
     BuildContext context,

@@ -186,10 +186,13 @@ class _ProjectFormState extends State<ProjectForm> {
           value: plan,
           onChanged: (v) => setState(() => plan = v),
         ),
-      kit.ways(
-        context,
-        other: (w.cancel, () => Navigator.pop(context)),
-        main: isNew ? (w.createProject, _create) : (w.save, _save),
+      kit.until(
+        kit.ways(
+          context,
+          other: (w.cancel, () => Navigator.pop(context)),
+          main: isNew ? (w.createProject, _create) : (w.save, _save),
+        ),
+        ready: !isNew || name.trim().isNotEmpty,
       ),
     ]);
   }

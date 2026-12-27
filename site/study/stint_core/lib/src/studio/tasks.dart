@@ -84,7 +84,7 @@ class _Panes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final open = host.c.draft?.task.id;
+    final open = host.openTask;
     // What a window wider than the pages leaves beside them.
     final beside = WideWindow.beside(context);
     final list = this.list;
