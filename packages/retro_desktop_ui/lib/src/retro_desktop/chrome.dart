@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 
 import 'press.dart';
@@ -30,6 +31,7 @@ import 'host.dart';
 import 'places.dart';
 import 'tokens.dart';
 import 'parts/glyph.dart';
+import 'parts/status_bar.dart';
 import 'parts/words.dart';
 
 class _MarkPainter extends RetroDesktopPixelPainter {
@@ -284,47 +286,50 @@ class _MenuBar extends StatelessWidget {
           child: Center(child: RetroDesktopMonogram(who!)),
         ),
     ];
-    return RetroDesktopPixelPaint(
-      painter: _BarPainter(c),
-      child: Padding(
-        padding: EdgeInsets.only(top: top, bottom: RetroDesktopSpacing.px),
-        child: SizedBox(
-          height: room,
-          child: Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: t.desk ? 10 : 6,
-              end: t.desk ? 8 : 6,
-            ),
-            child: DefaultTextStyle(
-              style: menu,
-              child: RetroDesktopFitRow(
-                fill: 0,
-                gap: 0,
-                fillShare: .4,
-                children: [
-                  // A bar too narrow for its menus cuts them off rather than overflow.
-                  SizedBox(
-                    height: room,
-                    child: ClipRect(child: _StartRow(children: start)),
-                  ),
-                  if (end.isNotEmpty)
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: retroDesktopStatusBarOver(c.platinumLight),
+      child: RetroDesktopPixelPaint(
+        painter: _BarPainter(c),
+        child: Padding(
+          padding: EdgeInsets.only(top: top, bottom: RetroDesktopSpacing.px),
+          child: SizedBox(
+            height: room,
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: t.desk ? 10 : 6,
+                end: t.desk ? 8 : 6,
+              ),
+              child: DefaultTextStyle(
+                style: menu,
+                child: RetroDesktopFitRow(
+                  fill: 0,
+                  gap: 0,
+                  fillShare: .4,
+                  children: [
+                    // A bar too narrow for its menus cuts them off rather than overflow.
                     SizedBox(
                       height: room,
-                      // No scrollbar over the controls, as over a strip of tabs.
-                      child: ScrollConfiguration(
-                        behavior: ScrollConfiguration.of(context)
-                            .copyWith(scrollbars: false),
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: end,
+                      child: ClipRect(child: _StartRow(children: start)),
+                    ),
+                    if (end.isNotEmpty)
+                      SizedBox(
+                        height: room,
+                        // No scrollbar over the controls, as over a strip of tabs.
+                        child: ScrollConfiguration(
+                          behavior: ScrollConfiguration.of(context)
+                              .copyWith(scrollbars: false),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: end,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -1381,7 +1386,12 @@ class RetroDesktopScaffold extends StatelessWidget {
     final other = bar == null ? appBar : null;
     final Widget windowTitle = bar?.title ?? Text(chrome?.brand ?? '');
 
-    final Widget content;
+    // With no bar over it, the page's window keeps clear of the phone's status bar.
+    final clear = head == null && other == null && chrome == null && !fullBleed
+        ? MediaQuery.paddingOf(context).top
+        : 0.0;
+
+    Widget content;
     if (!scroll || fullBleed && !scroll) {
       // The window fills what's left, for a body that scrolls itself.
       content = fullBleed
@@ -1434,6 +1444,13 @@ class RetroDesktopScaffold extends StatelessWidget {
         child: page,
       );
     }
+    if (clear > 0) {
+      content = MediaQuery.removePadding(
+        context: context,
+        removeTop: true,
+        child: content,
+      );
+    }
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -1445,6 +1462,7 @@ class RetroDesktopScaffold extends StatelessWidget {
           children: [
             ?head,
             ?other,
+            if (clear > 0) SizedBox(height: clear),
             Expanded(
               child: Stack(
                 clipBehavior: Clip.hardEdge,

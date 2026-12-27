@@ -315,6 +315,8 @@ class _NeumorphicDialogRoute<T> extends RawModalDialogRoute<T>
 /// ```dart
 /// NeumorphicDialog(title: Text('Save changes?'), message: Text('Your changes will be kept.'), actions: [NeumorphicButton.filled(onPressed: save, child: Text('Save'))])
 /// ```
+///
+/// It is 520 wide at the most; a [style] whose `maximumSize` is wider makes room for wide content.
 class NeumorphicDialog extends StatelessWidget {
   /// Creates a [NeumorphicDialog].
   const NeumorphicDialog({
@@ -354,12 +356,21 @@ class NeumorphicDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final media = MediaQuery.of(context);
+    // 520 is as wide as words read well; content that needs more asks for it.
+    final asked = neumorphicStyleOf([
+      style,
+      t.dialogStyle,
+    ], const {}).maximumSize?.width;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + media.viewInsets.bottom),
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
+            constraints: BoxConstraints(
+              maxWidth: asked != null && asked.isFinite
+                  ? math.max(520, asked)
+                  : 520,
+            ),
             child: SingleChildScrollView(
               clipBehavior: Clip.none,
               child: Semantics(

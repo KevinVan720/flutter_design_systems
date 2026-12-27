@@ -49,7 +49,7 @@ extension _Projects on _WorkspaceState {
                       children: [
                         besideBar(
                           StreamlineAppBar(
-                            title: Text(w.projects),
+                            title: Text(w.projectDetail),
                             titleSpacing: margin,
                           ),
                         ),

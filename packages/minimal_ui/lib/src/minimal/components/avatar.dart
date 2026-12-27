@@ -123,11 +123,7 @@ class MinimalAvatar extends StatelessWidget {
     // A disc in a row's register (up to 40) grows with the reader's text, as
     // the name beside it does; a larger one is a portrait and keeps its size.
     // A style's `minimumSize`, `fixedSize` and `maximumSize` hold it.
-    final box = so.boxSize(
-      Size.square(
-        size > _rowMax ? size : MediaQuery.textScalerOf(context).scale(size),
-      ),
-    );
+    final box = so.boxSize(Size.square(_sideOf(context, size)));
     Widget clip(Widget child) => plate == null
         ? ClipOval(child: child)
         : minimalClip(plate, child: child);
@@ -166,6 +162,9 @@ class MinimalAvatar extends StatelessWidget {
 
   /// The largest disc that grows with the reader's text: a row's.
   static const double _rowMax = 40;
+
+  static double _sideOf(BuildContext context, double size) =>
+      size > _rowMax ? size : MediaQuery.textScalerOf(context).scale(size);
 
   /// The plate: a disc by role, but a layer's `shape` or `borderRadius` as
   /// given, and its `corners` held over the full step; null, the disc.
@@ -301,22 +300,40 @@ class MinimalAvatarGroup extends StatelessWidget {
         MinimalCard.backgroundOf(context) ??
         t.background;
     final ring = so.side?.width ?? _ring;
-    final size = this.size ?? so.boxSize(const Size.square(24)).shortestSide;
+    final asked = this.size ?? so.boxSize(const Size.square(24)).shortestSide;
+    // As large as its faces, which grow with the reader's text.
+    final side = MinimalAvatar._sideOf(context, asked - ring * 2);
+    final size = side + ring * 2;
     final OutlinedBorder? disc = so.shaped
         ? so.outline(t, RawCorner.full)
         : null;
     final shown = names.take(max).toList();
     final overflow = names.length - shown.length;
-    // A small stack's initials stop at their legible floor while the disc
-    // shrinks, so the overlap also stops where the next face's ring would
-    // reach the covered face's initials (two capitals, about 1.5 em wide,
-    // centred on the disc).
-    final initials = MinimalAvatar.initialsSizeOf(size - ring * 2);
-    final step = math.max(
-      size * (1 - _overlapRatio),
-      size / 2 + initials * 0.75 + ring,
-    );
     final count = shown.length + (overflow > 0 ? 1 : 0);
+    // The overlap stops where the next face's ring would reach the covered
+    // face's initials.
+    final letters = t.caption.semibold.copyWith(
+      fontSize: MinimalAvatar.initialsSizeOf(side),
+      height: 1,
+    );
+    final face0 = RawStyleOf([t.components.avatar], const {});
+    final step = avatarGroupStep(
+      context,
+      step: size * (1 - _overlapRatio),
+      size: side,
+      ring: ring,
+      initials: [
+        for (final (i, name) in shown.indexed)
+          if (i < count - 1)
+            (
+              MinimalAvatar.initialsOf(
+                name,
+                locale: Localizations.maybeLocaleOf(context),
+              ),
+              face0.text(letters, t.foreground),
+            ),
+      ],
+    );
     final spoken = MinimalLocalizations.of(context)
         .namesAndMore(shown, overflow);
     // A face's rim in the ground: the ring round it is the only cut.
@@ -341,7 +358,7 @@ class MinimalAvatarGroup extends StatelessWidget {
                     ground,
                     ring,
                     disc,
-                    MinimalAvatar(name, size: size - ring * 2, style: face),
+                    MinimalAvatar(name, size: asked - ring * 2, style: face),
                   ),
                 ),
               if (overflow > 0)
@@ -352,8 +369,8 @@ class MinimalAvatarGroup extends StatelessWidget {
                     ring,
                     disc,
                     Container(
-                      width: size - ring * 2,
-                      height: size - ring * 2,
+                      width: side,
+                      height: side,
                       alignment: Alignment.center,
                       // The muted disc in the border's hairline, as a
                       // neutral count is: the bare muted fill all but
@@ -376,6 +393,8 @@ class MinimalAvatarGroup extends StatelessWidget {
                       // small, all but disappears.
                       child: Text(
                         '+$overflow',
+                        // "+2" in either direction.
+                        textDirection: TextDirection.ltr,
                         maxLines: 1,
                         textScaler: TextScaler.noScaling,
                         style: so.text(

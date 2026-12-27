@@ -3,6 +3,7 @@
   "group": "Inputs",
   "title": "Multi-select",
   "opens": "click",
+  "openText": "h",
   "previewHeight": 300,
   "examples": {
     "tag-draft": "Tag a draft"

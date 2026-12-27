@@ -45,7 +45,7 @@ extension _Projects on _ConsoleState {
                         Visibility(
                           visible: c.state == DataState.ready,
                           child: TermPane(
-                            title: Text(w.projects),
+                            title: Text(w.projectDetail),
                             child: TermEmptyState(
                               glyph: Text('>'),
                               title: Text(w.chooseProject),
@@ -117,9 +117,23 @@ extension _Projects on _ConsoleState {
                         _clientGroup(client.id, [
                           for (final plan in c.projectsFor(client.id))
                             TermListTile(
-                              title: Text(c.projectName(plan.project)),
+                              semanticLabel: w.metaLine([
+                                c.projectName(plan.project),
+                                _projectLine(plan),
+                                w.peopleOn(c.peopleOn(plan.project)),
+                              ]),
+                              // Large text gives the name the whole line: the
+                              // project itself shows who is on it.
+                              title: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(c.projectName(plan.project)),
+                                  ),
+                                  if (!largeText(context))
+                                    _people(plan, most: 3),
+                                ],
+                              ),
                               subtitle: Text(_projectLine(plan)),
-                              trailing: _people(plan, most: 3),
                               selected: plan.project == c.openedProject,
                               onTap: () => c.openProject(plan.project),
                             ),
@@ -213,6 +227,8 @@ extension _Projects on _ConsoleState {
           style: t.textStyle.copyWith(color: t.foreground),
         ),
         value: used / plan.budget,
+        // The width the label and the reading leave it.
+        cols: 1000,
         reading: Text(w.usedOfBudget(used, plan.budget)),
         high: 0.9,
         full: 1,

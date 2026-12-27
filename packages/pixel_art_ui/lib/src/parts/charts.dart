@@ -1824,6 +1824,7 @@ class PixelHeatmap extends StatelessWidget {
     this.ramp,
     this.valueFormat,
     this.semanticSummary,
+    this.showLegend = true,
     this.interaction = PixelChartInteraction.tapAndDrag,
     this.focusNode,
     this.autofocus = false,
@@ -1860,6 +1861,11 @@ class PixelHeatmap extends StatelessWidget {
 
   /// The data in a sentence for a screen reader, in place of its own.
   final String? semanticSummary;
+
+  /// Whether the scale's key stands under the cells: its steps, with the least
+  /// and the greatest value at their ends. It gives its place to the picked
+  /// cell's reading where the two have no room side by side.
+  final bool showLegend;
 
   /// What touches and clicks do.
   final PixelChartInteraction interaction;
@@ -1907,6 +1913,18 @@ class PixelHeatmap extends StatelessWidget {
     final track = Color.lerp(c.background, c.textMuted, 0.25)!;
     final ink = _markInk(ramp ?? c.fill, track, c.text);
     String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
+    // The scale's two ends, for the key; none without a value.
+    final known = [for (final row in values) ...row.nonNulls];
+    final least = min ?? (known.isEmpty ? null : known.reduce(math.min));
+    final most = max ?? (known.isEmpty ? null : known.reduce(math.max));
+    // The key in art pixels: its two values, two pixels off five steps.
+    final (from, to) = showLegend && least != null && most != null
+        ? (written(least), written(most))
+        : ('', '');
+    final fromArt = grid.ceil(_measure(context, from, axis).width);
+    final toArt = grid.ceil(_measure(context, to, axis).width);
+    const stepArt = 8;
+    final keyArt = fromArt + 2 + 5 * stepArt + 1 + toArt;
 
     return RawChartBounds(
       minWidth: grid.art(nameArt + 3 * columns),
@@ -2021,13 +2039,34 @@ class PixelHeatmap extends StatelessWidget {
                         ].join(l.listSeparator);
                   // The reading stands under the cells, or under the rows'
                   // names too where it needs their room.
+                  final readingArt = reading == null
+                      ? 0
+                      : grid.ceil(_measure(context, reading, axis).width);
                   final readingStart =
-                      reading == null ||
-                          grid.art(nameArt) +
-                                  _measure(context, reading, axis).width <=
-                              constraints.maxWidth
+                      grid.art(nameArt + readingArt) <= constraints.maxWidth
                       ? grid.art(nameArt)
                       : 0.0;
+                  // The key ends with the cells, or runs on past them in a
+                  // small grid; a reading that needs its room takes it.
+                  final gridEnd = nameArt + side * columns - 1;
+                  final keyStart = math.max(0, gridEnd - keyArt);
+                  final keyShown =
+                      from.isNotEmpty &&
+                      (reading == null ||
+                          a(readingStart) + readingArt + 4 <= keyStart) &&
+                      grid.art(keyStart + keyArt) <= constraints.maxWidth;
+                  void paintKey(PixelCanvas canvas) {
+                    for (var step = 0; step < 5; step++) {
+                      final x = step * stepArt;
+                      const w = stepArt - 1;
+                      final level = rtl ? 4 - step : step;
+                      canvas.rect(x, 0, w, w, level == 4 ? ink : track);
+                      if (level > 0 && level < 4) {
+                        canvas.dither(x, 0, w, w, ink, level * 4);
+                      }
+                    }
+                  }
+
                   return PixelFocusMark(
                     shown: d.states.contains(WidgetState.focused),
                     child: Stack(
@@ -2079,6 +2118,27 @@ class PixelHeatmap extends StatelessWidget {
                               alignment: AlignmentDirectional.centerEnd,
                             ),
                           ),
+                        if (keyShown)
+                          PositionedDirectional(
+                            start: grid.art(keyStart),
+                            bottom: 0,
+                            height: line,
+                            child: ExcludeSemantics(
+                              child: Row(
+                                children: [
+                                  _words(from, axis),
+                                  SizedBox(width: grid.art(2)),
+                                  SizedBox(
+                                    width: grid.art(5 * stepArt - 1),
+                                    height: grid.art(stepArt - 1),
+                                    child: PixelPaint(painter: paintKey),
+                                  ),
+                                  SizedBox(width: grid.art(2)),
+                                  _words(to, axis),
+                                ],
+                              ),
+                            ),
+                          ),
                         if (reading != null)
                           PositionedDirectional(
                             start: readingStart,
@@ -2114,7 +2174,10 @@ class PixelHeatmap extends StatelessWidget {
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(IntProperty('rows', values.length))
-      ..add(IntProperty('cell', cell, defaultValue: 9));
+      ..add(IntProperty('cell', cell, defaultValue: 9))
+      ..add(
+        FlagProperty('showLegend', value: showLegend, ifFalse: 'no legend'),
+      );
   }
 }
 

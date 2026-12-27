@@ -230,173 +230,164 @@ extension _TimesheetAndSettings on _WorkspaceState {
   Widget settings() {
     final p = c.settings;
     final settings = _Page(
-      narrower: 680,
       topBar: ApplianceAppBar(
         title: Text(w.settings),
         onBack: onPhone ? () => go(Place.today) : null,
         actions: [commandKey],
       ),
-      // The settings' measure on the page's start line, under the title, as
-      // Today's, Tasks' and Time's content (centred, it began at 500).
-      body: Align(
-        alignment: AlignmentDirectional.topStart,
-        heightFactor: 1,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 15,
-            children: [
-              ApplianceListGroup(
-                header: Text(w.account),
-                children: [
-                  ApplianceListTile(
-                    leading: ApplianceAvatar(
-                      name: c.personName('maya'),
-                      size: 30,
-                    ),
-                    title: Text(c.personName('maya')),
-                    subtitle: Text(w.teamName),
-                  ),
-                  // Signing out is the account's act, so it stands with the
-                  // account, not under About.
-                  ApplianceListTile(
+      body: SettingsColumns(
+        spacing: 15,
+        account: ApplianceListGroup(
+          header: Text(w.account),
+          children: [
+            ApplianceListTile(
+              leading: ApplianceAvatar(name: c.personName('maya'), size: 30),
+              title: Text(c.personName('maya')),
+              subtitle: Text(w.teamName),
+            ),
+            // Signing out is the account's act, so it stands with the
+            // account, not under About.
+            ApplianceListTile(
+              title: Text(w.signOut),
+              leading: const Icon(LucideIcons.logOutDir),
+              isDestructiveAction: true,
+              // It asks first; it opens no page.
+              showChevron: false,
+              onTap: () async {
+                final yes = await showApplianceDialog<bool>(
+                  context: context,
+                  builder: (ctx) => ApplianceDialog(
                     title: Text(w.signOut),
-                    leading: const Icon(LucideIcons.logOutDir),
-                    isDestructiveAction: true,
-                    // It asks first; it opens no page.
-                    showChevron: false,
-                    onTap: () async {
-                      final yes = await showApplianceDialog<bool>(
-                        context: context,
-                        builder: (ctx) => ApplianceDialog(
-                          title: Text(w.signOut),
-                          content: Text(w.signOutMessage),
-                          actions: [
-                            ApplianceButton(
-                              child: Text(w.cancel),
-                              onPressed: () => Navigator.pop(ctx, false),
-                            ),
-                            ApplianceButton(
-                              isDestructiveAction: true,
-                              onPressed: () => Navigator.pop(ctx, true),
-                              child: Text(w.signOut),
-                            ),
-                          ],
-                        ),
-                      );
-                      if (yes == true && mounted) c.signIn(false);
-                    },
-                  ),
-                ],
-              ),
-              AppliancePanel(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 10,
-                  children: [
-                    if (MediaQuery.sizeOf(context).width < 600 &&
-                        MediaQuery.textScalerOf(context).scale(1) > 1.4)
-                      ApplianceSelect(
-                        labelText: w.appearance,
-                        value: p.appearance,
-                        items: [
-                          for (final a in Appearance.values)
-                            ApplianceSelectItem(
-                              value: a,
-                              label: Text(w.appearanceName(a)),
-                            ),
-                        ],
-                        onChanged: (v) => p.update(() => p.appearance = v),
-                      )
-                    else ...[
-                      ApplianceFieldLabel(Text(w.appearance)),
-                      ApplianceSegmentedButton(
-                        value: p.appearance,
-                        semanticLabel: w.appearance,
-                        segments: [
-                          for (final a in Appearance.values)
-                            ApplianceSegment(
-                              value: a,
-                              label: Text(w.appearanceName(a)),
-                            ),
-                        ],
-                        onChanged: (v) => p.update(() => p.appearance = v),
+                    content: Text(w.signOutMessage),
+                    actions: [
+                      ApplianceButton(
+                        child: Text(w.cancel),
+                        onPressed: () => Navigator.pop(ctx, false),
+                      ),
+                      ApplianceButton(
+                        isDestructiveAction: true,
+                        onPressed: () => Navigator.pop(ctx, true),
+                        child: Text(w.signOut),
                       ),
                     ],
-                    ApplianceSelect<double>(
-                      labelText: w.textSize,
-                      value: p.scale ?? 0,
-                      items: [
-                        ApplianceSelectItem(value: 0, label: Text(w.system)),
-                        for (final n in [1.0, 1.5, 2.0])
-                          ApplianceSelectItem(
-                            value: n,
-                            label: Text(w.percent(n)),
-                          ),
-                      ],
-                      onChanged: (v) =>
-                          p.update(() => p.scale = v == 0 ? null : v),
-                    ),
-                    ApplianceSelect(
-                      labelText: w.languageLabel,
-                      value: p.language,
-                      items: [
-                        for (final l in StintLanguage.values)
-                          ApplianceSelectItem(
-                            value: l,
-                            label: Text(l.nativeName),
-                          ),
-                      ],
-                      onChanged: (v) => p.update(() => p.language = v),
-                    ),
-                    ApplianceFieldLabel(Text(w.density)),
-                    ApplianceSegmentedButton(
-                      semanticLabel: w.density,
-                      value: p.compact,
-                      segments: [
-                        ApplianceSegment(value: false, label: Text(w.standard)),
-                        ApplianceSegment(value: true, label: Text(w.compact)),
-                      ],
-                      onChanged: (v) => p.update(() => p.compact = v),
-                    ),
-                  ],
-                ),
-              ),
-              AppliancePanel(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 8,
-                  children: [
-                    ApplianceFieldLabel(Text(w.weekTarget)),
-                    Center(
-                      child: ApplianceDialPicker(
-                        value: p.weekTarget / 60,
-                        min: 5,
-                        max: 60,
-                        format: (hours, _) => w.duration((hours * 60).round()),
-                        semanticLabel: w.weekTarget,
-                        onChanged: (hours) =>
-                            p.update(() => p.weekTarget = (hours * 60).round()),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              ApplianceListGroup(
-                header: Text(w.about),
+                  ),
+                );
+                if (yes == true && mounted) c.signIn(false);
+              },
+            ),
+          ],
+        ),
+        preferences: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ApplianceSectionHeader(Text(w.preferences)),
+            AppliancePanel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 10,
                 children: [
-                  ApplianceListTile(title: Text(w.aboutDetail)),
-                  ApplianceListTile(
-                    title: Text(w.takeTour),
-                    leading: const Icon(LucideIcons.circleQuestionMark),
-                    showChevron: false,
-                    onTap: takeTour,
+                  if (MediaQuery.sizeOf(context).width < 600 &&
+                      MediaQuery.textScalerOf(context).scale(1) > 1.4)
+                    ApplianceSelect(
+                      labelText: w.appearance,
+                      value: p.appearance,
+                      items: [
+                        for (final a in Appearance.values)
+                          ApplianceSelectItem(
+                            value: a,
+                            label: Text(w.appearanceName(a)),
+                          ),
+                      ],
+                      onChanged: (v) => p.update(() => p.appearance = v),
+                    )
+                  else ...[
+                    ApplianceFieldLabel(Text(w.appearance)),
+                    ApplianceSegmentedButton(
+                      value: p.appearance,
+                      semanticLabel: w.appearance,
+                      segments: [
+                        for (final a in Appearance.values)
+                          ApplianceSegment(
+                            value: a,
+                            label: Text(w.appearanceName(a)),
+                          ),
+                      ],
+                      onChanged: (v) => p.update(() => p.appearance = v),
+                    ),
+                  ],
+                  ApplianceSelect<double>(
+                    labelText: w.textSize,
+                    value: p.scale ?? 0,
+                    items: [
+                      ApplianceSelectItem(value: 0, label: Text(w.system)),
+                      for (final n in [1.0, 1.5, 2.0])
+                        ApplianceSelectItem(
+                          value: n,
+                          label: Text(w.percent(n)),
+                        ),
+                    ],
+                    onChanged: (v) =>
+                        p.update(() => p.scale = v == 0 ? null : v),
+                  ),
+                  ApplianceSelect(
+                    labelText: w.languageLabel,
+                    value: p.language,
+                    items: [
+                      for (final l in StintLanguage.values)
+                        ApplianceSelectItem(
+                          value: l,
+                          label: Text(l.nativeName),
+                        ),
+                    ],
+                    onChanged: (v) => p.update(() => p.language = v),
+                  ),
+                  ApplianceFieldLabel(Text(w.density)),
+                  ApplianceSegmentedButton(
+                    semanticLabel: w.density,
+                    value: p.compact,
+                    segments: [
+                      ApplianceSegment(value: false, label: Text(w.standard)),
+                      ApplianceSegment(value: true, label: Text(w.compact)),
+                    ],
+                    onChanged: (v) => p.update(() => p.compact = v),
                   ),
                 ],
+              ),
+            ),
+          ],
+        ),
+        target: AppliancePanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [
+              ApplianceFieldLabel(Text(w.weekTarget)),
+              Center(
+                child: ApplianceDialPicker(
+                  value: p.weekTarget / 60,
+                  min: 5,
+                  max: 60,
+                  format: (hours, _) => w.duration((hours * 60).round()),
+                  semanticLabel: w.weekTarget,
+                  onChanged: (hours) =>
+                      p.update(() => p.weekTarget = (hours * 60).round()),
+                ),
               ),
             ],
           ),
+        ),
+        about: ApplianceListGroup(
+          header: Text(w.about),
+          children: [
+            ApplianceListTile(title: Text(w.aboutDetail)),
+            ApplianceListTile(
+              title: Text(w.takeTour),
+              leading: const Icon(LucideIcons.circleQuestionMark),
+              showChevron: false,
+              onTap: takeTour,
+            ),
+          ],
         ),
       ),
     );

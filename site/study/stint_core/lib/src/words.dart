@@ -455,11 +455,13 @@ class StintWords {
   );
   String get chooseTask =>
       _w('Choose a task', 'اختر مهمة', '选择一个任务', 'Elige una tarea');
+
+  /// The last words stay together: no line holds one word alone.
   String get chooseTaskHelp => _w(
-    'Open a row to see the details and edit it here.',
-    'افتح صفًا لعرض تفاصيل المهمة وتعديلها هنا.',
+    'Open a row to see the details and edit\u00a0it\u00a0here.',
+    'افتح صفًا لعرض تفاصيل المهمة وتعديلها\u00a0هنا.',
     '选择一行，即可在此处查看和编辑详情。',
-    'Abre una fila para ver y editar los detalles aquí.',
+    'Abre una fila para ver y editar los detalles\u00a0aquí.',
   );
   String get taskDetail => _w('Task details', 'تفاصيل المهمة', '任务详情', 'Tarea');
   String get notes => _w('Notes', 'الملاحظات', '备注', 'Notas');
@@ -896,6 +898,7 @@ class StintWords {
     final month = monthNames[end.month - 1];
     if (compact && start.month == end.month) {
       return switch (language) {
+        StintLanguage.en => '${shortDate(start)}–${end.day}',
         StintLanguage.zh => '${shortDate(start)}–${end.day}\u2060日',
         _ => '${number(start.day)}–${number(end.day)}\u00a0$month',
       };
@@ -1480,7 +1483,7 @@ class StintWords {
     }
     final over = wholeHours(used - budget);
     return _w(
-      '$u of $b, $over over',
+      '$u of $b, $over\u00a0over',
       '$u من $b، بزيادة $over',
       '$n\u00a0/\u00a0$b，超\u2060出\u00a0$over',
       '$n\u00a0de\u00a0$b, $over\u00a0de\u00a0más',
@@ -1539,14 +1542,17 @@ class StintWords {
   /// The key that shows a project's tasks in Tasks.
   String get showTasks => _w('Show tasks', 'عرض المهام', '查看任务', 'Ver tareas');
 
+  String get projectDetail =>
+      _w('Project details', 'تفاصيل المشروع', '项目详情', 'Proyecto');
+
   /// What a wide window's empty project pane asks for.
   String get chooseProject =>
       _w('Choose a project', 'اختر مشروعًا', '选择一个项目', 'Elige un proyecto');
   String get chooseProjectHelp => _w(
-    'Its stage, budget and hours show here.',
-    'تظهر هنا مرحلته وميزانيته وساعاته.',
+    'Its stage, budget and hours show\u00a0here.',
+    'تظهر هنا مرحلته وميزانيته\u00a0وساعاته.',
     '此处会显示项目的阶段、预算和工时。',
-    'Aquí se muestran su etapa, su presupuesto y sus horas.',
+    'Aquí se muestran su etapa, su presupuesto y\u00a0sus\u00a0horas.',
   );
 
   /// The project's lead, beside their name.

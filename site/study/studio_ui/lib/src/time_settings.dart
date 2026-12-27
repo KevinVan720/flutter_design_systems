@@ -563,11 +563,8 @@ class _DailyMeters extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = StudioTheme.of(context);
     final label = t.textTheme.caption.copyWith(color: t.colors.onReadout);
-    // A working day's eight hours full scale, as Today's meters read the
-    // same week (scaled to its peak, Thursday's 4h was full here and half
-    // there, and an empty week ran 0h to 1h).
-    final peak = minutes.fold<int>(480, (p, v) => v > p ? v : p);
-    final ceiling = ((peak + 479) ~/ 480) * 480;
+    // The scale Today's meters read the same week on.
+    final ceiling = weekScale(minutes);
     Widget each(Widget Function(int i) cell, {CrossAxisAlignment? align}) =>
         Row(
           crossAxisAlignment: align ?? CrossAxisAlignment.center,

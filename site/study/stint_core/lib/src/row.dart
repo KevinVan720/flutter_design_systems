@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show MouseTrackerAnnotation;
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawFocusShown, RawStyle;
 
 enum _Part { row, control }
 
@@ -374,4 +375,149 @@ class StintGripList extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The style of a row's menu button: its dots alone, with no face and no rim,
+/// in the room its face has. The look's own face comes under the pointer, while
+/// it is pressed and while its menu is [open]. [ink] is the dots' colour where
+/// the row under them has one of its own, a chosen row.
+RawStyle rowMenuStyle({bool open = false, Color? ink}) {
+  WidgetStateProperty<T?> atRest<T>(T value) => WidgetStateProperty.resolveWith(
+    (states) =>
+        open ||
+            states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.pressed)
+        ? null
+        : value,
+  );
+  const none = Color(0x00000000);
+  return RawStyle(
+    backgroundColor: atRest(none),
+    foregroundColor: ink == null ? null : atRest(ink),
+    sideColor: atRest(none),
+    side: atRest(BorderSide.none),
+    depth: atRest(0),
+    shadows: atRest(const []),
+  );
+}
+
+/// A row's menu button [child] in a look whose button always draws its face: at
+/// rest its [dots] alone stand in its place, and the button comes under the
+/// pointer, while it is pressed, while its focus shows and while its menu is
+/// [open].
+class StintRowDots extends StatefulWidget {
+  /// Creates a [StintRowDots].
+  const StintRowDots({
+    super.key,
+    required this.open,
+    required this.dots,
+    required this.child,
+  });
+
+  final bool open;
+  final Widget dots, child;
+
+  @override
+  State<StintRowDots> createState() => _StintRowDotsState();
+}
+
+class _StintRowDotsState extends State<StintRowDots> {
+  bool _over = false, _pressed = false, _focused = false;
+
+  late final RawFocusShown _focus;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus = RawFocusShown((shown) {
+      if (mounted && shown != _focused) setState(() => _focused = shown);
+    });
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _press(bool down) => setState(() => _pressed = down);
+
+  @override
+  Widget build(BuildContext context) {
+    final face = widget.open || _over || _pressed || _focused;
+    final time = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 100);
+    return MouseRegion(
+      opaque: false,
+      onEnter: (_) => setState(() => _over = true),
+      onExit: (_) => setState(() => _over = false),
+      child: Listener(
+        onPointerDown: (_) => _press(true),
+        onPointerUp: (_) => _press(false),
+        onPointerCancel: (_) => _press(false),
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          includeSemantics: false,
+          onFocusChange: _focus.onFocusChange,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              AnimatedOpacity(
+                duration: time,
+                opacity: face ? 1 : 0,
+                alwaysIncludeSemantics: true,
+                child: widget.child,
+              ),
+              IgnorePointer(
+                child: ExcludeSemantics(
+                  child: AnimatedOpacity(
+                    duration: time,
+                    opacity: face ? 0 : 1,
+                    child: widget.dots,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A row's menu button whose menu is a route of its own: [open] shows the menu
+/// beside the button and ends as it closes, and the button keeps its face until
+/// then.
+class StintRowMenu extends StatefulWidget {
+  /// Creates a [StintRowMenu].
+  const StintRowMenu({super.key, required this.open, required this.builder});
+
+  /// Shows the menu at the button [anchor].
+  final Future<void> Function(BuildContext anchor) open;
+
+  /// Builds the button: its menu is open or not, and what a press does.
+  final Widget Function(
+    BuildContext context,
+    bool isOpen,
+    VoidCallback onPressed,
+  )
+  builder;
+
+  @override
+  State<StintRowMenu> createState() => _StintRowMenuState();
+}
+
+class _StintRowMenuState extends State<StintRowMenu> {
+  bool _open = false;
+
+  Future<void> _show() async {
+    setState(() => _open = true);
+    await widget.open(context);
+    if (mounted) setState(() => _open = false);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _open, _show);
 }

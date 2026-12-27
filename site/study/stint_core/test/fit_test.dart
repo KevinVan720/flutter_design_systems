@@ -144,4 +144,89 @@ void main() {
     // However long, it never sets smaller than the look's own size.
     expect(await scaleOf(1, ['Añadir un registro de tiempo']), 1);
   });
+
+  testWidgets(
+    'three figures stand side by side, two over one, or one under the '
+    'other',
+    (tester) async {
+      Future<List<Offset>> at(double width, {double text = 1}) async {
+        await tester.pumpWidget(
+          MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(text)),
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: width,
+                  child: StintColumns(
+                    minWidth: 160,
+                    pairWidth: 140,
+                    spacing: 10,
+                    children: [
+                      for (var i = 0; i < 3; i++)
+                        SizedBox(key: ValueKey(i), height: 20),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        return [
+          for (var i = 0; i < 3; i++)
+            tester.getTopLeft(find.byKey(ValueKey(i))),
+        ];
+      }
+
+      expect(await at(500), const [
+        Offset.zero,
+        Offset(170, 0),
+        Offset(340, 0),
+      ]);
+      expect(await at(330), const [Offset.zero, Offset(170, 0), Offset(0, 30)]);
+      expect(await at(280), const [Offset.zero, Offset(0, 30), Offset(0, 60)]);
+      expect(await at(330, text: 2), const [
+        Offset.zero,
+        Offset(0, 30),
+        Offset(0, 60),
+      ]);
+    },
+  );
+
+  testWidgets('Settings has two columns where both have room', (tester) async {
+    Future<Rect Function(String)> show(double width) async {
+      Widget part(String key) => SizedBox(key: ValueKey(key), height: 40);
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width,
+              child: SettingsColumns(
+                spacing: 20,
+                account: part('account'),
+                preferences: part('preferences'),
+                target: part('target'),
+                about: part('about'),
+                signOut: part('sign out'),
+              ),
+            ),
+          ),
+        ),
+      );
+      return (String key) => tester.getRect(find.byKey(ValueKey(key)));
+    }
+
+    var of = await show(800);
+    expect(of('account'), const Rect.fromLTWH(0, 0, 390, 40));
+    expect(of('preferences'), const Rect.fromLTWH(410, 0, 390, 40));
+    expect(of('sign out').top, 60);
+    of = await show(700);
+    expect(of('account'), const Rect.fromLTWH(0, 0, 680, 40));
+    expect(of('preferences').top, 60);
+    // Signing out comes last where the parts stand in one column.
+    expect(of('sign out').top, 240);
+  });
 }

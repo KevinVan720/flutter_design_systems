@@ -37,10 +37,10 @@ class CivicLocalizations {
   /// available).
   String get pictureMissingLabel => 'Picture not available';
 
-  /// What a screen reader hears on a reorderable row's grip (English: Drag,
-  /// or press Alt with the up or down arrow, to move it).
+  /// What a screen reader hears on a reorderable row's grip (English: Opens
+  /// a menu to move it. Alt with the up or down arrow moves it too).
   String get reorderGripHint =>
-      'Drag, or press Alt with the up or down arrow, to move it';
+      'Opens a menu to move it. Alt with the up or down arrow moves it too';
 
   /// A text area's count under it, [left] of [maxLength] characters left
   /// (English: You can enter up to 500 characters, You have 1 character

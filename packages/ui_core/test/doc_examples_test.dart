@@ -38,6 +38,22 @@ class _Player {
 }
 
 final Map<String, DocExample> _examples = {
+  'avatarGroupStep': (context) {
+    const size = 32.0;
+    const letterStyle = TextStyle(fontSize: 12);
+    const people = [(initials: 'AB'), (initials: 'CD')];
+    final step = avatarGroupStep(
+      context,
+      step: size * 0.75,
+      size: size,
+      ring: 2,
+      initials: [
+        for (final person in people.take(people.length - 1))
+          (person.initials, letterStyle),
+      ],
+    );
+    return SizedBox(width: step + size, height: size);
+  },
   'RawArrivingText': (context) {
     final fadeIn = _FadeIn();
     return RawArrivingText(

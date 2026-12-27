@@ -118,7 +118,11 @@ class _WorkspaceState extends State<_Workspace> {
     palette,
   );
 
-  /// [person]'s picture, silent: their name is always read beside it.
+  Person _personOf(String id) => team.firstWhere((p) => p.id == id);
+
+  /// [person]'s picture, silent: their name is always read beside it. Its colour
+  /// comes from the name's one spelling, so it is the same on every page and in
+  /// every language.
   Widget _personAvatar(Person person, {double size = 32}) => ExcludeSemantics(
     child: Fluent2Avatar(
       name: person.name.$1,
@@ -527,10 +531,7 @@ class _WorkspaceState extends State<_Workspace> {
                             subtitle: Text(w.teamName),
                             leading: StintSideAvatar(
                               width: 21,
-                              child: _personAvatar(
-                                team.firstWhere((p) => p.id == 'maya'),
-                                size: 24,
-                              ),
+                              child: _personAvatar(_personOf('maya'), size: 24),
                             ),
                           ),
                         )
@@ -671,21 +672,17 @@ class _Page extends StatelessWidget {
   const _Page({
     this.topBar,
     this.scroll = true,
-    this.narrower,
     this.footer,
     required this.body,
   });
   final Widget? topBar;
   final bool scroll;
 
-  /// The most it takes in a wide window, its margins and all.
-  final double? narrower;
   final Widget? footer;
   final Widget body;
 
   @override
   Widget build(BuildContext context) => WidePage(
-    narrower: narrower,
     builder: (context, beside, _) => Fluent2Scaffold(
       topBar: topBar,
       scroll: scroll,

@@ -233,6 +233,7 @@ class _CyberdeckAssistant extends AssistantKit {
         ),
       ],
       semanticLabel: w.logged,
+      formatY: (hours) => w.duration((hours * 60).round()),
       height: 132 + 56 * (scale - 1).clamp(0, 1),
     );
   }

@@ -336,13 +336,6 @@ class _ConsoleState extends State<_Console> {
                               for (final cell
                                   in nav.destinations.skip(i).take(across))
                                 Expanded(child: cell),
-                              // A short last line keeps the columns.
-                              for (
-                                var k = nav.destinations.length - i;
-                                k < across;
-                                k++
-                              )
-                                const Expanded(child: SizedBox.shrink()),
                             ],
                           ),
                       ],

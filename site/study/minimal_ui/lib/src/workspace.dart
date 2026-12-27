@@ -448,7 +448,6 @@ class _Page extends StatelessWidget {
     this.topBar,
     this.scroll = true,
     this.maxWidth,
-    this.narrower,
     this.footer,
     required this.body,
   });
@@ -456,14 +455,11 @@ class _Page extends StatelessWidget {
   final bool scroll;
   final double? maxWidth;
 
-  /// The most it takes in a wide window, its margins and all.
-  final double? narrower;
   final Widget? footer;
   final Widget body;
 
   @override
   Widget build(BuildContext context) => WidePage(
-    narrower: narrower,
     builder: (context, beside, width) => MinimalScaffold(
       topBar: topBar,
       scroll: scroll,

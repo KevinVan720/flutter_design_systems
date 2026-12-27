@@ -164,14 +164,45 @@ class FrostedFieldTarget extends SingleChildRenderObjectWidget {
 /// the space. Plumbing of the components.
 class FrostedFieldLineBox extends SingleChildRenderObjectWidget {
   /// Creates a [FrostedFieldLineBox].
-  const FrostedFieldLineBox({required Widget child, super.key})
-    : super(child: child);
+  const FrostedFieldLineBox({
+    required Widget child,
+    this.across = false,
+    super.key,
+  }) : super(child: child);
+
+  /// Whether the box answers for the line over its whole width too, for a
+  /// line narrower than its well with nothing else to tap beside it (a number
+  /// field's figure, in the middle): a tap at a side reaches the line at its
+  /// nearest point, and the field's node spans the box.
+  final bool across;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderFieldRoom();
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderFieldRoom(across);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderFieldRoom).across = across;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(FlagProperty('across', value: across, ifTrue: 'across'));
+  }
 }
 
 class _RenderFieldRoom extends RenderProxyBox {
+  _RenderFieldRoom(this._across);
+
+  bool get across => _across;
+  bool _across;
+  set across(bool value) {
+    if (value == _across) return;
+    _across = value;
+    // The line reads it as it is painted.
+    markNeedsPaint();
+  }
+
   // The line in this room: the first one under it, not in a room of its own.
   _RenderFieldLine? _line() {
     _RenderFieldLine? found;
@@ -190,6 +221,7 @@ class _RenderFieldRoom extends RenderProxyBox {
 
   @override
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (across) return _hitAcross(result, position);
     if (super.hitTest(result, position: position)) return true;
     if (!size.contains(position)) return false;
     final line = _line();
@@ -205,6 +237,30 @@ class _RenderFieldRoom extends RenderProxyBox {
       transform: toLine,
       position: position,
       hitTest: (result, _) => line.hitTest(result, position: onLine),
+    );
+  }
+
+  /// A tap anywhere in the box, brought to the nearest point of the line: what
+  /// lies between the box and the line (the well, which answers a pointer
+  /// over it) takes it too.
+  bool _hitAcross(BoxHitTestResult result, Offset position) {
+    if (!size.contains(position)) return false;
+    final line = _line();
+    if (line == null || !line.hasSize || !line.attached) {
+      return super.hitTest(result, position: position);
+    }
+    final box = MatrixUtils.transformRect(
+      line.getTransformTo(this),
+      Offset.zero & line.size,
+    );
+    return super.hitTest(
+      result,
+      position: Offset(
+        position.dx.clamp(box.left, math.max(box.left, box.right - 0.5)),
+        position.dy >= box.top && position.dy < box.bottom
+            ? position.dy
+            : box.center.dy,
+      ),
     );
   }
 }
@@ -360,7 +416,8 @@ class _RenderFieldLine extends RenderProxyBox {
   }
 
   /// The line's width from the space's top to its bottom, in this box's
-  /// units (its own box where it stands in no space).
+  /// units (its own box where it stands in no space); the space's own width
+  /// where that answers [_RenderFieldRoom.across].
   Rect get _reach {
     final own = Offset.zero & size;
     final room = _room;
@@ -369,9 +426,9 @@ class _RenderFieldLine extends RenderProxyBox {
     if (toRoom.invert() == 0) return own;
     final box = MatrixUtils.transformRect(toRoom, Offset.zero & room.size);
     return Rect.fromLTRB(
-      0,
+      room.across ? math.min(0, box.left) : 0,
       math.min(0, box.top),
-      size.width,
+      room.across ? math.max(size.width, box.right) : size.width,
       math.max(size.height, box.bottom),
     );
   }

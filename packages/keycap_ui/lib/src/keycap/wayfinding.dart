@@ -575,6 +575,7 @@ class KeycapStepProgress extends StatelessWidget {
     }
 
     Widget join(int i) => Expanded(
+      flex: 2,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: KeycapSpacing.tight),
         child: SizedBox(
@@ -605,10 +606,14 @@ class KeycapStepProgress extends StatelessWidget {
         children: [
           Row(
             children: [
+              // Half a line's room before the first key and after the last:
+              // each key stands on the middle of its name's column.
+              if (wide) const Spacer(),
               for (var i = 0; i < steps.length; i++) ...[
                 if (i > 0) join(i),
                 mark(i),
               ],
+              if (wide) const Spacer(),
             ],
           ),
           const SizedBox(height: KeycapSpacing.small),
@@ -617,22 +622,23 @@ class KeycapStepProgress extends StatelessWidget {
               children: [
                 for (var i = 0; i < steps.length; i++)
                   Expanded(
-                    child: keycapText(
-                      steps[i],
-                      textAlign: i == 0
-                          ? TextAlign.start
-                          : i == steps.length - 1
-                          ? TextAlign.end
-                          : TextAlign.center,
-                      maxLines: 2,
-                      style: theme.textTheme.secondary
-                          .merge(layered.textStyle)
-                          .copyWith(
-                            color: i == currentStep ? c.text : c.textMuted,
-                            fontWeight: i == currentStep
-                                ? FontWeight.w500
-                                : FontWeight.w400,
-                          ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: KeycapSpacing.tight,
+                      ),
+                      child: keycapText(
+                        steps[i],
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        style: theme.textTheme.secondary
+                            .merge(layered.textStyle)
+                            .copyWith(
+                              color: i == currentStep ? c.text : c.textMuted,
+                              fontWeight: i == currentStep
+                                  ? FontWeight.w500
+                                  : FontWeight.w400,
+                            ),
+                      ),
                     ),
                   ),
               ],

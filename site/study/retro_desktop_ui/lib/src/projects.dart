@@ -42,7 +42,7 @@ extension _Projects on _WorkspaceState {
                     active: false,
                     scroll: false,
                     window: RetroDesktopWindow(
-                      title: Text(w.projects),
+                      title: Text(w.projectDetail),
                       icon: Icon(RetroDesktopGlyphs.fileText),
                       fills: true,
                       child: _centred(

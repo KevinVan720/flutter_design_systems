@@ -284,11 +284,13 @@ extension _TimeAndSettings on _WorkspaceState {
       header: w.account,
       children: [
         GlossListTile(
+          leadingSize: 32,
           leading: GlossAvatar(name: c.personName('maya'), size: 32),
           title: Text(c.personName('maya')),
           subtitle: Text(w.teamName),
         ),
         GlossListTile(
+          leadingSize: 32,
           leading: const Icon(LucideIcons.logOutDir),
           title: Text(w.signOut),
           isDestructiveAction: true,

@@ -84,6 +84,8 @@ extension _Report on _WorkspaceState {
         values: grid.minutes,
         min: 0,
         max: 60,
+        // As large as fit, up to this.
+        cell: 44,
         rowLabels: grid.days,
         columnLabels: grid.hours,
         valueFormat: w.minutesFormat,

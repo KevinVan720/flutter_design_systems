@@ -14,6 +14,7 @@ import '../material/touch.dart';
 import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'common.dart';
+import 'latch.dart';
 
 /// A control with its words beside it, all one target.
 class _Labelled extends StatelessWidget {
@@ -148,27 +149,19 @@ class StreamlineCheckbox extends StatelessWidget {
       semanticLabel: semanticLabel ?? wordsOf(label),
       onPressed: change == null ? null : () => change(_next),
       builder: (context, states, _) {
-        final m = Metal.of(context);
-        final t = switch (value) {
-          true => 1.0,
-          false => 0.0,
-          null => 0.5,
-        };
-        final latch = SizedBox.square(
-          dimension: 44,
-          child: MetalPart(
-            states: states,
-            on: t,
-            onCurve: Curves.easeOutBack,
-            // Mixed: the cap rests half way and the jewel is dark but for a
-            // lit dash, so it reads apart from checked even in greyscale.
-            paint: (c, s, v) => m.latch(
-              c,
-              s,
-              v,
-              v.on,
-              lit: value == true ? v.on : 0,
-              mixed: value == null ? 1 : 0,
+        // As wide as a radio beside its words, so the two line up in a form;
+        // 44 high, and 44 wide alone, for a finger.
+        final latch = SizedBox(
+          width: label == null ? 44 : 40,
+          height: 44,
+          child: Center(
+            child: LatchFace(
+              on: switch (value) {
+                true => 1,
+                false => 0,
+                null => 0.5,
+              },
+              states: states,
             ),
           ),
         );

@@ -520,7 +520,7 @@ void main() {
   });
 
   group('a reorderable list', () {
-    testWidgets('moves a row by its words', (tester) async {
+    testWidgets("moves a row from its grip's menu", (tester) async {
       final order = ['Proof of address', 'Vehicle logbook', 'Photo ID'];
       await _app(
         tester,
@@ -536,11 +536,16 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.bySemanticsLabel('Move down: Proof of address'));
-      await tester.pumpAndSettle();
+      Future<void> move(String row, String words) async {
+        await tester.tap(find.bySemanticsLabel(row).last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(words));
+        await tester.pumpAndSettle();
+      }
+
+      await move('Proof of address', 'Move down');
       expect(order, ['Vehicle logbook', 'Proof of address', 'Photo ID']);
-      await tester.tap(find.bySemanticsLabel('Move up: Photo ID'));
-      await tester.pumpAndSettle();
+      await move('Photo ID', 'Move up');
       expect(order, ['Vehicle logbook', 'Photo ID', 'Proof of address']);
     });
 
@@ -557,8 +562,10 @@ void main() {
           ),
         ),
       );
+      await tester.tap(find.bySemanticsLabel('A').last);
+      await tester.pumpAndSettle();
       final up = tester
-          .getSemantics(find.bySemanticsLabel('Move up: A'))
+          .getSemantics(find.bySemanticsLabel('Move up'))
           .getSemanticsData();
       expect(up.hasAction(SemanticsAction.tap), isFalse);
       handle.dispose();

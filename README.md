@@ -28,12 +28,14 @@ For apps that want to stand out.
 | Package | What it is |
 | --- | --- |
 | [`appliance_ui`](packages/appliance_ui) | Flutter controls inspired by household appliances, with moulded keys, indicator lights, recessed displays and responsive navigation in light and dark themes. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance/) · [pub.dev](https://pub.dev/packages/appliance_ui) |
+| [`backlit_ui`](packages/backlit_ui) | Flutter controls lit from behind: panels in front of a wall with a lamp behind them, and openings in the wall with the light inside. Dark and light, for phone, web and desktop. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/backlit/) · [pub.dev](https://pub.dev/packages/backlit_ui) |
 | [`brutal_ui`](packages/brutal_ui) | A neo-brutalist Flutter design system: heavy black rules, square corners, a hard shadow under what you can press and one flat colour block a screen. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/) · [pub.dev](https://pub.dev/packages/brutal_ui) |
 | [`clay_ui`](packages/clay_ui) | Claymorphic widgets for Flutter: soft inflated controls, pastel colour, accessible forms, navigation and dialogs in coordinated light and dark themes. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/) · [pub.dev](https://pub.dev/packages/clay_ui) |
 | [`gloss_ui`](packages/gloss_ui) | Skeuomorphic widgets for Flutter with glazed controls, recessed panels, accessible forms, navigation, and charts in coordinated light and dark themes. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/) · [pub.dev](https://pub.dev/packages/gloss_ui) |
 | [`lacquer_ui`](packages/lacquer_ui) | Flutter controls in black lacquer inlaid with brass: Art Deco cards, inlaid focus lines and lacquers of your own, in light and dark mode. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/) · [pub.dev](https://pub.dev/packages/lacquer_ui) |
 | [`ledger_ui`](packages/ledger_ui) | A Flutter design system kept in ink: warm paper, ink rules where other looks draw boxes, dot leaders, engraved figures and mono amounts, in light and dark mode. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/) · [pub.dev](https://pub.dev/packages/ledger_ui) |
 | [`neumorphism_ui`](packages/neumorphism_ui) | Neumorphism for Flutter: every part is moulded from one wall colour, raised or pressed in by paired light and shadow, with one pigment marking what acts. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism/) · [pub.dev](https://pub.dev/packages/neumorphism_ui) |
+| [`northern_lights_ui`](packages/northern_lights_ui) | Flutter controls in neutral greys with coloured light at their edges: it follows the pointer and shows what is chosen, running or in use. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/northern_lights/) · [pub.dev](https://pub.dev/packages/northern_lights_ui) |
 
 ### Themed
 
@@ -53,7 +55,7 @@ For apps with a creative or fun theme.
 | [`studio_ui`](packages/studio_ui) | Flutter controls for audio and media apps, with brushed studio panels, dimmable readouts, faders, transport keys, and coordinated light and dark themes. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/) · [pub.dev](https://pub.dev/packages/studio_ui) |
 | [`terminal_ui`](packages/terminal_ui) | Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/) · [pub.dev](https://pub.dev/packages/terminal_ui) |
 
-Twenty-five looks are built on `ui_core`. The [demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/) shows each one's components side by side, with the Dart code
+Twenty-seven looks are built on `ui_core`. The [demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/) shows each one's components side by side, with the Dart code
 behind them, and runs [Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/), a team planner, in every look.
 
 Liquid Glass, Material Expressive and Fluent 2 are independent Flutter implementations, not affiliated with or endorsed

@@ -26,7 +26,7 @@
 //                                       [--browser path/to/chrome] [--shots dir] [--page 0]
 //
 // First it checks the Stint page around the app (--page 0 skips it): its palette row stays hidden
-// until the running edition names its palettes, lists six with the look's own chosen, keeps a
+// until the running edition names its palettes, lists six (or those that come with the look) with the look's own chosen, keeps a
 // choice across a reload and is rebuilt for another look; its tap-target note names the floor of
 // what reaches the app (a pointer's on a desktop, a finger's on a phone); another look opens on the
 // page the last one was left on. Each row of choices is
@@ -405,12 +405,14 @@ async function run(browser, edition, width) {
   // through the value of the node the platform sees.
   async function nudge(c) {
     await page.evaluate(({x, y, w, h}) => {
-      // The slider's own node: the one at its place, not a field drawn over it (a stepper's figure).
-      const e = [...document.querySelectorAll('[role=slider]')].find(n => {
+      // The slider's own node: the one nearest its place, not a field drawn over it (a stepper's figure). Its field may
+      // have risen a little as it took the focus.
+      const off = n => {
         const r = n.getBoundingClientRect();
-        return Math.abs(r.x - x) < 2 && Math.abs(r.y - y) < 2 && Math.abs(r.width - w) < 2 && Math.abs(r.height - h) < 2;
-      });
-      if (!e) return;
+        return Math.abs(r.x - x) + Math.abs(r.y - y) + Math.abs(r.width - w) + Math.abs(r.height - h);
+      };
+      const e = [...document.querySelectorAll('[role=slider]')].sort((a, b) => off(a) - off(b))[0];
+      if (!e || off(e) > 10) return;
       if (e.localName === 'input') {
         e.value = String(Math.min(Number(e.max || 100), Number(e.value) + 1));
         e.dispatchEvent(new Event('input', {bubbles: true}));
@@ -636,7 +638,7 @@ async function run(browser, edition, width) {
 // on a phone.
 // With the overlay on, the note names the floor the look declares: its pointer's on a desktop, a finger's on a
 // phone. A look whose floor under a finger is below 40 has it raised to 40 by 40 there, as an app would; the rest
-// say 40 by 40 under a finger and 24 by 24 for a pointer. [desktop, phone].
+// say 40 by 40 under a finger and 24 by 24 for a pointer, unless they are named here. [desktop, phone].
 const tapNotes = {
   fluent2: ['Larger tap targets: 40 by 40 under a finger, raised from Fluent’s own 24 × 24. A pointer reaches the controls here: green meets the 24 × 24 pointer minimum',
     'Larger tap targets: 40 by 40 under a finger, raised from Fluent’s own 24 × 24. Green meets it'],
@@ -644,8 +646,12 @@ const tapNotes = {
     'Larger tap targets: 40 by 40 under a finger; Carbon sets no minimum of its own. Green meets it'],
   liquid_glass: ['Larger tap targets: 40 by 40 under a finger, raised from 28 × 28. A pointer reaches the controls here: green meets the 24 × 24 pointer minimum',
     'Larger tap targets: 40 by 40 under a finger, raised from 28 × 28. Green meets it'],
+  backlit: ['the 24 × 24 pointer minimum (44 × 44 on touch)', 'the 44 × 44 touch minimum'],
   material_expressive: ['the 48 × 48 pointer minimum (48 × 48 on touch, Compose’s minimum)', 'the 48 × 48 touch minimum (Compose’s minimum)'],
 };
+
+// A look whose own colours come with its package offers those; every other one has the site's six.
+const enough = (look, number) => lookData[look].shipsPalettes ? number > 1 : number === 6;
 
 async function checkPage(browser) {
   const results = [];
@@ -688,9 +694,9 @@ async function checkPage(browser) {
       await listed(page);
       const own = await menu(page);
       const names = own.options.map(o => o.name);
-      record(width, 'Accent lists the look\'s six palettes',
-        own.options.length !== 6 ? 'lists ' + own.options.length + ': ' + names.join(', ')
-          : new Set(names).size !== 6 || names.some(n => !n) ? 'names repeat or are empty: ' + names.join(', ')
+      record(width, 'Accent lists the look\'s palettes',
+        !enough(first, own.options.length) ? 'lists ' + own.options.length + ': ' + names.join(', ')
+          : new Set(names).size !== names.length || names.some(n => !n) ? 'names repeat or are empty: ' + names.join(', ')
           : !own.options[0].pressed || own.options.slice(1).some(o => o.pressed) ? 'the look\'s own is not the one chosen'
           : own.options.filter(o => o.tabbable).length !== 1 || !own.options[0].tabbable ? 'not one tab stop at the chosen palette'
           : null);
@@ -802,7 +808,7 @@ async function checkPage(browser) {
       await listed(page);
       const next = await menu(page);
       record(width, 'Accent rebuilt for another look',
-        next.options.length === 6 && next.options[0].pressed ? null
+        enough(second, next.options.length) && next.options[0].pressed ? null
           : 'lists ' + next.options.map(o => o.id + (o.pressed ? '*' : '')).join(', '));
 
       // It opens on the page the last one was left on, and the address names that page.

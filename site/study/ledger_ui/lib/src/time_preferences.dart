@@ -334,8 +334,8 @@ extension _TimesAndPreferences on _BookState {
   }
 }
 
-/// [range] with a break only between its two dates, or before the month they
-/// share ("16–22 Nov"). A Chinese date is whole as it is.
+/// [range] with a break only between its two dates. A Chinese date is whole as
+/// it is.
 String _unbrokenDates(String range) => range.contains(' – ')
     ? range
           .split(' – ')

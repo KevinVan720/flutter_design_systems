@@ -131,6 +131,41 @@ Size _avatarSize(double size, ComicStyleOf look) {
   return (scale, line * scale, reach.height * 2 * scale);
 }
 
+// What a box of [frame] in [outline] shows of [initials], and how large it is
+// drawn. Initials take the largest size, up to the title's, at which their
+// glyphs keep 4 px clear of the box's own outline: measured against the circle
+// or rounded rectangle itself rather than a square inscribed in it, which
+// shrank a small avatar's letters to a speck. Where two letters would stand
+// under 10 px, the first stands alone, larger.
+(String, (double, Size, double)?) _fitted(
+  String initials,
+  TextStyle style,
+  OutlinedBorder outline,
+  Size frame,
+  double rim,
+  TextScaler scaler,
+  TextDirection direction,
+) {
+  final box = Size(frame.width - rim * 2, frame.height - rim * 2);
+  (double, Size, double)? fit(String letters) => _initialsScale(
+    outline,
+    box,
+    _measure(letters, style, scaler, direction),
+    rim,
+    direction,
+  );
+  final scale = fit(initials);
+  if (scale != null &&
+      scale.$3 < 10 &&
+      initials.characters.length > 1 &&
+      // A count is its figure, however small.
+      !initials.startsWith('+')) {
+    final first = initials.characters.first;
+    return (first, fit(first));
+  }
+  return (initials, scale);
+}
+
 /// A framed photo with an initials fallback while loading or on failure.
 ///
 /// ```dart
@@ -213,36 +248,23 @@ class ComicAvatar extends StatelessWidget {
                   [c.onPaper, c.paper, c.onCaption, c.caption],
                 ),
           );
-      // Initials take the largest size, up to the title's, at which their
-      // glyphs keep 4 px clear of the box's own outline: measured against
-      // the circle or rounded rectangle itself rather than a square inscribed
-      // in it, which shrank a small avatar's letters to a speck. Where two
-      // letters would stand under 10 px, the first stands alone, larger.
-      final outline = shape ?? t.shapes.full;
-      final box = Size(
-        frame.width - rim.width * 2,
-        frame.height - rim.width * 2,
-      );
-      final scaler = MediaQuery.textScalerOf(context);
-      var shown = initials;
-      var scale = _initialsScale(
-        outline,
-        box,
-        _measure(shown, ink, scaler, direction),
+      final (shown, scale) = _fitted(
+        initials,
+        ink,
+        shape ?? t.shapes.full,
+        frame,
         rim.width,
+        MediaQuery.textScalerOf(context),
         direction,
       );
-      if (scale != null && scale.$3 < 10 && shown.characters.length > 1) {
-        shown = shown.characters.first;
-        scale = _initialsScale(
-          outline,
-          box,
-          _measure(shown, ink, scaler, direction),
-          rim.width,
-          direction,
-        );
-      }
-      final text = Text(shown, maxLines: 1, softWrap: false, style: ink);
+      final text = Text(
+        shown,
+        maxLines: 1,
+        softWrap: false,
+        // A count reads "+2" in either direction.
+        textDirection: shown.startsWith('+') ? TextDirection.ltr : null,
+        style: ink,
+      );
       final Widget letters;
       if (scale != null) {
         letters = Center(
@@ -412,7 +434,29 @@ class ComicAvatarGroup extends StatelessWidget {
     );
     final shown = members.take(max).toList(),
         rest = members.length - members.take(max).length;
-    final n = shown.length + (rest > 0 ? 1 : 0), step = frame.width * .75;
+    final n = shown.length + (rest > 0 ? 1 : 0);
+    // The first on top, each over a quarter of the next, less where its line
+    // would reach a letter there: every name stays whole.
+    final look = comicStyleOf([style, t.components.avatarStyle], const {});
+    final rim = comicBorderSide(t, look, t.colors.darkModeLine);
+    var step = frame.width * .75;
+    for (final initials in [
+      for (final (i, member) in shown.indexed)
+        if (i > 0 && member.image == null) member.initials,
+      if (rest > 0) '+$rest',
+    ]) {
+      final scale = _fitted(
+        initials,
+        t.type.title.merge(look.textStyle),
+        comicShapeOr(look, t.shapes.full, t, RawCorner.full),
+        frame,
+        rim.width,
+        MediaQuery.textScalerOf(context),
+        Directionality.of(context),
+      ).$2;
+      if (scale == null) continue;
+      step = math.max(step, (frame.width + scale.$2.width) / 2 + 1);
+    }
     return Semantics(
       label:
           semanticLabel ??

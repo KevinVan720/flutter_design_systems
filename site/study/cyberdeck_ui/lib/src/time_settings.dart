@@ -272,6 +272,7 @@ extension _TimeAndSettings on _WorkspaceState {
             ),
           ],
           semanticLabel: w.logged,
+          formatY: (hours) => w.duration((hours * 60).round()),
           height: 180.0 * scale.clamp(1.0, 1.6),
         ),
       ),

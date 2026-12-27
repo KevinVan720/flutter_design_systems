@@ -99,6 +99,7 @@ extension _Timesheet on _WorkspaceState {
     return RetroDesktopScaffold(
       body: _Desk(
         active: w.time,
+        fits: view == TimeView.report,
         tiles: switch (view) {
           TimeView.timesheet => [
             RetroDesktopWindowColumn(
@@ -258,8 +259,9 @@ extension _Timesheet on _WorkspaceState {
         active: w.settings,
         phoneOrder: [w.settings, w.weekTarget, w.account, w.about],
         tiles: [
+          // As wide as the look draws a field, so the fields fill it.
           RetroDesktopWindowColumn(
-            span: 7,
+            span: 6,
             windows: [
               RetroDesktopWindow(
                 title: Text(w.settings),
@@ -321,7 +323,7 @@ extension _Timesheet on _WorkspaceState {
             ],
           ),
           RetroDesktopWindowColumn(
-            span: 5,
+            span: 6,
             windows: [
               RetroDesktopWindow(
                 title: Text(w.account),
@@ -394,17 +396,15 @@ extension _Timesheet on _WorkspaceState {
         ],
       ),
     );
-    // Not in a phone's bar: it opens from Today, and goes back there.
+    // Not in a phone's bar: it opens from Today, and the window's box closes
+    // it there.
     return onPhone
         ? PopScope<Object?>(
             canPop: false,
             onPopInvokedWithResult: (didPop, _) {
               if (!didPop) go(Place.today);
             },
-            child: RawRoutePresentationScope(
-              presentation: RawRoutePresentation.pushed,
-              child: settings,
-            ),
+            child: settings,
           )
         : settings;
   }

@@ -377,36 +377,7 @@ class StreamlineReorderableList<T extends Object> extends StatelessWidget {
                     ),
                     const Gap(8),
                     reorder.buildHandle(
-                      (context, states, _) => SizedBox(
-                        width: 30,
-                        height: 40,
-                        child: MetalPart(
-                          states: {
-                            ...states,
-                            if (states.contains(WidgetState.dragged))
-                              WidgetState.pressed,
-                          },
-                          paint: (cv, s, v) {
-                            final face = m.frame(
-                              cv,
-                              stadium(Offset.zero & s),
-                              2.4,
-                              true,
-                              focus: v.focus,
-                            );
-                            m.catalin(cv, face, c.neutral, v);
-                          },
-                          travel: (v) => 1.4 * v.press,
-                          child: Center(
-                            child: StreamlineIcon(
-                              StreamlineIcons.dragHandle,
-                              size: 18,
-                              applyTextScaling: false,
-                              color: c.onNeutral,
-                            ),
-                          ),
-                        ),
-                      ),
+                      (context, states, _) => _Handle(states: states),
                     ),
                   ],
                 ),
@@ -424,6 +395,67 @@ class StreamlineReorderableList<T extends Object> extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(IntProperty('items', items.length));
+  }
+}
+
+// A row's handle: at rest its dots alone, so a list of rows stays a list; its
+// catalin key comes under the pointer, a finger or the focus.
+class _Handle extends StatelessWidget {
+  const _Handle({required this.states});
+
+  final Set<WidgetState> states;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = Metal.of(context);
+    final c = m.theme.colors;
+    final held = states.contains(WidgetState.dragged);
+    final shown =
+        held ||
+        states.contains(WidgetState.hovered) ||
+        states.contains(WidgetState.pressed) ||
+        states.contains(WidgetState.focused);
+    return SizedBox(
+      width: 30,
+      height: 40,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: shown ? 1 : 0),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : m.theme.motion.release,
+        curve: Curves.easeOut,
+        builder: (context, there, _) => MetalPart(
+          states: {...states, if (held) WidgetState.pressed},
+          paint: (cv, s, v) {
+            if (there == 0) return;
+            if (there < 1) {
+              cv.saveLayer(
+                (Offset.zero & s).inflate(4),
+                Paint()..color = Color.fromRGBO(0, 0, 0, there),
+              );
+            }
+            final face = m.frame(
+              cv,
+              stadium(Offset.zero & s),
+              2.4,
+              true,
+              focus: v.focus,
+            );
+            m.catalin(cv, face, c.neutral, v);
+            if (there < 1) cv.restore();
+          },
+          travel: (v) => 1.4 * v.press,
+          child: Center(
+            child: StreamlineIcon(
+              StreamlineIcons.dragHandle,
+              size: 18,
+              applyTextScaling: false,
+              color: Color.lerp(c.inkSoft, c.onNeutral, there),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

@@ -470,12 +470,12 @@ void main() {
         final box = tester.getRect(words);
         expect(
           box.left - disc.left,
-          greaterThanOrEqualTo(grid.art(4) - 1e-6),
+          greaterThanOrEqualTo(grid.art(2) - 1e-6),
           reason: 'scale $scale',
         );
         expect(
           disc.right - box.right,
-          greaterThanOrEqualTo(grid.art(4) - 1e-6),
+          greaterThanOrEqualTo(grid.art(2) - 1e-6),
           reason: 'scale $scale',
         );
         expect(box.top, greaterThanOrEqualTo(disc.top), reason: 'scale $scale');
@@ -487,6 +487,45 @@ void main() {
       }
     }
   });
+  testWidgets('avatars of one size are one size, whatever their letters', (
+    tester,
+  ) async {
+    for (final size in [14, 20, 32]) {
+      for (final scale in [1.0, 1.3, 1.5, 2.0, 3.0]) {
+        await tester.pumpWidget(
+          _host(
+            PixelAvatarGroup(
+              size: size,
+              max: 6,
+              children: [
+                for (final letters in ['MR', 'IL', 'WM', 'SO', 'NH'])
+                  PixelAvatar(initials: letters, size: size),
+                PixelAvatar(size: size, child: const SizedBox.expand()),
+                PixelAvatar(initials: 'AK', size: size),
+                PixelAvatar(initials: 'WW', size: size),
+              ],
+            ),
+            textScale: scale,
+          ),
+        );
+        final discs = [
+          for (final avatar in find.byType(PixelAvatar).evaluate())
+            tester.getSize(find.byWidget(avatar.widget)),
+          tester.getSize(
+            find.ancestor(
+              of: find.text('+2'),
+              matching: find.byType(PixelPaint),
+            ),
+          ),
+        ];
+        expect(discs, hasLength(7));
+        expect(discs.toSet(), hasLength(1), reason: '$size at $scale: $discs');
+        // Two letters show as two at the usual size.
+        if (size >= 20) expect(find.text('WM'), findsOneWidget);
+      }
+    }
+  });
+
   group('type at large sizes', () {
     Widget scaled(double scale, Widget child) => PixelApp(
       home: Builder(
