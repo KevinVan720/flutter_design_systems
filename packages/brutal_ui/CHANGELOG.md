@@ -15,6 +15,7 @@
 - An empty `BrutalTagInput` shows its whole hint. It was cut after a few letters.
 - A tab of `BrutalTabBar` is as wide as the words it shows. Where a screen reader hears more than that (`semanticsLabel`
   of a `TextSpan`), it was as wide as those.
+- `BrutalPageDots`, and a `BrutalCarousel` with them, fit a place narrower than all the dots. They ran over its edge.
 - A toast is as wide as its words, up to 480. A short one stood in a frame of 480 with its action far from it.
 
 ## 5.5.0
