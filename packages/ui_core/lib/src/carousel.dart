@@ -17,6 +17,7 @@ import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
 import 'internal/announce.dart';
+import 'internal/own_place.dart';
 import 'localizations.dart';
 import 'motion.dart';
 
@@ -477,9 +478,12 @@ class _RawCarouselState extends State<RawCarousel> {
   late final PageController _pages = PageController(
     initialPage: _pageFor(_page),
     viewportFraction: widget.viewportFraction,
+    keepPage: keepsOwnPlace(context),
   )..addListener(_moved);
-  // The slide shown: the controller's, or initialPage, to start.
-  late int _page = widget.controller?.page ?? widget.initialPage;
+  // The slide shown: the one its PageStorageKey remembers, the controller's,
+  // or initialPage, to start.
+  late int _page =
+      _remembered ?? widget.controller?.page ?? widget.initialPage;
   late final ValueNotifier<double> _position = ValueNotifier(_page.toDouble());
   FocusNode? _ownSlides;
   FocusNode get _slides =>
@@ -515,7 +519,23 @@ class _RawCarouselState extends State<RawCarousel> {
     super.initState();
     _focus = RawFocusShown((on) => setState(() => _focused = on));
     widget.controller?._carousels.add(this);
+    if (_remembered != null) {
+      // After this frame, as the controller's own listeners may build in it.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        widget.controller?._position.value = _position.value;
+        widget.controller?._show(_page);
+      });
+    }
   }
+
+  // The slide the PageView comes back to, where it keeps a place of its own.
+  late final int? _remembered = () {
+    if (!keepsOwnPlace(context) || widget.itemCount == 0) return null;
+    final page = PageStorage.maybeOf(context)?.readState(context);
+    if (page is! double) return null;
+    return _slideOf(page.round()).clamp(0, widget.itemCount - 1);
+  }();
 
   @override
   void didChangeDependencies() {

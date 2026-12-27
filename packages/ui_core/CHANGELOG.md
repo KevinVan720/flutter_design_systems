@@ -13,6 +13,10 @@
 - `RawDateTimeField`: typing goes on from the year to the hour, and a Backspace in an empty hour back to the year.
 - `RawDateField` and `RawTimeField` in a list: scrolled out of sight while typing, they keep the focus, the keyboard and
   what is typed.
+- In a list with a `PageStorageKey`, `RawPicker` showed another row than its value and `RawCarousel` started at its last
+  slide. So did a scrolling `RawTabBar`, a `RawTabBarView`, a `RawCodeBlock` and a `RawBoard`. Each starts at its own
+  place now. A `RawCarousel` with such a key of its own comes back to its slide, and its details and its controller say
+  so.
 
 ## 3.17.0
 

@@ -524,7 +524,13 @@ class _RawWheelPickerState extends State<RawPicker> {
       }
     }
     for (var c = _controllers.length; c < selection.length; c++) {
-      _controllers.add(FixedExtentScrollController(initialItem: selection[c]));
+      // Its place is the row the app says, not one the page remembers.
+      _controllers.add(
+        FixedExtentScrollController(
+          initialItem: selection[c],
+          keepScrollOffset: false,
+        ),
+      );
       _nodes.add(FocusNode(debugLabel: 'RawPicker column $c'));
       _centre.add(selection[c]);
       _heading.add(null);

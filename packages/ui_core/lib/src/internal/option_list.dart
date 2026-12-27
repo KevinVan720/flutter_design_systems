@@ -591,8 +591,9 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
 /// exactly once it is built. Only the list moves, not the scrollables
 /// around it (a command palette on a page).
 class RawRowReveal {
-  /// The controller the list scrolls by.
-  final ScrollController controller = ScrollController();
+  /// The controller the list scrolls by. It starts at the top, not where a
+  /// list round it stands.
+  final ScrollController controller = ScrollController(keepScrollOffset: false);
 
   final Map<int, _RevealRowState> _rows = {};
   final Map<int, double> _extents = {};
