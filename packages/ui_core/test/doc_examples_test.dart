@@ -423,6 +423,18 @@ final Map<String, DocExample> _examples = {
       dayBuilder: (context, day, states) => Text(day.label),
     );
   },
+  'RawNamedDateRange': (context) {
+    final ranges = [
+      const RawNamedDateRange.today('Today'),
+      RawNamedDateRange.lastDays(7, 'Last 7 days'),
+      const RawNamedDateRange.thisMonth('This month'),
+      RawNamedDateRange(
+        'Since the launch',
+        (today, firstWeekday) => RawDateRange(DateTime(2026, 3, 2), today),
+      ),
+    ];
+    return ranges;
+  },
   'RawCalendarController': (context) => _own(
     RawCalendarController(firstDate: DateTime(2026), lastDate: DateTime(2027)),
   ),

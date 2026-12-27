@@ -27,6 +27,7 @@ import 'internal/focus_semantics.dart';
 import 'internal/key_owner.dart';
 import 'localizations.dart';
 import 'pressable.dart';
+import 'roving_focus.dart';
 import 'tap_target.dart';
 
 DateTime _addDays(DateTime d, int days) =>
@@ -98,6 +99,153 @@ class RawDateRange {
   @override
   String toString() => 'RawDateRange($start, $end)';
 }
+
+/// A range with a name, which a [RawCalendarDatePicker] offers beside its days
+/// ([RawCalendarDatePicker.namedRanges]): "Last 7 days". One press chooses both
+/// its ends.
+///
+/// Its days are counted from today, the [RawCalendarController.currentDate] a
+/// test can set. A week starts on the calendar's own first day.
+///
+/// ```dart
+/// final ranges = [
+///   const RawNamedDateRange.today('Today'),
+///   RawNamedDateRange.lastDays(7, 'Last 7 days'),
+///   const RawNamedDateRange.thisMonth('This month'),
+///   RawNamedDateRange(
+///     'Since the launch',
+///     (today, firstWeekday) => RawDateRange(DateTime(2026, 3, 2), today),
+///   ),
+/// ];
+/// ```
+///
+/// {@category Forms & fields}
+@immutable
+class RawNamedDateRange {
+  /// A range called [label] whose days [rangeOf] works out.
+  const RawNamedDateRange(this.label, this.rangeOf);
+
+  /// Today alone.
+  const RawNamedDateRange.today(this.label) : rangeOf = _today;
+
+  /// Yesterday alone.
+  const RawNamedDateRange.yesterday(this.label) : rangeOf = _yesterday;
+
+  /// The last [days] days, today the last of them.
+  RawNamedDateRange.lastDays(int days, this.label)
+    : assert(days > 0),
+      rangeOf = ((today, _) => RawDateRange(_addDays(today, 1 - days), today));
+
+  /// The whole week today is in.
+  const RawNamedDateRange.thisWeek(this.label) : rangeOf = _thisWeek;
+
+  /// The week before.
+  const RawNamedDateRange.lastWeek(this.label) : rangeOf = _lastWeek;
+
+  /// The whole month today is in.
+  const RawNamedDateRange.thisMonth(this.label) : rangeOf = _thisMonth;
+
+  /// The month before.
+  const RawNamedDateRange.lastMonth(this.label) : rangeOf = _lastMonth;
+
+  /// The whole quarter today is in, the first from January to March.
+  const RawNamedDateRange.thisQuarter(this.label) : rangeOf = _thisQuarter;
+
+  /// The quarter before.
+  const RawNamedDateRange.lastQuarter(this.label) : rangeOf = _lastQuarter;
+
+  /// The whole year today is in.
+  const RawNamedDateRange.thisYear(this.label) : rangeOf = _thisYear;
+
+  /// The year before.
+  const RawNamedDateRange.lastYear(this.label) : rangeOf = _lastYear;
+
+  /// Its name.
+  final String label;
+
+  /// Its days, from today and the day a week starts on ([DateTime.monday] …
+  /// [DateTime.sunday]). The calendar cuts them to the days it offers: with
+  /// today its last day, "This month" ends today.
+  final RawDateRange Function(DateTime today, int firstWeekday) rangeOf;
+
+  static RawDateRange _today(DateTime today, int _) =>
+      RawDateRange(today, today);
+
+  static RawDateRange _yesterday(DateTime today, int _) {
+    final day = _addDays(today, -1);
+    return RawDateRange(day, day);
+  }
+
+  static RawDateRange _week(DateTime day, int firstWeekday) {
+    final first = _addDays(day, -((day.weekday - firstWeekday) % 7));
+    return RawDateRange(first, _addDays(first, 6));
+  }
+
+  static RawDateRange _thisWeek(DateTime today, int firstWeekday) =>
+      _week(today, firstWeekday);
+
+  static RawDateRange _lastWeek(DateTime today, int firstWeekday) =>
+      _week(_addDays(today, -7), firstWeekday);
+
+  // The [count] months from [month] of [year] on; day 0 is the last of the
+  // month before.
+  static RawDateRange _months(int year, int month, int count) =>
+      RawDateRange(DateTime(year, month), DateTime(year, month + count, 0));
+
+  static int _quarterOf(DateTime day) => (day.month - 1) ~/ 3 * 3 + 1;
+
+  static RawDateRange _thisMonth(DateTime today, int _) =>
+      _months(today.year, today.month, 1);
+
+  static RawDateRange _lastMonth(DateTime today, int _) =>
+      _months(today.year, today.month - 1, 1);
+
+  static RawDateRange _thisQuarter(DateTime today, int _) =>
+      _months(today.year, _quarterOf(today), 3);
+
+  static RawDateRange _lastQuarter(DateTime today, int _) =>
+      _months(today.year, _quarterOf(today) - 3, 3);
+
+  static RawDateRange _thisYear(DateTime today, int _) =>
+      _months(today.year, 1, 12);
+
+  static RawDateRange _lastYear(DateTime today, int _) =>
+      _months(today.year - 1, 1, 12);
+}
+
+/// A range with a name as [RawCalendarDatePicker.namedRangeBuilder] paints it.
+///
+/// {@category Forms & fields}
+@immutable
+class RawNamedDateRangeDetails {
+  /// A range's details; the calendar makes them.
+  const RawNamedDateRangeDetails({
+    required this.label,
+    required this.range,
+    required this.selected,
+  });
+
+  /// Its name ([RawNamedDateRange.label]).
+  final String label;
+
+  /// The days a press chooses, cut to those the calendar offers; null where it
+  /// offers none of them, or not one of its ends, and the range is disabled.
+  final RawDateRange? range;
+
+  /// Whether it is the range chosen now, by a press here or on its days. Where
+  /// two have the same days, the one pressed.
+  final bool selected;
+}
+
+/// Paints a range with a name for its [states] ([WidgetState.selected] while
+/// it is the range chosen, focused, hovered, pressed, disabled).
+///
+/// {@category Forms & fields}
+typedef RawNamedDateRangeBuilder = Widget Function(
+  BuildContext context,
+  RawNamedDateRangeDetails range,
+  Set<WidgetState> states,
+);
 
 /// How a calendar selects.
 ///
@@ -279,6 +427,35 @@ class RawCalendarController extends ChangeNotifier {
         if (!_days.remove(d)) _days.add(d);
     }
     notifyListeners();
+  }
+
+  /// Chooses the whole of [range] ([RawCalendarMode.range]), cut to the days
+  /// it offers, and shows its last day, its first too where the [months] shown
+  /// at once have room for both. A range with none of its days offered, or an
+  /// end that can't be chosen, changes nothing.
+  void selectRange(RawDateRange range, {int months = 1}) {
+    assert(mode == RawCalendarMode.range, 'This calendar chooses no range.');
+    final offered = _offered(range);
+    if (offered == null) return;
+    _range = offered;
+    _hovered = null;
+    focus(offered.start, months: months);
+    focus(offered.end!, months: months);
+  }
+
+  // [range] within the bounds; null where nothing is left of it, or an end
+  // can't be chosen.
+  RawDateRange? _offered(RawDateRange range) {
+    final end = range.end ?? range.start;
+    if (end.isBefore(range.start) ||
+        end.isBefore(firstDate) ||
+        range.start.isAfter(lastDate)) {
+      return null;
+    }
+    final offered = RawDateRange(_clamp(range.start), _clamp(end));
+    return isSelectable(offered.start) && isSelectable(offered.end!)
+        ? offered
+        : null;
   }
 
   /// Clears the selection.
@@ -470,6 +647,15 @@ class RawCalendarHeaderDetails {
 /// )
 /// ```
 ///
+/// ## Ranges with a name
+///
+/// With [namedRanges] a calendar that chooses a range offers some by their
+/// names, "Last 7 days" or "This month": a press chooses both ends, turns to
+/// them and calls [onChanged] with the last. The one with the days chosen now
+/// is marked, also when they were chosen in the grid. They are one tab stop:
+/// the arrow keys, Home and End move between them, Enter or Space chooses. A
+/// screen reader hears the name, whether it is chosen, and its days.
+///
 /// {@category Recipes}
 /// {@category Forms & fields}
 class RawCalendarDatePicker extends StatefulWidget {
@@ -492,6 +678,10 @@ class RawCalendarDatePicker extends StatefulWidget {
     this.showOutsideDays = true,
     this.minDayWidth = 0,
     this.mouseCursor,
+    this.namedRanges = const [],
+    this.namedRangeBuilder,
+    this.namedRangesBuilder,
+    this.layoutBuilder,
   }) : assert(months > 0),
        assert(
          firstWeekday == null || (firstWeekday >= 1 && firstWeekday <= 7),
@@ -576,6 +766,24 @@ class RawCalendarDatePicker extends StatefulWidget {
   /// each day to its seventh.
   final double minDayWidth;
 
+  /// The ranges to choose by their names, in order; none by default. Only in
+  /// [RawCalendarMode.range].
+  final List<RawNamedDateRange> namedRanges;
+
+  /// Paints one of [namedRanges], in a tap target as a day's; null shows its
+  /// name.
+  final RawNamedDateRangeBuilder? namedRangeBuilder;
+
+  /// Lays [namedRanges] out, one under the other or in a row that scrolls;
+  /// null puts them in a column.
+  final Widget Function(BuildContext context, List<Widget> ranges)?
+  namedRangesBuilder;
+
+  /// Lays the named ranges out with the calendar, beside it or over it; null
+  /// puts them at its reading start. Not called without [namedRanges].
+  final Widget Function(BuildContext context, Widget ranges, Widget calendar)?
+  layoutBuilder;
+
   @override
   State<RawCalendarDatePicker> createState() => _RawCalendarState();
 
@@ -657,7 +865,28 @@ class RawCalendarDatePicker extends StatefulWidget {
           defaultValue: true,
         ),
       )
-      ..add(DoubleProperty('minDayWidth', minDayWidth, defaultValue: 0));
+      ..add(DoubleProperty('minDayWidth', minDayWidth, defaultValue: 0))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
+      ..add(
+        ObjectFlagProperty<RawNamedDateRangeBuilder>.has(
+          'namedRangeBuilder',
+          namedRangeBuilder,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<
+          Widget Function(BuildContext context, List<Widget> ranges)
+        >.has('namedRangesBuilder', namedRangesBuilder),
+      )
+      ..add(
+        ObjectFlagProperty<
+          Widget Function(BuildContext context, Widget ranges, Widget calendar)
+        >.has('layoutBuilder', layoutBuilder),
+      );
   }
 }
 
@@ -716,6 +945,9 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
     (widget.focusNode ?? _own)?.removeListener(_focusMoved);
     _focus.dispose();
     _own?.dispose();
+    for (final node in _namedNodes) {
+      node.dispose();
+    }
     super.dispose();
   }
 
@@ -914,8 +1146,125 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
     );
   }
 
+  final List<FocusNode> _namedNodes = [];
+
+  // The named range last pressed: the one marked where another has the same
+  // days.
+  int? _pressedRange;
+
+  void _pressNamed(int index, RawDateRange range) {
+    _pressedRange = index;
+    widget.controller.selectRange(range, months: widget.months);
+    widget.onChanged?.call(range.end!);
+  }
+
+  // Shows a named range the arrow keys went to, where they scroll.
+  void _revealNamed(FocusNode node) {
+    for (final policy in const [
+      ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+    ]) {
+      Scrollable.ensureVisible(node.context!, alignmentPolicy: policy).ignore();
+    }
+  }
+
+  Widget _namedRanges(BuildContext context) {
+    final c = widget.controller;
+    final named = widget.namedRanges;
+    final words = RawWidgetsLocalizations.of(context);
+    while (_namedNodes.length < named.length) {
+      _namedNodes.add(FocusNode(debugLabel: 'RawNamedDateRange'));
+    }
+    final offered = [
+      for (final range in named)
+        c._offered(range.rangeOf(c.currentDate, _firstWeekday)),
+    ];
+    final chosen = c.selectedRange;
+    final pressed = _pressedRange;
+    final marked = chosen == null
+        ? -1
+        : pressed != null &&
+              pressed < offered.length &&
+              offered[pressed] == chosen
+        ? pressed
+        : offered.indexOf(chosen);
+    Widget item(int i) {
+      final range = offered[i];
+      final node = _namedNodes[i];
+      final details = RawNamedDateRangeDetails(
+        label: named[i].label,
+        range: range,
+        selected: i == marked,
+      );
+      return RawRovingFocusItem(
+        focusNode: node,
+        enabled: range != null,
+        selected: i == marked,
+        order: i,
+        onMovedTo: () => _revealNamed(node),
+        child: RawTapTargetPadding(
+          child: RawButton(
+            focusNode: node,
+            onPressed: range == null ? null : () => _pressNamed(i, range),
+            mouseCursor: widget.mouseCursor,
+            selected: i == marked,
+            semanticLabel: named[i].label,
+            semanticHint: range == null
+                ? null
+                : range.start == range.end
+                ? _dayLabel(range.start)
+                : words.chartRangeLabel(
+                    _dayLabel(range.start),
+                    _dayLabel(range.end!),
+                  ),
+            semanticSelected: i == marked,
+            excludeSemantics: true,
+            builder: (context, states, _) =>
+                widget.namedRangeBuilder?.call(context, details, states) ??
+                Text(named[i].label),
+          ),
+        ),
+      );
+    }
+
+    final items = [for (var i = 0; i < named.length; i++) item(i)];
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: words.dateRangePickerHelpText,
+      child: RawRovingFocusGroup(
+        child:
+            widget.namedRangesBuilder?.call(context, items) ??
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: items,
+            ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    assert(
+      widget.namedRanges.isEmpty ||
+          widget.controller.mode == RawCalendarMode.range,
+      'namedRanges are for a calendar that chooses a range.',
+    );
+    final calendar = _calendar(context);
+    if (widget.namedRanges.isEmpty) return calendar;
+    final ranges = _namedRanges(context);
+    return widget.layoutBuilder?.call(context, ranges, calendar) ??
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ranges,
+            Expanded(child: calendar),
+          ],
+        );
+  }
+
+  Widget _calendar(BuildContext context) {
     _focusedCell = null;
     final months = [
       for (var i = 0; i < widget.months; i++) _monthGrid(context, i),
