@@ -19,6 +19,7 @@ import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
 import 'roving_focus.dart';
+import 'internal/own_place.dart';
 import 'internal/semantics_proxy.dart';
 import 'roving_focus_intent.dart' show RawRovingFocusIntent;
 import 'tap_target.dart';
@@ -953,7 +954,7 @@ class _RawTabBarState extends State<RawTabBar>
   final List<FocusNode> _nodes = [];
   // Each tab's states, which the indicator reads from the selected tab's.
   final List<WidgetStatesController> _states = [];
-  final ScrollController _scroll = ScrollController();
+  late final ScrollController _scroll;
   late final AnimationController _strip = AnimationController.unbounded(
     vsync: this,
   )..addListener(_stripMoved);
@@ -971,6 +972,7 @@ class _RawTabBarState extends State<RawTabBar>
   @override
   void initState() {
     super.initState();
+    _scroll = ScrollController(keepScrollOffset: keepsOwnPlace(context));
     _shown = _controller.index;
     _controller.addListener(_changed);
     // The bar opens with the selected tab in view.
@@ -1919,8 +1921,10 @@ class RawTabBarView extends StatefulWidget {
 }
 
 class _RawTabViewState extends State<RawTabBarView> {
+  // Its page is the controller's, not one the page remembers.
   late final PageController _pages = PageController(
     initialPage: widget.controller.index,
+    keepPage: false,
   );
 
   // The view moving its pages itself: its own scroll notifications are not

@@ -10,6 +10,7 @@ import 'anchored_overlay.dart' show RawPopover;
 import 'calendar.dart';
 import 'date_field.dart';
 import 'form_field.dart' show RawInputDecorator;
+import 'internal/joined_segments.dart';
 
 /// A [RawDateTimePicker] as its builder lays it out.
 ///
@@ -294,9 +295,10 @@ class _RawDateTimePickerState extends State<RawDateTimePicker> {
 /// or with the day out of range. [separatorBuilder] paints what stands
 /// between the day and the time (a space; a calendar glyph, a gap).
 ///
-/// Each part takes its own keys; Tab goes from the day's last segment to the
-/// time's first. A screen reader hears one node named [semanticLabel] and
-/// then each part.
+/// Each part takes its own keys. Typing goes on from the day's last segment to
+/// the time's first, as Tab does, and a Backspace in an empty first segment of
+/// the time goes back to the day. A screen reader hears one node named
+/// [semanticLabel] and then each part.
 ///
 /// ```dart
 /// RawDateTimeField(
@@ -472,6 +474,8 @@ class _RawDateTimeFieldState extends State<RawDateTimeField> {
   late DateTime? _sent = widget.value;
   bool _focused = false;
   bool _hovered = false;
+  // Typing goes on from the day's last segment to the time's first.
+  final List<SegmentedField?> _joined = [null, null];
 
   static DateTime? _dayOf(DateTime? v) =>
       v == null ? null : DateTime(v.year, v.month, v.day);
@@ -590,7 +594,10 @@ class _RawDateTimeFieldState extends State<RawDateTimeField> {
               requestFocusCallback: FocusTraversalGroup.maybeOf(context)
                   ?.requestFocusCallback,
             ),
-            child: widget.frameBuilder?.call(context, states, parts) ?? parts,
+            child: JoinedSegments(
+              fields: _joined,
+              child: widget.frameBuilder?.call(context, states, parts) ?? parts,
+            ),
           ),
         ),
       ),

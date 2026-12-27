@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'focus_shown.dart';
 import 'haptics.dart';
 import 'internal/announce.dart';
+import 'internal/key_owner.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'work_mark.dart' show RawWorkState;
@@ -616,7 +617,7 @@ class _RawSlideToConfirmState extends State<RawSlideToConfirm>
 
   @override
   KeyEventResult onKey(KeyEvent event) {
-    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    if (event is KeyUpEvent || isShortcutHeld) return KeyEventResult.ignored;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.enter ||
@@ -922,6 +923,7 @@ class _RawHoldToConfirmState extends State<RawHoldToConfirm>
         key != LogicalKeyboardKey.space) {
       return KeyEventResult.ignored;
     }
+    if (event is KeyDownEvent && isShortcutHeld) return KeyEventResult.ignored;
     if (event is KeyDownEvent && !pressed) {
       _hold();
       _heldKey = key;
