@@ -244,7 +244,15 @@ class _EntryDays extends StatelessWidget {
       expanded: c.openDays(week, all: !context.isPhone),
       onExpansionChanged: (days) => c.unfoldDays(week, days),
       style: AntStyle(
-        backgroundColor: WidgetStatePropertyAll(context.colors.container),
+        // The days' own grey, on white rather than on the grey of the page.
+        backgroundColor: WidgetStatePropertyAll(
+          context.isPhone
+              ? context.colors.container
+              : Color.alphaBlend(
+                  context.colors.fillQuaternary,
+                  context.colors.container,
+                ),
+        ),
       ),
       panels: [
         for (final day in c.daysWorked(week))

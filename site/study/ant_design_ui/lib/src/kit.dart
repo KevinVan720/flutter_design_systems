@@ -121,8 +121,23 @@ class _AntKit extends StudioKit {
   );
 
   @override
-  Widget state(RawWorkState state, {double? size, String? label}) =>
-      AntWorkMark(state: state, size: size ?? 14, semanticLabel: label);
+  Widget state(RawWorkState state, {double? size, String? label}) {
+    final sign = switch (state) {
+      RawWorkState.working => const AntSpin(size: AntSize.small),
+      RawWorkState.needsYou => AntIcon(
+        AntIcons.questionCircleOutlined,
+        size: size ?? 14,
+      ),
+      _ => null,
+    };
+    return sign == null
+        ? AntWorkMark(state: state, size: size ?? 14, semanticLabel: label)
+        : Semantics(
+            label: label,
+            image: label != null,
+            child: ExcludeSemantics(child: sign),
+          );
+  }
 
   @override
   Widget badge(int count, String label) =>
