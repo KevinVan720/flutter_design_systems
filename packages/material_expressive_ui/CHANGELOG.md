@@ -25,6 +25,7 @@
   a few letters.
 - The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
   Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
+- A date typed into a picker may be in the reader's own digits, which are written as 0 to 9. They were dropped.
 
 ## 5.4.0
 

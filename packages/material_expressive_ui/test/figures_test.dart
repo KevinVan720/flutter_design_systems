@@ -13,6 +13,7 @@ void main() {
     ),
     loadFonts: expressiveLoadFonts,
     parts: {
+      'one-time code': () => const ExpressiveInputOtp(semanticLabel: 'Code'),
       'badge': () => const ExpressiveBadge.count(12),
       'chart bar': () => const ExpressiveChart.bar(
         points: [
