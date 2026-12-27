@@ -68,4 +68,17 @@ void main() {
     expect(apart(hue(c.fill.face), hue(c.warning.face)), greaterThan(15));
     expect(apart(hue(c.warning.face), hue(c.danger.face)), greaterThan(15));
   });
+
+  test('a danger’s words are red in dark mode and read on a key', () {
+    final c = PixelColors.dark();
+    double contrast(Color a, Color b) {
+      final x = a.computeLuminance(), y = b.computeLuminance();
+      return (x > y ? x + 0.05 : y + 0.05) / (x > y ? y + 0.05 : x + 0.05);
+    }
+
+    final words = HSVColor.fromColor(c.dangerText).saturation;
+    final light = HSVColor.fromColor(c.danger.light).saturation;
+    expect(words, greaterThan(light * 1.3));
+    expect(contrast(c.dangerText, c.key.face), greaterThanOrEqualTo(4.5));
+  });
 }

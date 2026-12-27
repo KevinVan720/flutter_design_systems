@@ -18,6 +18,8 @@
 - The chosen key of a `PixelSegmentedButton` keeps its face under a pointer.
 - A `PixelDataTable` in large text or on a narrow screen gives a column of numbers what its heading needs and the words
   the rest, in place of equal columns that break a word. Where that is wider than its place it scrolls sideways.
+- In dark mode a dangerous action's words are red, not nearly white: as close to the danger colour as they read on a
+  key.
 - An arrow that ui_core draws from the theme's glyphs points the right way in a right-to-left layout: it was mirrored
   twice.
 
