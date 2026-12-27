@@ -1,5 +1,6 @@
 import 'package:one_design_ui/one_design_ui.dart';
 import 'package:stint_one_design/design/theme.dart';
+export 'package:one_design_ui/one_design_ui.dart' show oneLoadFonts;
 
 Widget wrapLook(
   Brightness brightness,
