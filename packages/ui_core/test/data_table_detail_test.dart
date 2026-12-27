@@ -111,6 +111,7 @@ void main() {
     final detail = tester.getRect(find.byType(SizeTransition));
     expect(detail.left, tester.getRect(rowOf('Ada')).left);
     expect(detail.width, tester.getRect(rowOf('Ada')).width);
+    expect(tester.getRect(find.text('Paper, Ink')).left, detail.left);
     await tester.tap(find.byKey(const ValueKey('arrow Ada')));
     await tester.pumpAndSettle();
     expect(find.text('Paper, Ink'), findsNothing);

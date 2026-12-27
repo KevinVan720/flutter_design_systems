@@ -1838,6 +1838,10 @@ class KeycapThemeData with Diagnosticable {
     this.soundBarsStyle,
     this.swapStyle,
     this.workMarkStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.imageViewerStyle,
+    this.boardStyle,
   }) : textTheme = textTheme ?? KeycapTextTheme.from(colors),
        density = density ?? RawDensity.adaptivePlatformDensity;
 
@@ -2224,6 +2228,19 @@ class KeycapThemeData with Diagnosticable {
   /// `KeycapWorkMark`'s.
   final KeycapStyle? workMarkStyle;
 
+  /// The style app-wide of `KeycapSlideToConfirm` and `KeycapHoldToConfirm`.
+  final KeycapStyle? confirmStyle;
+
+  /// The style app-wide of `KeycapMentions`' list, over [menuStyle].
+  final KeycapStyle? mentionsStyle;
+
+  /// The style app-wide of the image viewer: `fill` behind the picture,
+  /// `foreground` and `textStyle` the title.
+  final KeycapStyle? imageViewerStyle;
+
+  /// The style app-wide of `KeycapBoard`'s caps.
+  final KeycapStyle? boardStyle;
+
   /// Light or dark.
   Brightness get brightness => colors.brightness;
 
@@ -2315,6 +2332,10 @@ class KeycapThemeData with Diagnosticable {
     KeycapStyle? soundBarsStyle,
     KeycapStyle? swapStyle,
     KeycapStyle? workMarkStyle,
+    KeycapStyle? confirmStyle,
+    KeycapStyle? mentionsStyle,
+    KeycapStyle? imageViewerStyle,
+    KeycapStyle? boardStyle,
   }) => KeycapThemeData(
     colors: colors ?? this.colors,
     textTheme:
@@ -2403,6 +2424,10 @@ class KeycapThemeData with Diagnosticable {
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     swapStyle: swapStyle ?? this.swapStyle,
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
   );
 
   List<KeycapStyle?> get _styles => [
@@ -2476,6 +2501,10 @@ class KeycapThemeData with Diagnosticable {
     soundBarsStyle,
     swapStyle,
     workMarkStyle,
+    confirmStyle,
+    mentionsStyle,
+    imageViewerStyle,
+    boardStyle,
   ];
 
   /// Between [a] and [b] by [t], as `ThemeData.lerp`.
@@ -2568,6 +2597,10 @@ class KeycapThemeData with Diagnosticable {
       soundBarsStyle: at(67),
       swapStyle: at(68),
       workMarkStyle: at(69),
+      confirmStyle: at(70),
+      mentionsStyle: at(71),
+      imageViewerStyle: at(72),
+      boardStyle: at(73),
     );
   }
 

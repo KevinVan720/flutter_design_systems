@@ -556,7 +556,9 @@ class CyberdeckTable extends StatelessWidget {
 }
 
 /// A sortable, selectable, paginated data table built on ui_core's
-/// [RawDataTable] and [RawDataTableController].
+/// [RawDataTable] and [RawDataTableController]. With [detailBuilder] a row has
+/// something inside: a chevron at its start, or the right and left arrow keys, open
+/// it below the row.
 ///
 /// ```dart
 /// CyberdeckDataTable<String>(controller: RawDataTableController(rows: const ['Piranesi'], columns: [RawDataColumn(id: 'title', label: 'Title', sortKey: (r) => r)]), cellBuilder: (context, row, col) => Text(row))
@@ -567,6 +569,7 @@ class CyberdeckDataTable<R> extends StatelessWidget {
     super.key,
     required this.controller,
     required this.cellBuilder,
+    this.detailBuilder,
     this.selectable = true,
     this.onActivate,
     this.style,
@@ -579,6 +582,11 @@ class CyberdeckDataTable<R> extends StatelessWidget {
   final Widget Function(BuildContext context, R row, RawDataColumn<R> column)
   cellBuilder;
 
+  /// What is inside a row; null for a row with nothing inside. A chevron at the
+  /// row's start, or the right and left arrow keys, open it below the row, over
+  /// the table's whole width. Sorting and turning the page keep what is open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
+
   /// Whether rows show selection checkboxes.
   final bool selectable;
 
@@ -590,6 +598,9 @@ class CyberdeckDataTable<R> extends StatelessWidget {
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final CyberdeckStyle? style;
+
+  // The chevron's room at a row's start.
+  static const double _opener = 36;
 
   @override
   Widget build(BuildContext context) {
@@ -626,6 +637,42 @@ class CyberdeckDataTable<R> extends StatelessWidget {
             controller: controller,
             selectable: selectable,
             onActivate: onActivate,
+            detailBuilder: detailBuilder,
+            motion: CyberdeckMotion.of(context, own: layered.motion).travel,
+            // On the well, a lit bar along its start as far as the row reaches.
+            detailRowBuilder: (context, row, detail, animation) =>
+                SizeTransition(
+                  sizeFactor: animation,
+                  alignment: Alignment.topCenter,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: c.well,
+                      border: BorderDirectional(
+                        start: BorderSide(
+                          color: c.brightness == Brightness.dark
+                              ? c.fill
+                              : c.fillEdge,
+                          width: 3,
+                        ),
+                        bottom: BorderSide(color: c.rule),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: CyberdeckSpacing.regular + _opener,
+                        end: CyberdeckSpacing.regular,
+                        top: CyberdeckSpacing.medium,
+                        bottom: CyberdeckSpacing.regular,
+                      ),
+                      child: DefaultTextStyle.merge(
+                        style: theme.textTheme.secondary.copyWith(
+                          color: c.text,
+                        ),
+                        child: detail,
+                      ),
+                    ),
+                  ),
+                ),
             headerRowBuilder: (context, cells) => DecoratedBox(
               decoration: BoxDecoration(
                 color: c.well,
@@ -645,6 +692,7 @@ class CyberdeckDataTable<R> extends StatelessWidget {
                     ),
                 child: Row(
                   children: [
+                    if (detailBuilder != null) const SizedBox(width: _opener),
                     if (selectable) const SizedBox(width: 36),
                     for (final cell in cells) Expanded(child: cell),
                   ],
@@ -671,6 +719,9 @@ class CyberdeckDataTable<R> extends StatelessWidget {
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: col.numeric
+                        ? MainAxisAlignment.end
+                        : MainAxisAlignment.start,
                     children: [
                       Flexible(
                         child: DefaultTextStyle(
@@ -704,7 +755,14 @@ class CyberdeckDataTable<R> extends StatelessWidget {
                 ),
               ),
             ),
-            cellBuilder: cellBuilder,
+            // Numbers stand at their column's end, under their heading.
+            cellBuilder: (context, row, column) => column.numeric
+                ? Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    heightFactor: 1,
+                    child: cellBuilder(context, row, column),
+                  )
+                : cellBuilder(context, row, column),
             rowBuilder: (context, row, cells) {
               final sel = row.selected;
               // Under the pointer or a press a row takes the text's ink, as
@@ -732,6 +790,19 @@ class CyberdeckDataTable<R> extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
+                        if (detailBuilder != null)
+                          SizedBox(
+                            width: _opener,
+                            child: switch (row.toggleExpanded) {
+                              null => null,
+                              final toggle => _opens(
+                                context,
+                                row.isExpanded,
+                                ink,
+                                toggle,
+                              ),
+                            },
+                          ),
                         if (selectable)
                           SizedBox(
                             width: 36,
@@ -754,6 +825,48 @@ class CyberdeckDataTable<R> extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  // The chevron a press opens the row by; the row itself says whether it is open.
+  Widget _opens(
+    BuildContext context,
+    bool open,
+    Color ink,
+    VoidCallback toggle,
+  ) => ExcludeSemantics(
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: toggle,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: SizedBox(
+          height: 32,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: cyberdeckGlyph(
+              context,
+              open ? RawGlyph.expand : RawGlyph.chevronEnd,
+              size: 18,
+              color: ink,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
+      ..add(ObjectFlagProperty<ValueChanged<R>>.has('onActivate', onActivate))
+      ..add(
+        ObjectFlagProperty<Widget? Function(BuildContext context, R row)>.has(
+          'detailBuilder',
+          detailBuilder,
+        ),
+      );
   }
 }
 

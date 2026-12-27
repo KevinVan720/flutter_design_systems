@@ -17,6 +17,7 @@ import 'demos/foundations.dart';
 import 'demos/frames.dart';
 import 'demos/inventory.dart';
 import 'demos/live.dart';
+import 'demos/work.dart';
 import 'demos/panels.dart';
 import 'demos/people.dart';
 import 'demos/print.dart';
@@ -465,6 +466,21 @@ final List<LivePage> livePages = [
       kitSection('The newest line', children: [kitSpecimenNewest()]),
       kitSection('Code', children: [kitSpecimenCodeBlock()]),
       kitSection('A voice message', children: [kitSpecimenSound()]),
+    ],
+  ),
+  (
+    id: 'work',
+    title: 'Boards and pictures',
+    icon: LucideIcons.squareKanban,
+    summary:
+        'Cards to move, pictures to open, people to name, steps to confirm.',
+    sections: () => [
+      kitSection('Confirm', children: [kitSpecimenConfirm()]),
+      kitSection('Mentions', children: [kitSpecimenMentions()]),
+      kitSection('Image viewer', children: [kitSpecimenViewer()]),
+      kitSection('Board', children: [kitSpecimenBoard()]),
+      kitSection('Rows that open', children: [kitSpecimenOpenRows()]),
+      kitSection('Storage by kind', children: [kitSpecimenStorage()]),
     ],
   ),
   (

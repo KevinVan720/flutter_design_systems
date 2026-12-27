@@ -17,6 +17,7 @@ import '../../parts/end_glyph.dart';
 import '../../parts/face.dart';
 import '../../parts/field_frame.dart';
 import '../../parts/on_cheque.dart';
+import '../../parts/pointer_wash.dart';
 import '../../parts/styled.dart';
 import '../../parts/text_input.dart';
 import '../../localizations.dart';
@@ -132,20 +133,23 @@ class LedgerSegmentedControl<T> extends StatelessWidget {
         top: _pad,
         bottom: _pad + 2 * LedgerChromeMetrics.focusGap,
       ),
+      // Pressed and pointed at, a chip shows it in its own round face.
+      impressed: false,
       // The ink fill leaves the old choice and inks in under the new one in
       // Ledger's one motion.
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: _pad),
         child: Builder(
           builder: (context) {
-            final so = LedgerStyleOf(
-              [style, t.components.segmentedControl],
-              {
-                ...LedgerPressStates.of(context),
-                if (o == value) WidgetState.selected,
-                if (onChanged == null) WidgetState.disabled,
-              },
-            );
+            final states = {
+              ...LedgerPressStates.of(context),
+              if (o == value) WidgetState.selected,
+              if (onChanged == null) WidgetState.disabled,
+            };
+            final so = LedgerStyleOf([
+              style,
+              t.components.segmentedControl,
+            ], states);
             // Concentric inside the strip's ring, unless the control's own
             // style gives the chips a shape.
             final inner = ledgerNested(
@@ -154,7 +158,7 @@ class LedgerSegmentedControl<T> extends StatelessWidget {
               direction,
               own: style?.shape?.resolve(so.states),
             );
-            return LedgerSurface(
+            final face = LedgerSurface(
               style: so.dress(
                 LedgerSurfaceStyle(
                   foregroundColor: o == value ? t.surface : t.textSecondary,
@@ -195,6 +199,23 @@ class LedgerSegmentedControl<T> extends StatelessWidget {
                   ),
                 ),
               ),
+            );
+            // The chosen chip keeps its ink; the others answer.
+            return LedgerEase(
+              value: o == value
+                  ? 0
+                  : states.contains(WidgetState.pressed)
+                  ? LedgerImpression.pressed
+                  : LedgerPointerWash.shows(states)
+                  ? LedgerPointerWash.depth
+                  : 0,
+              builder: (context, depth, face) => LedgerImpression(
+                color: t.textPrimary,
+                depth: depth,
+                borderRadius: inner.resolve(direction),
+                child: face,
+              ),
+              child: face,
             );
           },
         ),

@@ -259,6 +259,7 @@ Widget _dress(
   required bool rulesFocus,
   required double pressedOpacity,
   required FocusNode? focusNode,
+  bool impressed = true,
 }) {
   // One tree in every state, so a press or a focus never rebuilds the face
   // from scratch.
@@ -302,7 +303,9 @@ Widget _dress(
         : LedgerEase(
             // A press goes its own depth past where the pointer left the
             // surface, so it shows over the hover as it does on its own.
-            value: pressed
+            value: !impressed
+                ? 0
+                : pressed
                 ? LedgerImpression.pressed +
                       (pointed ? LedgerPointerWash.depth : 0)
                 : pointed || marked
@@ -336,6 +339,7 @@ class LedgerRadioPress<T> extends StatefulWidget {
     this.semanticLabel,
     this.borderRadius = BorderRadius.zero,
     this.ringInsets = EdgeInsets.zero,
+    this.impressed = true,
     this.focusNode,
     this.autofocus = false,
     this.isError = false,
@@ -369,6 +373,10 @@ class LedgerRadioPress<T> extends StatefulWidget {
   /// As [LedgerPressable.ringInsets].
   final EdgeInsetsGeometry ringInsets;
 
+  /// Whether its box takes the impression of a press and of a pointer; false:
+  /// [child] shows both on a face of its own ([LedgerPressStates]).
+  final bool impressed;
+
   /// Its focus; never disposed when given.
   final FocusNode? focusNode;
 
@@ -398,6 +406,13 @@ class LedgerRadioPress<T> extends StatefulWidget {
         ),
       )
       ..add(DiagnosticsProperty<EdgeInsetsGeometry>('ringInsets', ringInsets))
+      ..add(
+        FlagProperty(
+          'impressed',
+          value: impressed,
+          ifFalse: 'impressed: false',
+        ),
+      )
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
@@ -455,6 +470,7 @@ class _LedgerRadioPressState<T> extends State<LedgerRadioPress<T>> {
               widget.child,
               borderRadius: widget.borderRadius,
               ringInsets: widget.ringInsets,
+              impressed: widget.impressed,
               rulesFocus: true,
               pressedOpacity: 1,
               focusNode: node,

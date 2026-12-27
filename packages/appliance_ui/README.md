@@ -51,8 +51,8 @@ dialog answered, and settings with Appliance's palette and two of the app's own.
 | Group | Parts |
 |---|---|
 | Shell and navigation | host, scaffold, screen, page, sheet page, app bar, tab bar, navigation bar, navigation rail, side navigation, toolbar, breadcrumb, pagination, page dots, step progress, menu bar |
-| Forms | button, icon button, toggle group, split button, link, kbd, form, field, text field, text form field, password field, search field, input group, otp field, tag input, select, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | panel, list group, list tile, section header, swipe actions, reorderable list, tree, description list, table, disclosure, carousel, split view, scroll area, refresh, avatar, avatar group, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
+| Forms | button, icon button, toggle group, split button, link, kbd, form, field, text field, text form field, password field, search field, input group, otp field, tag input, select, checkbox group, mentions, slide to confirm, hold to confirm, date-time picker, ruler picker, dial picker and more |
+| Lists and data | panel, list group, list tile, section header, swipe actions, reorderable list, tree, description list, table, disclosure, carousel, split view, scroll area, refresh, board, thumbnail, avatar, avatar group, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
 | Overlays | dialog, sheet, menu, context menu, popover, hover card, tooltip, tour |
 | Feedback | tag, badge, banner, lamp, status view, skeleton, progress bar, progress ring, meter, timeline, work mark, swap, counter, arriving text |
 | Charts | line chart, area chart, bar chart, donut chart, sparkline, heatmap, gauge, stat |
@@ -166,7 +166,7 @@ ApplianceGroundScope(
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0 and
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.16.0 and
 lucide_icons_flutter.
 
 ## Licence and notices

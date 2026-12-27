@@ -9,6 +9,11 @@ import 'package:ui_core/ui_core.dart'
         RawChartBounds,
         RawChartTable,
         RawCorner,
+        RawMeterPart,
+        RawMotion,
+        RawPartsMeter,
+        RawPartsMeterBar,
+        RawPartsMeterItem,
         RawPieChart,
         RawPieSlice,
         upperCaseFor;
@@ -20,6 +25,7 @@ import '../heads.dart';
 import '../layout.dart';
 import '../people.dart';
 import '../ink.dart' show ComicScreen;
+import '../press.dart';
 import '../theme.dart';
 import '../component_themes.dart';
 import '../parts/style_guard.dart';
@@ -28,6 +34,7 @@ import '../parts/glyph_box.dart';
 import '../knobs.dart' show ComicSpace;
 import '../parts/chart_table.dart';
 import '../parts/corners.dart';
+import '../parts/pop.dart';
 
 /// Which colour fills a bar. `dots` the group's halftone, `lead` the lamp with drama dots, `you` the flat act.
 enum ComicBarFill {
@@ -1197,6 +1204,9 @@ enum ComicShareFill {
 
   /// The dramatic colour in halftone dots.
   dramaDots,
+
+  /// The app's own colour, printed solid.
+  primary,
 }
 
 /// One part of a [ComicShares].
@@ -1241,45 +1251,87 @@ class ComicShare {
 ComicShareFill _shareInk(List<ComicShare> parts, int i) =>
     parts[i].fill ?? ComicShareFill.values[i % ComicShareFill.values.length];
 
+// The strip and its parts, each from its start to its end of the whole. The picked part comes off the strip and stands on
+// its print, as a slice comes out of a pie.
 class _SharesPainter extends CustomPainter {
-  _SharesPainter(this.parts, this.c, this.dpr, this.rtl, this.screen);
+  _SharesPainter(
+    this.parts,
+    this.c,
+    this.dpr,
+    this.rtl,
+    this.screen, {
+    required this.places,
+    required this.picked,
+    required this.lift,
+    required this.print,
+  });
   final ComicScreen screen;
   final List<ComicShare> parts;
   final ComicColors c;
   final double dpr;
   final bool rtl;
+
+  // Where each part starts and how much of the whole it takes, the free part last.
+  final List<(double, double)> places;
+  final int? picked;
+  final Offset lift, print;
+
   @override
   void paint(Canvas canvas, Size s) {
-    final total = parts.fold<num>(0, (a, b) => a + b.amount);
     final inner = (Offset.zero & s).deflate(3);
     canvas.drawRect(inner, comicFillPaint(c.card));
-    if (total > 0) {
-      var at = 0.0;
-      for (var i = 0; i < parts.length; i++) {
-        final w = inner.width * parts[i].amount / total;
-        final left = rtl ? inner.right - at - w : inner.left + at;
-        final r = Rect.fromLTWH(left, inner.top, w, inner.height);
+    Rect placeOf(int i) {
+      final (start, share) = places[i];
+      final w = inner.width * share;
+      final at = inner.width * start;
+      final left = rtl ? inner.right - at - w : inner.left + at;
+      return Rect.fromLTWH(left, inner.top, w, inner.height);
+    }
+
+    void fill(Rect r, int i) {
+      if (i < parts.length) {
         _paintShareInk(canvas, r, _shareInk(parts, i), c, dpr, screen);
-        if (i > 0) {
-          final x = rtl ? r.right : r.left;
-          canvas.drawLine(
-            Offset(x, inner.top),
-            Offset(x, inner.bottom),
-            comicStrokePaint(c.darkModeLine, 2.5),
-          );
-        }
-        at += w;
+      } else {
+        canvas.drawRect(r, comicFillPaint(c.card));
+      }
+    }
+
+    for (var i = 0; i < places.length; i++) {
+      if (places[i].$2 <= 0) continue;
+      final r = placeOf(i);
+      fill(r, i);
+      if (i > 0) {
+        final x = rtl ? r.right : r.left;
+        canvas.drawLine(
+          Offset(x, inner.top),
+          Offset(x, inner.bottom),
+          comicStrokePaint(c.darkModeLine, 2.5),
+        );
       }
     }
     canvas.drawRect(
       (Offset.zero & s).deflate(1.5),
       comicStrokePaint(c.darkModeLine, 3),
     );
+    if (picked case final at? when at < places.length && places[at].$2 > 0) {
+      final r = placeOf(at).inflate(1.5);
+      canvas.drawRect(
+        r.inflate(1.5).shift(print),
+        comicFillPaint(c.darkModeLine),
+      );
+      final up = r.shift(lift);
+      fill(up, at);
+      canvas.drawRect(up, comicStrokePaint(c.darkModeLine, 3));
+    }
   }
 
   @override
   bool shouldRepaint(_SharesPainter o) =>
       !listEquals(o.parts, parts) ||
+      !listEquals(o.places, places) ||
+      o.picked != picked ||
+      o.lift != lift ||
+      o.print != print ||
       o.c != c ||
       o.dpr != dpr ||
       o.rtl != rtl ||
@@ -1306,13 +1358,16 @@ void _paintShareInk(
     case ComicShareFill.dramaDots:
       canvas.drawRect(r, comicFillPaint(c.card));
       screen.paint(canvas, r, c.drama, dpr: dpr, pitch: 7, radius: 1.6);
+    case ComicShareFill.primary:
+      canvas.drawRect(r, comicFillPaint(c.primary));
   }
 }
 
 class _SwatchPainter extends CustomPainter {
   _SwatchPainter(this.ink, this.c, this.dpr, this.screen);
   final ComicScreen screen;
-  final ComicShareFill ink;
+  // Null: the free part, bare paper.
+  final ComicShareFill? ink;
   final ComicColors c;
   final double dpr;
   @override
@@ -1320,7 +1375,11 @@ class _SwatchPainter extends CustomPainter {
     final r = Offset.zero & s;
     canvas.save();
     canvas.clipRect(r);
-    _paintShareInk(canvas, r, ink, c, dpr, screen);
+    if (ink case final ink?) {
+      _paintShareInk(canvas, r, ink, c, dpr, screen);
+    } else {
+      canvas.drawRect(r, comicFillPaint(c.card));
+    }
     canvas.restore();
     canvas.drawRect(r.deflate(1), comicStrokePaint(c.darkModeLine, 2));
   }
@@ -1333,6 +1392,8 @@ class _SwatchPainter extends CustomPainter {
 /// A whole split into parts: a stacked bar true to its amounts, a scale of what's done against what's left, and a key with each
 /// part's words. The first part is what the scale marks as done. A budget, a schedule, a storage meter. No parts draws nothing.
 ///
+/// A pointer, a finger or the arrow keys pick a part: it comes off the strip, and [onActivePartChanged] hears of it.
+///
 /// ```dart
 /// ComicShares(stamp: 'Paid', parts: const [ComicShare('Rent', 540, figure: '€540', fill: ComicShareFill.lamp), ComicShare('Food', 156, figure: '€156')])
 /// ```
@@ -1342,6 +1403,11 @@ class ComicShares extends StatelessWidget {
     super.key,
     this.style,
     required this.parts,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.onActivePartChanged,
+    this.semanticLabel,
     this.stamp,
     this.scaleStart,
     this.scaleEnd,
@@ -1359,6 +1425,22 @@ class ComicShares extends StatelessWidget {
   /// The parts represented by the chart.
   final List<ComicShare> parts;
 
+  /// What the whole holds; null: the parts' sum. What no part takes is free.
+  final double? total;
+
+  /// The name of what is free, as a last line of the key; null: it stays plain paper without a line.
+  final String? freeLabel;
+
+  /// An amount in words, where a part gives no [ComicShare.figure]: '61.5 GB'. Null: the number as it is.
+  final String Function(double value)? formatValue;
+
+  /// Called with the part a pointer, a finger or the arrow keys pick, the free part as the one after the last; null when
+  /// none is.
+  final ValueChanged<int?>? onActivePartChanged;
+
+  /// {@macro comic.semanticLabel}
+  final String? semanticLabel;
+
   /// A word stamped over the bar's first part.
   final String? stamp;
 
@@ -1370,6 +1452,17 @@ class ComicShares extends StatelessWidget {
 
   /// The text under the bar's middle, if it wants a scale.
   final String? scaleNote;
+
+  // An amount in the part's own figure, where it gives one.
+  String _figure(double v) {
+    for (final part in parts) {
+      if (part.amount.toDouble() == v && part.figure != null) {
+        return part.figure!;
+      }
+    }
+    return formatValue?.call(v) ?? _whole(v);
+  }
+
   @override
   Widget build(BuildContext context) {
     if (parts.isEmpty) return const SizedBox.shrink();
@@ -1377,7 +1470,9 @@ class ComicShares extends StatelessWidget {
     final look = comicStyleOf([style, t.components.chartStyle], const {});
     final c = t.colors;
     final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
-    final total = parts.fold<num>(0, (a, b) => a + b.amount);
+    final direction = Directionality.of(context);
+    final lift = -t.print.step(comicFocusLift * t.depth, direction);
+    final print = t.print.step(3 * t.depth, direction);
     final scaleStyle = comicTextStyle(
       t.type.text(
         12,
@@ -1388,101 +1483,150 @@ class ComicShares extends StatelessWidget {
       ),
       look,
     );
+    Widget swatch(ComicShareFill? ink) =>
+        CustomPaint(painter: _SwatchPainter(ink, c, dpr, t.screen));
     return RawChartBounds(
       minWidth: 96,
       child: comicSized(
         look,
-        ComicColumn(
-          children: [
-            SizedBox(
-              height: 54,
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  final share = total <= 0 ? 0.0 : parts.first.amount / total;
-                  return Stack(
-                    clipBehavior: Clip.none,
-                    fit: StackFit.expand,
-                    children: [
-                      CustomPaint(
-                        painter: _SharesPainter(
-                          parts,
-                          c,
-                          dpr,
-                          Directionality.of(context) == TextDirection.rtl,
-                          t.screen,
-                        ),
-                      ),
-                      if (stamp != null)
-                        PositionedDirectional(
-                          start: 3,
-                          width: math.max(0.0, (box.maxWidth - 6) * share),
-                          top: 0,
-                          bottom: 0,
-                          child: Center(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: ComicStamp(stamp!),
+        RawPartsMeter(
+          parts: [
+            for (final part in parts)
+              RawMeterPart(
+                part.note == null ? part.label : '${part.label}, ${part.note}',
+                part.amount.toDouble(),
+              ),
+          ],
+          total: total,
+          freeLabel: freeLabel,
+          formatValue: _figure,
+          semanticLabel:
+              semanticLabel ??
+              [stamp, scaleStart, scaleNote, scaleEnd].nonNulls.join(', '),
+          onActivePartChanged: onActivePartChanged,
+          motion: RawMotion.timed(
+            duration: t.motion.move,
+            curve: t.motion.standard,
+          ),
+          builder: (context, details) => ComicColumn(
+            children: [
+              RawPartsMeterBar(
+                child: SizedBox(
+                  height: 54,
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final share = details.parts.first.share;
+                      return Stack(
+                        clipBehavior: Clip.none,
+                        fit: StackFit.expand,
+                        children: [
+                          CustomPaint(
+                            painter: _SharesPainter(
+                              parts,
+                              c,
+                              dpr,
+                              direction == TextDirection.rtl,
+                              t.screen,
+                              places: [
+                                for (final part in [
+                                  ...details.parts,
+                                  ?details.free,
+                                ])
+                                  (part.start, part.share),
+                              ],
+                              picked: details.active,
+                              lift: lift,
+                              print: print,
                             ),
                           ),
-                        ),
-                    ],
-                  );
-                },
-              ),
-            ),
-            if (scaleStart != null || scaleEnd != null || scaleNote != null)
-              Padding(
-                padding: const EdgeInsets.only(top: ComicSpace.close),
-                // The scale's words grow at most 1.3 times with the reader's text. With no note between them, the start
-                // takes what the end leaves, never less than its longest word, so each wraps only between words.
-                child: MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: comicScaleLabelsMost,
-                  child: scaleNote == null
-                      ? ComicFitRow(
-                          fill: 0,
-                          children: [
-                            Text(scaleStart ?? '', style: scaleStyle),
-                            Text(
-                              scaleEnd ?? '',
-                              style: scaleStyle,
-                              textAlign: TextAlign.end,
+                          if (stamp != null)
+                            PositionedDirectional(
+                              start: 3,
+                              width: math.max(0.0, (box.maxWidth - 6) * share),
+                              top: 0,
+                              bottom: 0,
+                              child: Transform.translate(
+                                offset: details.active == 0
+                                    ? lift
+                                    : Offset.zero,
+                                child: Center(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: ComicStamp(stamp!),
+                                  ),
+                                ),
+                              ),
                             ),
-                          ],
-                        )
-                      : ComicFitRow(
-                          fill: 1,
-                          fillShare: .34,
-                          children: [
-                            Text(scaleStart ?? '', style: scaleStyle),
-                            Text(
-                              scaleNote!,
-                              style: scaleStyle,
-                              textAlign: TextAlign.center,
-                            ),
-                            Text(
-                              scaleEnd ?? '',
-                              style: scaleStyle,
-                              textAlign: TextAlign.end,
-                            ),
-                          ],
-                        ),
-                ),
-              ),
-            const SizedBox(height: ComicSpace.near),
-            for (var i = 0; i < parts.length; i++)
-              _KeyRow(
-                parts[i],
-                first: i == 0,
-                swatch: CustomPaint(
-                  painter: _SwatchPainter(
-                    _shareInk(parts, i),
-                    c,
-                    dpr,
-                    t.screen,
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),
-          ],
+              if (scaleStart != null || scaleEnd != null || scaleNote != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: ComicSpace.close),
+                  // The scale's words grow at most 1.3 times with the reader's text. With no note between them, the start
+                  // takes what the end leaves, never less than its longest word, so each wraps only between words.
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: comicScaleLabelsMost,
+                    child: scaleNote == null
+                        ? ComicFitRow(
+                            fill: 0,
+                            children: [
+                              Text(scaleStart ?? '', style: scaleStyle),
+                              Text(
+                                scaleEnd ?? '',
+                                style: scaleStyle,
+                                textAlign: TextAlign.end,
+                              ),
+                            ],
+                          )
+                        : ComicFitRow(
+                            fill: 1,
+                            fillShare: .34,
+                            children: [
+                              Text(scaleStart ?? '', style: scaleStyle),
+                              Text(
+                                scaleNote!,
+                                style: scaleStyle,
+                                textAlign: TextAlign.center,
+                              ),
+                              Text(
+                                scaleEnd ?? '',
+                                style: scaleStyle,
+                                textAlign: TextAlign.end,
+                              ),
+                            ],
+                          ),
+                  ),
+                ),
+              const SizedBox(height: ComicSpace.near),
+              for (var i = 0; i < parts.length; i++)
+                RawPartsMeterItem(
+                  index: i,
+                  child: _KeyRow(
+                    parts[i].label,
+                    parts[i].figure ?? details.parts[i].valueText,
+                    note: parts[i].note,
+                    first: i == 0,
+                    picked: details.active == i,
+                    swatch: swatch(_shareInk(parts, i)),
+                  ),
+                ),
+              if (details.free case final free? when freeLabel != null)
+                RawPartsMeterItem(
+                  index: parts.length,
+                  child: _KeyRow(
+                    free.label,
+                    free.valueText,
+                    first: false,
+                    picked: details.active == parts.length,
+                    swatch: swatch(null),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -1494,6 +1638,21 @@ class ComicShares extends StatelessWidget {
     properties
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IterableProperty<ComicShare>('parts', parts))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<String Function(double value)>.has(
+          'formatValue',
+          formatValue,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<int?>>.has(
+          'onActivePartChanged',
+          onActivePartChanged,
+        ),
+      )
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(StringProperty('stamp', stamp, defaultValue: null))
       ..add(StringProperty('scaleStart', scaleStart, defaultValue: null))
       ..add(StringProperty('scaleEnd', scaleEnd, defaultValue: null))
@@ -1502,9 +1661,17 @@ class ComicShares extends StatelessWidget {
 }
 
 class _KeyRow extends StatelessWidget {
-  const _KeyRow(this.part, {required this.first, required this.swatch});
-  final ComicShare part;
-  final bool first;
+  const _KeyRow(
+    this.label,
+    this.figure, {
+    this.note,
+    required this.first,
+    required this.picked,
+    required this.swatch,
+  });
+  final String label, figure;
+  final String? note;
+  final bool first, picked;
   final Widget swatch;
   @override
   Widget build(BuildContext context) {
@@ -1518,32 +1685,37 @@ class _KeyRow extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: ComicSpace.close),
-        child: ComicFitRow(
-          fill: 1,
-          children: [
-            SizedBox(width: 18, height: 18, child: swatch),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  part.label,
-                  style: t.type.text(14, 1.25, weight: FontWeight.w700),
-                ),
-                if (part.note != null)
+        child: ComicHighlight(
+          states: picked ? const {WidgetState.hovered} : const {},
+          shape: t.shapes.small,
+          ring: false,
+          child: ComicFitRow(
+            fill: 1,
+            children: [
+              SizedBox(width: 18, height: 18, child: swatch),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   Text(
-                    part.note!,
-                    style: t.type.text(
-                      12,
-                      1.3,
-                      weight: FontWeight.w600,
-                      color: c.textSecondary,
-                    ),
+                    label,
+                    style: t.type.text(14, 1.25, weight: FontWeight.w700),
                   ),
-              ],
-            ),
-            Text(part.figure ?? '${part.amount}', style: t.type.number(24)),
-          ],
+                  if (note case final note?)
+                    Text(
+                      note,
+                      style: t.type.text(
+                        12,
+                        1.3,
+                        weight: FontWeight.w600,
+                        color: c.textSecondary,
+                      ),
+                    ),
+                ],
+              ),
+              Text(figure, style: t.type.number(24)),
+            ],
+          ),
         ),
       ),
     );

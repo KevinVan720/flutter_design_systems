@@ -37,9 +37,9 @@ enum FrostedComposerVariant {
 /// an attach button (a glass round) stands before it when [onAttach] is given,
 /// and at its end one seat: send, a round of the ink act once there is text;
 /// stop while a reply is [busy] and [onStop] is given; a microphone (a glass
-/// round) while the box is empty and [onVoice] is given. Send, or ⌘Enter or
-/// Ctrl+Enter from the keyboard (Return starts a line), hands [onSend] the
-/// trimmed text and empties the box. A false [enabled] fades it and takes
+/// round) while the box is empty and [onVoice] is given. Send, or Enter on a
+/// computer's keyboard ([sendOnEnter]), hands [onSend] the trimmed text and
+/// empties the box. A false [enabled] fades it and takes
 /// no text.
 ///
 /// ```dart
@@ -51,6 +51,7 @@ class FrostedComposer extends StatefulWidget {
     this.controller,
     this.hintText,
     this.onSend,
+    this.sendOnEnter = true,
     this.onAttach,
     this.onVoice,
     this.onStop,
@@ -74,6 +75,12 @@ class FrostedComposer extends StatefulWidget {
 
   /// What send does with the written text.
   final ValueChanged<String>? onSend;
+
+  /// Whether Enter on a computer's keyboard sends, as in a messenger, and
+  /// Shift+Enter starts a line. False, for long texts: Enter starts a line.
+  /// Cmd or Ctrl+Enter sends either way, and a phone's own keyboard always
+  /// starts a line.
+  final bool sendOnEnter;
 
   /// {@macro frosted.focusNode}
   final FocusNode? focusNode;
@@ -138,6 +145,13 @@ class FrostedComposer extends StatefulWidget {
       ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<String>>.has('onSend', onSend))
       ..add(
+        FlagProperty(
+          'sendOnEnter',
+          value: sendOnEnter,
+          ifFalse: 'sendOnEnter: false',
+        ),
+      )
+      ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
           focusNode,
@@ -181,16 +195,9 @@ class _FrostedComposerState extends State<FrostedComposer>
     fieldController.clear();
   }
 
-  /// ⌘Enter, or Ctrl+Enter, sends as the seat does; a word still being
-  /// composed (as Japanese is typed) stays with the input method.
+  // From the keyboard, as the seat does.
   void _sendByKey() {
-    final value = fieldController.value;
-    if (!widget.enabled ||
-        widget.busy ||
-        (value.composing.isValid && !value.composing.isCollapsed)) {
-      return;
-    }
-    _send();
+    if (widget.enabled && !widget.busy) _send();
   }
 
   @override
@@ -248,14 +255,10 @@ class _FrostedComposerState extends State<FrostedComposer>
                   ),
                 ),
               ),
-            // Return starts a line; ⌘Enter or Ctrl+Enter sends.
-            CallbackShortcuts(
-              bindings: <ShortcutActivator, VoidCallback>{
-                const SingleActivator(LogicalKeyboardKey.enter, meta: true):
-                    _sendByKey,
-                const SingleActivator(LogicalKeyboardKey.enter, control: true):
-                    _sendByKey,
-              },
+            RawEnterToSend(
+              controller: fieldController,
+              onSend: _sendByKey,
+              sendOnEnter: widget.sendOnEnter,
               child: RawTextField(
                 autofocus: widget.autofocus,
                 contextMenuBuilder: FrostedTextContextMenu.editable,

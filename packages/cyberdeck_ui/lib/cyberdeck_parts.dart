@@ -18,3 +18,5 @@ export 'src/cyberdeck/group_radio.dart';
 export 'src/cyberdeck/label.dart';
 export 'src/cyberdeck/navigation.dart';
 export 'src/cyberdeck/scan.dart';
+export 'src/cyberdeck/take_key.dart';
+export 'src/cyberdeck/whole_words.dart';

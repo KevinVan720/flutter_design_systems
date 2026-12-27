@@ -257,7 +257,9 @@ void main() {
               await finger.cancel();
               await tester.pump(const Duration(milliseconds: 400));
             }
-            if (widget.tint) checked++;
+            // A tint alone (a row of a meter's key, for the part picked) answers
+            // neither the keys nor a press.
+            if (widget.tint && widget.ring) checked++;
           }
           debugPrint(
             'highlights ${corners.name}/${page.id}: $checked parts, '

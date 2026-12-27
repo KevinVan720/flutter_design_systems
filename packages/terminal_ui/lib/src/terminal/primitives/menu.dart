@@ -35,6 +35,7 @@ class TermMenuRow extends StatelessWidget {
     super.key,
     required this.label,
     required this.states,
+    this.leading,
     this.trailing,
     this.checked,
     this.danger = false,
@@ -59,6 +60,9 @@ class TermMenuRow extends StatelessWidget {
   /// Its states: selected or pressed fill it, focused or hovered mark it.
   final Set<WidgetState> states;
 
+  /// A sign before the text, in its colour.
+  final Widget? leading;
+
   /// Dim text at the end: a key, a count.
   final String? trailing;
 
@@ -67,7 +71,7 @@ class TermMenuRow extends StatelessWidget {
   final bool? checked;
 
   /// Whether it destroys something: in the danger colour, `✗` before the
-  /// text.
+  /// text where it has no [leading].
   final bool danger;
 
   /// The lines it takes; null: one, two for a finger.
@@ -194,13 +198,15 @@ class TermMenuRow extends StatelessWidget {
                   ),
                 ),
               ),
-            if (danger) ...[
+            if (leading != null || danger) ...[
               ExcludeSemantics(
-                child: Text(
-                  context.termGlyphs.cross,
+                child: termLabel(
+                  context,
+                  leading ?? Text(context.termGlyphs.cross),
                   maxLines: 1,
                   softWrap: false,
                   style: text.copyWith(color: words),
+                  iconSize: own.iconSize,
                 ),
               ),
               SizedBox(width: cw),

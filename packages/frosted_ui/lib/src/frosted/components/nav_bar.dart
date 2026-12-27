@@ -11,6 +11,7 @@ import '../parts/css_shadow.dart';
 import '../parts/dim.dart';
 import '../parts/face.dart';
 import '../parts/key_focus.dart';
+import '../parts/own_pointer.dart';
 import '../parts/press_face.dart';
 import '../parts/sliding_pill.dart';
 import '../parts/styled.dart';
@@ -424,7 +425,7 @@ class _Tab extends StatelessWidget {
         ? t.colorScheme.textPrimary
         : t.colorScheme.textTertiary;
     final tap = onTap;
-    return FrostedFocusHeard(
+    final tab = FrostedFocusHeard(
       builder: (context, focused) => Semantics(
         focusable: tap != null,
         focused: tap != null ? focused : null,
@@ -485,6 +486,7 @@ class _Tab extends StatelessWidget {
         ),
       ),
     );
+    return FrostedOwnPointer(own: selected, child: tab);
   }
 
   Widget _tabFace(

@@ -13,6 +13,11 @@
 - The parts of a `Fluent2SegmentBar` can be picked by a pointer, a tap or the arrow keys, and the others fade;
   `onActivePartChanged` hears which. `freeLabel` names what is left, `formatValue` writes the values.
 
+### Changed
+
+- `Fluent2Composer`: Enter on a computer's keyboard sends in a narrow window too, and on a phone's own keyboard it starts
+  a line at every width. `sendOnEnter: false` has Enter start a line for long texts.
+
 ## 5.5.0
 
 ### Added

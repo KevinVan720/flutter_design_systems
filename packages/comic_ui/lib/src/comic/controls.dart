@@ -31,6 +31,7 @@ import 'parts/cap_label.dart';
 import 'parts/list_open.dart';
 import 'parts/menu_open.dart';
 import 'parts/style_guard.dart';
+import 'parts/take_key.dart';
 import 'knobs.dart' show ComicSpace;
 import 'parts/corners.dart';
 import 'parts/content.dart';
@@ -955,6 +956,7 @@ class ComicTextField extends StatelessWidget {
     this.controller,
     this.initialValue,
     this.hintText,
+    this.suggestion,
     this.onChanged,
     this.onSubmitted,
     this.trailing,
@@ -1000,6 +1002,13 @@ class ComicTextField extends StatelessWidget {
 
   /// Placeholder text shown when the field is empty.
   final String? hintText;
+
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small button beside it takes it.
+  /// Null: none.
+  final String? suggestion;
 
   /// Text displayed before the editable value.
   final String? prefixText;
@@ -1131,6 +1140,7 @@ class ComicTextField extends StatelessWidget {
     controller: controller,
     initialValue: initialValue,
     hintText: hintText,
+    suggestion: suggestion,
     onChanged: onChanged,
     onSubmitted: onSubmitted,
     trailing: trailing,
@@ -1281,6 +1291,9 @@ class ComicTextField extends StatelessWidget {
       onFieldSubmitted: onSubmitted,
       onEditingComplete: onEditingComplete,
       style: fieldStyle,
+      suggestion: suggestion,
+      suggestionStyle: TextStyle(color: inputHint),
+      suggestionButtonBuilder: (context, take) => ComicTakeKey(take: take),
       keyboardType: keyboardType,
       textDirection: textDirection,
       obscureText: obscureText || (password && hidden),
@@ -1507,6 +1520,7 @@ class ComicTextField extends StatelessWidget {
       )
       ..add(StringProperty('initialValue', initialValue, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(StringProperty('prefixText', prefixText, defaultValue: null))
       ..add(
         ObjectFlagProperty<ValueChanged<String>>.has('onChanged', onChanged),

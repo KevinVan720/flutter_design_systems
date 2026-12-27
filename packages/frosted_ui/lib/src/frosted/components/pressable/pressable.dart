@@ -116,7 +116,8 @@ class FrostedPressable extends StatelessWidget {
   /// A button or a link, to assistive technology.
   final FrostedPressRole role;
 
-  /// Set for one option of a set (a tab, a chip): chosen or not.
+  /// Set for one option of a set (a tab, a chip): chosen or not. Chosen, it
+  /// keeps its face under a pointer; the others answer it.
   final bool? selected;
 
   /// Set for an on/off control (a heart): on or off.
@@ -202,7 +203,14 @@ class FrostedPressable extends StatelessWidget {
     excludeSemantics: excludeChild && semanticLabel != null,
     builder: (context, states, child) => frostedPressableSurface(
       context,
-      states,
+      // The chosen one of a set keeps its face under a pointer: shaded, it
+      // reads as switched off right after the press that chose it. A row has
+      // no face, and answers.
+      (selected ?? false) &&
+              !ringInside &&
+              (FrostedOwnPointer.maybeOf(context) ?? true)
+          ? (states.toSet()..remove(WidgetState.hovered))
+          : states,
       builder?.call(context, states, child) ?? child!,
       radius: radius,
       shape: shape,

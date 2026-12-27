@@ -124,6 +124,10 @@ class ComicComponentThemes with Diagnosticable {
     this.soundBarsStyle = const ComicStyle(),
     this.swapStyle = const ComicStyle(),
     this.workMarkStyle = const ComicStyle(),
+    this.confirmStyle = const ComicStyle(),
+    this.mentionsStyle = const ComicStyle(),
+    this.imageViewerStyle = const ComicStyle(),
+    this.boardStyle = const ComicStyle(),
   });
 
   /// A filled button's (`ComicButton.filled`).
@@ -318,6 +322,18 @@ class ComicComponentThemes with Diagnosticable {
   /// A `ComicWorkMark`'s.
   final ComicStyle workMarkStyle;
 
+  /// A `ComicSlideToConfirm`'s and a `ComicHoldToConfirm`'s.
+  final ComicStyle confirmStyle;
+
+  /// A `ComicMentions`'s.
+  final ComicStyle mentionsStyle;
+
+  /// The image viewer's: `fill` its page, `foreground` and `textStyle` its words.
+  final ComicStyle imageViewerStyle;
+
+  /// A `ComicBoard`'s, its cards.
+  final ComicStyle boardStyle;
+
   static const List<String> _names = [
     'filledButtonStyle',
     'buttonStyle',
@@ -383,6 +399,10 @@ class ComicComponentThemes with Diagnosticable {
     'soundBarsStyle',
     'swapStyle',
     'workMarkStyle',
+    'confirmStyle',
+    'mentionsStyle',
+    'imageViewerStyle',
+    'boardStyle',
   ];
 
   List<ComicStyle> get _all => [
@@ -450,6 +470,10 @@ class ComicComponentThemes with Diagnosticable {
     soundBarsStyle,
     swapStyle,
     workMarkStyle,
+    confirmStyle,
+    mentionsStyle,
+    imageViewerStyle,
+    boardStyle,
   ];
 
   static ComicComponentThemes _of(List<ComicStyle> s) => ComicComponentThemes(
@@ -517,6 +541,10 @@ class ComicComponentThemes with Diagnosticable {
     soundBarsStyle: s[61],
     swapStyle: s[62],
     workMarkStyle: s[63],
+    confirmStyle: s[64],
+    mentionsStyle: s[65],
+    imageViewerStyle: s[66],
+    boardStyle: s[67],
   );
 
   /// This with the named part themes replaced.
@@ -585,6 +613,10 @@ class ComicComponentThemes with Diagnosticable {
     ComicStyle? soundBarsStyle,
     ComicStyle? swapStyle,
     ComicStyle? workMarkStyle,
+    ComicStyle? confirmStyle,
+    ComicStyle? mentionsStyle,
+    ComicStyle? imageViewerStyle,
+    ComicStyle? boardStyle,
   }) => ComicComponentThemes(
     filledButtonStyle: filledButtonStyle ?? this.filledButtonStyle,
     buttonStyle: buttonStyle ?? this.buttonStyle,
@@ -650,6 +682,10 @@ class ComicComponentThemes with Diagnosticable {
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     swapStyle: swapStyle ?? this.swapStyle,
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
   );
 
   /// This with each of [other]'s part themes merged over this one's, property by property ([ComicStyle.merge]): what

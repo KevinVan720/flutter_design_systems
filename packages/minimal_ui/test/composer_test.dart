@@ -75,6 +75,31 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('Enter sends; for long texts it starts a line', (tester) async {
+      final sent = <String>[];
+      for (final sendOnEnter in [true, false]) {
+        await tester.pumpWidget(
+          centredHost(
+            SizedBox(
+              width: 360,
+              child: MinimalComposer(
+                onSend: sent.add,
+                sendOnEnter: sendOnEnter,
+              ),
+            ),
+          ),
+        );
+        await tester.enterText(find.byType(RawTextField), 'Done');
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        expect(sent, hasLength(sendOnEnter ? 0 : 1));
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
+        expect(sent, hasLength(1));
+      }
+    });
+
     testWidgets('Cmd+Enter and Ctrl+Enter send from the keyboard', (
       tester,
     ) async {

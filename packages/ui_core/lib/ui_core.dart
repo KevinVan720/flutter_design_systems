@@ -42,6 +42,7 @@ export 'src/date_field.dart';
 export 'src/date_time_picker.dart';
 export 'src/dialog.dart';
 export 'src/disclosure.dart';
+export 'src/enter_to_send.dart';
 export 'src/focus_in_view.dart';
 export 'src/focus_shown.dart';
 export 'src/follow_end.dart';

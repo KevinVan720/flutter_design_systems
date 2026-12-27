@@ -837,6 +837,10 @@ class BrutalThemeData with Diagnosticable {
     this.soundBarsStyle,
     this.swapStyle,
     this.workMarkStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.imageViewerStyle,
+    this.boardStyle,
     this.meterStyle,
     this.textFieldStyle,
     this.fieldLabelStyle,
@@ -1260,6 +1264,19 @@ class BrutalThemeData with Diagnosticable {
   /// The style app-wide of [BrutalWorkMark], under each one's own `style:`.
   final BrutalStyle? workMarkStyle;
 
+  /// The style app-wide of [BrutalSlideToConfirm] and [BrutalHoldToConfirm], under each one's own `style:`.
+  final BrutalStyle? confirmStyle;
+
+  /// The style app-wide of [BrutalMentions], under each one's own `style:`.
+  final BrutalStyle? mentionsStyle;
+
+  /// The style app-wide of the image viewer [showBrutalImageViewer] opens: `fill` its ground,
+  /// `edge` its rules, `foreground` and `textStyle` its title.
+  final BrutalStyle? imageViewerStyle;
+
+  /// The style app-wide of [BrutalBoard]'s cards, under each one's own `style:`.
+  final BrutalStyle? boardStyle;
+
   /// The style app-wide of [BrutalMeter], under each one's own `style:`.
   final BrutalStyle? meterStyle;
 
@@ -1494,6 +1511,10 @@ class BrutalThemeData with Diagnosticable {
     BrutalStyle? soundBarsStyle,
     BrutalStyle? swapStyle,
     BrutalStyle? workMarkStyle,
+    BrutalStyle? confirmStyle,
+    BrutalStyle? mentionsStyle,
+    BrutalStyle? imageViewerStyle,
+    BrutalStyle? boardStyle,
     BrutalStyle? meterStyle,
     BrutalStyle? textFieldStyle,
     BrutalStyle? fieldLabelStyle,
@@ -1602,6 +1623,10 @@ class BrutalThemeData with Diagnosticable {
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     swapStyle: swapStyle ?? this.swapStyle,
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
     meterStyle: meterStyle ?? this.meterStyle,
     textFieldStyle: textFieldStyle ?? this.textFieldStyle,
     fieldLabelStyle: fieldLabelStyle ?? this.fieldLabelStyle,
@@ -1761,6 +1786,14 @@ class BrutalThemeData with Diagnosticable {
       soundBarsStyle: RawStyle.lerp(a.soundBarsStyle, b.soundBarsStyle, t),
       swapStyle: RawStyle.lerp(a.swapStyle, b.swapStyle, t),
       workMarkStyle: RawStyle.lerp(a.workMarkStyle, b.workMarkStyle, t),
+      confirmStyle: RawStyle.lerp(a.confirmStyle, b.confirmStyle, t),
+      mentionsStyle: RawStyle.lerp(a.mentionsStyle, b.mentionsStyle, t),
+      imageViewerStyle: RawStyle.lerp(
+        a.imageViewerStyle,
+        b.imageViewerStyle,
+        t,
+      ),
+      boardStyle: RawStyle.lerp(a.boardStyle, b.boardStyle, t),
       meterStyle: RawStyle.lerp(a.meterStyle, b.meterStyle, t),
       textFieldStyle: RawStyle.lerp(a.textFieldStyle, b.textFieldStyle, t),
       fieldLabelStyle: RawStyle.lerp(a.fieldLabelStyle, b.fieldLabelStyle, t),
@@ -1900,6 +1933,10 @@ class BrutalThemeData with Diagnosticable {
     ('soundBarsStyle', soundBarsStyle),
     ('swapStyle', swapStyle),
     ('workMarkStyle', workMarkStyle),
+    ('confirmStyle', confirmStyle),
+    ('mentionsStyle', mentionsStyle),
+    ('imageViewerStyle', imageViewerStyle),
+    ('boardStyle', boardStyle),
     ('meterStyle', meterStyle),
     ('textFieldStyle', textFieldStyle),
     ('fieldLabelStyle', fieldLabelStyle),

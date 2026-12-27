@@ -9,6 +9,8 @@
 - `RawMentions` and `RawMentionsController`: people after @ and commands after / in any text field. A list at the line
   finds them, a `Future` too, and what is chosen is one piece of the text, which the controller gives with its place.
   `RawMentions.placeOf` tells the list's surface where the sign is, for a tail that points there.
+- `RawEnterToSend`: Enter on a computer's keyboard sends what is written and Shift+Enter starts a line, or the other way
+  round for long texts. A phone's own keyboard starts a line.
 - `RawImageViewerRoute` and `RawThumbnail`: a picture opens out of its small one and goes back into it, to turn, zoom
   and pull away. Pictures come as an `ImageProvider` or from a builder, and only the neighbours are loaded.
 - `RawBoard`: columns of cards that move with a mouse, a finger, the keyboard or a screen reader. The app holds the

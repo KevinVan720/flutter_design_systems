@@ -11,10 +11,15 @@
 - `StudioDataTable.detailBuilder`: rows that open.
 - `StudioMeter.parts`: a meter of several parts, each in a colour of its own, picked by a pointer, a tap or the arrow
   keys.
+- `semanticLabel` on `StudioMenuItem`, `StudioMenuEntry` and `StudioMenuBarMenu`: the name of one whose label is no text.
 
 ### Changed
 
 - In large text a data table gives its words more room than its numbers.
+
+### Fixed
+
+- A `StudioMenuBar` draws any widget given as an item's label; one that was no `Text` left the row empty.
 
 ## 5.4.0
 

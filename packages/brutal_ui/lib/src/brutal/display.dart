@@ -12,12 +12,17 @@ import 'package:ui_core/ui_core.dart';
 
 import 'lists.dart';
 import 'localizations.dart';
+import 'options.dart';
+import 'shared/chart_marks.dart';
+import 'shared/glyph_slot.dart';
+import 'shared/keyed_row.dart';
+import 'shared/pointer_rule.dart';
+import 'shared/slot.dart';
+import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
-import 'shared/slot.dart';
-import 'shared/pointer_rule.dart';
 
-import 'shared/glyph_slot.dart';
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
 bool _still(BuildContext context) => rawReduceMotionOf(context);
 
@@ -1581,7 +1586,8 @@ class _BrutalSkeletonState extends State<BrutalSkeleton>
 
 /// A measure on a known scale, a row of ruled cells filled with text colour up to
 /// [value]; past [high] they fill with the danger colour. Unlike a
-/// progress bar, it says how much, not how far along.
+/// progress bar, it says how much, not how far along. What it measures in several
+/// parts, each a block of its own colour, is a [BrutalMeter.parts].
 ///
 /// Reads [style]'s `fill` (the empty cells), `edge` (the rules),
 /// `foreground` (the full cells under [high]), `minimumSize` (the scale's
@@ -1603,7 +1609,59 @@ class BrutalMeter extends StatelessWidget {
     this.cells = 10,
     this.style,
   }) : assert(max > 0),
-       assert(cells > 0);
+       assert(cells > 0),
+       parts = null,
+       total = null,
+       freeLabel = null,
+       formatValue = null,
+       legend = false,
+       onActivePartChanged = null;
+
+  /// A meter of several [parts]: flat blocks in the chart's colours in one ruled
+  /// row, and under it each one's name and amount.
+  ///
+  /// The pointer, a tap or the arrow keys pick a part: it stays a full block, and
+  /// the others thin out to lines.
+  ///
+  /// ```dart
+  /// BrutalMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB', valueText: '145 GB of 256 GB')
+  /// ```
+  const BrutalMeter.parts(
+    List<RawMeterPart> this.parts, {
+    super.key,
+    required this.label,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.valueText,
+    this.style,
+  }) : value = 0,
+       max = 1,
+       high = null,
+       cells = 1;
+
+  /// The parts, in order ([BrutalMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their
+  /// sum.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick
+  /// as the others; null: only the empty row.
+  final String? freeLabel;
+
+  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  final String Function(double value)? formatValue;
+
+  /// Whether each part's name and value stand under the row.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what
+  /// is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
 
   /// The measure.
   final double value;
@@ -1617,7 +1675,7 @@ class BrutalMeter extends StatelessWidget {
   /// From this value up, the cells fill with the danger colour.
   final double? high;
 
-  /// The value in words; null shows the percent.
+  /// The value in words; null shows the percent, or of [parts] nothing.
   final String? valueText;
 
   /// How many cells the scale has.
@@ -1632,10 +1690,105 @@ class BrutalMeter extends StatelessWidget {
   final BrutalStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      parts == null ? _whole(context) : _several(context, parts!);
+
+  // The label, and the figure at the end of its line, or under it where the two
+  // don't fit beside each other.
+  Widget _head(
+    BuildContext context,
+    RawStyleOf layered,
+    String? words, {
+    bool over = false,
+  }) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
-    final t = theme.textTheme;
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: BrutalSpacing.small,
+      children: [
+        brutalSlot(
+          label,
+          layered.text(theme.textTheme.label).copyWith(color: c.foreground),
+          (w, s) => Text(w, style: s),
+        ),
+        if (words != null)
+          Text(
+            words,
+            style: theme.textTheme.secondary.copyWith(
+              color: over ? c.danger : c.textMuted,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _several(BuildContext context, List<RawMeterPart> parts) {
+    final theme = BrutalTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([style, theme.meterStyle], const {});
+    final rule = layered.ruleColor(c) ?? theme.ruleColor;
+    final empty = layered.backgroundColor ?? c.surface;
+    return RawPartsMeter(
+      parts: parts,
+      total: total,
+      freeLabel: freeLabel,
+      formatValue: formatValue,
+      onActivePartChanged: onActivePartChanged,
+      semanticLabel: brutalTextOf(label) ?? '',
+      motion: theme.motion.color,
+      builder: (context, details) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _head(context, layered, valueText),
+          const SizedBox(height: BrutalSpacing.small),
+          RawPartsMeterBar(
+            child: SizedBox(
+              height: layered
+                  .sizeOf(Size(0, layered.minimumSize?.height ?? 28))
+                  .height,
+              child: BrutalSurface(
+                clipBehavior: Clip.antiAlias,
+                decoration: layered.form(
+                  BrutalSurfaceDecoration(
+                    fill: empty,
+                    border: rule,
+                    foreground: c.foreground,
+                  ),
+                ),
+                child: CustomPaint(
+                  painter: _PartsPainter(
+                    parts: [
+                      for (final (i, part) in details.parts.indexed)
+                        (part.start, part.share, _blockOf(c, part, i), i),
+                    ],
+                    active: details.active,
+                    rule: rule,
+                    ground: empty,
+                    weight: theme.borderWidth,
+                    ratio: MediaQuery.devicePixelRatioOf(context),
+                    direction: Directionality.of(context),
+                  ),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+          ),
+          if (legend) ...[
+            const SizedBox(height: BrutalSpacing.small),
+            _PartsLegend(details: details, rule: rule, ground: empty),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _whole(BuildContext context) {
+    final theme = BrutalTheme.of(context);
+    final c = theme.colors;
     final layered = RawStyleOf([style, theme.meterStyle], const {});
     final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleColor;
     final f = (value / max).clamp(0.0, 1.0);
@@ -1650,27 +1803,7 @@ class BrutalMeter extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // The figure stands at the end of the label's line, or under it
-          // where the two don't fit beside each other.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: BrutalSpacing.small,
-            children: [
-              brutalSlot(
-                label,
-                layered.text(t.label).copyWith(color: c.foreground),
-                (w, s) => Text(w, style: s),
-              ),
-              Text(
-                words,
-                style: t.secondary.copyWith(
-                  color: over ? c.danger : c.textMuted,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
-          ),
+          _head(context, layered, words, over: over),
           const SizedBox(height: BrutalSpacing.small),
           SizedBox(
             height: layered
@@ -1718,8 +1851,266 @@ class BrutalMeter extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('value', value))
-      ..add(DoubleProperty('max', max));
+      ..add(DoubleProperty('max', max))
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<String Function(double value)>.has(
+          'formatValue',
+          formatValue,
+        ),
+      )
+      ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int?>>.has(
+          'onActivePartChanged',
+          onActivePartChanged,
+        ),
+      );
   }
+}
+
+// The colour of a meter's part: its own, or the chart's.
+Color _blockOf(BrutalColors c, RawMeterPartDetails part, int i) =>
+    part.color ?? brutalSeriesColor(c, i);
+
+// Fills [box] for the [index]th part: a flat block; from the fifth on, where the
+// colours come round again, with holes in it, so that no two look alike. [thin],
+// it is slanted lines of its colour.
+void _paintPart(
+  Canvas canvas,
+  Rect box,
+  Color color,
+  int index,
+  Color ground, {
+  bool thin = false,
+}) {
+  if (box.isEmpty) return;
+  canvas
+    ..save()
+    ..clipRect(box);
+  if (thin) {
+    brutalPaintPattern(
+      canvas,
+      box,
+      const BrutalShadow(fill: BrutalShadowFill.hatched, weight: 2, spacing: 6),
+      color,
+    );
+  } else {
+    canvas.drawRect(box, Paint()..color = color);
+    if (index >= 4) {
+      brutalPaintPattern(
+        canvas,
+        box,
+        const BrutalShadow(
+          fill: BrutalShadowFill.dotted,
+          weight: 1.5,
+          spacing: 6,
+        ),
+        ground,
+      );
+    }
+  }
+  canvas.restore();
+}
+
+// A meter's parts and the rules after them, each edge on a device pixel. With one
+// picked the others are lines.
+class _PartsPainter extends CustomPainter {
+  const _PartsPainter({
+    required this.parts,
+    required this.active,
+    required this.rule,
+    required this.ground,
+    required this.weight,
+    required this.ratio,
+    required this.direction,
+  });
+
+  final List<(double start, double share, Color color, int index)> parts;
+  final int? active;
+  final Color rule;
+  final Color ground;
+  final double weight;
+  final double ratio;
+  final TextDirection direction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    double snap(double x) => (x * ratio).roundToDouble() / ratio;
+    final w = math.max(1 / ratio, snap(weight));
+    Rect run(double from, double to) => direction == TextDirection.rtl
+        ? Rect.fromLTRB(size.width - to, 0, size.width - from, size.height)
+        : Rect.fromLTRB(from, 0, to, size.height);
+    var from = 0.0;
+    for (final (start, share, color, i) in parts) {
+      if (share <= 0) continue;
+      final to = math.min(
+        math.max(from + 4, snap((start + share) * size.width)),
+        size.width,
+      );
+      _paintPart(
+        canvas,
+        run(from, to),
+        color,
+        i,
+        ground,
+        thin: active != null && active != i,
+      );
+      if (to < size.width) {
+        canvas.drawRect(run(to - w, to), Paint()..color = rule);
+      }
+      from = to;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PartsPainter old) =>
+      !listEquals(old.parts, parts) ||
+      old.active != active ||
+      old.rule != rule ||
+      old.ground != ground ||
+      old.weight != weight ||
+      old.ratio != ratio ||
+      old.direction != direction;
+}
+
+// A meter's parts in words: a square of each colour, its name and its amount.
+class _PartsLegend extends StatelessWidget {
+  const _PartsLegend({
+    required this.details,
+    required this.rule,
+    required this.ground,
+  });
+
+  final RawPartsMeterDetails details;
+  final Color rule;
+  final Color ground;
+
+  @override
+  Widget build(BuildContext context) {
+    final all = [...details.parts, ?details.free];
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Two to a line where a name and its amount have the room.
+        final two = box.maxWidth >= MediaQuery.textScalerOf(context).scale(380);
+        final width = two
+            ? (box.maxWidth - BrutalSpacing.regular) / 2
+            : box.maxWidth;
+        return Wrap(
+          spacing: BrutalSpacing.regular,
+          children: [
+            for (final (i, part) in all.indexed)
+              SizedBox(width: width, child: _row(context, i, part)),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _row(BuildContext context, int i, RawMeterPartDetails part) {
+    final theme = BrutalTheme.of(context);
+    final c = theme.colors;
+    final free = i == details.parts.length;
+    final words = theme.textTheme.secondary;
+    return RawPartsMeterItem(
+      index: i,
+      child: CustomPaint(
+        // The part picked has a rule round it, as a menu's row.
+        foregroundPainter: details.active == i
+            ? BrutalKeyedRowPainter(c.foreground)
+            : null,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: math.max(36, RawTapTargets.of(context).sizeOn().height),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: BrutalSpacing.small,
+              vertical: BrutalSpacing.small,
+            ),
+            child: Row(
+              spacing: BrutalSpacing.small,
+              children: [
+                SizedBox.square(
+                  dimension: MediaQuery.textScalerOf(context).scale(14),
+                  child: CustomPaint(
+                    painter: _SwatchPainter(
+                      free ? ground : _blockOf(c, part, i),
+                      free ? 0 : i,
+                      rule: rule,
+                      ground: ground,
+                      weight: theme.borderWidth,
+                    ),
+                  ),
+                ),
+                // The amount goes under its name where both have no room.
+                Expanded(
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: BrutalSpacing.small,
+                    children: [
+                      Text(
+                        part.label,
+                        style: words.copyWith(color: c.foreground),
+                      ),
+                      Text(
+                        part.valueText,
+                        style: words.copyWith(
+                          color: details.active == i
+                              ? c.foreground
+                              : c.textMuted,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SwatchPainter extends CustomPainter {
+  const _SwatchPainter(
+    this.color,
+    this.index, {
+    required this.rule,
+    required this.ground,
+    required this.weight,
+  });
+
+  final Color color;
+  final int index;
+  final Color rule;
+  final Color ground;
+  final double weight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & size;
+    _paintPart(canvas, box, color, index, ground);
+    canvas.drawRect(
+      box.deflate(weight / 2),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = weight
+        ..color = rule,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SwatchPainter old) =>
+      old.color != color ||
+      old.index != index ||
+      old.rule != rule ||
+      old.ground != ground ||
+      old.weight != weight;
 }
 
 // A meter's cells and the rules between them, each edge on a device pixel:

@@ -592,6 +592,7 @@ class ApplianceDataTable<R> extends StatelessWidget {
     required this.controller,
     required this.cellText,
     this.cellBuilder,
+    this.detailBuilder,
     this.selectable = true,
     this.onActivate,
     this.rowLabel,
@@ -609,6 +610,11 @@ class ApplianceDataTable<R> extends StatelessWidget {
   /// given in the cell's padding; null: [cellText]'s words.
   final Widget Function(BuildContext context, R row, RawDataColumn<R> column)?
   cellBuilder;
+
+  /// What is inside a row; null for a row with nothing inside. A chevron at the
+  /// row's start, or the right and left arrow keys, open it below the row, over
+  /// the table's whole width. Sorting and turning the page keep what is open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
 
   /// Whether rows are selected (a box at each row's start).
   final bool selectable;
@@ -629,6 +635,7 @@ class ApplianceDataTable<R> extends StatelessWidget {
   final ApplianceStyle? style;
 
   static const double _box = 48;
+  static const double _opener = 40;
 
   @override
   Widget build(BuildContext context) {
@@ -636,8 +643,10 @@ class ApplianceDataTable<R> extends StatelessWidget {
     final c = theme.colors;
     // The cells' room and words, at rest.
     final cellStyle = RawStyleOf([style, theme.tableStyle], const {});
-    Widget cells(List<Widget> cells, {Widget? lead}) => Row(
+    final opens = detailBuilder != null;
+    Widget cells(List<Widget> cells, {Widget? lead, Widget? opener}) => Row(
       children: [
+        if (opens) SizedBox(width: _opener, child: opener),
         if (selectable) SizedBox(width: _box, child: lead),
         for (final cell in cells) Expanded(child: cell),
       ],
@@ -646,6 +655,34 @@ class ApplianceDataTable<R> extends StatelessWidget {
       controller: controller,
       selectable: selectable,
       onActivate: onActivate,
+      detailBuilder: detailBuilder,
+      motion: theme.motion.lid,
+      // Sunk under its row, as the inside of a drawer.
+      detailRowBuilder: (context, row, detail, animation) => SizeTransition(
+        sizeFactor: animation,
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: const EdgeInsets.all(ApplianceSpacing.tight),
+          child: ApplianceSurface(
+            decoration: ApplianceSurfaceDecoration.well(
+              c,
+              radius: theme.radiusWell,
+            ),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: _opener - ApplianceSpacing.tight,
+                end: ApplianceSpacing.regular,
+                top: ApplianceSpacing.medium,
+                bottom: ApplianceSpacing.medium,
+              ),
+              child: DefaultTextStyle.merge(
+                style: theme.textTheme.secondary.copyWith(color: c.text),
+                child: detail,
+              ),
+            ),
+          ),
+        ),
+      ),
       headerRowBuilder: (context, header) => ListenableBuilder(
         listenable: controller,
         builder: (context, _) {
@@ -764,6 +801,7 @@ class ApplianceDataTable<R> extends StatelessWidget {
             ),
             child: cells(
               rowCells,
+              opener: _open(context, row),
               lead: Center(
                 child: ApplianceCheckbox(
                   value: row.selected,
@@ -777,6 +815,46 @@ class ApplianceDataTable<R> extends StatelessWidget {
         );
       },
     );
+  }
+
+  // The chevron a press opens the row by; a row with nothing inside keeps its room.
+  // The row itself says whether it is open.
+  Widget? _open(BuildContext context, RawDataRowDetails<R> row) =>
+      switch (row.toggleExpanded) {
+        null => null,
+        final toggle => ExcludeSemantics(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: toggle,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: SizedBox(
+                height: 36,
+                child: Center(
+                  child: applianceGlyph(
+                    context,
+                    row.isExpanded ? RawGlyph.expand : RawGlyph.chevronEnd,
+                    size: 18,
+                    color: ApplianceTheme.of(context).colors.textMuted,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      };
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
+      ..add(
+        ObjectFlagProperty<Widget? Function(BuildContext context, R row)>.has(
+          'detailBuilder',
+          detailBuilder,
+        ),
+      );
   }
 }
 

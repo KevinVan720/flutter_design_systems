@@ -418,6 +418,54 @@ final _parts = <String, _Part>{
     ),
   ),
   // A slider's keys and drag.
+  'ComicShares': _Part(
+    (hit) => ComicShares(
+      semanticLabel: 'Storage',
+      parts: const [ComicShare('Photos', 84), ComicShare('Videos', 61)],
+      total: 256,
+      freeLabel: 'Free',
+      onActivePartChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
+  // Without a press of the app's own it opens the image viewer.
+  'ComicThumbnail': _Part(
+    (hit) => AspectRatio(
+      aspectRatio: 3 / 2,
+      child: ComicThumbnail(
+        images: [
+          RawViewerImage.builder(
+            (context) => const ColoredBox(color: Color(0xFF446688)),
+            size: const Size(300, 200),
+            title: 'A path through birch trees',
+          ),
+        ],
+        index: 0,
+        onPressed: hit,
+      ),
+    ),
+    disables: false,
+  ),
+  // Its cards are picked up, not pressed.
+  'ComicBoard': _Part(
+    (hit) => SizedBox(
+      height: 320,
+      child: ComicBoard<String>(
+        columns: const [
+          RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']),
+          RawBoardColumn(id: 'done', label: 'Done', items: []),
+        ],
+        labelOf: (item) => item,
+        itemBuilder: (context, item) => Text(item),
+        onMove: (_) => hit?.call(),
+      ),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
   'ComicSoundBars': _Part(
     (hit) => ComicSoundBars(
       levels: const [.3, .8, .5, .9],
@@ -975,7 +1023,11 @@ void behaviourLaws() {
       'rows.dart': 1,
       'moves.dart': 1,
       'controls.dart': 1,
-      'structure.dart': 1,
+      // The command palette's field row, and the arrow that opens a table's row: the keys and a screen reader open it
+      // by the row.
+      'structure.dart': 2,
+      // The words a field suggests: Tab takes them by keyboard, a tap here.
+      'take_key.dart': 1,
     };
     for (final file in Directory(
       'lib/src/comic',

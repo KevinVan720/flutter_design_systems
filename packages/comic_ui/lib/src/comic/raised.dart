@@ -2950,6 +2950,8 @@ class ComicMenuRowBox extends StatelessWidget {
     required this.states,
     required this.label,
     this.icon,
+    this.iconSize = 20,
+    this.note,
     this.trailing,
     this.checked = false,
     this.mark = true,
@@ -2992,6 +2994,12 @@ class ComicMenuRowBox extends StatelessWidget {
   /// An optional leading glyph.
   final Widget? icon;
 
+  /// The side of the square [icon] stands in.
+  final double iconSize;
+
+  /// Quieter words under [label].
+  final Widget? note;
+
   /// Something at the row's end: a shortcut, a submenu's arrow.
   final Widget? trailing;
 
@@ -3030,6 +3038,10 @@ class ComicMenuRowBox extends StatelessWidget {
       shape: side == null ? outline : outline.copyWith(side: side),
       color: checked ? t.colors.caption : t.colors.card,
     );
+    final name = comicText(
+      label,
+      t.type.body.merge(textStyle).copyWith(color: ink),
+    );
     // The keys' and the pointer's row carries a rule of ink at its start, as wide as a plate is deep: the dots
     // under it alone stood 15 of 255 from its neighbours, too faint to find at a glance.
     final words = CustomPaint(
@@ -3046,16 +3058,25 @@ class ComicMenuRowBox extends StatelessWidget {
           child: Row(
             children: [
               if (icon != null) ...[
-                ComicGlyphBox(icon!, size: 20),
+                ComicGlyphBox(icon!, size: iconSize),
                 const SizedBox(width: ComicSpace.close),
               ],
               Expanded(
-                child: ComicCapLabel(
-                  child: comicText(
-                    label,
-                    t.type.body.merge(textStyle).copyWith(color: ink),
+                child: switch (note) {
+                  null => ComicCapLabel(child: name),
+                  // Two lines stand on the row's middle together.
+                  final note => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      name,
+                      comicText(
+                        note,
+                        t.type.small.copyWith(color: t.colors.textSecondary),
+                      ),
+                    ],
                   ),
-                ),
+                },
               ),
               if (trailing != null) ...[
                 const SizedBox(width: ComicSpace.close),
@@ -3130,6 +3151,8 @@ class ComicMenuRowBox extends StatelessWidget {
       ..add(IterableProperty<WidgetState>('states', states))
       ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
+      ..add(DoubleProperty('iconSize', iconSize, defaultValue: 20))
+      ..add(DiagnosticsProperty<Widget>('note', note, defaultValue: null))
       ..add(
         FlagProperty(
           'checked',

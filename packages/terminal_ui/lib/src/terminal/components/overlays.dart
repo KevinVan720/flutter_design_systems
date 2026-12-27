@@ -740,12 +740,17 @@ class TermMenuItem {
   const TermMenuItem({
     required this.label,
     required this.onPressed,
+    this.leading,
     this.shortcut,
     this.isDestructiveAction = false,
   });
 
   /// Its text.
   final Widget label;
+
+  /// A sign before its text, in the text's colour; a destructive item's
+  /// stands in place of the `✗`.
+  final Widget? leading;
 
   /// What it does; null disables it.
   final VoidCallback? onPressed;
@@ -862,6 +867,7 @@ class TermMenu extends StatelessWidget {
                             ], enabled: item.onPressed != null),
                             builder: (context, states, _) => TermMenuRow(
                               label: item.label,
+                              leading: item.leading,
                               states: states,
                               trailing: termKeysShown(context)
                                   ? item.shortcut

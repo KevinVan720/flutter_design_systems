@@ -13,9 +13,16 @@
 - `LedgerStackPart.named`: parts of a `LedgerStackBar` with a name each, and a key under the bar. Each has a hatch of
   its own as well as a colour, and a pointer, a tap or the arrow keys pick it. `total` and `freeLabel` show what is
   left.
+- `LedgerMenuItem.leading`: a sign before the words.
+
+### Changed
+
+- `LedgerComposer`: Enter on a computer's keyboard sends and Shift+Enter starts a line, in both kinds; on a phone Enter
+  starts a line. `sendOnEnter: false` has Enter start a line for long texts.
 
 ### Fixed
 
+- `LedgerSegmentedControl`: the tint under the pointer follows the round of the part; it was a square over it.
 - `LedgerField`: the space round the typed line takes a tap, down to its rule. Only the letters' own line did.
 - `LedgerField`: a screen reader hears the name and the text as one field, and what is typed stays when an error comes.
 

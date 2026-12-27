@@ -15,7 +15,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'feedback.dart';
 import 'lists.dart';
 import 'localizations.dart';
 import 'menu.dart';
@@ -28,6 +27,7 @@ import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
+import 'shared/search_lines.dart';
 import 'shared/slot.dart';
 import 'shared/field_text.dart';
 import 'text_selection.dart';
@@ -1437,73 +1437,6 @@ Widget _nothing(BuildContext context, String words) {
   );
 }
 
-// A search's line where the rows would stand: [lead], then [words].
-Widget _searchLine(BuildContext context, Widget lead, String words) {
-  final theme = BrutalTheme.of(context);
-  return SizedBox(
-    width: double.infinity,
-    child: Padding(
-      padding: const EdgeInsets.all(BrutalSpacing.medium),
-      child: Row(
-        children: [
-          lead,
-          const SizedBox(width: BrutalSpacing.medium),
-          Expanded(child: Text(words, style: theme.textTheme.secondary)),
-        ],
-      ),
-    ),
-  );
-}
-
-/// What the suggestions say while a search runs: a small spinner and
-/// "Loading".
-Widget _searching(BuildContext context) => _searchLine(
-  context,
-  const BrutalSpinner(size: 16),
-  RawWidgetsLocalizations.of(context).loadingLabel,
-);
-
-/// What the suggestions say when a search failed: the failure, then "Try
-/// again" as a row, highlighted while the keys are on it (ui_core moves them there on
-/// Down), run by Enter or a press.
-Widget _failed(BuildContext context, RawSearchError failed) {
-  final theme = BrutalTheme.of(context);
-  final words = RawWidgetsLocalizations.of(context);
-  return Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      _searchLine(
-        context,
-        brutalGlyph(
-          context,
-          RawGlyph.error,
-          size: 16,
-          color: theme.colors.danger,
-        ),
-        words.searchFailedMessage,
-      ),
-      SizedBox(
-        height: theme.borderWidth,
-        child: ColoredBox(color: theme.colors.foreground),
-      ),
-      MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTap: failed.retry,
-          child: BrutalMenuRow(
-            label: Text(words.retryButtonLabel),
-            icon: brutalGlyph(context, BrutalGlyph.retry),
-            states: {if (failed.focused) WidgetState.focused},
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
 /// A field that suggests: typing narrows a list of [options] dropped under
 /// it; the arrows move through it and Enter takes one. With
 /// [requireSelection] the text goes back to the chosen option when the field
@@ -1700,8 +1633,8 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
         context,
         emptyText ?? RawWidgetsLocalizations.of(context).noResultsLabel,
       ),
-      loadingBuilder: _searching,
-      errorBuilder: _failed,
+      loadingBuilder: brutalSearching,
+      errorBuilder: brutalSearchFailed,
     ),
   );
 
@@ -2026,8 +1959,8 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
           ),
           surfaceBuilder: (context, list) =>
               _suggestions(context, list, field: _box),
-          loadingBuilder: _searching,
-          errorBuilder: _failed,
+          loadingBuilder: brutalSearching,
+          errorBuilder: brutalSearchFailed,
         ),
       ),
     );
