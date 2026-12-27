@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../motion.dart';
+import 'held_key.dart';
 import 'quiet_focus.dart';
 
 /// The motion in force at [context], read without depending on it (a
@@ -236,6 +237,9 @@ class _EscapeClosesState extends State<_EscapeCloses> {
   FocusOnKeyEventCallback? _given;
   ModalRoute<Object?>? _route;
 
+  // Enter held since it opened the route presses nothing in it.
+  final RawHeldKey _held = RawHeldKey();
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -267,6 +271,7 @@ class _EscapeClosesState extends State<_EscapeCloses> {
   KeyEventResult _atScope(FocusNode node, KeyEvent event) {
     final handled = _given?.call(node, event) ?? KeyEventResult.ignored;
     if (handled != KeyEventResult.ignored) return handled;
+    if (_held.isFromBefore(event)) return KeyEventResult.handled;
     final keyboard = HardwareKeyboard.instance;
     final route = _route;
     if (event is! KeyDownEvent ||

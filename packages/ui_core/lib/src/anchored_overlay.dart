@@ -16,17 +16,21 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart' show RenderBlockSemantics;
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/semantics.dart' show SemanticsRole;
+import 'package:flutter/semantics.dart'
+    show CustomSemanticsAction, SemanticsRole;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'internal/anchor_open.dart';
 import 'internal/back.dart';
 import 'internal/focus_visible.dart';
+import 'internal/held_key.dart';
 import 'internal/kept_clear.dart';
 import 'internal/placement.dart';
 import 'internal/quiet_focus.dart';
+import 'internal/row_actions.dart';
 import 'internal/surface_focus.dart';
+import 'localizations.dart';
 import 'motion.dart';
 import 'open_request.dart';
 
@@ -500,13 +504,29 @@ class _HoverIntent extends ChangeNotifier {
 
   Timer? _timer;
   bool _open = false;
+  bool _inside = false;
 
   /// Whether it wants the surface open.
   bool get isOpen => _open;
 
+  /// Whether something the surface opened is open, a menu say: it stays then,
+  /// wherever the pointer goes.
+  bool get isKept => _isKept;
+  bool _isKept = false;
+  set isKept(bool value) {
+    if (value == _isKept) return;
+    _isKept = value;
+    if (value) {
+      if (_open) _timer?.cancel();
+    } else if (!_inside) {
+      exit();
+    }
+  }
+
   /// A pointer entered the anchor or the surface (or focus came to the
   /// anchor): both count, so the pointer can cross from one to the other.
   void enter() {
+    _inside = true;
     _timer?.cancel();
     if (_open) return;
     _timer = Timer(openDelay, () => _set(true));
@@ -514,8 +534,9 @@ class _HoverIntent extends ChangeNotifier {
 
   /// The pointer left the anchor or the surface.
   void exit() {
+    _inside = false;
     _timer?.cancel();
-    if (!_open) return;
+    if (!_open || _isKept) return;
     _timer = Timer(closeDelay, () => _set(false));
   }
 
@@ -576,11 +597,12 @@ class _LeaveArrows extends Action<DirectionalFocusIntent> {
 ///
 /// On open, focus moves into the surface (when [focusOnOpen]) and Tab stays
 /// inside it; Escape, a tap outside or Android's back closes it, and focus
-/// goes back to where it was (the anchor). The surface takes the side with
-/// room ([RawPopoverPlacement]) and [RawPopoverInfo.side] says which;
-/// it keeps clear of the screen's safe area, the on-screen keyboard and a
-/// [RawPopoverPadding] above it. [RawPopoverInfo.surfaceRect] says
-/// where it landed, for a tail or an arrow.
+/// goes back to where it was (the anchor). For a popover opened from inside
+/// another, a tap in the outer one is a tap outside. The surface takes the
+/// side with room ([RawPopoverPlacement]) and [RawPopoverInfo.side] says
+/// which; it keeps clear of the screen's safe area, the on-screen keyboard and
+/// a [RawPopoverPadding] above it. [RawPopoverInfo.surfaceRect] says where it
+/// landed, for a tail or an arrow.
 ///
 /// `controller.open(position: offset)` (an offset in the anchor) opens it at
 /// that point, as a context menu opens at the pointer: below the point and
@@ -1078,9 +1100,85 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   // open it makes is the anchor's, though a tap leaves the focus where it
   // was.
   bool _anchorPressed = false;
+  // Where, while it is.
+  Offset? _pressedAt;
 
   // Whether the anchor stands in another surface (a submenu's row).
   bool _inSurface = false;
+  // While it is open: the surface its anchor stands in, and the ones open from
+  // inside this one.
+  _RawAnchoredOverlayState? _outer;
+  final Set<_RawAnchoredOverlayState> _inner = {};
+
+  void _joinOuter() {
+    final outer = context.getInheritedWidgetOfExactType<_InSurface>()?.owner;
+    if (identical(outer, _outer)) return;
+    _leaveOuter();
+    _outer = outer;
+    outer?._inner.add(this);
+    outer?._intent?.isKept = true;
+  }
+
+  void _leaveOuter() {
+    final outer = _outer;
+    _outer = null;
+    outer?._inner.remove(this);
+    if (outer != null && outer._inner.isEmpty) outer._intent?.isKept = false;
+  }
+
+  // A press in the surface is one beside what opened from inside it, as on a
+  // page: but on that one's own anchor, which answers itself. A menu's rows
+  // keep their submenus as the pointer moves over them.
+  void _pressIn(PointerDownEvent event) {
+    for (final inner in _inner.toList()) {
+      if (!inner._isOnAnchor(event.position)) {
+        inner._closeFor(RawOpenChangeReason.outsidePress);
+      }
+    }
+  }
+
+  bool _isOnAnchor(Offset position) {
+    final box = context.findRenderObject();
+    return box is RenderBox &&
+        box.hasSize &&
+        (Offset.zero & box.size).contains(box.globalToLocal(position));
+  }
+
+  // Escape for a hover card the pointer opened, and what it opened: nothing
+  // there has the focus to hear it with. It comes before the page's own, as a
+  // tooltip's does.
+  KeyEventResult _earlyKey(KeyEvent event) {
+    final keys = HardwareKeyboard.instance;
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape ||
+        keys.isShiftPressed ||
+        keys.isControlPressed ||
+        keys.isAltPressed ||
+        keys.isMetaPressed ||
+        !_open) {
+      return KeyEventResult.ignored;
+    }
+    // What was opened from inside it goes first.
+    var top = this;
+    while (top._inner.isNotEmpty) {
+      top = top._inner.last;
+    }
+    if (top._scope.hasFocus || top._anchorArea.hasFocus) {
+      return KeyEventResult.ignored;
+    }
+    top._closeFor(RawOpenChangeReason.escape);
+    return top._open ? KeyEventResult.ignored : KeyEventResult.handled;
+  }
+
+  void _hearEscape(bool on) {
+    FocusManager.instance.removeEarlyKeyEventHandler(_earlyKey);
+    if (on && widget.trigger == RawPopoverTrigger.hover) {
+      FocusManager.instance.addEarlyKeyEventHandler(_earlyKey);
+    }
+  }
+
+  // Enter held since it opened the surface presses nothing in it.
+  final RawHeldKey _held = RawHeldKey();
 
   // What a widget in the surface waits on that it stays open while
   // (RawPopover.stayOpenWhile): a route over it.
@@ -1181,7 +1279,10 @@ class _RawAnchoredOverlayState extends State<RawPopover>
 
   void _anchorReleased() {
     WidgetsBinding.instance
-      ..addPostFrameCallback((_) => _anchorPressed = false)
+      ..addPostFrameCallback((_) {
+        _anchorPressed = false;
+        _pressedAt = null;
+      })
       ..ensureVisualUpdate();
   }
 
@@ -1189,14 +1290,27 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   // opened it (pressed, clicked, or from the keys while focused), even after
   // a tap, as a menu button's menu gives it back; else where it was.
   FocusNode? _returnFor(FocusNode current) {
-    if (_anchorArea.hasFocus) return current;
+    final focused = _anchorArea.hasFocus;
+    // Of several controls (a split button's halves), the one pressed; a field
+    // among them keeps the caret.
+    if (focused &&
+        (!_anchorPressed ||
+            current.context?.findAncestorStateOfType<EditableTextState>() !=
+                null)) {
+      return current;
+    }
     // A region's (a context menu's): where it was, as a right click there
     // moves no focus.
     if (widget.key is RawRegionAnchorKey) return current;
     if (_anchorPressed || _openedBy == RawOpenedBy.pointer) {
+      final at = _pressedAt;
+      FocusNode? first;
       for (final node in _anchorArea.descendants) {
-        if (node.canRequestFocus && !node.skipTraversal) return node;
+        if (!node.canRequestFocus || node.skipTraversal) continue;
+        if (at != null && node.rect.contains(at)) return node;
+        first ??= node;
       }
+      if (first != null && !focused) return first;
     }
     return current;
   }
@@ -1351,6 +1465,8 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       ..dispose();
     _standIn = null;
     _hearing.release();
+    _leaveOuter();
+    _hearEscape(false);
     _watchFocus(false);
     _holdBack(false);
     _intent?.removeListener(_hoverChanged);
@@ -1369,14 +1485,18 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       widget.consumeOutsideTaps && !(_closing && widget.closeMotion != null);
 
   // The surface's presence to [target] on [token], from where it is.
-  TickerFuture _run(double target, RawMotion token) => _presence.animateWith(
-    RawMotionPolicy.of(context).simulationOf(
+  // Back to 0, its status says so, as a route's animation does.
+  TickerFuture _run(double target, RawMotion token) {
+    final simulation = RawMotionPolicy.of(context).simulationOf(
       token,
       from: _presence.value,
       to: target,
       velocity: _presence.velocity,
-    ),
-  );
+    );
+    return target == 0
+        ? _presence.animateBackWith(simulation)
+        : _presence.animateWith(simulation);
+  }
 
   void _onOpenRequested(Offset? position, VoidCallback showOverlay) {
     _closing = false;
@@ -1387,6 +1507,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     if (current != null && !_scope.hasFocus && !_scope.hasPrimaryFocus) {
       _returnTo = _returnFor(current);
     }
+    _held.reset();
     _holdBack(true);
     showOverlay();
     _run(1, widget._token);
@@ -1397,6 +1518,8 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       _open = true;
       widget.onOpenChanged?.call(true);
     }
+    _joinOuter();
+    _hearEscape(true);
     _watchFocus(true);
     _holdBack(true);
     _syncStandIn();
@@ -1456,6 +1579,8 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       setState(() => _open = false);
       widget.onOpenChanged?.call(false);
     }
+    _leaveOuter();
+    _hearEscape(false);
     // A back while it closes is the page's, and so is a screen reader.
     _holdBack(false);
     _syncStandIn();
@@ -1473,6 +1598,8 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   void _onClose() {
     _closing = false;
     _holds.clear();
+    _leaveOuter();
+    _hearEscape(false);
     _watchFocus(false);
     _holdBack(false);
     _presence.value = 0;
@@ -1495,6 +1622,12 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       return;
     }
     if (!inside) return;
+    // Nothing on the page had it: the page's scope, with nothing chosen in it,
+    // so a field the closing brings takes it by its autofocus.
+    if (identical(target, _scope.enclosingScope)) {
+      _scope.unfocus();
+      return;
+    }
     if (target != null && target.context != null && target.canRequestFocus) {
       // Given back, not given by the user: a field's list stays closed.
       RawQuietFocus.restore(target);
@@ -1634,6 +1767,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   // the first item (Shift+Tab the last), anything else to [_surfaceKeys].
   KeyEventResult _onSurfaceKey(FocusNode node, KeyEvent event) {
     if (event is! KeyUpEvent) _byPointer.value = false;
+    if (_held.isFromBefore(event)) return KeyEventResult.handled;
     if (!_surfaceNode.hasPrimaryFocus) return KeyEventResult.ignored;
     if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.tab) {
       _focusEdge(first: !HardwareKeyboard.instance.isShiftPressed);
@@ -1728,7 +1862,11 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       explicitChildNodes: true,
       label: widget.semanticLabel,
       role: widget.role,
-      child: widget.overlayBuilder(context, info),
+      // A list in it is not the page's: the keys, and iOS's tap on the status
+      // bar, would not know which one to scroll.
+      child: PrimaryScrollController.none(
+        child: widget.overlayBuilder(context, info),
+      ),
     );
     surface = _InSurface(
       owner: this,
@@ -1742,7 +1880,9 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       openedBy: _openedBy,
       child: surface,
     );
-    if (widget.arrowKeyNavigation) {
+    if (!widget.arrowKeyNavigation) {
+      surface = Listener(onPointerDown: _pressIn, child: surface);
+    } else {
       // The pointer moved: the rows follow it again, not the keys.
       surface = Listener(
         behavior: HitTestBehavior.translucent,
@@ -1752,24 +1892,28 @@ class _RawAnchoredOverlayState extends State<RawPopover>
         child: surface,
       );
     }
-    surface = FocusScope(
-      node: _scope,
-      skipTraversal: widget.loopsFocus,
-      canRequestFocus: widget.focusOnOpen || widget.arrowKeyNavigation,
-      child: Focus(
-        focusNode: _surfaceNode,
-        includeSemantics: false,
-        onKeyEvent: _onSurfaceKey,
-        // Closing: nothing in it takes the focus again, as nothing in a route
-        // going out does.
-        child: ExcludeFocus(
-          excluding: _closing,
-          child: FocusTraversalGroup(
-            policy: ReadingOrderTraversalPolicy(
-              requestFocusCallback: FocusTraversalGroup.maybeOf(context)
-                  ?.requestFocusCallback,
-            ),
-            child: surface,
+    final order = ReadingOrderTraversalPolicy(
+      requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+          ?.requestFocusCallback,
+    );
+    // The scope in a group of its own too: Tab moves through the surface in
+    // the surface's order, not in that of what holds its anchor (a toolbar,
+    // which is one stop).
+    surface = FocusTraversalGroup(
+      policy: order,
+      child: FocusScope(
+        node: _scope,
+        skipTraversal: widget.loopsFocus,
+        canRequestFocus: widget.focusOnOpen || widget.arrowKeyNavigation,
+        child: Focus(
+          focusNode: _surfaceNode,
+          includeSemantics: false,
+          onKeyEvent: _onSurfaceKey,
+          // Closing: nothing in it takes the focus again, as nothing in a route
+          // going out does.
+          child: ExcludeFocus(
+            excluding: _closing,
+            child: FocusTraversalGroup(policy: order, child: surface),
           ),
         ),
       ),
@@ -1924,8 +2068,23 @@ class _RawAnchoredOverlayState extends State<RawPopover>
             toggle: toggle,
           ),
         );
+        final hover = _intent;
+        if (hover != null && !RowActionsScope.isIn(context)) {
+          // A screen reader has no pointer to rest there, and no long press on
+          // iOS: an action on the anchor's own node opens it.
+          final words = RawWidgetsLocalizations.of(context);
+          anchor = RowActions(
+            actions: {
+              CustomSemanticsAction(label: words.showMoreLabel): hover.openNow,
+            },
+            child: RowActionsScope(child: anchor),
+          );
+        }
         anchor = Listener(
-          onPointerDown: (_) => _anchorPressed = true,
+          onPointerDown: (event) {
+            _anchorPressed = true;
+            _pressedAt = event.position;
+          },
           onPointerUp: (_) => _anchorReleased(),
           onPointerCancel: (_) => _anchorReleased(),
           child: MouseRegion(
@@ -1963,7 +2122,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
                 final keyboard = RawFocusVisible.keyboardArrival;
                 if (focused && keyboard) {
                   intent.enter();
-                } else if (!focused) {
+                } else if (!focused && !intent.isKept) {
                   intent.closeNow();
                 }
               },
