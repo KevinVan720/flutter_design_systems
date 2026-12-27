@@ -683,10 +683,11 @@ class _RecordRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final folds = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
     return FrostedListTile(
-      title: Semantics(onLongPress: onHold, child: Text(title)),
+      title: Text(title),
       // Large type wraps the line rather than lose its date.
       meta: Text([meta, if (folds) ?end].join('\n'), maxLines: 5),
-      leading: leading,
+      // Part of the row to a screen reader, as its words are.
+      leading: Semantics(onLongPress: onHold, child: leading),
       trailing: end == null || folds
           ? null
           : Text(end!, style: FrostedTheme.of(context).textTheme.bodyMedium),
