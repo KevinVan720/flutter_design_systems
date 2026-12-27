@@ -129,9 +129,15 @@ class _Panes extends StatelessWidget {
 }
 
 List<Widget> _newTask(BuildContext context, StudioHost host) => [
-  if (context.isPhone)
-    context.kit.signButton(context, StudioSign.add, host.w.newTask, host.create)
-  else
+  if (context.isPhone) ...[
+    if (!context.kit.newBesideBar)
+      context.kit.signButton(
+        context,
+        StudioSign.add,
+        host.w.newTask,
+        host.create,
+      ),
+  ] else
     context.kit.button(
       context,
       host.w.newTask,

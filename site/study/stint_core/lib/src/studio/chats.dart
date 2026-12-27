@@ -6,6 +6,7 @@ import 'edges.dart';
 import 'faces.dart';
 import 'kit.dart';
 import 'places.dart';
+import 'settings.dart';
 import 'studio.dart';
 import 'talk.dart';
 
@@ -39,7 +40,8 @@ class ChatList extends StatelessWidget {
       context,
       title: w.nameOf(Place.chats),
       acts: [
-        kit.signButton(context, StudioSign.write, w.newChat, host.newChat),
+        if (!(context.isPhone && kit.newBesideBar))
+          kit.signButton(context, StudioSign.write, w.newChat, host.newChat),
         ?host.searchAct,
       ],
       body: Measured(
@@ -244,18 +246,15 @@ class _AgentAbout extends StatelessWidget {
             for (final (i, (what, rule)) in crew.rules[agent.id]!.indexed)
               Padding(
                 padding: EdgeInsets.symmetric(vertical: kit.down(8)),
-                child: Row(
-                  spacing: kit.along(12),
-                  children: [
-                    Expanded(child: Text(w.text(what), style: text.row)),
-                    kit.pick<Rule>(
-                      context,
-                      label: w.text(what),
-                      value: rule,
-                      options: [for (final r in Rule.values) (r, w.rule(r))],
-                      onChanged: (rule) => crew.setRule(agent.id, i, rule),
-                    ),
-                  ],
+                child: NameAndControl(
+                  w.text(what),
+                  kit.pick<Rule>(
+                    context,
+                    label: w.text(what),
+                    value: rule,
+                    options: [for (final r in Rule.values) (r, w.rule(r))],
+                    onChanged: (rule) => crew.setRule(agent.id, i, rule),
+                  ),
                 ),
               ),
           ]),

@@ -100,6 +100,16 @@ void checkPhone({
         return data.hasAction(SemanticsAction.tap) && said.startsWith(label);
       }, describeMatch: (_) => 'control "$label"');
 
+  // Begins a [thing] from its page's head, or, where the button for that stands
+  // beside the bar, from there by its [short] name.
+  Future<void> begin(WidgetTester tester, String thing, String short) async {
+    final there = control(thing).evaluate().isNotEmpty;
+    for (final label in there ? [thing] : [w.startNew, short]) {
+      tester.semantics.tap(control(label).first);
+      await tester.pumpAndSettle();
+    }
+  }
+
   Finder typed(String text) => find.byWidgetPredicate(
     (widget) => widget is EditableText && widget.controller.text == text,
     description: 'a field with "$text"',
@@ -168,7 +178,7 @@ void checkPhone({
     tester,
   ) async {
     await open(tester, 'time');
-    tester.semantics.tap(control(w.addEntry).first);
+    await begin(tester, w.addEntry, w.anEntry);
     await tester.pumpAndSettle();
     final field = find.byType(EditableText).last;
     await tester.ensureVisible(field);
@@ -303,7 +313,7 @@ void checkPhone({
   testWidgets('a swipe asks first where changes would be lost', (tester) async {
     if (keepsChanges) {
       await open(tester, 'tasks');
-      tester.semantics.tap(control(w.newTask).first);
+      await begin(tester, w.newTask, w.aTask);
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(EditableText).first, 'Proof the map');
     } else {

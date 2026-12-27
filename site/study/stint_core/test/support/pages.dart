@@ -181,7 +181,7 @@ void checkPages({
     ) async {
       final kept = await studio.open(tester, 'page=time', width: width);
       final before = kept.snapshot.entries.length;
-      await press(tester, w.addEntry);
+      await begin(tester, w, w.addEntry, w.anEntry);
       if (sleeps) {
         expect(asleep(tester, w.addEntry), isTrue);
       } else {

@@ -100,6 +100,51 @@ void checkCrew({
     }
   }
 
+  testWidgets('a name keeps its words whole beside its control', (
+    tester,
+  ) async {
+    Future<void> whole(String page) async {
+      final names = find.descendant(
+        of: find.byType(NameAndControl),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Text && widget.data != null,
+        ),
+      );
+      final lines = {
+        for (final line in tester.widgetList<NameAndControl>(
+          find.byType(NameAndControl),
+        ))
+          line.name,
+      };
+      expect(lines, isNotEmpty, reason: page);
+      for (final element in names.evaluate()) {
+        final name = (element.widget as Text).data!;
+        if (!lines.contains(name)) continue;
+        final words = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.byElementPredicate((e) => e == element),
+            matching: find.byType(RichText),
+          ),
+        );
+        for (final word in RegExp(r'\S+').allMatches(name)) {
+          final tops = {
+            for (final box in words.getBoxesForSelection(
+              TextSelection(baseOffset: word.start, extentOffset: word.end),
+            ))
+              box.top.round(),
+          };
+          expect(tops, hasLength(1), reason: '$page: "${word[0]}" in "$name"');
+        }
+      }
+    }
+
+    await studio.open(tester, 'page=settings&scale=2', width: phone);
+    await whole('settings');
+    await studio.open(tester, 'page=chat&id=pin&scale=2', width: phone);
+    await press(tester, starting(w.aboutIt));
+    await whole('chat&id=pin');
+  });
+
   for (final width in [834.0, desktop]) {
     testWidgets("a talk's suggestions stand in its column, ${width.round()}", (
       tester,
@@ -268,7 +313,7 @@ void checkCrew({
     ) async {
       final kept = await studio.open(tester, 'page=tasks', width: width);
       final before = kept.snapshot.tasks.length;
-      await press(tester, w.newTask);
+      await begin(tester, w, w.newTask, w.aTask);
       await write(tester, w.title, 'Hang the guide proofs');
       await tester.binding.handlePopRoute();
       await settle(tester);
