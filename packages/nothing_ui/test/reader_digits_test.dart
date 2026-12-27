@@ -15,6 +15,7 @@ void main() {
     ),
     loadFonts: nothingLoadFonts,
     parts: {
+      'one-time code': () => const NothingOtpField(labelText: 'Code'),
       for (final part in const [
         'pagination',
         'page dots',
