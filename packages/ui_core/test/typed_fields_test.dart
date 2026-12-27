@@ -269,4 +269,78 @@ void main() {
       expect(_text(tester), isEmpty);
     }, variant: TargetPlatformVariant.desktop());
   });
+
+  group('RawTagInput', () {
+    Widget tags({
+      required List<String> values,
+      required ValueChanged<List<String>>? onChanged,
+      List<String> options = const [],
+    }) => harness(
+      Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: 300,
+          child: RawTagInput<String>(
+            values: values,
+            onChanged: onChanged,
+            options: options,
+            onCreate: (text) => text,
+            fieldBuilder: (_, field) => plainField(
+              controller: field.controller,
+              focusNode: field.focusNode,
+            ),
+            optionBuilder: (_, option, _) =>
+                SizedBox(height: 48, child: Text('option $option')),
+            tagBuilder: (_, value, _) => Text('tag $value'),
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('a picked name with a comma is one tag', (tester) async {
+      final told = <List<String>>[];
+      await tester.pumpWidget(
+        tags(
+          values: const [],
+          onChanged: told.add,
+          options: const ['Chen, Mara', 'Li, An'],
+        ),
+      );
+      await tester.showKeyboard(find.byType(EditableText));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('option Chen, Mara'));
+      await tester.pumpAndSettle();
+      expect(told, [
+        ['Chen, Mara'],
+      ]);
+      expect(_text(tester), isEmpty);
+      // Typed names still part at a comma.
+      await tester.enterText(find.byType(EditableText), 'Ann, Ben,');
+      expect(told.last, ['Ann', 'Ben']);
+    });
+
+    testWidgets('disabled, it offers no removing', (tester) async {
+      final handle = tester.ensureSemantics();
+      for (final enabled in [true, false]) {
+        await tester.pumpWidget(
+          tags(
+            values: const ['Ann', 'Ben'],
+            onChanged: enabled ? (_) {} : null,
+          ),
+        );
+        final data = tester
+            .getSemantics(find.text('tag Ann'))
+            .getSemanticsData();
+        expect(
+          data.customSemanticsActionIds ?? const <int>[],
+          enabled ? hasLength(1) : isEmpty,
+        );
+        expect(
+          data.hasAction(SemanticsAction.focus),
+          enabled && defaultTargetPlatform != TargetPlatform.iOS,
+        );
+      }
+      handle.dispose();
+    });
+  });
 }
