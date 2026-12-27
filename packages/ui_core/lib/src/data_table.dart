@@ -6,10 +6,14 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'disclosure.dart';
+import 'internal/in_view.dart';
 import 'localizations.dart';
+import 'motion.dart';
 import 'pressable.dart';
 import 'pressable_heading.dart';
 
@@ -122,17 +126,20 @@ class RawDataTableController<R> extends ChangeNotifier {
   String? _sortColumn;
   RawSortDirection _direction = RawSortDirection.ascending;
   final Set<Object> _selected = {};
+  final Set<Object> _expanded = {};
   Object? _anchor;
   List<R>? _view;
 
   /// Every row, unfiltered and unsorted.
   List<R> get rows => List.unmodifiable(_rows);
 
-  /// Replaces the data; selected rows that remain stay selected.
+  /// Replaces the data; selected rows that remain stay selected, and open
+  /// ones open.
   set rows(List<R> rows) {
     _rows = List.of(rows);
     final keys = {for (final r in _rows) _key(r)};
     _selected.retainWhere(keys.contains);
+    _expanded.retainWhere(keys.contains);
     _changed(keepPage: true);
   }
 
@@ -330,6 +337,29 @@ class RawDataTableController<R> extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether [row] is open: what [RawDataTable.detailBuilder] gives for it
+  /// stands below it. Sorting, filtering and turning the page keep it.
+  bool isExpanded(R row) => _expanded.contains(_key(row));
+
+  /// Opens [row], or shuts it.
+  void toggleExpanded(R row) {
+    final key = _key(row);
+    if (!_expanded.remove(key)) _expanded.add(key);
+    notifyListeners();
+  }
+
+  /// Opens every row, on every page.
+  void expandAll() {
+    _expanded.addAll([for (final r in _rows) _key(r)]);
+    notifyListeners();
+  }
+
+  /// Shuts every row.
+  void collapseAll() {
+    _expanded.clear();
+    notifyListeners();
+  }
+
   void _changed({bool keepPage = false}) {
     _view = null;
     _page = keepPage ? _page.clamp(0, pageCount - 1) : 0;
@@ -349,6 +379,8 @@ class RawDataRowDetails<R> {
     required this.selected,
     required this.states,
     required this.toggle,
+    this.isExpanded = false,
+    this.toggleExpanded,
   });
 
   /// The row's data.
@@ -366,6 +398,13 @@ class RawDataRowDetails<R> {
 
   /// Toggles its selection: for its own checkbox.
   final VoidCallback toggle;
+
+  /// Whether it is open, its detail below it.
+  final bool isExpanded;
+
+  /// Opens or shuts it: for the arrow at its start. Null: there is nothing
+  /// inside ([RawDataTable.detailBuilder]), and it has no arrow.
+  final VoidCallback? toggleExpanded;
 }
 
 /// A sortable header, as [RawDataTable.headerBuilder] gets it.
@@ -378,9 +417,29 @@ typedef RawDataTableHeaderBuilder<R> = Widget Function(
   Set<WidgetState> states,
 );
 
+/// Paints what is inside an open row, [detail], over the table's whole width
+/// below it. [animation] goes from 0 to 1 as it opens and back as it shuts.
+///
+/// {@category Data display}
+typedef RawDataTableDetailRowBuilder<R> = Widget Function(
+  BuildContext context,
+  RawDataRowDetails<R> row,
+  Widget detail,
+  Animation<double> animation,
+);
+
 /// The rows of a [RawDataTableController]'s page under a header row, with one
 /// tab stop for the rows. The design system paints the header cells, the cells,
 /// and each row around its cells.
+///
+/// ## Rows that open
+///
+/// With [detailBuilder] a row has something inside: an arrow the design system
+/// paints at its start ([RawDataRowDetails.toggleExpanded]) opens it below the
+/// row. The arrow key towards the reading end opens the row the keyboard is on,
+/// the one towards the start shuts it. A press on the row does what it does
+/// without: it opens the row only where it would do nothing. A screen reader
+/// hears whether a row is open and has an action for it.
 ///
 /// ```dart
 /// RawDataTable<String>(
@@ -405,6 +464,10 @@ class RawDataTable<R> extends StatefulWidget {
     this.onActivate,
     this.sortedHint,
     this.mouseCursor,
+    this.detailBuilder,
+    this.detailRowBuilder,
+    this.viewportWidth,
+    this.motion = const RawMotion.spring(dampingRatio: 1, stiffness: 500),
   });
 
   /// The model: the rows, the columns and the table's view of them.
@@ -447,6 +510,22 @@ class RawDataTable<R> extends StatefulWidget {
   /// What a screen reader hears after a sorted header's label; null:
   /// [RawWidgetsLocalizations.dataTableSortedHint].
   final String Function(RawSortDirection direction)? sortedHint;
+
+  /// What is inside a row; null for a row with nothing inside. Asked for every
+  /// row on the page, shown while the row is open: work it does goes in its own
+  /// state.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
+
+  /// Paints what is inside an open row; null: it grows and shrinks in height.
+  final RawDataTableDetailRowBuilder<R>? detailRowBuilder;
+
+  /// How wide the table's place is where its columns are wider than that and
+  /// scroll in it sideways. What is inside a row is then this wide and stays in
+  /// view. Null: it is as wide as the table.
+  final double? viewportWidth;
+
+  /// How a row opens and shuts.
+  final RawMotion motion;
 
   @override
   State<RawDataTable<R>> createState() => _RawDataTableState<R>();
@@ -507,6 +586,26 @@ class RawDataTable<R> extends StatefulWidget {
           'sortedHint',
           sortedHint,
         ),
+      )
+      ..add(
+        ObjectFlagProperty<Widget? Function(BuildContext context, R row)>.has(
+          'detailBuilder',
+          detailBuilder,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<RawDataTableDetailRowBuilder<R>>.has(
+          'detailRowBuilder',
+          detailRowBuilder,
+        ),
+      )
+      ..add(DoubleProperty('viewportWidth', viewportWidth, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'motion',
+          motion,
+          defaultValue: const RawMotion.spring(dampingRatio: 1, stiffness: 500),
+        ),
       );
   }
 }
@@ -517,6 +616,21 @@ class _SelectPageIntent extends Intent {
 
 class _OpenRowIntent extends Intent {
   const _OpenRowIntent();
+}
+
+// Ctrl+A or Command+A on a row: selects the page. In a row's detail the keys
+// are the detail's own, a text field's there.
+class _SelectPageAction extends Action<_SelectPageIntent> {
+  _SelectPageAction({required this.select, required this.applies});
+
+  final VoidCallback select;
+  final bool Function() applies;
+
+  @override
+  bool isEnabled(_SelectPageIntent intent) => applies();
+
+  @override
+  void invoke(_SelectPageIntent intent) => select();
 }
 
 class _RawDataTableState<R> extends State<RawDataTable<R>> {
@@ -569,9 +683,18 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
     _nodes[i].requestFocus();
   }
 
-  void _press(R row, int index, {bool? extend}) {
+  // Whether the keys are the rows', and not those of something in a detail.
+  bool get _onRow =>
+      widget.detailBuilder == null || _nodes.any((node) => node.hasFocus);
+
+  // Whether a press on a row that has something inside opens it.
+  bool get _pressOpens => !widget.selectable && widget.onActivate == null;
+
+  void _press(R row, int index, {bool? extend, bool opens = false}) {
     setState(() => _current = index);
-    if (widget.selectable) {
+    if (opens) {
+      widget.controller.toggleExpanded(row);
+    } else if (widget.selectable) {
       widget.controller.toggle(
         row,
         extend: extend ?? HardwareKeyboard.instance.isShiftPressed,
@@ -585,6 +708,7 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (!_onRow) return KeyEventResult.ignored;
     final key = event.logicalKey;
     final rows = widget.controller.pageRows;
     if (key == LogicalKeyboardKey.arrowDown) {
@@ -600,6 +724,17 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
         widget.selectable &&
         _current < rows.length) {
       _press(rows[_current], _current, extend: true);
+    } else if ((key == LogicalKeyboardKey.arrowRight ||
+            key == LogicalKeyboardKey.arrowLeft) &&
+        _current < rows.length &&
+        widget.detailBuilder?.call(context, rows[_current]) != null) {
+      final rtl = Directionality.of(context) == TextDirection.rtl;
+      final open = (key == LogicalKeyboardKey.arrowRight) != rtl;
+      final row = rows[_current];
+      if (widget.controller.isExpanded(row) == open) {
+        return KeyEventResult.ignored;
+      }
+      widget.controller.toggleExpanded(row);
     } else {
       return KeyEventResult.ignored;
     }
@@ -638,17 +773,34 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
     final c = widget.controller;
     final selected = c.isSelected(row);
     final activate = widget.onActivate;
-    return RawButton(
+    final detail = widget.detailBuilder?.call(context, row);
+    final opens = detail != null && _pressOpens;
+    void toggleExpanded() {
+      setState(() => _current = i);
+      c.toggleExpanded(row);
+    }
+
+    RawDataRowDetails<R> details([Set<WidgetState> states = const {}]) =>
+        RawDataRowDetails(
+          row: row,
+          index: i,
+          selected: selected,
+          states: states,
+          toggle: () => _press(row, i),
+          isExpanded: detail != null && c.isExpanded(row),
+          toggleExpanded: detail == null ? null : toggleExpanded,
+        );
+    final button = RawButton(
       key: ValueKey<Object?>(row),
       focusNode: _nodes[i],
-      onPressed: () => _press(row, i),
+      onPressed: () => _press(row, i, opens: opens),
       mouseCursor: widget.mouseCursor,
       selected: selected,
       semanticSelected: widget.selectable ? selected : null,
       checked: widget.selectable ? selected : null,
       role: widget.selectable
           ? RawButtonRole.checkbox
-          : activate != null
+          : activate != null || opens
           ? RawButtonRole.button
           : RawButtonRole.none,
       shortcuts: activate != null && widget.selectable
@@ -661,20 +813,50 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
               ),
             }
           : null,
-      builder: (context, states, _) => widget.rowBuilder(
-        context,
-        RawDataRowDetails(
-          row: row,
-          index: i,
-          selected: selected,
-          states: states,
-          toggle: () => _press(row, i),
-        ),
-        [
-          for (final column in c.columns)
-            widget.cellBuilder(context, row, column),
-        ],
-      ),
+      builder: (context, states, _) =>
+          widget.rowBuilder(context, details(states), [
+            for (final column in c.columns)
+              widget.cellBuilder(context, row, column),
+          ]),
+    );
+    if (detail == null) return button;
+    final words = RawWidgetsLocalizations.of(context);
+    return RawDisclosure(
+      key: ValueKey<Object?>(row),
+      expanded: c.isExpanded(row),
+      // A press that opens it says so; else it has an action of its own.
+      enabled: opens,
+      motion: widget.motion,
+      headerBuilder: (context, _) => opens
+          ? button
+          : Semantics(
+              customSemanticsActions: {
+                CustomSemanticsAction(
+                  label: c.isExpanded(row)
+                      ? words.expandedIconTapHint
+                      : words.collapsedIconTapHint,
+                ): toggleExpanded,
+              },
+              child: button,
+            ),
+      bodyBuilder: (context, region) {
+        final inside =
+            widget.detailRowBuilder?.call(
+              context,
+              details(),
+              detail,
+              region.animation,
+            ) ??
+            SizeTransition(
+              sizeFactor: region.animation,
+              alignment: Alignment.topCenter,
+              child: SizedBox(width: double.infinity, child: detail),
+            );
+        return switch (widget.viewportWidth) {
+          null => inside,
+          final width => InView(width: width, child: inside),
+        };
+      },
     );
   }
 
@@ -702,8 +884,9 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
           includeSemantics: false,
           child: Actions(
             actions: {
-              _SelectPageIntent: CallbackAction<_SelectPageIntent>(
-                onInvoke: (_) => widget.selectable ? c.togglePage() : null,
+              _SelectPageIntent: _SelectPageAction(
+                applies: () => _onRow,
+                select: () => widget.selectable ? c.togglePage() : null,
               ),
             },
             child: Focus(

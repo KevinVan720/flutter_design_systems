@@ -1,3 +1,12 @@
+## 2.7.0
+
+### Added
+
+- `package:ui_core_test/large_parts.dart`: `testLargeParts` runs the parts a design system draws on
+  `RawSlideToConfirm`, `RawHoldToConfirm`, `RawMentions`, `RawThumbnail`, `RawBoard` and `RawPartsMeter`, its text
+  fields with a suggestion and its table with rows that open, by mouse, finger and keyboard, right to left, in text of
+  200 % on a narrow phone and under Reduce Motion. Asks for ui_core 3.16.0.
+
 ## 2.6.0
 
 ### Added

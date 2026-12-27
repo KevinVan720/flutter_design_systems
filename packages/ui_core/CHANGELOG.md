@@ -2,6 +2,28 @@
 
 ### Added
 
+- `RawSlideToConfirm` and `RawHoldToConfirm`: a step that should not happen by accident. The knob goes with the finger
+  and back when let go too early; the button fills while it is held. `onConfirm` may return a future: working, then done,
+  or back again where it fails. Who can't drag presses the knob and then the end; the arrow keys move the knob, and Enter
+  or Space confirms at the end.
+- `RawMentions` and `RawMentionsController`: people after @ and commands after / in any text field. A list at the line
+  finds them, a `Future` too, and what is chosen is one piece of the text, which the controller gives with its place.
+  `RawMentions.placeOf` tells the list's surface where the sign is, for a tail that points there.
+- `RawEnterToSend`: Enter on a computer's keyboard sends what is written and Shift+Enter starts a line, or the other way
+  round for long texts. A phone's own keyboard starts a line.
+- `RawImageViewerRoute` and `RawThumbnail`: a picture opens out of its small one and goes back into it, to turn, zoom
+  and pull away. Pictures come as an `ImageProvider` or from a builder, and only the neighbours are loaded.
+- `RawBoard`: columns of cards that move with a mouse, a finger, the keyboard or a screen reader. The app holds the
+  lists and may refuse a move; long columns are built as they come into view. In a design system on a grid the cards
+  move in whole steps (`moveStep`).
+- `RawTextField.suggestion`: how the text could go on, in grey after the caret. Tab takes it, Option or Ctrl with the
+  arrow key takes a word, Escape hides it. `RawTextFieldDetails.suggested` gives the words to a caret that covers a
+  letter.
+- `RawDataTable.detailBuilder`: rows that open, what is inside below them over the whole width.
+  `RawDataTableController` keeps which are open through sorting and pages. Where the columns scroll sideways,
+  `RawDataTable.viewportWidth` keeps what is inside in view.
+- `RawPartsMeter`: a meter whose value has several parts, each picked by a pointer, a tap or the arrow keys.
+- The words of these in the 30 languages.
 - `RawPopover.closeMotion`: a menu, a popover or a select's list can close on a motion of its own, as a dialog and a
   sheet do. `RawSelectPopover` and `RawContextMenu` take it too. Null, as before, closes on `motion`.
 - `RawContextMenu.consumeOutsideTaps`: the tap that closes the menu goes no further, neither to what is beside it nor
@@ -18,6 +40,10 @@
 
 ### Fixed
 
+- A `RawButton` built with a `focusNode` that has the focus already shows it.
+- A `RawButton` with no role and no `onPressed` offers a screen reader no press.
+- `RawChart`, `RawPieChart` and `RawHeatmap` tell the app after the frame that the picked point is gone. An app that
+  called `setState` there got an error.
 - `RawListDetail`: where the app clears the choice, a narrow layout's page closes by its route's own movement, still
   showing its item. It was gone at once, with an empty frame before the list.
 
