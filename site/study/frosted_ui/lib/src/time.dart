@@ -178,7 +178,7 @@ extension _Timesheet on _WorkspaceState {
 
   /// The hours of each day.
   Widget _daysCard() => _Section(
-    title: 'Hours by day',
+    title: w.hoursByDay,
     child: Padding(
       padding: const EdgeInsets.only(top: 6),
       child: _DayBars(
@@ -334,7 +334,7 @@ class _DayBars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final w = context.crew.c.words, t = context.frostedTheme;
+    final w = context.words, t = context.frostedTheme;
     final motion = FrostedMotion.of(context), hue = t.hue(1);
     final most = math.max(60, minutes.fold(0, math.max));
     final quiet = context.type.labelSmall.tabular;
@@ -345,7 +345,7 @@ class _DayBars extends StatelessWidget {
         w.logged,
         for (final (i, day) in days.indexed)
           '${w.weekday(day)} ${w.duration(minutes[i])}',
-      ].join(', '),
+      ].join(w.listSeparator),
       child: LayoutBuilder(
         builder: (context, box) {
           final scale = MediaQuery.textScalerOf(context).scale(1);

@@ -58,7 +58,7 @@ class _StagesState extends State<_Stages> {
             Visibility.maintain(
               visible: lifted == null,
               child: FrostedTabBar(
-                semanticLabel: 'Stage',
+                semanticLabel: w.stage,
                 expand: true,
                 selectedIndex: host.stage.index,
                 onChanged: _turnTo,
@@ -66,7 +66,7 @@ class _StagesState extends State<_Stages> {
                   for (final stage in Stage.values)
                     Text.rich(
                       TextSpan(
-                        text: _stageName(stage),
+                        text: w.taskStage(stage),
                         children: [
                           TextSpan(
                             text:
@@ -158,7 +158,7 @@ class _StagesState extends State<_Stages> {
                 ),
                 child: Center(
                   child: Text(
-                    _stageName(stage),
+                    context.words.taskStage(stage),
                     maxLines: 1,
                     softWrap: false,
                     style: context.type.labelMedium.copyWith(
@@ -278,7 +278,7 @@ class _StagePageState extends State<_StagePage> {
         ],
       if (done) null: shown,
     }..removeWhere((_, tasks) => tasks.isEmpty);
-    final narrowed = c.filters.active;
+    final narrowed = c.filters.narrows;
     return ListView(
       padding: FrostedInsets.screen.copyWith(
         top: 16,
@@ -287,13 +287,13 @@ class _StagePageState extends State<_StagePage> {
       children: [
         if (tasks.isEmpty)
           FrostedEmptyState(
-            title: Text(narrowed ? w.noMatches : 'Nothing here'),
+            title: Text(narrowed ? w.noMatches : w.nothingHere),
             body: Text(
               narrowed
                   ? w.searchHelp
                   : switch (widget.stage) {
-                      Stage.needsYou => 'No agent waits for you.',
-                      _ => 'Hold a task to move it to another stage.',
+                      Stage.needsYou => w.noAgentWaits,
+                      _ => w.holdToMove,
                     },
             ),
             actionLabel: stintText(narrowed ? w.reset : null),
@@ -316,7 +316,7 @@ class _StagePageState extends State<_StagePage> {
             child: Center(
               child: FrostedButton.glass(
                 onPressed: () => setState(() => all = true),
-                child: Text('Show all ${w.number(tasks.length)}'),
+                child: Text(w.showAll(tasks.length)),
               ),
             ),
           ),

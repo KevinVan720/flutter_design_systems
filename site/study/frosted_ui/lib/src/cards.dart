@@ -75,7 +75,7 @@ class _Settled extends StatelessWidget {
           FrostedButton.quiet(
             size: FrostedButtonSize.small,
             onPressed: onUndo,
-            child: Text(context.crew.c.words.undo),
+            child: Text(context.words.undo),
           ),
       ],
     ),
@@ -152,7 +152,7 @@ class _NamesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    context.crew;
+    final w = context.words;
     final wide = MediaQuery.sizeOf(context).width >= 900;
     final body = context.type.bodySmall;
     final undone = message.answer == Answer.undone;
@@ -184,7 +184,7 @@ class _NamesCard extends StatelessWidget {
                     children: [
                       Expanded(
                         flex: 4,
-                        child: Text(plant, style: context.rowStyle),
+                        child: Text(w.text(plant), style: context.rowStyle),
                       ),
                       Expanded(flex: 5, child: old(was)),
                       Expanded(flex: 5, child: fresh(isNow)),
@@ -194,7 +194,7 @@ class _NamesCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 2,
                     children: [
-                      Text(plant, style: context.rowStyle),
+                      Text(w.text(plant), style: context.rowStyle),
                       Wrap(spacing: 10, children: [old(was), fresh(isNow)]),
                     ],
                   ),
@@ -204,10 +204,10 @@ class _NamesCard extends StatelessWidget {
         _YesNo(
           message,
           leaves: leaves,
-          yes: 'Keep',
-          kept: 'The new names stay',
-          no: 'Put back',
-          undone: 'The old names are back',
+          yes: w.keep,
+          kept: w.newNamesStay,
+          no: w.putBack,
+          undone: w.oldNamesBack,
         ),
       ],
     );
@@ -220,7 +220,7 @@ class _PlatesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew;
+    final crew = context.crew, w = context.words, plates = _platesIn(w);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 560),
       child: Column(
@@ -230,11 +230,11 @@ class _PlatesCard extends StatelessWidget {
           Row(
             spacing: 10,
             children: [
-              for (var i = 0; i < _plates.length; i++)
+              for (var i = 0; i < plates.length; i++)
                 Expanded(
                   child: AspectRatio(
                     aspectRatio: 4 / 3,
-                    child: FrostedThumbnail(images: _plates, index: i),
+                    child: FrostedThumbnail(images: plates, index: i),
                   ),
                 ),
             ],
@@ -244,16 +244,16 @@ class _PlatesCard extends StatelessWidget {
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text('Cover', style: context.quietStyle),
+              Text(w.cover, style: context.quietStyle),
               FrostedToggleGroup<int>(
-                semanticLabel: 'Cover',
+                semanticLabel: w.cover,
                 emptySelectionAllowed: true,
                 selected: {?crew.cover},
                 onSelectionChanged: (chosen) =>
                     crew.chooseCover(chosen.firstOrNull),
                 segments: [
-                  for (var i = 0; i < _plates.length; i++)
-                    FrostedButtonSegment(i, Text('Plate ${7 + i}')),
+                  for (var i = 0; i < plates.length; i++)
+                    FrostedButtonSegment(i, Text(w.plate(7 + i))),
                 ],
               ),
             ],
@@ -279,7 +279,7 @@ class _PrintCardState extends State<_PrintCard> {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew, m = widget.message;
+    final crew = context.crew, w = context.words, m = widget.message;
     final small = context.quietStyle;
     final step = switch (m.answer) {
       Answer.sent => 'sent',
@@ -291,34 +291,23 @@ class _PrintCardState extends State<_PrintCard> {
     return FrostedSwap<String>(
       value: step,
       builder: (context, step) => switch (step) {
-        'sent' => const _Settled(
-          'Sent to Millrace Press. They confirm by noon.',
-        ),
+        'sent' => _Settled(w.sentToThePrinter),
         'waiting' => Row(
           spacing: 10,
           children: [
             const FrostedWorkMark(state: RawWorkState.waiting, size: 18),
-            Expanded(
-              child: Text(
-                'Asked the Trust. I come back when they answer.',
-                style: small,
-              ),
-            ),
+            Expanded(child: Text(w.askedTheTrust, style: small)),
           ],
         ),
         'sending' => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
-            Text(
-              '24 pages and the map go to Millrace Press. You can’t take this '
-              'back.',
-              style: small,
-            ),
+            Text(w.goesToThePrinter, style: small),
             FrostedSlideToConfirm(
-              label: 'Slide to send',
-              workingLabel: 'Sending',
-              doneLabel: 'Sent',
+              label: w.slideToSend,
+              workingLabel: w.sending,
+              doneLabel: w.sent,
               icon: const Icon(LucideIcons.printer),
               onConfirm: () async {
                 setState(() => onItsWay = true);
@@ -333,7 +322,7 @@ class _PrintCardState extends State<_PrintCard> {
                 onPressed: onItsWay
                     ? null
                     : () => setState(() => sending = false),
-                child: const Text('Not yet'),
+                child: Text(w.notYet),
               ),
             ),
           ],
@@ -354,11 +343,9 @@ class _PrintCardState extends State<_PrintCard> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('24 pages and the map', style: context.rowStyle),
+                      Text(w.pagesAndMap, style: context.rowStyle),
                       Text(
-                        step == 'approved'
-                            ? 'Plate 9 is approved'
-                            : 'Plate 9 isn’t approved yet',
+                        w.plateApproved(approved: step == 'approved'),
                         style: small,
                       ),
                     ],
@@ -373,13 +360,13 @@ class _PrintCardState extends State<_PrintCard> {
                 FrostedButton(
                   size: FrostedButtonSize.small,
                   onPressed: () => setState(() => sending = true),
-                  child: const Text('Send now'),
+                  child: Text(w.sendNow),
                 ),
                 if (step == 'asked')
                   FrostedButton.glass(
                     size: FrostedButtonSize.small,
                     onPressed: () => crew.askTheTrust(m),
-                    child: const Text('Ask the Trust first'),
+                    child: Text(w.askTrustFirst),
                   ),
               ],
             ),
@@ -398,7 +385,8 @@ class _IntroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    context.crew;
+    final w = context.words;
+    final (:before, :after) = introductionLength(w);
     final colors = context.ink, settled = message.answer != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -407,12 +395,8 @@ class _IntroCard extends StatelessWidget {
           spacing: 10,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text('Introduction', style: context.type.titleMedium),
-            Text(
-              '${introductionWords.before} words, now '
-              '${introductionWords.after}',
-              style: context.quietStyle,
-            ),
+            Text(w.introductionTitle, style: context.type.titleMedium),
+            Text(w.wordsNow(before, after), style: context.quietStyle),
           ],
         ),
         const SizedBox(height: 10),
@@ -420,7 +404,7 @@ class _IntroCard extends StatelessWidget {
           TextSpan(
             style: context.type.bodyLarge.copyWith(height: 1.55),
             children: [
-              for (final (cut, text) in introduction)
+              for (final (cut, text) in introductionIn(w.language))
                 if (!settled ||
                     cut == Cut.same ||
                     (cut == Cut.fresh) == (message.answer == Answer.kept))
@@ -448,10 +432,10 @@ class _IntroCard extends StatelessWidget {
         _YesNo(
           message,
           leaves: leaves,
-          yes: 'Keep',
-          kept: 'The short text stays',
-          no: 'Put back',
-          undone: 'The old text is back',
+          yes: w.keep,
+          kept: w.shortTextStays,
+          no: w.putBack,
+          undone: w.oldTextBack,
         ),
       ],
     );
@@ -495,10 +479,10 @@ class _BriefCard extends StatelessWidget {
         _YesNo(
           message,
           leaves: leaves,
-          yes: 'Keep',
-          kept: 'The project has the short brief',
-          no: 'Leave it',
-          undone: 'The brief stays as it was',
+          yes: w.keep,
+          kept: w.shortBriefStays,
+          no: w.leaveIt,
+          undone: w.briefLeft,
         ),
       ],
     );
@@ -515,7 +499,7 @@ class _HoursOf extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew, c = crew.c;
+    final crew = context.crew, c = crew.c, w = c.words;
     final budget = c.planOf(project).budget, used = c.minutesOn(project);
     final left = budget - used, hours = crew.hoursBy(project);
     return Column(
@@ -526,10 +510,10 @@ class _HoursOf extends StatelessWidget {
           textBaseline: TextBaseline.alphabetic,
           spacing: 6,
           children: [
-            Text(_hoursOf(used), style: context.type.titleLarge),
-            Expanded(child: _Facts(['of ${_hoursOf(budget)}'])),
+            Text(w.wholeHours(used), style: context.type.titleLarge),
+            Expanded(child: _Facts([w.ofBudget(budget)])),
             Text(
-              left >= 0 ? '${_hoursOf(left)} left' : '${_hoursOf(-left)} over',
+              w.budgetLeft(left),
               style: left >= 0
                   ? context.quietStyle
                   : context.quietStyle.copyWith(color: context.ink.danger),
@@ -539,8 +523,8 @@ class _HoursOf extends StatelessWidget {
         const SizedBox(height: 10),
         FrostedTrack(
           size: FrostedTrackSize.small,
-          label: c.words.hoursUsed,
-          formatValue: (v) => _hoursOf(v.round()),
+          label: w.hoursUsed,
+          formatValue: (v) => w.wholeHours(v.round()),
           bands: [
             for (final (who, minutes) in hours)
               FrostedBand(
@@ -549,7 +533,11 @@ class _HoursOf extends StatelessWidget {
                 name: crew.shortName(who),
               ),
             if (left > 0)
-              FrostedBand(left, variant: FrostedBandVariant.left, name: 'Left'),
+              FrostedBand(
+                left,
+                variant: FrostedBandVariant.left,
+                name: w.leftOver,
+              ),
           ],
         ),
         const SizedBox(height: 12),
@@ -571,9 +559,14 @@ class _HoursOf extends StatelessWidget {
                   ),
                   _HueDot(who),
                   SizedBox(
-                    width: MediaQuery.textScalerOf(context).scale(34),
+                    width: _widest(
+                      context,
+                      [for (final (_, minutes) in hours) w.wholeHours(minutes)],
+                      context.type.bodySmall,
+                      least: 34,
+                    ),
                     child: Text(
-                      _hoursOf(minutes),
+                      w.wholeHours(minutes),
                       textAlign: TextAlign.end,
                       style: context.type.bodySmall,
                     ),
@@ -593,7 +586,7 @@ class _HoursOf extends StatelessWidget {
                   children: [
                     _HueDot(who),
                     Text(
-                      '${crew.shortName(who)} ${_hoursOf(minutes)}',
+                      '${crew.shortName(who)} ${w.wholeHours(minutes)}',
                       style: context.type.bodySmall,
                     ),
                   ],
@@ -632,7 +625,6 @@ class _WeekCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final crew = context.crew, w = crew.c.words;
     final days = crew.daysOf('maya');
-    final names = RawWidgetsLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
@@ -646,21 +638,23 @@ class _WeekCard extends StatelessWidget {
               w.duration(crew.weekOf('maya')),
               style: context.type.titleLarge,
             ),
-            const Expanded(child: _Facts(['this week so far'])),
+            Expanded(child: _Facts([w.thisWeekSoFar])),
           ],
         ),
         FrostedBarChart(
           height: 150,
-          label: 'Hours this week',
+          label: w.hoursThisWeek,
           current: studyToday.weekday - 1,
-          labels: [for (var i = 0; i < 5; i++) names.formatShortWeekday(i + 1)],
+          labels: [
+            for (var i = 0; i < 5; i++)
+              w.weekdayShort(addDays(mondayOf(studyToday), i)),
+          ],
           series: [
-            FrostedChartSeries('Hours', [
+            FrostedChartSeries(w.hoursSeries, [
               for (final minutes in days.take(5)) minutes / 60,
             ]),
           ],
-          format: (hours) =>
-              '${hours.toStringAsFixed(hours % 1 == 0 ? 0 : 1)}h',
+          format: (hours) => w.chartHours(hours.toDouble()),
         ),
       ],
     );
@@ -675,11 +669,18 @@ class _PlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    context.crew;
-    final plan = message.plan;
+    final w = context.words, plan = message.plan;
     final count = plan.length;
     final near = plan.every(
       (p) => p.due.difference(studyToday).inDays.abs() < 12,
+    );
+    String day(PlannedTask p) => near ? w.weekday(p.due) : w.shortDate(p.due);
+    final width = _widest(
+      context,
+      plan.map(day),
+      context.quietStyle,
+      least: near ? 44 : 60,
+      gap: 12,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -691,15 +692,12 @@ class _PlanCard extends StatelessWidget {
             child: Row(
               children: [
                 SizedBox(
-                  width: MediaQuery.textScalerOf(context).scale(near ? 44 : 60),
-                  child: Text(
-                    near
-                        ? StintCrew.weekdayOf(planned.due)
-                        : StintCrew.dayOf(planned.due),
-                    style: context.quietStyle,
-                  ),
+                  width: width,
+                  child: Text(day(planned), style: context.quietStyle),
                 ),
-                Expanded(child: Text(planned.title, style: context.rowStyle)),
+                Expanded(
+                  child: Text(w.text(planned.title), style: context.rowStyle),
+                ),
                 const SizedBox(width: 10),
                 _Face(planned.who, size: 28),
               ],
@@ -710,8 +708,8 @@ class _PlanCard extends StatelessWidget {
         _YesNo(
           message,
           leaves: leaves,
-          yes: 'Add $count tasks',
-          kept: '$count tasks added',
+          yes: w.addTasks(count),
+          kept: w.tasksAdded(count),
         ),
       ],
     );
@@ -726,9 +724,7 @@ class _EntriesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew, c = crew.c;
-    String time(int minutes) =>
-        '${minutes ~/ 60}:${(minutes % 60).toString().padLeft(2, '0')}';
+    final crew = context.crew, c = crew.c, w = c.words;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -743,9 +739,9 @@ class _EntriesCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(entry.note, style: context.rowStyle),
+                      Text(w.text(entry.note), style: context.rowStyle),
                       Text(
-                        '${time(entry.start)} to ${time(entry.end)}',
+                        w.fromUntil(entry.start, entry.end),
                         style: context.quietStyle,
                       ),
                     ],
@@ -755,7 +751,7 @@ class _EntriesCard extends StatelessWidget {
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 220),
                     child: _PickOne<String>(
-                      label: 'Project of “${entry.note}”',
+                      label: w.projectOf(w.text(entry.note)),
                       value: crew.entryProjects[i],
                       options: [
                         for (final p in c.projects) (p.id, c.projectName(p.id)),
@@ -776,8 +772,8 @@ class _EntriesCard extends StatelessWidget {
         _YesNo(
           message,
           leaves: leaves,
-          yes: 'Save both',
-          kept: 'Both are in your timesheet',
+          yes: w.saveBoth,
+          kept: w.bothSaved,
         ),
       ],
     );
@@ -792,14 +788,14 @@ class _ReminderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew;
+    final crew = context.crew, w = context.words;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
         if (message.answer == null)
           FrostedTextArea(
-            labelText: 'To Sam',
+            labelText: w.toSam,
             value: crew.reminder,
             minLines: 2,
             onChanged: (text) => crew.reminder = text,
@@ -809,10 +805,10 @@ class _ReminderCard extends StatelessWidget {
         _YesNo(
           message,
           leaves: leaves,
-          yes: 'Send',
-          kept: 'Sent. It stands under the task, too.',
-          no: 'Don’t send',
-          undone: 'Not sent',
+          yes: w.send,
+          kept: w.reminderSent,
+          no: w.dontSend,
+          undone: w.notSent,
         ),
       ],
     );

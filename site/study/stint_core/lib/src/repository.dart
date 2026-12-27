@@ -79,6 +79,7 @@ class StintRepository {
   final List<Project> _newProjects = [];
   final List<Client> _newClients = [];
   int _nextEntry = 1, _nextFile = 1;
+  late int _nextComment = _comments.length + 1;
 
   WorkspaceData get snapshot => (
     tasks: List.unmodifiable(_tasks.values),
@@ -206,7 +207,7 @@ class StintRepository {
   Future<void> comment(String taskId, String text) async {
     final task = _tasks[taskId];
     if (task == null) return;
-    final id = 'comment-${_comments.length + 1}', at = now();
+    final id = 'comment-${_nextComment++}', at = now();
     Comment posted(RawChatStatus status) => (
       id: id,
       task: taskId,
@@ -218,9 +219,16 @@ class StintRepository {
     _comments.add(posted(RawChatStatus.sending));
     _record(ActivityKind.commented, task.title, at);
     await Future<void>.delayed(latency);
-    _comments[_comments.indexWhere((c) => c.id == id)] = posted(
-      RawChatStatus.sent,
+    final sent = _comments.indexWhere((c) => c.id == id);
+    if (sent >= 0) _comments[sent] = posted(RawChatStatus.sent);
+  }
+
+  /// Takes back what Maya wrote last on a task.
+  void takeBackComment(String taskId) {
+    final last = _comments.lastIndexWhere(
+      (c) => c.task == taskId && c.person == 'maya',
     );
+    if (last >= 0) _comments.removeAt(last);
   }
 
   void _stop(DateTime at) {
@@ -294,18 +302,14 @@ class StintRepository {
   /// Writes entries onto the timesheet without a word in the team's activity,
   /// and returns their IDs, for [unlog].
   Set<String> enter(
-    Iterable<({DateTime date, int start, int end, String project, String note})>
+    Iterable<
+      ({DateTime date, int start, int end, String project, TeamText note})
+    >
     entries,
   ) {
     final from = _entries.length;
     for (final e in entries) {
-      _appendBlock(
-        e.date,
-        e.start,
-        e.end,
-        e.project,
-        TranslatedText.asEntered(e.note),
-      );
+      _appendBlock(e.date, e.start, e.end, e.project, e.note);
     }
     return {for (final entry in _entries.skip(from)) entry.id};
   }

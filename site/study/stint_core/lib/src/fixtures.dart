@@ -572,8 +572,18 @@ List<Task> _withAgents() => [
   for (final (i, (title, notes, project, assignee, day, estimate, from, minute))
       in const [
         (
-          'Describe the pictures',
-          'All 36, for readers who can’t see them. One or two sentences each.',
+          (
+            'Describe the pictures',
+            'وصف الصور',
+            '为图片写描述',
+            'Describir las imágenes',
+          ),
+          (
+            'All 36, for readers who can’t see them. One or two sentences each.',
+            'الصور الست والثلاثون كلها، لمن لا يستطيع رؤيتها. جملة أو جملتان لكل صورة.',
+            '全部 36 张，写给看不见图片的读者。每张一两句话。',
+            'Las 36, para quien no puede verlas. Una o dos frases por imagen.',
+          ),
           'guide',
           'quill',
           1,
@@ -582,8 +592,18 @@ List<Task> _withAgents() => [
           9 * 60 + 15,
         ),
         (
-          'Check the plant names',
-          'Against the county list of 2026.',
+          (
+            'Check the plant names',
+            'مراجعة أسماء النباتات',
+            '核对植物名称',
+            'Revisar los nombres de las plantas',
+          ),
+          (
+            'Against the county list of 2026.',
+            'بالمقارنة مع قائمة المقاطعة لعام ٢٠٢٦.',
+            '对照郡里 2026 年的名录。',
+            'Con la lista del condado de 2026.',
+          ),
           'guide',
           'quill',
           0,
@@ -592,8 +612,18 @@ List<Task> _withAgents() => [
           9 * 60 + 12,
         ),
         (
-          'Send the guide to the printer',
-          'The 24 pages and the map, for the proof at Millrace Press.',
+          (
+            'Send the guide to the printer',
+            'إرسال الدليل إلى المطبعة',
+            '把图鉴发给印刷厂',
+            'Enviar la guía a la imprenta',
+          ),
+          (
+            'The 24 pages and the map, for the proof at Millrace Press.',
+            'الصفحات الأربع والعشرون والخريطة، لنموذج الطباعة في مطبعة ميلريس.',
+            '24 页和地图，给米尔雷斯印刷厂打样。',
+            'Las 24 páginas y el mapa, para la prueba en Imprenta Millrace.',
+          ),
           'guide',
           'pin',
           0,
@@ -602,8 +632,18 @@ List<Task> _withAgents() => [
           9 * 60 + 40,
         ),
         (
-          'Add up November',
-          'Everyone’s hours on the Field guide, up to today.',
+          (
+            'Add up November',
+            'جمع ساعات نوفمبر',
+            '汇总 11 月的工时',
+            'Sumar noviembre',
+          ),
+          (
+            'Everyone’s hours on the Field guide, up to today.',
+            'ساعات الجميع على الدليل الميداني حتى اليوم.',
+            '到今天为止，所有人花在野外图鉴上的工时。',
+            'Las horas de todos en la Guía de campo, hasta hoy.',
+          ),
           'guide',
           'tally',
           0,
@@ -612,8 +652,18 @@ List<Task> _withAgents() => [
           9 * 60 + 50,
         ),
         (
-          'Set up a second table',
-          'By the entrance, for coats and bags.',
+          (
+            'Set up a second table',
+            'تجهيز طاولة ثانية',
+            '再摆一张桌子',
+            'Montar una segunda mesa',
+          ),
+          (
+            'By the entrance, for coats and bags.',
+            'عند المدخل، للمعاطف والحقائب.',
+            '放在入口旁边，给客人放外套和包。',
+            'Junto a la entrada, para abrigos y bolsos.',
+          ),
           'studio',
           'inez',
           3,
@@ -624,8 +674,8 @@ List<Task> _withAgents() => [
       ].indexed)
     Task(
       id: 'ST-${141 + i}',
-      title: TranslatedText.asEntered(title),
-      notes: TranslatedText.asEntered(notes),
+      title: title,
+      notes: notes,
       project: project,
       assignee: assignee,
       due: addDays(studyToday, day),

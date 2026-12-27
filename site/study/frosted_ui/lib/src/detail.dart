@@ -356,7 +356,7 @@ class _EditorState extends State<_Editor> {
                   icon: const Icon(LucideIcons.check),
                   expand: true,
                   onPressed: d.dirty ? _create : null,
-                  child: const Text('Create task'),
+                  child: Text(w.createTask),
                 )
               : null,
         ),
@@ -367,7 +367,7 @@ class _EditorState extends State<_Editor> {
   void _create() {
     final task = c.draft?.task;
     if (task == null || !c.saveTask()) return;
-    FrostedToast.show(context, Text('“${w.text(task.title)}” is on the list'));
+    FrostedToast.show(context, Text(w.taskCreated(w.text(task.title))));
     widget.host.leaveTask();
   }
 
@@ -380,7 +380,7 @@ class _EditorState extends State<_Editor> {
     if (!done) return;
     FrostedToast.show(
       context,
-      Text('“${w.text(d.task.title)}” is done'),
+      Text(w.taskDone(w.text(d.task.title))),
       actionLabel: Text(w.undo),
       onAction: () => c.changeTasks([d.task.id], done: false),
     );
@@ -470,13 +470,13 @@ class _EditorState extends State<_Editor> {
           children: [
             if (!d.isNew)
               FrostedSelect<Stage>(
-                labelText: 'Stage',
+                labelText: w.stage,
                 value: c.crew.stageOf(d.original),
                 options: [
                   for (final stage in Stage.values)
                     if (stage != Stage.needsYou ||
                         stage == c.crew.stageOf(d.original))
-                      FrostedSelectOption(stage, Text(_stageName(stage))),
+                      FrostedSelectOption(stage, Text(w.taskStage(stage))),
                 ],
                 onChanged: (stage) {
                   _saves?.cancel();
@@ -515,7 +515,7 @@ class _EditorState extends State<_Editor> {
               },
             ),
             FrostedSelect<int>(
-              labelText: 'Estimate',
+              labelText: w.estimateHeading,
               value: task.estimate,
               errorText: errors['estimate'],
               options: [
@@ -832,7 +832,7 @@ class _AgentOnIt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew, host = context.host;
+    final crew = context.crew, w = context.words, host = context.host;
     if (!shows(crew.c, id)) return const SizedBox.shrink();
     final task = crew.c.data.tasks.firstWhere((t) => t.id == id);
     final agent = agentOf(task.assignee)!, stage = crew.stageOf(task);
@@ -859,9 +859,7 @@ class _AgentOnIt extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      asks
-                          ? '${agent.name} has a question'
-                          : '${agent.name} is on it',
+                      asks ? w.hasAQuestion(agent.name) : w.isOnIt(agent.name),
                       style: context.type.titleMedium,
                     ),
                     if (crew.doingOf(id) case final doing?) _Facts([doing]),

@@ -33,7 +33,7 @@ extension _Chats on _WorkspaceState {
     final at = crew.removeChat(talk);
     FrostedToast.show(
       context,
-      Text('Chat with $title deleted'),
+      Text(w.chatDeleted(title)),
       actionLabel: Text(w.undo),
       onAction: () => crew.restoreChat(talk, at),
     );
@@ -46,13 +46,13 @@ extension _Chats on _WorkspaceState {
         if (talk.messages.isNotEmpty) talk,
     ];
     return page(
-      w.place(Place.chats),
+      w.nameOf(Place.chats),
       _measured760(
         chats.isEmpty
             ? FrostedEmptyState(
-                title: const Text('No chats yet'),
-                body: const Text('Write to an agent or a teammate.'),
-                actionLabel: const Text('New chat'),
+                title: Text(w.noChats),
+                body: Text(w.noChatsHelp),
+                actionLabel: Text(w.newChat),
                 actionIcon: const Icon(LucideIcons.squarePen),
                 onAction: newChat,
               )
@@ -76,7 +76,7 @@ extension _Chats on _WorkspaceState {
               ),
       ),
       actions: [
-        _IconAct(icon: LucideIcons.squarePen, label: 'New chat', act: newChat),
+        _IconAct(icon: LucideIcons.squarePen, label: w.newChat, act: newChat),
         command,
       ],
     );
@@ -90,13 +90,15 @@ class _ChatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew, last = talk.last;
+    final crew = context.crew, w = context.words, last = talk.last;
     final said = switch (last) {
       null => '',
-      Message(who: 'maya', :final text) => 'You: $text',
-      Message(:final who, :final text) when talk.members.length > 1 =>
-        '${crew.shortName(who)}: $text',
-      Message(:final text) => text,
+      Message(who: 'maya', :final text) => w.said(w.you, w.text(text)),
+      Message(:final who, :final text) when talk.members.length > 1 => w.said(
+        crew.shortName(who),
+        w.text(text),
+      ),
+      Message(:final text) => w.text(text),
     };
     return FrostedListTile(
       leading: _TalkFace(talk),
@@ -115,17 +117,14 @@ class _ChatRow extends StatelessWidget {
           if (last != null)
             Text(crew.stamp(last.at), style: context.type.labelSmall),
           if (talk.unread > 0)
-            FrostedBadge(
-              talk.unread,
-              label: crew.c.words.unreadCount(talk.unread),
-            )
+            FrostedBadge(talk.unread, label: w.unreadCount(talk.unread))
           else if (talk.only case final who? when agentOf(who) != null)
             if (crew.stateOf(who) case final state
                 when state != RawWorkState.waiting)
               FrostedWorkMark(
                 state: state,
                 size: 16,
-                semanticLabel: _stateWords(state),
+                semanticLabel: w.agentState(state),
               ),
         ],
       ),
@@ -157,19 +156,18 @@ class _ChatPageState extends State<_ChatPage> {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew, c = crew.c, talk = widget.talk;
+    final crew = context.crew, c = crew.c, w = c.words, talk = widget.talk;
     final only = talk.only, agent = only == null ? null : agentOf(only);
     return _Page(
       topBar: _TalkHead(
         mark: _TalkFace(talk, size: 40),
         title: crew.titleOf(talk),
         facts: [
-          if (agent != null)
-            '${agent.job} · ${_stateWords(crew.stateOf(agent.id))}'
-          else if (only != null)
+          if (only != null)
             c.roleOf(only)
           else
-            '${talk.members.length + 1} people',
+            w.peopleCount(talk.members.length + 1),
+          if (agent != null) w.agentState(crew.stateOf(agent.id)),
         ],
         onBack: widget.onBack,
         tabs: FrostedTabBar(
@@ -177,24 +175,24 @@ class _ChatPageState extends State<_ChatPage> {
           selectedIndex: about ? 1 : 0,
           expand: context.isPhone,
           onChanged: (i) => setState(() => about = i == 1),
-          tabs: const [Text('Chat'), Text('About')],
+          tabs: [Text(w.chat), Text(w.aboutIt)],
         ),
         act: Builder(
           builder: (anchor) => _IconAct(
             icon: LucideIcons.ellipsis,
-            label: c.words.actions,
+            label: w.more,
             act: () async {
               final chosen = await FrostedMenu.show<int>(
                 anchor,
-                semanticLabel: c.words.actions,
+                semanticLabel: w.more,
                 items: [
                   if (agent != null)
                     FrostedMenuItem(
                       0,
                       Text(
                         crew.isPaused(agent.id)
-                            ? 'Let ${agent.name} work'
-                            : 'Pause ${agent.name}',
+                            ? w.letWork(agent.name)
+                            : w.pauseAgent(agent.name),
                       ),
                       leading: Icon(
                         crew.isPaused(agent.id)
@@ -204,7 +202,7 @@ class _ChatPageState extends State<_ChatPage> {
                     ),
                   FrostedMenuItem(
                     1,
-                    const Text('Delete chat'),
+                    Text(w.deleteChat),
                     leading: const Icon(LucideIcons.trash2),
                     isDestructiveAction: true,
                   ),
@@ -267,7 +265,10 @@ class _AgentAbout extends StatelessWidget {
     [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Text(agent.about, style: context.type.bodyLarge),
+        child: Text(
+          context.words.text(agent.about),
+          style: context.type.bodyLarge,
+        ),
       ),
       _AgentRules(agent),
       _AgentRoutines(agent),
@@ -282,9 +283,9 @@ class _AgentRules extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew;
+    final crew = context.crew, w = context.words;
     return _Section(
-      title: 'What ${agent.name} may do',
+      title: w.mayDo(agent.name),
       child: Column(
         children: [
           for (final (i, (what, rule)) in crew.rules[agent.id]!.indexed) ...[
@@ -294,15 +295,11 @@ class _AgentRules extends StatelessWidget {
               child: Row(
                 spacing: 12,
                 children: [
-                  Expanded(child: Text(what, style: context.rowStyle)),
+                  Expanded(child: Text(w.text(what), style: context.rowStyle)),
                   _PickOne<Rule>(
-                    label: what,
+                    label: w.text(what),
                     value: rule,
-                    options: const [
-                      (Rule.always, 'Always'),
-                      (Rule.ask, 'Ask me first'),
-                      (Rule.never, 'Never'),
-                    ],
+                    options: [for (final r in Rule.values) (r, w.rule(r))],
                     onChanged: (rule) => crew.setRule(agent.id, i, rule),
                   ),
                 ],
@@ -321,16 +318,16 @@ class _AgentRoutines extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew;
+    final crew = context.crew, w = context.words;
     return _Section(
-      title: 'Starts by itself',
+      title: w.startsByItself,
       child: Column(
         children: [
           for (final (i, routine) in crew.routines[agent.id]!.indexed) ...[
             if (i > 0) const _Hairline(),
             FrostedSwitchRow(
-              label: Text(routine.name),
-              note: Text(routine.when),
+              label: Text(w.text(routine.name)),
+              note: Text(w.text(routine.when)),
               value: routine.on,
               onChanged: (on) => crew.setRoutine(agent.id, i, on: on),
             ),
@@ -350,7 +347,7 @@ class _WeekSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final crew = context.crew, w = crew.c.words;
     return _Section(
-      title: 'This week',
+      title: w.thisWeek,
       trailing: Text(
         w.duration(crew.weekOf(who)),
         style: context.type.bodyLarge,
@@ -395,9 +392,9 @@ class _AgentPast extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew;
+    final crew = context.crew, w = context.words;
     return _Section(
-      title: 'Done lately',
+      title: w.doneLately,
       child: FrostedAccordion<int>(
         multiple: true,
         collapsible: true,
@@ -405,12 +402,12 @@ class _AgentPast extends StatelessWidget {
           for (final (i, past) in crew.pastOf(agent.id).indexed)
             FrostedDisclosure(
               value: i,
-              title: Text(past.title),
+              title: Text(w.text(past.title)),
               meta: Text(
                 [
                   if (past.project case final id?) crew.c.projectName(id),
-                  past.when,
-                ].join(' · '),
+                  w.text(past.when),
+                ].join(w.dot),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -425,7 +422,9 @@ class _AgentPast extends StatelessWidget {
                           size: 14,
                           color: context.ink.textTertiary,
                         ),
-                        Expanded(child: Text(step, style: context.quietStyle)),
+                        Expanded(
+                          child: Text(w.text(step), style: context.quietStyle),
+                        ),
                       ],
                     ),
                 ],
@@ -455,11 +454,11 @@ class _PeopleAbout extends StatelessWidget {
             child: FrostedDescriptionList(
               children: [
                 FrostedKeyValue(
-                  label: const Text('Work'),
+                  label: Text(w.work),
                   value: Text(c.roleOf(only)),
                 ),
                 FrostedKeyValue(
-                  label: const Text('Now'),
+                  label: Text(w.now),
                   value: Text(
                     task == null ? w.noTimerRunning : w.text(task.title),
                   ),
@@ -468,7 +467,7 @@ class _PeopleAbout extends StatelessWidget {
                       : () => context.host.open(task),
                 ),
                 FrostedKeyValue(
-                  label: const Text('Open tasks'),
+                  label: Text(w.openTasks),
                   value: Text(
                     w.number(
                       c.openTasks.where((t) => t.assignee == only).length,
@@ -484,14 +483,14 @@ class _PeopleAbout extends StatelessWidget {
     }
     return _measured760(
       FrostedListSection(
-        title: const Text('In this chat'),
+        title: Text(w.inThisChat),
         hairlines: true,
         rows: [
           for (final id in talk.members)
             FrostedListTile(
               leading: _Face(id),
               title: Text(c.personName(id)),
-              meta: Text(agentOf(id)?.job ?? c.roleOf(id)),
+              meta: Text(c.roleOf(id)),
               onPressed: () => context.host.message(id),
             ),
         ],
@@ -540,7 +539,7 @@ class _NewChatState extends State<_NewChat> {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew, c = crew.c;
+    final crew = context.crew, c = crew.c, w = c.words;
     final everybody = [
       for (final agent in agents) agent.id,
       for (final person in team)
@@ -552,12 +551,12 @@ class _NewChatState extends State<_NewChat> {
           : RawRoutePresentation.pushed,
       child: _Page(
         topBar: FrostedAppBar(
-          title: const Text('New chat'),
+          title: Text(w.newChat),
           leading: widget.onBack == null
               ? null
               : _IconAct(
                   icon: LucideIcons.chevronLeftDir,
-                  label: c.words.back,
+                  label: w.back,
                   act: widget.onBack,
                 ),
         ),
@@ -574,12 +573,12 @@ class _NewChatState extends State<_NewChat> {
                     spacing: 20,
                     children: [
                       FrostedMultiSelect<String>(
-                        labelText: 'To',
-                        hintText: 'An agent, a teammate or several',
+                        labelText: w.to,
+                        hintText: w.toHint,
                         options: everybody,
                         displayStringForOption: c.personName,
                         values: to,
-                        errorText: missing ? 'Choose whom it is for' : null,
+                        errorText: missing ? w.toMissing : null,
                         onChanged: (ids) => setState(() {
                           to = ids;
                           missing = false;
@@ -598,8 +597,8 @@ class _NewChatState extends State<_NewChat> {
                 field: field,
                 focus: focus,
                 hint: to.isEmpty
-                    ? 'Write a message'
-                    : 'Message ${to.map(crew.shortName).join(', ')}',
+                    ? w.writeAMessage
+                    : w.messageTo(to.map(crew.shortName).join(w.listSeparator)),
                 onSend: _send,
               ),
             ),
@@ -629,7 +628,7 @@ class _AgentOffer extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(agent.name, style: context.type.titleMedium),
-              Text(agent.about, style: context.quietStyle),
+              Text(context.words.text(agent.about), style: context.quietStyle),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
@@ -638,9 +637,8 @@ class _AgentOffer extends StatelessWidget {
                   for (final thing in agent.good)
                     FrostedButton.glass(
                       size: FrostedButtonSize.small,
-                      onPressed: () =>
-                          context.host.c.crew.chatWith([agent.id], text: thing),
-                      child: Text(thing),
+                      onPressed: () => context.host.c.crew.askFor(agent, thing),
+                      child: Text(context.words.text(thing.$2)),
                     ),
                 ],
               ),

@@ -47,8 +47,8 @@ class _WeekReport extends StatelessWidget {
           minWidth: 150,
           spacing: context.isPhone ? 12 : 16,
           children: [
-            total('People', people),
-            total('Agents', helpers),
+            total(w.people, people),
+            total(w.agentsTitle, helpers),
             // On a phone it stands with the tasks that didn't hold theirs.
             if (measured.isNotEmpty && !context.isPhone)
               FrostedStat(
@@ -101,7 +101,7 @@ class _WhoAndWhat extends StatelessWidget {
     );
     if (context.isPhone || largeText(context)) {
       return FrostedListSection(
-        title: const Text('Who worked on what'),
+        title: Text(w.whoWorkedOnWhat),
         hairlines: true,
         rows: [
           for (final MapEntry(key: who, value: by) in everybody.entries)
@@ -127,9 +127,9 @@ class _WhoAndWhat extends StatelessWidget {
       );
     }
     return _Section(
-      title: 'Who worked on what',
+      title: w.whoWorkedOnWhat,
       child: FrostedTable(
-        semanticsLabel: 'Who worked on what',
+        semanticsLabel: w.whoWorkedOnWhat,
         minColumnWidth: 110,
         // The section's card is its ground.
         style: const FrostedStyle(
@@ -139,10 +139,10 @@ class _WhoAndWhat extends StatelessWidget {
           padding: WidgetStatePropertyAll(EdgeInsets.zero),
         ),
         columns: [
-          const FrostedTableColumn(Text('Name'), flex: 2),
+          FrostedTableColumn(Text(w.name), flex: 2),
           for (final project in worked)
             FrostedTableColumn(Text(c.projectName(project)), numeric: true),
-          const FrostedTableColumn(Text('Total'), numeric: true),
+          FrostedTableColumn(Text(w.total), numeric: true),
         ],
         rows: [
           for (final MapEntry(key: who, value: by) in everybody.entries)
@@ -161,7 +161,7 @@ class _WhoAndWhat extends StatelessWidget {
                 figure(sum(by.values), bold: true),
               ],
           [
-            Text('Everybody', style: strong),
+            Text(w.everybody, style: strong),
             for (final project in worked)
               figure(
                 sum([for (final by in everybody.values) by[project] ?? 0]),
@@ -193,18 +193,15 @@ class _TookLonger extends StatelessWidget {
     ]..sort((a, b) => over(b).compareTo(over(a)));
     if (late.isEmpty) return const SizedBox.shrink();
     return FrostedListSection(
-      title: const Text('Took longer than planned'),
-      aside: wide ? null : Text('${late.length} of ${c.measuredTasks.length}'),
+      title: Text(w.tookLonger),
+      aside: wide ? null : Text(w.countOf(late.length, c.measuredTasks.length)),
       hairlines: true,
       rows: [
         for (final task in late)
           FrostedListTile(
             leading: _ProjectMark(task.project, small: true),
             title: Text(w.text(task.title)),
-            meta: Text(
-              '${w.duration(c.data.tracked[task.id]!)} instead of '
-              '${w.duration(task.estimate)}',
-            ),
+            meta: Text(w.insteadOf(c.data.tracked[task.id]!, task.estimate)),
             trailing: Text(
               '+${w.duration(over(task))}',
               style: context.type.bodyMedium.tabular.copyWith(

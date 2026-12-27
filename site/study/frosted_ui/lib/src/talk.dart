@@ -52,7 +52,7 @@ class _TalkViewState extends State<_TalkView> {
     setState(() => speaking = false);
     final offer = crew.offersIn(talk).firstOrNull;
     if (offer == null) {
-      crew.say(talk, 'Thank you, that’s all for now.', voice: length);
+      crew.say(talk, crew.c.words.thatsAll, voice: length);
     } else {
       crew.ask(talk, offer, voice: length);
     }
@@ -84,7 +84,7 @@ class _TalkViewState extends State<_TalkView> {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew, talk = widget.talk;
+    final crew = context.crew, w = context.words, talk = widget.talk;
     final messages = talk.messages, phone = context.isPhone;
     if (atEnd) seen = messages.length;
     final offers = crew.offersIn(talk);
@@ -175,7 +175,7 @@ class _TalkViewState extends State<_TalkView> {
                               _toEnd();
                             },
                             icon: _Face(offer.agent, size: 18),
-                            child: Text(offer.text),
+                            child: Text(w.text(offer.text)),
                           ),
                       ],
                     ),
@@ -192,9 +192,9 @@ class _TalkViewState extends State<_TalkView> {
                   focus: focus,
                   hint: talk.isRoom
                       ? phone
-                            ? 'Message, or @ an agent'
-                            : 'Write a message, or type @ to ask an agent'
-                      : 'Message ${crew.titleOf(talk)}',
+                            ? w.writeInRoomShort
+                            : w.writeInRoom
+                      : w.messageTo(crew.titleOf(talk)),
                   onSend: _send,
                   onVoice: () => setState(() => speaking = true),
                 ),
@@ -240,7 +240,7 @@ class _TalkStart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew;
+    final crew = context.crew, w = context.words;
     final agent = switch (talk.only) {
       final who? => agentOf(who),
       null => null,
@@ -253,10 +253,11 @@ class _TalkStart extends StatelessWidget {
           _TalkFace(talk, size: 52),
           Text(crew.titleOf(talk), style: context.type.titleLarge),
           Text(
-            agent?.about ??
-                (talk.isRoom
-                    ? 'Nobody has written here yet.'
-                    : 'Say hello, or ask something.'),
+            agent != null
+                ? w.text(agent.about)
+                : talk.isRoom
+                ? w.roomIsEmpty
+                : w.chatIsEmpty,
             textAlign: TextAlign.center,
             style: context.quietStyle,
           ),
@@ -284,12 +285,12 @@ class _Writing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew, c = crew.c;
+    final crew = context.crew, c = crew.c, w = c.words;
     return FrostedMentions(
       triggers: [
         RawMentionTrigger(
           '@',
-          label: 'Agents and people',
+          label: w.agentsAndPeople,
           options: [
             for (final id in [
               for (final agent in agents) agent.id,
@@ -299,7 +300,7 @@ class _Writing extends StatelessWidget {
               RawMentionOption(
                 '@${crew.shortName(id)}',
                 title: c.personName(id),
-                subtitle: agentOf(id)?.job ?? c.roleOf(id),
+                subtitle: c.roleOf(id),
                 leading: _Face(id, size: 28),
                 value: id,
               ),
@@ -307,13 +308,13 @@ class _Writing extends StatelessWidget {
         ),
         RawMentionTrigger(
           '#',
-          label: 'Tasks',
+          label: w.tasks,
           options: [
             for (final task in c.data.tasks)
               if (!task.done)
                 RawMentionOption(
-                  c.words.text(task.title),
-                  title: c.words.text(task.title),
+                  w.text(task.title),
+                  title: w.text(task.title),
                   subtitle: c.projectName(task.project),
                   value: task,
                 ),
@@ -373,7 +374,7 @@ class _SpeakingState extends State<_Speaking>
 
   @override
   Widget build(BuildContext context) {
-    final w = context.crew.c.words;
+    final w = context.words;
     return FrostedSurface(
       material: FrostedMaterial.well,
       borderRadius: BorderRadius.circular(24),
@@ -388,7 +389,7 @@ class _SpeakingState extends State<_Speaking>
           ),
           Expanded(child: FrostedSoundBars.recording(level)),
           Text(
-            _lengthOf(length),
+            w.playLength(length),
             style: context.quietStyle.copyWith(
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
@@ -407,9 +408,6 @@ class _SpeakingState extends State<_Speaking>
     );
   }
 }
-
-String _lengthOf(Duration length) =>
-    '${length.inMinutes}:${(length.inSeconds % 60).toString().padLeft(2, '0')}';
 
 /// A spoken message: play it, or read what was heard.
 class _VoiceBars extends StatefulWidget {
@@ -442,7 +440,7 @@ class _VoiceBarsState extends State<_VoiceBars>
 
   @override
   Widget build(BuildContext context) {
-    final w = context.crew.c.words;
+    final w = context.words;
     return FrostedCard(
       padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 14, 6),
       child: Row(
@@ -467,7 +465,7 @@ class _VoiceBarsState extends State<_VoiceBars>
               semanticLabel: w.voiceMessage,
             ),
           ),
-          Text(_lengthOf(widget.length), style: context.quietStyle),
+          Text(w.playLength(widget.length), style: context.quietStyle),
         ],
       ),
     );
@@ -494,6 +492,7 @@ class _MessageLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final crew = context.crew, m = message, phone = context.isPhone;
+    final words = context.words.text(m.text);
     final style = context.type.bodyLarge.copyWith(height: 1.5);
     if (sides && m.who == 'maya') {
       return Padding(
@@ -507,7 +506,7 @@ class _MessageLine extends StatelessWidget {
               width: double.infinity,
               child: FrostedMessageBubble(
                 side: RawChatSide.outgoing,
-                text: m.text,
+                text: words,
                 position: switch ((follows, followed)) {
                   (false, false) => RawChatRunPosition.single,
                   (false, true) => RawChatRunPosition.first,
@@ -555,7 +554,7 @@ class _MessageLine extends StatelessWidget {
                 if (m.arrived) ...[
                   const SizedBox(height: 2),
                   FrostedArrivingText.rich(
-                    _spoken(context, m.text, style),
+                    _spoken(context, words, style),
                     done: true,
                     isNew: m.isNew && m.work != null,
                     textStyle: style,
@@ -610,16 +609,14 @@ class _WorkLineState extends State<_WorkLine> {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew, work = widget.message.work!;
+    final crew = context.crew, w = context.words;
+    final work = widget.message.work!, worked = w.workedFor(work.seconds);
     final small = context.type.bodySmall;
     final steps = work.stopped
-        ? const <String>[]
+        ? const <TeamText>[]
         : work.finished
-        ? (open ? work.steps : const <String>[])
+        ? (open ? work.steps : const <TeamText>[])
         : work.steps.take(work.done).toList();
-    final length = work.seconds < 60
-        ? '${work.seconds} s'
-        : '${(work.seconds / 60).round()} min';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -630,11 +627,11 @@ class _WorkLineState extends State<_WorkLine> {
                   mainAxisSize: MainAxisSize.min,
                   spacing: 8,
                   children: [
-                    Text('Stopped', style: small),
+                    Text(w.stopped, style: small),
                     FrostedButton.quiet(
                       size: FrostedButtonSize.small,
                       onPressed: () => crew.start(widget.message),
-                      child: const Text('Try again'),
+                      child: Text(w.tryAgain),
                     ),
                   ],
                 )
@@ -643,19 +640,23 @@ class _WorkLineState extends State<_WorkLine> {
                   onPressed: () => setState(() => open = !open),
                   expanded: open,
                   radius: 8,
-                  semanticLabel: 'Worked for $length',
+                  semanticLabel: worked,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 3),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       spacing: 4,
                       children: [
-                        Text('Worked for $length', style: small),
+                        Text(worked, style: small),
                         AnimatedRotation(
-                          turns: open ? .25 : 0,
+                          turns: !open
+                              ? 0
+                              : Directionality.of(context) == TextDirection.ltr
+                              ? .25
+                              : -.25,
                           duration: FrostedMotion.of(context).fast,
                           child: Icon(
-                            LucideIcons.chevronRight,
+                            LucideIcons.chevronRightDir,
                             size: 14,
                             color: context.ink.textSecondary,
                           ),
@@ -672,16 +673,16 @@ class _WorkLineState extends State<_WorkLine> {
                       state: RawWorkState.working,
                       size: 18,
                     ),
-                    Text('Working', style: small),
+                    Text(w.atWork, style: small),
                     FrostedButton.quiet(
                       size: FrostedButtonSize.small,
                       onPressed: () => crew.stop(widget.message),
-                      child: const Text('Stop'),
+                      child: Text(w.stopTimer),
                     ),
                   ],
                 ),
         ),
-        FrostedAnimatedRows<String>(
+        FrostedAnimatedRows<TeamText>(
           items: steps,
           keyOf: (s) => s,
           itemBuilder: (context, step) => Padding(
@@ -694,7 +695,7 @@ class _WorkLineState extends State<_WorkLine> {
                   size: 14,
                   color: context.ink.textTertiary,
                 ),
-                Expanded(child: Text(step, style: small)),
+                Expanded(child: Text(w.text(step), style: small)),
               ],
             ),
           ),

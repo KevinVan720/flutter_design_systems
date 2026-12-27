@@ -1,36 +1,235 @@
 part of 'crew.dart';
 
-/// A question to ask an agent with one press: the button's words, and who
-/// answers.
-typedef Offer = ({String agent, String text});
+/// A question to ask an agent with one press: who answers, what is asked, and
+/// the button's words.
+typedef Offer = ({String agent, Wish wish, TeamText text});
 
 typedef _Reply = ({
-  List<String> steps,
-  String words,
+  List<TeamText> steps,
+  TeamText words,
   CardKind? card,
   List<PlannedTask> plan,
 });
 
+/// What each agent can be asked for, in the order its words are looked for.
+const _abilities = <String, List<Wish>>{
+  'quill': [Wish.brief, Wish.intro, Wish.shorten, Wish.check, Wish.translate],
+  'tally': [Wish.week, Wish.missing, Wish.hours],
+  'pin': [Wish.draft, Wish.plan, Wish.remind],
+};
+
+/// The words that ask for it, in every language of Stint's, in small letters.
+const _heardAs = <Wish, List<String>>{
+  Wish.brief: ['brief', 'نبذة', '简介', 'descripci'],
+  Wish.intro: ['intro', 'مقدمة', '引言'],
+  Wish.shorten: ['short', 'اختصر', 'أقصر', 'اختصار', '短', 'acort', 'cort'],
+  Wish.check: [
+    ...['check', 'spell', 'راجع', 'مراجعة', 'إملاء', '检查', '错字'],
+    ...['revis', 'ortograf'],
+  ],
+  Wish.translate: ['translat', 'ترجم', '翻译', 'traduc'],
+  Wish.week: [
+    ...['my week', 'add up', 'أسبوعي', 'اجمع', '这一周', '我这周', '汇总'],
+    ...['mi semana', 'suma'],
+  ],
+  Wish.missing: ['missing', 'ناقصة', 'نواقص', '漏', 'falta'],
+  Wish.hours: [
+    ...['hour', 'left', 'budget', 'ساع', 'بقي', 'ميزانية', '工时', '小时'],
+    ...['剩', '预算', 'hora', 'queda', 'presupuesto'],
+  ],
+  Wish.draft: [
+    ...['draft', 'first tasks', 'المهام الأولى', 'اقتر', '草拟', '最初的任务'],
+    ...['borrador', 'primeras tareas'],
+  ],
+  Wish.plan: [
+    ...['plan', 'week', 'monday', 'خطة', 'خطط', 'خطّط', 'أسبوع', 'الاثنين'],
+    ...['安排', '计划', '周', 'semana', 'lunes'],
+  ],
+  Wish.remind: ['remind', 'ذكر', 'ذكّر', '提醒', 'recu', 'avis'],
+};
+
+const _shortenIntro = (
+  agent: 'quill',
+  wish: Wish.intro,
+  text: (
+    'Make the introduction shorter',
+    'اختصر المقدمة',
+    '把引言改短',
+    'Acorta la introducción',
+  ),
+);
+const _hoursLeft = (
+  agent: 'tally',
+  wish: Wish.hours,
+  text: (
+    'How many hours are left?',
+    'كم ساعة بقيت؟',
+    '还剩多少工时？',
+    '¿Cuántas horas quedan?',
+  ),
+);
+const _planNextWeek = (
+  agent: 'pin',
+  wish: Wish.plan,
+  text: (
+    'Plan next week',
+    'خطّط للأسبوع القادم',
+    '安排下周',
+    'Planifica la próxima semana',
+  ),
+);
+
 /// Pin's plans for next week: the day after Sunday, the task and who does it.
-const _nextWeek = <String, List<(int, String, String)>>{
+const _nextWeek = <String, List<(int, TeamText, String)>>{
   'guide': [
-    (0, 'Put the names on the map', 'sam'),
-    (1, 'Choose the cover plate', 'maya'),
-    (2, 'Proofread the captions', 'leo'),
-    (3, 'Order the paper for the map', 'inez'),
+    (
+      0,
+      (
+        'Put the names on the map',
+        'وضع الأسماء على الخريطة',
+        '把名称标到地图上',
+        'Poner los nombres en el mapa',
+      ),
+      'sam',
+    ),
+    (
+      1,
+      (
+        'Choose the cover plate',
+        'اختيار لوحة الغلاف',
+        '选定封面图版',
+        'Elegir la lámina de la cubierta',
+      ),
+      'maya',
+    ),
+    (
+      2,
+      (
+        'Proofread the captions',
+        'تدقيق الشروح',
+        '校对说明文字',
+        'Corregir las leyendas',
+      ),
+      'leo',
+    ),
+    (
+      3,
+      (
+        'Order the paper for the map',
+        'طلب ورق الخريطة',
+        '订购地图用纸',
+        'Pedir el papel para el mapa',
+      ),
+      'inez',
+    ),
   ],
   'studio': [
-    (0, 'Print the room signs', 'maya'),
-    (1, 'Walk the route with two guests', 'sam'),
-    (2, 'Order bread and tea for forty', 'inez'),
-    (4, 'Set out the prints in the entryway', 'maya'),
+    (
+      0,
+      (
+        'Print the room signs',
+        'طباعة لافتات الغرف',
+        '打印房间标识',
+        'Imprimir los carteles de las salas',
+      ),
+      'maya',
+    ),
+    (
+      1,
+      (
+        'Walk the route with two guests',
+        'تجربة المسار مع ضيفين',
+        '带两位访客走一遍路线',
+        'Recorrer la ruta con dos invitados',
+      ),
+      'sam',
+    ),
+    (
+      2,
+      (
+        'Order bread and tea for forty',
+        'طلب خبز وشاي لأربعين شخصًا',
+        '订四十人的面包和茶',
+        'Pedir pan y té para cuarenta',
+      ),
+      'inez',
+    ),
+    (
+      4,
+      (
+        'Set out the prints in the entryway',
+        'عرض المطبوعات في المدخل',
+        '在入口处摆好版画',
+        'Colocar los grabados en la entrada',
+      ),
+      'maya',
+    ),
   ],
   'workshops': [
-    (0, 'Write to the waiting list', 'inez'),
-    (1, 'Choose the clay', 'noor'),
-    (3, 'Send the dates to the Arts Centre', 'maya'),
+    (
+      0,
+      (
+        'Write to the waiting list',
+        'مراسلة قائمة الانتظار',
+        '给候补的人写信',
+        'Escribir a la lista de espera',
+      ),
+      'inez',
+    ),
+    (
+      1,
+      ('Choose the clay', 'اختيار الطين', '选陶土', 'Elegir la arcilla'),
+      'noor',
+    ),
+    (
+      3,
+      (
+        'Send the dates to the Arts Centre',
+        'إرسال المواعيد إلى مركز الفنون',
+        '把日期发给艺术中心',
+        'Enviar las fechas al Centro Northgate',
+      ),
+      'maya',
+    ),
   ],
 };
+
+const _firstTitles = <TeamText>[
+  (
+    'Talk through the brief',
+    'مناقشة النبذة',
+    '一起过一遍简介',
+    'Repasar la descripción',
+  ),
+  ('Collect examples', 'جمع أمثلة', '收集参考', 'Reunir ejemplos'),
+  (
+    'Make a first version',
+    'إعداد نسخة أولى',
+    '做出初稿',
+    'Hacer una primera versión',
+  ),
+  (
+    'Show it to the client',
+    'عرضها على العميل',
+    '给客户看',
+    'Enseñársela al cliente',
+  ),
+  ('Hand it over', 'تسليم العمل', '交付', 'Entregarla'),
+];
+
+const TeamText _orderedTasks = (
+  'Put the tasks in order',
+  'ترتيب المهام',
+  '排好了任务顺序',
+  'Tareas ordenadas',
+);
+const TeamText _readEntries = (
+  'Read the entries of five people',
+  'قراءة تسجيلات خمسة أشخاص',
+  '看了五个人的记录',
+  'Registros de cinco personas leídos',
+);
+const TeamText _addedUp = ('Added them up', 'جمعها', '加起来算了一下', 'Todo sumado');
 
 extension StintTalk on StintCrew {
   /// What to ask in [talk], as long as it hasn't been asked there.
@@ -38,70 +237,146 @@ extension StintTalk on StintCrew {
     if (talk.working) return const [];
     final own = talk.project;
     final offers = <Offer>[
-      if (own == null)
-        for (final offer in <Offer>[
-          (agent: 'quill', text: 'Make the introduction shorter'),
-          (agent: 'quill', text: 'Shorten the workshop brief'),
-          (agent: 'tally', text: 'Add up my week'),
-          (agent: 'tally', text: 'How many hours are left?'),
-          (agent: 'pin', text: 'Plan next week'),
-          (agent: 'pin', text: 'Remind Sam about the walking route'),
-        ])
-          if (talk.members.contains(offer.agent)) offer,
-      if (own == 'guide')
-        (agent: 'quill', text: 'Make the introduction shorter'),
-      if (own == 'workshops') (agent: 'quill', text: 'Shorten the brief'),
-      if (own != null) (agent: 'tally', text: 'How many hours are left?'),
-      if (own != null)
+      if (own == null) ...const [
+        _shortenIntro,
+        (
+          agent: 'quill',
+          wish: Wish.brief,
+          text: (
+            'Shorten the workshop brief',
+            'اختصر نبذة الورش',
+            '把工作坊的简介改短',
+            'Acorta la descripción de los talleres',
+          ),
+        ),
+        (
+          agent: 'tally',
+          wish: Wish.week,
+          text: (
+            'Add up my week',
+            'اجمع ساعات أسبوعي',
+            '汇总我这一周',
+            'Suma mi semana',
+          ),
+        ),
+        _hoursLeft,
+        _planNextWeek,
         (
           agent: 'pin',
-          text: _nextWeek.containsKey(own)
-              ? 'Plan next week'
-              : 'Draft the first tasks',
+          wish: Wish.remind,
+          text: (
+            'Remind Sam about the walking route',
+            'ذكّر سام بمسار المشي',
+            '提醒萨姆步行路线的事',
+            'Recuérdale a Sam la ruta a pie',
+          ),
         ),
+      ] else ...[
+        if (own == 'guide') _shortenIntro,
+        if (own == 'workshops')
+          (
+            agent: 'quill',
+            wish: Wish.brief,
+            text: const (
+              'Shorten the brief',
+              'اختصر النبذة',
+              '把简介改短',
+              'Acorta la descripción',
+            ),
+          ),
+        _hoursLeft,
+        if (_nextWeek.containsKey(own))
+          _planNextWeek
+        else
+          (
+            agent: 'pin',
+            wish: Wish.draft,
+            text: const (
+              'Draft the first tasks',
+              'اقترح المهام الأولى',
+              '草拟最初的任务',
+              'Prepara las primeras tareas',
+            ),
+          ),
+      ],
     ];
     // What an agent has done here, however it was asked, isn't offered again.
     bool done(CardKind card) => talk.messages.any((m) => m.card == card);
     return [
       for (final offer in offers)
         if (talk.members.contains(offer.agent) &&
-            !_asked.contains('${talk.id}/${offer.text}') &&
-            !(offer.text.contains('introduction') && done(CardKind.intro)) &&
-            !(offer.text.contains('brief') && done(CardKind.brief)))
+            !_asked.contains('${talk.id}/${offer.wish.name}') &&
+            !(offer.wish == Wish.intro && done(CardKind.intro)) &&
+            !(offer.wish == Wish.brief && done(CardKind.brief)))
           offer,
     ];
   }
 
   /// Asks one of [offersIn].
   Future<void> ask(Talk talk, Offer offer, {Duration? voice}) {
-    _asked.add('${talk.id}/${offer.text}');
-    final text = offer.text;
-    return say(
+    _asked.add('${talk.id}/${offer.wish.name}');
+    final agent = agentOf(offer.agent)!;
+    return _tell(
       talk,
+      talk.only == agent.id
+          ? offer.text
+          : inEveryLanguage((w) => w.askAgent(agent.name, w.text(offer.text))),
+      agent: agent.id,
+      wish: offer.wish,
       voice: voice,
-      talk.only == offer.agent
-          ? text
-          : '@${agentOf(offer.agent)!.name}, '
-                '${text[0].toLowerCase()}${text.substring(1)}',
     );
   }
 
   /// A message of Maya's; the agent it is for gets to work: the one she
   /// names, or the one the chat is with.
-  Future<void> say(Talk talk, String text, {Duration? voice}) async {
-    _post(talk, Message('maya', now, text.trim(), isNew: true, voice: voice));
-    _changed();
+  Future<void> say(Talk talk, String text, {Duration? voice}) {
     final low = text.toLowerCase();
-    final agent = [
-      for (final agent in agents)
-        if (low.contains('@${agent.name.toLowerCase()}')) agent.id,
-      if (talk.only case final only? when agentOf(only) != null) only,
-    ].firstOrNull;
+    return _tell(
+      talk,
+      TranslatedText.asEntered(text.trim()),
+      agent: [
+        for (final agent in agents)
+          if (low.contains('@${agent.name.toLowerCase()}')) agent.id,
+        if (talk.only case final only? when agentOf(only) != null) only,
+      ].firstOrNull,
+      voice: voice,
+    );
+  }
+
+  Future<void> _tell(
+    Talk talk,
+    TeamText text, {
+    required String? agent,
+    Wish? wish,
+    Duration? voice,
+  }) async {
+    _post(talk, Message('maya', now, text, isNew: true, voice: voice));
+    _changed();
     if (agent == null) return;
     if (!talk.members.contains(agent)) talk.members.add(agent);
-    final reply = _replyTo(agent, low, talk);
+    final low = c.words.text(text).toLowerCase();
+    final reply = _replyTo(
+      wish ?? _wishIn(agent, low),
+      talk.project ??
+          [
+            for (final p in c.projects)
+              if (low.contains(c.projectName(p.id).toLowerCase())) p.id,
+          ].firstOrNull ??
+          'guide',
+    );
     await StintCrew._wait(500);
-    if (_gone) return;
+    if (!_gone) await _reply(talk, agent, reply);
+  }
+
+  /// What [text] asks [agent] for; null when it can't tell.
+  Wish? _wishIn(String agent, String text) {
+    for (final wish in _abilities[agent]!) {
+      if (_heardAs[wish]!.any(text.contains)) return wish;
+    }
+    return null;
+  }
+
+  Future<void> _reply(Talk talk, String agent, _Reply reply) {
     final message = Message(
       agent,
       now,
@@ -115,109 +390,128 @@ extension StintTalk on StintCrew {
     return start(message);
   }
 
-  _Reply _replyTo(String agent, String text, Talk talk) {
-    bool has(List<String> words) => words.any(text.contains);
-    final project =
-        talk.project ??
-        [
-          for (final p in c.projects)
-            if (text.contains(c.projectName(p.id).toLowerCase())) p.id,
-        ].firstOrNull ??
-        'guide';
-    return switch (agent) {
-      'quill'
-          when has(['brief']) || (project == 'workshops' && has(['short'])) =>
-        _shorterBrief(),
-      'quill' when has(['intro', 'short']) => (
-        steps: const [
+  // The name of [project] in [w]'s language.
+  String _nameIn(StintWords w, String project) =>
+      w.text(c.everyProject.firstWhere((p) => p.id == project).name);
+
+  _Reply _replyTo(Wish? wish, String project) => switch (wish) {
+    Wish.brief => _shorterBrief(),
+    Wish.shorten when project == 'workshops' => _shorterBrief(),
+    Wish.intro || Wish.shorten => (
+      steps: const [
+        (
           'Read the introduction',
+          'قراءة المقدمة',
+          '读了引言',
+          'Introducción leída',
+        ),
+        (
           'Looked at the Trust’s style notes',
+          'مراجعة دليل أسلوب الصندوق',
+          '看了基金会的写作说明',
+          'Normas de estilo de la Fundación consultadas',
+        ),
+        (
           'Wrote a shorter version',
-        ],
-        words:
-            '${introductionWords.after} words instead of '
-            '${introductionWords.before}. The route, the map and the boots '
-            'are still in.',
-        card: CardKind.intro,
-        plan: const [],
+          'كتابة نسخة أقصر',
+          '写了更短的版本',
+          'Versión más corta escrita',
+        ),
+      ],
+      words: inEveryLanguage((w) {
+        final (:before, :after) = introductionLength(w);
+        return w.shorterIntroduction(before, after);
+      }),
+      card: CardKind.intro,
+      plan: const [],
+    ),
+    Wish.check || Wish.translate => _plain(inEveryLanguage((w) => w.whichText)),
+    Wish.week => _maysWeek(),
+    Wish.missing => (
+      steps: const [
+        _readEntries,
+        ('Looked for gaps', 'البحث عن نواقص', '找了找遗漏', 'Huecos buscados'),
+      ],
+      words: inEveryLanguage(
+        needs.any((n) => n is CardNeed && n.message.card == CardKind.entries)
+            ? (w) => w.hoursMissing
+            : (w) => w.noHoursMissing,
       ),
-      'quill' when has(['translat', 'spanish', 'arabic', 'chinese']) => _plain(
-        'Which text is it? Paste it here, or name the file.',
-      ),
-      'tally' when has(['my week', 'add up']) => _maysWeek(),
-      'tally' when has(['hour', 'left', 'budget']) => _hoursLeft(project),
-      'pin' when has(['draft', 'first tasks']) => (
-        steps: const [
-          'Read the brief',
+      card: null,
+      plan: const [],
+    ),
+    Wish.hours => _budgetOf(project),
+    Wish.draft => (
+      steps: const [
+        ('Read the brief', 'قراءة النبذة', '读了简介', 'Descripción leída'),
+        (
           'Looked at two similar projects',
-          'Put the tasks in order',
-        ],
-        words: 'Here is a first plan. You can change everything later.',
-        card: CardKind.plan,
-        plan: _firstTasks(project),
-      ),
-      'pin' when has(['plan', 'week', 'monday']) => () {
-        final plan = [
-          for (final (day, title, who)
-              in _nextWeek[project] ?? _nextWeek['guide']!)
-            (
-              title: title,
-              who: who,
-              due: addDays(mondayOf(studyToday), 7 + day),
-            ),
-        ];
-        return (
-          steps: const [
-            'Read the open tasks',
-            'Checked who is in next week',
-            'Put the tasks in order',
-          ],
-          words:
-              '${_figures[plan.length]} tasks for ${c.projectName(project)}. '
-              'Nobody has more than two on one day.',
-          card: CardKind.plan,
-          plan: plan,
-        );
-      }(),
-      'pin' when has(['remind']) => (
-        steps: const ['Looked for the task', 'Wrote a reminder'],
-        words:
-            '“${c.words.text(_walkingRoute.title)}” is due today. Shall I '
-            'send Sam this?',
-        card: CardKind.reminder,
-        plan: const [],
-      ),
-      _ => _plain('I can’t do that yet. Try one of the suggestions below.'),
-    };
-  }
+          'الاطلاع على مشروعين مشابهين',
+          '看了两个类似的项目',
+          'Dos proyectos parecidos consultados',
+        ),
+        _orderedTasks,
+      ],
+      words: inEveryLanguage((w) => w.firstPlan),
+      card: CardKind.plan,
+      plan: _firstTasks(project),
+    ),
+    Wish.plan => _weekPlan(project),
+    Wish.remind => (
+      steps: const [
+        ('Looked for the task', 'البحث عن المهمة', '找到了任务', 'Tarea encontrada'),
+        ('Wrote a reminder', 'كتابة تذكير', '写好了提醒', 'Recordatorio escrito'),
+      ],
+      words: inEveryLanguage((w) => w.remindSam(w.text(_walkingRoute.title))),
+      card: CardKind.reminder,
+      plan: const [],
+    ),
+    null => _plain(inEveryLanguage((w) => w.cantYet)),
+  };
 
   Task get _walkingRoute => c.data.tasks.firstWhere(
     (t) => t.id == 'ST-102',
     orElse: () => c.data.tasks.first,
   );
 
-  _Reply _plain(String words) => (
-    steps: const ['Read your message'],
+  _Reply _plain(TeamText words) => (
+    steps: const [
+      ('Read your message', 'قراءة رسالتك', '读了你的消息', 'Mensaje leído'),
+    ],
     words: words,
     card: null,
     plan: const [],
   );
 
   _Reply _shorterBrief() {
-    final now = c.words.text(c.planOf('workshops').brief);
-    final short = c.words.text(shorterWorkshopBrief);
-    if (now == short) {
-      return _plain('The brief is short already: ${_wordsOf(now)} words.');
+    final brief = c.planOf('workshops').brief;
+    if (brief == shorterWorkshopBrief) {
+      return _plain(
+        inEveryLanguage((w) => w.briefIsShort(w.lengthOf(w.text(brief)))),
+      );
     }
     return (
       steps: const [
-        'Read the brief',
-        'Found what it says twice',
-        'Wrote a shorter one',
+        ('Read the brief', 'قراءة النبذة', '读了简介', 'Descripción leída'),
+        (
+          'Found what it says twice',
+          'تحديد الجمل المكررة',
+          '找出说了两遍的地方',
+          'Repeticiones encontradas',
+        ),
+        (
+          'Wrote a shorter one',
+          'كتابة نبذة أقصر',
+          '写了更短的',
+          'Descripción más corta escrita',
+        ),
       ],
-      words:
-          '${_wordsOf(short)} words instead of ${_wordsOf(now)}. Dates and '
-          'numbers are unchanged.',
+      words: inEveryLanguage(
+        (w) => w.shorterBrief(
+          w.lengthOf(w.text(brief)),
+          w.lengthOf(w.text(shorterWorkshopBrief)),
+        ),
+      ),
       card: CardKind.brief,
       plan: const [],
     );
@@ -225,69 +519,74 @@ extension StintTalk on StintCrew {
 
   _Reply _maysWeek() {
     final total = weekOf('maya'), goal = c.settings.weekTarget;
-    final rest = goal - total;
     return (
-      steps: const ['Read your entries', 'Added them up'],
-      words: rest > 0
-          ? '${_length(total)} this week. ${_length(rest)} are left to your '
-                'goal of ${_length(goal)}.'
-          : '${_length(total)} this week. That is your goal of '
-                '${_length(goal)}, and ${_length(-rest)} more.',
+      steps: const [
+        ('Read your entries', 'قراءة تسجيلاتك', '看了你的记录', 'Registros leídos'),
+        _addedUp,
+      ],
+      words: inEveryLanguage((w) => w.weekAgainstGoal(total, goal)),
       card: CardKind.week,
       plan: const [],
     );
   }
 
-  _Reply _hoursLeft(String project) {
-    final used = c.minutesOn(project), plan = c.planOf(project);
-    final left = plan.budget - used;
+  _Reply _budgetOf(String project) {
+    final plan = c.planOf(project), budget = plan.budget;
+    final used = c.minutesOn(project), left = budget - used;
     final weekly = c.weeksOf(project).lastOrNull?.minutes ?? 0;
-    final String words;
+    final String Function(StintWords w) words;
     if (left < 0) {
-      words =
-          '${_length(-left)} more than planned: ${_length(used)} of '
-          '${_length(plan.budget)}. A bigger budget needs your word.';
+      words = (w) => w.overBudgetBy(used, budget);
     } else if (weekly == 0) {
-      words = 'All ${_length(plan.budget)} are left. Nobody has started yet.';
+      words = (w) => w.budgetUntouched(budget);
     } else {
-      final last = studyToday.add(Duration(days: (left / weekly * 7).floor()));
-      words =
-          '${_length(left)} of ${_length(plan.budget)} are left. At this '
-          'week’s pace they last until ${StintCrew.dayOf(last)}'
-          '${last.isBefore(plan.end) ? ', ${_span(plan.end.difference(last).inDays)} '
-                    'before the end' : ''}.';
+      final last = addDays(studyToday, (left / weekly * 7).floor());
+      final short = plan.end.difference(last).inDays;
+      words = (w) => w.budgetLasts(left, budget, last, short: short);
     }
     return (
-      steps: const ['Read the entries of five people', 'Added them up'],
-      words: words,
+      steps: const [_readEntries, _addedUp],
+      words: inEveryLanguage(words),
       card: CardKind.hours,
       plan: const [],
     );
   }
 
-  static String _span(int days) => days < 2
-      ? 'one day'
-      : days < 14
-      ? '$days days'
-      : '${days ~/ 7} weeks';
-
-  String _length(int minutes) => c.words.duration(minutes);
-
-  static const _figures = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+  _Reply _weekPlan(String project) {
+    final plan = [
+      for (final (day, title, who) in _nextWeek[project] ?? _nextWeek['guide']!)
+        (title: title, who: who, due: addDays(mondayOf(studyToday), 7 + day)),
+    ];
+    return (
+      steps: const [
+        (
+          'Read the open tasks',
+          'قراءة المهام المفتوحة',
+          '看了未完成的任务',
+          'Tareas pendientes leídas',
+        ),
+        (
+          'Checked who is in next week',
+          'معرفة من يعمل الأسبوع القادم',
+          '确认了下周谁在',
+          'Quién está la semana que viene',
+        ),
+        _orderedTasks,
+      ],
+      words: inEveryLanguage(
+        (w) => w.nextWeekPlan(plan.length, _nameIn(w, project)),
+      ),
+      card: CardKind.plan,
+      plan: plan,
+    );
+  }
 
   /// The first tasks of a new project, spread over its days.
   List<PlannedTask> _firstTasks(String project) {
     final plan = c.planOf(project);
     final days = plan.end.difference(plan.start).inDays;
-    const titles = [
-      'Talk through the brief',
-      'Collect examples',
-      'Make a first version',
-      'Show it to the client',
-      'Hand it over',
-    ];
     return [
-      for (final (i, title) in titles.indexed)
+      for (final (i, title) in _firstTitles.indexed)
         (
           title: title,
           who: plan.members[i % plan.members.length],
@@ -305,21 +604,9 @@ extension StintTalk on StintCrew {
   /// Pin drafts the first tasks of a new project in its room.
   Future<void> _draft(String project) async {
     final talk = roomOf(project);
-    _asked.add('${talk.id}/Draft the first tasks');
+    _asked.add('${talk.id}/${Wish.draft.name}');
     await StintCrew._wait(700);
-    if (_gone) return;
-    final reply = _replyTo('pin', 'draft', talk);
-    final message = Message(
-      'pin',
-      now,
-      reply.words,
-      work: AgentWork(reply.steps),
-      card: reply.card,
-      plan: reply.plan,
-      isNew: true,
-    );
-    _post(talk, message);
-    return start(message);
+    if (!_gone) await _reply(talk, 'pin', _replyTo(Wish.draft, project));
   }
 
   /// An agent works on its answer, step by step.
@@ -370,8 +657,9 @@ extension StintTalk on StintCrew {
     _changed();
   }
 
-  /// What the reminder to Sam says.
-  String get reminder => _reminder;
+  /// What the reminder to Sam says: Pin's words in the reader's language,
+  /// until Maya changes them.
+  String get reminder => _reminder ?? c.words.reminderToSam;
   set reminder(String text) => _reminder = text;
 
   /// Answers the question on [message]'s card, and does what it says.
@@ -413,7 +701,7 @@ extension StintTalk on StintCrew {
             for (final planned in message.plan)
               (id) => Task(
                 id: id,
-                title: TranslatedText.asEntered(planned.title),
+                title: planned.title,
                 notes: TranslatedText.asEntered(''),
                 project: project,
                 assignee: planned.who,
@@ -447,7 +735,9 @@ extension StintTalk on StintCrew {
           ]),
         );
       case CardKind.reminder:
-        unawaited(c.comment(_walkingRoute.id, _reminder));
+        // Sent, it stays as it is, in the language it was written in.
+        final text = _reminder ??= reminder;
+        unawaited(c.comment(_walkingRoute.id, text));
       case _:
     }
   }
@@ -460,6 +750,8 @@ extension StintTalk on StintCrew {
         c.unlog({...message._added});
       case CardKind.brief when message._before != null:
         c.setBrief('workshops', message._before!);
+      case CardKind.reminder when message.answer == Answer.kept:
+        c.takeBackComment(_walkingRoute.id);
       case _:
     }
     message._added.clear();
@@ -476,13 +768,11 @@ extension StintTalk on StintCrew {
       final task = c.data.tasks.where((t) => t.id == id).firstOrNull;
       if (task == null) continue;
       final (stage, doing) = switch (message.answer) {
-        Answer.waiting => (Stage.working, 'Waiting for the Trust'),
-        Answer.approved => (Stage.needsYou, 'Plate 9 is approved. Send it?'),
+        Answer.waiting => (Stage.working, _waitingForTrust),
+        Answer.approved => (Stage.needsYou, _approvedSendIt),
         null => (
           Stage.needsYou,
-          message.card == CardKind.print
-              ? 'Send it now?'
-              : 'Keep three new names?',
+          message.card == CardKind.print ? _sendItNow : _keepNames,
         ),
         _ => (Stage.done, null),
       };

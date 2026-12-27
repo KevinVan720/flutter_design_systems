@@ -8,13 +8,36 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:ui_core/ui_core.dart' show RawWorkState;
 
+import 'assistant_words.dart';
 import 'controller.dart';
+import 'crew_words.dart';
 import 'fixtures.dart';
 import 'models.dart';
 import 'projects.dart';
+import 'words.dart';
 
 part 'crew_seeds.dart';
 part 'crew_script.dart';
+
+/// What an agent can be asked for.
+enum Wish {
+  /// Quill's.
+  brief,
+  intro,
+  shorten,
+  check,
+  translate,
+
+  /// Tally's.
+  week,
+  missing,
+  hours,
+
+  /// Pin's.
+  draft,
+  plan,
+  remind,
+}
 
 /// A teammate that isn't a person: it has one job, rules for what it may do
 /// by itself, and routines.
@@ -28,13 +51,15 @@ class Agent {
     required this.good,
   });
 
-  final String id, name, job;
+  /// Its name is the same in every language.
+  final String id, name;
+  final TeamText job;
 
   /// What it does, in a sentence.
-  final String about;
+  final TeamText about;
 
   /// What to ask it for, a few words each: New chat shows them.
-  final List<String> good;
+  final List<(Wish, TeamText)> good;
 }
 
 /// The agent [id]; null for a person.
@@ -55,10 +80,10 @@ class AgentWork {
   });
 
   /// Work that is over: every step done.
-  AgentWork.over(List<String> steps, {required int seconds})
+  AgentWork.over(List<TeamText> steps, {required int seconds})
     : this(steps, done: steps.length, finished: true, seconds: seconds);
 
-  final List<String> steps;
+  final List<TeamText> steps;
   int done, seconds;
   bool finished, stopped = false;
 
@@ -109,7 +134,7 @@ enum CardKind {
 enum Answer { kept, undone, sent, waiting, approved }
 
 /// A task an agent suggests: what, for whom and when.
-typedef PlannedTask = ({String title, String who, DateTime due});
+typedef PlannedTask = ({TeamText title, String who, DateTime due});
 
 /// One message of a talk.
 class Message {
@@ -130,7 +155,7 @@ class Message {
   final DateTime at;
 
   /// The words; a teammate's name after an @ is a mention.
-  final String text;
+  final TeamText text;
   final AgentWork? work;
   final CardKind? card;
 
@@ -241,7 +266,12 @@ enum Stage { todo, working, needsYou, done }
 
 /// What an agent comes back with: the question on the board, the words on
 /// Today, the button and what it says once pressed.
-typedef Outcome = ({String ask, String words, String button, String done});
+typedef Outcome = ({
+  TeamText ask,
+  TeamText words,
+  TeamText button,
+  TeamText done,
+});
 
 /// Somebody at work right now: a person with a timer on, or an agent.
 class AtWork {
@@ -262,19 +292,19 @@ enum Rule { always, ask, never }
 
 /// Something an agent did: what, for which project, when, and its steps.
 typedef PastWork = ({
-  String title,
+  TeamText title,
   String? project,
-  String when,
-  List<String> steps,
+  TeamText when,
+  List<TeamText> steps,
 });
 
 /// Something an agent does by itself, and whether it is on.
-typedef Routine = ({String name, String when, bool on});
+typedef Routine = ({TeamText name, TeamText when, bool on});
 
 /// A file of a project: the folder it is in, who put it there and when.
 typedef ProjectFile = ({
-  String folder,
-  String name,
+  TeamText folder,
+  TeamText name,
   FileKind kind,
   String who,
   DateTime at,
@@ -351,11 +381,11 @@ class StintCrew extends ChangeNotifier {
     Talk(:final project?) => c.projectName(project),
     Talk(:final title?) => title,
     Talk(:final only?) => c.personName(only),
-    _ => talk.members.map(shortName).join(', '),
+    _ => talk.members.map(shortName).join(c.words.listSeparator),
   };
 
   /// A teammate's first name, as a talk uses it.
-  String shortName(String id) => c.personName(id).split(' ').first;
+  String shortName(String id) => c.words.firstName(c.personName(id));
 
   /// Maya has seen the talk.
   void read(Talk talk) {
@@ -423,10 +453,10 @@ class StintCrew extends ChangeNotifier {
     for (final run in [..._runs]) {
       final of = run.of;
       if (of == null || seconds.value.isOdd) continue;
-      run.done = run.done! + 1;
+      final done = run.done = run.done! + 1;
       moved = true;
-      _doing[run.task] = 'Picture ${run.done} of $of';
-      if (run.done == of) {
+      _doing[run.task] = inEveryLanguage((w) => w.pictureOf(done, of));
+      if (done == of) {
         _runs.remove(run);
         _finish(run.task);
       }
@@ -439,14 +469,13 @@ class StintCrew extends ChangeNotifier {
   void _novemberIsIn() {
     if (!_runs.any((run) => run.who == 'tally')) return;
     _runs.removeWhere((run) => run.who == 'tally');
-    final used = c.minutesOn('guide'), budget = c.planOf('guide').budget;
+    final used = c.minutesOn('guide'), plan = c.planOf('guide');
     _post(
       roomOf('guide'),
       Message(
         'tally',
         now,
-        'November is added up: ${_hours(used)} of ${_hours(budget)} are '
-            'used. ${_hours(budget - used)} are left until Dec 18.',
+        inEveryLanguage((w) => w.novemberIsIn(used, plan.budget, plan.end)),
         isNew: true,
       ),
     );
@@ -476,6 +505,21 @@ class StintCrew extends ChangeNotifier {
   /// Opens the chat with [members], or starts one: with a single teammate
   /// there is only one. [text], if there is any, is Maya's first message.
   Talk chatWith(List<String> members, {String text = '', String? title}) {
+    final talk = _open(members, title: title);
+    if (text.trim().isNotEmpty) unawaited(say(talk, text));
+    c.openChat(talk.id);
+    return talk;
+  }
+
+  /// Asks [agent] for one of the things it is good at, in its chat.
+  Talk askFor(Agent agent, (Wish, TeamText) thing) {
+    final talk = _open([agent.id]);
+    unawaited(_tell(talk, thing.$2, agent: agent.id, wish: thing.$1));
+    c.openChat(talk.id);
+    return talk;
+  }
+
+  Talk _open(List<String> members, {String? title}) {
     var talk = members.length == 1 ? chatOf(members.single) : null;
     if (talk == null) {
       talk = Talk(
@@ -485,8 +529,6 @@ class StintCrew extends ChangeNotifier {
       );
       chats.insert(0, talk);
     }
-    if (text.trim().isNotEmpty) unawaited(say(talk, text));
-    c.openChat(talk.id);
     return talk;
   }
 
@@ -507,7 +549,7 @@ class StintCrew extends ChangeNotifier {
   // Tasks.
 
   final _stages = <String, Stage>{};
-  final _doing = <String, String>{};
+  final _doing = <String, TeamText>{};
   final _backAt = <String, DateTime>{};
 
   // The question in a talk a task waits for.
@@ -529,7 +571,10 @@ class StintCrew extends ChangeNotifier {
 
   /// What an agent is at with [task], or asks about it; null when there is
   /// nothing to say.
-  String? doingOf(String task) => _doing[task];
+  String? doingOf(String task) => switch (_doing[task]) {
+    final doing? => c.words.text(doing),
+    null => null,
+  };
 
   /// The question [task] waits for in a talk; null when there is none.
   CardNeed? questionOf(String task) {
@@ -614,11 +659,7 @@ class StintCrew extends ChangeNotifier {
     if (!mine()) return;
     _stages[task.id] = Stage.working;
     _busy.add(who);
-    for (final step in const [
-      'Reading the task',
-      'Writing the message',
-      'Checking it',
-    ]) {
+    for (final step in _taskSteps) {
       _doing[task.id] = step;
       _changed();
       await _wait(1900);
@@ -639,10 +680,15 @@ class StintCrew extends ChangeNotifier {
   Outcome outcomeOf(Task task) =>
       _outcomes[task.id] ??
       (
-        ask: 'Have a look?',
-        words: 'A first version is in the project’s files.',
-        button: 'Done',
-        done: c.words.text(task.title),
+        ask: inEveryLanguage((w) => w.haveALook),
+        words: const (
+          'A first version is in the project’s files.',
+          'النسخة الأولى في ملفات المشروع.',
+          '初稿在项目的文件里。',
+          'Hay una primera versión en los archivos del proyecto.',
+        ),
+        button: const ('Done', 'تم', '完成', 'Hecho'),
+        done: task.title,
       );
 
   /// Maya agrees with what an agent came back with.
@@ -661,7 +707,7 @@ class StintCrew extends ChangeNotifier {
 
   // Agents.
 
-  late final Map<String, List<(String, Rule)>> rules = _seedRules();
+  late final Map<String, List<(TeamText, Rule)>> rules = _seedRules();
   late final Map<String, List<Routine>> routines = _seedRoutines();
 
   void setRule(String agent, int i, Rule rule) {
@@ -815,7 +861,9 @@ class StintCrew extends ChangeNotifier {
         Message(
           'maya',
           now,
-          brief.trim().isEmpty ? 'This is the room for ${name.trim()}.' : brief,
+          brief.trim().isEmpty
+              ? inEveryLanguage((w) => w.roomFor(name.trim()))
+              : TranslatedText.asEntered(brief.trim()),
         ),
       ],
     );
@@ -842,36 +890,13 @@ class StintCrew extends ChangeNotifier {
   static Future<void> _wait(int ms) =>
       Future<void>.delayed(Duration(milliseconds: ms));
 
-  /// A time as a talk writes it: "9:12" today, "Thu 16:20" this week, else
-  /// "Nov 13".
-  String stamp(DateTime at) {
-    final time = '${at.hour}:${at.minute.toString().padLeft(2, '0')}';
-    final day = calendarDay(at);
-    if (day == studyToday) return time;
-    if (studyToday.difference(day).inDays < 6) {
-      return '${_weekdays[at.weekday - 1]} $time';
-    }
-    return dayOf(at);
-  }
-
-  /// "Nov 13".
-  static String dayOf(DateTime at) => '${_months[at.month - 1]} ${at.day}';
-
-  /// "Mon", or "Mon, Nov 23" for a day that isn't in this week or the next.
-  static String weekdayOf(DateTime at) => _weekdays[at.weekday - 1];
-
-  static const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  static const _months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
+  /// When a message came, as a talk writes it.
+  String stamp(DateTime at) => c.words.talkStamp(at, studyToday);
 
   final _asked = <String>{};
   final _entryProjects = ['guide', 'studio'];
   int? _cover;
-  String _reminder =
-      'Hi Sam, a small reminder: the walking route is due today. Can you '
-      'send me your version by 3?';
 
-  String _hours(int minutes) => c.words.duration(minutes);
+  // The reminder to Sam, once Maya changed or sent it.
+  String? _reminder;
 }

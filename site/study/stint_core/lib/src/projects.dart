@@ -179,7 +179,7 @@ extension StintProjectFacts on StintController {
 
   /// What [person] does in the studio.
   String roleOf(String person) => switch (agentOf(person)) {
-    final agent? => agent.job,
+    final agent? => words.text(agent.job),
     null => words.text(teamRoles[person]!),
   };
 

@@ -11,7 +11,7 @@ class _SideList extends StatelessWidget {
     final t = context.frostedTheme;
     final needs = crew.needs.length;
     Widget place(Place place, {int count = 0, String? counted}) => _SideRow(
-      label: w.place(place),
+      label: w.nameOf(place),
       lead: Icon(_placeIcons[place]),
       selected: c.place == place,
       count: count,
@@ -65,7 +65,7 @@ class _SideList extends StatelessWidget {
                       size: FrostedButtonSize.small,
                       icon: const Icon(LucideIcons.plus),
                       onPressed: () => host.startNew(anchor),
-                      child: const Text('New'),
+                      child: Text(w.startNew),
                     ),
                   ),
                 ],
@@ -77,7 +77,7 @@ class _SideList extends StatelessWidget {
             child: KeyedSubtree(
               key: host.commandSpot,
               child: FrostedSearchLink(
-                hintText: 'Search or ask',
+                hintText: w.searchOrAsk,
                 onPressed: host.commands,
               ),
             ),
@@ -92,11 +92,11 @@ class _SideList extends StatelessWidget {
                   place(
                     Place.today,
                     count: needs,
-                    counted: needs == 1 ? '1 question' : '$needs questions',
+                    counted: w.questionCount(needs),
                   ),
                   place(Place.tasks),
                   place(Place.time),
-                  heading(w.projects, 'New project', host.newProject),
+                  heading(w.projects, w.newProject, host.newProject),
                   for (final project in c.projects)
                     _SideRow(
                       label: c.projectName(project.id),
@@ -109,13 +109,13 @@ class _SideList extends StatelessWidget {
                       onPressed: () => host.openRoom(project.id),
                     ),
                   _SideRow(
-                    label: 'All projects',
+                    label: w.allProjects,
                     lead: const Icon(LucideIcons.layoutGrid),
                     selected:
                         c.place == Place.projects && c.openedProject == null,
                     onPressed: () => host.go(Place.projects),
                   ),
-                  heading(w.place(Place.chats), 'New chat', host.newChat),
+                  heading(w.nameOf(Place.chats), w.newChat, host.newChat),
                   FrostedAnimatedRows<Talk>(
                     items: crew.chats,
                     keyOf: (talk) => talk.id,
@@ -124,7 +124,7 @@ class _SideList extends StatelessWidget {
                   if (c.place == Place.chats &&
                       (c.openedChat == null || c.openedChat == 'new'))
                     _SideRow(
-                      label: 'New chat',
+                      label: w.newChat,
                       lead: const Icon(LucideIcons.squarePen),
                       selected: true,
                       onPressed: host.newChat,
@@ -225,8 +225,8 @@ class _SideRow extends StatelessWidget {
         semanticLabel: [
           spoken ?? label,
           if (count > 0) ?counted,
-          if (marked) _stateWords(state!),
-        ].join(', '),
+          if (marked) context.words.agentState(state!),
+        ].join(context.words.listSeparator),
         // Drawn at once, and the chosen one the same under the pointer: a
         // white face easing into a clear dark one passes through grey.
         builder: (context, states, _) => FrostedFocusRing(
@@ -294,13 +294,13 @@ extension _StartsNew on _WorkspaceState {
   Future<void> startNew(BuildContext anchor) async {
     final chosen = await FrostedMenu.show<int>(
       anchor,
-      semanticLabel: 'New',
+      semanticLabel: w.startNew,
       items: [
-        for (final (i, (icon, label)) in const [
-          (LucideIcons.messageSquare, 'Chat'),
-          (LucideIcons.folderPlus, 'Project'),
-          (LucideIcons.listChecks, 'Task'),
-          (LucideIcons.clock3, 'Time entry'),
+        for (final (i, (icon, label)) in [
+          (LucideIcons.messageSquare, w.aChat),
+          (LucideIcons.folderPlus, w.aProject),
+          (LucideIcons.listChecks, w.aTask),
+          (LucideIcons.clock3, w.anEntry),
         ].indexed)
           FrostedMenuItem(i, Text(label), leading: Icon(icon)),
       ],
@@ -332,11 +332,11 @@ extension _StartsNew on _WorkspaceState {
   Future<void> newProject() async {
     final id = await FrostedSheet.show<String>(
       context,
-      title: 'New project',
+      title: w.newProject,
       builder: (_) => [_ProjectForm(c.crew)],
     );
     if (mounted && id != null) {
-      FrostedToast.show(context, Text('${c.projectName(id)} is set up'));
+      FrostedToast.show(context, Text(w.projectReady(c.projectName(id))));
     }
   }
 
@@ -413,11 +413,12 @@ class _ProjectFormState extends State<_ProjectForm> {
   /// The hues the studio's own projects leave free, one for each new one.
   late final hue = 3 + (c.projects.length - projects.length) % 5;
 
-  String? get _nameError => name.trim().isEmpty ? 'Give it a name' : null;
+  String? get _nameError =>
+      name.trim().isEmpty ? c.words.projectNameMissing : null;
   String? get _budgetError => hours == null ? c.words.budgetError : null;
   String? get _clientError => otherClient
-      ? (newClient.trim().isEmpty ? 'Whom is it for?' : null)
-      : (client == null ? 'Choose whom it is for' : null);
+      ? (newClient.trim().isEmpty ? c.words.newClientMissing : null)
+      : (client == null ? c.words.clientMissing : null);
 
   void _save() {
     if (_budgetError != null) {
@@ -472,21 +473,21 @@ class _ProjectFormState extends State<_ProjectForm> {
       children: [
         if (isNew) ...[
           FrostedTextField(
-            labelText: 'Name',
-            hintText: 'River walk leaflet',
+            labelText: w.name,
+            hintText: w.projectNameHint,
             autofocus: true,
             errorText: sent ? _nameError : null,
             onChanged: (v) => setState(() => name = v),
           ),
           FrostedSelect<String>(
-            labelText: 'Client',
-            hintText: 'Choose',
+            labelText: w.client,
+            hintText: w.choose,
             value: otherClient ? other : client,
             errorText: sent && !otherClient ? _clientError : null,
             options: [
               for (final own in c.clients)
                 FrostedSelectOption(own.id, Text(c.clientName(own.id))),
-              const FrostedSelectOption(other, Text('New client')),
+              FrostedSelectOption(other, Text(w.newClient)),
             ],
             onChanged: (v) => setState(() {
               otherClient = v == other;
@@ -495,7 +496,7 @@ class _ProjectFormState extends State<_ProjectForm> {
           ),
           if (otherClient)
             FrostedTextField(
-              labelText: 'New client’s name',
+              labelText: w.newClientName,
               errorText: sent ? _clientError : null,
               onChanged: (v) => setState(() => newClient = v),
             ),
@@ -517,8 +518,8 @@ class _ProjectFormState extends State<_ProjectForm> {
           onChanged: (_) => setState(() {}),
         ),
         FrostedMultiSelect<String>(
-          labelText: 'Who is on it',
-          hintText: 'Add a person or an agent',
+          labelText: w.whoIsOnIt,
+          hintText: w.whoIsOnItHint,
           options: [
             for (final person in team) person.id,
             for (final agent in agents) agent.id,
@@ -532,7 +533,7 @@ class _ProjectFormState extends State<_ProjectForm> {
           child: FrostedTextArea(
             labelText: w.brief,
             controller: briefText,
-            hintText: 'What it is about, in a few sentences',
+            hintText: w.briefHint,
             minLines: 2,
             maxLines: 5,
             onChanged: (v) => brief = v,
@@ -540,14 +541,14 @@ class _ProjectFormState extends State<_ProjectForm> {
         ),
         if (isNew)
           FrostedSwitchRow(
-            label: Text('Let ${crew.shortName('pin')} draft a plan'),
-            note: const Text('Five first tasks, for you to keep or change'),
+            label: Text(w.letDraft(crew.shortName('pin'))),
+            note: Text(w.letDraftHelp),
             value: plan,
             onChanged: (v) => setState(() => plan = v),
           ),
         _Actions([
           (w.cancel, () => Navigator.pop(context)),
-          isNew ? ('Create project', _create) : (w.save, _save),
+          isNew ? (w.createProject, _create) : (w.save, _save),
         ], primaryLast: true),
       ],
     );

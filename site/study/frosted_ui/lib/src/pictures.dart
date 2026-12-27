@@ -1,20 +1,20 @@
 part of '../stint_frosted.dart';
 
 /// Noor's three plates, painted here: the study brings no pictures.
-final _plates = [
-  for (final (i, title) in const [
-    'Plate 7, reeds',
-    'Plate 8, footbridge',
-    'Plate 9, heron',
-  ].indexed)
+List<RawViewerImage> _platesIn(StintWords w) => _painted[w.language] ??= [
+  for (final (i, name) in plateNames.indexed)
     RawViewerImage.builder(
       (context) =>
           CustomPaint(painter: _Plate(i), child: const SizedBox.expand()),
       size: const Size(1600, 1200),
-      title: title,
-      caption: 'Noor Haddad, ink and wash',
+      title: w.text(name),
+      caption: [
+        w.text(team.firstWhere((p) => p.id == 'noor').name),
+        w.inkAndWash,
+      ].join(w.listSeparator),
     ),
 ];
+final _painted = <StintLanguage, List<RawViewerImage>>{};
 
 class _Plate extends CustomPainter {
   const _Plate(this.n);

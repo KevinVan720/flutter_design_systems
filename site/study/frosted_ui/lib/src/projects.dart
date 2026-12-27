@@ -41,16 +41,12 @@ extension _Projects on _WorkspaceState {
       ),
       actions: [
         if (context.isPhone)
-          _IconAct(
-            icon: LucideIcons.plus,
-            label: 'New project',
-            act: newProject,
-          )
+          _IconAct(icon: LucideIcons.plus, label: w.newProject, act: newProject)
         else
           FrostedButton.glass(
             icon: const Icon(LucideIcons.plus),
             onPressed: newProject,
-            child: const Text('New project'),
+            child: Text(w.newProject),
           ),
         if (!beside) command,
       ],
@@ -149,8 +145,8 @@ class _ProjectCard extends StatelessWidget {
       semanticLabel: [
         c.projectName(id),
         w.stageName(plan.stage),
-        if (needs > 0) '$needs waiting for you',
-      ].join(', '),
+        if (needs > 0) w.waitingForYou(needs),
+      ].join(w.listSeparator),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
@@ -168,13 +164,12 @@ class _ProjectCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (needs > 0)
-                FrostedBadge(needs, label: '$needs waiting for you'),
+              if (needs > 0) FrostedBadge(needs, label: w.waitingForYou(needs)),
             ],
           ),
           _Facts([
             w.stageName(plan.stage),
-            'until ${StintCrew.dayOf(plan.end)}',
+            w.untilDay(plan.end),
             w.openTaskCount(c.openTasksIn(id)),
           ]),
           Column(
@@ -228,7 +223,7 @@ class _ProjectRow extends StatelessWidget {
       meta: Text(
         w.metaLine([
           if (plan.delivered)
-            StintCrew.dayOf(plan.end)
+            w.shortDate(plan.end)
           else
             w.stageName(plan.stage),
           w.usedOfBudget(c.minutesOn(id), plan.budget),
@@ -253,7 +248,7 @@ class _TeamList extends StatelessWidget {
     final cards =
         MediaQuery.sizeOf(context).width >= 900 && !largeText(context);
     final people = FrostedListSection(
-      title: const Text('People'),
+      title: Text(w.people),
       hairlines: true,
       rows: [
         for (final person in team)
@@ -277,7 +272,7 @@ class _TeamList extends StatelessWidget {
       ],
     );
     final helpers = FrostedListSection(
-      title: const Text('Agents'),
+      title: Text(w.agentsTitle),
       hairlines: true,
       rows: [
         for (final agent in agents)
@@ -286,7 +281,10 @@ class _TeamList extends StatelessWidget {
             title: Text(agent.name),
             meta: Text(
               [
-                w.metaLine([agent.job, w.weekHours(crew.weekOf(agent.id))]),
+                w.metaLine([
+                  c.roleOf(agent.id),
+                  w.weekHours(crew.weekOf(agent.id)),
+                ]),
                 switch (crew.atWork
                     .where((run) => run.who == agent.id)
                     .firstOrNull) {
@@ -295,7 +293,7 @@ class _TeamList extends StatelessWidget {
                       c.data.tasks.firstWhere((t) => t.id == run.task).title,
                     ),
                   ),
-                  null => _stateWords(crew.stateOf(agent.id)),
+                  null => w.agentState(crew.stateOf(agent.id)),
                 },
               ].join('\n'),
               maxLines: 3,

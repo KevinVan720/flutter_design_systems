@@ -42,7 +42,7 @@ extension _Today on _WorkspaceState {
                   KeyedSubtree(
                     key: commandSpot,
                     child: FrostedSearchLink(
-                      hintText: 'Search or ask',
+                      hintText: w.searchOrAsk,
                       onPressed: commands,
                     ),
                   ),
@@ -63,14 +63,14 @@ extension _Today on _WorkspaceState {
           },
         ),
       ),
-      caption: '${w.today}${_dot(w)}${w.shortDate(studyToday)}',
+      caption: '${w.today}${w.dot}${w.shortDate(studyToday)}',
       actions: [
         // A phone's bar has no place for New and for Settings.
         if (phone) ...[
           Builder(
             builder: (anchor) => _IconAct(
               icon: LucideIcons.plus,
-              label: 'New',
+              label: w.startNew,
               act: () => startNew(anchor),
             ),
           ),
@@ -685,7 +685,7 @@ class _Line extends StatelessWidget {
       onPressed: onPressed,
       role: checked == null ? FrostedPressRole.link : FrostedPressRole.control,
       checked: checked,
-      semanticLabel: [title, ?meta, ?spoken].join(', '),
+      semanticLabel: [title, ?meta, ?spoken].join(context.words.listSeparator),
       // In a list the fill is the row's own pane, corner for corner.
       radius: reach == null ? FrostedCorners.r10 : FrostedCorners.r12,
       ringInsets: reach == null
@@ -752,10 +752,6 @@ class _Well extends StatelessWidget {
   );
 }
 
-/// The mark between two facts on one line: a middle dot, or in Arabic the
-/// comma, as a dot beside Arabic figures reads as a zero.
-String _dot(StintWords w) => w.arabic ? '، ' : ' · ';
-
 /// Hands a [StintPair] its key's least width with the words whole: the
 /// word and glyph and the face's floor either side, the inset spilled (a
 /// [FrostedButton]'s least intrinsic width), so the pair sets the keys side
@@ -779,9 +775,9 @@ class _NeedsYou extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final needs = context.crew.needs;
+    final needs = context.crew.needs, w = context.words;
     return _Section(
-      title: 'Needs you',
+      title: w.needsYou,
       trailing: needs.isEmpty
           ? null
           : FrostedCounter.number(
@@ -803,9 +799,9 @@ class _NeedsYou extends StatelessWidget {
             ),
           ),
           if (needs.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 10),
-              child: _Settled('Nothing needs you right now'),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: _Settled(w.nothingNeedsYou),
             ),
         ],
       ),
@@ -814,22 +810,10 @@ class _NeedsYou extends StatelessWidget {
 }
 
 /// What an agent asks, in its words or by the task it came back with.
-String _askOf(BuildContext context, Need need) {
-  final c = context.crew.c;
-  return switch (need) {
-    TaskNeed(:final task) => c.words.text(task.title),
-    CardNeed(:final message) => switch (message.card!) {
-      CardKind.names => 'Keep three new plant names?',
-      CardKind.print => 'Send the guide to the printer?',
-      CardKind.intro => 'Keep the shorter introduction?',
-      CardKind.brief => 'Keep the shorter brief?',
-      CardKind.plan => 'Add these tasks?',
-      CardKind.entries => 'Two entries without a project',
-      CardKind.reminder => 'Send this reminder?',
-      _ => 'Have a look?',
-    },
-  };
-}
+String _askOf(StintWords w, Need need) => switch (need) {
+  TaskNeed(:final task) => w.text(task.title),
+  CardNeed(:final message) => w.questionOn(message.card!),
+};
 
 class _NeedRow extends StatelessWidget {
   const _NeedRow(this.need, {required this.first, required this.last});
@@ -838,7 +822,8 @@ class _NeedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew, need = this.need, phone = context.isPhone;
+    final crew = context.crew, w = context.words;
+    final need = this.need, phone = context.isPhone;
     final talk = switch (need) {
       CardNeed(:final talk) => talk,
       TaskNeed(:final task) => crew.roomOf(task.project),
@@ -862,10 +847,7 @@ class _NeedRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 1,
                       children: [
-                        Text(
-                          _askOf(context, need),
-                          style: context.type.titleMedium,
-                        ),
+                        Text(_askOf(w, need), style: context.type.titleMedium),
                         _Facts([
                           crew.shortName(need.agent),
                           // A chat is called by the agent's own name.
@@ -876,11 +858,11 @@ class _NeedRow extends StatelessWidget {
                     ),
                   ),
                   FrostedTooltip(
-                    message: 'Open the talk',
+                    message: w.openTheTalk,
                     child: FrostedIconButton(
                       const Icon(LucideIcons.messagesSquare),
                       size: FrostedIconButtonSize.small,
-                      semanticLabel: 'Open the talk in ${crew.titleOf(talk)}',
+                      semanticLabel: w.openTheTalkIn(crew.titleOf(talk)),
                       onPressed: () => switch (talk.project) {
                         final project? => context.host.openRoom(project),
                         null => context.host.openTalk(talk.id),
@@ -918,25 +900,26 @@ class _NeedBody extends StatelessWidget {
     CardNeed(:final message) => _MessageCard(message, bare: true),
     TaskNeed(:final task) => Builder(
       builder: (context) {
-        final crew = context.crew, outcome = crew.outcomeOf(task);
+        final crew = context.crew, w = context.words;
+        final outcome = crew.outcomeOf(task);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 12,
           children: [
-            Text(outcome.words, style: context.type.bodyLarge),
+            Text(w.text(outcome.words), style: context.type.bodyLarge),
             FrostedButton(
               size: FrostedButtonSize.small,
               onPressed: () {
                 crew.accept(task);
                 FrostedToast.show(
                   context,
-                  Text(outcome.done),
-                  actionLabel: Text(crew.c.words.undo),
+                  Text(w.text(outcome.done)),
+                  actionLabel: Text(w.undo),
                   onAction: () => crew.reopen(task),
                 );
                 onDone?.call();
               },
-              child: Text(outcome.button),
+              child: Text(w.text(outcome.button)),
             ),
           ],
         );
@@ -954,7 +937,7 @@ class _AtWorkNow extends StatelessWidget {
   Widget build(BuildContext context) {
     final crew = context.crew, c = crew.c, w = c.words, now = crew.atWork;
     return _Section(
-      title: 'At work now',
+      title: w.atWorkNow,
       child: FrostedAnimatedRows<AtWork>(
         items: now,
         keyOf: (n) => n.who,
@@ -970,9 +953,13 @@ class _AtWorkNow extends StatelessWidget {
               ),
               ringInside: true,
               role: FrostedPressRole.link,
-              semanticLabel:
-                  '${c.personName(n.who)}: ${w.text(task.title)}, '
-                  '${c.projectName(task.project)}',
+              semanticLabel: w.said(
+                c.personName(n.who),
+                [
+                  w.text(task.title),
+                  c.projectName(task.project),
+                ].join(w.listSeparator),
+              ),
               onPressed: () => context.host.open(task),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -988,7 +975,7 @@ class _AtWorkNow extends StatelessWidget {
                         _Facts([
                           crew.shortName(n.who),
                           c.projectName(task.project),
-                          if (n.of case final of?) '${n.done} of $of',
+                          if (n.of case final of?) w.countOf(n.done!, of),
                         ]),
                         if (n.of case final of?)
                           Padding(

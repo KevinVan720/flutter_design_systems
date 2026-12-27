@@ -656,14 +656,9 @@ class StintWords {
   String get preferences =>
       _w('Preferences', 'التفضيلات', '偏好设置', 'Preferencias');
 
-  String place(Place value) =>
-      [today, tasks, projects, time, chats, settings][value.index];
-
-  /// [place] where five names share a phone's width in a wide face: Arabic
-  /// drops the article, all but today's, which needs it.
-  String placeShort(Place value) => arabic
-      ? ['اليوم', 'مهام', 'مشاريع', 'وقت', 'محادثات', 'ضبط'][value.index]
-      : place(value);
+  /// What [place] is called.
+  String nameOf(Place place) =>
+      [today, tasks, projects, time, chats, settings][place.index];
   String priorityName(Priority p) => [low, normal, high][p.index];
   String labelName(Label l) => [planning, review, fieldwork][l.index];
 
@@ -672,8 +667,8 @@ class StintWords {
   String statusName(TaskStatus s) =>
       [all, open, _w('Done', 'مكتملة', '已完成', 'Completadas')][s.index];
   String sortName(TaskSort s) => [due, priority, title][s.index];
-  String layoutName(TaskLayout l) =>
-      [_w('Board', 'اللوحة', '看板', 'Tablero'), list][l.index];
+  String arrangementName(Arrangement a) =>
+      [_w('Board', 'لوحة', '看板', 'Tablero'), list][a.index];
   String appearanceName(Appearance a) => [system, light, dark][a.index];
 
   /// [value] in the language's digits: Arabic-Indic in Arabic, and a decimal
@@ -1277,11 +1272,15 @@ class StintWords {
   String get takeTour =>
       _w('Take the tour', 'بدء الجولة', '开始导览', 'Hacer el recorrido');
 
+  /// What waits for the reader's answer: Today's first card and the board's
+  /// column.
+  String get needsYou => _w('Needs you', 'بانتظار ردّك', '等你答复', 'Te necesita');
+
   /// The tour's steps over Today, a title and a line each: what waits for an
   /// answer, the timer, the day's plan and the search.
-  List<(String, String)> get tour => [
+  List<(String, String)> get tourSteps => [
     (
-      _w('Needs you', 'بانتظار ردّك', '等你答复', 'Te necesita'),
+      needsYou,
       _w(
         'What an agent can’t settle by itself waits here. Answer it on the spot, or open the talk it comes from.',
         'هنا ينتظر ما لا يستطيع الوكيل حسمه وحده. أجب مباشرة أو افتح المحادثة التي جاء منها.',

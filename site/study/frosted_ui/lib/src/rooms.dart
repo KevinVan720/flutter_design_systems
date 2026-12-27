@@ -61,7 +61,7 @@ class _TalkHead extends StatelessWidget {
                 if (onBack != null)
                   _IconAct(
                     icon: LucideIcons.chevronLeftDir,
-                    label: context.crew.c.words.back,
+                    label: context.words.back,
                     act: onBack,
                   ),
                 if (!phone) mark,
@@ -134,15 +134,15 @@ class _RoomPageState extends State<_RoomPage> {
               tabs: [
                 for (final view in views)
                   Text(switch (view) {
-                    _RoomTab.talk => 'Talk',
+                    _RoomTab.talk => w.talk,
                     _RoomTab.tasks => w.tasks,
-                    _RoomTab.files => 'Files',
-                    _RoomTab.about => 'About',
+                    _RoomTab.files => w.files,
+                    _RoomTab.about => w.aboutIt,
                   }),
               ],
               badges: {
                 if (needs > 0 && tab != _RoomTab.tasks && !context.isPhone)
-                  1: FrostedBadge(needs, label: '$needs waiting for you'),
+                  1: FrostedBadge(needs, label: w.waitingForYou(needs)),
               },
             ),
           ),
@@ -225,15 +225,15 @@ class _RoomFacts extends StatelessWidget {
               Expanded(
                 child: Semantics(
                   header: true,
-                  child: Text('About', style: context.type.titleMedium),
+                  child: Text(w.aboutIt, style: context.type.titleMedium),
                 ),
               ),
               FrostedTooltip(
-                message: 'Edit project',
+                message: w.editProject,
                 child: FrostedIconButton(
                   const Icon(LucideIcons.pencil),
                   size: FrostedIconButtonSize.small,
-                  semanticLabel: 'Edit project',
+                  semanticLabel: w.editProject,
                   onPressed: () => context.host.editProject(project),
                 ),
               ),
@@ -241,7 +241,7 @@ class _RoomFacts extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            brief.isEmpty ? 'No brief yet.' : brief,
+            brief.isEmpty ? w.noBriefYet : brief,
             style: context.type.bodySmall,
             maxLines: whole ? null : 6,
             overflow: whole ? null : TextOverflow.ellipsis,
@@ -253,9 +253,7 @@ class _RoomFacts extends StatelessWidget {
             name: Text(w.stageName(plan.stage)),
           ),
           const SizedBox(height: 6),
-          _Facts([
-            '${StintCrew.dayOf(plan.start)} – ${StintCrew.dayOf(plan.end)}',
-          ]),
+          _Facts([w.daySpan(plan.start, plan.end)]),
           if (next != null) ...[
             const SizedBox(height: 12),
             Align(
@@ -270,26 +268,19 @@ class _RoomFacts extends StatelessWidget {
           const SizedBox(height: 18),
           const _Hairline(),
           const SizedBox(height: 16),
-          Text('Hours', style: context.type.titleMedium),
+          Text(w.hoursSeries, style: context.type.titleMedium),
           const SizedBox(height: 10),
           _HoursOf(project, people: true),
           if (helped > 0)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: _Facts([
-                'The agents worked ${w.duration(helped)} on it this week. '
-                    'That isn’t in the budget.',
-              ]),
+              child: _Facts([w.agentsHelped(helped)]),
             ),
           if (until != null && !plan.delivered)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                short
-                    ? 'At this pace the budget runs out on '
-                          '${StintCrew.dayOf(until)}, before the end.'
-                    : 'At this pace the budget lasts until '
-                          '${StintCrew.dayOf(until)}.',
+                w.budgetUntil(until, short: short),
                 style: context.quietStyle.copyWith(
                   color: short ? context.ink.danger : null,
                 ),
@@ -356,7 +347,7 @@ class _RoomTasks extends StatelessWidget {
           for (final MapEntry(key: stage, value: of) in tasks.entries)
             if (of.isNotEmpty)
               FrostedListSection(
-                title: Text(_stageName(stage)),
+                title: Text(w.taskStage(stage)),
                 aside: Text(w.number(of.length)),
                 hairlines: true,
                 rows: [for (final task in of) _TaskLine(task, from: project)],
@@ -365,13 +356,6 @@ class _RoomTasks extends StatelessWidget {
     );
   }
 }
-
-String _stageName(Stage stage) => switch (stage) {
-  Stage.todo => 'To do',
-  Stage.working => 'In work',
-  Stage.needsYou => 'Needs you',
-  Stage.done => 'Done',
-};
 
 RawWorkState _workOf(Stage stage) => switch (stage) {
   Stage.todo => RawWorkState.waiting,
@@ -395,7 +379,7 @@ class _TaskLine extends StatelessWidget {
     return FrostedListTile(
       leading: FrostedWorkMark(state: _workOf(crew.stageOf(task))),
       title: Text(w.text(task.title)),
-      meta: Text(crew.doingOf(task.id) ?? StintCrew.dayOf(task.due)),
+      meta: Text(crew.doingOf(task.id) ?? w.shortDate(task.due)),
       action: _GiveTo(task),
       onPressed: () => context.host.open(task, from: from),
     );
@@ -409,13 +393,13 @@ class _GiveTo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew, c = crew.c, who = task.assignee;
+    final crew = context.crew, c = crew.c, w = c.words, who = task.assignee;
     return Builder(
       builder: (anchor) => FrostedPressable(
         onPressed: () async {
           final to = await FrostedMenu.show<String>(
             anchor,
-            semanticLabel: 'Give this task to',
+            semanticLabel: w.giveTo,
             items: [
               for (final id in [
                 for (final agent in agents) agent.id,
@@ -432,8 +416,7 @@ class _GiveTo extends StatelessWidget {
           if (to != null) await crew.give(task, to);
         },
         radius: 14,
-        semanticLabel:
-            '${c.personName(who)} does this. Give it to somebody else',
+        semanticLabel: w.whoDoesIt(c.personName(who)),
         excludeChild: true,
         child: _Face(who, size: 28),
       ),
@@ -453,16 +436,16 @@ class _RoomFiles extends StatefulWidget {
 class _RoomFilesState extends State<_RoomFiles> {
   late final files = {
     for (final file in context.host.c.crew.filesOf(widget.project))
-      '${file.folder}/${file.name}': file,
+      '${file.folder.$1}/${file.name.$1}': file,
   };
   late final folders = {for (final file in files.values) file.folder};
   late final tree = RawTreeController<String>(
-    roots: folders.toList(),
+    roots: [for (final folder in folders) folder.$1],
     childrenOf: (node) => [
       for (final MapEntry(key: path, value: file) in files.entries)
-        if (file.folder == node) path,
+        if (file.folder.$1 == node) path,
     ],
-    expanded: folders,
+    expanded: [for (final folder in folders) folder.$1],
   );
   late String? chosen = files.keys.firstOrNull;
 
@@ -474,11 +457,11 @@ class _RoomFilesState extends State<_RoomFiles> {
 
   @override
   Widget build(BuildContext context) {
-    context.crew;
+    final w = context.words;
     if (files.isEmpty) {
-      return const FrostedEmptyState(
-        title: Text('No files yet'),
-        body: Text('Files added to the project’s tasks and talk stand here.'),
+      return FrostedEmptyState(
+        title: Text(w.noAttachments),
+        body: Text(w.noFilesHelp),
       );
     }
     final wide = MediaQuery.sizeOf(context).width >= 900 && !largeText(context);
@@ -489,7 +472,7 @@ class _RoomFilesState extends State<_RoomFiles> {
         children: [
           for (final folder in folders)
             FrostedListSection(
-              title: Text(folder),
+              title: Text(w.text(folder)),
               hairlines: true,
               rows: [
                 for (final file in files.values)
@@ -500,7 +483,7 @@ class _RoomFilesState extends State<_RoomFiles> {
                         size: FrostedMarkSize.small,
                         quiet: true,
                       ),
-                      title: Text(file.name),
+                      title: Text(w.text(file.name)),
                       meta: Text(_added(context, file)),
                       opensInPlace: true,
                       onPressed: () => _open(context, file),
@@ -521,8 +504,10 @@ class _RoomFilesState extends State<_RoomFiles> {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
             child: FrostedTreeView<String>(
               controller: tree,
-              semanticLabel: 'Files',
-              labelOf: (node) => files[node]?.name ?? node,
+              semanticLabel: w.files,
+              labelOf: (node) => w.text(
+                files[node]?.name ?? folders.firstWhere((f) => f.$1 == node),
+              ),
               leadingOf: (node) => Icon(switch (files[node]) {
                 final file? => _fileIcon(file.kind),
                 null => LucideIcons.folder,
@@ -540,17 +525,18 @@ class _RoomFilesState extends State<_RoomFiles> {
 
   static String _added(BuildContext context, ProjectFile file) {
     final crew = context.crew;
-    return '${crew.shortName(file.who)} · ${crew.stamp(file.at)}';
+    return '${crew.shortName(file.who)}${crew.c.words.dot}${crew.stamp(file.at)}';
   }
 
   static void _open(BuildContext context, ProjectFile file) {
+    final w = context.host.w;
     if (_plateOf(file) case final i?) {
-      showFrostedImageViewer(context, images: _plates, initialIndex: i);
+      showFrostedImageViewer(context, images: _platesIn(w), initialIndex: i);
       return;
     }
     FrostedSheet.show<void>(
       context,
-      title: file.name,
+      title: w.text(file.name),
       builder: (_) => [_FileCard(file, bare: true)],
     );
   }
@@ -565,8 +551,7 @@ IconData _fileIcon(FileKind kind) => switch (kind) {
 
 // The painted picture a file is, if it is one of Noor's plates.
 int? _plateOf(ProjectFile file) {
-  if (file.kind != FileKind.plate) return null;
-  final at = _plates.indexWhere((plate) => plate.title == file.name);
+  final at = plateNames.indexOf(file.name);
   return at < 0 ? null : at;
 }
 
@@ -578,7 +563,7 @@ class _FileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew, plate = _plateOf(file);
+    final crew = context.crew, w = context.words, plate = _plateOf(file);
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
@@ -586,16 +571,13 @@ class _FileCard extends StatelessWidget {
         if (plate != null)
           AspectRatio(
             aspectRatio: 4 / 3,
-            child: FrostedThumbnail(images: _plates, index: plate),
+            child: FrostedThumbnail(images: _platesIn(w), index: plate),
           )
-        else if (file.name == 'Introduction')
+        else if (file.name == introductionFile)
           _Well(
             padding: const EdgeInsets.all(18),
             child: Text(
-              introduction
-                  .where((s) => s.$1 != Cut.fresh)
-                  .map((s) => s.$2)
-                  .join(),
+              introductionText(w.language),
               style: context.type.bodyMedium.copyWith(height: 1.55),
             ),
           )
@@ -615,10 +597,10 @@ class _FileCard extends StatelessWidget {
             if (!bare)
               Semantics(
                 header: true,
-                child: Text(file.name, style: context.type.titleLarge),
+                child: Text(w.text(file.name), style: context.type.titleLarge),
               ),
             _Facts([
-              'Added by ${crew.c.personName(file.who)}',
+              w.fileFrom(crew.c.personName(file.who)),
               crew.stamp(file.at),
             ]),
           ],

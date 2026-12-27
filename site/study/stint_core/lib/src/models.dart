@@ -37,7 +37,11 @@ enum TaskSort { due, priority, title }
 
 /// How Tasks shows: the board has a column for each stage, the list goes by
 /// when a task is due.
-enum TaskLayout { board, list }
+enum Arrangement { board, list }
+
+/// How Tasks shows on a wide window: until every edition has the new pages,
+/// which are arranged by [Arrangement].
+enum TaskLayout { list, table }
 
 enum Appearance { system, light, dark }
 
@@ -104,9 +108,15 @@ enum Place {
   chats,
   settings;
 
-  /// The places in a phone's bar, which five fill: Settings opens from
+  /// The places in a phone's tab bar, which five fill: Settings opens from
   /// Today there.
-  static const bar = [today, tasks, projects, chats, time];
+  static const tabs = [today, tasks, projects, chats, time];
+
+  // Until every edition has the new pages: the Assistant stood where Chats is
+  // now, and some editions had none.
+  static const assistant = chats;
+  static const bar = [today, tasks, projects, time, assistant];
+  static const withoutAssistant = [today, tasks, projects, time, settings];
 
   /// The place a phone's bar shows as chosen: Today while Settings is open.
   Place get inBar => this == settings ? today : this;

@@ -169,32 +169,32 @@ class _WorkspaceState extends State<_Workspace> {
         for (final agent in agents)
           for (final thing in agent.good)
             RawCommand(
-              label: thing,
-              group: 'Ask an agent',
-              keywords: [agent.name, agent.job],
+              label: w.text(thing.$2),
+              group: w.askAnAgent,
+              keywords: [agent.name, w.text(agent.job)],
               leading: _Face(agent.id, size: 22),
               onPressed: () async {
                 if (!await mayLeave() || !mounted) return;
                 c.navigate(Place.chats);
-                crew.chatWith([agent.id], text: thing);
+                crew.askFor(agent, thing);
               },
             ),
         for (final (icon, label, act) in [
-          (LucideIcons.messageSquare, 'New chat', newChat),
-          (LucideIcons.folderPlus, 'New project', newProject),
+          (LucideIcons.messageSquare, w.newChat, newChat),
+          (LucideIcons.folderPlus, w.newProject, newProject),
           (LucideIcons.listChecks, w.newTask, create),
           (LucideIcons.clock3, w.addEntry, addTime),
         ])
           RawCommand(
             label: label,
-            group: 'New',
+            group: w.startNew,
             leading: Icon(icon),
             onPressed: act,
           ),
-        for (final place in [...Place.bar, Place.settings])
+        for (final place in [...Place.tabs, Place.settings])
           RawCommand(
-            label: w.place(place),
-            group: 'Go to',
+            label: w.nameOf(place),
+            group: w.goTo,
             leading: Icon(_placeIcons[place]),
             onPressed: () => go(place),
           ),
@@ -210,7 +210,7 @@ class _WorkspaceState extends State<_Workspace> {
         for (final talk in crew.chats)
           RawCommand(
             label: crew.titleOf(talk),
-            group: w.place(Place.chats),
+            group: w.nameOf(Place.chats),
             leading: _TalkFace(talk, size: 22),
             onPressed: () => openTalk(talk.id),
           ),
@@ -239,7 +239,7 @@ class _WorkspaceState extends State<_Workspace> {
           onPressed: takeTour,
         ),
       ],
-      hintText: 'Search or ask',
+      hintText: w.searchOrAsk,
     );
   }
 
@@ -292,7 +292,7 @@ class _WorkspaceState extends State<_Workspace> {
           : RawNavigationMode.sidebar;
       final bar = mode == RawNavigationMode.bar,
           rail = mode == RawNavigationMode.rail;
-      final places = [...Place.bar, if (!bar) Place.settings];
+      final places = [...Place.tabs, if (!bar) Place.settings];
       final theme = glass, colors = theme.colorScheme;
       final pane = StintPane.body(
         child: switch (c.place) {
@@ -315,8 +315,8 @@ class _WorkspaceState extends State<_Workspace> {
             FrostedTourStep(
               target: spot,
               side: side,
-              title: w.tour[i].$1,
-              body: w.tour[i].$2,
+              title: w.tourSteps[i].$1,
+              body: w.tourSteps[i].$2,
             ),
         ],
         step: c.tourStep,
@@ -333,7 +333,7 @@ class _WorkspaceState extends State<_Workspace> {
               destinations: [
                 for (final p in places)
                   RawNavigationDestination(
-                    label: w.place(p),
+                    label: w.nameOf(p),
                     icon: Icon(_placeIcons[p]),
                   ),
               ],
@@ -447,7 +447,7 @@ class _WorkspaceState extends State<_Workspace> {
                                     flex:
                                         (TextPainter.computeWidth(
                                                   text: TextSpan(
-                                                    text: w.place(p),
+                                                    text: w.nameOf(p),
                                                     style: theme
                                                         .textTheme
                                                         .labelMedium
@@ -494,7 +494,7 @@ class _WorkspaceState extends State<_Workspace> {
                             builder: (anchor) => Center(
                               child: _IconAct(
                                 icon: LucideIcons.plus,
-                                label: 'New',
+                                label: w.startNew,
                                 act: () => startNew(anchor),
                               ),
                             ),

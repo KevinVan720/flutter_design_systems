@@ -21,7 +21,7 @@ extension _TaskPages on _WorkspaceState {
               builder: (_, panes) {
                 // The board takes the whole width, and a task opens over it.
                 final wide = PaneNotices.sideBySideAt(panes.maxWidth);
-                final board = c.taskLayout == TaskLayout.board;
+                final board = c.arrangement == Arrangement.board;
                 return RawListDetail<String>(
                   selectedItem: c.draft?.task.id,
                   onSelectedItemChanged: (id) {
@@ -72,7 +72,7 @@ extension _TaskPages on _WorkspaceState {
   );
   void resetFilters() {
     search.clear();
-    c.filter((f) => f.reset());
+    c.filter((f) => f.clear());
   }
 
   /// Opens a new task, once the open one may be left.
@@ -83,13 +83,13 @@ extension _TaskPages on _WorkspaceState {
   }
 
   /// The board has no room beside it: an open task closes first.
-  Future<void> show(TaskLayout layout) async {
+  Future<void> show(Arrangement arrangement) async {
     if (c.draft != null) {
       if (!await mayLeave() || !mounted) return;
       c.openTask(null);
     }
     if (c.selecting) c.toggleSelection();
-    c.showLayout(layout);
+    c.arrange(arrangement);
   }
 
   /// What stands over the tasks in both views: the views at the start, and
@@ -98,19 +98,19 @@ extension _TaskPages on _WorkspaceState {
   Widget _taskControls({required bool wide, required bool board}) {
     final views = KeyedSubtree(
       key: taskViews,
-      child: FrostedSegmentedButton<TaskLayout>(
+      child: FrostedSegmentedButton<Arrangement>(
         label: w.view,
         fill: !wide,
         segments: [
-          for (final l in TaskLayout.values)
-            FrostedButtonSegment(l, Text(w.layoutName(l))),
+          for (final a in Arrangement.values)
+            FrostedButtonSegment(a, Text(w.arrangementName(a))),
         ],
-        value: c.taskLayout,
+        value: c.arrangement,
         onChanged: show,
       ),
     );
     final field = FrostedSearchField(
-      hintText: 'Find a task',
+      hintText: w.findATask,
       labelText: w.search,
       clearLabel: w.clear,
       controller: search,
@@ -153,7 +153,7 @@ extension _TaskPages on _WorkspaceState {
         ],
       );
     }
-    if (c.filters.count == 0) return controls;
+    if (c.filters.chosen == 0) return controls;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
@@ -164,7 +164,7 @@ extension _TaskPages on _WorkspaceState {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final a in c.activeFilters)
+            for (final a in c.chosenFilters)
               FrostedChip(
                 Text(a.label),
                 onDeleted: a.clear,
@@ -211,7 +211,7 @@ extension _TaskPages on _WorkspaceState {
     crew.move(task, stage, 0, shown: crew.inStage(stage));
     FrostedToast.show(
       context,
-      Text('“${w.text(task.title)}”: ${_stageName(stage)}'),
+      Text(w.movedTo(w.text(task.title), stage)),
       actionLabel: Text(w.undo),
       onAction: () => crew.move(
         c.data.tasks.firstWhere((t) => t.id == task.id),
@@ -258,7 +258,7 @@ extension _TaskPages on _WorkspaceState {
                       for (final stage in Stage.values)
                         RawBoardColumn(
                           id: stage,
-                          label: _stageName(stage),
+                          label: w.taskStage(stage),
                           items: crew.inStage(stage),
                         ),
                     ],
@@ -291,7 +291,7 @@ extension _TaskPages on _WorkspaceState {
   /// The open tasks by when they are due.
   Widget _taskList({required bool wide}) {
     final rows = c.visible, ids = c.selected;
-    final narrowed = c.filters.active && c.data.tasks.isNotEmpty;
+    final narrowed = c.filters.narrows && c.data.tasks.isNotEmpty;
     // Sorted another way, or done, they are one list.
     final byDue =
         c.filters.sort == TaskSort.due && c.filters.status == TaskStatus.open;
@@ -348,11 +348,11 @@ extension _TaskPages on _WorkspaceState {
   }
 
   List<String> get _dueNames => [
-    'Late',
+    w.overdue,
     w.today,
-    'This week',
-    'Next week',
-    'Later',
+    w.thisWeek,
+    w.dueNextWeek,
+    w.later,
   ];
 
   Widget _record(Task task, Set<String> ids) => _RecordRow(
@@ -392,7 +392,7 @@ extension _TaskPages on _WorkspaceState {
   /// The key that opens the filters: under it on a wide window, changing the
   /// tasks as it goes; elsewhere in a sheet, changed on Apply.
   Widget _filtersKey({required bool wide, required bool board}) {
-    final set = c.filters.count;
+    final set = c.filters.chosen;
     if (!wide) {
       return FrostedBadge(
         set,
@@ -575,7 +575,7 @@ extension _TaskPages on _WorkspaceState {
         for (final stage in stages)
           FrostedMenuItem(
             -1 - stage.index,
-            Text('Move to “${_stageName(stage)}”'),
+            Text(w.moveToStage(stage)),
             leading: FrostedWorkMark(state: _workOf(stage), size: 16),
           ),
         for (final (i, act) in acts.indexed)
@@ -587,7 +587,7 @@ extension _TaskPages on _WorkspaceState {
           ),
         FrostedMenuItem(
           acts.length,
-          const Text('Select several'),
+          Text(w.selectSeveral),
           leading: const Icon(LucideIcons.listChecks),
         ),
       ],

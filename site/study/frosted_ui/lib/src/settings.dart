@@ -17,7 +17,7 @@ extension _Settings on _WorkspaceState {
   Widget settings() {
     final s = c.settings, crew = c.crew, phone = context.isPhone;
     final appearance = _Section(
-      title: 'Display',
+      title: w.display,
       child: _Lines([
         _SettingLine(
           w.appearance,
@@ -67,9 +67,9 @@ extension _Settings on _WorkspaceState {
       ]),
     );
     final notices = _Section(
-      title: 'Tell me when',
+      title: w.tellMeWhen,
       child: _Lines([
-        for (final (i, what) in _notices.indexed)
+        for (final (i, what) in w.notices.indexed)
           FrostedSwitchRow(
             label: Text(what),
             value: told.contains(i),
@@ -122,13 +122,19 @@ extension _Settings on _WorkspaceState {
       ),
     );
     final helpers = _Section(
-      title: 'What the agents may do',
+      title: w.agentsMayDo,
       child: _Lines([
         for (final agent in agents)
           FrostedListTile(
             leading: _Face(agent.id),
             title: Text(agent.name),
-            meta: Text(_allowed(crew.rules[agent.id]!), maxLines: 3),
+            meta: Text(
+              w.asksFirst([
+                for (final (what, rule) in crew.rules[agent.id]!)
+                  if (rule == Rule.ask) w.text(what),
+              ]),
+              maxLines: 3,
+            ),
             onPressed: () => showAgent(agent.id),
           ),
       ]),
@@ -139,11 +145,7 @@ extension _Settings on _WorkspaceState {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 14,
         children: [
-          Text(
-            'This is a demo. The agents follow a script, and nothing you '
-            'write leaves this page.',
-            style: context.quietStyle,
-          ),
+          Text(w.aboutDemo, style: context.quietStyle),
           FrostedButton.glass(
             size: FrostedButtonSize.small,
             icon: const Icon(LucideIcons.signpost),
@@ -189,22 +191,6 @@ extension _Settings on _WorkspaceState {
     c.navigate(Place.chats);
     c.crew.chatWith([agent]);
   }
-}
-
-const _notices = [
-  'An agent has a question',
-  'Somebody mentions me',
-  'A task I gave away is done',
-  'The day is over, with what happened in it',
-];
-
-/// What an agent asks about first: "Asks before it may: change a text".
-String _allowed(List<(String, Rule)> rules) {
-  final asks = [
-    for (final (what, rule) in rules)
-      if (rule == Rule.ask) '${what[0].toLowerCase()}${what.substring(1)}',
-  ];
-  return asks.isEmpty ? 'Never asks first' : 'Asks first to ${asks.join(', ')}';
 }
 
 /// Lines under each other with a rule between them.

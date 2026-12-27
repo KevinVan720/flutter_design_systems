@@ -60,9 +60,7 @@ extension StintReport on StintController {
   List<RawChartSeries> get estimateSeries {
     final measured = measuredTasks;
     if (measured.isEmpty) return const [];
-    final shown = this.projects.where(
-      (p) => measured.any((t) => t.project == p.id),
-    );
+    final shown = projects.where((p) => measured.any((t) => t.project == p.id));
     return [
       for (final p in shown)
         RawChartSeries(

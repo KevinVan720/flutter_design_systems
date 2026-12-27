@@ -31,7 +31,8 @@ class StintLaunch {
     this.detail = false,
     this.timeView = TimeView.timesheet,
     this.taskView = TaskView.details,
-    this.taskLayout = TaskLayout.board,
+    this.arrangement = Arrangement.board,
+    this.taskLayout = TaskLayout.list,
     this.projectView = ProjectView.projects,
     this.project,
     this.chat,
@@ -68,8 +69,8 @@ class StintLaunch {
       detail: page == 'detail' || page == 'comments',
       timeView: page == 'report' ? TimeView.report : TimeView.timesheet,
       taskView: page == 'comments' ? TaskView.comments : TaskView.details,
-      taskLayout:
-          TaskLayout.values.asNameMap()[p['layout']] ?? TaskLayout.board,
+      arrangement: p['layout'] == 'list' ? Arrangement.list : Arrangement.board,
+      taskLayout: p['layout'] == 'table' ? TaskLayout.table : TaskLayout.list,
       status: TaskStatus.values.asNameMap()[p['status']],
       appearance: switch (p['brightness'] ?? p['theme']) {
         'day' || 'light' => Appearance.light,
@@ -99,7 +100,10 @@ class StintLaunch {
   /// The view an opened task starts on.
   final TaskView taskView;
 
-  /// How Tasks shows on a wide window.
+  /// How Tasks shows at first.
+  final Arrangement arrangement;
+
+  /// The same for an edition with the earlier pages.
   final TaskLayout taskLayout;
 
   /// The view Projects opens on.
@@ -136,6 +140,7 @@ class StintLaunch {
     detail: detail,
     timeView: timeView,
     taskView: taskView,
+    arrangement: arrangement,
     taskLayout: taskLayout,
     projectView: projectView,
     project: project,
@@ -272,15 +277,19 @@ class TaskFilters {
   /// The labels to show; none shows them all.
   Set<Label> labels = const {};
 
-  /// How many of them narrow the list. Showing the open tasks is where it
-  /// starts, no filter somebody set.
-  int get count =>
+  /// How many of them somebody chose. Showing the open tasks is where the
+  /// list starts, and no choice.
+  int get chosen =>
       (status == TaskStatus.open ? 0 : 1) +
       projects.length +
       assignees.length +
       labels.length;
-  bool get active => count != 0 || search.trim().isNotEmpty;
-  void reset() {
+
+  /// Whether a filter or the search leaves tasks out.
+  bool get narrows => chosen != 0 || search.trim().isNotEmpty;
+
+  /// Back to where the list starts.
+  void clear() {
     status = TaskStatus.open;
     sort = TaskSort.due;
     projects = const {};
@@ -322,6 +331,7 @@ class StintController extends ChangeNotifier {
        place = places.contains(launch.place) ? launch.place : Place.today,
        timeView = launch.timeView,
        taskView = launch.taskView,
+       arrangement = launch.arrangement,
        taskLayout = launch.taskLayout,
        projectView = launch.projectView,
        openedProject = launch.project,
@@ -349,6 +359,9 @@ class StintController extends ChangeNotifier {
   /// table across the window that opens a task over it. A phone shows the
   /// list.
   TaskLayout taskLayout;
+
+  /// Whether Tasks shows as a board or a list.
+  Arrangement arrangement;
 
   /// Which view Projects shows: the projects by client, or the team.
   ProjectView projectView;
@@ -566,6 +579,12 @@ class StintController extends ChangeNotifier {
     if (!_disposed) _sync();
   }
 
+  /// Takes back what Maya wrote last on a task.
+  void takeBackComment(String taskId) {
+    repository.takeBackComment(taskId);
+    _sync();
+  }
+
   /// The teammates' comments on a task that Maya hasn't read: those written
   /// since she last opened its comments.
   int unread(String taskId) {
@@ -714,7 +733,9 @@ class StintController extends ChangeNotifier {
 
   /// Writes entries onto Maya's timesheet and returns their IDs.
   Set<String> enter(
-    Iterable<({DateTime date, int start, int end, String project, String note})>
+    Iterable<
+      ({DateTime date, int start, int end, String project, TeamText note})
+    >
     entries,
   ) {
     final ids = repository.enter(entries);
@@ -873,6 +894,13 @@ class StintController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Shows Tasks as a board or a list.
+  void arrange(Arrangement value) {
+    arrangement = value;
+    notifyListeners();
+  }
+
+  /// The same for an edition with the earlier pages.
   void showLayout(TaskLayout layout) {
     taskLayout = layout;
     notifyListeners();
@@ -1129,9 +1157,9 @@ typedef StintActiveFilter = ({String label, VoidCallback clear});
 
 /// The filters that are on, for the chips under the Filters key.
 extension StintActiveFilters on StintController {
-  /// Each filter that is on, in the order the Filters sheet lists them, with
-  /// how to turn it off; as many as the key's count says.
-  List<StintActiveFilter> get activeFilters {
+  /// Each filter somebody chose, in the order the Filters sheet lists them,
+  /// with how to turn it off; as many as the key's count says.
+  List<StintActiveFilter> get chosenFilters {
     final f = filters;
     return [
       if (f.status != TaskStatus.open)

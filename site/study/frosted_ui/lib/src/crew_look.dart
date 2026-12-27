@@ -20,6 +20,8 @@ extension _Crew on BuildContext {
   _WorkspaceState get host =>
       getInheritedWidgetOfExactType<_CrewScope>()!.workspace.currentState!;
 
+  StintWords get words => crew.c.words;
+
   FrostedTextTheme get type => frostedTheme.textTheme;
   FrostedColorScheme get ink => frostedTheme.colorScheme;
   bool get isPhone => MediaQuery.sizeOf(this).width < 600;
@@ -57,15 +59,15 @@ FrostedHue _hueOf(BuildContext context, String who) =>
     context.frostedTheme.hue(_hues[who] ?? 4);
 
 /// The signs a new project can have.
-const _projectSigns = <(IconData, String)>[
-  (LucideIcons.leaf, 'Leaf'),
-  (LucideIcons.map, 'Map'),
-  (LucideIcons.camera, 'Camera'),
-  (LucideIcons.palette, 'Palette'),
-  (LucideIcons.bird, 'Bird'),
-  (LucideIcons.trees, 'Trees'),
-  (LucideIcons.megaphone, 'Megaphone'),
-  (LucideIcons.store, 'Shop'),
+const _projectSigns = [
+  LucideIcons.leaf,
+  LucideIcons.map,
+  LucideIcons.camera,
+  LucideIcons.palette,
+  LucideIcons.bird,
+  LucideIcons.trees,
+  LucideIcons.megaphone,
+  LucideIcons.store,
 ];
 
 /// A teammate's picture. People are round with their initials, agents a
@@ -150,7 +152,7 @@ class _TalkFace extends StatelessWidget {
 (IconData, FrostedHue) _signOf(BuildContext context, String project) {
   final crew = context.crew, t = context.frostedTheme;
   if (crew.signOf(project) case (:final sign, :final hue)?) {
-    return (_projectSigns[sign].$1, t.hue(hue));
+    return (_projectSigns[sign], t.hue(hue));
   }
   final i = everyProject.indexWhere((p) => p.id == project);
   return (_projectIcons[math.max(0, i)], t.hue(math.max(0, i)));
@@ -175,12 +177,11 @@ class _ProjectMark extends StatelessWidget {
 
 /// Words with the teammates named in them set apart.
 InlineSpan _spoken(BuildContext context, String text, TextStyle style) {
-  final crew = context.crew;
+  // A name counts in each language: what was typed stays as it was.
   final ids = {
-    for (final p in team) ...{
-      p.name.$1.split(' ').first: p.id,
-      crew.shortName(p.id): p.id,
-    },
+    for (final p in team)
+      for (final language in StintLanguage.values)
+        StintWords(language).firstName(p.name.inLanguage(language)): p.id,
     for (final a in agents) a.name: a.id,
   };
   final names = RegExp('@(${ids.keys.map(RegExp.escape).join('|')})');
@@ -216,7 +217,7 @@ class _Facts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-    facts.where((f) => f.isNotEmpty).join(' · '),
+    facts.where((f) => f.isNotEmpty).join(context.words.dot),
     maxLines: maxLines,
     overflow: maxLines == null ? null : TextOverflow.ellipsis,
     style: context.quietStyle,
@@ -306,13 +307,25 @@ class _PickOne<T> extends StatelessWidget {
   );
 }
 
-/// The way an agent's state reads: beside its mark, and aloud.
-String _stateWords(RawWorkState state) => switch (state) {
-  RawWorkState.working => 'Working',
-  RawWorkState.needsYou => 'Has a question',
-  RawWorkState.paused => 'Paused',
-  _ => 'Free',
-};
-
-/// Whole hours, as the talks and the cards write them.
-String _hoursOf(int minutes) => '${(minutes / 60).round()}h';
+/// How wide the widest of [words] is in [style], but no less than [least] at
+/// the reader's text size: the width of a column of days or hours. [gap] is
+/// the room after it.
+double _widest(
+  BuildContext context,
+  Iterable<String> words,
+  TextStyle style, {
+  required double least,
+  double gap = 0,
+}) {
+  final scaler = MediaQuery.textScalerOf(context);
+  return [
+    scaler.scale(least),
+    for (final word in words)
+      TextPainter.computeWidth(
+            text: TextSpan(text: word, style: style),
+            textDirection: Directionality.of(context),
+            textScaler: scaler,
+          ).ceilToDouble() +
+          gap,
+  ].reduce(math.max);
+}
