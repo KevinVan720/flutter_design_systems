@@ -133,6 +133,10 @@ class OneActionSheet extends StatelessWidget {
                             title: Text(action.label),
                             onTap: action.onPressed,
                             style: OneStyle(
+                              // At the title's edge.
+                              padding: const WidgetStatePropertyAll(
+                                EdgeInsets.symmetric(horizontal: 24),
+                              ),
                               foregroundColor: action.isDestructiveAction
                                   ? WidgetStatePropertyAll(c.danger)
                                   : null,

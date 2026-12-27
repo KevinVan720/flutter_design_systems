@@ -117,7 +117,8 @@ class OneCommandPalette extends StatelessWidget {
           lift: OneLift.high,
         ),
         child: Padding(
-          padding: part.padding(const EdgeInsets.all(12)),
+          // The rows go from side to side.
+          padding: part.padding(const EdgeInsets.symmetric(vertical: 12)),
           child: RawCommandPalette(
             commands: raws,
             autofocus: true,
@@ -125,18 +126,21 @@ class OneCommandPalette extends StatelessWidget {
             onSelected: chosen == null
                 ? null
                 : (raw) => chosen(commands[raws.indexOf(raw)]),
-            fieldBuilder: (context, field) => OneTextField(
-              controller: field.controller,
-              focusNode: field.focusNode,
-              style: part.feel.asStyle(),
-              hintText:
-                  hintText ??
-                  RawWidgetsLocalizations.of(context).searchFieldLabel,
-              leading: const OneIcon(OneIcons.search),
-              onSubmitted: (_) => field.submit(),
+            fieldBuilder: (context, field) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: OneTextField(
+                controller: field.controller,
+                focusNode: field.focusNode,
+                style: part.feel.asStyle(),
+                hintText:
+                    hintText ??
+                    RawWidgetsLocalizations.of(context).searchFieldLabel,
+                leading: const OneIcon(OneIcons.search),
+                onSubmitted: (_) => field.submit(),
+              ),
             ),
             groupBuilder: (context, group) => Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 16, 14, 6),
+              padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 24, 6),
               child: Text(
                 group,
                 style: theme.textTheme.caption.copyWith(color: c.inkMuted),
@@ -144,11 +148,7 @@ class OneCommandPalette extends StatelessWidget {
             ),
             itemBuilder: (context, command, states) => OneMenuRow(
               label: Text(command.label),
-              // The keys are in the field; the row Enter runs has its grey.
-              states: {
-                for (final state in states)
-                  state == WidgetState.focused ? WidgetState.hovered : state,
-              },
+              states: oneNextRow(states),
               leading:
                   command.leading ?? (icons ? const SizedBox(width: 20) : null),
               // A phone has no keys to press.
@@ -158,7 +158,7 @@ class OneCommandPalette extends StatelessWidget {
               style: style == null ? null : oneItemStyle(style),
             ),
             emptyBuilder: (context) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
               child: Text(
                 RawWidgetsLocalizations.of(context).noResultsLabel,
                 style: theme.textTheme.body.copyWith(color: c.inkMuted),

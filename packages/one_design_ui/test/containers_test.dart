@@ -549,4 +549,40 @@ void main() {
     );
     handle.dispose();
   });
+
+  testWidgets('what a sheet holds lines up with its title', (tester) async {
+    for (final open in <void Function(BuildContext)>[
+      (context) => showOneBottomSheet<void>(
+        context: context,
+        title: const Text('Title'),
+        builder: (context) => const Text('Words'),
+      ),
+      (context) => showOneSideSheet<void>(
+        context: context,
+        title: const Text('Title'),
+        builder: (context) => const Text('Words'),
+      ),
+      (context) => showOneActionSheet(
+        context: context,
+        title: const Text('Title'),
+        actions: [OneSheetAction('Words', onPressed: () {})],
+      ),
+    ]) {
+      await show(
+        tester,
+        Builder(
+          builder: (context) => OneButton(
+            onPressed: () => open(context),
+            child: const Text('Open'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(find.text('Words')).dx,
+        moreOrLessEquals(tester.getTopLeft(find.text('Title')).dx),
+      );
+    }
+  });
 }

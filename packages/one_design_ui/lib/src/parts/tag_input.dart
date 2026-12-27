@@ -176,14 +176,17 @@ class _OneTagInputState<T extends Object> extends State<OneTagInput<T>> {
           ),
           optionBuilder: (context, option, states) => OneMenuRow(
             label: Text(widget.displayStringForOption(option)),
-            states: states,
+            states: oneNextRow(states),
             style: widget.menuStyle,
           ),
           surfaceBuilder: (context, list) => Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: OneMenuPanel(
               style: widget.menuStyle,
-              child: Padding(padding: const EdgeInsets.all(6), child: list),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: list,
+              ),
             ),
           ),
           layoutBuilder: (context, tags, field) => OneWell(

@@ -59,7 +59,7 @@ Widget? _head(
 ) {
   if (title == null && onClose == null && trailing == null) return null;
   return Padding(
-    padding: const EdgeInsets.fromLTRB(14, 0, 4, 10),
+    padding: const EdgeInsets.fromLTRB(24, 0, 14, 10),
     child: Row(
       children: [
         Expanded(
@@ -105,20 +105,39 @@ Widget _body(
   required EdgeInsets padding,
   ScrollController? controller,
   bool expand = false,
-}) => RawScrollingBody(
-  minChildHeight: oneFieldRoom(context),
-  childMayScroll: true,
-  controller: controller,
-  expand: expand,
-  padding: padding,
-  top: _head(part, title, onClose, trailing),
-  bottom: oneFoot(actions, gap: 16),
-  child: DefaultTextStyle(style: part.theme.textTheme.body, child: child),
-);
+}) {
+  final foot = oneFoot(actions, gap: 16);
+  return RawScrollingBody(
+    minChildHeight: oneFieldRoom(context),
+    childMayScroll: true,
+    controller: controller,
+    expand: expand,
+    padding: EdgeInsets.only(top: padding.top, bottom: padding.bottom),
+    top: _head(part, title, onClose, trailing),
+    bottom: foot == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: foot,
+          ),
+    child: Padding(
+      padding: EdgeInsets.only(left: padding.left, right: padding.right),
+      child: DefaultTextStyle(style: part.theme.textTheme.body, child: child),
+    ),
+  );
+}
+
+// How far what a sheet holds stands from its sides: at the title's edge, or
+// where rows with a face of their own stand.
+double _sides(Widget? title) => title == null ? 10 : 24;
 
 /// A sheet at the window's foot, a card clear of its edges: a grip, a title,
 /// what the app puts on it and its buttons, which are words. [showOneBottomSheet]
 /// shows one.
+///
+/// What it holds lines up with the title. Without a title, or with rows and
+/// cards that have a face of their own, it stands 10 from the sides; a
+/// [OneStyle.padding] in [style] says so.
 ///
 /// {@category Overlays}
 class OneSheet extends StatelessWidget {
@@ -161,7 +180,8 @@ class OneSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final layers = [style, OneTheme.of(context).sheetStyle];
     final part = OnePart(context, layers, const {});
-    final padding = part.padding(const EdgeInsets.fromLTRB(10, 0, 10, 15));
+    final sides = _sides(title);
+    final padding = part.padding(EdgeInsets.fromLTRB(sides, 0, sides, 15));
     return OneGround(
       kind: OneGroundKind.sheet,
       child: OneSurface(
@@ -277,6 +297,9 @@ Future<T?> showOneBottomSheet<T>({
 /// A sheet as tall as the window at one of its sides, for an app's places on a
 /// phone or details beside a page. [showOneSideSheet] shows one.
 ///
+/// What it holds lines up with the title. Without a title, as for an app's
+/// places, it stands 10 from the sides, and [OneStyle.padding] sets it.
+///
 /// {@category Overlays}
 class OneSideSheet extends StatelessWidget {
   /// A sheet at [edge] that holds [child].
@@ -315,6 +338,7 @@ class OneSideSheet extends StatelessWidget {
       style,
       OneTheme.of(context).sheetStyle,
     ], const {});
+    final sides = _sides(title);
     final atLeft =
         (edge == RawSheetEdge.start) == (part.direction == TextDirection.ltr);
     // It stands clear of the window's edges.
@@ -334,7 +358,7 @@ class OneSideSheet extends StatelessWidget {
               onClose: onClose,
               trailing: null,
               actions: actions,
-              padding: part.padding(const EdgeInsets.fromLTRB(10, 12, 10, 12)),
+              padding: part.padding(EdgeInsets.fromLTRB(sides, 12, sides, 12)),
               expand: true,
               child: child,
             ),

@@ -235,6 +235,13 @@ class OneMenuPanel extends StatelessWidget {
   }
 }
 
+/// [states] of a row that Enter takes while the keys are in a field: it is grey
+/// and has no ring. Not exported.
+Set<WidgetState> oneNextRow(Set<WidgetState> states) => {
+  for (final state in states)
+    state == WidgetState.focused ? WidgetState.hovered : state,
+};
+
 /// A row of a menu: darker from side to side under the pointer or the keyboard,
 /// in the accent with a tick when it is the one chosen. Not exported.
 class OneMenuRow extends StatelessWidget {

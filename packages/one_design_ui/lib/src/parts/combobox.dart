@@ -125,7 +125,7 @@ class OneCombobox<T extends Object> extends StatelessWidget {
       ),
       optionBuilder: (context, option, states) => OneMenuRow(
         label: Text(displayStringForOption(option)),
-        states: states,
+        states: oneNextRow(states),
         chosen: option == value,
         style: menuStyle,
       ),
@@ -133,11 +133,14 @@ class OneCombobox<T extends Object> extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: OneMenuPanel(
           style: menuStyle,
-          child: Padding(padding: const EdgeInsets.all(6), child: list),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: list,
+          ),
         ),
       ),
       emptyBuilder: (context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 11),
         child: Text(
           RawWidgetsLocalizations.of(context).noResultsLabel,
           style: theme.textTheme.body.copyWith(color: theme.colors.inkMuted),

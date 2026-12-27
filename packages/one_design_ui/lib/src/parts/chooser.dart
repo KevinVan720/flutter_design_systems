@@ -67,6 +67,10 @@ class _OneChooserState extends State<OneChooser> {
       context: context,
       title: Text(widget.title),
       semanticLabel: widget.semanticLabel ?? widget.title,
+      // A calendar goes from side to side.
+      style: const OneStyle(
+        padding: WidgetStatePropertyAll(EdgeInsets.fromLTRB(10, 0, 10, 15)),
+      ),
       builder: (context) => Center(
         heightFactor: 1,
         child: widget.builder(context, Navigator.of(context).pop),

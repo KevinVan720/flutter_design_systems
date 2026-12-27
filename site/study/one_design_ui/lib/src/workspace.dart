@@ -293,11 +293,7 @@ class _WorkspaceState extends State<_Workspace> {
     return showOneBottomSheet<bool>(
       context: context,
       title: Text(title),
-      // At the title's edge.
-      builder: (context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: builder(context),
-      ),
+      builder: builder,
       actions: [
         for (var i = 0; i < 2; i++)
           Builder(builder: (context) => buttons(context)[i]),
