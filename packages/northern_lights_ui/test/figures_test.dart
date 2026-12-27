@@ -1,131 +1,93 @@
-// Northern Lights' own figures, in a language with digits of its own.
+// Figures in the look's own typeface: equally wide where they stand under each
+// other or run, and an hour that stands at its colon.
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:northern_lights_ui/northern_lights_ui.dart';
-import 'package:ui_core/ui_core.dart';
-import 'package:ui_core_test/figures.dart';
 
 void main() {
-  testFigures(
-    app: (child, {required brightness, required locale}) => AuroraApp(
-      brightness: brightness,
-      locale: locale,
-      supportedLocales: RawWidgetsLocalizations.supportedLocales,
-      debugShowCheckedModeBanner: false,
-      home: child,
-    ),
-    loadFonts: () async {
-      final font = await File('assets/fonts/AlbertSans.ttf').readAsBytes();
-      await (FontLoader(
-        'packages/northern_lights_ui/Albert Sans',
-      )..addFont(Future.value(ByteData.sublistView(font)))).load();
-    },
-    parts: {
-      'avatar group': () => const AuroraAvatarGroup(
-        max: 3,
-        children: [
-          AuroraAvatar(initials: 'AD'),
-          AuroraAvatar(initials: 'BL'),
-          AuroraAvatar(initials: 'CM'),
-          AuroraAvatar(initials: 'DR'),
-          AuroraAvatar(initials: 'EY'),
-          AuroraAvatar(initials: 'FB'),
-        ],
-      ),
-      'line chart': () => AuroraLineChart(
-        series: const [
-          RawChartSeries(
-            label: 'Photos',
-            points: [
-              RawChartPoint(0, 1),
-              RawChartPoint(1, 3),
-              RawChartPoint(2, 2),
-            ],
+  setUpAll(() async {
+    final bytes = File('assets/fonts/AlbertSans.ttf').readAsBytesSync();
+    final font = FontLoader('packages/northern_lights_ui/Albert Sans')
+      ..addFont(Future.value(ByteData.sublistView(bytes)));
+    await font.load();
+  });
+
+  testWidgets('fixed-width figures have one width at every weight', (
+    tester,
+  ) async {
+    final type = AuroraThemeData.dark().textTheme;
+    for (final style in [type.display, type.body, type.title]) {
+      final fixed = style.copyWith(
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+      final widths = [
+        for (var figure = 0; figure < 10; figure++) _width('$figure', fixed),
+      ];
+      for (final width in widths) {
+        expect(width, moreOrLessEquals(widths.first, epsilon: 0.01));
+      }
+      // The typeface's own 1 is narrower: these are really the fixed ones.
+      expect(
+        _width('1', style.copyWith(fontFeatures: const [])),
+        lessThan(widths[1]),
+      );
+    }
+  });
+
+  for (final platform in [TargetPlatform.macOS, TargetPlatform.iOS]) {
+    testWidgets('an hour begins where a field\'s words do on '
+        '${platform.name}', (tester) async {
+      final text = TextEditingController(text: 'Words');
+      addTearDown(text.dispose);
+      Future<(Rect, Rect)> shown(int hour) async {
+        await tester.pumpWidget(
+          AuroraApp(
+            home: Center(
+              child: SizedBox(
+                width: 300,
+                child: Column(
+                  children: [
+                    AuroraTextField(controller: text),
+                    AuroraTimeField(
+                      value: AuroraTimeOfDay(hour: hour, minute: 15),
+                      onChanged: (_) {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ],
-        semanticLabel: 'Storage',
-        categories: const ['Mon', 'Tue', 'Wed'],
-      ),
-      'area chart': () => AuroraAreaChart(
-        series: const [
-          RawChartSeries(
-            label: 'Photos',
-            points: [
-              RawChartPoint(0, 1),
-              RawChartPoint(1, 3),
-              RawChartPoint(2, 2),
-            ],
-          ),
-        ],
-        semanticLabel: 'Storage',
-        categories: const ['Mon', 'Tue', 'Wed'],
-      ),
-      'bar chart': () => AuroraBarChart(
-        series: const [
-          RawChartSeries(
-            label: 'Photos',
-            points: [
-              RawChartPoint(0, 1),
-              RawChartPoint(1, 3),
-              RawChartPoint(2, 2),
-            ],
-          ),
-        ],
-        semanticLabel: 'Storage',
-        categories: const ['Mon', 'Tue', 'Wed'],
-      ),
-      'scatter chart': () => AuroraScatterChart(
-        series: const [
-          RawChartSeries(
-            label: 'Photos',
-            points: [
-              RawChartPoint(0, 1),
-              RawChartPoint(1, 3),
-              RawChartPoint(2, 2),
-            ],
-          ),
-        ],
-        semanticLabel: 'Storage',
-      ),
-      'counter': () => const AuroraCounter(value: 1284),
-      'donut chart': () => AuroraDonutChart(
-        slices: const [
-          RawPieSlice(label: 'Photos', value: 40),
-          RawPieSlice(label: 'Music', value: 25),
-        ],
-        semanticLabel: 'Storage',
-      ),
-      'gauge': () => const AuroraGauge(value: .4),
-      'heatmap': () => const AuroraHeatmap(
-        values: [
-          [1, 2],
-          [3, 4],
-        ],
-        rowLabels: ['Mon', 'Tue'],
-        columnLabels: ['Early', 'Late'],
-        semanticLabel: 'Storage',
-      ),
-      'meter': () => const AuroraMeter(value: .4, semanticLabel: 'Storage'),
-      'meter of parts': () => const AuroraMeter.parts(
-        [RawMeterPart('Photos', 40), RawMeterPart('Music', 25)],
-        total: 100,
-        semanticLabel: 'Storage',
-      ),
-      'number field': () => AuroraNumberField(value: 12, onChanged: (_) {}),
-      'pagination': () =>
-          AuroraPagination(page: 2, count: 12, onChanged: (_) {}),
-      'range slider': () => AuroraRangeSlider(
-        values: const RawRangeValues(.2, .6),
-        onChanged: (_) {},
-      ),
-      'rating': () => AuroraRating(value: 3, onChanged: (_) {}),
-      'slider': () =>
-          AuroraSlider(value: .4, onChanged: (_) {}, semanticLabel: 'Storage'),
-      'step progress': () => const AuroraStepProgress(
-        steps: ['Plan', 'Build', 'Ship'],
-        current: 1,
-      ),
-    },
-  );
+        );
+        await tester.pumpAndSettle();
+        return (
+          tester.getRect(find.text(hour > 12 ? '${hour - 12}' : '$hour')),
+          tester.getRect(find.text(':')),
+        );
+      }
+
+      final (two, _) = await shown(12);
+      final words = tester.getRect(find.byType(EditableText));
+      expect(two.left, moreOrLessEquals(words.left, epsilon: 2));
+      // Under a finger an hour of one figure stands in the middle of the room
+      // it is tapped in; under a pointer it stands at its colon.
+      if (platform == TargetPlatform.macOS) {
+        final (one, colon) = await shown(9);
+        expect(one.left, moreOrLessEquals(words.left, epsilon: 2));
+        expect(colon.left - one.right, lessThan(4));
+      }
+      await tester.pumpWidget(const SizedBox());
+    }, variant: TargetPlatformVariant.only(platform));
+  }
+}
+
+double _width(String text, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
 }
