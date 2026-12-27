@@ -448,7 +448,7 @@
   },
   "civic": {
     "name": "Civic",
-    "group": "general",
+    "group": "distinctive",
     "package": "civic_ui",
     "swatch": "#24784b",
     "fontLoader": "civicLoadFonts",
