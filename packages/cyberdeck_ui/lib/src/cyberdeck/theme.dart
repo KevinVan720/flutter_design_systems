@@ -1809,6 +1809,10 @@ class CyberdeckThemeData with Diagnosticable {
     this.soundBarsStyle,
     this.swapStyle,
     this.workMarkStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.imageViewerStyle,
+    this.boardStyle,
   }) : textTheme = textTheme ?? CyberdeckTextTheme.from(colors),
        density = density ?? RawDensity.adaptivePlatformDensity,
        shapeScheme = cutStyle == null
@@ -1917,6 +1921,10 @@ class CyberdeckThemeData with Diagnosticable {
     required this.soundBarsStyle,
     required this.swapStyle,
     required this.workMarkStyle,
+    required this.confirmStyle,
+    required this.mentionsStyle,
+    required this.imageViewerStyle,
+    required this.boardStyle,
   });
 
   /// The default palette, acid, in dark mode: Cyberdeck's first theme.
@@ -2419,6 +2427,18 @@ class CyberdeckThemeData with Diagnosticable {
   /// `CyberdeckWorkMark`.
   final CyberdeckStyle? workMarkStyle;
 
+  /// `CyberdeckSlideToConfirm` and `CyberdeckHoldToConfirm`.
+  final CyberdeckStyle? confirmStyle;
+
+  /// `CyberdeckMentions`: the list, and through [menuStyle] a menu's settings.
+  final CyberdeckStyle? mentionsStyle;
+
+  /// The image viewer `showCyberdeckImageViewer` opens: `fill` behind the picture, `edge` the frame's lines, `foreground` and `textStyle` the title.
+  final CyberdeckStyle? imageViewerStyle;
+
+  /// `CyberdeckBoard`: its cards, over [cardStyle].
+  final CyberdeckStyle? boardStyle;
+
   /// How every corner is cut: [shapeScheme]'s corner style.
   RawCornerStyle get cutStyle => shapeScheme.corners.style;
 
@@ -2516,6 +2536,10 @@ class CyberdeckThemeData with Diagnosticable {
     soundBarsStyle,
     swapStyle,
     workMarkStyle,
+    confirmStyle,
+    mentionsStyle,
+    imageViewerStyle,
+    boardStyle,
   ];
 
   /// This with the given settings changed. New [colors] without a
@@ -2622,6 +2646,10 @@ class CyberdeckThemeData with Diagnosticable {
     CyberdeckStyle? soundBarsStyle,
     CyberdeckStyle? swapStyle,
     CyberdeckStyle? workMarkStyle,
+    CyberdeckStyle? confirmStyle,
+    CyberdeckStyle? mentionsStyle,
+    CyberdeckStyle? imageViewerStyle,
+    CyberdeckStyle? boardStyle,
   }) => CyberdeckThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? (colors == null ? this.textTheme : null),
@@ -2723,6 +2751,10 @@ class CyberdeckThemeData with Diagnosticable {
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     swapStyle: swapStyle ?? this.swapStyle,
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
   );
 
   /// Between [a] and [b] by [t], as `ThemeData.lerp`: text colours, type, density,
@@ -2836,6 +2868,10 @@ class CyberdeckThemeData with Diagnosticable {
       soundBarsStyle: at(82),
       swapStyle: at(83),
       workMarkStyle: at(84),
+      confirmStyle: at(85),
+      mentionsStyle: at(86),
+      imageViewerStyle: at(87),
+      boardStyle: at(88),
     );
   }
 

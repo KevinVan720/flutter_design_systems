@@ -51,8 +51,8 @@ takes a date, a dialog answered, and settings with Cyberdeck's palette and Shelf
 | Group | Parts |
 |---|---|
 | Shell and navigation | app, host, page route, page, scaffold, screen, app bar, status strip, readout, tab bar, breadcrumb, pagination, step progress, page dots, menu bar, command palette |
-| Forms | button, icon button, button group, toggle group, split button, link, kbd, text field, search field, password field, input group, otp field, number field, select, combobox, tag input, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | card, hazard, list tile, data frame, list header, section header, disclosure, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe actions, refresh indicator, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
+| Forms | button, icon button, button group, toggle group, split button, link, kbd, text field, search field, password field, input group, otp field, number field, select, combobox, tag input, checkbox group, mentions, slide to confirm, hold to confirm, date-time picker, ruler picker, dial picker and more |
+| Lists and data | card, hazard, list tile, data frame, list header, section header, disclosure, table, data table, board, thumbnail, divider, scroll area, split view, carousel, reorderable list, swipe actions, refresh indicator, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
 | Overlays | dialog, sheet, side sheet, action sheet, popover, hover card, tooltip, menu, context menu, tour |
 | Feedback | toaster, banner, empty state, status view, badge, tag, progress bar, spinner, skeleton, meter, work mark, swap, counter, arriving text |
 | Charts | line chart, bar chart, area chart, donut chart, sparkline, heatmap, gauge, stat |
@@ -132,7 +132,7 @@ Every value Cyberdeck draws is open.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0 and
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.16.0 and
 lucide_icons_flutter.
 
 ## Licence and notices

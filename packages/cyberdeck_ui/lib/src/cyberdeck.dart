@@ -9,6 +9,7 @@ export 'cyberdeck/actions.dart';
 export 'cyberdeck/animated_rows.dart';
 export 'cyberdeck/app.dart';
 export 'cyberdeck/arriving_text.dart';
+export 'cyberdeck/board.dart';
 export 'cyberdeck/button.dart';
 export 'cyberdeck/charts.dart';
 export 'cyberdeck/chat.dart';
@@ -18,6 +19,7 @@ export 'cyberdeck/choices.dart'
         CyberdeckRadioIndicator,
         CyberdeckSwitchIndicator;
 export 'cyberdeck/code_block.dart';
+export 'cyberdeck/confirm.dart';
 export 'cyberdeck/containers.dart';
 export 'cyberdeck/counter.dart';
 export 'cyberdeck/date_time_picker.dart';
@@ -28,8 +30,10 @@ export 'cyberdeck/follow_end.dart';
 export 'cyberdeck/fonts.dart' hide cyberdeckRegisteredFamily;
 export 'cyberdeck/gauge.dart';
 export 'cyberdeck/heatmap.dart';
+export 'cyberdeck/image_viewer.dart';
 export 'cyberdeck/inputs.dart';
 export 'cyberdeck/lists.dart';
+export 'cyberdeck/mentions.dart';
 export 'cyberdeck/navigation.dart' hide CyberdeckTabSurface;
 export 'cyberdeck/overlays.dart'
     hide cyberdeckMenuRowColors, cyberdeckMenuSide, cyberdeckRaise;

@@ -10,9 +10,13 @@ import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
+
 import 'cut.dart';
+import 'hud_marks.dart';
 import 'label.dart';
 import 'theme.dart';
+import 'touched.dart';
 
 // The width a finger reaches the thumb by.
 const double _reach = 40;
@@ -1085,7 +1089,57 @@ class CyberdeckMeter extends StatelessWidget {
     this.warningAt = 0.7,
     this.dangerAt = 0.9,
     this.style,
-  });
+  }) : parts = null,
+       total = null,
+       freeLabel = null,
+       formatValue = null,
+       legend = false,
+       onActivePartChanged = null;
+
+  /// A meter of several [parts]: segments in the chart's colours in one row, and
+  /// under it each one's name and amount.
+  ///
+  /// The pointer, a tap or the arrow keys pick a part: its segments stand at their
+  /// full height, and the others drop.
+  ///
+  /// ```dart
+  /// CyberdeckMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256)
+  /// ```
+  const CyberdeckMeter.parts(
+    List<RawMeterPart> this.parts, {
+    super.key,
+    required Widget this.label,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.valueText,
+    this.style,
+  }) : value = 0,
+       warningAt = 1,
+       dangerAt = 1;
+
+  /// The parts, in order ([CyberdeckMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their
+  /// sum.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick
+  /// as the others; null: only the empty track.
+  final String? freeLabel;
+
+  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  final String Function(double value)? formatValue;
+
+  /// Whether each part's name and value stand under the row.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what
+  /// is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
 
   /// Current meter level from 0 to 1.
   final double value;
@@ -1113,7 +1167,98 @@ class CyberdeckMeter extends StatelessWidget {
   final CyberdeckStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      parts == null ? _whole(context) : _several(context, parts!);
+
+  // The label, and the readout at the end of its line, or under it where the two
+  // don't fit beside each other.
+  Widget _head(BuildContext context, RawStyleOf layered, String? readout) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: CyberdeckSpacing.tight,
+      children: [
+        if (label case final words?)
+          cyberdeckText(
+            context,
+            words,
+            caps: true,
+            inherit: false,
+            style: cyberdeckLabelStyle(
+              context,
+              theme.textTheme.caption.copyWith(
+                color: layered.foregroundColor ?? c.textMuted,
+              ),
+            ),
+          ),
+        if (readout != null)
+          Text(
+            readout,
+            style: cyberdeckTextOf(
+              theme.textTheme.mono.copyWith(
+                fontWeight: FontWeight.w700,
+                color: c.text,
+              ),
+              layered.textStyle,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _several(BuildContext context, List<RawMeterPart> parts) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final own = style?.merge(theme.meterStyle) ?? theme.meterStyle;
+    final layered = RawStyleOf([own], const {});
+    return RawPartsMeter(
+      parts: parts,
+      total: total,
+      freeLabel: freeLabel,
+      formatValue: formatValue,
+      onActivePartChanged: onActivePartChanged,
+      semanticLabel: cyberdeckSemanticLabelOf(label) ?? '',
+      motion: CyberdeckMotion.of(context, own: layered.motion).state,
+      builder: (context, details) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _head(context, layered, valueText),
+          const SizedBox(height: CyberdeckSpacing.small),
+          RawPartsMeterBar(
+            child: SizedBox(
+              height: cyberdeckIndicatorSize(
+                layered,
+                Size(0, layered.minimumSize?.height ?? 28),
+              ).height,
+              child: CustomPaint(
+                painter: _PartsPainter(
+                  parts: [
+                    for (final (i, part) in details.parts.indexed)
+                      (part.start, part.share, _inkOf(c, part, i), i),
+                  ],
+                  active: details.active,
+                  track: layered.sideColor ?? c.rule,
+                  frame: layered.side?.color ?? c.edge.withValues(alpha: .65),
+                  direction: Directionality.of(context),
+                  ticks: theme.effects.rulerTicks,
+                ),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+          if (legend) ...[
+            const SizedBox(height: CyberdeckSpacing.small),
+            _PartsLegend(details: details, track: layered.sideColor ?? c.rule),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _whole(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final own = style?.merge(theme.meterStyle) ?? theme.meterStyle;
@@ -1130,38 +1275,7 @@ class CyberdeckMeter extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (label != null || valueText != null) ...[
-          // The readout stands at the end of the label's line, or under it
-          // where the two don't fit beside each other.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: CyberdeckSpacing.tight,
-            children: [
-              if (label case final words?)
-                cyberdeckText(
-                  context,
-                  words,
-                  caps: true,
-                  inherit: false,
-                  style: cyberdeckLabelStyle(
-                    context,
-                    theme.textTheme.caption.copyWith(
-                      color: layered.foregroundColor ?? c.textMuted,
-                    ),
-                  ),
-                ),
-              Text(
-                readout,
-                style: cyberdeckTextOf(
-                  theme.textTheme.mono.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: c.text,
-                  ),
-                  layered.textStyle,
-                ),
-              ),
-            ],
-          ),
+          _head(context, layered, readout),
           const SizedBox(height: CyberdeckSpacing.tight),
         ],
         CyberdeckProgressBar(
@@ -1176,4 +1290,265 @@ class CyberdeckMeter extends StatelessWidget {
       ],
     );
   }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('value', value))
+      ..add(StringProperty('valueText', valueText, defaultValue: null))
+      ..add(DoubleProperty('warningAt', warningAt, defaultValue: .7))
+      ..add(DoubleProperty('dangerAt', dangerAt, defaultValue: .9))
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<String Function(double value)>.has(
+          'formatValue',
+          formatValue,
+        ),
+      )
+      ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int?>>.has(
+          'onActivePartChanged',
+          onActivePartChanged,
+        ),
+      );
+  }
+}
+
+// The colour of a meter's part: its own, or the chart's.
+Color _inkOf(CyberdeckColors c, RawMeterPartDetails part, int i) =>
+    part.color ?? cyberdeckSeriesInks(c)[i % cyberdeckSeriesInks(c).length];
+
+// Upright segments along [box] in [color], from the side a line starts at. From the
+// sixth part on, where the colours come round again, they are cut in two, so that no
+// two parts look alike.
+void _paintSegments(
+  Canvas canvas,
+  Rect box,
+  Color color,
+  int index,
+  TextDirection direction,
+) {
+  const wide = 6.0;
+  const step = 8.0;
+  final paint = Paint()..color = color;
+  for (var x = 0.0; box.width - x >= 2; x += step) {
+    final w = math.min(wide, box.width - x);
+    final left = direction == TextDirection.rtl
+        ? box.right - x - w
+        : box.left + x;
+    if (index >= 5) {
+      final half = (box.height - 2) / 2;
+      canvas
+        ..drawRect(Rect.fromLTWH(left, box.top, w, half), paint)
+        ..drawRect(Rect.fromLTWH(left, box.bottom - half, w, half), paint);
+    } else {
+      canvas.drawRect(Rect.fromLTWH(left, box.top, w, box.height), paint);
+    }
+  }
+}
+
+// A meter's parts as segments standing on the progress bar's ruler. With one picked
+// the others drop.
+class _PartsPainter extends CustomPainter {
+  const _PartsPainter({
+    required this.parts,
+    required this.active,
+    required this.track,
+    required this.frame,
+    required this.direction,
+    required this.ticks,
+  });
+
+  final List<(double start, double share, Color color, int index)> parts;
+  final int? active;
+  final Color track;
+  final Color frame;
+  final TextDirection direction;
+  final bool ticks;
+
+  static const double _pad = 4;
+  static const double _between = 4;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final foot = ticks ? size.height - 6 : size.height;
+    final room = size.width - 2 * _pad;
+    if (room <= 8 || foot <= 0) return;
+    Rect run(double from, double to, double height) =>
+        direction == TextDirection.rtl
+        ? Rect.fromLTRB(
+            size.width - _pad - to,
+            foot - height,
+            size.width - _pad - from,
+            foot,
+          )
+        : Rect.fromLTRB(_pad + from, foot - height, _pad + to, foot);
+    final low = foot * .35;
+    var from = 0.0;
+    for (final (start, share, color, i) in parts) {
+      if (share <= 0) continue;
+      // The gap after a part is taken from it; the smallest keeps a segment.
+      final to = math.min(
+        math.max(from + 4, (start + share) * room - _between),
+        room,
+      );
+      _paintSegments(
+        canvas,
+        run(from, to, active == null || active == i ? foot : low),
+        color,
+        i,
+        direction,
+      );
+      from = to + _between;
+    }
+    if (from < room) {
+      final free = active == parts.length;
+      _paintSegments(
+        canvas,
+        run(from, room, free ? foot : low),
+        free ? frame : track,
+        0,
+        direction,
+      );
+    }
+    final line = Paint()..color = frame;
+    canvas
+      ..drawRect(Rect.fromLTWH(0, 0, 1.5, foot), line)
+      ..drawRect(Rect.fromLTWH(size.width - 1.5, 0, 1.5, foot), line);
+    if (!ticks) return;
+    canvas.drawRect(
+      Rect.fromLTWH(0, foot + 1.5, size.width, 1),
+      Paint()..color = track,
+    );
+    for (var q = 0; q <= 4; q++) {
+      canvas.drawRect(
+        Rect.fromLTWH(
+          (size.width - 1.5) * q / 4,
+          foot + 1.5,
+          1.5,
+          q == 0 || q == 4 ? 4.5 : 3.5,
+        ),
+        line,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PartsPainter old) =>
+      !listEquals(old.parts, parts) ||
+      old.active != active ||
+      old.track != track ||
+      old.frame != frame ||
+      old.direction != direction ||
+      old.ticks != ticks;
+}
+
+// A meter's parts in words: two segments of each colour, its name and its amount.
+class _PartsLegend extends StatelessWidget {
+  const _PartsLegend({required this.details, required this.track});
+
+  final RawPartsMeterDetails details;
+  final Color track;
+
+  @override
+  Widget build(BuildContext context) {
+    final all = [...details.parts, ?details.free];
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Two to a line where a name and its amount have the room.
+        final two = box.maxWidth >= MediaQuery.textScalerOf(context).scale(380);
+        final width = two
+            ? (box.maxWidth - CyberdeckSpacing.regular) / 2
+            : box.maxWidth;
+        return Wrap(
+          spacing: CyberdeckSpacing.regular,
+          children: [
+            for (final (i, part) in all.indexed)
+              SizedBox(width: width, child: _row(context, i, part)),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _row(BuildContext context, int i, RawMeterPartDetails part) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final free = i == details.parts.length;
+    final active = details.active == i;
+    final scaler = MediaQuery.textScalerOf(context);
+    return RawPartsMeterItem(
+      index: i,
+      // The part picked is marked as a row under the pointer.
+      child: ColoredBox(
+        color: active
+            ? cyberdeckTouchedFill(c, const {
+                WidgetState.hovered,
+              }, c.surface.withValues(alpha: 0))
+            : c.surface.withValues(alpha: 0),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: math.max(36, RawTapTargets.of(context).sizeOn().height),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(CyberdeckSpacing.small),
+            child: Row(
+              spacing: CyberdeckSpacing.small,
+              children: [
+                CustomPaint(
+                  size: Size(14, scaler.scale(14)),
+                  painter: _SwatchPainter(
+                    free ? track : _inkOf(c, part, i),
+                    free ? 0 : i,
+                    Directionality.of(context),
+                  ),
+                ),
+                // The amount goes under its name where both have no room.
+                Expanded(
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: CyberdeckSpacing.small,
+                    children: [
+                      Text(
+                        part.label,
+                        style: theme.textTheme.secondary.copyWith(
+                          color: c.text,
+                        ),
+                      ),
+                      Text(
+                        part.valueText,
+                        style: theme.textTheme.mono.copyWith(
+                          color: active ? c.text : c.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SwatchPainter extends CustomPainter {
+  const _SwatchPainter(this.color, this.index, this.direction);
+
+  final Color color;
+  final int index;
+  final TextDirection direction;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      _paintSegments(canvas, Offset.zero & size, color, index, direction);
+
+  @override
+  bool shouldRepaint(_SwatchPainter old) =>
+      old.color != color || old.index != index || old.direction != direction;
 }
