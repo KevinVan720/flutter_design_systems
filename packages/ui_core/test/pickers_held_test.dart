@@ -423,6 +423,78 @@ void main() {
     });
   });
 
+  group('RawColorArea and RawColorSlider', () {
+    late RawColorController color;
+    setUp(() {
+      color = RawColorController(
+        const HSVColor.fromAHSV(1, 200, 0.5, 0.5).toColor(),
+      );
+    });
+    tearDown(() => color.dispose());
+    Widget area() => SizedBox(
+      key: _picker,
+      width: 200,
+      height: 160,
+      child: RawColorArea(
+        controller: color,
+        builder: (_, _) => const SizedBox.expand(),
+        thumbBuilder: (_, _) => const SizedBox.square(dimension: 20),
+      ),
+    );
+
+    testWidgets('in a page a finger goes up on the area', (tester) async {
+      await tester.pumpWidget(_inPage(area()));
+      final from = tester.getTopLeft(find.byKey(_picker));
+      await _drag(tester, from + const Offset(100, 140), const Offset(0, -100));
+      expect((_scrolled(tester), color.brightness), (0, 0.75));
+    });
+
+    testWidgets('a finger that scrolls the page from a slider changes '
+        'nothing', (tester) async {
+      await tester.pumpWidget(
+        _inPage(
+          SizedBox(
+            key: _picker,
+            width: 200,
+            child: RawColorSlider(
+              controller: color,
+              channel: RawColorChannel.hue,
+              trackBuilder: (_, _, _) => const SizedBox(height: 12),
+              thumbBuilder: (_, _) => const SizedBox.square(dimension: 20),
+            ),
+          ),
+        ),
+      );
+      final before = color.hue;
+      final from =
+          tester.getTopLeft(find.byKey(_picker)) + const Offset(30, 20);
+      await _drag(tester, from, const Offset(0, -100));
+      expect(_scrolled(tester), greaterThan(50));
+      expect(color.hue, before);
+      await tester.drag(find.byKey(_picker), const Offset(0, 300));
+      await tester.pumpAndSettle();
+      await tester.tapAt(from);
+      expect(color.hue, lessThan(before));
+      await _drag(tester, from, const Offset(100, 0));
+      expect(color.hue, greaterThan(before));
+    });
+
+    testWidgets('a screen reader sets the brightness and the saturation', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(_centred(area()));
+      final nodes = find.semantics.byAction(SemanticsAction.increase);
+      expect(nodes, findsExactly(2));
+      for (final node in nodes.evaluate().toList()) {
+        node.owner!.performAction(node.id, SemanticsAction.increase);
+      }
+      expect(color.brightness, moreOrLessEquals(0.6, epsilon: 0.01));
+      expect(color.saturation, moreOrLessEquals(0.6, epsilon: 0.01));
+      handle.dispose();
+    });
+  });
+
   group('RawPicker', () {
     late _App<int> app;
     late Set<int> selected;
