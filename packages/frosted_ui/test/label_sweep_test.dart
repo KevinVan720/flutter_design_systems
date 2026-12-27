@@ -77,57 +77,49 @@ void main() {
   setUpAll(_fonts);
 
   for (final page in galleryPages) {
-    testWidgets(
-      '${page.id}: every label on its face\'s middle, standard '
-      'and compact',
-      (tester) async {
-        addTearDown(() => kitShownTheme = null);
-        addTearDown(tester.view.reset);
-        tester.view.devicePixelRatio = 1;
-        final problems = <String>[];
-        for (final MapEntry(key: name, value: density) in _densities.entries) {
-          kitShownTheme = (b) =>
-              testTheme(kitShownPreset, b).copyWith(density: density);
-          tester.view.physicalSize = const Size(galleryWidth, 844);
-          await tester.pumpWidget(
-            RepaintBoundary(
-              key: _screen,
-              child: KeyedSubtree(
-                key: ValueKey('${page.id}/$name'),
-                child: page.build(Brightness.light),
-              ),
+    testWidgets('${page.id}: every label on its face\'s middle, standard '
+        'and compact', (tester) async {
+      addTearDown(() => kitShownTheme = null);
+      addTearDown(tester.view.reset);
+      tester.view.devicePixelRatio = 1;
+      final problems = <String>[];
+      for (final MapEntry(key: name, value: density) in _densities.entries) {
+        kitShownTheme = (b) =>
+            testTheme(kitShownPreset, b).copyWith(density: density);
+        tester.view.physicalSize = const Size(galleryWidth, 844);
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: _screen,
+            child: KeyedSubtree(
+              key: ValueKey('${page.id}/$name'),
+              child: page.build(Brightness.light),
             ),
-          );
+          ),
+        );
+        await settle(tester);
+        // The whole page on screen at once, as the gallery tests grow it.
+        final scrollables = tester
+            .stateList<ScrollableState>(find.byType(Scrollable))
+            .where((s) => s.position.axis == Axis.vertical);
+        final extent = scrollables.isEmpty
+            ? 0.0
+            : scrollables.first.position.maxScrollExtent;
+        if (extent > 0) {
+          tester.view.physicalSize = Size(galleryWidth, 844 + extent);
           await settle(tester);
-          // The whole page on screen at once, as the gallery tests grow it.
-          final scrollables = tester
-              .stateList<ScrollableState>(find.byType(Scrollable))
-              .where((s) => s.position.axis == Axis.vertical);
-          final extent = scrollables.isEmpty
-              ? 0.0
-              : scrollables.first.position.maxScrollExtent;
-          if (extent > 0) {
-            tester.view.physicalSize = Size(galleryWidth, 844 + extent);
-            await settle(tester);
-          }
-          await _painted(tester);
-          final report =
-              await const DesignLabelCheck(
-                label: 'Frosted',
-                drawnTolerance: 0.5,
-                // Glass may be the colour of what is behind it: a face is its box.
-                faces: {FrostedGlass},
-              ).check(
-                tester.element(find.byKey(_screen)),
-                runAsync: tester.runAsync,
-              );
-          problems.addAll([for (final p in report.problems) '$name · $p']);
         }
-        expect(problems, isEmpty, reason: problems.join('\n'));
-      },
-      // The check reads drawn pixels.
-
-      skip: _misread.containsKey(page.id),
-    );
+        await _painted(tester);
+        final report = await const DesignLabelCheck(
+          label: 'Frosted',
+          // The car's own ink sits 0.7 low in its box, 0.8 on Linux.
+          tolerance: 0.85,
+          drawnTolerance: 0.5,
+          // Glass may be the colour of what is behind it: a face is its box.
+          faces: {FrostedGlass},
+        ).check(tester.element(find.byKey(_screen)), runAsync: tester.runAsync);
+        problems.addAll([for (final p in report.problems) '$name · $p']);
+      }
+      expect(problems, isEmpty, reason: problems.join('\n'));
+    }, skip: _misread.containsKey(page.id));
   }
 }

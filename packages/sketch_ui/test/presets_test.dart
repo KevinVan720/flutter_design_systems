@@ -46,26 +46,24 @@ class _Parts extends StatelessWidget {
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             SketchCheckbox(
               value: true,
               onChanged: (_) {},
               semanticLabel: 'Kept',
             ),
-            const SizedBox(width: 8),
             SketchCheckbox(
               value: false,
               onChanged: (_) {},
               semanticLabel: 'Lent',
             ),
-            const SizedBox(width: 16),
             SketchSwitch(value: true, onChanged: (_) {}, semanticLabel: 'On'),
-            const SizedBox(width: 8),
             SketchSwitch(value: false, onChanged: (_) {}, semanticLabel: 'Off'),
-            const SizedBox(width: 16),
             const SketchTag(label: Text('Reading')),
-            const SizedBox(width: 8),
             const SketchTag(label: Text('Overdue'), tone: SketchTone.danger),
           ],
         ),
@@ -89,12 +87,13 @@ class _Parts extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        Row(
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             SketchButton.primary(onPressed: () {}, child: const Text('Save')),
-            const SizedBox(width: 12),
             SketchButton(onPressed: () {}, child: const Text('Cancel')),
-            const SizedBox(width: 12),
             SketchChip(
               label: const Text('Fiction'),
               selected: true,

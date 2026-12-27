@@ -2,6 +2,8 @@
 // by day and by night. Motion moves nothing a still frame shows; the presets
 // carry it.
 
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:ui_core/ui_core.dart';
@@ -15,12 +17,9 @@ RawShapeScheme _corners(
       .copyWith(style: style),
 );
 
-/// A picture painted here for the image backdrop: a dusk over hills.
-late final MemoryImage _picture;
-
-/// A light picture painted here: a pale morning, light enough by night that
-/// the page's words take the day's ink over it.
-late final MemoryImage _lightPicture;
+/// Pictures for the image backdrop. Nothing here draws them.
+final _picture = MemoryImage(Uint8List(1));
+final _lightPicture = MemoryImage(Uint8List(2));
 
 typedef _Option = ({
   String id,
