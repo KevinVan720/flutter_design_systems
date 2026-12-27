@@ -17,6 +17,11 @@
 - The fifth series of a chart has a gel of its own, rose; it had the first one's.
 - In large text a data table gives its words more room than its numbers.
 
+### Fixed
+
+- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
+  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
+
 ## 5.4.0
 
 ### Added
