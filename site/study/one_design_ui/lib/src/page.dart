@@ -49,13 +49,16 @@ class _Page extends StatelessWidget {
       context.workspace.phone &&
       (context.look.feel.headroom ?? OneFeel.standard.headroom!) > 0;
 
+  // How much further in than its bar the page begins and ends.
+  static double _start(BuildContext context, double width) =>
+      math.max(sideOf(context), (width - OnePage.cards) / 2) -
+      math.max(12, (width - OnePage.maxWidthOf(context)) / 2);
+
   // How much further in than its bar's keys the page ends: a button with a face
   // stands there, where a sign has its own room. Beside another act the bar
   // keeps 6 of it.
   static double _edge(BuildContext context, double width, int acts) {
-    final page = math.max(sideOf(context), (width - OnePage.cards) / 2);
-    final bar = math.max(12, (width - OnePage.maxWidthOf(context)) / 2);
-    return math.max(0, page - bar - (acts > 1 ? 6 : 0));
+    return math.max(0, _start(context, width) - (acts > 1 ? 6 : 0));
   }
 
   @override
@@ -84,7 +87,15 @@ class _Page extends StatelessWidget {
     final leading = back == null
         ? null
         : _Tool(OneIcons.back, label: context.words.back, onPressed: back);
-    final name = _name(context);
+    // The bar has 16 before a name. On the page a name begins with the words, and
+    // a picture with the cards.
+    final name = host.phone || back != null
+        ? _name(context)
+        : context.kit.toEdge(
+            context,
+            _start(context, width) + (mark == null ? 18 : 0) - 16,
+            _name(context),
+          );
     final sliver = OneSliverAppBar(
       title: name,
       largeTitle: tall ? answer ?? Text(title) : null,
@@ -127,7 +138,8 @@ class _Page extends StatelessWidget {
             if (views != null) Padding(padding: margins, child: views),
             Expanded(
               child: scroll
-                  ? _FadesUnder(
+                  ? FadesUnder(
+                      ground: context.colors.page,
                       child: SingleChildScrollView(
                         padding: margins.copyWith(top: 6, bottom: 32 + foot),
                         child: body,
@@ -213,10 +225,13 @@ class _Page extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               DefaultTextStyle.merge(
-                style: TextStyle(
-                  fontSize: type.title.fontSize,
-                  height: type.title.height,
-                ),
+                // Beside a picture it is one of two lines.
+                style: mark == null
+                    ? null
+                    : TextStyle(
+                        fontSize: type.title.fontSize,
+                        height: type.title.height,
+                      ),
                 child: name,
               ),
               if (facts case final facts? when !largeText(context))
@@ -227,41 +242,6 @@ class _Page extends StatelessWidget {
                   style: type.secondary,
                 ),
             ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// What scrolls away goes out softly under what stands over it.
-class _FadesUnder extends StatelessWidget {
-  const _FadesUnder({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final page = context.colors.page;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        child,
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          height: 14,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [page, page.withValues(alpha: 0)],
-                ),
-              ),
-            ),
           ),
         ),
       ],
@@ -378,7 +358,9 @@ class _TalkFrame extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: _FadesUnder(child: talk)),
+              Expanded(
+                child: FadesUnder(ground: context.colors.page, child: talk),
+              ),
               Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(
                   side,

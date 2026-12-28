@@ -85,16 +85,9 @@ class _OneKit extends StudioKit {
 
   @override
   Widget signMark(BuildContext context, StudioSign sign, {String? who}) =>
-      // As wide as a face, so that what is asked begins where the question does.
-      SizedBox(
-        width: 36,
-        child: Center(
-          heightFactor: 1,
-          child: OneTile(
-            icon: OneIcon(_icons[sign]!),
-            color: who == null ? const Color(0xFF7D7D82) : _faceColors[who],
-          ),
-        ),
+      OneTile(
+        icon: OneIcon(_icons[sign]!),
+        color: who == null ? const Color(0xFF7D7D82) : _faceColors[who],
       );
 
   @override

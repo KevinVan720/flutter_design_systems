@@ -241,26 +241,20 @@ class _TimerKeys extends StatelessWidget {
       ],
     );
 
-    return Center(
-      heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
-        child: StintPair(
-          spacing: 9,
-          runSpacing: 9,
-          first: OneButton(
-            onPressed: choices.isEmpty ? null : pick,
-            child: Text(w.switchTask),
-          ),
-          second: OneButton.primary(
-            onPressed: active
-                ? c.stopTimer
-                : next == null
-                ? null
-                : () => c.track(next.id),
-            child: Text(active ? w.stopTimer : w.startTimer),
-          ),
-        ),
+    return StintPair(
+      spacing: 9,
+      runSpacing: 9,
+      first: OneButton(
+        onPressed: choices.isEmpty ? null : pick,
+        child: Text(w.switchTask),
+      ),
+      second: OneButton.primary(
+        onPressed: active
+            ? c.stopTimer
+            : next == null
+            ? null
+            : () => c.track(next.id),
+        child: Text(active ? w.stopTimer : w.startTimer),
       ),
     );
   }
@@ -513,11 +507,11 @@ class _PlanRow extends StatelessWidget {
           ),
           // The tick is a picture: the row is what is pressed.
           child: Row(
-            spacing: 12,
+            spacing: 28,
             children: [
               // Its own room for a finger is the row's here.
               SizedBox.square(
-                dimension: 36,
+                dimension: 20,
                 child: OverflowBox(
                   maxWidth: 56,
                   maxHeight: 56,
