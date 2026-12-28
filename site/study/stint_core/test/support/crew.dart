@@ -232,6 +232,7 @@ void checkCrew({
       final kept = await studio.open(tester, 'page=today', width: width);
       final asks = w.questionOn(CardKind.names);
       expect(words(tester), contains(asks));
+      await ask(tester, asks);
       await press(tester, w.keep);
       expect(words(tester), isNot(contains(asks)));
       expect(words(tester), contains(w.newNamesStay));
@@ -431,12 +432,15 @@ void checkCrew({
       final said = words(tester);
       final order = [
         w.needsYou,
-        w.questionOn(CardKind.print),
-        w.sendNow,
-        w.questionOn(CardKind.names),
-        w.putBack,
-        w.questionOn(CardKind.entries),
-        w.saveBoth,
+        for (final (kind, answer) in [
+          (CardKind.print, w.sendNow),
+          (CardKind.names, w.putBack),
+          (CardKind.entries, w.saveBoth),
+        ]) ...[
+          w.questionOn(kind),
+          // Not those of a question that is still to be opened.
+          if (control(starting(w.questionOn(kind))).evaluate().isEmpty) answer,
+        ],
         w.atWorkNow,
       ].map(said.lastIndexOf).toList();
       expect(order, everyElement(isNonNegative));

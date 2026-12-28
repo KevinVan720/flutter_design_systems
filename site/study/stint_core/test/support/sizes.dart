@@ -465,6 +465,9 @@ void checkSizes(StudioTester studio, {Map<String, String> unless = const {}}) {
           );
           var there = true;
           for (final label in presses) {
+            if (query == 'today' && label == w.keep) {
+              await ask(tester, w.questionOn(CardKind.names));
+            }
             if (control(label).evaluate().isEmpty) {
               there = false;
               break;
