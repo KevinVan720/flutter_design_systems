@@ -18,8 +18,8 @@ String? clayDrawnTextOf(Widget? slot) => switch (slot) {
 };
 
 /// [slot] in a part's words: a [Text] with a plain string is drawn by
-/// [words] in [style] (its own style merged over it), so it takes Clay's
-/// lettering and cap centring; any other widget is laid out as given, in
+/// [words] in [style] (its own style merged over it) with its own lines,
+/// overflow and alignment, so it takes Clay's lettering and cap centring; any other widget is laid out as given, in
 /// [style] and in an icon theme of [style]'s colour.
 Widget claySlot(
   Widget slot,
@@ -30,7 +30,19 @@ Widget claySlot(
   double? iconSize,
 }) {
   if (slot case Text(:final String data, style: final own)) {
-    return words(data, own == null ? style : style.merge(own));
+    final drawn = words(data, own == null ? style : style.merge(own));
+    return slot.maxLines == null &&
+            slot.overflow == null &&
+            slot.softWrap == null &&
+            slot.textAlign == null
+        ? drawn
+        : DefaultTextStyle.merge(
+            maxLines: slot.maxLines,
+            overflow: slot.overflow,
+            softWrap: slot.softWrap,
+            textAlign: slot.textAlign,
+            child: drawn,
+          );
   }
   return DefaultTextStyle.merge(
     style: style,

@@ -4,6 +4,8 @@
 
 - A tab whose `TextSpan.semanticsLabel` says more than its words (“Tasks 2”, heard “Tasks, 2 wait for you”) no longer
   widens every tab of a `ClayTabBar`, and stands on the other tabs' line.
+- A plain `Text` you give a part (a list tile's title or subtitle, a button's label) keeps its own `maxLines`,
+  `overflow`, `softWrap` and `textAlign`. They were left out, so a line meant to be one ran on.
 - A screen reader hears a control's name once where its `ClayTooltip` says the same. On the web it heard it twice.
 - A `ClayTooltip` round a `ClayIconButton` shows. The button's own name came up in its place.
 - Escape closes a menu at once while the mouse is on its button. The button's tooltip, unseen, took the first Escape.
