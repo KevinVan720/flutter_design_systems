@@ -504,7 +504,10 @@ class _CarbonKit extends StudioKit {
               ),
             },
         ]),
-        _ when bare => child,
+        _ when bare => Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: child,
+        ),
         _ => _Tile(child: child),
       },
     );
@@ -1077,13 +1080,13 @@ class _CarbonKit extends StudioKit {
         value: value,
         onChanged: onChanged,
         // On a tile it stands in line with what is there.
-        style: ground == _Ground.card
-            ? const CarbonStyle(
-                padding: WidgetStatePropertyAll(
-                  EdgeInsets.symmetric(vertical: 4),
-                ),
-              )
-            : null,
+        style: CarbonStyle(
+          padding: ground == _Ground.card
+              ? const WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 4))
+              : null,
+          // As high as the rows of settings beside it.
+          minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
+        ),
       );
       return ground == null ? _Group([row]) : row;
     },

@@ -99,7 +99,7 @@ void main() {
   ) async {
     final said = [w.runningTimer, 'Proof the studio map'].join(w.listSeparator);
     for (final page in ['tasks', 'projects', 'time', 'chats']) {
-      for (final width in [402.0, 1440.0]) {
+      for (final width in [402.0, 834.0, 1440.0]) {
         await studio.open(tester, 'page=$page', width: width);
         expect(
           find.bySemanticsLabel(said),

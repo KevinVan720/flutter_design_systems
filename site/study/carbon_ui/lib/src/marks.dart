@@ -433,7 +433,13 @@ class _SettingRow extends StatelessWidget {
               child: Text(name, style: context.type.bodyCompact01),
             ),
           ),
-          Flexible(child: control),
+          Flexible(
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              heightFactor: 1,
+              child: control,
+            ),
+          ),
         ],
       ),
     ),

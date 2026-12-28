@@ -124,7 +124,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
               ].join(w.listSeparator),
             ),
         ],
-        selectedIndex: places.indexOf(c.place.inBar),
+        selectedIndex: places.indexOf(phone ? c.place.inBar : c.place),
         onDestinationSelected: (i) => go(places[i]),
         body: body,
       );

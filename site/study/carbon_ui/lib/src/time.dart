@@ -457,13 +457,20 @@ class _EntryDays extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kit = context.kit, c = context.crew.c, w = c.words;
-    final week = c.week, hours = _HoursOf(c, week);
-    if (c.entriesFor(week).isEmpty) {
+    if (c.entriesFor(c.week).isEmpty) {
       return kit.empty(context, title: w.noEntries, sign: StudioSign.time);
     }
-    if (context.workspace.wide && !largeText(context)) {
-      return const _WeekTable();
-    }
+    final large = largeText(context);
+    if (context.isPhone || large) return _folds(context);
+    return LayoutBuilder(
+      builder: (context, box) =>
+          box.maxWidth >= 640 ? const _WeekTable() : _folds(context),
+    );
+  }
+
+  Widget _folds(BuildContext context) {
+    final kit = context.kit, c = context.crew.c, w = c.words;
+    final week = c.week, hours = _HoursOf(c, week);
     final large = largeText(context);
     final quiet = kit.text(context).small;
     final days = c.daysWorked(week);

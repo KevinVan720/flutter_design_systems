@@ -41,10 +41,7 @@ class _Header extends StatelessWidget {
     final wide = host.wide, folded = host.folded;
     // The timer is large on Today.
     final runs =
-        wide &&
-        c.place != Place.today &&
-        c.data.timer != null &&
-        !largeText(context);
+        c.place != Place.today && c.data.timer != null && !largeText(context);
     return _Dark(
       child: Builder(
         builder: (context) => DecoratedBox(
@@ -263,17 +260,19 @@ class _HeaderTimer extends StatelessWidget {
                 ),
               ),
             ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 200),
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.type.bodyCompact01.copyWith(
-                  color: context.colors.textSecondary,
+            // A narrower window has room for the time alone.
+            if (MediaQuery.sizeOf(context).width >= 800)
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 200),
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.type.bodyCompact01.copyWith(
+                    color: context.colors.textSecondary,
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
