@@ -1131,8 +1131,6 @@ class _BarItem extends StatelessWidget {
         ? c.fill
         : pressed
         ? Color.alphaBlend(c.text.withValues(alpha: 0.16), marked)
-        : hovered
-        ? Color.alphaBlend(c.text.withValues(alpha: 0.09), marked)
         : marked;
     return RawTapTargetPadding(
       child: ConstrainedBox(
@@ -1172,11 +1170,11 @@ class _BarItem extends StatelessWidget {
                     rest: current ? c.fill : clear,
                     stated: fill,
                   ),
-                  // Under the pointer or a press its box is outlined, as a
-                  // button's; the chosen place keeps its block.
+                  // Pressed, its box is outlined, as a button's; the chosen
+                  // place keeps its block. A mouse draws none.
                   edge: current
                       ? layered.side?.color ?? c.fillEdge
-                      : hovered || pressed
+                      : pressed
                       ? c.line
                       : clear,
                   width:
@@ -1227,7 +1225,7 @@ class _BarItem extends StatelessWidget {
                 cyberdeckLabelStyle(
                   context,
                   theme.textTheme.nav,
-                ).copyWith(color: chosen ? c.text : c.textMuted),
+                ).copyWith(color: chosen || hovered ? c.text : c.textMuted),
                 layered.textStyle,
               ),
               maxLines: 1,
@@ -2007,7 +2005,8 @@ class CyberdeckTabSurface extends StatelessWidget {
       mark != null,
       c.text.withValues(alpha: 0),
     );
-    final rest = hovered ? c.surface : unmarked;
+    // Under a mouse its name takes full ink, with nothing laid under it.
+    final rest = pressed ? c.surface : unmarked;
     final night = c.brightness == Brightness.dark;
     return CyberdeckPips(
       shown: states.contains(WidgetState.focused),
@@ -2034,7 +2033,7 @@ class CyberdeckTabSurface extends StatelessWidget {
             layered,
             selected
                 ? (night ? c.text.withValues(alpha: 0) : c.fillEdge)
-                : hovered
+                : pressed
                 ? c.line
                 : c.edge,
           ),
@@ -2073,7 +2072,7 @@ class CyberdeckTabSurface extends StatelessWidget {
                       size: const Size.square(6),
                       painter: _TabDiamondPainter(
                         filled: this.selected,
-                        color: this.selected ? fg : (hovered ? c.line : c.edge),
+                        color: this.selected ? fg : (pressed ? c.line : c.edge),
                       ),
                     ),
                   ),

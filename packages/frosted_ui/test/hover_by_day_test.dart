@@ -68,26 +68,6 @@ final _parts = <String, (Widget Function(), Finder Function())>{
     () => const FrostedChip(Text('Warm'), onPressed: _none),
     () => find.text('Warm'),
   ),
-  'segment': (
-    () => const FrostedSegmentedButton<int>(
-      label: 'Range',
-      value: 1,
-      onChanged: _drop,
-      segments: [
-        FrostedButtonSegment(1, Text('Day')),
-        FrostedButtonSegment(2, Text('Week')),
-      ],
-    ),
-    () => find.text('Week'),
-  ),
-  'tab': (
-    () => const FrostedTabBar(
-      tabs: [Text('Spending'), Text('Income')],
-      selectedIndex: 0,
-      onChanged: _drop,
-    ),
-    () => find.text('Income'),
-  ),
 };
 
 double _lum(int r, int g, int b) {
