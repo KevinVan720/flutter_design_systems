@@ -1,3 +1,10 @@
+## 5.9.1
+
+### Fixed
+
+- The line along the top of a `CyberdeckAppBar`, and of a `CyberdeckScaffold`'s rail and sidebar, runs under a phone's
+  status bar. It ran along the screen's edge, over the signs there, and a round corner cut it.
+
 ## 5.9.0
 
 ### Added
