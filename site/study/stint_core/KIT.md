@@ -51,7 +51,7 @@ If a page can't be said with the kit, add a member with a default that leaves th
 
 1. The app and the frame, with every place reachable at 402, 834 and 1440.
 2. `text`, `sign`, `face`, `page`, `row`, `list`, `card` and `button`. Most of Tasks and Projects stands now. Stay here until a list and a task look right; the rest inherits it.
-3. The talk: `talkPage`, `talkFrame`, `field`, `bubble`, and `message` if the look has its own idea of one.
+3. The talk: `talkPage`, `talkFrame`, `field`, `bubble`, and `message` if the look has its own idea of one, or `wrote` if it only marks the name over what an agent has written.
 4. Fields, menus, sheets and notices: a new task, a new project, the filters.
 5. The board, then the figures of the report.
 6. Today, Projects and the time sheet, last, when the parts are known.
