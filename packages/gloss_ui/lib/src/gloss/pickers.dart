@@ -5,6 +5,7 @@
 library;
 
 import 'parts/compact_field.dart';
+import 'parts/named_ranges.dart';
 import 'parts/part_style.dart';
 import 'parts/content.dart';
 
@@ -29,6 +30,8 @@ import 'parts/glyph.dart';
 import 'text_field.dart';
 import 'theme.dart';
 import 'words.dart';
+
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -129,6 +132,7 @@ class GlossCalendar extends StatefulWidget {
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
+       namedRanges = const [],
        onRangeChanged = null,
        months = 1,
        _range = false;
@@ -144,6 +148,7 @@ class GlossCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.months = 1,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   }) : selectedDate = null,
@@ -177,6 +182,11 @@ class GlossCalendar extends StatefulWidget {
   /// How many months show side by side.
   final int months;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Whether it takes the focus once built.
   final bool autofocus;
 
@@ -199,6 +209,11 @@ class GlossCalendar extends StatefulWidget {
     properties
       ..add(DiagnosticsProperty<DateTime>('selectedDate', selectedDate))
       ..add(DiagnosticsProperty<GlossDateRange>('selectedRange', selectedRange))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(FlagProperty('range', value: _range, ifTrue: 'range'));
   }
 }
@@ -247,6 +262,12 @@ class _GlossCalendarState extends State<GlossCalendar> {
     super.dispose();
   }
 
+  // The place of [month] among those that show.
+  int _placeOf(DateTime month) {
+    final first = _controller.month;
+    return (month.year - first.year) * 12 + month.month - first.month;
+  }
+
   void _changed(DateTime day) {
     if (!widget._range) {
       widget.onDateChanged?.call(day);
@@ -284,56 +305,69 @@ class _GlossCalendarState extends State<GlossCalendar> {
     );
     // A month is at most 420 wide (its days at 60), and it lays out where
     // the width is unbounded too (in a row of its own).
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth:
-            widget.months * 420.0 + (widget.months - 1) * GlossSpacing.large,
-      ),
+    // On a phone it is as wide as the page.
+    final window = MediaQuery.sizeOf(context).width;
+    final width = window < 480
+        ? window
+        : widget.months * 420.0 + (widget.months - 1) * GlossSpacing.large;
+    final calendar = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: width),
       child: RawCalendarDatePicker(
         controller: _controller,
         months: widget.months,
         autofocus: widget.autofocus,
         onChanged: _changed,
         minDayWidth: 40,
-        headerBuilder: (context, header) => Padding(
-          padding: const EdgeInsets.only(bottom: GlossSpacing.small),
-          child: Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsetsDirectional.only(
-                    start:
-                        context.getInheritedWidgetOfExactType<_SheetMonth>() ==
-                            null
-                        ? GlossSpacing.small
-                        : 0,
+        headerBuilder: (context, header) {
+          final place = _placeOf(header.month);
+          return Padding(
+            padding: const EdgeInsets.only(bottom: GlossSpacing.small),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start:
+                          context
+                                  .getInheritedWidgetOfExactType<
+                                    _SheetMonth
+                                  >() ==
+                              null
+                          ? GlossSpacing.small
+                          : 0,
+                    ),
+                    child: Text(
+                      header.label,
+                      style: theme.textTheme.label.copyWith(color: c.text),
+                    ),
                   ),
-                  child: Text(
-                    header.label,
-                    style: theme.textTheme.label.copyWith(color: c.text),
+                ),
+                // Months side by side share a pair of arrows: back over the first,
+                // on over the last.
+                if (place == 0)
+                  GlossIconButton(
+                    onPressed: header.previous,
+                    tooltip: words.previousMonthTooltip,
+                    style: turnStyle,
+                    icon: GlossRoleIcon(
+                      rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
+                    ),
                   ),
-                ),
-              ),
-              GlossIconButton(
-                onPressed: header.previous,
-                tooltip: words.previousMonthTooltip,
-                style: turnStyle,
-                icon: GlossRoleIcon(
-                  rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
-                ),
-              ),
-              const SizedBox(width: GlossSpacing.small),
-              GlossIconButton(
-                onPressed: header.next,
-                tooltip: words.nextMonthTooltip,
-                style: turnStyle,
-                icon: GlossRoleIcon(
-                  rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
-                ),
-              ),
-            ],
-          ),
-        ),
+                if (widget.months == 1)
+                  const SizedBox(width: GlossSpacing.small),
+                if (place == widget.months - 1)
+                  GlossIconButton(
+                    onPressed: header.next,
+                    tooltip: words.nextMonthTooltip,
+                    style: turnStyle,
+                    icon: GlossRoleIcon(
+                      rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
         weekdayBuilder: (context, weekday, label) => ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 28),
           child: Center(
@@ -497,6 +531,19 @@ class _GlossCalendarState extends State<GlossCalendar> {
         },
       ),
     );
+    return widget.namedRanges.isEmpty
+        ? calendar
+        : GlossNamedRanges(
+            controller: _controller,
+            ranges: widget.namedRanges,
+            months: widget.months,
+            // The months give way to the list, a little.
+            width:
+                widget.months * 312.0 +
+                (widget.months - 1) * GlossSpacing.large,
+            onChanged: (range) => _changed(range.end!),
+            calendar: calendar,
+          );
   }
 }
 
@@ -958,6 +1005,7 @@ class GlossDateRangePicker extends StatelessWidget {
     this.error,
     this.errorText,
     this.currentDate,
+    this.namedRanges = const [],
   });
 
   /// The chosen span.
@@ -999,6 +1047,11 @@ class GlossDateRangePicker extends StatelessWidget {
   /// Today; null: the clock's.
   final DateTime? currentDate;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
+
   @override
   Widget build(BuildContext context) => glossPartBody(
     context,
@@ -1011,7 +1064,9 @@ class GlossDateRangePicker extends StatelessWidget {
 
   Widget _buildPart(BuildContext context) {
     final enabled = onChanged != null;
-    final wide = MediaQuery.sizeOf(context).width >= 760;
+    final wide =
+        MediaQuery.sizeOf(context).width >=
+        760 + (namedRanges.isEmpty ? 0 : GlossNamedRanges.room);
     Widget field(VoidCallback? onPressed, bool open) => _fieldColumn(
       labelWidget: label,
       helperWidget: helper,
@@ -1050,6 +1105,7 @@ class GlossDateRangePicker extends StatelessWidget {
       selectedRange: value,
       currentDate: currentDate,
       months: wide ? 2 : 1,
+      namedRanges: namedRanges,
       autofocus: true,
       onRangeChanged: (range) {
         close();
@@ -1095,7 +1151,13 @@ class GlossDateRangePicker extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<GlossDateRange>('value', value));
+    properties
+      ..add(DiagnosticsProperty<GlossDateRange>('value', value))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      );
   }
 }
 
