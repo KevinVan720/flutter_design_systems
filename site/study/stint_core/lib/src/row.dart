@@ -293,7 +293,7 @@ class _RenderRoom extends RenderPadding {
   _RenderRoom({required super.padding, super.textDirection});
 
   // How far past the edge a finger may land.
-  static const _past = 12.0;
+  static const _past = 16.0;
 
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
