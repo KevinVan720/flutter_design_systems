@@ -501,8 +501,7 @@ class MessageLine extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (!follows)
-                  _NameAndStamp(m.who, crew.stamp(m.at)),
+                if (!follows) _NameAndStamp(m.who, crew.stamp(m.at)),
                 MessageBody(m, follows: follows),
               ],
             ),

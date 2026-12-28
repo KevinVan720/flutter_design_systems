@@ -348,6 +348,37 @@ void checkCrew({
       expect(taskOf(kept, 'ST-101').title.$1, 'Hang the courtyard map');
     });
 
+    testWidgets('a title just typed is kept however its task is left, $at', (
+      tester,
+    ) async {
+      final ways = <String, Future<void> Function(StudioHost host)>{
+        'the key that closes it': (_) =>
+            press(tester, width == phone ? w.back : w.close),
+        'Escape': (_) => tester.sendKeyEvent(LogicalKeyboardKey.escape),
+        'the way back': (_) => tester.binding.handlePopRoute(),
+        'a place': (host) => host.go(Place.time),
+        'another task': (host) => host.open(
+          host.c.data.tasks.firstWhere((task) => task.id == 'ST-106'),
+        ),
+        'Done': (_) => press(tester, w.complete),
+      };
+      for (final MapEntry(key: way, value: leave) in ways.entries) {
+        final kept = await studio.open(tester, 'page=detail', width: width);
+        final title = 'Hang the courtyard map, $way';
+        await write(tester, w.title, title);
+        // Sooner than it is kept by itself.
+        expect(taskOf(kept, 'ST-101').title.$1, isNot(title));
+        await leave(
+          tester
+              .widget<StudioScope>(find.byType(StudioScope).first)
+              .host
+              .currentState!,
+        );
+        await settle(tester);
+        expect(taskOf(kept, 'ST-101').title.$1, title, reason: way);
+      }
+    });
+
     testWidgets('a task given to an agent comes back with a question, $at', (
       tester,
     ) async {
