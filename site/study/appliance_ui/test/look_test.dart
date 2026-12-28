@@ -6,6 +6,7 @@ import 'package:stint_appliance/design/theme.dart';
 import 'package:stint_appliance/stint_appliance.dart';
 import 'package:stint_core/stint_core.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Appliance's own on the pages: the running task on one display, the
@@ -18,6 +19,8 @@ void main() {
         StintAppliance(launch: launch, repository: repository),
     loadFonts: applianceLoadFonts,
   );
+
+  checkEnds(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

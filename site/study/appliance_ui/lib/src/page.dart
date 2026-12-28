@@ -132,11 +132,7 @@ class _Head extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.applianceTheme;
-    final name = t.textTheme.title.copyWith(
-      color: t.colors.text,
-      fontSize: 26,
-      height: 32 / 26,
-    );
+    final name = t.textTheme.title;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: Row(
@@ -223,10 +219,8 @@ class _Strip extends StatelessWidget {
                               header: true,
                               child: StintTitle(
                                 title,
-                                style: t.textTheme.title.copyWith(
-                                  color: t.colors.text,
-                                  fontSize: 19,
-                                  height: 24 / 19,
+                                style: t.textTheme.heading.copyWith(
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
@@ -235,11 +229,7 @@ class _Strip extends StatelessWidget {
                                 facts,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: t.textTheme.secondary.copyWith(
-                                  fontSize: 13,
-
-                                  color: t.colors.textMuted,
-                                ),
+                                style: t.textTheme.secondary,
                               ),
                           ],
                         ),

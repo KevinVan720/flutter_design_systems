@@ -47,9 +47,8 @@ const _signs = {
 class _DeviceKit extends StudioKit {
   const _DeviceKit();
 
-  /// A key beside words rather than under a page.
+  /// A key beside words: as high as every other, with less beside its own.
   static const small = ApplianceStyle(
-    minimumSize: WidgetStatePropertyAll(Size(0, 40)),
     padding: WidgetStatePropertyAll(
       EdgeInsets.symmetric(horizontal: 14, vertical: 8),
     ),
@@ -71,16 +70,12 @@ class _DeviceKit extends StudioKit {
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
       name: type.heading.copyWith(fontWeight: FontWeight.w600),
-      row: type.label.copyWith(fontSize: 15.5),
-      body: type.body.copyWith(fontSize: 15.5),
-      reading: type.body.copyWith(fontSize: 15.5),
+      row: type.label,
+      body: type.body,
+      reading: type.body,
       quiet: type.secondary,
-      small: type.secondary.copyWith(
-        fontSize: 13,
-        height: 18 / 13,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
-      heading: type.label.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
+      small: _small(t),
+      heading: type.label.copyWith(fontWeight: FontWeight.w600),
       faint: c.textMuted,
       good: c.signalText,
       goodGround: c.signal.withValues(alpha: .16),
@@ -107,6 +102,15 @@ class _DeviceKit extends StudioKit {
   @override
   Widget face(BuildContext context, String who, {double size = 36}) =>
       _Face(who, size: size);
+
+  @override
+  double get bare => _inset;
+
+  @override
+  double get faceOverMarks => _markWidth;
+
+  @override
+  double get faceInset => 4;
 
   @override
   Widget projectMark(
@@ -151,10 +155,8 @@ class _DeviceKit extends StudioKit {
   Widget count(BuildContext context, int value) => ApplianceCounter(
     value: value,
     format: (value) => context.words.number(value.toInt()),
-    textStyle: context.applianceTheme.textTheme.figure.copyWith(
-      fontSize: 15,
-      fontWeight: FontWeight.w600,
-    ),
+    // The size of what else is said at the end of a head.
+    textStyle: _small(context.applianceTheme),
   );
 
   // A page.
@@ -219,12 +221,18 @@ class _DeviceKit extends StudioKit {
             children: [
               Expanded(child: PagePart(child: body)),
               const SizedBox(width: 20),
-              SizedBox(
-                width: 372,
-                child: PagePart(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(4, 0, 4, 32),
-                    child: side,
+              // Round its cards is room for their shadow; the cards themselves
+              // end where the page does.
+              toEdge(
+                context,
+                4,
+                SizedBox(
+                  width: 376,
+                  child: PagePart(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 32),
+                      child: side,
+                    ),
                   ),
                 ),
               ),
@@ -263,10 +271,14 @@ class _DeviceKit extends StudioKit {
     Widget child, {
     String? project,
   }) => AppliancePanel(
-    padding: kind == StudioCard.picked
-        ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
-        : const EdgeInsets.all(16),
-    child: child,
+    padding: EdgeInsets.zero,
+    child: StintRoom(
+      padding: EdgeInsets.symmetric(
+        horizontal: _inset,
+        vertical: kind == StudioCard.picked ? 8 : _inset,
+      ),
+      child: child,
+    ),
   );
 
   @override
@@ -279,8 +291,15 @@ class _DeviceKit extends StudioKit {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisSize: MainAxisSize.min,
     children: [
-      ApplianceSectionHeader(Text(title), trailing: trailing),
-      if (_OnHousing.of(context)) child else _Plate(vertical: 12, child: child),
+      ApplianceSectionHeader(
+        Text(title),
+        trailing: _aside(context.applianceTheme, trailing),
+      ),
+      // An accordion is a plate already.
+      if (_OnHousing.of(context) || child is ApplianceAccordion)
+        child
+      else
+        _Plate(vertical: 12, child: child),
     ],
   );
 
@@ -297,9 +316,10 @@ class _DeviceKit extends StudioKit {
       if (title != null)
         ApplianceSectionHeader(
           Text(title),
-          trailing: aside == null
-              ? null
-              : Text(aside, style: text(context).small),
+          trailing: _aside(
+            context.applianceTheme,
+            aside == null ? null : Text(aside),
+          ),
         ),
       _Plate(child: _Plate.rows(context, rows)),
     ],
@@ -359,6 +379,37 @@ class _DeviceKit extends StudioKit {
   @override
   Widget line(BuildContext context) => const _Seam();
 
+  /// The sign after it ends on the card's edge.
+  @override
+  Widget factsHead(
+    BuildContext context,
+    String title, {
+    Widget? act,
+    bool next = false,
+  }) {
+    final head = super.factsHead(context, title, act: act, next: next);
+    return act == null
+        ? head
+        : StintRow(
+            reach: const EdgeInsetsDirectional.only(end: _SignAct.over),
+            row: head,
+          );
+  }
+
+  @override
+  Widget rowMenu(
+    BuildContext context,
+    String label, {
+    required Future<void> Function(BuildContext anchor) open,
+  }) => StintRowMenu(
+    open: open,
+    builder: (context, isOpen, open) => StintRowDots(
+      open: isOpen,
+      dots: sign(StudioSign.more, size: 18, color: text(context).row.color),
+      child: signButton(context, StudioSign.more, label, open, small: true),
+    ),
+  );
+
   /// A question is a plate of its own.
   @override
   Widget need(
@@ -368,7 +419,7 @@ class _DeviceKit extends StudioKit {
     required bool last,
   }) => Padding(
     padding: EdgeInsets.only(top: first ? 0 : 14),
-    child: AppliancePanel(padding: const EdgeInsets.all(12), child: child),
+    child: AppliancePanel(padding: const EdgeInsets.all(_inset), child: child),
   );
 
   /// The question is on the display, a lamp lit beside it; what is decided about
@@ -388,7 +439,14 @@ class _DeviceKit extends StudioKit {
       children: [
         applianceGlass(
           t,
-          padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 10),
+          // The words in the glass and those under it begin on one line; the sign
+          // at its end stands as far from the glass's edge as they.
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            10,
+            10,
+            _inset - _SignAct.over,
+            10,
+          ),
           child: Row(
             spacing: ApplianceSpacing.medium,
             children: [
@@ -415,7 +473,7 @@ class _DeviceKit extends StudioKit {
             ],
           ),
         ),
-        Padding(padding: const EdgeInsets.fromLTRB(6, 14, 6, 4), child: body),
+        Padding(padding: const EdgeInsets.only(top: 14), child: body),
       ],
     );
   }
@@ -552,9 +610,15 @@ class _DeviceKit extends StudioKit {
       // Its words stand on the line of what is over them.
       StudioAct.quiet => ApplianceButton.text(
         icon: sign,
-        style: const ApplianceStyle(
-          minimumSize: WidgetStatePropertyAll(Size(0, 40)),
-          padding: WidgetStatePropertyAll(EdgeInsets.zero),
+        style: ApplianceStyle(
+          minimumSize: const WidgetStatePropertyAll(Size.zero),
+          padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+          // In a line of words it has their size.
+          textStyle: small
+              ? const WidgetStatePropertyAll(
+                  TextStyle(fontSize: 14, height: 20 / 14),
+                )
+              : null,
         ),
         onPressed: onPressed,
         child: words,
@@ -1470,7 +1534,6 @@ class _DeviceKit extends StudioKit {
                   label,
                   softWrap: false,
                   style: t.textTheme.label.copyWith(
-                    fontSize: 15,
                     color: shut ? c.textDisabled : c.text,
                   ),
                 ),
@@ -1740,7 +1803,6 @@ class _ViewTabs extends StatelessWidget {
     // Side by side over a phone's width, the words grow with the text as far as
     // the longest of them stays whole.
     final style = context.applianceTheme.textTheme.label.copyWith(
-      fontSize: 15,
       fontWeight: FontWeight.w600,
     );
     final longest = [

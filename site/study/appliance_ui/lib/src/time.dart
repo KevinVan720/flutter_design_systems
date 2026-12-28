@@ -96,10 +96,10 @@ class _WeekDisplay extends StatelessWidget {
     final week = c.week, total = c.totalMinutes(week);
     final target = c.settings.weekTarget;
     return AppliancePanel(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(_inset),
       child: applianceGlass(
         t,
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+        padding: const EdgeInsets.all(_inset),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -111,8 +111,7 @@ class _WeekDisplay extends StatelessWidget {
                   StintTitle(
                     w.duration(total),
                     style: t.textTheme.display.copyWith(
-                      fontSize: 44,
-                      height: 1.15,
+                      height: 1.2,
                       color: t.colors.onDisplay,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
@@ -274,10 +273,7 @@ class _SlipDay extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      w.text(entry.note),
-                      style: t.textTheme.body.copyWith(fontSize: 15),
-                    ),
+                    Text(w.text(entry.note), style: t.textTheme.body),
                     Text(
                       [
                         w.timeRange(entry),

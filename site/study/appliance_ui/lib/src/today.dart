@@ -179,7 +179,10 @@ class _PlanLine extends StatelessWidget {
             child: Row(
               spacing: ApplianceSpacing.medium,
               children: [
-                _Box(ticked: task.done),
+                SizedBox(
+                  width: _markWidth,
+                  child: Center(child: _Box(ticked: task.done)),
+                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,5 +1,60 @@
 part of '../stint_appliance.dart';
 
+/// The sizes of the words are those of Appliance's own scale; nothing on a page is
+/// outside them.
+///
+/// The clock 76, 60 on a phone; a figure 30; a page's title 22, on a phone the 17 of a
+/// top bar; the name of a thing 17; a row, a key, a field and running words 16; the
+/// line under a name, a date, a field's label 14; a legend 12: the head over a list, a
+/// place under its sign, a count, a chart's days.
+
+/// [theme] with one size for a kind of words wherever they are.
+ApplianceThemeData _sized(ApplianceThemeData theme) {
+  final type = theme.textTheme;
+  return theme.copyWith(
+    textTheme: type.copyWith(
+      heading: type.heading.copyWith(fontWeight: FontWeight.w600),
+    ),
+    // A switch between pages says its names as large as a key does.
+    selectorStyle: ApplianceStyle(
+      textStyle: WidgetStatePropertyAll(
+        TextStyle(fontSize: type.label.fontSize, height: type.label.height),
+      ),
+    ).merge(theme.selectorStyle),
+    // A sheet's title is a page's.
+    dialogStyle: ApplianceStyle(
+      textStyle: WidgetStatePropertyAll(
+        TextStyle(fontSize: type.title.fontSize, height: type.title.height),
+      ),
+    ).merge(theme.dialogStyle),
+  );
+}
+
+/// What every plate keeps free round what is on it, and the glass on it too.
+const _inset = 16.0;
+
+/// What the marks of a list take: the words after them begin on one line.
+const _markWidth = 28.0;
+
+/// What is small: a date, a count beside a head.
+TextStyle _small(ApplianceThemeData t) => t.textTheme.secondary.copyWith(
+  fontFeatures: const [FontFeature.tabularFigures()],
+);
+
+/// What stands at the end of a list's head, over the end of what is under it.
+Widget? _aside(ApplianceThemeData t, Widget? trailing) => trailing == null
+    ? null
+    : Padding(
+        padding: const EdgeInsetsDirectional.only(end: _inset),
+        child: trailing is Text && trailing.data != null
+            ? Text(
+                trailing.data!,
+                semanticsLabel: trailing.semanticsLabel,
+                style: _small(t),
+              )
+            : trailing,
+      );
+
 /// A key's cap in [states], latched where it is chosen ([down]).
 ApplianceSurfaceDecoration _cap(
   ApplianceThemeData t,
@@ -145,7 +200,10 @@ class _ProjectMark extends StatelessWidget {
     );
     return ExcludeSemantics(
       child: small
-          ? SizedBox(width: 24, child: Center(child: sign))
+          ? SizedBox(
+              width: _markWidth,
+              child: Center(child: sign),
+            )
           : SizedBox.square(
               dimension: 40,
               child: ApplianceSurface(
@@ -169,6 +227,10 @@ class _SignAct extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback? act;
+
+  /// How far its slot runs past the sign. A sign that ends a line ends on the
+  /// edge, its slot over it.
+  static const over = 9.0;
 
   @override
   Widget build(BuildContext context) {
@@ -215,6 +277,14 @@ class _Line extends StatelessWidget {
 
   static const reach = 12.0;
 
+  /// How far the slot of [act] runs past what is drawn in it: a face, or the dots
+  /// of a menu. They end on the edge.
+  static double _past(Widget? act) => switch (act) {
+    GiveTo() => 4,
+    StintRowMenu() || Row(children: [..., StintRowMenu()]) => _SignAct.over + 2,
+    _ => 0,
+  };
+
   @override
   Widget build(BuildContext context) {
     final t = context.applianceTheme;
@@ -239,6 +309,7 @@ class _Line extends StatelessWidget {
     return StintRow(
       reach: const EdgeInsets.symmetric(horizontal: reach),
       control: act,
+      past: _past(act),
       row: onPressed == null
           ? MergeSemantics(
               child: ApplianceSurface(
@@ -282,8 +353,6 @@ class _Plate extends StatelessWidget {
   /// What the plate leaves free over and under it.
   final double vertical;
 
-  static const inset = 16.0;
-
   static Widget rows(BuildContext context, List<Widget> rows) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -294,8 +363,11 @@ class _Plate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppliancePanel(
-    padding: EdgeInsets.symmetric(horizontal: inset, vertical: vertical),
-    child: child,
+    padding: EdgeInsets.zero,
+    child: StintRoom(
+      padding: EdgeInsets.symmetric(horizontal: _inset, vertical: vertical),
+      child: child,
+    ),
   );
 }
 
@@ -410,7 +482,7 @@ class _HoursTable extends StatelessWidget {
       Text(
         text,
         textAlign: end ? TextAlign.end : TextAlign.start,
-        style: t.textTheme.secondary.copyWith(fontSize: 13),
+        style: _small(t),
       ),
       end: end,
     );
@@ -438,7 +510,7 @@ class _HoursTable extends StatelessWidget {
                 cell(
                   end: false,
                   Row(
-                    spacing: 10,
+                    spacing: ApplianceSpacing.medium,
                     children: [
                       ExcludeSemantics(child: _Face(who, size: 28)),
                       Flexible(

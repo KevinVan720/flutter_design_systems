@@ -13,7 +13,7 @@ class _Slip extends StatelessWidget {
       : Color.lerp(t.colors.surface, t.colors.text, .1)!;
 
   /// What stays free at the sides of the paper.
-  static const margin = 18.0;
+  static const margin = _inset;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +69,7 @@ class _Slip extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 7, 12, 0),
+          padding: const EdgeInsets.fromLTRB(_inset, 7, _inset, 0),
           child: ClipRect(
             clipper: const _BelowSlot(),
             child: MediaQuery.disableAnimationsOf(context)
@@ -215,11 +215,10 @@ class _SlipLine extends StatelessWidget {
   final String figure;
   final bool strong;
 
-  static TextStyle figures(ApplianceThemeData t, {bool strong = false}) =>
-      t.textTheme.figure.copyWith(
-        fontSize: 15,
-        fontWeight: strong ? FontWeight.w600 : FontWeight.w400,
-      );
+  static TextStyle figures(ApplianceThemeData t, {bool strong = false}) => t
+      .textTheme
+      .figure
+      .copyWith(fontWeight: strong ? FontWeight.w600 : FontWeight.w400);
 
   @override
   Widget build(BuildContext context) => MergeSemantics(

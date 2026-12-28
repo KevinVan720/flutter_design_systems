@@ -1,9 +1,9 @@
 part of '../stint_appliance.dart';
 
 /// The words on a display's glass: faint ones, and figures of one width.
-TextStyle _faint(ApplianceThemeData t, {double size = 14}) =>
+TextStyle _faint(ApplianceThemeData t, {bool tiny = false}) =>
     t.textTheme.secondary.copyWith(
-      fontSize: size,
+      fontSize: tiny ? 12 : null,
       height: 1.4,
       color: applianceDisplayFaint(t.colors, .7),
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -189,7 +189,7 @@ class _RunningTask extends StatelessWidget {
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: _faint(t, size: 12.5),
+                          style: _faint(t),
                         ),
                       ),
                     ],
@@ -212,14 +212,14 @@ class _RunningTask extends StatelessWidget {
     }
 
     return AppliancePanel(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(_inset),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
         children: [
           applianceGlass(
             t,
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+            padding: const EdgeInsets.fromLTRB(_inset, 14, _inset, _inset),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -308,13 +308,13 @@ class _AtWorkDisplay extends StatelessWidget {
   Widget build(BuildContext context) {
     final crew = context.crew, c = crew.c, w = c.words;
     final t = context.applianceTheme, ink = t.colors;
-    final figure = _faint(t).copyWith(color: ink.onDisplay);
+    final figure = _SlipLine.figures(t).copyWith(color: ink.onDisplay);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ApplianceSectionHeader(Text(w.atWorkNow)),
         AppliancePanel(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(_inset),
           child: applianceGlass(
             t,
             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -342,7 +342,7 @@ class _AtWorkDisplay extends StatelessWidget {
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
+                          horizontal: _inset,
                           vertical: 8,
                         ),
                         child: Row(
@@ -357,7 +357,6 @@ class _AtWorkDisplay extends StatelessWidget {
                                     w.text(task.title),
                                     style: t.textTheme.label.copyWith(
                                       color: ink.onDisplay,
-                                      fontSize: 15,
                                     ),
                                   ),
                                   Text(
@@ -417,11 +416,11 @@ class _LineSign extends StatelessWidget {
     final sign = _agentSigns[who], name = context.crew.c.personName(who);
     return ExcludeSemantics(
       child: SizedBox.square(
-        dimension: 30,
+        dimension: _markWidth,
         child: DecoratedBox(
           decoration: BoxDecoration(
             border: Border.all(color: ink, width: 1.5),
-            borderRadius: BorderRadius.circular(sign == null ? 15 : 7),
+            borderRadius: BorderRadius.circular(sign == null ? 14 : 7),
           ),
           child: Center(
             child: sign != null
@@ -494,7 +493,7 @@ class _DaySegments extends StatelessWidget {
                             minutes[i] == 0 ? '' : w.duration(minutes[i]),
                             style: _faint(
                               t,
-                              size: 12.5,
+                              tiny: true,
                             ).copyWith(color: c.onDisplay),
                           ),
                         ),
@@ -522,7 +521,7 @@ class _DaySegments extends StatelessWidget {
                         StintTitle(
                           name,
                           alignment: Alignment.center,
-                          style: _faint(t, size: 12.5).copyWith(
+                          style: _faint(t, tiny: true).copyWith(
                             color: i == today ? c.onDisplay : null,
                             fontWeight: i == today ? FontWeight.w600 : null,
                           ),

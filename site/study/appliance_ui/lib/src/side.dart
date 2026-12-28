@@ -323,7 +323,7 @@ class _SearchKey extends StatelessWidget {
       builder: (context, states, _) => AnimatedApplianceSurface(
         decoration: _cap(t, states),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: t.density.height(42)),
+          constraints: BoxConstraints(minHeight: t.controlHeight),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             child: Row(
@@ -335,7 +335,7 @@ class _SearchKey extends StatelessWidget {
                     w.searchOrAsk,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: t.textTheme.label.copyWith(fontSize: 15),
+                    style: t.textTheme.label,
                   ),
                 ),
                 Text(keys, style: t.textTheme.secondary),
@@ -409,7 +409,7 @@ class _SideRow extends StatelessWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: t.textTheme.label.copyWith(fontSize: 15),
+                    style: t.textTheme.label,
                   ),
                 ),
                 if (marked)

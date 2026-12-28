@@ -227,7 +227,6 @@ class _Dial extends StatelessWidget {
                         Text(
                           hours(used),
                           style: t.textTheme.display.copyWith(
-                            fontSize: 28,
                             height: 1.1,
                             color: c.onDisplay,
                             fontFeatures: const [FontFeature.tabularFigures()],
