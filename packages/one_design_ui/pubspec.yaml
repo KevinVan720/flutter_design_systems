@@ -21,13 +21,13 @@ environment:
 resolution: workspace
 
 screenshots:
-  - description: "Stint, a team planner, in the One UI look on a light desktop: the running timer in large figures, the day’s tasks and the hours of the week on white cards."
+  - description: "The One UI look on a 1024 × 768 desktop in light mode: projects with their hours on the left, the talk of the open one on the right, on pale grey."
     path: screenshots/desktop_light.webp
-  - description: "The same page on a phone: counts, the running timer and the day’s tasks in white groups on pale grey, over a floating bar and a round button."
+  - description: "The One UI look on a 375 × 812 phone in light mode: the running timer in the upper third, the buttons within reach of the thumb."
     path: screenshots/phone_light.webp
-  - description: "The same page on a dark desktop: near-black cards on black, with one blue."
+  - description: "The One UI look on a 1024 × 768 desktop in dark mode: the running timer, the week's hours as bars, and questions from agents on dark cards."
     path: screenshots/desktop_dark.webp
-  - description: "The dark look on a phone, with the floating bar at the foot."
+  - description: "The One UI look on a 375 × 812 phone in dark mode: the week's total alone in the upper third, the days as bars under it, and a floating bar."
     path: screenshots/phone_dark.webp
 
 dependencies:

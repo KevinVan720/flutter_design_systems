@@ -13,13 +13,13 @@ topics:
   - theme
   - cyberpunk
 screenshots:
-  - description: "Cyberpunk on a 1024 × 768 desktop in light mode: places at the side, the book list beside the book's form, boxes cut at 45°, a yellow Save on a pale ground."
+  - description: "Cyberpunk on a 1024 × 768 desktop in light mode: the days of a week as lines with blocks of work, in boxes with cut corners, what is chosen in yellow."
     path: screenshots/desktop_light.webp
-  - description: "Cyberpunk on a 375 × 812 phone in light mode: the book list with cut-corner status tags on a pale ground, above a navigation bar."
+  - description: "Cyberpunk on a 375 × 812 phone in light mode: the running timer, and wires from people and agents to the projects they work on."
     path: screenshots/phone_light.webp
-  - description: "Cyberpunk on a 1024 × 768 desktop in dark mode: the same list and form on near-black, their edges lit in yellow and cyan."
+  - description: "Cyberpunk on a 1024 × 768 desktop in dark mode: the running timer, wires from people and agents to their projects, and a box of questions."
     path: screenshots/desktop_dark.webp
-  - description: "Cyberpunk on a 375 × 812 phone in dark mode: the book list and the navigation bar on near-black."
+  - description: "Cyberpunk on a 375 × 812 phone in dark mode: projects with meters for their hours, under yellow tabs with cut corners."
     path: screenshots/phone_dark.webp
 
 environment:

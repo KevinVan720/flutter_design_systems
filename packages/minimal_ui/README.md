@@ -5,12 +5,12 @@ tabular figures and one accent colour, across a full set of navigation, forms, d
 charts, in light and dark mode, in its own palette or one you build.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/desktop_light.webp" width="72.7%" alt="Minimal on a 1024 × 768 desktop in light mode: the book list on hairlines beside the open book's form, and the sidebar with its destinations.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/phone_light.webp" width="25.2%" alt="Minimal on a 375 × 812 phone in light mode: the book list with status tags on hairline rows, above the tab bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/desktop_light.webp" width="72.7%" alt="Minimal on a 1024 × 768 desktop in light mode: a project's talk with three pictures to choose a cover from, and a card that asks before it sends.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/phone_light.webp" width="25.2%" alt="Minimal on a 375 × 812 phone in light mode: the running timer between hairlines, and questions from agents with one blue button each.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Minimal on a 1024 × 768 desktop in dark mode: the same list and form on near-black neutrals with one blue accent.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/phone_dark.webp" width="25.2%" alt="Minimal on a 375 × 812 phone in dark mode: the book list and the tab bar on near-black neutrals.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Minimal on a 1024 × 768 desktop in dark mode: a week's report as a plain table, who worked on what, the hours in even columns.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/phone_dark.webp" width="25.2%" alt="Minimal on a 375 × 812 phone in dark mode: the week's hours as thin bars, over the entries of each day.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/) · [Try it in
@@ -42,7 +42,7 @@ void main() => runApp(
 On Flutter 3.50 and later, `flutter create` writes a `main.dart` that imports material_ui and builds a `MaterialApp`:
 replace both with the import and the `MinimalApp` above.
 
-`example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
+`example/lib/main.dart` grows this into Shelf, a reading list: three destinations, a book list that opens
 each book beside it on a wide window and on its own page on a phone, a form that checks itself and takes a date, a
 dialog answered, and settings that choose between Minimal's palette and the app's own green.
 

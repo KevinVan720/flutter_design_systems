@@ -7,12 +7,12 @@ This is an independent package, not affiliated with or endorsed by Apple. Liquid
 platforms.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/liquid_glass_design_ui/screenshots/desktop_light.webp" width="72.7%" alt="Liquid Glass on a 1024 × 768 desktop in light mode: the glass sidebar, a list of projects, and one open with its stage, budget and chart.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/liquid_glass_design_ui/screenshots/phone_light.webp" width="25.2%" alt="Liquid Glass on a 375 × 812 phone in light mode: a list of tasks running under the glass tab bar, with glass buttons and a search field.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/liquid_glass_design_ui/screenshots/desktop_light.webp" width="72.7%" alt="Liquid Glass on a 1024 × 768 desktop in light mode: a project's talk with three pictures under glass tabs, beside a glass sidebar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/liquid_glass_design_ui/screenshots/phone_light.webp" width="25.2%" alt="Liquid Glass on a 375 × 812 phone in light mode: questions from agents on white cards, the running timer and the places on bars of glass over them.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/liquid_glass_design_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Liquid Glass on a 1024 × 768 desktop in dark mode: the same project open beside the list and the glass sidebar.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/liquid_glass_design_ui/screenshots/phone_dark.webp" width="25.2%" alt="Liquid Glass on a 375 × 812 phone in dark mode: the same tasks under the glass tab bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/liquid_glass_design_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Liquid Glass on a 1024 × 768 desktop in dark mode: the week's hours as blue bars, the running timer on a bar of glass, beside a glass sidebar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/liquid_glass_design_ui/screenshots/phone_dark.webp" width="25.2%" alt="Liquid Glass on a 375 × 812 phone in dark mode: tasks that show through the glass of the running timer and the bar of places.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass/) · [Try it in

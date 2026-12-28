@@ -13,13 +13,13 @@ topics:
   - theme
   - finance
 screenshots:
-  - description: "Ledger on a 1024 × 768 desktop in light mode: a side bar, the book list ruled in ink on warm paper beside the open book's form under a serif heading."
+  - description: "Ledger on a 1024 × 768 desktop in light mode: a week in the sample app Stint as an open book, hours by day on one page, the entries on the other."
     path: screenshots/desktop_light.webp
-  - description: "Ledger on a 375 × 812 phone in light mode: the book list in ruled rows on warm paper, above a tab bar."
+  - description: "Ledger on a 375 × 812 phone in light mode: a running timer in large serif figures on ruled paper, the hours in columns, a question in blue ink."
     path: screenshots/phone_light.webp
-  - description: "Ledger on a 1024 × 768 desktop in dark mode: the same ruled list and form in cream ink on dark paper."
+  - description: "Ledger on a 1024 × 768 desktop in dark mode: the day's hours in ruled columns on dark paper, the running timer, and what an agent asks in blue."
     path: screenshots/desktop_dark.webp
-  - description: "Ledger on a 375 × 812 phone in dark mode: the ruled book list and the tab bar on dark paper."
+  - description: "Ledger on a 375 × 812 phone in dark mode: a week's report in ruled rows, the hours of people and agents in serif figures, then who worked on what."
     path: screenshots/phone_dark.webp
 
 environment:

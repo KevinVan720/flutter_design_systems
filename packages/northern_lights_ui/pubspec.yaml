@@ -21,13 +21,13 @@ environment:
 resolution: workspace
 
 screenshots:
-  - description: "Stint's Today in Northern Lights on a dark desktop: a grey page where only the running timer, its Stop button and what is chosen are lit."
+  - description: "Northern Lights on a 1024 × 768 desktop in dark mode: a dark grey page where only the running timer is lit, in colours along its lower edge."
     path: screenshots/desktop_dark.webp
-  - description: "The same page on a dark phone: the timer's panel holds a curtain of green and violet light above today's tasks."
+  - description: "Northern Lights on a 375 × 812 phone in dark mode: projects on dark cards, coloured light rising under those that are being worked on."
     path: screenshots/phone_dark.webp
-  - description: "The same page in the light look: the colours lie on white like pigment and rise from the running timer's lower edge."
+  - description: "Northern Lights on a 1024 × 768 desktop in light mode: a board of tasks where only what is being worked on has coloured light at its lower edge."
     path: screenshots/desktop_light.webp
-  - description: "The light look on a phone: the running timer above today's tasks, with the tab bar at the foot."
+  - description: "Northern Lights on a 375 × 812 phone in light mode: the running timer on a white card, coloured light rising from its lower edge."
     path: screenshots/phone_light.webp
 
 dependencies:

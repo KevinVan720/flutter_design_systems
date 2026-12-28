@@ -13,13 +13,13 @@ topics:
   - theme
   - carbon
 screenshots:
-  - description: "IBM Carbon on a 1024 × 768 desktop in Carbon's White theme: Carbon's side nav and header beside the book list in a contained list, with a Blue 60 primary button."
+  - description: "IBM Carbon on a 1024 × 768 desktop in light mode: what agents ask in rows on a faint blue light, each with an AI mark and square blue buttons."
     path: screenshots/desktop_light.webp
-  - description: "IBM Carbon on a 375 × 812 phone in Carbon's White theme: the book list on layer 01, Carbon tags, and a row of places at the foot."
+  - description: "IBM Carbon on a 375 × 812 phone in light mode: the week's total in large thin figures, and each day as a line with its blocks of work."
     path: screenshots/phone_light.webp
-  - description: "IBM Carbon on a 1024 × 768 desktop in Carbon's Gray 100 theme: the same side nav, list and open book on Carbon's dark layers."
+  - description: "IBM Carbon on a 1024 × 768 desktop in dark mode: projects in a table with coloured tags for their stage and bars for the hours used."
     path: screenshots/desktop_dark.webp
-  - description: "IBM Carbon on a 375 × 812 phone in Carbon's Gray 100 theme: the book list on Carbon's dark layers above its row of places."
+  - description: "IBM Carbon on a 375 × 812 phone in dark mode: questions from agents with wide blue buttons, under a header with the running timer."
     path: screenshots/phone_dark.webp
 
 environment:

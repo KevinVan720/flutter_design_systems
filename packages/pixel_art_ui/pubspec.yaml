@@ -13,13 +13,13 @@ topics:
   - theme
   - pixel-art
 screenshots:
-  - description: "Pixel on a 1024 × 768 desktop in light mode: Stint's Today beside a sidebar of places, a running timer, the week's hours as bars, the plan and the team."
+  - description: "Pixel on a 1024 × 768 desktop in light mode: questions from agents with pixel faces, the three agents and the running timer on a strip below."
     path: screenshots/desktop_light.webp
-  - description: "Pixel on a 375 × 812 phone in light mode: the running timer and the week's bars above the plan, a bar of places at the foot."
+  - description: "Pixel on a 375 × 812 phone in light mode: projects with bars of small blocks for their hours, and the faces of people and agents."
     path: screenshots/phone_light.webp
-  - description: "Pixel on a 1024 × 768 desktop in dark mode: the same Today on night blue, the timer and the Stop key in amber."
+  - description: "Pixel on a 1024 × 768 desktop in dark mode: the week's hours as bars, today's in yellow, over a strip with three agents and the timer."
     path: screenshots/desktop_dark.webp
-  - description: "Pixel on a 375 × 812 phone in dark mode: the timer and the week's bars on night blue, the current day in amber."
+  - description: "Pixel on a 375 × 812 phone in dark mode: questions from agents with pixel faces, over a strip with the running timer."
     path: screenshots/phone_dark.webp
 
 environment:

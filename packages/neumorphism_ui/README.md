@@ -5,12 +5,12 @@ paired light and shadow, with one accent colour for what is live, across a full 
 overlays, dials and charts, in light and dark mode in its own palette or yours.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/desktop_light.webp" width="72.7%" alt="Neumorphism on a 1024 × 768 desktop in light mode: a sidebar, the book list on a raised panel beside the open book's form, pressed-in fields, a blue Save.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/phone_light.webp" width="25.2%" alt="Neumorphism on a 375 × 812 phone in light mode: the book list with monograms and status pills, above a raised tab bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/desktop_light.webp" width="72.7%" alt="Neumorphism on a 1024 × 768 desktop in light mode: the running timer on a round dial with a blue arc, questions from agents on pressed-in panels.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/phone_light.webp" width="25.2%" alt="Neumorphism on a 375 × 812 phone in light mode: the week's total on a round dial, and the days as bars in pressed-in channels.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Neumorphism on a 1024 × 768 desktop in dark mode: the same list and form moulded from blue-slate, a cobalt Save.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/phone_dark.webp" width="25.2%" alt="Neumorphism on a 375 × 812 phone in dark mode: the book list and the tab bar moulded from blue-slate.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Neumorphism on a 1024 × 768 desktop in dark mode: projects on raised panels, each with a round dial for the hours used.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/phone_dark.webp" width="25.2%" alt="Neumorphism on a 375 × 812 phone in dark mode: the running timer on a round dial, over questions from agents.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism/) · [Try it in
@@ -44,7 +44,7 @@ void main() => runApp(
 
 On Flutter 3.50 or later a new project's `main.dart` imports material_ui: replace it with this one.
 
-`example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
+`example/lib/main.dart` grows this into Shelf, a reading list: three destinations, a book list that opens
 each book beside it on a wide window and on its own page on a phone, a form that checks itself and takes a date, a
 dialog answered, and settings with Neumorphism's palette and Shelf's own.
 

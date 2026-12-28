@@ -14,13 +14,13 @@ topics:
   - shaders
 
 screenshots:
-  - description: "Hologram on a 1024 × 768 desktop in light mode: Stint's Today with the running timer, the week's hours as columns of light and today's plan."
+  - description: "Hologram on a 1024 × 768 desktop in light mode: the running timer on a pane of blue light with a thin lit edge, over questions from agents."
     path: screenshots/desktop_light.webp
-  - description: "Hologram on a 375 × 812 phone in light mode: the running timer card with its lit Stop key, the week's columns of light and the tab bar below."
+  - description: "Hologram on a 375 × 812 phone in light mode: the week's hours as columns of light, today's the brightest."
     path: screenshots/phone_light.webp
-  - description: "Hologram on a 1024 × 768 desktop in dark mode, its native room: the same Today drawn in light, lit edges over faint planes and scan lines."
+  - description: "Hologram on a 1024 × 768 desktop in dark mode: three projects as panes of light, filled up to the hours used, the one over its budget in red."
     path: screenshots/desktop_dark.webp
-  - description: "Hologram on a 375 × 812 phone in dark mode: the timer, the week's columns of light and today's plan, lit edges over the dark room."
+  - description: "Hologram on a 375 × 812 phone in dark mode: the running timer on a pane of light in the dark, over questions from agents."
     path: screenshots/phone_dark.webp
 
 environment:

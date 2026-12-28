@@ -7,12 +7,12 @@ component's anatomy and states, every value ported from Carbon's own packages an
 React Storybook.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/desktop_light.webp" width="72.7%" alt="IBM Carbon on a 1024 × 768 desktop in Carbon's White theme: the side nav, the list of books with a status tag at each row's end, and the open book beside it.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/phone_light.webp" width="25.2%" alt="IBM Carbon on a 375 × 812 phone in Carbon's White theme: the list of books with their status tags, above the bar of places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/desktop_light.webp" width="72.7%" alt="IBM Carbon on a 1024 × 768 desktop in light mode: what agents ask in rows on a faint blue light, each with an AI mark and square blue buttons.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/phone_light.webp" width="25.2%" alt="IBM Carbon on a 375 × 812 phone in light mode: the week's total in large thin figures, and each day as a line with its blocks of work.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/desktop_dark.webp" width="72.7%" alt="IBM Carbon on a 1024 × 768 desktop in Carbon's Gray 100 theme: the same side nav, list and open book on Carbon's dark background.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/phone_dark.webp" width="25.2%" alt="IBM Carbon on a 375 × 812 phone in Carbon's Gray 100 theme: the list of books on Carbon's dark background, above the bar of places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/desktop_dark.webp" width="72.7%" alt="IBM Carbon on a 1024 × 768 desktop in dark mode: projects in a table with coloured tags for their stage and bars for the hours used.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/phone_dark.webp" width="25.2%" alt="IBM Carbon on a 375 × 812 phone in dark mode: questions from agents with wide blue buttons, under a header with the running timer.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/) · [Try it in
@@ -48,7 +48,7 @@ void main() => runApp(
 and the rest, as `CupertinoApp` does) and Carbon's own: `theme`, `darkTheme` and `brightness` (null follows the
 device). A widget test that draws text in Plex (a golden, say) calls `setUpAll(carbonLoadFonts)`.
 
-`example/lib/main.dart` grows this into Shelf, the app in the pictures: three places in `CarbonScaffold.branches`, a
+`example/lib/main.dart` grows this into Shelf, a reading list: three places in `CarbonScaffold.branches`, a
 list of books that opens each book beside it on a wide window and on its own page on a phone, a removal asked in a
 modal with Undo in a toast, a form in a `RawForm`, and settings for light or dark and two interactive colours.
 `example/lib/gallery.dart` has a page for every group of parts.

@@ -4,12 +4,12 @@ A Flutter design system styled as a printed comic: hard outlines, Bangers letter
 balloons, across navigation, forms, lists, overlays and charts.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/desktop_light.webp" width="72.7%" alt="Comic on a 1024 × 768 desktop in light mode: the book list in inked rows beside the open book's form, lettered in capitals on warm newsprint.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/phone_light.webp" width="25.2%" alt="Comic on a 375 × 812 phone in light mode: the book list with coloured status tags in inked rows, above the tab bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/desktop_light.webp" width="72.7%" alt="Comic on a 1024 × 768 desktop in light mode: the timer in yellow letters on blue dots, and questions from agents in speech balloons.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/phone_light.webp" width="25.2%" alt="Comic on a 375 × 812 phone in light mode: projects as covers in dotted colours, each with a starburst.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Comic on a 1024 × 768 desktop in dark mode: the same list and form in the dark issue's dark inks.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/phone_dark.webp" width="25.2%" alt="Comic on a 375 × 812 phone in dark mode: the book list and the tab bar in dark inks.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Comic on a 1024 × 768 desktop in dark mode: the week's hours as bars of blue dots, today's in yellow, in inked panels.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/phone_dark.webp" width="25.2%" alt="Comic on a 375 × 812 phone in dark mode: the timer in yellow letters on blue dots, the task in a speech balloon.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/) · [Try it in
@@ -37,7 +37,7 @@ void main() => runApp(
 );
 ```
 
-In the example, `lib/main.dart` is this app with a button that adds books, `lib/shelf.dart` is the app in the pictures
+In the example, `lib/main.dart` is this app with a button that adds books, `lib/shelf.dart` is a reading list
 and `lib/gallery.dart` shows every part.
 
 ## What's inside

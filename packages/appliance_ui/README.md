@@ -5,12 +5,12 @@ and recessed displays, across a full set of navigation, forms, lists, overlays a
 its own warm plastic or moulded round your brand's colour.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/appliance_ui/screenshots/desktop_light.webp" width="72.7%" alt="Appliance on a 1024 × 768 desktop in light mode: the book list on a raised plate beside the open book's form, and the side panel with its places.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/appliance_ui/screenshots/phone_light.webp" width="25.2%" alt="Appliance on a 375 × 812 phone in light mode: the book list with status tags on a raised plate, above the bottom bar of moulded keys.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/appliance_ui/screenshots/desktop_light.webp" width="72.7%" alt="Appliance on a 1024 × 768 desktop in light mode: the running timer on a pale green display, an orange Stop key, and questions from agents on cards.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/appliance_ui/screenshots/phone_light.webp" width="25.2%" alt="Appliance on a 375 × 812 phone in light mode: the week's hours as bars on a display, over a printed slip with the entries of each day.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/appliance_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Appliance on a 1024 × 768 desktop in dark mode: the same list and form in the dark plastic, designed rather than inverted.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/appliance_ui/screenshots/phone_dark.webp" width="25.2%" alt="Appliance on a 375 × 812 phone in dark mode: the book list and the bottom bar in the dark plastic.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/appliance_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Appliance on a 1024 × 768 desktop in dark mode: three projects, each with a dial for the hours used, beside keys for Today, Tasks and Time.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/appliance_ui/screenshots/phone_dark.webp" width="25.2%" alt="Appliance on a 375 × 812 phone in dark mode: the running timer on a dark display, an orange Stop key, and a row of keys for the five places.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance/) · [Try it in
@@ -42,7 +42,7 @@ void main() => runApp(
 `builder` and the rest, as `CupertinoApp` does) and Appliance's own: `theme`, `darkTheme`, `palette`, `brightness`
 (null follows the device) and `density`.
 
-`example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
+`example/lib/main.dart` grows this into Shelf, a reading list: three destinations, a book list that opens
 each book beside it on a wide window and on its own page on a phone, a form that checks itself and takes a date, a
 dialog answered, and settings with Appliance's palette and two of the app's own.
 

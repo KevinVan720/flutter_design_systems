@@ -6,12 +6,12 @@ mode is the dark field, light mode the light field. Labels stay solid on anneale
 every band.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_light.webp" width="72.7%" alt="Polariscope on a 1024 × 768 desktop in light mode: Stint's Today beside its navigation sidebar: a running timer, a printed Stop button, the week's hours as bars and today's plan, each plate holding pale rainbow bands round a clear middle.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_light.webp" width="25.2%" alt="Polariscope on a 375 × 812 phone in light mode: the running timer and the week's bars above today's plan, the plates in pale rainbow bands, with a navigation bar at the foot.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_light.webp" width="72.7%" alt="Polariscope on a 1024 × 768 desktop in light mode: a board of tasks, those in work on clear plastic with bands of pale rainbow colour.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_light.webp" width="25.2%" alt="Polariscope on a 375 × 812 phone in light mode: the running timer on a plate of clear plastic that holds pale rainbow bands.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Polariscope on a 1024 × 768 desktop in dark mode: the same Today in the dark field, each plate banded in deep blue, violet and green round a black middle.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_dark.webp" width="25.2%" alt="Polariscope on a 375 × 812 phone in dark mode: the timer and the week's bars in the dark field, the plates banded in deep colour.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Polariscope on a 1024 × 768 desktop in dark mode: projects on clear plates that glow in bands of colour on black.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_dark.webp" width="25.2%" alt="Polariscope on a 375 × 812 phone in dark mode: the running timer on a plate that glows in bands of colour on black.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/) · [Try it in

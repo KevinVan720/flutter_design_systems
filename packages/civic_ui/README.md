@@ -5,12 +5,12 @@ focus, errors said in words and answers checked before they are sent, across a f
 lists, messages and charts, in light and dark mode, in Civic's blue or the app's own colour.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/desktop_light.webp" width="72.7%" alt="Civic on a 1024 × 768 desktop in light mode: side navigation, the book list with each status tag at its row's end, beside the open book's form in large type.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/phone_light.webp" width="25.2%" alt="Civic on a 375 × 812 phone in light mode: the book list in large type, each status tag under its title, above the bar of destinations.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/desktop_light.webp" width="72.7%" alt="Civic on a 1024 × 768 desktop in light mode: one question at a time from an agent, the next two as links under it, and the running timer.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/phone_light.webp" width="25.2%" alt="Civic on a 375 × 812 phone in light mode: projects with their facts in two columns, and a yellow tag for two questions that wait.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Civic on a 1024 × 768 desktop in dark mode: the same list and form on a dark page, the fields' edges drawn light.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/phone_dark.webp" width="25.2%" alt="Civic on a 375 × 812 phone in dark mode: the book list and the bar of destinations on a dark page.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Civic on a 1024 × 768 desktop in dark mode: the week's hours as bars with their figures, over the entries of each day.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/phone_dark.webp" width="25.2%" alt="Civic on a 375 × 812 phone in dark mode: one question at a time in large type, with its two answers as buttons.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/) · [Try it in
@@ -42,7 +42,7 @@ void main() => runApp(
 the rest, as `CupertinoApp` does) and Civic's own: `theme`, `darkTheme`, `palette` and `brightness` (null follows the
 device).
 
-`example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
+`example/lib/main.dart` grows this into Shelf, a reading list: three destinations, a book list that opens
 each book beside it on a wide window and on its own page on a phone, a form that checks its answers on save and takes
 a date, a dialog answered, and settings with Civic's palette and two of the app's own.
 

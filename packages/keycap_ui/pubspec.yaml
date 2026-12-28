@@ -13,13 +13,13 @@ topics:
   - theme
   - keyboard
 screenshots:
-  - description: "Keycap on a 1024 × 768 desktop in light mode: the book list in a well cut into the case beside the open book's form, a cobalt Save key."
+  - description: "Keycap on a 1024 × 768 desktop in light mode: the week's hours as stacks of keycaps, today's in blue, beside the entries of each day."
     path: screenshots/desktop_light.webp
-  - description: "Keycap on a 375 × 812 phone in light mode: the book list in a well with status tags, above a row of keys for the places."
+  - description: "Keycap on a 375 × 812 phone in light mode: the running timer in a well, a wide Stop key lit in blue, and questions from agents."
     path: screenshots/phone_light.webp
-  - description: "Keycap on a 1024 × 768 desktop in dark mode: the same list and form on a dark keyboard case, legends lit."
+  - description: "Keycap on a 1024 × 768 desktop in dark mode: questions from agents on raised plates, the running timer in a well, and a key for each answer."
     path: screenshots/desktop_dark.webp
-  - description: "Keycap on a 375 × 812 phone in dark mode: the book list and the row of place keys on the dark case."
+  - description: "Keycap on a 375 × 812 phone in dark mode: projects on raised plates with bars for their hours, under two keys for Projects and Team."
     path: screenshots/phone_dark.webp
 
 environment:

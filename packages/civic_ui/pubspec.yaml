@@ -13,13 +13,13 @@ topics:
   - theme
   - accessibility
 screenshots:
-  - description: "Civic on a 1024 × 768 desktop in light mode: side navigation, the book list with each status tag at its row's end, beside the open book's form in large type."
+  - description: "Civic on a 1024 × 768 desktop in light mode: one question at a time from an agent, the next two as links under it, and the running timer."
     path: screenshots/desktop_light.webp
-  - description: "Civic on a 375 × 812 phone in light mode: the book list in large type, each status tag under its title, above the bar of destinations."
+  - description: "Civic on a 375 × 812 phone in light mode: projects with their facts in two columns, and a yellow tag for two questions that wait."
     path: screenshots/phone_light.webp
-  - description: "Civic on a 1024 × 768 desktop in dark mode: the same list and form on a dark page, the fields' edges in light ink."
+  - description: "Civic on a 1024 × 768 desktop in dark mode: the week's hours as bars with their figures, over the entries of each day."
     path: screenshots/desktop_dark.webp
-  - description: "Civic on a 375 × 812 phone in dark mode: the book list and the bar of destinations on a dark page."
+  - description: "Civic on a 375 × 812 phone in dark mode: one question at a time in large type, with its two answers as buttons."
     path: screenshots/phone_dark.webp
 
 environment:

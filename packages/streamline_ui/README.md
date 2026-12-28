@@ -5,12 +5,12 @@ that travel into their bezels when pressed, lit from behind by one warm lamp. Da
 Dark mode is navy enamel, with chrome that reflects a dark sky and brass lamps.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/desktop_light.webp" width="72.7%" alt="Streamline on a 1024 × 768 desktop in light mode: Stint's Today on cream enamel, the timer in a black window, a red Stop, a chrome Switch task key, glass bars.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/phone_light.webp" width="25.2%" alt="Streamline on a 375 × 812 phone in light mode: the running timer, the Stop and Switch task keys and the week's bars above today's plan.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/desktop_light.webp" width="72.7%" alt="Streamline on a 1024 × 768 desktop in light mode: the running timer on a chrome-rimmed dial, the day's plan as stops on a line, a red Stop button.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/phone_light.webp" width="25.2%" alt="Streamline on a 375 × 812 phone in light mode: chrome keys for Timesheet and Report, the week's hours in red, and each day as a line.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Streamline on a 1024 × 768 desktop in dark mode: the same Today on navy enamel, chrome reflecting a dark sky, an orange Stop key and brass lamps.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/phone_dark.webp" width="25.2%" alt="Streamline on a 375 × 812 phone in dark mode: the timer, the keys and the week's bars on navy enamel.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Streamline on a 1024 × 768 desktop in dark mode: the days of a week as lines with blocks of work on navy enamel, under chrome keys.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/phone_dark.webp" width="25.2%" alt="Streamline on a 375 × 812 phone in dark mode: the running timer on a chrome-rimmed dial, over an orange Stop button.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline/) · [Try it in

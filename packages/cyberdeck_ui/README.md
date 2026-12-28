@@ -6,12 +6,12 @@ keyboard's focus as small pips at the cut corners, across navigation, forms, lis
 each dark theme with its light one.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/desktop_light.webp" width="72.7%" alt="Cyberpunk on a 1024 × 768 desktop in light mode: places at the side, the book list beside the book's form, boxes cut at 45°, a yellow Save on a pale background.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/phone_light.webp" width="25.2%" alt="Cyberpunk on a 375 × 812 phone in light mode: the book list with cut-corner status tags on a pale background, above a navigation bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/desktop_light.webp" width="72.7%" alt="Cyberpunk on a 1024 × 768 desktop in light mode: the days of a week as lines with blocks of work, in boxes with cut corners, what is chosen in yellow.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/phone_light.webp" width="25.2%" alt="Cyberpunk on a 375 × 812 phone in light mode: the running timer, and wires from people and agents to the projects they work on.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Cyberpunk on a 1024 × 768 desktop in dark mode: the same list and form on near-black, their edges lit in yellow and cyan.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/phone_dark.webp" width="25.2%" alt="Cyberpunk on a 375 × 812 phone in dark mode: the book list and the navigation bar on near-black.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Cyberpunk on a 1024 × 768 desktop in dark mode: the running timer, wires from people and agents to their projects, and a box of questions.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/phone_dark.webp" width="25.2%" alt="Cyberpunk on a 375 × 812 phone in dark mode: projects with meters for their hours, under yellow tabs with cut corners.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck/) · [Try it in
@@ -42,7 +42,7 @@ void main() => runApp(
 `CyberdeckApp` is the whole app: Cyberpunk's theme in dark and light mode, its page change, its words and each
 language's reading direction, with no other import.
 
-`example/lib/main.dart` grows this into Shelf, the app in the pictures, in one file: three destinations, a book list
+`example/lib/main.dart` grows this into Shelf, a reading list in one file: three destinations, a book list
 that opens each book beside it on a wide window and on its own page on a phone, a form that checks its answers and
 takes a date, a dialog answered, and settings with Cyberpunk's palette and Shelf's own.
 

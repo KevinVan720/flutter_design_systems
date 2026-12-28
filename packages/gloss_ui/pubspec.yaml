@@ -13,13 +13,13 @@ topics:
   - theme
   - skeuomorphism
 screenshots:
-  - description: "Gloss on a 1024 × 768 desktop in light mode: the book list in a recessed panel beside the open book's form, and the sidebar with its glossy Add a book button."
+  - description: "Gloss on a 1024 × 768 desktop in light mode: three projects as glossy green folders with glass tubes for their hours, under a bar of round buttons."
     path: screenshots/desktop_light.webp
-  - description: "Gloss on a 375 × 812 phone in light mode: the book list in a recessed panel with status tags, above the bottom bar and its round add button."
+  - description: "Gloss on a 375 × 812 phone in light mode: the running timer in large green figures over a glass tube, and a glossy green Stop button."
     path: screenshots/phone_light.webp
-  - description: "Gloss on a 1024 × 768 desktop in dark mode: the same list and form in the dark theme, designed rather than inverted."
+  - description: "Gloss on a 1024 × 768 desktop in dark mode: the running timer on a dark card, a glossy green Stop button, and questions from agents under it."
     path: screenshots/desktop_dark.webp
-  - description: "Gloss on a 375 × 812 phone in dark mode: the book list and the bottom bar in the dark theme."
+  - description: "Gloss on a 375 × 812 phone in dark mode: the week's hours as glass tubes filled with green, over the entries of each day."
     path: screenshots/phone_dark.webp
 
 environment:

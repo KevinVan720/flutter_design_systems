@@ -13,13 +13,13 @@ topics:
   - theme
   - terminal
 screenshots:
-  - description: "Terminal on a 1024 × 768 desktop in light mode: numbered places down the left, the book list in a box-drawn pane beside the open book's form, bracketed buttons."
+  - description: "Terminal on a 1024 × 768 desktop in light mode: the running timer, questions from agents and a status line, in panes drawn with box lines."
     path: screenshots/desktop_light.webp
-  - description: "Terminal on a 375 × 812 phone in light mode: the book list in a box-drawn pane on paper, above a window list."
+  - description: "Terminal on a 375 × 812 phone in light mode: the week's hours as bars, dots for what is left, and the entries of each day in a pane."
     path: screenshots/phone_light.webp
-  - description: "Terminal on a 1024 × 768 desktop in dark mode: the same panes, list and form in light ink on a dark screen."
+  - description: "Terminal on a 1024 × 768 desktop in dark mode: a project's talk with times and names in columns, three pictures, and a box that asks before it sends."
     path: screenshots/desktop_dark.webp
-  - description: "Terminal on a 375 × 812 phone in dark mode: the book list and the window list on a dark screen."
+  - description: "Terminal on a 375 × 812 phone in dark mode: tasks in panes by week, each with a coloured mark for its project, over a bar of places."
     path: screenshots/phone_dark.webp
 
 environment:

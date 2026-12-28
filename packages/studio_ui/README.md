@@ -5,12 +5,12 @@ glass readouts, faders, meters and transport keys, across a full set of navigati
 in light and dark mode, in Studio's anodised finish or one of the app's own.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/desktop_light.webp" width="72.7%" alt="Studio on a 1024 × 768 desktop in light mode: a podcast's episodes on a pane of glass beside the open episode's form, on brushed silver, an amber-lit Save.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/phone_light.webp" width="25.2%" alt="Studio on a 375 × 812 phone in light mode: the episodes list with status tags on brushed silver, above a bank of keys for the destinations.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/desktop_light.webp" width="72.7%" alt="Studio on a 1024 × 768 desktop in light mode: a week's hours as blocks on an amber window set in brushed silver, a meter for the weekly target under it.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/phone_light.webp" width="25.2%" alt="Studio on a 375 × 812 phone in light mode: the running timer on an amber display, over keys to stop and switch, and a bank of keys for the places.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Studio on a 1024 × 768 desktop in dark mode: the same episodes and form on graphite metal, amber lamps lit.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/phone_dark.webp" width="25.2%" alt="Studio on a 375 × 812 phone in dark mode: the episodes list and the bank of keys on graphite metal.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Studio on a 1024 × 768 desktop in dark mode: questions from agents on graphite metal, an amber lamp in each answer, the running timer on a display.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/phone_dark.webp" width="25.2%" alt="Studio on a 375 × 812 phone in dark mode: a project's talk on graphite metal, with three pictures to choose from and a lit Send now key.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/) · [Try it in
@@ -44,7 +44,7 @@ void main() => runApp(
 the metal under every page, Studio's page change for every route, its scroll bars, and the labels every part says, the
 text selection menu's included.
 
-`example/lib/main.dart` grows this into the app in the pictures, a podcast recorder.
+`example/lib/main.dart` grows this into a podcast recorder.
 
 ## What's inside
 

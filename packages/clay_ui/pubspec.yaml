@@ -13,13 +13,13 @@ topics:
   - theme
   - claymorphism
 screenshots:
-  - description: "Claymorphism on a 1024 × 768 desktop in light mode: a sidebar, the book list on a soft clay slab beside the open book's form, puffy fields, a coral Save."
+  - description: "Claymorphism on a 1024 × 768 desktop in light mode: projects on soft blue, green and yellow clay cards with bars for their hours."
     path: screenshots/desktop_light.webp
-  - description: "Claymorphism on a 375 × 812 phone in light mode: the book list on a clay slab with status tags, above a floating dock."
+  - description: "Claymorphism on a 375 × 812 phone in light mode: the running timer on a coral clay card, questions from agents on white ones."
     path: screenshots/phone_light.webp
-  - description: "Claymorphism on a 1024 × 768 desktop in dark mode: the same list and form moulded in dark clay, a coral Save."
+  - description: "Claymorphism on a 1024 × 768 desktop in dark mode: the running timer on a coral clay card, over questions from agents."
     path: screenshots/desktop_dark.webp
-  - description: "Claymorphism on a 375 × 812 phone in dark mode: the book list and the floating dock in dark clay."
+  - description: "Claymorphism on a 375 × 812 phone in dark mode: the week's hours as clay bars in pressed-in channels, over the entries of each day."
     path: screenshots/phone_dark.webp
 
 environment:

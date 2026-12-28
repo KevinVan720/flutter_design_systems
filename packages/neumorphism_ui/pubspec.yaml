@@ -13,13 +13,13 @@ topics:
   - theme
   - neumorphism
 screenshots:
-  - description: "Neumorphism on a 1024 × 768 desktop in light mode: a sidebar, the book list on a raised panel beside the open book's form, pressed-in fields, a blue Save."
+  - description: "Neumorphism on a 1024 × 768 desktop in light mode: the running timer on a round dial with a blue arc, questions from agents on pressed-in panels."
     path: screenshots/desktop_light.webp
-  - description: "Neumorphism on a 375 × 812 phone in light mode: the book list with monograms and status pills, above a raised tab bar."
+  - description: "Neumorphism on a 375 × 812 phone in light mode: the week's total on a round dial, and the days as bars in pressed-in channels."
     path: screenshots/phone_light.webp
-  - description: "Neumorphism on a 1024 × 768 desktop in dark mode: the same list and form moulded from blue-slate, a cobalt Save."
+  - description: "Neumorphism on a 1024 × 768 desktop in dark mode: projects on raised panels, each with a round dial for the hours used."
     path: screenshots/desktop_dark.webp
-  - description: "Neumorphism on a 375 × 812 phone in dark mode: the book list and the tab bar moulded from blue-slate."
+  - description: "Neumorphism on a 375 × 812 phone in dark mode: the running timer on a round dial, over questions from agents."
     path: screenshots/phone_dark.webp
 
 environment:

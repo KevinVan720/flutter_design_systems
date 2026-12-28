@@ -13,13 +13,13 @@ topics:
   - theme
   - material-design
 screenshots:
-  - description: "Material 3 Expressive on a desktop in light mode: a navigation rail, the book list and the open book's form."
+  - description: "Material 3 Expressive on a 1024 × 768 desktop in light mode: the running timer in a scalloped pink shape beside questions from agents."
     path: screenshots/desktop_light.webp
-  - description: "Material 3 Expressive on a phone in light mode: the book list above a navigation bar."
+  - description: "Material 3 Expressive on a 375 × 812 phone in light mode: a wavy line for the weekly target over the week's hours as rounded bars."
     path: screenshots/phone_light.webp
-  - description: "Material 3 Expressive on a desktop in dark mode: the same rail, list and form."
+  - description: "Material 3 Expressive on a 1024 × 768 desktop in dark mode: projects on rounded cards with their hours, people and agents."
     path: screenshots/desktop_dark.webp
-  - description: "Material 3 Expressive on a phone in dark mode: the book list and the navigation bar."
+  - description: "Material 3 Expressive on a 375 × 812 phone in dark mode: the running timer in a large scalloped shape over Switch task and Stop."
     path: screenshots/phone_dark.webp
 
 environment:
