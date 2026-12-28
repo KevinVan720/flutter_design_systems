@@ -331,7 +331,14 @@ class _PlanPiece extends StatelessWidget {
             child: Row(
               spacing: ClaySpacing.medium,
               children: [
-                ClayCheckMark(value: task.done, states: const {}),
+                // The box stands where the marks over and under it do.
+                SizedBox(
+                  width: 36,
+                  child: Center(
+                    heightFactor: 1,
+                    child: ClayCheckMark(value: task.done, states: const {}),
+                  ),
+                ),
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

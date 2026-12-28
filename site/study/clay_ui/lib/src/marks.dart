@@ -148,6 +148,15 @@ class _Key extends StatelessWidget {
   final String? hint;
   final VoidCallback? onPressed;
 
+  /// How far the room round a plain sign runs past it.
+  static const inset = 10.0;
+
+  /// That room, the same for a finger and a pointer.
+  static const _slot = ClayStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(40)),
+    tapTargetSize: Size.square(40),
+  );
+
   /// On a piece of clay it is its sign alone until a pointer comes.
   final bool plain;
 
@@ -156,6 +165,7 @@ class _Key extends StatelessWidget {
     message: hint ?? label,
     child: plain
         ? ClayIconButton.plain(
+            style: _slot,
             tooltip: label,
             icon: Icon(icon),
             onPressed: onPressed,
@@ -356,7 +366,7 @@ class _Page extends StatelessWidget {
                               media.padding.bottom + RawShellInsets.of(context),
                         ),
                       ),
-                      child: Padding(
+                      child: StintRoom(
                         padding: EdgeInsets.fromLTRB(
                           margin,
                           ClaySpacing.small,
@@ -463,6 +473,10 @@ class _Switch extends StatelessWidget {
             style: ClayStyle(
               maximumSize: WidgetStatePropertyAll(
                 Size(double.infinity, theme.controlHeight - 2 * _inset),
+              ),
+              // Four on a phone keep one size of word.
+              padding: const WidgetStatePropertyAll(
+                EdgeInsets.symmetric(horizontal: ClaySpacing.tight),
               ),
             ),
             expand: wide,
@@ -590,22 +604,18 @@ class _WriteField extends StatelessWidget {
                 : ClayMentions(triggers: triggers, child: field),
           ),
         ),
-        // The field is 4 taller: in the middle of its one line.
-        Padding(
-          padding: const EdgeInsets.only(bottom: 2),
-          child: ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) {
-              final empty = controller.text.trim().isEmpty;
-              return empty && onVoice != null
-                  ? _Key(LucideIcons.mic, label: w.speak, onPressed: onVoice)
-                  : ClayIconButton.filled(
-                      tooltip: w.send,
-                      icon: const Icon(LucideIcons.arrowUp),
-                      onPressed: empty ? null : _send,
-                    );
-            },
-          ),
+        ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) {
+            final empty = controller.text.trim().isEmpty;
+            return empty && onVoice != null
+                ? _Key(LucideIcons.mic, label: w.speak, onPressed: onVoice)
+                : ClayIconButton.filled(
+                    tooltip: w.send,
+                    icon: const Icon(LucideIcons.arrowUp),
+                    onPressed: empty ? null : _send,
+                  );
+          },
         ),
       ],
     );
