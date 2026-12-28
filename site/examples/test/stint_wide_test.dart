@@ -174,6 +174,11 @@ void main() {
             final rtl = language == StintLanguage.ar;
             double start(Rect text) => rtl ? -text.right : text.left;
             final before = await at(1440);
+            // Whether the running clock is on the bar: it moves what stands
+            // beside it there when a digit gets wider.
+            final clocked = before.entries.any(
+              (text) => text.value.$2 == null && text.key.contains('timer'),
+            );
             // The looks whose own frame keeps a page in the middle.
             final ownFrame = find
                 .byWidgetPredicate((pane) => pane is StintPane && pane.centred)
@@ -201,7 +206,11 @@ void main() {
                 if (_turns(before, text) != _turns(after, text)) continue;
                 final by = start(now) - start(was) + (rtl ? more : 0);
                 // Terminal stands on whole cells.
-                final give = look == 'terminal' ? 12 : 1;
+                final give = look == 'terminal'
+                    ? 12
+                    : pane == null && clocked
+                    ? 8
+                    : 1;
                 bool near(double place) => (by - place).abs() <= give;
                 switch (pane) {
                   // The app's own bars keep to the window's edges or its middle.
