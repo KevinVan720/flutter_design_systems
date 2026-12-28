@@ -539,68 +539,83 @@ class _ViewsState extends State<_Views> with TickerProviderStateMixin {
         final shown = n * (widest(counted) + 20) <= box.maxWidth
             ? counted
             : views.names;
-        final height =
-            40 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6);
-        final strip = SizedBox(
-          height: height.toDouble(),
-          child: NeumorphicSurface(
-            cast: NeumorphicSurfaceLevel.part,
-            radius: height / 2,
-            child: RawTabBar(
-              controller: tabs,
-              semanticLabel: views.label,
-              tabs: [
-                for (final (i, name) in shown.indexed)
-                  RawTab(
-                    label: switch (views.badges[i]) {
-                      (_, final said) => '$name, $said',
-                      null => name,
-                    },
-                    data: i,
-                  ),
-              ],
-              indicatorBuilder: (context, _) => NeumorphicSurface(
-                cast: NeumorphicSurfaceLevel.groove,
-                radius: height / 2,
-                live: true,
-                child: const SizedBox.expand(),
-              ),
-              tabBuilder: (context, tab, details) {
-                final i = tab.data! as int, open = details.selection >= .5;
-                final focused = details.states.contains(WidgetState.focused);
-                return Center(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: 6,
-                    children: [
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            shown[i],
-                            maxLines: 1,
-                            style: style.copyWith(
-                              color: open || focused ? c.text : c.textTertiary,
-                              fontWeight: open ? null : FontWeight.w500,
-                              decoration: focused
-                                  ? TextDecoration.underline
-                                  : null,
+        Widget strip(BuildContext context) {
+          final height =
+              40 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6);
+          return SizedBox(
+            height: height.toDouble(),
+            child: NeumorphicSurface(
+              cast: NeumorphicSurfaceLevel.part,
+              radius: height / 2,
+              child: RawTabBar(
+                controller: tabs,
+                semanticLabel: views.label,
+                tabs: [
+                  for (final (i, name) in shown.indexed)
+                    RawTab(
+                      label: switch (views.badges[i]) {
+                        (_, final said) => '$name, $said',
+                        null => name,
+                      },
+                      data: i,
+                    ),
+                ],
+                indicatorBuilder: (context, _) => NeumorphicSurface(
+                  cast: NeumorphicSurfaceLevel.groove,
+                  radius: height / 2,
+                  live: true,
+                  child: const SizedBox.expand(),
+                ),
+                tabBuilder: (context, tab, details) {
+                  final i = tab.data! as int, open = details.selection >= .5;
+                  final focused = details.states.contains(WidgetState.focused);
+                  return Center(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 6,
+                      children: [
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              shown[i],
+                              maxLines: 1,
+                              style: style.copyWith(
+                                color: open || focused
+                                    ? c.text
+                                    : c.textTertiary,
+                                fontWeight: open ? null : FontWeight.w500,
+                                decoration: focused
+                                    ? TextDecoration.underline
+                                    : null,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      if (views.counts == null)
-                        if (views.badges[i] case (final count, _))
-                          _Count(count),
-                    ],
-                  ),
-                );
-              },
+                        if (views.counts == null)
+                          if (views.badges[i] case (final count, _))
+                            _Count(count),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
+          );
+        }
+
+        final evenly = StintEvenly(
+          names: shown,
+          style: style,
+          room: box.maxWidth / n - 12,
+          beside: {
+            if (views.counts == null)
+              for (final i in views.badges.keys) i: 30,
+          },
+          child: Builder(builder: strip),
         );
         return context.isPhone
-            ? strip
+            ? evenly
             : Align(
                 alignment: AlignmentDirectional.centerStart,
                 widthFactor: 1,
@@ -615,7 +630,7 @@ class _ViewsState extends State<_Views> with TickerProviderStateMixin {
                                 ? 30
                                 : 0)),
                   ),
-                  child: strip,
+                  child: evenly,
                 ),
               );
       },
