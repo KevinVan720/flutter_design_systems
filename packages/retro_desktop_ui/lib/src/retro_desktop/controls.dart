@@ -2920,23 +2920,14 @@ class _NumberFieldState extends State<RetroDesktopNumberField> {
         );
       },
       fieldBuilder: (context, input) => _box(context, t, input, faceHeight),
-      // The stepper's node says the number it steps, as the text reads while it is typed; the value's entry stands in
-      // a node of its own under it (_NumberInput), so a tap through the semantics tree on a step button lands on no
-      // node that takes it in the button's place.
-      layoutBuilder: (context, value, decrement, increment) =>
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: _text,
-            builder: (context, text, row) =>
-                Semantics(value: text.text, child: row),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                decrement,
-                Flexible(child: value),
-                increment,
-              ],
-            ),
-          ),
+      layoutBuilder: (context, value, decrement, increment) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          decrement,
+          Flexible(child: value),
+          increment,
+        ],
+      ),
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -3055,9 +3046,9 @@ class _NumberFieldState extends State<RetroDesktopNumberField> {
   }
 }
 
-// The number's own text input: an EditableText with the platform's selection gestures, as a text field's, in a node
-// of its own under the number field's, which says the value and steps it. Joined to the stepper's node, the entry's
-// tap took a tap through the semantics tree on either step button and put the keys in the box.
+// The number's own text input: an EditableText with the platform's selection gestures, as a text field's. It joins the
+// number field's node, which takes its value from it: the number is heard once, with its name and its steps. That node
+// leaves the step buttons out, so a tap through the semantics tree on one of them is the button's.
 class _NumberInput extends StatefulWidget {
   const _NumberInput({
     required this.input,
@@ -3103,10 +3094,8 @@ class _NumberInputState extends State<_NumberInput>
         cursor: widget.enabled
             ? SystemMouseCursors.text
             : SystemMouseCursors.basic,
-        // A screen reader's tap puts the keys in it, to type. Its node is the entry's reach, as a text field's: the box
-        // a press reaches and a screen reader outlines.
+        // A screen reader's tap puts the keys in it, to type.
         child: Semantics(
-          container: true,
           // Says whether it takes typing, as a text field's node does: on the web a text node that says nothing of it
           // is a disabled input, which the browser's focus passes by.
           enabled: widget.enabled,

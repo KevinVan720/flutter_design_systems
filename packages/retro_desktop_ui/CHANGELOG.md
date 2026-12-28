@@ -5,6 +5,8 @@
 - A field keeps the focus, and a phone its keyboard, when the theme changes between a plain desk and a patterned one.
 - On the web with a screen reader on, a search field in a `RawCommandPalette` keeps what is typed. The first letter was
   lost.
+- A screen reader hears the number of a `RetroDesktopNumberField` once, on the field that has its name. It heard it
+  twice, and the field to type in had no name.
 
 ## 5.8.0
 
