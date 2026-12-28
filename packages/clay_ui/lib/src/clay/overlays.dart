@@ -1244,7 +1244,7 @@ class _Toast extends StatelessWidget {
                     ),
                   ),
                   if (t.actionLabel != null && details.runAction != null) ...[
-                    const SizedBox(width: ClaySpacing.small),
+                    const SizedBox(width: ClaySpacing.regular),
                     ClayButton.text(
                       onPressed: details.runAction,
                       child: Text(t.actionLabel!),
