@@ -11,6 +11,8 @@ const settings = document.querySelector('#settings');
 const quickNote = settings.querySelector('#quick-note');
 const accentGroup = settings.querySelector('[data-set="accent"]');
 const presetGroup = settings.querySelector('[data-set="preset"]');
+const phone = drawnPhone(viewport);
+const keyboard = phoneKeyboard(viewport, settings);
 
 // The device the app is shown on, by its width. A narrow window shows the phone, whatever the address asks for: only
 // Desktop or Tablet chosen there brings that one, small as it is, and a reload keeps the choice (the page's history

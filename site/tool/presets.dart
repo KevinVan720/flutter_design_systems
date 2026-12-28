@@ -136,7 +136,7 @@ String presetTile(Preset preset, String root, {bool named = false}) {
   final day = preset.only ?? 'day';
   String source(String mode) => '$root${versioned(preset.picture(mode))}';
   return '<a class="preset-tile" href="$root${preset.path}/" data-find="${escape([preset.name, preset.lookName, ?after].join(' '))}">'
-      '<span class="preset-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="${source(day)}"'
+      '<span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="${source(day)}"'
       '${preset.only == null ? ' data-day="${source('day')}" data-night="${source('night')}"' : ''}></span>'
       '<strong>${escape(named ? preset.lookName : preset.name)}</strong>${after == null ? '' : '<span>after ${escape(after)}</span>'}</a>';
 }
@@ -253,7 +253,7 @@ void _presetPage(Preset preset, List<Preset> others) {
     slug: preset.path,
     title: '${preset.name}, a preset of ${preset.lookName}',
     description: preset.line,
-    files: ['presets.js'],
+    files: ['phone.css', 'phone.js', 'keyboard.js', 'presets.js'],
     content:
         '''
       <div class="breadcrumb"><a href="../../">Presets</a> <span aria-hidden="true">/</span> <a href="${root}looks/${preset.look}/">${escape(preset.lookName)}</a></div>
@@ -266,7 +266,7 @@ void _presetPage(Preset preset, List<Preset> others) {
           ['phone', 'Phone', 'phone'],
           ['desktop', 'Desktop', 'monitor'],
         ])}</div>${preset.only == null ? _lightSwitch('preset-light') : ''}</div>
-          <div class="preset-stage"><div class="preset-frame" aria-busy="true"><iframe title="Stint in ${escape(preset.name)}"></iframe></div></div>
+          <div class="preset-stage"><div class="preset-frame" aria-busy="true"><div class="frame"><iframe title="Stint in ${escape(preset.name)}"></iframe></div></div></div>
           <noscript><p><a href="$stint">Open Stint in ${escape(preset.name)}</a>. The preview requires JavaScript.</p></noscript>
         </div>
         <div class="preset-about">

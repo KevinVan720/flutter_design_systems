@@ -331,7 +331,9 @@ void renderDirectories() {
       root: '../../',
       slug: 'looks/$id',
       fixedLook: id,
-      files: [if (reference == null) 'gallery.js'],
+      files: [
+        if (reference == null) ...['phone.css', 'phone.js', 'gallery.js'],
+      ],
       title: e.value['name'],
       description:
           'Explore Flutter components and examples in ${e.value['name']}.',
@@ -486,6 +488,9 @@ String lookFacts(String id, Json look) {
   // What Stint opens on where Today doesn't show the styles apart.
   final view = look['presetView'] as String?;
   final opensOn = view == null ? '' : ' data-view="${escape(view)}"';
+  // Stint on a phone (phone.js), called [title].
+  String app(String title) =>
+      '<div class="mini-place"><div class="mini-app"$opensOn aria-busy="true"><div class="frame"><iframe title="$title"></iframe></div></div></div>';
   // The styles with palettes of their own, which stand in place of the look's.
   final own = stylesWithPalettes(look);
   final ownPalettes = own.isEmpty
@@ -496,7 +501,7 @@ String lookFacts(String id, Json look) {
   final sideBySide = caption == null
       ? ''
       : '<figure class="style-phones">${[
-          for (final (mode, words) in [('day', 'light'), ('night', 'dark')]) '<div role="group" tabindex="0" aria-label="The styles in $words mode">${[for (final MapEntry(key: style, value: name) in (look['styles'] as Map).entries) '<span><strong>${escape(name)}</strong><img src="../../${versioned('assets/styles/$id-$style-$mode.webp')}" alt="Stint in ${escape(name)}, $words" width="402" height="874" loading="lazy" decoding="async"></span>'].join()}</div>',
+          for (final (mode, words) in [('day', 'light'), ('night', 'dark')]) '<div role="group" tabindex="0" aria-label="The styles in $words mode">${[for (final MapEntry(key: style, value: name) in (look['styles'] as Map).entries) '<div><strong>${escape(name)}</strong><span class="phone-picture"><img src="../../${versioned('assets/styles/$id-$style-$mode.webp')}" alt="Stint in ${escape(name)}, $words" width="402" height="874" loading="lazy" decoding="async"></span></div>'].join()}</div>',
         ].join()}<figcaption>${escape(caption)}</figcaption></figure>\n';
   return '''
 <section class="look-facts" id="styles"><h2>${presets ? 'Style presets' : 'Palettes'}</h2>
@@ -505,7 +510,7 @@ $sideBySide<div class="rows gallery-rows">${chipRow('label-gallery-style', 'Styl
     ['day', 'Light'],
     ['night', 'Dark'],
   ])}</div></div></div>
-<div class="preset-pair">${presets ? '<figure><figcaption>Default</figcaption><div class="mini-app"$opensOn aria-busy="true"><iframe title="Default Stint workspace"></iframe></div></figure>\n' : ''}<figure><figcaption id="preset-name"${presets ? '' : ' hidden'}></figcaption><div class="mini-app"$opensOn aria-busy="true"><iframe title="${presets ? 'Selected preset in Stint' : 'Stint workspace'}"></iframe></div></figure></div>
+<div class="preset-pair">${presets ? '<figure><figcaption>Default</figcaption>${app('Default Stint workspace')}</figure>\n' : ''}<figure><figcaption id="preset-name"${presets ? '' : ' hidden'}></figcaption>${app(presets ? 'Selected preset in Stint' : 'Stint workspace')}</figure></div>
 ${styleCreditsHtml(id, look)}<p><a class="second-link" id="gallery-stint" href="../../stint/?look=$id">Open this ${presets ? 'style' : 'palette'} in Stint →</a></p>
 <h3>Use this ${presets ? 'preset' : 'palette'}</h3><pre tabindex="0"><code id="preset-code"></code></pre>$sampleTemplates
 <details id="style-recipe"><summary>See the selected style’s Dart recipe</summary><pre tabindex="0"><code id="selected-recipe"></code></pre></details>$recipeTemplates

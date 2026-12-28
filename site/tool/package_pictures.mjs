@@ -1,6 +1,6 @@
 // Takes the pictures on each package's page, in its README and on pub.dev: packages/<package>/screenshots/, Stint in light
-// and in dark mode, on a desktop and on a phone. package_pictures.json says which page each shows and what one sees on it;
-// the words go into the README and the pubspec. Run it on a build whose Stint has changed:
+// and in dark mode, on a desktop and on a phone, the one the site draws. package_pictures.json says which page each shows
+// and what one sees on it; the words go into the README and the pubspec. Run it on a build whose Stint has changed:
 //
 //   npm --prefix site/tool install
 //   npx --prefix site/tool playwright-core install chromium
@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
-import {addressOf, camera, looks, options, site} from './pictures.mjs';
+import {addressOf, camera, looks, options, phone, site} from './pictures.mjs';
 
 const {values: args} = parseArgs({
   options: {
@@ -26,12 +26,13 @@ const {values: args} = parseArgs({
 const all = JSON.parse(fs.readFileSync(new URL('package_pictures.json', import.meta.url)));
 const packages = new URL('../packages/', site);
 
-// How large the window is, by how a picture's name begins, and how large the picture. The pages of Stint in a row under
-// each other in some READMEs are small.
+// How large the window is, by how a picture's name begins, and how large the picture: a phone's with its body, on a
+// clear ground. The pages of Stint in a row under each other in some READMEs are small.
+const inPhone = height => ({width: Math.round(height * phone.body.width / phone.body.height), height, inPhone: true});
 const frames = [
-  [/^stint\//, {width: 375, height: 812}, {width: 288, height: 624}],
   [/^(desktop|tablet)_/, {width: 1024, height: 768}, {width: 2048, height: 1536}],
-  [/^/, {width: 375, height: 812}, {width: 750, height: 1624}],
+  [/^stint\//, phone.screen, inPhone(598)],
+  [/^/, phone.screen, inPhone(2 * phone.body.height)],
 ];
 
 // pub.dev's limit for the words under a picture, which this repository keeps for a README's too.
@@ -64,7 +65,9 @@ if (!args.words) {
     for (let job; (job = waiting.shift());) {
       const {id, name, mode, page, press} = job;
       const [, frame, size] = frames.find(([begins]) => begins.test(name));
-      const {shot} = await still(addressOf(id, `page=${page}&theme=${mode}`, args), {...frame, press});
+      const onPhone = frame === phone.screen;
+      const address = addressOf(id, `page=${page}&theme=${mode}`, args, {phone: onPhone});
+      const {shot} = await still(address, {...frame, press, night: onPhone ? mode === 'dark' : undefined});
       let picture;
       for (const quality of [1, .92, .86, .8, .72]) {
         picture = Buffer.from((await drawn(shot, {...size, quality})).webp, 'base64');

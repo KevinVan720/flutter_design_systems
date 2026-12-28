@@ -69,9 +69,10 @@ npx --prefix site/tool playwright-core install chromium
 node site/tool/stint_pictures.mjs --looks liquid_glass
 ```
 
-The pictures on a package's own page, in its README and on pub.dev, show Stint too: `packages/<package>/screenshots/`.
-Which page each shows, and the words beside it, are in `tool/package_pictures.json`; the script writes the words into the
-README and the pubspec. With `--out <folder>` it only takes the pictures, to look at them first:
+The pictures on a package's own page, in its README and on pub.dev, show Stint too: `packages/<package>/screenshots/`,
+those of a phone in the drawn one, on a clear ground. Which page each shows, and the words beside it, are in
+`tool/package_pictures.json`; the script writes the words into the README and the pubspec. With `--out <folder>` it only
+takes the pictures, to look at them first:
 
 ```sh
 node site/tool/package_pictures.mjs --looks ledger
@@ -101,11 +102,14 @@ Phone (`width=390`) and Desktop (`width=1440`) also choose the platform an examp
 reader sits at: an iPhone, or an Android phone for a look with `"phone": "android"` in `looks.json`, and a Mac. A reader
 who is on a phone or at a computer already keeps their own (`examples/lib/preview_platform.dart`).
 
-Under Phone the Stint page draws a phone round the app wherever there is room for one, with a keyboard that comes up for a
-text field. A window under 700 px gets it with a mouse only: a reader on a phone sees the app itself. The page draws both
-(`tool/phone.js`, `tool/keyboard.js`). The app has the phone's safe areas, takes the mouse for a finger and says how far
-the keyboard is up (`examples/lib/phone.dart`). `StintIsland` in `stint_core` tells an edition where the phone's island
-stands; HyperOS's shows there what runs.
+Wherever the site shows a phone's whole screen, it stands in the same drawn phone: the live app on the Stint page, on a
+preset's page and on a look's page, and every picture. The body is one file, `assets/phone.svg`. `tool/phone.js` draws the
+signs on the screen (the status bar, the island, the home bar) and `tool/keyboard.js` the keyboard, which comes up for a
+text field on the Stint page and a preset's. A picture has the signs in it, put there by the script that takes it, and the
+page lays the body round it. The Stint page draws the phone wherever there is room for one, in a window under 700 px with a
+mouse only: a reader on a phone sees the app itself. The app has the phone's safe areas, takes the mouse for a finger and
+says how far the keyboard is up (`examples/lib/phone.dart`). `StintIsland` in `stint_core` tells an edition where the
+phone's island stands; HyperOS's shows there what runs.
 
 Open `/docs/looks/minimal/` to browse one design system, `/docs/presets/?q=minimal` for its styles and
 `/docs/presets/minimal/bento/` for one of them. Open `/docs/stint/?look=minimal` for the framed team planner or
