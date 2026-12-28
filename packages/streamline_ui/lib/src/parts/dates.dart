@@ -15,6 +15,9 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'card.dart';
 import 'common.dart';
+import 'named_ranges.dart';
+
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 /// A span of days from [start] to [end], both included.
 ///
@@ -79,6 +82,7 @@ class StreamlineCalendar extends StatefulWidget {
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
+       namedRanges = const [],
        onRangeChanged = null,
        months = 1,
        _range = false;
@@ -93,6 +97,7 @@ class StreamlineCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.months = 1,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   }) : selectedDate = null,
@@ -128,6 +133,11 @@ class StreamlineCalendar extends StatefulWidget {
   /// under the other where not.
   final int months;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Whether it takes the focus when first shown.
   final bool autofocus;
 
@@ -154,6 +164,11 @@ class StreamlineCalendar extends StatefulWidget {
           selectedDate,
           defaultValue: null,
         ),
+      )
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
       )
       ..add(
         DiagnosticsProperty<StreamlineDateRange>(
@@ -245,7 +260,7 @@ class _CalendarState extends State<StreamlineCalendar> {
   ], _build);
 
   Widget _build(BuildContext context) {
-    final face = CalendarFace(
+    final calendar = CalendarFace(
       controller: _controller,
       range: widget._range,
       months: widget.months,
@@ -253,10 +268,27 @@ class _CalendarState extends State<StreamlineCalendar> {
       enabled: _enabled,
       onChanged: _changed,
     );
+    final months = widget.months;
+    final face = widget.namedRanges.isEmpty
+        ? calendar
+        : StreamlineNamedRanges(
+            controller: _controller,
+            ranges: widget.namedRanges,
+            months: months,
+            width:
+                months * 7 * CalendarFace._narrowest +
+                (months - 1) * CalendarFace._between,
+            onChanged: (range) => _changed(range.end!),
+            calendar: calendar,
+          );
     if (streamlineSeated(context, StreamlineCalendar)) return face;
     return StreamlineCard(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-      child: AppContent.own(context, face),
+      // The bezel's room on its own: names in a row run on up to it.
+      padding: const EdgeInsets.fromLTRB(4, 12, 4, 14),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: AppContent.own(context, face),
+      ),
     );
   }
 }
@@ -341,7 +373,10 @@ class CalendarFace extends StatelessWidget {
     final weekday = type.overline.copyWith(letterSpacing: 0.8);
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: stacked
+        // On a phone as wide as the page.
+        maxWidth: MediaQuery.sizeOf(context).width < 480
+            ? double.infinity
+            : stacked
             ? cell * 7
             : months * cell * 7 + (months - 1) * _between,
       ),
