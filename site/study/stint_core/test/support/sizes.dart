@@ -640,7 +640,7 @@ void checkSizes(
           final at = '$name${empty ? ', with nothing in it' : ''}';
           for (final fault in [
             ..._lines(page),
-            ..._heights(page),
+            ...heightFaults(page),
             ..._starts(page),
             ..._edges(page),
             ..._notice(tester, page, w),
@@ -729,8 +729,9 @@ Iterable<String> _lines(DrawnPage page) sync* {
   }
 }
 
-// Keys in one row, and keys of one kind.
-Iterable<String> _heights(DrawnPage page) sync* {
+/// What is wrong with the heights of the keys on [page]: in one row all have
+/// one, and so have all of one kind.
+Iterable<String> heightFaults(DrawnPage page) sync* {
   final faced = [
     for (final key in page.keys)
       if (key.height case final height? when !key.choice && !key.grows)
@@ -744,26 +745,43 @@ Iterable<String> _heights(DrawnPage page) sync* {
   ];
   for (final (i, (a, high)) in faced.indexed) {
     for (final (b, other) in faced.skip(i + 1)) {
-      if (!_onOneLine(a.box, b.box) || (high - other).abs() <= 1) continue;
+      if (!_onOneLine(a.box, b.box) || _oneHeight((a, high), (b, other))) {
+        continue;
+      }
       final gap = _between(a.box, b.box);
       if (gap < -1 || gap > 24) continue;
       yield 'row: "${a.label}" is ${_n(high)} high beside "${b.label}" of '
           '${_n(other)}';
     }
   }
-  final kinds = <String, Map<int, DrawnKey>>{};
+  final kinds = <String, List<(DrawnKey, double)>>{};
   for (final (key, height) in faced) {
     if (key.kind.isEmpty) continue;
     final signed = key.words == null && key.kind != 'Search';
     final sort = '${key.kind}${signed ? ' with a sign' : ''}';
-    (kinds[sort] ??= {}).putIfAbsent(height.round(), () => key);
+    (kinds[sort] ??= []).add((key, height.roundToDouble()));
   }
-  for (final MapEntry(key: kind, value: heights) in kinds.entries) {
+  for (final MapEntry(key: kind, value: keys) in kinds.entries) {
+    if (keys.every((a) => keys.every((b) => _oneHeight(a, b)))) continue;
+    final heights = <int, DrawnKey>{};
+    for (final (key, height) in keys) {
+      heights.putIfAbsent(height.toInt(), () => key);
+    }
     final sorted = heights.keys.toList()..sort();
-    if (sorted.last - sorted.first <= 1) continue;
     yield 'kind: $kind is '
         '${sorted.map((h) => '$h ("${heights[h]!.label}")').join(' and ')} high';
   }
+}
+
+/// Whether two keys have one height, to a pixel: the one taken for theirs, or
+/// that of their places and of what is drawn in them. Of a pale edge between two
+/// pixels the picture shows one more here than there.
+bool _oneHeight((DrawnKey, double) a, (DrawnKey, double) b) {
+  final (one, high) = a;
+  final (other, next) = b;
+  return (high - next).abs() <= 1 ||
+      (one.box.height - other.box.height).abs() < .5 &&
+          (one.height! - other.height!).abs() <= 1;
 }
 
 // Words of one card under each other that miss each other by a hair.
