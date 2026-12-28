@@ -15,7 +15,7 @@ class _PinNoteState extends State<PinNote> {
       child: WeCard(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Text('Route note'),
             const SizedBox(height: 8),

@@ -5,6 +5,9 @@
   "lookPreviewHeights": {
     "comic": {
       "phonePreviewHeight": 350
+    },
+    "weui": {
+      "phonePreviewHeight": 270
     }
   },
   "examples": {

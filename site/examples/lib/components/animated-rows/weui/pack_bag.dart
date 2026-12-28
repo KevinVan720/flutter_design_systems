@@ -25,7 +25,6 @@ class _PackBagState extends State<PackBag> {
     child: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
           WeListGroup(

@@ -16,7 +16,6 @@ class _CompareCostsState extends State<CompareCosts> {
     child: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           WeListGroup(
             children: [

@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawTimeField;
 import 'package:we_design_ui/we_design_ui.dart';
 import 'package:we_design_ui/src/parts/popover.dart' show WeFloating;
 
@@ -93,6 +94,81 @@ void main() {
         }
       }
     }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+  }
+
+  for (final (name, field) in [
+    (
+      'a time',
+      WeTimeField(
+        labelText: 'Reminder',
+        value: const WeTimeOfDay(hour: 9, minute: 30),
+        onChanged: (_) {},
+      ),
+    ),
+    (
+      'a day with a time',
+      WeDateTimePicker(
+        labelText: 'Starts',
+        value: _day,
+        firstDate: _first,
+        lastDate: _last,
+        onChanged: (_) {},
+      ),
+    ),
+  ]) {
+    testWidgets(
+      'the two buttons of $name end where what is over them ends, and '
+      'stay in the panel in large text',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        for (final (direction, scale, window) in [
+          for (final direction in TextDirection.values)
+            for (final scale in [1.0, 2.0])
+              for (final window in [402.0, 1280.0]) (direction, scale, window),
+        ]) {
+          {
+            tester.view.physicalSize = Size(window, 1400);
+            await show(
+              tester,
+              field,
+              width: 350,
+              scale: scale,
+              direction: direction,
+            );
+            final icon = find.byType(WeFieldButton);
+            await tester.tap(
+              icon.evaluate().isEmpty ? find.byType(field.runtimeType) : icon,
+            );
+            await tester.pumpAndSettle();
+            final panel = tester.getRect(find.byType(WeFloating));
+            final [cancel, ok] = [
+              for (final word in ['Cancel', 'OK'])
+                tester.getRect(find.widgetWithText(WeButton, word)),
+            ];
+            for (final button in [cancel, ok]) {
+              expect(button.left, greaterThan(panel.left));
+              expect(button.right, lessThan(panel.right));
+            }
+            if (scale == 1) {
+              final (left, right) = direction == TextDirection.ltr
+                  ? (cancel, ok)
+                  : (ok, cancel);
+              expect(cancel.top, ok.top);
+              expect(cancel.width, moreOrLessEquals(ok.width, epsilon: 0.5));
+              final over = find.byType(WeWheelPicker).evaluate().isEmpty
+                  ? tester.getRect(find.byType(RawTimeField).last)
+                  : tester.getRect(find.byType(WeWheelPicker)).deflate(8);
+              expect(left.left, moreOrLessEquals(over.left, epsilon: 0.5));
+              expect(right.right, moreOrLessEquals(over.right, epsilon: 0.5));
+            }
+            await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+            await tester.pumpAndSettle();
+          }
+        }
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    );
   }
 
   testWidgets('a date field opens its month in a popover, and a press '

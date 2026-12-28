@@ -57,6 +57,8 @@ Keep the entire contribution in `site/examples/lib/components/<component>/`. The
    }
    ```
 
+   A preview keeps 20 px free round an example. A look whose rows or bars belong at the sides of a phone’s window lists those components as `toEdges` in `site/looks.json`.
+
    Use `keyboardNote` for a look-specific interaction or accessibility detail; on a page of several examples it may be a map from an example to its note. The widget or function name links to its API page on pub.dev. Set `library` when pub.dev lists the symbol under a different library from the package’s main library. When an example uses a second widget of the look, list it under `also`, each entry with its own `widget` and `parameters`.
 
 5. For a deliberately absent component, write only `{"gap": "<why this look leaves it out>"}` in its `api.json`. The page displays “Not in <look>: <reason>”. When only some of the examples are absent, keep the `widget` and name each absent one with its reason: `"without": {"take-suggestion": "<why>"}`.

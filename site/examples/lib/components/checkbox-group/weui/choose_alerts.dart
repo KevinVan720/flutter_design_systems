@@ -13,11 +13,10 @@ class _ChooseAlertsState extends State<ChooseAlerts> {
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 360),
+    constraints: const BoxConstraints(maxWidth: 440),
     child: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           WeCheckboxGroup<String>(
             legendText: 'Send me alerts about',

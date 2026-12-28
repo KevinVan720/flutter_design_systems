@@ -16,7 +16,6 @@ class _TrackParcelState extends State<TrackParcel> {
     child: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           WeCard(
             child: WeTimeline(

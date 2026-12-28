@@ -69,7 +69,7 @@ WeChooser weDayChooser({
   VoidCallback? onClear,
 }) => WeChooser(
   title: title,
-  calendar: true,
+  spreads: true,
   fieldBuilder: fieldBuilder,
   builder: (context, close) => Column(
     mainAxisSize: MainAxisSize.min,
