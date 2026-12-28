@@ -24,6 +24,7 @@ For apps that follow an established design language.
 | Minimal | [`minimal_ui`](packages/minimal_ui) | A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, in light and dark mode, in its own palette or yours. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/) · [pub.dev](https://pub.dev/packages/minimal_ui) |
 | Nothing OS | [`nothing_ui`](packages/nothing_ui) | Flutter controls in black, white and grey: slab titles, figures made of dots, thin lines and one accent colour, on phones and desktops. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing/) · [pub.dev](https://pub.dev/packages/nothing_ui) |
 | One UI | [`one_design_ui`](packages/one_design_ui) | Flutter controls for one hand: a page rests with its name in an empty upper third, white groups on pale grey stand below, and round buttons float over them. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui/) · [pub.dev](https://pub.dev/packages/one_design_ui) |
+| WeUI | [`we_design_ui`](packages/we_design_ui) | WeUI for Flutter: white rows from edge to edge on pale grey, large words, one green button in the middle of the page and sheets from its foot. Independent, not affiliated with or endorsed by Tencent. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/weui/) · [pub.dev](https://pub.dev/packages/we_design_ui) |
 
 ### Distinctive
 

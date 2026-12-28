@@ -1,0 +1,19 @@
+{
+  "widget": "WeHeatmap",
+  "parameters": {
+    "values": "The values by row, then by column; null where one is missing.",
+    "rowLabels": "The names of the rows.",
+    "columnLabels": "The names of the columns.",
+    "semanticLabel": "The chart's name for a screen reader, which then says what the data shows.",
+    "min": "The value of the faintest green; null, the least of the values.",
+    "max": "The value of the strongest green; null, the greatest of the values.",
+    "valueFormat": "How values are written.",
+    "cellHeight": "How high a row is. The columns share the width.",
+    "highlighted": "The cell that has the line while none is picked: this hour, today.",
+    "semanticSummary": "What a screen reader hears of the data; null, a sentence made from it.",
+    "interaction": "Which touches and clicks pick a cell. A pointer over it and the arrow keys always do.",
+    "onActiveCellChanged": "Called with the picked cell, or null when it is let go.",
+    "onShowTable": "Shows the data as a table: offered to a screen reader. Null, not offered."
+  },
+  "keyboardNote": "The higher the value, the stronger the green. A cell without a value is an empty outline."
+}

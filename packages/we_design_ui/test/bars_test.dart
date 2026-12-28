@@ -402,6 +402,76 @@ void main() {
     expect(tester.getTopLeft(bar).dy, greaterThanOrEqualTo(874));
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('a place with a badge says what it counts', (tester) async {
+    for (final width in [402.0, 1000.0]) {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(width, 800);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        WeApp(
+          home: WeScaffold(
+            destinations: const [
+              WeDestination(
+                icon: WeIcon(WeIcons.home),
+                label: 'Today',
+                badge: '3',
+                badgeLabel: '3 questions',
+              ),
+              WeDestination(
+                icon: WeIcon(WeIcons.time),
+                label: 'Time',
+                badge: '2',
+              ),
+            ],
+            selectedIndex: 0,
+            onDestinationSelected: (_) {},
+            body: Column(
+              children: [
+                WeTabBar(
+                  tabs: const [
+                    WeTab(label: 'Details'),
+                    WeTab(
+                      label: 'Comments',
+                      badge: '5',
+                      badgeLabel: '5 unread',
+                    ),
+                  ],
+                  selectedIndex: 0,
+                  onChanged: (_) {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(find.semantics.byLabel(RegExp('Today, 3 questions')), findsOne);
+      expect(find.semantics.byLabel(RegExp('Time, 2')), findsOne);
+      expect(find.semantics.byLabel(RegExp('Comments\n5 unread')), findsOne);
+    }
+  });
+
+  testWidgets('the page beside the places begins on a whole pixel', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1000, 800);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      WeApp(
+        home: WeScaffold(
+          destinations: const [
+            WeDestination(icon: WeIcon(WeIcons.home), label: 'Today'),
+            WeDestination(icon: WeIcon(WeIcons.time), label: 'Time'),
+          ],
+          selectedIndex: 0,
+          onDestinationSelected: (_) {},
+          body: const SizedBox.expand(key: Key('page')),
+        ),
+      ),
+    );
+    expect(tester.getRect(find.byKey(const Key('page'))).left, 60);
+  });
 }
 
 void _none() {}

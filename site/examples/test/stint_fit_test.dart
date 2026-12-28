@@ -557,7 +557,8 @@ RenderBox? groupOf(RenderObject? o) {
 List<String> chipGaps(RenderObject? chip) {
   final group = groupOf(chip);
   if (group == null) return ['no group around the chips'];
-  final floor = group is RenderWrap ? 0.0 : 40.0;
+  // As large as the look makes a finger's target.
+  var floor = group is RenderWrap ? 0.0 : 40.0;
   Rect rectOf(RenderBox box) => MatrixUtils.transformRect(
     box.getTransformTo(null),
     Offset.zero & box.size,
@@ -568,6 +569,7 @@ List<String> chipGaps(RenderObject? chip) {
     void visit(RenderObject o) {
       if (padded != null) return;
       if (o is RenderTapTargetPadding) {
+        if (floor > 0) floor = o.minSize.height;
         o.visitChildren((c) => padded ??= c as RenderBox);
         return;
       }

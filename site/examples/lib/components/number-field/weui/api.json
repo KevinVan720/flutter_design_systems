@@ -1,0 +1,23 @@
+{
+  "widget": "WeNumberField",
+  "parameters": {
+    "value": "The number; null while the field is empty.",
+    "onChanged": "Called with the number as it changes; null turns the field off.",
+    "min": "The least it can be.",
+    "max": "The most it can be.",
+    "step": "What a button and an arrow key add or take.",
+    "pageStep": "What Page Up and Page Down add or take; ten steps when null.",
+    "fractionDigits": "How many digits stand after the point; as many as `step` has when null.",
+    "controller": "Its text; its own when null.",
+    "focusNode": "Its focus; its own when null.",
+    "autofocus": "Whether it takes the focus when the page opens.",
+    "labelText": "Its name, before what is in it.",
+    "hintText": "Words in the empty field.",
+    "helperText": "A line of help under it.",
+    "errorText": "What is wrong, in place of `helperText`.",
+    "semanticLabel": "Its name for a screen reader, where no `labelText` shows one.",
+    "semanticFormatterCallback": "What a screen reader says for a number, such as \"3 copies\".",
+    "required": "Whether it has to be filled in.",
+    "suffixText": "What it counts, after the number: km, hours."
+  }
+}

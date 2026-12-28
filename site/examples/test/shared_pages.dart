@@ -22,4 +22,5 @@ const sharedPages = {
   'spectrum',
   'streamline',
   'terminal',
+  'weui',
 };

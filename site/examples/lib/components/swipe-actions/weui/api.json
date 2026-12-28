@@ -1,0 +1,11 @@
+{
+  "widget": "WeSwipeActions",
+  "parameters": {
+    "child": "The row.",
+    "startActions": "The actions a swipe towards the reading end shows, from the row's edge.",
+    "endActions": "The actions a swipe towards the reading start shows, from the row's edge.",
+    "fullSwipe": "Whether a long swipe runs the outermost action.",
+    "controller": "Opens and closes it from outside.",
+    "onOpenChanged": "Called when it opens or closes."
+  }
+}

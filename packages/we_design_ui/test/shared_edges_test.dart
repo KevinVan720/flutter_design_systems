@@ -102,6 +102,47 @@ void main() {
     expect(figure.width, lessThan(40));
   }, variant: platforms);
 
+  testWidgets('without tags the hint has the whole line', (tester) async {
+    await _show(
+      tester,
+      WeTagInput<String>(
+        labelText: 'Labels',
+        hintText: 'Research, field work, print',
+        values: const [],
+        onChanged: (_) {},
+      ),
+    );
+    expect(
+      tester.getSize(find.byType(EditableText)).width,
+      greaterThan(390 - 2 * _side - 105 - 40),
+    );
+  }, variant: platforms);
+
+  testWidgets('the grips of a list end on the line of its other signs', (
+    tester,
+  ) async {
+    await _show(
+      tester,
+      WeReorderableList<String>(
+        items: const ['One', 'Two'],
+        labelOf: (item) => item,
+        onReorder: (_, _) {},
+      ),
+    );
+    final grip = tester.getRect(
+      find
+          .byWidgetPredicate(
+            (widget) => widget is WeIcon && widget.icon == WeIcons.dragHandle,
+          )
+          .first,
+    );
+    // The icon is drawn five of twenty-four in.
+    expect(
+      grip.right - grip.width * 5 / 24,
+      moreOrLessEquals(390 - _side, epsilon: 0.5),
+    );
+  }, variant: platforms);
+
   testWidgets('tags take no line for writing until it is written in', (
     tester,
   ) async {
@@ -273,4 +314,121 @@ void main() {
     expect(block('12').right, lessThanOrEqualTo(block('13').left + 0.01));
     expect(block('14').left, greaterThanOrEqualTo(_side - 0.01));
   });
+
+  testWidgets('a name on two lines keeps its room in the cell', (tester) async {
+    await _show(
+      tester,
+      WeListGroup(
+        children: [
+          for (final name in ['Time', 'Reminder time today']) ...[
+            WeTextField(labelText: name),
+            WeTimeField(
+              labelText: '$name,',
+              value: const WeTimeOfDay(hour: 9, minute: 30),
+              onChanged: (_) {},
+            ),
+          ],
+        ],
+      ),
+    );
+    for (final (kind, name) in [
+      (WeTextField, 'Reminder time today'),
+      (WeTimeField, 'Reminder time today,'),
+    ]) {
+      final cell = tester.getRect(
+        find.ancestor(of: find.text(name), matching: find.byType(kind)),
+      );
+      final words = tester.getRect(find.text(name));
+      expect(words.height, greaterThan(40), reason: name);
+      expect(words.top - cell.top, moreOrLessEquals(_side, epsilon: 1));
+      expect(cell.bottom - words.bottom, moreOrLessEquals(_side, epsilon: 1));
+    }
+    final short = find.ancestor(
+      of: find.text('Time'),
+      matching: find.byType(WeTextField),
+    );
+    expect(tester.getSize(short).height, moreOrLessEquals(56, epsilon: 1));
+  });
+
+  testWidgets('the words of commands begin on one line', (tester) async {
+    await _show(
+      tester,
+      SizedBox(
+        height: 500,
+        child: WeCommandPalette(
+          commands: [
+            for (final (label, wide) in [('One', 18.0), ('Two', 24.0)])
+              WeCommand(
+                label: label,
+                icon: SizedBox.square(dimension: wide),
+                onPressed: () {},
+              ),
+            WeCommand(label: 'Three', onPressed: () {}),
+          ],
+        ),
+      ),
+    );
+    final starts = {
+      for (final label in ['One', 'Two', 'Three'])
+        tester.getTopLeft(find.text(label)).dx,
+    };
+    expect(starts, hasLength(1));
+  });
+
+  testWidgets('a name with a word too long for the column stands over', (
+    tester,
+  ) async {
+    await _show(
+      tester,
+      const WeListGroup(
+        children: [
+          WeTextField(labelText: 'Attachments', hintText: 'a'),
+          WeTextField(labelText: 'Verantwortlichkeit', hintText: 'b'),
+        ],
+      ),
+    );
+    Rect of(String words) => tester.getRect(find.text(words));
+    expect(of('a').left, greaterThan(of('Attachments').left));
+    expect(of('b').left, moreOrLessEquals(of('Verantwortlichkeit').left));
+    expect(of('b').top, greaterThanOrEqualTo(of('Verantwortlichkeit').bottom));
+    expect(of('Verantwortlichkeit').height, lessThan(30));
+  });
+
+  for (final expanded in [false, true]) {
+    testWidgets('segments keep their places, ${expanded ? 'whole' : 'small'}', (
+      tester,
+    ) async {
+      var value = 0;
+      await _show(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) => Align(
+            alignment: Alignment.topLeft,
+            child: WeSegmentedButton<int>(
+              expanded: expanded,
+              segments: const [
+                WeSegment(value: 0, label: 'Projects'),
+                WeSegment(value: 1, label: 'Team'),
+                WeSegment(value: 2, label: 'Timesheets'),
+              ],
+              value: value,
+              onChanged: (next) => setState(() => value = next),
+            ),
+          ),
+        ),
+      );
+      List<Offset> centres() => [
+        for (final label in ['Projects', 'Team', 'Timesheets'])
+          tester.getCenter(find.text(label)),
+        tester.getBottomRight(find.byType(WeSegmentedButton<int>)),
+      ];
+      final before = centres();
+      await tester.tap(find.text('Timesheets'));
+      await tester.pumpAndSettle();
+      final after = centres();
+      for (final (i, place) in before.indexed) {
+        expect(after[i].dx, moreOrLessEquals(place.dx, epsilon: 0.01));
+      }
+    });
+  }
 }

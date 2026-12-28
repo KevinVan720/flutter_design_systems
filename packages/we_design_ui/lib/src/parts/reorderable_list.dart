@@ -105,7 +105,8 @@ class WeReorderableList<T extends Object> extends StatelessWidget {
           ),
           child: Padding(
             padding: part.padding(
-              const EdgeInsetsDirectional.fromSTEB(weSide, 6, 4, 6),
+              // The grip itself ends on the edge, not the room round it.
+              const EdgeInsetsDirectional.fromSTEB(weSide, 6, 1, 6),
             ),
             child: Row(
               children: [

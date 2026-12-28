@@ -1,0 +1,14 @@
+{
+  "widget": "WeScaffold",
+  "parameters": {
+    "destinations": "The places, in order.",
+    "selectedIndex": "Which is open.",
+    "onDestinationSelected": "Called with the place chosen.",
+    "header": "What stands over the places in the bar at the side, such as the reader's picture.",
+    "modeForWidth": "Which navigation a width gets.",
+    "body": "The open page. It ends over a phone's bar, and over its keyboard, which covers the bar.",
+    "footer": "What stands at the foot of the bar at the side, such as a button for the settings.",
+    "showNavigation": "Whether the bar shows on a phone; it goes where a page is open over the place."
+  },
+  "keyboardNote": "On a phone its places are a bar at the foot, in a wider window they stand at the side."
+}

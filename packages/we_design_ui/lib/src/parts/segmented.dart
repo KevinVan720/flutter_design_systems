@@ -8,6 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'equal_row.dart';
+import 'held_width.dart';
 
 /// One choice of a [WeSegmentedButton].
 ///
@@ -187,10 +188,14 @@ Widget weTrayPiece(
 }) {
   final c = part.colors;
   final alone = iconOnly && icon != null;
-  final words = Text(label, textAlign: TextAlign.center);
   final ink =
       part.look.foregroundColor ?? (part.isDisabled && !on ? c.inkOff : c.ink);
   final own = expanded ? part.type.heading : part.type.secondary;
+  final words = WeHeldWidth(
+    label: label,
+    heavier: part.text(own.copyWith(fontWeight: FontWeight.w500), ink),
+    child: Text(label, textAlign: TextAlign.center),
+  );
   return WeSurface(
     face: WeFace(
       fill: on ? part.look.backgroundColor ?? c.line : const Color(0x00000000),

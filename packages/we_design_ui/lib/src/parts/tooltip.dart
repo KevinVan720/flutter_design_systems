@@ -8,6 +8,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
 
+/// The side of a part on which words about it stand: under it, over it, before
+/// it or after it in reading order.
+///
+/// {@category Overlays}
+typedef WeSide = RawPopoverSide;
+
 /// Words about [child] on a small dark piece under it: they come after a pointer has
 /// rested on it for half a second, on a long press, and while it has keyboard
 /// focus.
@@ -33,6 +39,7 @@ class WeTooltip extends StatelessWidget {
     super.key,
     this.message,
     this.richMessage,
+    this.side = WeSide.below,
     this.style,
     required this.child,
   }) : assert(
@@ -46,6 +53,11 @@ class WeTooltip extends StatelessWidget {
   /// What is shown in place of [message]: words in several styles, a key.
   final Widget? richMessage;
 
+  /// Where it stands: under its [child], or beside it for a button in a bar at
+  /// the side, whose next button it would cover. Where there is no room it
+  /// stands on the other side.
+  final WeSide side;
+
   /// Its look over [WeThemeData.tooltipStyle]: the ground, the words, the
   /// corner and the padding.
   final WeStyle? style;
@@ -56,13 +68,13 @@ class WeTooltip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RawTooltipSemantics(
     child: RawTooltipPlacement(
-      placement: const RawPopoverPlacement(
-        side: RawPopoverSide.below,
+      placement: RawPopoverPlacement(
+        side: side,
         align: RawPopoverAlign.center,
         gap: 4,
         matchAnchorWidth: false,
         maxWidth: 240,
-        preferredExtent: 48,
+        preferredExtent: side.isVertical ? 48 : 120,
       ),
       builder: (context, position) => RawTooltip(
         semanticsTooltip: message,
@@ -111,6 +123,7 @@ class WeTooltip extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('message', message, defaultValue: null))
+      ..add(EnumProperty('side', side, defaultValue: WeSide.below))
       ..add(DiagnosticsProperty<WeStyle>('style', style, defaultValue: null));
   }
 }

@@ -1,0 +1,9 @@
+{
+  "widget": "WeAnimatedRows",
+  "parameters": {
+    "items": "The items, in order.",
+    "itemBuilder": "Builds an item's row.",
+    "keyOf": "What tells an item from the others, the same from list to list; null: the item itself.",
+    "spacing": "The room between two rows."
+  }
+}

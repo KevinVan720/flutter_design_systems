@@ -1,0 +1,15 @@
+{
+  "widget": "showWeToast",
+  "parameters": {
+    "context": "A context under a `WeToaster` (`WeApp` puts one over the app).",
+    "message": "What the toast says: usually a `Text`.",
+    "title": "A heading over the message.",
+    "actionLabel": "The words on the toast's one button.",
+    "onAction": "Called when that button is pressed.",
+    "duration": "How long it shows.",
+    "persist": "Whether it stays until it is closed.",
+    "semanticLabel": "What a screen reader hears in place of the words.",
+    "icon": "A sign over its words, such as `WeIcon(WeIcons.doneFilled)`."
+  },
+  "keyboardNote": "It is a dark block in the middle of the window, with a sign over its words."
+}

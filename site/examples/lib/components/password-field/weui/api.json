@@ -1,0 +1,20 @@
+{
+  "widget": "WePasswordField",
+  "parameters": {
+    "controller": "Its text; its own when null.",
+    "focusNode": "Its focus; its own when null.",
+    "labelText": "Its name, before what is in it.",
+    "hintText": "Words in the empty field.",
+    "helperText": "A line of help under it.",
+    "errorText": "What is wrong, in place of `helperText`.",
+    "onChanged": "Called with the text as it changes.",
+    "onSubmitted": "Called with the text on Enter.",
+    "enabled": "Whether it can be used.",
+    "autofocus": "Whether it takes the focus when the page opens.",
+    "hideOnBlur": "Whether the letters are dots again when the field loses the focus.",
+    "textInputAction": "The key at the corner of the on-screen keyboard.",
+    "autofillHints": "What a password manager may fill in; take `AutofillHints.newPassword` where an account is made.",
+    "required": "Whether it has to be filled in.",
+    "semanticLabel": "Its name for a screen reader, where no `labelText` shows one."
+  }
+}

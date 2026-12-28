@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -199,26 +200,28 @@ class _FieldName extends InheritedWidget {
 }
 
 /// Whether the name of the field round [context] stands over what is in it: with
-/// [over], where the words are large, and where it needs more than two lines.
-/// Not exported.
+/// [over], where the words are large, and where it needs more than two lines or
+/// has a word longer than the column. Not exported.
 bool weNameIsOver(BuildContext context, {bool over = false}) {
   final field = context.dependOnInheritedWidgetOfExactType<_FieldName>();
   return field?.name != null &&
       (over ||
           MediaQuery.textScalerOf(context).scale(17) > 21 ||
-          _lines(context, field!.text) > 2);
+          !_fitsBeside(context, field!.text));
 }
 
 /// [child] with the name of its field before it, in a column as wide as every
 /// other field's, or over it, [top] under the edge. [child] begins [lead] before
 /// its words. With [whole] it stays on one line: where it has no room beside the
 /// name it goes under it, [tuck] into its own room over the words. A [child] of
-/// several rows, the first [firstRow] high, has the name beside that one. Not
-/// exported.
+/// several rows, the first [firstRow] high, has the name beside that one. A name
+/// on two lines beside it has the room [beside] over and under it, [top] when
+/// that is null. Not exported.
 Widget weNamed(
   BuildContext context, {
   bool over = false,
   double top = weSide,
+  double? beside,
   double lead = 0,
   bool whole = false,
   double tuck = 0,
@@ -251,6 +254,7 @@ Widget weNamed(
           column: weNameWidth,
           lead: lead,
           top: top,
+          beside: beside ?? top,
           tuck: tuck,
           name: words,
           value: child,
@@ -270,7 +274,17 @@ Widget weNamed(
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 heightFactor: 1,
-                child: words,
+                // A name on two lines keeps its room in the cell.
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: beside ?? top),
+                  // Up to the first word of [child].
+                  child: OverflowBox(
+                    maxWidth: weNameWidth,
+                    alignment: AlignmentDirectional.centerStart,
+                    fit: OverflowBoxFit.deferToChild,
+                    child: words,
+                  ),
+                ),
               ),
             ),
             Expanded(child: child),
@@ -281,15 +295,17 @@ Widget weNamed(
 /// How wide the column of the fields' names is. Not exported.
 const double weNameWidth = 105;
 
-// How many lines [name] takes in that column.
-int _lines(BuildContext context, String name) {
-  if (name.length < 24) return 1;
+// Whether [name] stands in that column on two lines at most, its words whole.
+bool _fitsBeside(BuildContext context, String name) {
+  if (name.length < 10) return true;
   final painter = TextPainter(
     text: TextSpan(text: name, style: WeTheme.of(context).textTheme.body),
     textDirection: Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),
   )..layout(maxWidth: weNameWidth);
-  final lines = painter.computeLineMetrics().length;
+  final fits =
+      painter.minIntrinsicWidth <= weNameWidth &&
+      painter.computeLineMetrics().length <= 2;
   painter.dispose();
-  return lines;
+  return fits;
 }

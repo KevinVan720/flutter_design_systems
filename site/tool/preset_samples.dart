@@ -36,6 +36,7 @@ String presetSample(String id, Json look, String style, String palette) {
   if (id == 'one_ui') return oneSample(style, palette);
   if (id == 'hyper') return hyperSample(style, palette);
   if (id == 'spectrum') return spectrumSample(look, palette);
+  if (id == 'weui') return weuiSample(look, style, palette);
   if (id == 'pixel_art') return pixelArtSample(look, style, palette);
   if (id == 'hologram') return hologramSample(look, style, palette);
   if (id == 'polariscope') return polariscopeSample(look, style, palette);
@@ -627,6 +628,38 @@ void main() => runApp(
   AntApp(
     theme: AntThemeData.light$given,
     darkTheme: AntThemeData.dark$given,
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+// WeUI: a site palette is another accent, a lighter and a darker one where the
+// two differ, and care mode a setting of the theme.
+String weuiSample(Json look, String style, String palette) {
+  final options = (look['paletteOptions'] as List).cast<Json>();
+  final first = options.first['id'];
+  String theme(String brightness, String half) {
+    final option = options.firstWhere(
+      (option) => option['id'] == palette,
+      orElse: () => options.first,
+    );
+    final accent = ((option[half] as List).first as String)
+        .substring(1)
+        .toUpperCase();
+    final given = [
+      if (palette != 'preset' && palette != first)
+        'accent: const Color(0xFF$accent)',
+      if (style == 'care') 'care: true',
+    ].join(', ');
+    return 'WeThemeData.$brightness($given)';
+  }
+
+  return '''import 'package:we_design_ui/we_design_ui.dart';
+
+void main() => runApp(
+  WeApp(
+    theme: ${theme('light', 'day')},
+    darkTheme: ${theme('dark', 'night')},
     home: const Center(child: Text('Hello')),
   ),
 );''';

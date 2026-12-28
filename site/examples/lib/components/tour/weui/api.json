@@ -1,0 +1,12 @@
+{
+  "widget": "WeTour",
+  "parameters": {
+    "steps": "The stops, in order.",
+    "step": "The stop that is shown; null when no tour runs.",
+    "onStepChanged": "Called with the next stop, or null when the tour ends.",
+    "child": "The page.",
+    "onFinish": "Called when Done is pressed on the last stop.",
+    "onSkip": "Called when Skip is pressed."
+  },
+  "keyboardNote": "The page is dimmed except for the part being explained. Next, Back, Skip and Escape move through the tour."
+}
