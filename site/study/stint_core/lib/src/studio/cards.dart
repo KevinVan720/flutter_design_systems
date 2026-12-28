@@ -5,6 +5,7 @@ import '../../stint_core.dart';
 import 'beside_all.dart';
 import 'faces.dart';
 import 'kit.dart';
+import 'names_rows.dart';
 import 'plates.dart';
 import 'studio.dart';
 
@@ -165,7 +166,6 @@ class _NamesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kit = context.kit, text = kit.text(context), w = context.words;
-    final wide = kit.namesInColumns(context);
     final undone = message.answer == Answer.undone;
     Widget name(String name, {required bool gone, required Color ink}) =>
         KitText(
@@ -181,38 +181,18 @@ class _NamesCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final (i, (plant, was, isNow)) in plantNames.indexed) ...[
-          if (i > 0) ?kit.rule(context),
-          Padding(
-            padding: EdgeInsets.only(
-              top: i == 0 ? 0 : kit.between(9),
-              bottom: i == plantNames.length - 1 ? 0 : kit.between(9),
-            ),
-            child: wide
-                ? Row(
-                    spacing: kit.columnGap,
-                    children: [
-                      Expanded(
-                        flex: 4,
-                        child: KitText(w.text(plant), style: text.row),
-                      ),
-                      Expanded(flex: 5, child: old(was)),
-                      Expanded(flex: 5, child: fresh(isNow)),
-                    ],
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: kit.down(2),
-                    children: [
-                      KitText(w.text(plant), style: text.row),
-                      Wrap(
-                        spacing: kit.along(10),
-                        children: [old(was), fresh(isNow)],
-                      ),
-                    ],
-                  ),
-          ),
-        ],
+        NamesRows(
+          columns: kit.namesInColumns(context),
+          gap: kit.columnGap,
+          underSpacing: kit.down(2),
+          beside: kit.along(10),
+          between: kit.between(9),
+          rule: kit.rule(context),
+          lines: [
+            for (final (plant, was, isNow) in plantNames)
+              (KitText(w.text(plant), style: text.row), old(was), fresh(isNow)),
+          ],
+        ),
         SizedBox(height: kit.down(15)),
         _YesNo(
           message,
