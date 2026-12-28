@@ -119,6 +119,9 @@ class _Page extends StatefulWidget {
   final double most;
   final Widget body;
 
+  /// Whether it lies over the photograph of a link: a place's own page does, an opened talk keeps its ground.
+  bool overPhotograph(BuildContext context) => _OverPhotograph.of(context) && !talk && back == null;
+
   /// How high the control between a page's views is that floats over it.
   static const viewsHigh = 36.0;
 
@@ -240,7 +243,7 @@ class _PageState extends State<_Page> {
         ),
       );
     }
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final rtl = Directionality.of(context) == TextDirection.rtl, photograph = page.overPhotograph(context);
     // Where this page starts in the window: a task beside its list keeps to the window's end.
     final from = context.findAncestorWidgetOfExactType<StintPane>()?.kind == StintPaneKind.detail ? media.size.width - box.maxWidth : _Beside.of(context);
     return _Width(
@@ -251,9 +254,10 @@ class _PageState extends State<_Page> {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
+            if (photograph) Positioned.fill(child: _Photograph(under: frame != _Frame.foot)),
             Positioned.fill(child: body),
             // Under a talk's bar and its views, and under its field, what scrolls melts into the page.
-            if (page.fills || page.views != null) Positioned(top: 0, left: 0, right: 0, height: top, child: _Veil(_ground.at(context))),
+            if (!photograph && (page.fills || page.views != null)) Positioned(top: 0, left: 0, right: 0, height: top, child: _Veil(_ground.at(context))),
             if (page.footer case final footer?)
               Positioned(
                 left: sides.left,

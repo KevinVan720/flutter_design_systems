@@ -1,8 +1,12 @@
 part of '../stint_liquid_glass_design.dart';
 
 class _Workspace extends StatefulWidget {
-  const _Workspace(this.c, {super.key});
+  const _Workspace(this.c, {this.photograph = false, super.key});
   final StintController c;
+
+  /// Whether the chats lie over a photograph.
+  final bool photograph;
+
   @override
   State<_Workspace> createState() => _WorkspaceState();
 }
@@ -339,6 +343,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     // It is built like Today, and a page of its own: the bar at a phone's foot stands on one page and says its place.
     Place.time => KeyedSubtree(key: const ValueKey(Place.time), child: time()),
     Place.settings => SettingsPage(told: told),
+    _ when widget.photograph => _OverPhotograph(child: chatsPlace(this)),
     _ => chatsPlace(this),
   };
 

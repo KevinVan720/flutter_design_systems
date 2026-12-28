@@ -61,6 +61,7 @@ For a preview, pass `StintLaunch.fromUri(uri)` or construct a `StintLaunch`. The
 | `palette` | A palette ID from the edition’s Palette menu, or `preset` for the style’s own colours. Older links may use `accent`. |
 | `state` | `empty` starts an empty workspace, `error` fails the first read so Retry can recover, `loading` delays reads for three seconds |
 | `a11y` | `1` enables Flutter web semantics at startup |
+| `photo` | `1` lays a photograph under Liquid Glass's chats, to see the glass over one |
 
 The docs site's Stint page adds four settings it applies around the app, not through `StintLaunch`: `motion=reduce` turns animations off, `bold=1` asks for bold text, `targets=1` outlines each tap target against the device's minimum size, and `reader=1` outlines each screen-reader stop with what it announces. The page changes all of them, and the four above, in the running app without reloading it.
 

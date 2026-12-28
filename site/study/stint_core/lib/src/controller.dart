@@ -45,6 +45,7 @@ class StintLaunch {
     this.preset,
     this.scenario = '',
     this.semantics = false,
+    this.photograph = false,
     this.settings,
   });
   factory StintLaunch.fromUri(Uri uri) {
@@ -89,6 +90,7 @@ class StintLaunch {
       preset: p['preset'],
       scenario: p['state'] ?? '',
       semantics: p['a11y'] == '1',
+      photograph: p['photo'] == '1',
     );
   }
   final Place place;
@@ -128,6 +130,10 @@ class StintLaunch {
   /// A shipped style ID. Null opens the look’s default style.
   final String? preset;
 
+  /// Whether an edition with glass lays a photograph under its chats, to see
+  /// the glass over one.
+  final bool photograph;
+
   /// Settings a host shares with the running app: the documentation page's
   /// quick controls change them while it runs, and the app's own Settings
   /// page changes the same object. Null: the app makes its own from these
@@ -154,6 +160,7 @@ class StintLaunch {
     preset: preset,
     scenario: scenario,
     semantics: semantics,
+    photograph: photograph,
     settings: settings,
   );
 

@@ -20,9 +20,6 @@ final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
 /// Fluent's at the window's side.
 const elsewhere = {'ant', 'fluent2'};
 
-/// Liquid Glass's stand in the middle from 0.6.1 on.
-const waits = {'liquid_glass'};
-
 /// All the words of what is open over the page, or null.
 Rect? _wordsOver(WidgetTester tester) {
   final home = ModalRoute.of(tester.element(find.byType(StintPane).first));
@@ -39,7 +36,7 @@ Rect? _wordsOver(WidgetTester tester) {
 
 void main() {
   for (final look in looks) {
-    if (elsewhere.contains(look) || waits.contains(look)) continue;
+    if (elsewhere.contains(look)) continue;
     testWidgets('$look: a form stands in the middle of the window', (
       tester,
     ) async {

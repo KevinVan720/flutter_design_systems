@@ -80,7 +80,10 @@ needs its pictures taken from the served build, then one more build:
 node site/tool/preset_pictures.mjs --looks minimal
 ```
 
-It says which pictures hardly differ from their look's default. A preset's page gets its sentence from the
+It says which pictures hardly differ from their look's default. Where Today doesn't show a look's styles apart,
+`presetView` in `looks.json` says what Stint opens on instead, in these pictures and in the live previews, and
+`presetTouch` names a control for a finger to rest on. A look with a `stylesCaption` shows its styles side by side on its
+own page too, twice as large (`assets/styles/`). A preset's page gets its sentence from the
 `description` in its recipe, or from `styleLines` in `looks.json`; its code from the recipe, cut to that preset alone
 (`tool/whole_preset.dart`); and what it changes from its theme, by the list in `examples/tool/site_presets.dart`.
 

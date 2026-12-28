@@ -1548,7 +1548,7 @@
     "theme": "HyperThemeData",
     "sheetOnBar": true,
     "note": "An independent Flutter look after HyperOS 4, not affiliated with or endorsed by Xiaomi.",
-    "presetPage": "tasks",
+    "presetView": "page=tasks",
     "styles": {
       "default": "Default",
       "compact": "Compact",
@@ -2035,34 +2035,9 @@
       "ice": "Milky and matt, so that nothing behind the glass keeps an edge.",
       "soap": "Thin and clear, with a film’s colours along the rim while it is pressed."
     },
-    "stylesPicture": {
-      "day": "liquid-glass-styles-day.webp",
-      "night": "liquid-glass-styles-night.webp",
-      "width": 2000,
-      "height": 824,
-      "cards": [
-        [
-          23,
-          23,
-          630,
-          778
-        ],
-        [
-          685,
-          23,
-          630,
-          778
-        ],
-        [
-          1347,
-          23,
-          630,
-          778
-        ]
-      ],
-      "alt": "Liquid Glass in Default and its two styles, Ice and Soap bubble, each over the same photograph",
-      "caption": "Default and the two styles side by side: a segmented control, buttons, a slider, a switch, two drops and a tab bar over the same photograph."
-    },
+    "presetView": "page=chats&photo=1",
+    "presetTouch": "Chats",
+    "stylesCaption": "Stint’s chats over a photograph, with a finger resting on the tab bar. Default bends what lies under its rim. Ice is milky and lights up without moving. Soap bubble shows a film’s colours along its rim. Photograph: C. Bubar, National Park Service.",
     "paletteOptions": [
       {
         "id": "blue",

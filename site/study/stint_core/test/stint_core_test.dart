@@ -251,6 +251,16 @@ void main() {
     expect(model.place, Place.today);
     model.dispose();
   });
+  test('a link lays a photograph under the chats, for a host too', () {
+    final link = StintLaunch.fromUri(
+      Uri.parse('https://example.test/?page=chats&photo=1'),
+    );
+    final settings = StintSettings(link);
+    expect(link.photograph, isTrue);
+    expect(link.sharing(settings).photograph, isTrue);
+    expect(const StintLaunch().photograph, isFalse);
+    settings.dispose();
+  });
   test('Chinese and Spanish read as a native speaker writes them', () {
     const zh = StintWords(StintLanguage.zh), es = StintWords(StintLanguage.es);
     final day = DateTime(2026, 11, 20);

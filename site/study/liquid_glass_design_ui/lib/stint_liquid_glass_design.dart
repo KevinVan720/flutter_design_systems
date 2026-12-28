@@ -19,6 +19,7 @@ part 'src/kit.dart';
 part 'src/lists.dart';
 part 'src/marks.dart';
 part 'src/page.dart';
+part 'src/photograph.dart';
 part 'src/projects.dart';
 part 'src/sheets.dart';
 part 'src/talk.dart';
@@ -31,17 +32,19 @@ part 'src/workspace.dart';
 /// Stint in the Liquid Glass look, opened from [launch]. Loads the glass and the edition's faces first, so the first frame has them.
 Future<Widget> openStintLiquidGlassDesign(StintLaunch launch) async {
   await Future.wait([loadGlass(), _loadFonts()]);
+  if (launch.photograph) await rootBundle.load(_asset(_meadow));
   return StintLiquidGlassDesign(launch: launch);
 }
 
-// The faces the edition's text asks for by name, Roboto and Noto Sans Arabic, from its own assets: under the package's name where another app
-// embeds it, as the documentation site does, else as the app's own.
+// Whether another app has the edition in it, as the documentation site does: its assets are under the package's name there.
+bool _embedded = false;
+String _asset(String path) => _embedded ? 'packages/stint_liquid_glass_design/$path' : path;
+
+// The faces the edition's text asks for by name, Roboto and Noto Sans Arabic, from its own assets.
 Future<void> _loadFonts() async {
-  final listed = (await AssetManifest.loadFromAssetBundle(rootBundle)).listAssets().toSet();
-  String asset(String file) {
-    final embedded = 'packages/stint_liquid_glass_design/assets/fonts/$file';
-    return listed.contains(embedded) ? embedded : 'assets/fonts/$file';
-  }
+  final listed = (await AssetManifest.loadFromAssetBundle(rootBundle)).listAssets();
+  _embedded = listed.contains('packages/stint_liquid_glass_design/assets/fonts/Roboto-Regular.ttf');
+  String asset(String file) => _asset('assets/fonts/$file');
 
   await rawLoadFonts({
     'Roboto': [
@@ -161,7 +164,7 @@ class _AppState extends State<StintLiquidGlassDesign> {
             ),
           );
         },
-        home: _Workspace(c, key: workspace),
+        home: _Workspace(c, photograph: widget.launch.photograph, key: workspace),
       );
     },
   );

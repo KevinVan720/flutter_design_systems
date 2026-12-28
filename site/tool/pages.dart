@@ -444,25 +444,25 @@ String lookFacts(String id, Json look) {
   final themeSettings = settings == null
       ? ''
       : '<section class="look-facts" id="settings-of-the-theme"><h2>Theme settings</h2><ul>${[for (final e in settings.entries) '<li><code>${escape(e.key as String)}</code>: ${escape(e.value as String)}</li>'].join()}</ul></section>\n';
-  // The page of Stint that shows the styles apart, where Today doesn't.
-  final page = look['presetPage'] as String?;
-  final opensOn = page == null ? '' : ' data-page="$page"';
+  // What Stint opens on where Today doesn't show the styles apart.
+  final view = look['presetView'] as String?;
+  final opensOn = view == null ? '' : ' data-view="${escape(view)}"';
   // The styles with palettes of their own, which stand in place of the look's.
   final own = stylesWithPalettes(look);
   final ownPalettes = own.isEmpty
       ? ''
       : ' ${listed(own)} have palettes of their own instead, in the same file as the style.';
-  // A picture of every style side by side, in light and dark mode, where a look has one.
-  final picture = look['stylesPicture'] as Map?;
-  final stylesPicture = picture == null
+  // The styles' pictures side by side, in light and in dark mode, where a look has something to say about them.
+  final caption = look['stylesCaption'] as String?;
+  final sideBySide = caption == null
       ? ''
-      : '<figure class="styles-picture">${[
-          for (final (mode, words) in [('day', 'in light mode'), ('night', 'in dark mode')]) '<img src="../../${versioned('assets/${picture[mode]}')}" alt="${escape(picture['alt'] as String)}, $words" width="${picture['width']}" height="${picture['height']}" loading="lazy" decoding="async">',
-        ].join()}<figcaption>${escape(picture['caption'] as String)}</figcaption></figure>\n';
+      : '<figure class="style-phones">${[
+          for (final (mode, words) in [('day', 'light'), ('night', 'dark')]) '<div role="group" tabindex="0" aria-label="The styles in $words mode">${[for (final MapEntry(key: style, value: name) in (look['styles'] as Map).entries) '<span><strong>${escape(name)}</strong><img src="../../${versioned('assets/styles/$id-$style-$mode.webp')}" alt="Stint in ${escape(name)}, $words" width="402" height="874" loading="lazy" decoding="async"></span>'].join()}</div>',
+        ].join()}<figcaption>${escape(caption)}</figcaption></figure>\n';
   return '''
 <section class="look-facts" id="styles"><h2>${presets ? 'Style presets' : 'Palettes'}</h2>
 <p>${presets ? 'Compare the same Stint workspace in $name’s default style and a preset. ${own.isEmpty ? 'Choose a palette for both, or keep each preset’s own colours.' : 'Choose a palette, or keep each preset’s own colours.'}' : 'The Stint workspace in $name. Choose a palette and a brightness.'}</p>
-$stylesPicture<div class="rows gallery-rows">${chipRow('label-gallery-style', 'Style', 'preset', link: presetLink('../../'))}${chipRow('label-gallery-palette', 'Palette', 'palette')}<div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div>${segment('brightness', 'label-brightness', [
+$sideBySide<div class="rows gallery-rows">${chipRow('label-gallery-style', 'Style', 'preset', link: presetLink('../../'))}${chipRow('label-gallery-palette', 'Palette', 'palette')}<div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div>${segment('brightness', 'label-brightness', [
     ['day', 'Light'],
     ['night', 'Dark'],
   ])}</div></div></div>

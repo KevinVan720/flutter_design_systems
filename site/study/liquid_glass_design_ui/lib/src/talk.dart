@@ -12,6 +12,7 @@ class _TalkFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final room = _Room.of(context), sides = _sides(context), media = MediaQuery.of(context), keys = media.viewInsets.bottom;
+    final photograph = context.findAncestorWidgetOfExactType<_Page>()?.overPhotograph(context) ?? false;
     // Messages' stands 16 over the keyboard and 28 over the foot of the screen.
     final double foot = keys > 0
         ? keys + 16
@@ -29,7 +30,8 @@ class _TalkFrame extends StatelessWidget {
             child: talk,
           ),
         ),
-        Positioned(left: 0, right: 0, bottom: 0, height: room.fieldHigh.value + 16, child: _Veil(_groundOf(context), foot: true)),
+        // The edge is the page's own colour, which would hide a photograph.
+        if (!photograph) Positioned(left: 0, right: 0, bottom: 0, height: room.fieldHigh.value + 16, child: _Veil(_groundOf(context), foot: true)),
         Positioned(
           left: sides.left,
           right: sides.right,

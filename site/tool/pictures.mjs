@@ -56,9 +56,11 @@ export async function camera({reducedMotion = 'reduce'} = {}) {
 
   // The page at [url] in a window [width] × [height] large, at two pixels a point, once it is drawn and stands still:
   // its fonts are in and its parts have arrived. The timer's figures go on. The buttons named by [press] are pressed
-  // first, one after another.
-  async function still(url, {width, height, press = []}) {
-    const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 2, reducedMotion});
+  // first, one after another; then a finger comes to rest on the one named by [touch], which answers it in full.
+  async function still(url, {width, height, press = [], touch}) {
+    const context = await browser.newContext({
+      viewport: {width, height}, deviceScaleFactor: 2, hasTouch: Boolean(touch), reducedMotion: touch ? 'no-preference' : reducedMotion,
+    });
     try {
       const page = await context.newPage();
       await page.goto(url);
@@ -79,15 +81,26 @@ export async function camera({reducedMotion = 'reduce'} = {}) {
           if (i === 40) throw new Error(url + ' never stands still');
         }
       };
-      let picture = await rest();
-      for (const name of press) {
+      // The middle of the button called [name].
+      const middleOf = async name => {
         await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
         const button = page.locator('flt-semantics[role="button"], flt-semantics[role="tab"]')
           .filter({hasText: name}).or(page.locator('[aria-label^="' + name + '"]')).first();
         await button.waitFor({state: 'attached', timeout: 10000});
         const box = await button.boundingBox();
-        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        return {x: box.x + box.width / 2, y: box.y + box.height / 2};
+      };
+      let picture = await rest();
+      for (const name of press) {
+        const {x, y} = await middleOf(name);
+        await page.mouse.click(x, y);
         await page.mouse.move(0, 0);
+        picture = await rest();
+      }
+      if (touch) {
+        const finger = await middleOf(touch);
+        await (await context.newCDPSession(page)).send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [finger]});
+        await page.waitForTimeout(600);
         picture = await rest();
       }
       return picture;

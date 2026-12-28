@@ -37,8 +37,8 @@ class Preset {
     style,
   );
 
-  /// Whether its picture is a card of its own shape, not a phone's screen.
-  late final onCard = (_look['stylesPicture'] as Json?)?['cards'] != null;
+  /// What its picture and its preview open Stint on.
+  late final view = _look['presetView'] as String? ?? 'page=today';
 
   late final path = 'presets/$look/$style';
 
@@ -135,8 +135,8 @@ String presetTile(Preset preset, String root, {bool named = false}) {
   final after = preset.credit?['after'] as String?;
   final day = preset.only ?? 'day';
   String source(String mode) => '$root${versioned(preset.picture(mode))}';
-  return '<a class="preset-tile${preset.onCard ? ' on-card' : ''}" href="$root${preset.path}/" data-find="${escape([preset.name, preset.lookName, ?after].join(' '))}">'
-      '<span class="preset-picture"><img loading="lazy" decoding="async" alt="" ${preset.onCard ? 'width="630" height="778"' : 'width="402" height="874"'} src="${source(day)}"'
+  return '<a class="preset-tile" href="$root${preset.path}/" data-find="${escape([preset.name, preset.lookName, ?after].join(' '))}">'
+      '<span class="preset-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="${source(day)}"'
       '${preset.only == null ? ' data-day="${source('day')}" data-night="${source('night')}"' : ''}></span>'
       '<strong>${escape(named ? preset.lookName : preset.name)}</strong>${after == null ? '' : '<span>after ${escape(after)}</span>'}</a>';
 }
@@ -261,7 +261,7 @@ void _presetPage(Preset preset, List<Preset> others) {
       <p class="lead">${escape(preset.line)}</p></div>
       ${actions(['<button type="button" class="primary-link" data-copy-preset>Copy code</button>', '<a class="second-link" href="$stint">Open in Stint <span aria-hidden="true">→</span></a>'])}
       <div class="preset-page">
-        <div class="preset-live" data-look="${preset.look}" data-style="${preset.style}"${look['wasm'] == true ? ' data-examples="${examplesOf(look)}"' : ''}${preset.only == null ? '' : ' data-only="${preset.only}"'}>
+        <div class="preset-live" data-look="${preset.look}" data-style="${preset.style}" data-view="${escape(preset.view)}"${look['wasm'] == true ? ' data-examples="${examplesOf(look)}"' : ''}${preset.only == null ? '' : ' data-only="${preset.only}"'}>
           <div class="preset-tools"><div><span class="sr-only" id="preset-device">Device</span>${segment('width', 'preset-device', [
           ['phone', 'Phone', 'phone'],
           ['desktop', 'Desktop', 'monitor'],
