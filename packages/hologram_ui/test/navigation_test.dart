@@ -736,9 +736,8 @@ void main() {
     }
   });
 
-  testWidgets('a name longer than its place in a rail is whole, only smaller', (
-    tester,
-  ) async {
+  testWidgets('a name longer than its place in a rail is whole, only smaller, as is the '
+      'one beside it', (tester) async {
     await pumpHost(
       tester,
       SizedBox(
@@ -762,9 +761,11 @@ void main() {
     );
     expect(words.didExceedMaxLines, isFalse);
     expect(words.size.width, greaterThan(long.width));
-    // One that fits keeps its size.
+    // The names of a rail are one size: one that would fit is as much smaller.
     final short = tester.renderObject<RenderParagraph>(find.text('Hoy'));
-    expect(short.size.width, tester.getSize(find.text('Hoy')).width);
-    expect(tester.getRect(find.text('Hoy')).width, short.size.width);
+    expect(
+      tester.getRect(find.text('Hoy')).width / short.size.width,
+      closeTo(long.width / words.size.width, .001),
+    );
   });
 }

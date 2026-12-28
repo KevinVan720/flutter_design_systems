@@ -167,17 +167,45 @@ Color _placeInk(
   return look.foregroundColor ?? (current ? c.ink : c.inkMuted);
 }
 
+// How wide the widest of [names] is on one line in [style], at the reader's text
+// size.
+double _widestOf(
+  BuildContext context,
+  Iterable<String> names,
+  TextStyle style,
+) {
+  final painter = TextPainter(
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  );
+  var widest = 0.0;
+  for (final name in names) {
+    painter
+      ..text = TextSpan(text: name, style: style)
+      ..layout();
+    widest = math.max(widest, painter.width);
+  }
+  painter.dispose();
+  return widest;
+}
+
 // A place in a bar or a rail: its glyph over its name, the current one a
 // lit segment. A mouse lights nothing round it.
 class _StackedPlace extends StatelessWidget {
   const _StackedPlace({
     required this.place,
+    required this.among,
     required this.states,
     required this.current,
     required this.layers,
   });
 
   final HologramDestination place;
+
+  // All the places beside it, for one size of name.
+  final List<HologramDestination> among;
+
   final Set<WidgetState> states;
   final bool current;
   final List<RawStyle?> layers;
@@ -193,6 +221,9 @@ class _StackedPlace extends StatelessWidget {
       current,
       states.contains(WidgetState.disabled),
     );
+    final name = theme.textTheme.labelSmall
+        .copyWith(color: ink)
+        .merge(look.textStyle);
     return HologramSurface(
       kind: HologramSurfaceKind.segment,
       states: lit.difference(const {WidgetState.hovered}),
@@ -215,16 +246,22 @@ class _StackedPlace extends StatelessWidget {
                 child: place.icon,
               ),
               const SizedBox(height: 3),
-              // A name longer than its place is set smaller, not cut.
+              // Where a name is longer than its place they are all set smaller,
+              // as much as the longest of them needs.
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
-                  place.label,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  style: theme.textTheme.labelSmall
-                      .copyWith(color: ink)
-                      .merge(look.textStyle),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: _widestOf(context, [
+                      for (final d in among) d.label,
+                    ], name),
+                  ),
+                  child: Text(
+                    place.label,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    style: name,
+                  ),
                 ),
               ),
             ],
@@ -427,6 +464,7 @@ class HologramNavigationBar extends StatelessWidget {
           (d, states, current) => RawTapTargetPadding(
             child: _StackedPlace(
               place: d,
+              among: destinations,
               states: states,
               current: current,
               layers: layers,
@@ -578,6 +616,7 @@ class HologramNavigationRail extends StatelessWidget {
                 )
               : _StackedPlace(
                   place: d,
+                  among: destinations,
                   states: states,
                   current: current,
                   layers: layers,
@@ -808,6 +847,7 @@ class HologramScaffold extends StatelessWidget {
         RawNavigationMode.bar => RawTapTargetPadding(
           child: _StackedPlace(
             place: d,
+            among: destinations,
             states: details.states,
             current: current,
             layers: layers,
@@ -815,6 +855,7 @@ class HologramScaffold extends StatelessWidget {
         ),
         RawNavigationMode.rail || RawNavigationMode.top => _StackedPlace(
           place: d,
+          among: destinations,
           states: details.states,
           current: current,
           layers: layers,
