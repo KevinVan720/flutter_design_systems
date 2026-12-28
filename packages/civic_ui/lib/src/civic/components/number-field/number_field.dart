@@ -114,24 +114,18 @@ class CivicNumberField extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       semanticLabel: labelText,
-      // The field's node says the value beside the next and previous ones:
-      // the input says whether it is enabled, so it stands in a node of its
-      // own under it rather than merging.
-      fieldBuilder: (context, field) => ListenableBuilder(
-        listenable: field.controller,
-        builder: (context, child) =>
-            Semantics(value: field.controller.text, child: child),
-        child: CivicTextField(
-          controller: field.controller,
-          focusNode: field.focusNode,
-          keyboardType: field.keyboardType,
-          inputFormatters: field.inputFormatters,
-          onEditingComplete: field.onEditingComplete,
-          widthInCharacters: widthInCharacters,
-          isError: errorText != null || RawInputDecorator.isErrorOf(context),
-          enabled: enabled,
-          style: style,
-        ),
+      // The input joins the field's node, which takes its value from it: the
+      // number is heard once, with the field's name and its steps.
+      fieldBuilder: (context, field) => CivicTextField(
+        controller: field.controller,
+        focusNode: field.focusNode,
+        keyboardType: field.keyboardType,
+        inputFormatters: field.inputFormatters,
+        onEditingComplete: field.onEditingComplete,
+        widthInCharacters: widthInCharacters,
+        isError: errorText != null || RawInputDecorator.isErrorOf(context),
+        enabled: enabled,
+        style: style,
       ),
       buttonBuilder: (context, button) => RawTapTargetPadding(
         minSize: civicTapTarget(

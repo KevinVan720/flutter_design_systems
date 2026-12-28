@@ -1,3 +1,10 @@
+## 5.7.1
+
+### Fixed
+
+- A screen reader hears the number of a `CivicNumberField` once, with its name. It heard it twice, and in a browser a
+  number typed into an emptied one was lost.
+
 ## 5.7.0
 
 ### Added
