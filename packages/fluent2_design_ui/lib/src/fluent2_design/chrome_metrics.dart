@@ -191,9 +191,9 @@ abstract final class Fluent2ChromeMetrics {
 
   // --- toasts and menus -------------------------------------------------------
 
-  /// A toast (`Toast`): 12 round its parts, at most 292 wide on the desktop
-  /// (on a phone, gutter to gutter), its corners 4, 16 above what stands at the
-  /// foot; its glyph 16, 8 before its title.
+  /// A toast (`Toast`): 12 round its parts, at most 292 wide (on a phone, gutter
+  /// to gutter), its corners 4, 16 above what stands at the foot; its glyph 16, 8
+  /// before its title.
   static const double toastPadding = 12;
 
   /// A toast's greatest width on the desktop.
