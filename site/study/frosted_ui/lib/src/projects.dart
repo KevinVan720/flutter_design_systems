@@ -37,6 +37,7 @@ extension _Projects on _WorkspaceState {
         ],
       ),
       actions: [
+        ?searchAct,
         if (context.isPhone)
           _IconAct(icon: LucideIcons.plus, label: w.newProject, act: newProject)
         else
@@ -45,7 +46,6 @@ extension _Projects on _WorkspaceState {
             onPressed: newProject,
             child: Text(w.newProject),
           ),
-        ?searchAct,
       ],
     );
   }

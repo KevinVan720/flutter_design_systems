@@ -19,7 +19,7 @@ class _SideList extends StatelessWidget {
       onPressed: () => host.go(place),
     );
     Widget heading(String text, String add, VoidCallback act) => Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 4, 2),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 2, 0),
       child: Row(
         children: [
           Expanded(
@@ -28,11 +28,23 @@ class _SideList extends StatelessWidget {
               child: Text(text, style: context.type.labelSmall),
             ),
           ),
-          FrostedIconButton(
-            const Icon(LucideIcons.plus),
-            size: FrostedIconButtonSize.small,
-            semanticLabel: add,
-            onPressed: act,
+          // A plain sign, that ends where the rows' counts do.
+          FrostedTooltip(
+            message: add,
+            child: FrostedPressable(
+              onPressed: act,
+              semanticLabel: add,
+              radius: 20,
+              child: SizedBox(
+                width: 40,
+                height: 40,
+                child: Icon(
+                  LucideIcons.plus,
+                  size: 18,
+                  color: context.ink.textSecondary,
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -62,7 +74,6 @@ class _SideList extends StatelessWidget {
                   ),
                   Builder(
                     builder: (anchor) => FrostedButton(
-                      size: FrostedButtonSize.small,
                       icon: const Icon(LucideIcons.plus),
                       onPressed: () => host.startNew(anchor),
                       child: Text(w.startNew),
@@ -140,7 +151,7 @@ class _SideList extends StatelessWidget {
             child: _SideRow(
               label: c.personName('maya'),
               spoken: '${w.settings}, ${c.personName('maya')}',
-              lead: const _Face('maya', size: 28),
+              lead: const _Face('maya', size: 24),
               end: Icon(
                 LucideIcons.settings,
                 size: 18,

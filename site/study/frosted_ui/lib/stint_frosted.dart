@@ -82,13 +82,29 @@ class _StintFrostedState extends State<StintFrosted> {
           : comfortable
           ? FrostedDensity.comfortable
           : FrostedDensity.standard;
+      // Every button, field and choice has one height on a page: 40 for a
+      // pointer, 44 where a finger may come.
+      final height = FrostedBreakpoints.isWide(context) ? 40.0 : 44.0;
       FrostedThemeData themed(Brightness brightness) {
         final theme = siteTheme(s.preset, s.accent, brightness);
-        if (s.compact) return theme.copyWith(density: FrostedDensity.compact);
-        if (comfortable) {
-          return theme.copyWith(density: FrostedDensity.comfortable);
-        }
-        return theme;
+        return theme.copyWith(
+          density: density,
+          controlHeights: FrostedControlHeights(medium: height, large: height),
+          components: theme.components.copyWith(
+            // The small ones in a sheet's head and in a drop place too.
+            button: FrostedStyle(
+              textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 14)),
+              minimumSize: WidgetStatePropertyAll(
+                Size(0, density.height(height)),
+              ),
+            ).merge(theme.components.button),
+            iconButton: FrostedStyle(
+              minimumSize: WidgetStatePropertyAll(
+                Size.square(density.height(height)),
+              ),
+            ).merge(theme.components.iconButton),
+          ),
+        );
       }
 
       return FrostedApp(

@@ -4,16 +4,10 @@ extension _Timesheet on _WorkspaceState {
   Widget weekHeader() {
     final range = w.weekRange(c.week),
         compact = w.weekRange(c.week, compact: true);
-    Widget arrow(bool previous) => SizedBox.square(
-      dimension: 48,
-      child: _IconAct(
-        size: FrostedIconButtonSize.large,
-        icon: previous
-            ? LucideIcons.chevronLeftDir
-            : LucideIcons.chevronRightDir,
-        label: previous ? w.previousWeek : w.nextWeek,
-        act: () => c.shiftWeek(previous ? -1 : 1),
-      ),
+    Widget arrow(bool previous) => _IconAct(
+      icon: previous ? LucideIcons.chevronLeftDir : LucideIcons.chevronRightDir,
+      label: previous ? w.previousWeek : w.nextWeek,
+      act: () => c.shiftWeek(previous ? -1 : 1),
     );
     return Row(
       spacing: 4,
@@ -153,7 +147,7 @@ extension _Timesheet on _WorkspaceState {
       children: [
         Text(w.weekTarget, style: glass.textTheme.labelMedium),
         Text(w.duration(target), style: glass.textTheme.titleLarge),
-        Text(w.toTarget(total, target), style: glass.textTheme.bodySmall),
+        Text(w.toTarget(total, target), style: glass.textTheme.bodyMedium),
       ],
     );
     return FrostedCard.hero(

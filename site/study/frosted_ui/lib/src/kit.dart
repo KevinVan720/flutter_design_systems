@@ -75,7 +75,6 @@ class _FrostedKit extends StudioKit {
       FrostedIconMark(
         this.sign(sign),
         hue: who == null ? null : _hueOf(context, who),
-        size: FrostedMarkSize.small,
         quiet: who == null,
       );
 
@@ -88,7 +87,7 @@ class _FrostedKit extends StudioKit {
     BuildContext context,
     String project, {
     bool small = false,
-  }) => _ProjectMark(project, small: small);
+  }) => _ProjectMark(project);
 
   @override
   Color? nameColor(BuildContext context, String who) => agentOf(who) == null
@@ -250,10 +249,10 @@ class _FrostedKit extends StudioKit {
   }) => project == null
       ? FrostedCard(
           padding: switch (kind) {
-            StudioCard.facts => const EdgeInsets.all(18),
+            StudioCard.facts => _inset(context),
             StudioCard.picked => const EdgeInsets.fromLTRB(16, 8, 8, 8),
             StudioCard.form || StudioCard.file => null,
-            _ => const EdgeInsets.all(16),
+            _ => _inset(context),
           },
           child: child,
         )
@@ -415,31 +414,39 @@ class _FrostedKit extends StudioKit {
     bool small = false,
     bool wide = false,
   }) {
-    final size = small ? FrostedButtonSize.small : FrostedButtonSize.regular;
+    // What one may ask an agent is a suggestion, not a button beside others.
+    if (sign is _Face) {
+      return FrostedChip(
+        Text(label),
+        icon: ExcludeSemantics(child: sign),
+        onPressed: onPressed,
+      );
+    }
+    // In a line of words it is one of them.
+    if (small && act == StudioAct.quiet && sign == null) {
+      return _Word(label, onPressed: onPressed);
+    }
+    // All other buttons of a page have one height.
     final words = Text(label);
     return switch (act) {
       StudioAct.main => FrostedButton(
-        size: size,
         icon: sign,
         expand: wide,
         onPressed: onPressed,
         child: words,
       ),
       StudioAct.plain => FrostedButton.glass(
-        size: size,
         icon: sign,
         expand: wide,
         onPressed: onPressed,
         child: words,
       ),
       StudioAct.quiet => FrostedButton.quiet(
-        size: size,
         icon: sign,
         onPressed: onPressed,
         child: words,
       ),
       StudioAct.danger => FrostedButton.destructive(
-        size: size,
         icon: sign,
         expand: wide,
         onPressed: onPressed,
@@ -447,6 +454,35 @@ class _FrostedKit extends StudioKit {
       ),
     };
   }
+
+  /// What an agent is good for: suggestions, as those over a talk's field.
+  @override
+  Widget run(List<Widget> buttons) => super.run([
+    for (final button in buttons)
+      switch (button) {
+        FrostedButton(:final child, :final onPressed) => FrostedChip(
+          child,
+          onPressed: onPressed,
+        ),
+        _ => button,
+      },
+  ]);
+
+  @override
+  Widget answers(BuildContext context, List<(String, VoidCallback)> answers) =>
+      Wrap(
+        spacing: along(8),
+        runSpacing: down(8),
+        children: [
+          for (final (i, (label, answer)) in answers.indexed)
+            button(
+              context,
+              label,
+              answer,
+              act: i == 0 ? StudioAct.main : StudioAct.plain,
+            ),
+        ],
+      );
 
   @override
   Widget signButton(
@@ -463,7 +499,6 @@ class _FrostedKit extends StudioKit {
       label: label,
       hint: hint,
       act: onPressed,
-      size: small ? FrostedIconButtonSize.small : FrostedIconButtonSize.regular,
     );
     return switch (badge) {
       null => button,
@@ -500,7 +535,7 @@ class _FrostedKit extends StudioKit {
         mainAxisSize: MainAxisSize.min,
         spacing: 4,
         children: [
-          Text(label, style: context.type.bodySmall),
+          Text(label, style: context.quietStyle),
           AnimatedRotation(
             turns: !open
                 ? 0
@@ -510,7 +545,7 @@ class _FrostedKit extends StudioKit {
             duration: FrostedMotion.of(context).fast,
             child: Icon(
               LucideIcons.chevronRightDir,
-              size: 14,
+              size: 16,
               color: context.ink.textSecondary,
             ),
           ),
@@ -564,6 +599,10 @@ class _FrostedKit extends StudioKit {
     return clears
         ? FrostedToggleGroup<T>(
             semanticLabel: label,
+            // The size of the words before it.
+            style: const FrostedStyle(
+              textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 14)),
+            ),
             emptySelectionAllowed: true,
             selected: {?value},
             onSelectionChanged: (chosen) => onChanged(chosen.firstOrNull),
@@ -1032,7 +1071,6 @@ class _FrostedKit extends StudioKit {
         children: [
           FrostedIconButton(
             Icon(playing ? LucideIcons.pause : LucideIcons.play),
-            size: FrostedIconButtonSize.small,
             semanticLabel: playing ? w.pause : w.play,
             onPressed: onPlay,
           ),
@@ -1210,9 +1248,9 @@ class _FrostedKit extends StudioKit {
         for (final (who, minutes) in rows)
           [
             Row(
-              spacing: 10,
+              spacing: _slotGap,
               children: [
-                _Face(who, size: 28),
+                _Face(who),
                 Expanded(
                   child: Text(c.personName(who), style: context.rowStyle),
                 ),
