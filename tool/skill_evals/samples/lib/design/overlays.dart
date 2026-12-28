@@ -28,8 +28,9 @@ class TendTooltip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = TendTheme.of(context);
     // One node: the control's, with the tip on it, as Flutter's Tooltip
-    // gives it. RawTooltip alone puts the tip on a node of its own.
-    return MergeSemantics(
+    // gives it, and a name the control says already is heard once. RawTooltip
+    // alone puts the tip on a node of its own.
+    return RawTooltipSemantics(
       child: RawTooltipPlacement(
         builder: (context, positionDelegate) => RawTooltip(
           semanticsTooltip: message,
