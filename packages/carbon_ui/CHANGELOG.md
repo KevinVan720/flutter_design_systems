@@ -12,6 +12,11 @@
 - `CarbonPopover.align`: a panel ends where its button does. At the end of a page it ran past the page.
 - A count on a place's icon can be heard: `CarbonDestination.semanticLabel`. A screen reader heard the place's name alone.
 - A long `CarbonTextField` hint ends in an ellipsis inside its box. In a field that grows with its text it ran on below.
+- The current place of a `CarbonNavigationRail` lies on Carbon's selected ground with a 3 px rule at its start, as in
+  its side navigation. It had a tab's rule along its top.
+- A `CarbonSwitchListTile`'s switch ends where what stands at the end of a `CarbonListTile` does. It stood 4 further
+  out.
+- The hint and the first tag of a `CarbonTagInput` begin where the words of a `CarbonTextField` do. They began 8 before.
 - `CarbonTabBar`: a tab keeps its width as it is chosen. Its stronger name pushed the others by a few points.
 - `CarbonIcons` has Carbon's `pin` and `printer`.
 

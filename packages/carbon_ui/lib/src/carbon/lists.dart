@@ -720,11 +720,9 @@ class CarbonSwitchListTile extends StatelessWidget {
                   padding: carbonPadding(
                     layered,
                     context,
-                    const EdgeInsetsDirectional.only(
-                      start: CarbonSpacing.spacing05,
-                      end: CarbonSpacing.spacing04,
-                      top: 6,
-                      bottom: 6,
+                    const EdgeInsets.symmetric(
+                      horizontal: CarbonSpacing.spacing05,
+                      vertical: 6,
                     ),
                   ),
                   child: Row(

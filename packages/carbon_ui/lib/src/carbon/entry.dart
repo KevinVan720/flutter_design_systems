@@ -1695,7 +1695,9 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
                 focusShown: shown,
                 hovered: _hovered,
                 isError: wrong,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+                // Its hint and its first tag begin where a text field's words
+                // do.
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 7, 8, 7),
                 child: Row(
                   children: [
                     Expanded(
