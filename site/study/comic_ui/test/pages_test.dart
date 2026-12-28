@@ -20,7 +20,9 @@ void main() => checkPages(
     'a caption, a count': (12, {800}),
   },
   sizesUnless: const {
-    'ComicButton is 44':
-        'one height: its shadow reads deeper on paper than on ink',
+    '"Stop" is 46 high beside "Switch task" of 44':
+        'one height as drawn: its shadow reads deeper under pink than under paper',
+    'ComicButton with a sign is 44':
+        'one height as drawn: its shadow reads deeper on paper than on ink',
   },
 );

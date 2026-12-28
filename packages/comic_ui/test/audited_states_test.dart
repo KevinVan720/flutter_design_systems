@@ -1,5 +1,6 @@
-// What the audit of 5.0.1 found faint or missing under the pointer: the even tint on a button, a chip, a tab and the
-// rest, and nothing on a menu bar's name or a tree's row. The tint stays even: no screen behind words in any state.
+// What the audit of 5.0.1 found faint or missing under the pointer: the even tint on a button, a chip and the rest,
+// and nothing on a menu bar's name or a tree's row. The tint stays even: no screen behind words in any state. A tab
+// stays as it is.
 import 'dart:ui' show Tristate;
 
 import 'package:comic_ui/comic_parts.dart';
@@ -127,17 +128,6 @@ final _parts = <String, (Widget Function(), Finder Function())>{
     ),
     () => find.byType(ComicIconButton),
   ),
-  'a tab': (
-    () => SizedBox(
-      width: 320,
-      child: ComicTabBar(
-        tabs: const ['Overview', 'Activity'],
-        selectedIndex: 0,
-        onTap: (_) {},
-      ),
-    ),
-    () => _words('activity'),
-  ),
   'a checkbox': (
     () => ComicCheckbox(
       semanticLabel: 'Email receipt',
@@ -181,6 +171,23 @@ void main() {
         expect(under.drawn, isTrue, reason: '$under');
       });
     }
+
+    testWidgets('a tab stays still under the pointer ($by)', (tester) async {
+      await _show(
+        tester,
+        SizedBox(
+          width: 320,
+          child: ComicTabBar(
+            tabs: const ['Overview', 'Activity'],
+            selectedIndex: 0,
+            onTap: (_) {},
+          ),
+        ),
+        brightness: brightness,
+      );
+      final under = await _under(tester, _words('activity'));
+      expect(under.drawn, isFalse, reason: '$under');
+    });
 
     for (final (name, button) in [
       ('a button', ComicButton(onPressed: () {}, child: const Text('Save'))),
