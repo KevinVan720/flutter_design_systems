@@ -2217,7 +2217,17 @@ class NeumorphicSnackBar extends StatelessWidget {
                                   alignment: AlignmentDirectional.centerStart,
                                   widthFactor: 1,
                                   heightFactor: 1,
+                                  // On one line with the words, and as large as
+                                  // they are.
                                   child: NeumorphicLink(
+                                    style: NeumorphicStyle(
+                                      textStyle: WidgetStatePropertyAll(
+                                        TextStyle(
+                                          fontSize: messageStyle.fontSize,
+                                          height: messageStyle.height,
+                                        ),
+                                      ),
+                                    ),
                                     onPressed: onAction,
                                     child: actionLabel!,
                                   ),
