@@ -138,3 +138,46 @@ void checkOneSize(StudioTester studio) {
     );
   }
 }
+
+/// The report's table is never cut: where its words have no room, the report is
+/// the list a phone has.
+void checkHoursTable(StudioTester studio) {
+  testWidgets("the report's table is never wider than its place", (
+    tester,
+  ) async {
+    for (final language in ['en', 'ar']) {
+      for (final width in [600.0, 720.0, 834.0, 1024.0, 1200.0, 1366.0]) {
+        await studio.open(
+          tester,
+          'page=report&lang=$language',
+          width: width,
+          height: 1200,
+        );
+        final table = find.byType(Table);
+        for (final scroll in tester.stateList<ScrollableState>(
+          find.ancestor(of: table, matching: find.byType(Scrollable)),
+        )) {
+          if (scroll.position.axis == Axis.vertical) continue;
+          expect(
+            scroll.position.maxScrollExtent,
+            0,
+            reason: '$language at ${width.round()}',
+          );
+        }
+      }
+    }
+    await studio.open(tester, 'page=report', width: 1440, height: 1200);
+    expect(find.byType(Table), findsOne);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+  testWidgets(
+    "the report's table stands at 1024",
+    (tester) async {
+      await studio.open(tester, 'page=report', width: 1024, height: 1200);
+      expect(find.byType(Table), findsOne);
+    },
+    variant: TargetPlatformVariant(const {
+      TargetPlatform.android,
+      TargetPlatform.macOS,
+    }),
+  );
+}

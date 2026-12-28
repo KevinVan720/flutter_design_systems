@@ -159,6 +159,26 @@ class StudioShare {
   final String? who, project;
 }
 
+/// What a look sets the words of [StudioKit.hoursTable] in.
+class HoursTableWords {
+  const HoursTableWords({
+    required this.head,
+    required this.body,
+    required this.strong,
+    required this.cell,
+    this.around = 0,
+  });
+
+  /// The columns' names, the cells, and the sums.
+  final TextStyle head, body, strong;
+
+  /// The room beside the words of a cell, both sides together.
+  final double cell;
+
+  /// The room beside the table that is not its own, such as a card's edges.
+  final double around;
+}
+
 /// A figure of the report: what it counts, and its [value] or its [minutes].
 class StudioFigure {
   const StudioFigure(
@@ -1172,6 +1192,10 @@ abstract class StudioKit {
 
   /// The report's figures, side by side.
   Widget figures(BuildContext context, List<StudioFigure> figures);
+
+  /// What [hoursTable] is set in, for a look whose report is the list a phone has
+  /// where those words have no room. Null leaves it a table at every width.
+  HoursTableWords? hoursTableWords(BuildContext context) => null;
 
   /// A line for each teammate, a column for each of the [projects] with the
   /// minutes on it, and what all of it comes to at the end and at the foot.
