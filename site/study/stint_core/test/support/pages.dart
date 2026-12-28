@@ -269,19 +269,29 @@ void checkPages({
         );
         for (final (name, sum, projects) in lines) {
           // A look says a line cell by cell, or all of it at once.
-          final from = said.lastIndexOf(
-            RegExp('(^|: )$name(\$|,)', multiLine: true),
-          );
-          expect(from, isNot(-1), reason: '$name in\n$said');
+          // It may say the name elsewhere on the page, too.
+          final after = [
+            for (final match in RegExp(
+              '(^|: )$name(\$|,)',
+              multiLine: true,
+            ).allMatches(said))
+              said
+                  .substring(match.start)
+                  .split('\n')
+                  .take(projects.length + 3)
+                  .join('\n'),
+          ];
           // Every project of theirs, and then all of it.
-          final own = said
-              .substring(from)
-              .split('\n')
-              .take(projects.length + 3)
-              .join('\n');
-          for (final minutes in [...projects, sum]) {
-            expect(own, contains(w.duration(minutes)), reason: name);
-          }
+          expect(
+            after,
+            contains(
+              allOf([
+                for (final minutes in [...projects, sum])
+                  contains(w.duration(minutes)),
+              ]),
+            ),
+            reason: '$name in\n$said',
+          );
         }
       }
 
