@@ -285,6 +285,9 @@ final _parts = <String, (Widget Function(), Finder Function())>{
   ),
 };
 
+/// Those where one picks a view or a place: a mouse draws nothing there.
+const _still = {'a segment', 'a tab', 'a navigation destination'};
+
 void main() {
   setUpAll(brutalLoadFonts);
 
@@ -292,11 +295,16 @@ void main() {
     final by = brightness.name;
 
     for (final MapEntry(key: name, value: (build, find)) in _parts.entries) {
-      testWidgets('$name answers a resting pointer ($by)', (tester) async {
-        await _show(tester, build(), brightness: brightness);
-        final change = await _pointed(tester, find());
-        expect(change.drawn, isTrue, reason: '$change');
-      });
+      final still = _still.contains(name);
+      testWidgets(
+        '$name ${still ? 'stays as it is under' : 'answers'} a resting pointer '
+        '($by)',
+        (tester) async {
+          await _show(tester, build(), brightness: brightness);
+          final change = await _pointed(tester, find());
+          expect(change.drawn, still ? isFalse : isTrue, reason: '$change');
+        },
+      );
     }
 
     for (final direction in TextDirection.values) {
