@@ -116,7 +116,7 @@ void main() {
 
   testWidgets('a Mac shows the projects in columns, an iPad as a list', (tester) async {
     await studio.open(tester, 'page=projects', width: 1440, height: 900);
-    expect(words(tester), containsAll([w.due, w.people, w.budget]));
+    expect(words(tester), allOf(contains(w.due), contains(w.people), contains(w.budget)));
     await press(tester, RegExp('Field guide.*Fieldwork', dotAll: true));
     expect(words(tester), contains(w.aboutIt));
     await studio.open(tester, 'page=projects', width: 834, height: 1194);

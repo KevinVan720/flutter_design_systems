@@ -159,6 +159,12 @@ class _Message extends StatelessWidget {
   }
 }
 
+/// The room round a field: none, so that it begins and ends with what is said over it. Only a phone's that floats stands as far from the
+/// screen's sides as Messages' does, inside the screen's corners, and in line with the talk while the keyboard is up.
+EdgeInsets _besideField(BuildContext context) => context.isPhone && _Floats.of(context) && MediaQuery.viewInsetsOf(context).bottom == 0
+    ? EdgeInsets.symmetric(horizontal: 28 - GlassListSection.marginOf(context).left)
+    : EdgeInsets.zero;
+
 /// Where one writes: Messages' field, a microphone in it while it is empty.
 class _TalkField extends StatelessWidget {
   const _TalkField({required this.controller, this.focusNode, required this.hint, required this.triggers, required this.onSend, this.onVoice});
@@ -172,13 +178,13 @@ class _TalkField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final w = context.words, desk = GlassSizes.isDesktopOf(context), side = GlassListSection.marginOf(context).left;
+    final w = context.words, desk = GlassSizes.isDesktopOf(context), beside = _besideField(context);
     final field = Stack(
       children: [
-        GlassComposer(controller: controller, focusNode: focusNode, hintText: hint, semanticLabel: hint, sendLabel: w.send, onSend: onSend),
+        GlassComposer(margin: beside, controller: controller, focusNode: focusNode, hintText: hint, semanticLabel: hint, sendLabel: w.send, onSend: onSend),
         if (onVoice case final onVoice?)
           PositionedDirectional(
-            end: desk ? 12 : (MediaQuery.viewInsetsOf(context).bottom > 0 ? side : 28) + 3,
+            end: beside.right + (desk ? 2 : 3),
             top: 0,
             bottom: 0,
             child: ValueListenableBuilder(
@@ -192,14 +198,8 @@ class _TalkField extends StatelessWidget {
           ),
       ],
     );
-    // On a phone it keeps the room at its sides by itself, from the screen's edges.
-    final wide = desk || !_Floats.of(context)
-        ? field
-        : LayoutBuilder(
-            builder: (context, box) => OverflowBox(maxWidth: box.maxWidth + 2 * side, minWidth: box.maxWidth + 2 * side, fit: OverflowBoxFit.deferToChild, child: field),
-          );
     // On a card it stands clear of what was said last.
-    final clear = _Floats.of(context) ? wide : Padding(padding: const EdgeInsets.only(top: 8), child: wide);
+    final clear = _Floats.of(context) ? field : Padding(padding: const EdgeInsets.only(top: 8), child: field);
     return triggers.isEmpty ? clear : GlassMentions(triggers: triggers, child: clear);
   }
 }
@@ -216,7 +216,7 @@ class _Speaking extends StatelessWidget {
   Widget build(BuildContext context) {
     final desk = GlassSizes.isDesktopOf(context), w = context.words;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: desk ? 12 : 28 - GlassListSection.marginOf(context).left, vertical: desk ? 3.5 : 0),
+      padding: _besideField(context),
       child: Row(
         spacing: desk ? 8 : 11,
         children: [

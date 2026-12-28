@@ -207,20 +207,28 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
           // Its notices stand over what floats at the page's foot: the places, or a talk's field.
           child: GlassToaster(
             key: toaster,
-            padding: EdgeInsets.fromLTRB(16, 16, 16, !context.isPhone
-                  ? 24
-                  : !opened
-                  ? _Foot.roomOf(context) - MediaQuery.paddingOf(context).bottom + 8
-                  // A task has no field at its foot, a talk has.
-                  : openTask != null
-                  ? 16
-                  : 110),
+            padding: EdgeInsets.fromLTRB(16, 16, 16, _noticesOver(context)),
             child: wide ? _Window(page: _pages(context)) : _pages(context),
           ),
         ),
       );
     },
   );
+
+  /// How far over the foot of the page a notice stands, clear of what floats there.
+  double _noticesOver(BuildContext context) {
+    final desk = GlassSizes.isDesktopOf(context);
+    if (!opened) {
+      return switch (frameOf(context)) {
+        _Frame.foot => _Foot.roomOf(context) - MediaQuery.paddingOf(context).bottom + 8,
+        _Frame.strip => _Pill.room + 8,
+        _Frame.side => 24,
+      };
+    }
+    // A talk has its field there, and what one can ask over it; a task's comments have theirs, but on a Mac.
+    if (openTask != null) return c.taskView == TaskView.comments && !desk ? 80 : 24;
+    return c.place == Place.settings ? 24 : (desk ? 94 : 110);
+  }
 
   /// The page shown, and over it what stays as pages change: the places along the top, the timer.
   Widget _pages(BuildContext context) {

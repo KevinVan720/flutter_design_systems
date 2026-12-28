@@ -152,20 +152,20 @@ class _Playing extends StatelessWidget {
                                 shown == null ? w.noTimerTasks : w.text(shown.title),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: desk ? 12 : 14, height: desk ? 15 / 12 : 18 / 14, fontWeight: FontWeight.w600),
+                                style: TextStyle(fontSize: desk ? 13 : 15, height: desk ? 16 / 13 : 19 / 15, fontWeight: FontWeight.w600),
                               ),
                             ),
                             Row(
                               spacing: 6,
                               children: [
-                                _Clock(style: TextStyle(fontSize: desk ? 11 : 12, height: desk ? 13 / 11 : 16 / 12, color: active ? _Ink.accent(context) : _Ink.secondary.at(context))),
+                                _Clock(style: TextStyle(fontSize: desk ? 11 : 13, height: desk ? 13 / 11 : 16 / 13, color: active ? _Ink.accent(context) : _Ink.secondary.at(context))),
                                 if (shown != null && !inline)
                                   Expanded(
                                     child: Text(
                                       c.projectName(shown.project),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(fontSize: desk ? 11 : 12, height: desk ? 13 / 11 : 16 / 12, color: _Ink.secondary.at(context)),
+                                      style: TextStyle(fontSize: desk ? 11 : 13, height: desk ? 13 / 11 : 16 / 13, color: _Ink.secondary.at(context)),
                                     ),
                                   ),
                               ],

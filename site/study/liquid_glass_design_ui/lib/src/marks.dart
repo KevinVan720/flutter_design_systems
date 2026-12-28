@@ -406,7 +406,7 @@ class _Count extends StatelessWidget {
         child: Text(
           context.words.number(count),
           maxLines: 1,
-          style: const TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w500, color: Color(0xFFFFFFFF)),
+          style: TextStyle(fontSize: GlassSizes.isDesktopOf(context) ? 11 : 12, height: 1.2, fontWeight: FontWeight.w500, color: const Color(0xFFFFFFFF)),
         ),
       ),
     ),

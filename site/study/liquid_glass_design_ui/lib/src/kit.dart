@@ -60,17 +60,23 @@ class _GlassKit extends StudioKit {
     // As wide as a teammate's picture and its gap, so that the words after the two begin on one line.
     return Padding(
       padding: EdgeInsetsDirectional.only(end: who == null ? 0 : 2),
-      child: _Disc(_signs[sign]!, color.at(context), size: 36),
+      child: _Disc(_signs[sign]!, color.at(context), size: _markIn(context, 36)),
     );
   }
 
   @override
-  Widget face(BuildContext context, String who, {double size = 36}) => _Face(who, size: size);
+  Widget face(BuildContext context, String who, {double size = 36}) => _Face(who, size: _markIn(context, size));
+
+  // On a Mac the mark before a row's words is no wider than its column, so that the words of all lists begin on one line.
+  static double _markIn(BuildContext context, double size) => GlassSizes.isDesktopOf(context) && size > 28 && size <= 36 ? 24 : size;
+
+  @override
+  double underMark(BuildContext context) => _markIn(context, 36) + 12;
 
   @override
   Widget projectMark(BuildContext context, String project, {bool small = false}) {
     final (sign, hue) = _projectSign(context, project);
-    return _Disc(sign, hue.at(context), size: small ? 30 : 36);
+    return _Disc(sign, hue.at(context), size: _markIn(context, small ? 30 : 36));
   }
 
   @override
@@ -549,6 +555,14 @@ class _GlassKit extends StudioKit {
 
   // A talk.
 
+  /// Clear of the switch over it: a list's card keeps that room itself.
+  @override
+  Widget threadAlone(BuildContext context, Widget thread) => Padding(padding: const EdgeInsets.only(top: 14), child: thread);
+
+  /// As wide as a page of a talk, which a new one's form has too.
+  @override
+  double get talkWidth => 760;
+
   @override
   Widget talkFrame(BuildContext context, {required bool beside, required Widget talk, required Widget field}) => _TalkFrame(talk: talk, field: field);
 
@@ -900,7 +914,8 @@ class _Button extends StatelessWidget implements _OnBar {
     if (_InBar.of(context)) return GlassButtonGroup(items: [item(context)]);
     // In an inspector, which is grey itself, a grey button would not be seen.
     final inside = StintPane.of(context) == StintPaneKind.side && act == StudioAct.plain;
-    if (act == StudioAct.quiet || inside) return GlassLink(onPressed: onPressed, child: Text(label));
+    // Beside quiet words it has their size.
+    if (act == StudioAct.quiet || inside) return GlassLink(onPressed: onPressed, style: small ? context.kit.text(context).quiet : null, child: Text(label));
     final button = GlassButton(
       onPressed: onPressed,
       size: wide
