@@ -205,48 +205,53 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SafeArea(
-          right: false,
-          // Its names keep their lines beside the pages' large text.
-          child: MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.3,
-            child: ExpressiveNavigationRail(
-              style: ExpressiveComponentThemeData(
-                backgroundColor: WidgetStatePropertyAll(
-                  context.colors.surfaceContainer,
+        // What was done is said in the middle of the page, not of the page and
+        // the rail beside it.
+        RawToasterKeepClear(
+          edge: RawKeepClearEdge.start,
+          child: SafeArea(
+            right: false,
+            // Its names keep their lines beside the pages' large text.
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.3,
+              child: ExpressiveNavigationRail(
+                style: ExpressiveComponentThemeData(
+                  backgroundColor: WidgetStatePropertyAll(
+                    context.colors.surfaceContainer,
+                  ),
                 ),
-              ),
-              selectedIndex: places.indexOf(c.place),
-              onDestinationSelected: (i) => go(places[i]),
-              header: SizedBox(
-                width: _Sheet.rail,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 8,
-                  children: [
-                    Builder(
-                      builder: (anchor) => ExpressiveFloatingActionButton(
-                        icon: const ExpressiveIcon(ExpressiveSymbols.add),
-                        lowered: true,
-                        tooltip: w.startNew,
-                        semanticLabel: w.startNew,
-                        onPressed: () => startNew(anchor),
+                selectedIndex: places.indexOf(c.place),
+                onDestinationSelected: (i) => go(places[i]),
+                header: SizedBox(
+                  width: _Sheet.rail,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 8,
+                    children: [
+                      Builder(
+                        builder: (anchor) => ExpressiveFloatingActionButton(
+                          icon: const ExpressiveIcon(ExpressiveSymbols.add),
+                          lowered: true,
+                          tooltip: w.startNew,
+                          semanticLabel: w.startNew,
+                          onPressed: () => startNew(anchor),
+                        ),
                       ),
-                    ),
-                    KeyedSubtree(
-                      key: searchSpot,
-                      child: ExpressiveIconButton(
-                        const ExpressiveIcon(ExpressiveSymbols.search),
-                        tooltip:
-                            '${w.searchOrAsk}${w.dot}${stintShortcut(context, LogicalKeyboardKey.keyK)}',
-                        semanticLabel: w.searchOrAsk,
-                        onPressed: openSearch,
+                      KeyedSubtree(
+                        key: searchSpot,
+                        child: ExpressiveIconButton(
+                          const ExpressiveIcon(ExpressiveSymbols.search),
+                          tooltip:
+                              '${w.searchOrAsk}${w.dot}${stintShortcut(context, LogicalKeyboardKey.keyK)}',
+                          semanticLabel: w.searchOrAsk,
+                          onPressed: openSearch,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                destinations: [for (final place in places) _item(place)],
               ),
-              destinations: [for (final place in places) _item(place)],
             ),
           ),
         ),
@@ -606,15 +611,17 @@ class _PageState extends State<_Page> {
               child: widget.scroll
                   ? SingleChildScrollView(
                       controller: scroller,
-                      padding: edges.add(
-                        EdgeInsets.only(
-                          top: 8,
-                          // Clear of the round button over a phone's page.
-                          bottom:
-                              (phone && widget.back == null ? 96 : 32) + foot,
+                      child: StintRoom(
+                        padding: edges.add(
+                          EdgeInsets.only(
+                            top: 8,
+                            // Clear of the round button over a phone's page.
+                            bottom:
+                                (phone && widget.back == null ? 96 : 32) + foot,
+                          ),
                         ),
+                        child: widget.body,
                       ),
-                      child: widget.body,
                     )
                   : Padding(
                       padding: edges.add(

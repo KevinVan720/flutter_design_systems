@@ -99,7 +99,8 @@ class _Bloom extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return SizedBox.square(
-      dimension: 32,
+      // As wide as a face, so that lists of both share their edges.
+      dimension: 36,
       child: Stack(
         alignment: Alignment.center,
         children: [
