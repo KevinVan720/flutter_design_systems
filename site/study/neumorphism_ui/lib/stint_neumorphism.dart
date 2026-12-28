@@ -65,9 +65,16 @@ class _AppState extends State<StintNeumorphism> {
       Widget home(BuildContext _) => _Workspace(key: workspace, model: model);
       NeumorphicThemeData themed(Brightness brightness) {
         final theme = siteTheme(prefs.preset, prefs.accent, brightness);
-        return prefs.compact
-            ? theme.copyWith(density: NeumorphicDensity.compact)
-            : theme;
+        // For a finger all that is pressed is 44 high, for a pointer 40.
+        return switch (theme.density) {
+          _ when prefs.compact => theme.copyWith(
+            density: NeumorphicDensity.compact,
+          ),
+          NeumorphicDensity.standard => theme.copyWith(
+            density: NeumorphicDensity.comfortable,
+          ),
+          _ => theme,
+        };
       }
 
       return NeumorphicApp(

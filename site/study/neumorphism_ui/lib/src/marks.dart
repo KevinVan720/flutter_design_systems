@@ -173,6 +173,12 @@ class _Key extends StatelessWidget {
   final String? hint;
   final VoidCallback? onPressed;
 
+  /// How far the room round a plain sign runs past it.
+  static const inset = 11.0;
+
+  /// As high as the fields and buttons it stands beside, before the density.
+  static const size = 48.0;
+
   /// In a row it is its sign alone, and comes up under a pointer.
   final bool plain;
 
@@ -197,13 +203,13 @@ class _Key extends StatelessWidget {
           : live
           ? NeumorphicRoundButton.filled(
               Icon(icon),
-              size: 44,
+              size: size,
               semanticLabel: label,
               onPressed: onPressed,
             )
           : NeumorphicRoundButton(
               Icon(icon),
-              size: 40,
+              size: size,
               iconSize: 18,
               semanticLabel: label,
               onPressed: onPressed,
@@ -395,7 +401,7 @@ class _Page extends StatelessWidget {
                 child: scroll
                     ? SingleChildScrollView(
                         child: held(
-                          Padding(
+                          StintRoom(
                             padding: side.copyWith(
                               top: 22,
                               bottom: 40 + media.padding.bottom,
@@ -407,7 +413,7 @@ class _Page extends StatelessWidget {
                     : held(
                         bleeds
                             ? body
-                            : Padding(
+                            : StintRoom(
                                 padding: side.copyWith(top: 22),
                                 child: body,
                               ),
@@ -422,7 +428,7 @@ class _Page extends StatelessWidget {
               heightFactor: 1,
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: widest + 2 * margin),
-                child: Padding(padding: side, child: bar),
+                child: bar,
               ),
             ),
           ),
@@ -643,6 +649,7 @@ class _Bar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = context.kit.text(context), phone = context.isPhone;
+    final margin = _Page.marginOf(context);
     final name = StintTitle(
       title,
       style: context.plaster.textTheme.page.copyWith(
@@ -654,40 +661,48 @@ class _Bar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: height),
-          child: Row(
-            spacing: 12,
-            children: [
-              if (back case final back?) NeumorphicBackButton(onPressed: back),
-              if (!phone) ?mark,
-              Expanded(
-                child: facts == null || largeText(context)
-                    ? name
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          name,
-                          Text(
-                            facts!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.quiet,
-                          ),
-                        ],
-                      ),
-              ),
-              ...acts,
-            ],
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: margin),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: height),
+            child: Row(
+              spacing: 12,
+              children: [
+                if (back case final back?)
+                  _Key(
+                    _signs[StudioSign.back]!,
+                    label: context.words.back,
+                    onPressed: back,
+                  ),
+                if (!phone) ?mark,
+                Expanded(
+                  child: facts == null || largeText(context)
+                      ? name
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            name,
+                            Text(
+                              facts!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.quiet,
+                            ),
+                          ],
+                        ),
+                ),
+                ...acts,
+              ],
+            ),
           ),
         ),
         if (under case final under?)
           Padding(
             // On the line of the switch between the board and the list.
             padding: phone
-                ? const EdgeInsets.only(bottom: 6)
-                : const EdgeInsets.only(top: 22),
+                ? EdgeInsets.fromLTRB(margin, 0, margin, 6)
+                : EdgeInsets.fromLTRB(margin, 22, margin, 0),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               heightFactor: 1,
@@ -792,13 +807,14 @@ class _WriteField extends StatelessWidget {
               child: empty && onVoice != null
                   ? NeumorphicRoundButton(
                       const Icon(LucideIcons.mic),
-                      size: 48,
+                      size: _Key.size,
                       iconSize: 20,
                       semanticLabel: w.speak,
                       onPressed: onVoice,
                     )
                   : NeumorphicRoundButton.filled(
                       const Icon(LucideIcons.arrowUp),
+                      size: _Key.size,
                       semanticLabel: w.send,
                       onPressed: empty ? null : _send,
                     ),
