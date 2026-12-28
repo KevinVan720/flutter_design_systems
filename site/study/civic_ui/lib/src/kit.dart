@@ -11,9 +11,6 @@ class _CivicKit extends StudioKit {
   // Civic's steps are fours.
   @override
   double along(double gap) => gap == 10 ? CivicSpacing.s12 : gap;
-  // A talk begins under the page's name, as a form does.
-  @override
-  bool get columnsAtStart => true;
   @override
   double get gutter => CivicSpacing.s32;
   // Three choices have room beside each other in it.
