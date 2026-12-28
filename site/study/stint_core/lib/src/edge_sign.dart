@@ -62,6 +62,10 @@ class _RenderEdgeSign extends RenderProxyBox {
 
   _RenderEdgeSigns? _page;
 
+  // Whether the last hit test came to it. A row keeps what is round a key of its
+  // own out of the result.
+  bool _reached = false;
+
   Offset get _by {
     final by = math.max(0.0, (size.width - _sign) / 2);
     return Offset(_toRight ? by : -by, 0);
@@ -98,6 +102,7 @@ class _RenderEdgeSign extends RenderProxyBox {
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
     final child = this.child;
     if (child == null) return false;
+    _reached = true;
     final on = position - _by;
     if (child.size.contains(on)) {
       return result.addWithPaintOffset(
@@ -144,9 +149,9 @@ class _RenderEdgeSigns extends RenderProxyBox {
         sign._by.dx > 0 ? room.right - .1 : room.left + .1,
         position.dy,
       );
-      final there = BoxHitTestResult();
-      super.hitTestChildren(there, position: edge);
-      if (!there.path.any((entry) => entry.target == sign)) continue;
+      sign._reached = false;
+      super.hitTestChildren(BoxHitTestResult(), position: edge);
+      if (!sign._reached) continue;
       return result.addWithPaintOffset(
         offset: position - edge,
         position: position,
