@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
+import 'ready.dart';
 import 'screen.dart' show letWork, settle;
 
 /// Holds an edition's Stint against an iPhone: 402 by 874, 62 of it under the
@@ -57,7 +58,7 @@ void checkPhone({
       ..padding = FakeViewPadding(top: status, bottom: home)
       ..viewPadding = FakeViewPadding(top: status, bottom: home);
     addTearDown(tester.view.reset);
-    if (loadFonts != null) await tester.runAsync(loadFonts);
+    await makeReady(tester, loadFonts);
     final launch = StintLaunch.fromUri(
       Uri.parse('https://stint.example/?page=$page'),
     );

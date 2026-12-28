@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'ready.dart';
+
 /// Checks that a row lights whole: its fill under a pointer runs under the
 /// menu key or the grip on it, the row and its key are two stops, and a press
 /// on the key leaves the row alone. What a look lights in a row's middle alone
@@ -32,7 +34,7 @@ void checkRows({
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    if (loadFonts != null) await tester.runAsync(loadFonts);
+    await makeReady(tester, loadFonts);
     final launch = StintLaunch.fromUri(
       Uri.parse('https://stint.example/?$query'),
     );
