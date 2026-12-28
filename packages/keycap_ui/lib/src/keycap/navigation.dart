@@ -253,12 +253,20 @@ KeycapCapDecoration _placeFace(
 Widget _stackedLegend(
   BuildContext context,
   KeycapDestination d,
+  List<KeycapDestination> among,
   KeycapCapDecoration face,
   bool current,
   double? cap, [
   RawStyleOf? s,
 ]) {
   final theme = KeycapTheme.of(context);
+  final name = theme.textTheme.legend
+      .merge(s?.textStyle)
+      .copyWith(
+        letterSpacing: s?.textStyle?.letterSpacing ?? 0.2,
+        color: face.legend,
+      );
+  final scaler = _placeNameScaler(context, cap);
   return Column(
     mainAxisSize: MainAxisSize.min,
     children: [
@@ -267,32 +275,65 @@ Widget _stackedLegend(
         child: d.icon,
       ),
       const SizedBox(height: KeycapSpacing.tight),
-      // A name is never cut short: past its key's width it prints smaller.
+      // A name is never cut short: where one is wider than its key all of them
+      // print smaller, as much as the widest needs.
       Flexible(
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: _placeNameScaler(context, cap)),
-            child: keycapText(
-              d.label,
-              maxLines: 1,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.legend
-                  .merge(s?.textStyle)
-                  .copyWith(
-                    letterSpacing: s?.textStyle?.letterSpacing ?? 0.2,
-                    color: face.legend,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: _widestName(
+                context,
+                among,
+                name.copyWith(fontWeight: FontWeight.w600),
+                scaler,
+              ),
+            ),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(textScaler: scaler),
+                child: keycapText(
+                  d.label,
+                  maxLines: 1,
+                  textAlign: TextAlign.center,
+                  style: name.copyWith(
                     fontWeight: current
                         ? FontWeight.w600
                         : s?.textStyle?.fontWeight ?? FontWeight.w500,
                   ),
+                ),
+              ),
             ),
           ),
         ),
       ),
     ],
   );
+}
+
+// How wide the widest of the places' names is on one line.
+double _widestName(
+  BuildContext context,
+  List<KeycapDestination> places,
+  TextStyle style,
+  TextScaler scaler,
+) {
+  final painter = TextPainter(
+    textDirection: Directionality.of(context),
+    textScaler: scaler,
+    maxLines: 1,
+  );
+  var widest = 0.0;
+  for (final place in places) {
+    painter
+      ..text = TextSpan(text: keycapTextOf(place.label) ?? '', style: style)
+      ..layout();
+    widest = math.max(widest, painter.width);
+  }
+  painter.dispose();
+  return widest;
 }
 
 Widget _rowLegend(
@@ -347,6 +388,7 @@ TextScaler _placeNameScaler(BuildContext context, double? cap) => cap == null
 Widget _barKey(
   BuildContext context,
   KeycapDestination d,
+  List<KeycapDestination> among,
   Set<WidgetState> states,
   bool current,
   double? cap, [
@@ -358,7 +400,7 @@ Widget _barKey(
     current,
     KeycapNavigationBar.keyHeight,
     (KeycapCapDecoration face, RawStyleOf s) =>
-        _stackedLegend(context, d, face, current, cap, s),
+        _stackedLegend(context, d, among, face, current, cap, s),
     cap: cap,
     styles: styles,
   ),
@@ -508,6 +550,7 @@ class KeycapNavigationBar extends StatelessWidget {
                 builder: (context, states, _) => _barKey(
                   context,
                   d,
+                  destinations,
                   states,
                   i == selectedIndex,
                   maxTextScale,
@@ -656,6 +699,7 @@ class KeycapNavigationRail extends StatelessWidget {
                   (KeycapCapDecoration face, RawStyleOf s) => _stackedLegend(
                     context,
                     d,
+                    destinations,
                     face,
                     i == selectedIndex,
                     maxTextScale,
@@ -1037,6 +1081,7 @@ class KeycapScaffold extends StatelessWidget {
         RawNavigationMode.bar => _barKey(
           context,
           d,
+          destinations,
           details.states,
           current,
           maxTextScale,
@@ -1047,8 +1092,15 @@ class KeycapScaffold extends StatelessWidget {
           details.states,
           current,
           KeycapNavigationRail.keySize.height,
-          (KeycapCapDecoration face, RawStyleOf s) =>
-              _stackedLegend(context, d, face, current, maxTextScale, s),
+          (KeycapCapDecoration face, RawStyleOf s) => _stackedLegend(
+            context,
+            d,
+            destinations,
+            face,
+            current,
+            maxTextScale,
+            s,
+          ),
           width: KeycapNavigationRail.keySize.width,
           cap: maxTextScale,
           styles: [style, theme.navigationRailStyle, theme.navigationStyle],
