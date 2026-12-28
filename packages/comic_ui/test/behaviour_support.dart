@@ -68,7 +68,7 @@ class _Part {
   /// Reduce Motion; the still-motion law holds the part's face, so it is not pressed there.
   final bool raises;
 
-  /// Its press changes a word in place, which fades for 150 ms under Reduce Motion and moves nothing.
+  /// Its press changes a word in place or ends a tour, which fades for 150 ms under Reduce Motion and moves nothing.
   final bool fades;
 }
 
@@ -742,6 +742,8 @@ final _parts = <String, _Part>{
       child: const SizedBox(),
     ),
     disables: false,
+    // The tour fades out and moves nothing.
+    fades: true,
   ),
   'ComicPopover': _Part(
     (hit) => ComicPopover(
