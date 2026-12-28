@@ -25,6 +25,10 @@ class _BrutalKit extends StudioKit {
 
   @override
   double get gutter => cut ? BrutalSpacing.regular : 0;
+
+  // The rules of its rows run to the edges of the sheet, as in every list.
+  @override
+  double get chatsWidth => double.infinity;
   @override
   double apart(double gap) => cut ? super.apart(gap) : 0;
   @override
@@ -848,13 +852,7 @@ class _BrutalKit extends StudioKit {
               mainAxisSize: MainAxisSize.min,
               spacing: BrutalSpacing.small,
               children: [
-                Flexible(
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+                Flexible(child: PickName(name)),
                 const Icon(LucideIcons.chevronDown, size: 18),
               ],
             ),

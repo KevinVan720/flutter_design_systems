@@ -133,10 +133,16 @@ void checkLines(StudioTester studio, {Map<String, String> unless = const {}}) {
                           names.any((name) => said == name.toLowerCase()))
                     (said, at),
             ];
-            final tops = {for (final (_, at) in places) at.center.dy.round()};
-            if (tops.length > 1) {
-              faults.add('the places stand in ${tops.length} rows');
+            // The key held down in a bar of keys stands a little lower.
+            final middles = [for (final (_, at) in places) at.center.dy]
+              ..sort();
+            var rows = 1;
+            for (var i = 1; i < middles.length; i++) {
+              if (middles[i] - middles[i - 1] > places.first.$2.height / 2) {
+                rows++;
+              }
             }
+            if (rows > 1) faults.add('the places stand in $rows rows');
           }
         }
         for (final view in RoomView.values) {

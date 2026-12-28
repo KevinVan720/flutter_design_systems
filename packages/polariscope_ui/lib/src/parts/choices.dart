@@ -398,6 +398,34 @@ class _TabBarState extends State<PolariscopeTabBar>
     final room =
         look.padding(Directionality.of(context)) ??
         theme.density.padding(const EdgeInsets.symmetric(horizontal: 16));
+    final longest = [
+      for (final tab in widget.tabs)
+        widestLabel(
+              context,
+              [tab.label],
+              theme.textTheme.label.copyWith(
+                fontVariations: const [FontVariation.weight(600)],
+              ),
+              0,
+            ) +
+            switch (tab.badge) {
+              null => 0,
+              PolariscopeBadge(label: null) => 6 + 9,
+              PolariscopeBadge(:final label?) =>
+                6 +
+                    math.max(
+                      20,
+                      widestLabel(
+                        context,
+                        [label],
+                        theme.textTheme.caption.copyWith(
+                          fontVariations: const [FontVariation.weight(650)],
+                        ),
+                        12,
+                      ),
+                    ),
+            },
+    ].fold(0.0, math.max);
     return FocusWithin(
       builder: (context, keyboard) => SizedBox(
         height: heightOf(context, look, 44),
@@ -434,30 +462,35 @@ class _TabBarState extends State<PolariscopeTabBar>
                   : Color.lerp(c.inkSoft, c.ink, on)!;
               Widget face = Padding(
                 padding: room,
-                // A name wider than its tab (large text) shrinks to fit it
-                // rather than lose its end, as a navigation bar's do.
+                // Where a name is wider than its tab (large text) all of them
+                // shrink, each being as wide as the longest with its badge, as a
+                // navigation bar's do.
                 child: Center(
                   widthFactor: 1,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ReliefText(
-                          own.label,
-                          style: theme.textTheme.label.copyWith(
-                            color: ink,
-                            fontVariations: [
-                              FontVariation.weight(on > 0.5 ? 600 : 500),
-                            ],
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minWidth: longest),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          ReliefText(
+                            own.label,
+                            style: theme.textTheme.label.copyWith(
+                              color: ink,
+                              fontVariations: [
+                                FontVariation.weight(on > 0.5 ? 600 : 500),
+                              ],
+                            ),
+                            maxLines: 1,
                           ),
-                          maxLines: 1,
-                        ),
-                        if (own.badge case final badge?) ...[
-                          const SizedBox(width: 6),
-                          ExcludeSemantics(child: badge),
+                          if (own.badge case final badge?) ...[
+                            const SizedBox(width: 6),
+                            ExcludeSemantics(child: badge),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -572,7 +605,7 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
           final iw = (w - 2 * pad) / n;
           // Every label at one size: as large as the text asks, up to the
           // size at which the longest still fits its place clear of the
-          // print's edges. One still too long at 1x shrinks on its own.
+          // print's edges. Where that is still too long at 1x they all shrink.
           final caption = theme.textTheme.caption;
           var widest = 0.0;
           for (final dest in widget.destinations) {
@@ -597,6 +630,7 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
           // Taller as the labels grow with the text.
           final size = caption.fontSize ?? 12;
           final h = 66.0 + (labels.scale(size) - size) * 1.4;
+          final longest = widest * labels.scale(size) / size;
           Rect at(int i) {
             final rtl = Directionality.of(context) == TextDirection.rtl;
             final x = pad + (rtl ? (n - 1 - i) : i) * iw;
@@ -660,8 +694,9 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
                                         child: widget.destinations[i].icon,
                                       ),
                                       const SizedBox(height: 3),
-                                      // A label wider than its place shrinks to fit
-                                      // it rather than lose its end.
+                                      // Where a label is wider than its place all
+                                      // of them shrink, each being as wide as the
+                                      // longest.
                                       Padding(
                                         padding: const EdgeInsets.symmetric(
                                           horizontal: _kBarLabelRoom,
@@ -671,18 +706,24 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
                                               .copyWith(textScaler: labels),
                                           child: FittedBox(
                                             fit: BoxFit.scaleDown,
-                                            child: ReliefText(
-                                              widget.destinations[i].label,
-                                              style: theme.textTheme.caption
-                                                  .copyWith(
-                                                    color: ink,
-                                                    fontVariations: [
-                                                      FontVariation.weight(
-                                                        on ? 620 : 520,
-                                                      ),
-                                                    ],
-                                                  ),
-                                              maxLines: 1,
+                                            child: ConstrainedBox(
+                                              constraints: BoxConstraints(
+                                                minWidth: longest,
+                                              ),
+                                              child: ReliefText(
+                                                widget.destinations[i].label,
+                                                style: theme.textTheme.caption
+                                                    .copyWith(
+                                                      color: ink,
+                                                      fontVariations: [
+                                                        FontVariation.weight(
+                                                          on ? 620 : 520,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                maxLines: 1,
+                                                textAlign: TextAlign.center,
+                                              ),
                                             ),
                                           ),
                                         ),

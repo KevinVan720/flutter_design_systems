@@ -254,6 +254,7 @@ double _growth(BuildContext context, double size, double factor) =>
 Widget _placeFace(
   BuildContext context,
   PolariscopeDestination d, {
+  required List<PolariscopeDestination> among,
   required bool current,
   required bool wide,
   bool enabled = true,
@@ -310,20 +311,33 @@ Widget _placeFace(
               child: d.icon,
             ),
             const SizedBox(height: 3),
-            // A name wider than its place shrinks to fit it rather than lose
-            // its end, and keeps clear of the place's sides: its halo (the
+            // Where a name is wider than its place all of them shrink, each being
+            // as wide as the longest, and it keeps clear of the place's sides: its halo (the
             // print's colour) would spill past the print onto the plate.
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: ReliefText(
-                  d.label,
-                  style: theme.textTheme.caption.copyWith(
-                    color: ink,
-                    fontVariations: [weight],
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: widestLabel(
+                      context,
+                      [for (final one in among) one.label],
+                      theme.textTheme.caption.copyWith(
+                        fontVariations: const [FontVariation.weight(620)],
+                      ),
+                      0,
+                    ),
                   ),
-                  maxLines: 1,
+                  child: ReliefText(
+                    d.label,
+                    style: theme.textTheme.caption.copyWith(
+                      color: ink,
+                      fontVariations: [weight],
+                    ),
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
             ),
@@ -470,6 +484,7 @@ class _RailState extends State<PolariscopeNavigationRail> {
             return _placeFace(
               context,
               widget.destinations[i],
+              among: widget.destinations,
               current: i == widget.selectedIndex,
               focused: focusedIn(states),
               wide: widget.extended,
@@ -715,6 +730,7 @@ class _ScaffoldState extends State<PolariscopeScaffold> {
     return _placeFace(
       context,
       widget.destinations[i],
+      among: widget.destinations,
       current: i == widget.selectedIndex,
       wide: details.mode == RawNavigationMode.sidebar,
       enabled: !disabledIn(details.states),

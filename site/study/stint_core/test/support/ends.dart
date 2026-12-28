@@ -182,3 +182,108 @@ void checkHoursTable(StudioTester studio) {
     }),
   );
 }
+
+/// The panels of the projects stand beside each other: the faces are beside the
+/// due date in all of them, or under it in all.
+void checkPanels(StudioTester studio) {
+  for (final width in [834.0, 960.0, 1024.0, 1100.0, 1200.0, 1280.0, 1440.0]) {
+    for (final language in StintLanguage.values) {
+      testWidgets('the panels of the projects are set the same way at '
+          '${width.round()} in ${language.name}', (tester) async {
+        await studio.open(
+          tester,
+          'page=projects&lang=${language.name}',
+          width: width,
+        );
+        final w = StintWords(language);
+        final faces = [
+          for (final face in drawn(w.mayaInitials).evaluate())
+            tester.getRect(find.byElementPredicate((e) => e == face)),
+        ];
+        final ways = <String>{};
+        for (final due
+            in find
+                .byWidgetPredicate(
+                  (widget) =>
+                      widget is RichText &&
+                      widget.text.toPlainText().startsWith('${w.due} '),
+                )
+                .evaluate()) {
+          final place = tester.getRect(
+            find.byElementPredicate((e) => e == due),
+          );
+          // The face of the same panel: the nearest one.
+          final face = faces.reduce(
+            (a, b) =>
+                (a.center - place.center).distance <
+                    (b.center - place.center).distance
+                ? a
+                : b,
+          );
+          ways.add(face.center.dy < place.bottom ? 'beside' : 'under');
+        }
+        expect(ways, hasLength(1));
+      });
+    }
+  }
+}
+
+/// Drop-downs under each other have one width, whatever each of them shows: those
+/// of the settings, those of what an agent may do, and those of Tally's entries.
+void checkPicks(StudioTester studio) {
+  for (final width in [402.0, 1440.0]) {
+    for (final language in StintLanguage.values) {
+      testWidgets('drop-downs under each other have one width at '
+          '${width.round()} in ${language.name}', (tester) async {
+        final w = StintWords(language);
+        Future<void> alike(
+          String page,
+          int least,
+          Iterable<Pattern> labels,
+        ) async {
+          final widths = [
+            for (final label in labels)
+              for (final pick in control(label).evaluate()) placeOf(pick).width,
+          ];
+          expect(widths, hasLength(greaterThanOrEqualTo(least)), reason: page);
+          expect(
+            widths.reduce(math.max) - widths.reduce(math.min),
+            lessThan(.5),
+            reason: '$page: $widths',
+          );
+        }
+
+        Future<void> open(String page) => studio.open(
+          tester,
+          'page=$page&lang=${language.name}',
+          width: width,
+        );
+
+        for (final chosen in ['theme=day', 'theme=night&density=compact']) {
+          await open('settings&$chosen');
+          await alike('settings, $chosen', 3, [
+            for (final name in [
+              w.appearance,
+              w.textSize,
+              w.density,
+              w.languageLabel,
+            ])
+              starting('$name: '),
+          ]);
+        }
+        await open('chat&id=tally');
+        await alike('the entries', 2, [
+          for (final entry in looseEntries)
+            starting(w.projectOf(w.text(entry.note))),
+        ]);
+        if (control(starting(w.aboutIt)).evaluate().isNotEmpty) {
+          await press(tester, starting(w.aboutIt));
+        }
+        await alike('what Tally may do', 2, [
+          for (final rule in Rule.values)
+            RegExp(': ${RegExp.escape(w.rule(rule))}\$'),
+        ]);
+      });
+    }
+  }
+}

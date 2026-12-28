@@ -592,13 +592,7 @@ class _CivicKit extends StudioKit {
               mainAxisSize: MainAxisSize.min,
               spacing: CivicSpacing.s8,
               children: [
-                Flexible(
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+                Flexible(child: PickName(name)),
                 const Icon(LucideIcons.chevronDown, size: 20),
               ],
             ),

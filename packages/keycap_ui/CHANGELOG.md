@@ -32,6 +32,8 @@
 - On the web a page of cards, wells and keys scrolls without a picture drawn for each of them in every frame.
 - The keys of a `KeycapTabBar` keep their places as another is held down. Its heavier legend made it wider.
 - A long `KeycapTextField` hint ends in an ellipsis inside its well. In a field that grows with its text it ran on below.
+- The names of a `KeycapNavigationBar`, a `KeycapNavigationRail` and a `KeycapScaffold`'s places are one size. Where one
+  was too long for its key, it alone was set smaller.
 
 ## 5.6.0
 

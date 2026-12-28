@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawWorkState;
 
@@ -170,15 +171,16 @@ class StepLine extends StatelessWidget {
 
 /// A column in the middle of the page, no wider than is easy to read.
 class Measured extends StatelessWidget {
-  const Measured({super.key, required this.child});
+  const Measured({super.key, this.width = 760, required this.child});
 
+  final double width;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.topCenter,
     child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 760),
+      constraints: BoxConstraints(maxWidth: width),
       child: child,
     ),
   );
@@ -301,4 +303,65 @@ class StintEvenly extends StatelessWidget {
       child: child,
     );
   }
+}
+
+/// Whether in each of several cards beside each other, [room] wide inside, the
+/// words have room for what ends their line, [spacing] between the two. Were each
+/// card to decide for itself, one would have it under its words and the next one
+/// beside them.
+bool besideInAll(
+  BuildContext context, {
+  required double room,
+  required double spacing,
+  required Iterable<({List<(String, TextStyle)> words, double end})> cards,
+}) => cards.every(
+  (card) =>
+      [
+            for (final (words, style) in card.words)
+              widthOfAll(context, [TextSpan(text: words)], style),
+          ].fold(0.0, math.max) +
+          spacing +
+          card.end <
+      room,
+);
+
+/// The name a drop-down shows. In a [PickColumn] all have room for the widest of
+/// the column, and begin on one edge.
+class PickName extends StatelessWidget {
+  const PickName(this.name, {super.key});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = DefaultTextStyle.of(context).style;
+    final widest = [
+      for (final name in PickColumn._of(context))
+        widthOfAll(context, [TextSpan(text: name)], style),
+    ].fold(0.0, math.max);
+    return SizedBox(
+      width: widest > 0 ? widest.ceilToDouble() : null,
+      child: Text(
+        name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.start,
+      ),
+    );
+  }
+}
+
+/// Drop-downs under each other, all as wide as the widest of [names].
+class PickColumn extends InheritedWidget {
+  const PickColumn({super.key, required this.names, required super.child});
+
+  final List<String> names;
+
+  static List<String> _of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PickColumn>()?.names ??
+      const [];
+
+  @override
+  bool updateShouldNotify(PickColumn oldWidget) =>
+      !listEquals(names, oldWidget.names);
 }

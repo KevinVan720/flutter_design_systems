@@ -257,7 +257,13 @@ class _RenderJoined extends RenderBox
     ];
     if (maxWidth.isInfinite) return natural;
     final room = (maxWidth - _rules).clamp(0.0, double.infinity);
-    if (expanded) return List.filled(keys.length, room / keys.length);
+    if (expanded) {
+      return _wholeWords(
+        List.filled(keys.length, room / keys.length),
+        natural,
+        room,
+      );
+    }
     final total = natural.fold(0.0, (a, b) => a + b);
     if (total <= room) return natural;
     // Share the room out: a key needing less than a share keeps its own
@@ -286,7 +292,41 @@ class _RenderJoined extends RenderBox
         left -= natural[i];
       }
     }
-    return [for (final w in widths) w!];
+    return _wholeWords([for (final w in widths) w!], natural, room);
+  }
+
+  /// [widths] where each key's longest word fits its own. Where one doesn't,
+  /// every key first takes what its longest word needs; and where [room] is too
+  /// small for that, they are all set smaller by the same (each sets its words
+  /// to its width, [WholeWords]), so no name is smaller than the next.
+  List<double> _wholeWords(
+    List<double> widths,
+    List<double> natural,
+    double room,
+  ) {
+    final least = [
+      for (final key in _keys) key.getMinIntrinsicWidth(double.infinity),
+    ];
+    final n = widths.length;
+    if (!widths.indexed.any((w) => w.$2 < least[w.$1] - .01)) {
+      return widths;
+    }
+    double sum(List<double> of) => of.fold(0.0, (a, b) => a + b);
+    final need = sum(least), spare = room - need, wish = sum(natural) - need;
+    if (spare < 0) {
+      const inset = 2 * _keyInset;
+      final words = need - n * inset;
+      final smaller = words <= 0
+          ? 1.0
+          : math.max(0.0, (room - n * inset) / words);
+      return [for (final w in least) inset + (w - inset) * smaller];
+    }
+    return [
+      for (var i = 0; i < n; i++)
+        spare < wish
+            ? least[i] + (natural[i] - least[i]) * spare / wish
+            : natural[i] + (spare - wish) / n,
+    ];
   }
 
   Size _size(BoxConstraints constraints, {required bool dry}) {
@@ -376,6 +416,9 @@ class _RenderJoined extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
+// The room beside a joined key's words.
+const _keyInset = 14.0;
+
 // One part of a group: its words and glyph on a segment, lit when chosen.
 class _Part extends StatelessWidget {
   const _Part({
@@ -437,7 +480,7 @@ class _Part extends StatelessWidget {
           ),
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: iconOnly ? 6 : 14,
+              horizontal: iconOnly ? 6 : _keyInset,
               vertical: 4,
             ),
             child: Center(

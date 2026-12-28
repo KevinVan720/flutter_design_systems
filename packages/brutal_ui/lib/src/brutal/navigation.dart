@@ -1584,6 +1584,9 @@ class _BrutalTabBarState extends State<BrutalTabBar>
       return room;
     }
 
+    final boldest = [for (var i = 0; i < tabs.length; i++) boldRoom(i)]
+        .fold(0.0, math.max);
+
     Widget cell(RawTabDetails details) {
       final i = details.index;
       final chosen = details.selection >= 0.5;
@@ -1645,26 +1648,37 @@ class _BrutalTabBarState extends State<BrutalTabBar>
                         widthFactor: 1,
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: brutalSlot(
-                            tabs[i],
-                            layered.text(
-                              theme.textTheme.label.copyWith(
-                                color: words,
-                                fontWeight: chosen
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                              ),
+                          // Tabs that share the bar are all set as small as
+                          // the longest needs, each being as wide as it.
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minWidth: wide ? boldest : 0,
                             ),
-                            (w, s) => RawCapCenter(
-                              capHeightFactor: theme.capHeightFactor,
-                              child: Text(
-                                w,
+                            child: Center(
+                              widthFactor: 1,
+                              heightFactor: 1,
+                              child: brutalSlot(
+                                tabs[i],
+                                layered.text(
+                                  theme.textTheme.label.copyWith(
+                                    color: words,
+                                    fontWeight: chosen
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                  ),
+                                ),
+                                (w, s) => RawCapCenter(
+                                  capHeightFactor: theme.capHeightFactor,
+                                  child: Text(
+                                    w,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    style: s,
+                                  ),
+                                ),
                                 maxLines: 1,
-                                softWrap: false,
-                                style: s,
                               ),
                             ),
-                            maxLines: 1,
                           ),
                         ),
                       ),

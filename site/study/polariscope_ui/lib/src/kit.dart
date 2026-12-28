@@ -664,9 +664,7 @@ class _ModelKit extends StudioKit {
             mainAxisSize: MainAxisSize.min,
             spacing: 8,
             children: [
-              Flexible(
-                child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
-              ),
+              Flexible(child: PickName(name)),
               const PolariscopeIcon(PolariscopeIcons.chevronDown, size: 16),
             ],
           ),

@@ -42,6 +42,9 @@ extension _Projects on _WorkspaceState {
   );
 }
 
+/// The room round what stands in a project's panel.
+const _panelInset = 24.0;
+
 /// The projects under way, side by side; the ones delivered in a list under them.
 class _ProjectPanels extends StatelessWidget {
   const _ProjectPanels();
@@ -67,6 +70,23 @@ class _ProjectPanels extends StatelessWidget {
       builder: (context, box) {
         final scale = MediaQuery.textScalerOf(context).scale(1);
         final across = (box.maxWidth ~/ (290 * scale)).clamp(1, 3);
+        // The faces stand beside the stage in every panel, or under it in all.
+        final text = kit.text(context);
+        final beside = besideInAll(
+          context,
+          room: (box.maxWidth - 28 * (across - 1)) / across - 2 * _panelInset,
+          spacing: 12,
+          cards: [
+            for (final plan in under)
+              (
+                words: [
+                  (w.stageName(plan.stage), text.row),
+                  ('${w.due} ${w.shortDate(plan.end)}', text.quiet),
+                ],
+                end: _Hands.of(context, plan.project).widthIn(context),
+              ),
+          ],
+        );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 28,
@@ -78,7 +98,7 @@ class _ProjectPanels extends StatelessWidget {
                 children: [
                   for (var i = from; i < from + across; i++)
                     i < under.length
-                        ? _ProjectPanel(under[i])
+                        ? _ProjectPanel(under[i], beside: beside)
                         : const SizedBox.shrink(),
                 ],
               ),
@@ -102,9 +122,12 @@ class _ProjectPanels extends StatelessWidget {
 /// is and who is on it. A lamp burns behind it while something in it waits for
 /// Maya.
 class _ProjectPanel extends StatelessWidget {
-  const _ProjectPanel(this.plan);
+  const _ProjectPanel(this.plan, {required this.beside});
 
   final ProjectPlan plan;
+
+  /// Whether the faces stand beside the stage, not under it.
+  final bool beside;
 
   @override
   Widget build(BuildContext context) {
@@ -127,6 +150,7 @@ class _ProjectPanel extends StatelessWidget {
       builder: (context, states, _) => _Pressed(
         states,
         child: _Panel(
+          padding: const EdgeInsets.all(_panelInset),
           lit: needs > 0,
           states: states,
           child: Column(
@@ -169,12 +193,14 @@ class _ProjectPanel extends StatelessWidget {
                 style: text.quiet.copyWith(color: over ? colors.danger : null),
               ),
               const SizedBox(height: 24),
-              // Where a name has no room beside them, the faces go under it.
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
+              Flex(
+                direction: beside ? Axis.horizontal : Axis.vertical,
+                mainAxisSize: beside ? MainAxisSize.max : MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: beside
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.start,
                 spacing: 12,
-                runSpacing: 12,
                 children: [
                   Column(
                     mainAxisSize: MainAxisSize.min,
@@ -187,7 +213,7 @@ class _ProjectPanel extends StatelessWidget {
                       ),
                     ],
                   ),
-                  _Hands(['maya', ...crew.roomOf(id).members]),
+                  _Hands.of(context, id),
                 ],
               ),
             ],
@@ -203,25 +229,37 @@ class _ProjectPanel extends StatelessWidget {
 class _Hands extends StatelessWidget {
   const _Hands(this.who);
 
+  /// Who works on [project].
+  factory _Hands.of(BuildContext context, String project) =>
+      _Hands(['maya', ...context.crew.roomOf(project).members]);
+
   final List<String> who;
 
-  static const _most = 4;
+  static const _most = 4, _size = 28.0, _gap = 6.0;
+
+  int get _shown => who.length > _most ? _most - 1 : who.length;
+
+  String _more(BuildContext context) =>
+      '+${context.words.number(who.length - _shown)}';
+
+  double widthIn(BuildContext context) =>
+      _shown * (_size + _gap) -
+      _gap +
+      (who.length == _shown
+          ? 0
+          : _gap +
+                widthOfAll(context, [
+                  TextSpan(text: _more(context)),
+                ], context.kit.text(context).small));
 
   @override
-  Widget build(BuildContext context) {
-    final shown = who.length > _most ? who.take(_most - 1).toList() : who;
-    final more = who.length - shown.length;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 6,
-      children: [
-        for (final one in shown) _Face(one, size: 28),
-        if (more > 0)
-          Text(
-            '+${context.words.number(more)}',
-            style: context.kit.text(context).small,
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: _gap,
+    children: [
+      for (final one in who.take(_shown)) _Face(one, size: _size),
+      if (who.length > _shown)
+        Text(_more(context), style: context.kit.text(context).small),
+    ],
+  );
 }

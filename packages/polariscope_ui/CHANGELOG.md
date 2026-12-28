@@ -31,6 +31,8 @@
 - Under a mouse a `PolariscopeTabBar`, a `PolariscopeSegmentedButton`, a `PolariscopeNavigationBar` and a narrow
   `PolariscopeNavigationRail` stay as they are: no light runs into the plastic under a name. A press shows as before.
 - A page that scrolls to a piece a list has not laid out yet no longer throws.
+- The names of a `PolariscopeNavigationBar`, a `PolariscopeNavigationRail`, a `PolariscopeScaffold`'s places and a
+  `PolariscopeTabBar` are one size. Where one was too long for its place, it alone was set smaller.
 
 ## 5.4.0
 

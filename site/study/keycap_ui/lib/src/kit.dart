@@ -694,13 +694,7 @@ class _KeycapKit extends StudioKit {
               mainAxisSize: MainAxisSize.min,
               spacing: KeycapSpacing.small,
               children: [
-                Flexible(
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+                Flexible(child: PickName(name)),
                 const Icon(LucideIcons.chevronDown, size: 16),
               ],
             ),

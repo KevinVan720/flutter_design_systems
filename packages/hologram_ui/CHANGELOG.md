@@ -33,6 +33,10 @@
 - Under a mouse the tabs of `HologramTabs`, the options of a `HologramSegmentedButton` and the places of a
   `HologramNavigationBar` and a `HologramNavigationRail` light nothing round a name; an option's words take full ink. A
   press shows as before.
+- The names of a `HologramNavigationBar`, a `HologramNavigationRail` and a `HologramScaffold`'s places are one size.
+  Where one was too long for its place, it alone was set smaller.
+- So are the words of a `HologramSegmentedButton`, a `HologramToggleGroup` and a `HologramButtonGroup`. A key with a
+  long word is wider than the others before any is set smaller.
 
 ## 5.4.0
 
