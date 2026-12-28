@@ -30,13 +30,18 @@ void main() => checkPages(
           'rule beside it',
     for (final keys in [
       'BrutalButton is 46',
+      'BrutalButton is 38',
       '"Search tasks" is 48 high beside',
+      '"Search tasks" is 40 high beside',
     ])
       keys:
           'the rule under a button and its hard shadow are one black: the edge '
           'between them shows only where it lies between two points',
-    'BrutalIconButton with a sign is 44 ("Cancel")':
-        'Cancel has no frame: what is measured is the field it stands in',
+    'Search is 40 ("Search tasks") and 48 ("Search or ask")':
+        'the way to Search is a row of the list between two rules, not a field',
+    for (final high in [36, 44])
+      'BrutalIconButton with a sign is $high ("Cancel")':
+          'Cancel has no frame: what is measured is the field it stands in',
     'marks have their middle at 297.5': 'a file stands in its folder',
   },
 );

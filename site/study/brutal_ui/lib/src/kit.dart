@@ -141,6 +141,7 @@ class _BrutalKit extends StudioKit {
             _barOf(context, title: title, back: back, acts: acts),
       ),
       scroll: scroll,
+      bleeds: body is _TalkFrame,
       footer: footer,
       body: body,
     ),
@@ -1227,6 +1228,7 @@ class _BrutalKit extends StudioKit {
   }) => BrutalPopover(
     semanticLabel: label,
     width: 440,
+    alignEnd: true,
     // Beside an open task the list has little room: the search needs it more.
     builder: (context, toggle, _) =>
         StintPane.of(context) == StintPaneKind.list &&
