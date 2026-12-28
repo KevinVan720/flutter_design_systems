@@ -1011,6 +1011,8 @@ class _ComicKit extends StudioKit {
   }) => ComicPopover(
     semanticLabel: label,
     width: 440,
+    // Its button stands at the end of the page.
+    align: RawPopoverAlign.end,
     anchorBuilder: (context, anchor) =>
         this.button(context, button, anchor.toggle, sign: this.sign(sign)),
     builder: (context, _) => _InPanel(child: Builder(builder: builder)),
@@ -1032,7 +1034,10 @@ class _ComicKit extends StudioKit {
 
   @override
   EdgeInsets talkPadding(BuildContext context, {required bool beside}) =>
-      margins(context).copyWith(top: ComicSpace.gap, bottom: ComicSpace.room);
+      _Inset.of(context).copyWith(top: ComicSpace.gap, bottom: ComicSpace.room);
+
+  @override
+  bool get talkBarRunsOn => true;
 
   @override
   Widget formOverField(
@@ -1041,7 +1046,7 @@ class _ComicKit extends StudioKit {
     required Widget field,
   }) => _TalkFrame(
     talk: SingleChildScrollView(
-      padding: margins(context)
+      padding: _Inset.of(context)
           .copyWith(top: ComicSpace.wide, bottom: ComicSpace.wide),
       child: form,
     ),
@@ -1496,6 +1501,8 @@ class _ComicKit extends StudioKit {
     return showComicMenu<T>(
       anchor,
       anchor: box.localToGlobal(Offset.zero) & box.size,
+      // What opens one stands at the end of its line.
+      align: RawPopoverAlign.end,
       items: [
         for (final choice in choices)
           ComicMenuItem(

@@ -816,7 +816,7 @@ class _Page extends StatelessWidget {
 
   final String title;
 
-  /// What the page is about, in a caption at the bar's end.
+  /// What the page is about, in a caption after its name.
   final String? note;
   final VoidCallback? back;
   final List<Widget> acts;
@@ -830,9 +830,14 @@ class _Page extends StatelessWidget {
   /// The most a page's panels take: what a window of 1440 leaves them beside
   /// the list, and beside a sheet too.
   static double measureOf(BuildContext context) =>
-      1378 -
-      _SideList.widthOf(context) -
-      (_HasSide.of(context) ? _Workbench.width : 0);
+      // A chat on its own is as wide as its talk, its bar's words too.
+      switch (PageColumn.widthOf(context)) {
+        final column? => column - marginsOf(context).horizontal,
+        null =>
+          1378 -
+              _SideList.widthOf(context) -
+              (_HasSide.of(context) ? _Workbench.width : 0),
+      };
 
   static EdgeInsets marginsOf(BuildContext context) => context.comicTheme.desk
       ? const EdgeInsets.fromLTRB(
@@ -869,7 +874,10 @@ class _Page extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ComicAppBar(
-                  title: Text(title),
+                  title: switch (note) {
+                    final note? => _Captioned(title, note),
+                    null => Text(title),
+                  },
                   style: ComicStyle(
                     padding: WidgetStatePropertyAll(
                       EdgeInsets.only(left: inset.left, right: inset.right),
@@ -882,16 +890,7 @@ class _Page extends StatelessWidget {
                           label: context.words.back,
                           act: back,
                         ),
-                  actions: [
-                    if (note case final note?)
-                      Flexible(
-                        child: Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: ComicTag(Text(note)),
-                        ),
-                      ),
-                    ...acts,
-                  ],
+                  actions: acts,
                 ),
                 if (under case final under?)
                   Padding(
@@ -930,6 +929,37 @@ class _Page extends StatelessWidget {
   }
 }
 
+/// A page's name with a caption after it: it stays there whatever can be done at
+/// the bar's end.
+class _Captioned extends StatelessWidget {
+  const _Captioned(this.name, this.caption);
+
+  final String name, caption;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = Localizations.maybeLocaleOf(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: ComicSpace.gap,
+      children: [
+        Flexible(
+          child: Text(
+            upperCaseFor(name, locale),
+            semanticsLabel: name,
+            style: comicDisplayFor(
+              name,
+              DefaultTextStyle.of(context).style,
+              locale: locale,
+            ),
+          ),
+        ),
+        Flexible(child: ComicTag(Text(caption))),
+      ],
+    );
+  }
+}
+
 /// What a page leaves free round its body, for what runs over that again.
 class _Inset extends InheritedWidget {
   const _Inset(this.inset, {required super.child});
@@ -937,7 +967,8 @@ class _Inset extends InheritedWidget {
   final EdgeInsets inset;
 
   static EdgeInsets of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_Inset>()!.inset;
+      context.dependOnInheritedWidgetOfExactType<_Inset>()?.inset ??
+      _Page.marginsOf(context);
 
   @override
   bool updateShouldNotify(_Inset oldWidget) => inset != oldWidget.inset;

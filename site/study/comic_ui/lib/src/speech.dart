@@ -401,7 +401,7 @@ class _TalkFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final inset = _Inset.of(context), margins = _Page.marginsOf(context);
+    final inset = _Inset.of(context);
     final over = -inset.left;
     return Stack(
       clipBehavior: Clip.none,
@@ -424,9 +424,9 @@ class _TalkFrame extends StatelessWidget {
                   ),
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(
-                      margins.left,
+                      inset.left,
                       ComicSpace.near,
-                      margins.right,
+                      inset.right,
                       ComicSpace.near + MediaQuery.paddingOf(context).bottom,
                     ),
                     child: field,

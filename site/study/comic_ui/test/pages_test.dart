@@ -19,4 +19,8 @@ void main() => checkPages(
     'what is said under them': (14, {600, 700, 800}),
     'a caption, a count': (12, {800}),
   },
+  sizesUnless: const {
+    'ComicButton is 44':
+        'one height: its shadow reads deeper on paper than on ink',
+  },
 );
