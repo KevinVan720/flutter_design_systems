@@ -5,8 +5,10 @@
 // not (a checkbox's label, a thumb or a drum over the plastic), the
 // control's own plastic must. A dial is a ring: it is probed on its bezel,
 // not over the hole. A colour pad is printed colour, no plastic: its handle
-// takes the load, and the pad is left out. When the mouse leaves, every
-// load relaxes.
+// takes the load, and the pad is left out. Names one picks between (segments,
+// tabs, the places of a bar or a rail) must stay still under a mouse, and leave
+// the plastic behind them still: a light under each name it passed read as a
+// choice. When the mouse leaves, every load relaxes.
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,6 +71,18 @@ List<Rect> _loaded(WidgetTester tester) => [
       r.localToGlobal(Offset.zero) & r.size,
 ];
 
+final Finder _names = find.byWidgetPredicate(
+  (widget) =>
+      widget is PolariscopeSegmentedButton ||
+      widget is PolariscopeTabBar ||
+      widget is PolariscopeNavigationBar ||
+      widget is PolariscopeNavigationRail && !widget.extended,
+);
+
+List<Rect> _rects(WidgetTester tester, Finder parts) => [
+  for (var i = 0; i < parts.evaluate().length; i++) tester.getRect(parts.at(i)),
+];
+
 void main() {
   // Each sheet with the number of controls it holds: a control the platform
   // hears twice, or one the walk misses, changes the count.
@@ -103,7 +117,20 @@ void main() {
       final away = _view.bottomRight(Offset.zero) - const Offset(1, 1);
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: away);
-      final missed = <String>[];
+      final missed = <String>[], lit = <String>[];
+      final still = _rects(tester, _names);
+      // A rail's action is a key as any other.
+      final keys = _rects(
+        tester,
+        find.descendant(
+          of: _names,
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is PolariscopeButton || widget is PolariscopeIconButton,
+          ),
+        ),
+      );
+      var names = 0;
       for (final (label, box) in controls) {
         if (label == 'Saturation and brightness') continue;
         var took = false;
@@ -120,9 +147,17 @@ void main() {
           );
           if (took) break;
         }
-        if (!took) missed.add('"$label" at $box');
+        bool within(Rect part) => part.contains(box.center);
+        if (still.any(within) && !keys.any(within)) {
+          names++;
+          if (took) lit.add('"$label" at $box');
+        } else if (!took) {
+          missed.add('"$label" at $box');
+        }
       }
       expect(missed, isEmpty, reason: 'no load under a resting mouse');
+      expect(lit, isEmpty, reason: 'a load under a name one picks');
+      if (still.isNotEmpty) expect(names, greaterThan(1));
       await mouse.removePointer();
       // A second: the sheets hold spinners that never settle.
       for (var i = 0; i < 60; i++) {
