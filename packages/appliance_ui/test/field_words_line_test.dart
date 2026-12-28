@@ -18,10 +18,7 @@ void main() {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    ApplianceTextField(
-                      semanticLabel: 'Name',
-                      controller: name,
-                    ),
+                    ApplianceTextField(semanticLabel: 'Name', controller: name),
                     ApplianceSelect<int>(
                       semanticLabel: 'Stage',
                       value: 1,

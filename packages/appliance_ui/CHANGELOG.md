@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- On the web without WebAssembly fields, displays and other wells cost no more than a plain box while something on the page
+  moves. The browser drew the shade at their edge on the processor for every frame.
 - A toast's action has the size of its words. It stood in small capitals.
 - The words in a select and in a date key begin where a text field's do. In a form they stood 4 px further in.
 - A plain `Text` you give a part (a list tile's title or subtitle, a button's label) keeps its own `maxLines`,
