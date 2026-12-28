@@ -46,10 +46,13 @@ class _Page extends StatelessWidget {
             ((box.maxWidth - measure) / 2).floorToDouble(),
           ),
         );
-        final body = under == null
+        // It begins on one line, whether it scrolls or not.
+        final top =
+            (scroll ? 0.0 : 12.0) + (under == null ? 0.0 : (phone ? 4.0 : 8.0));
+        final body = top == 0
             ? this.body
             : Padding(
-                padding: EdgeInsets.only(top: phone ? 4 : 8),
+                padding: EdgeInsets.only(top: top),
                 child: this.body,
               );
         return Column(

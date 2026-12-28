@@ -17,6 +17,8 @@ void main() => checkPages(
     1920: (-2, _shade),
   },
   sizesUnless: const {
+    'StreamlineButton is 42 ("New task") and 46 ("Filters")':
+        'one face: on the page the shade under it is read with it',
     'StreamlineIconButton with a sign': _bare,
     '"Search or ask" is 29 high': _bare,
     'high beside "Close"': _bare,

@@ -39,7 +39,11 @@ class _Page extends StatelessWidget {
   Widget _build(BuildContext context, double width) {
     final wide = !context.isPhone;
     // What a page holds is at most as wide as [_pageWidth].
-    final side = math.max(sideOf(context), (width - _pageWidth) / 2);
+    final least = sideOf(context);
+    // A chat on its own is as wide as its talk, its bar's words too.
+    final column = PageColumn.widthOf(context);
+    final most = column == null ? _pageWidth : column - 2 * least;
+    final side = math.max(least, ((width - most) / 2).floorToDouble());
     final margins = EdgeInsets.symmetric(horizontal: side);
     final media = MediaQuery.of(context);
     final foot = 24 + (footer == null ? media.padding.bottom : 0.0);
@@ -96,7 +100,12 @@ class _Page extends StatelessWidget {
                           ),
                           child: body,
                         )
-                      : Padding(padding: margins, child: body),
+                      : Padding(
+                          padding: margins,
+                          child: column == null
+                              ? body
+                              : _PageSide(side, child: body),
+                        ),
                 ),
               ],
             ),
@@ -208,6 +217,21 @@ class _Section extends StatelessWidget {
   );
 }
 
+/// The room at the sides of a chat that is one column in the middle of its page:
+/// its talk scrolls from there, too.
+class _PageSide extends InheritedWidget {
+  const _PageSide(this.side, {required super.child});
+
+  final double side;
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PageSide>()?.side ??
+      _Page.sideOf(context);
+
+  @override
+  bool updateShouldNotify(_PageSide old) => side != old.side;
+}
+
 /// A talk over its field. It runs over the page's margins, so that the talk
 /// scrolls at the window's edge.
 class _TalkFrame extends StatelessWidget {
@@ -224,7 +248,7 @@ class _TalkFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final side = _Page.sideOf(context), phone = context.isPhone;
+    final side = _PageSide.of(context), phone = context.isPhone;
     return Stack(
       clipBehavior: Clip.none,
       children: [

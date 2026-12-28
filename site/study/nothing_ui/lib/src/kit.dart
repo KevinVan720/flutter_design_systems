@@ -1015,6 +1015,8 @@ class _NothingKit extends StudioKit {
     required WidgetBuilder builder,
   }) => NothingPopover(
     semanticLabel: label,
+    // Its button stands at the end of the page.
+    align: RawPopoverAlign.end,
     width: 460,
     builder: (context, anchor) =>
         this.button(context, button, anchor.toggle, sign: this.sign(sign)),
@@ -1534,6 +1536,8 @@ class _NothingKit extends StudioKit {
       anchor,
       label: label,
       menu: (context, builder) => NothingMenu(
+        // As what opens it does, at the end of a row or a page.
+        align: RawPopoverAlign.end,
         semanticLabel: label,
         entries: [
           for (final choice in choices)

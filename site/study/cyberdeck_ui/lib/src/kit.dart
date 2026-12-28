@@ -1110,6 +1110,9 @@ class _CyberKit extends StudioKit {
   // A talk.
 
   @override
+  bool get talkBarRunsOn => true;
+
+  @override
   Widget talkFrame(
     BuildContext context, {
     required bool beside,
@@ -1119,7 +1122,7 @@ class _CyberKit extends StudioKit {
 
   @override
   EdgeInsets talkPadding(BuildContext context, {required bool beside}) {
-    final side = _Page.sideOf(context);
+    final side = _PageSide.of(context);
     return EdgeInsetsDirectional.fromSTEB(
       side,
       16,
@@ -1633,6 +1636,11 @@ class _CyberKit extends StudioKit {
       anchor,
       label: label,
       menu: (context, builder) => CyberdeckMenu(
+        // As what opens it does, at the end of a row or a page.
+        placement: const RawPopoverPlacement(
+          align: RawPopoverAlign.end,
+          matchAnchorWidth: false,
+        ),
         semanticLabel: label,
         items: [
           for (final choice in choices)

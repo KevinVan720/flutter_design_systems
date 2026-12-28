@@ -1093,6 +1093,8 @@ class _StreamlineKit extends StudioKit {
     required WidgetBuilder builder,
   }) => StreamlinePopover(
     semanticLabel: label,
+    // Its button stands at the end of the page.
+    align: RawPopoverAlign.end,
     width: 460,
     // Beside an open task the line has no room for its word.
     builder: (context, anchor) =>
@@ -1113,6 +1115,9 @@ class _StreamlineKit extends StudioKit {
   // A talk.
 
   @override
+  bool get talkBarRunsOn => true;
+
+  @override
   Widget talkFrame(
     BuildContext context, {
     required bool beside,
@@ -1122,7 +1127,7 @@ class _StreamlineKit extends StudioKit {
 
   @override
   EdgeInsets talkPadding(BuildContext context, {required bool beside}) {
-    final side = _Page.sideOf(context);
+    final side = _PageSide.of(context);
     return EdgeInsetsDirectional.fromSTEB(
       side,
       16,
@@ -1664,6 +1669,8 @@ class _StreamlineKit extends StudioKit {
       anchor,
       label: label,
       menu: (context, builder) => StreamlineMenu(
+        // As what opens it does, at the end of a row or a page.
+        align: RawPopoverAlign.end,
         semanticLabel: label,
         entries: [
           for (final choice in choices)

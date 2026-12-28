@@ -1101,6 +1101,8 @@ class _OneKit extends StudioKit {
     required WidgetBuilder builder,
   }) => OnePopover(
     semanticLabel: label,
+    // Its button stands at the end of the page.
+    align: RawPopoverAlign.end,
     width: 460,
     builder: (context, anchor) =>
         this.button(context, button, anchor.toggle, sign: this.sign(sign)),

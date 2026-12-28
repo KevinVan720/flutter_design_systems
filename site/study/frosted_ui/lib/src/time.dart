@@ -272,14 +272,16 @@ class _EntryState extends State<_Entry> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
         children: [
-          FrostedDateTimePicker(
-            labelText: w.starts,
-            value: draft.startsAt,
-            firstDate: DateTime(2020),
-            lastDate: DateTime(2040, 12, 31),
-            currentDate: studyToday,
-            errorText: errors['start'],
-            onChanged: draft.setStart,
+          _KeyInField(
+            child: FrostedDateTimePicker(
+              labelText: w.starts,
+              value: draft.startsAt,
+              firstDate: DateTime(2020),
+              lastDate: DateTime(2040, 12, 31),
+              currentDate: studyToday,
+              errorText: errors['start'],
+              onChanged: draft.setStart,
+            ),
           ),
           FrostedFormField(
             errorText: errors['end'],
@@ -426,6 +428,28 @@ class _DayBars extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// A field whose own key is smaller than the field: it has room round it there.
+class _KeyInField extends StatelessWidget {
+  const _KeyInField({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.frostedTheme, components = theme.components;
+    return FrostedTheme(
+      data: theme.copyWith(
+        components: components.copyWith(
+          iconButton: const FrostedStyle(
+            minimumSize: WidgetStatePropertyAll(Size.square(32)),
+          ).merge(components.iconButton),
+        ),
+      ),
+      child: child,
     );
   }
 }

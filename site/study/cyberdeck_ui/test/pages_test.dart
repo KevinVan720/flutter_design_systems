@@ -7,6 +7,10 @@ void main() => checkPages(
   app: (launch, repository) =>
       StintCyberdeck(launch: launch, repository: repository),
   loadFonts: cyberdeckLoadFonts,
+  sizesUnless: const {
+    'is 36 high beside "Filters" of 39':
+        'the bar under a button\'s face is read with it: the face is 36',
+  },
   // The look's own sizes.
   roles: (width) => {
     'the timer': (64, const {800}),

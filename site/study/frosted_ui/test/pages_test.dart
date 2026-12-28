@@ -35,6 +35,10 @@ void main() => checkPages(
     'a label': (12, const {400, 500, 600, 700}),
   },
   sizesUnless: const {
+    'FrostedFormField is 25': 'the first of them has the ring of the keys',
+    '("Month")': 'a figure of a date is read alone or with its field',
+    '"Month" is': 'a figure of a date is read alone or with its field',
+    '("Select date")': 'the key in a field has room round it there',
     'stands 15 beside the middle':
         'its mark stands before its words, which the check reads from',
     '"Proof the studio map, Open studio, Running timer")':

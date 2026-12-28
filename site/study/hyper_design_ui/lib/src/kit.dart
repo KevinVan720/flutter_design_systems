@@ -1116,6 +1116,8 @@ class _HyperKit extends StudioKit {
     required WidgetBuilder builder,
   }) => HyperPopover(
     semanticLabel: label,
+    // Its button stands at the end of the page.
+    align: RawPopoverAlign.end,
     width: 460,
     builder: (context, anchor) =>
         this.button(context, button, anchor.toggle, sign: this.sign(sign)),

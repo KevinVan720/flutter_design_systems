@@ -121,10 +121,12 @@ class _FrostedKit extends StudioKit {
   Widget count(BuildContext context, int value) => FrostedCounter.number(
     value,
     format: context.words.number,
-    textStyle: context.type.bodyLarge.copyWith(
-      color: context.ink.textSecondary,
-    ),
+    textStyle: _countOf(context),
   );
+
+  // What stands at a list's end is as large on every page.
+  static TextStyle _countOf(BuildContext context) =>
+      context.type.bodyMedium.copyWith(color: context.ink.textSecondary);
 
   // A page.
 
@@ -274,7 +276,7 @@ class _FrostedKit extends StudioKit {
     required List<Widget> rows,
   }) => FrostedListSection(
     title: stintText(title),
-    aside: stintText(aside),
+    aside: aside == null ? null : Text(aside, style: _countOf(context)),
     hairlines: true,
     rows: rows,
   );
@@ -885,6 +887,12 @@ class _FrostedKit extends StudioKit {
     required WidgetBuilder builder,
   }) => FrostedPopover(
     semanticLabel: label,
+    // Its button stands at the end of the page.
+    placement: const RawPopoverPlacement(
+      align: RawPopoverAlign.end,
+      gap: 8,
+      matchAnchorWidth: false,
+    ),
     width: 520,
     builder: (_, controller, _) => FrostedButton.glass(
       icon: this.sign(sign),
