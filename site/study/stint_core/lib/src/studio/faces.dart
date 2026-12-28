@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawWorkState;
 
@@ -323,3 +324,44 @@ bool besideInAll(
           card.end <
       room,
 );
+
+/// The name a drop-down shows. In a [PickColumn] all have room for the widest of
+/// the column, and begin on one edge.
+class PickName extends StatelessWidget {
+  const PickName(this.name, {super.key});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = DefaultTextStyle.of(context).style;
+    final widest = [
+      for (final name in PickColumn._of(context))
+        widthOfAll(context, [TextSpan(text: name)], style),
+    ].fold(0.0, math.max);
+    return SizedBox(
+      width: widest > 0 ? widest.ceilToDouble() : null,
+      child: Text(
+        name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.start,
+      ),
+    );
+  }
+}
+
+/// Drop-downs under each other, all as wide as the widest of [names].
+class PickColumn extends InheritedWidget {
+  const PickColumn({super.key, required this.names, required super.child});
+
+  final List<String> names;
+
+  static List<String> _of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PickColumn>()?.names ??
+      const [];
+
+  @override
+  bool updateShouldNotify(PickColumn oldWidget) =>
+      !listEquals(names, oldWidget.names);
+}

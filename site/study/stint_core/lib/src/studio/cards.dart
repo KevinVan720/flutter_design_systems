@@ -719,44 +719,47 @@ class _EntriesCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        BesideAll(
-          spacing: kit.along(10),
-          underSpacing: kit.down(6),
-          between: kit.between(8),
-          rule: kit.rule(context),
-          lines: [
-            for (final (i, entry) in looseEntries.indexed)
-              (
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    KitText(w.text(entry.note), style: text.row),
-                    KitText(
-                      w.fromUntil(entry.start, entry.end),
-                      style: text.quiet,
-                    ),
-                  ],
-                ),
-                message.answer == null
-                    ? ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 280),
-                        child: kit.pick<String>(
-                          context,
-                          label: w.projectOf(w.text(entry.note)),
-                          value: crew.entryProjects[i],
-                          options: [
-                            for (final p in c.projects)
-                              (p.id, c.projectName(p.id)),
-                          ],
-                          onChanged: (id) => crew.setEntry(i, id),
-                        ),
-                      )
-                    : KitText(
-                        c.projectName(crew.entryProjects[i]),
+        PickColumn(
+          names: [for (final id in crew.entryProjects) c.projectName(id)],
+          child: BesideAll(
+            spacing: kit.along(10),
+            underSpacing: kit.down(6),
+            between: kit.between(8),
+            rule: kit.rule(context),
+            lines: [
+              for (final (i, entry) in looseEntries.indexed)
+                (
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      KitText(w.text(entry.note), style: text.row),
+                      KitText(
+                        w.fromUntil(entry.start, entry.end),
                         style: text.quiet,
                       ),
-              ),
-          ],
+                    ],
+                  ),
+                  message.answer == null
+                      ? ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 280),
+                          child: kit.pick<String>(
+                            context,
+                            label: w.projectOf(w.text(entry.note)),
+                            value: crew.entryProjects[i],
+                            options: [
+                              for (final p in c.projects)
+                                (p.id, c.projectName(p.id)),
+                            ],
+                            onChanged: (id) => crew.setEntry(i, id),
+                          ),
+                        )
+                      : KitText(
+                          c.projectName(crew.entryProjects[i]),
+                          style: text.quiet,
+                        ),
+                ),
+            ],
+          ),
         ),
         SizedBox(height: kit.down(14)),
         _YesNo(message, leaves: leaves, yes: w.saveBoth, kept: w.bothSaved),

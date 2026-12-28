@@ -247,22 +247,25 @@ class _AgentAbout extends StatelessWidget {
         kit.section(
           context,
           title: w.mayDo(agent.name),
-          child: Lines([
-            for (final (i, (what, rule)) in crew.rules[agent.id]!.indexed)
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: kit.down(8)),
-                child: NameAndControl(
-                  w.text(what),
-                  kit.pick<Rule>(
-                    context,
-                    label: w.text(what),
-                    value: rule,
-                    options: [for (final r in Rule.values) (r, w.rule(r))],
-                    onChanged: (rule) => crew.setRule(agent.id, i, rule),
+          child: PickColumn(
+            names: [for (final r in Rule.values) w.rule(r)],
+            child: Lines([
+              for (final (i, (what, rule)) in crew.rules[agent.id]!.indexed)
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: kit.down(8)),
+                  child: NameAndControl(
+                    w.text(what),
+                    kit.pick<Rule>(
+                      context,
+                      label: w.text(what),
+                      value: rule,
+                      options: [for (final r in Rule.values) (r, w.rule(r))],
+                      onChanged: (rule) => crew.setRule(agent.id, i, rule),
+                    ),
                   ),
                 ),
-              ),
-          ]),
+            ]),
+          ),
         ),
         kit.section(
           context,

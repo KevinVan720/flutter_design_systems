@@ -179,6 +179,17 @@ class SettingsPage extends StatelessWidget {
       ),
     );
     void back() => host.go(Place.today);
+    // All that a drop-down in Display can show: they have one width.
+    final choices = PickColumn(
+      names: [
+        for (final a in Appearance.values) w.appearanceName(a),
+        for (final n in [1.0, 1.5, 2.0]) w.percent(n),
+        for (final l in StintLanguage.values) l.nativeName,
+        w.system,
+        if (host.ownDisplay.isNotEmpty) ...[w.standard, w.compact],
+      ],
+      child: display,
+    );
     // Not in a phone's bar: it opens from Today, and goes back there.
     final page = kit.page(
       context,
@@ -186,7 +197,7 @@ class SettingsPage extends StatelessWidget {
       back: phone ? back : null,
       acts: [if (!phone) ?host.searchAct],
       body: TwoColumns(
-        phone ? [account, display, notices] : [display, notices],
+        phone ? [account, choices, notices] : [choices, notices],
         phone ? [target, helpers, about] : [account, target, helpers, about],
       ),
     );
