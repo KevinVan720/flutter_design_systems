@@ -663,6 +663,11 @@ abstract class StudioKit {
   /// and the room behind that, as the question does.
   double underMark(BuildContext context) => along(48);
 
+  /// Whether what stands under a question begins at the edge, under the mark of
+  /// who asks it, and not under the question. On a phone there is no room to
+  /// set it in.
+  bool bodyAtEdge(BuildContext context) => context.isPhone;
+
   /// The room between the mark of who asks and the question.
   double afterMark(BuildContext context) => along(12);
 
@@ -699,7 +704,7 @@ abstract class StudioKit {
       ),
       Padding(
         padding: EdgeInsetsDirectional.only(
-          start: context.isPhone ? 0 : underMark(context),
+          start: bodyAtEdge(context) ? 0 : underMark(context),
           top: down(14),
         ),
         child: body,

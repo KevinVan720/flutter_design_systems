@@ -352,15 +352,24 @@ class _PrintCardState extends State<_PrintCard> {
           children: [
             Row(
               children: [
-                // Its words begin where those of the question over them do.
-                SizedBox(
-                  width: kit.underMark(context),
+                // From the edge its words begin where the question's do. Set in
+                // under the question it has done so already.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: kit.bodyAtEdge(context)
+                        ? kit.underMark(context)
+                        : 0,
+                  ),
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: kit.signMark(
-                      context,
-                      StudioSign.printer,
-                      who: 'pin',
+                    widthFactor: 1,
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.only(end: kit.along(10)),
+                      child: kit.signMark(
+                        context,
+                        StudioSign.printer,
+                        who: 'pin',
+                      ),
                     ),
                   ),
                 ),
