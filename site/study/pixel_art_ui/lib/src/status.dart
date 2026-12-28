@@ -131,18 +131,25 @@ class _Party extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        _Face(agent.id, size: grid.art(24)),
-                        if (busy && !named)
-                          PositionedDirectional(
-                            top: -grid.art(2),
-                            end: -grid.art(5),
-                            child: PixelWorkMark(state: state),
-                          ),
-                      ],
-                    ),
+                    if (named)
+                      _Face(agent.id, size: grid.art(24))
+                    else
+                      // Its mark beside its ear, in room of its own.
+                      SizedBox(
+                        width: grid.art(29),
+                        height: grid.art(24),
+                        child: Stack(
+                          children: [
+                            _Face(agent.id, size: grid.art(24)),
+                            if (busy)
+                              PositionedDirectional(
+                                top: 0,
+                                end: 0,
+                                child: PixelWorkMark(state: state),
+                              ),
+                          ],
+                        ),
+                      ),
                     if (named) ...[
                       const PixelGapX(5),
                       Column(
@@ -171,8 +178,7 @@ class _Party extends StatelessWidget {
                           ),
                         ],
                       ),
-                    ] else
-                      const PixelGapX(5),
+                    ],
                   ],
                 ),
               ),

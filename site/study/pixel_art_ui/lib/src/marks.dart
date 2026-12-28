@@ -338,7 +338,7 @@ class _IconAct extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sign = PixelIcon(icon);
-    return PixelTooltip(
+    final key = PixelTooltip(
       message: hint ?? label,
       child: PixelIconButton(
         icon: switch (badge) {
@@ -353,7 +353,116 @@ class _IconAct extends StatelessWidget {
         onPressed: act,
       ),
     );
+    // A sign alone ends where the line does, and the room round it past that.
+    return flat ? _Past(by: context.grid.art(3), child: key) : key;
   }
+}
+
+/// Ends [child] [by] past its own end, over the room there: a sign whose drawn edge
+/// stands on the line, not the room round it. The [_Reach] round both hears a
+/// press there.
+class _Past extends SingleChildRenderObjectWidget {
+  const _Past({required this.by, required Widget super.child});
+
+  final double by;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderPast(by, Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderPast renderObject) =>
+      renderObject
+        ..by = by
+        ..direction = Directionality.of(context);
+}
+
+class _RenderPast extends RenderShiftedBox {
+  _RenderPast(this._by, this._direction) : super(null);
+
+  double _by;
+  set by(double value) {
+    if (value == _by) return;
+    _by = value;
+    markNeedsLayout();
+  }
+
+  TextDirection _direction;
+  set direction(TextDirection value) {
+    if (value == _direction) return;
+    _direction = value;
+    markNeedsLayout();
+  }
+
+  _RenderReach? _reach;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    var above = parent;
+    while (above != null && above is! _RenderReach) {
+      above = above.parent;
+    }
+    _reach = above as _RenderReach?;
+    _reach?._past.add(this);
+  }
+
+  @override
+  void detach() {
+    _reach?._past.remove(this);
+    _reach = null;
+    super.detach();
+  }
+
+  Size _sized(Size child) => Size(math.max(0, child.width - _by), child.height);
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      math.max(0, super.computeMinIntrinsicWidth(height) - _by);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      math.max(0, super.computeMaxIntrinsicWidth(height) - _by);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      constraints.constrain(_sized(child!.getDryLayout(constraints.loosen())));
+
+  @override
+  void performLayout() {
+    child!.layout(constraints.loosen(), parentUsesSize: true);
+    size = constraints.constrain(_sized(child!.size));
+    (child!.parentData! as BoxParentData).offset = Offset(
+      _direction == TextDirection.rtl ? size.width - child!.size.width : 0,
+      0,
+    );
+  }
+
+  bool _hitPast(BoxHitTestResult result, Offset position, RenderBox reach) =>
+      result.addWithPaintTransform(
+        transform: getTransformTo(reach),
+        position: position,
+        hitTest: (result, position) =>
+            !size.contains(position) &&
+            super.hitTestChildren(result, position: position),
+      );
+}
+
+/// Hears a press on what ends a little past its own place in [child].
+class _Reach extends SingleChildRenderObjectWidget {
+  const _Reach({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderReach();
+}
+
+class _RenderReach extends RenderProxyBox {
+  final Set<_RenderPast> _past = {};
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      _past.any((sign) => sign._hitPast(result, position, this)) ||
+      super.hitTestChildren(result, position: position);
 }
 
 /// How much is new.
@@ -492,9 +601,11 @@ class _Plate extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Ground.of(context) == _Ground.bare
       ? child
-      : PixelCard(
-          padding: padding,
-          child: _On.bare(child: child),
+      : _Reach(
+          child: PixelCard(
+            padding: padding,
+            child: _On.bare(child: child),
+          ),
         );
 }
 
@@ -631,7 +742,14 @@ class _Row extends StatelessWidget {
       ),
       child: Row(
         children: [
-          if (leading case final leading?) ...[leading, const PixelGapX(5)],
+          if (leading case final leading?) ...[
+            // Marks of any size stand on one line, and the words after them.
+            ConstrainedBox(
+              constraints: BoxConstraints(minWidth: context.grid.art(20)),
+              child: Center(widthFactor: 1, child: leading),
+            ),
+            const PixelGapX(5),
+          ],
           Expanded(
             child: under
                 ? Column(
@@ -648,17 +766,19 @@ class _Row extends StatelessWidget {
         ],
       ),
     );
-    return StintRow(
-      control: switch (act) {
-        final act? => Padding(
-          padding: EdgeInsetsDirectional.only(end: context.grid.art(3)),
-          child: act,
-        ),
-        null => null,
-      },
-      row: onPressed == null
-          ? MergeSemantics(child: line)
-          : _Press(onPressed: onPressed, selected: selected, child: line),
+    return _Reach(
+      child: StintRow(
+        control: switch (act) {
+          final act? => Padding(
+            padding: EdgeInsetsDirectional.only(end: context.grid.art(5)),
+            child: act,
+          ),
+          null => null,
+        },
+        row: onPressed == null
+            ? MergeSemantics(child: line)
+            : _Press(onPressed: onPressed, selected: selected, child: line),
+      ),
     );
   }
 }
@@ -713,7 +833,7 @@ class _DayBars extends StatelessWidget {
                   : math.max(5, (height * minutes[i] / most).round()),
             ),
             painter: (canvas) => minutes[i] == 0
-                ? canvas.dots(0, 0, canvas.width, c.textFaint)
+                ? canvas.rect(0, 0, canvas.width, 1, c.textFaint)
                 : canvas.key(
                     i == lit ? c.fill : c.key,
                     colors: c,

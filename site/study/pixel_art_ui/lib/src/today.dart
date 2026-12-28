@@ -149,11 +149,22 @@ class _LogRow extends StatelessWidget {
           if (running) w.runningTimer,
         ].join(w.listSeparator),
         child: Padding(
-          padding: reach.add(EdgeInsets.symmetric(vertical: grid.art(1))),
+          padding: reach.add(
+            EdgeInsetsDirectional.fromSTEB(
+              grid.art(2),
+              grid.art(1),
+              0,
+              grid.art(1),
+            ),
+          ),
           child: Row(
             children: [
-              _Tick(task.done),
-              const PixelGapX(6),
+              // On the line of the faces in the list under it.
+              SizedBox(
+                width: grid.art(20),
+                child: Center(child: _Tick(task.done)),
+              ),
+              const PixelGapX(5),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

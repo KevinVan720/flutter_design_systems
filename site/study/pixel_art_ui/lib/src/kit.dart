@@ -66,7 +66,23 @@ class _PixelKit extends StudioKit {
   double get bare => 0;
 
   @override
-  Widget set(Text text) => PixelDeviceBox(style: text.style, child: text);
+  Widget set(Text text) {
+    // The letters have one weight: a heavier one would be smeared.
+    final style = text.style?.copyWith(fontWeight: FontWeight.w400);
+    return PixelDeviceBox(
+      style: style,
+      child: Text.rich(
+        TextSpan(text: text.data, children: [?text.textSpan]),
+        style: style,
+        textAlign: text.textAlign,
+        textDirection: text.textDirection,
+        softWrap: text.softWrap,
+        overflow: text.overflow,
+        maxLines: text.maxLines,
+        semanticsLabel: text.semanticsLabel,
+      ),
+    );
+  }
 
   /// The letters keep the lines they are drawn for.
   @override
@@ -261,7 +277,11 @@ class _PixelKit extends StudioKit {
     required String title,
     Widget? trailing,
     required Widget child,
-  }) => _Section(title, end: trailing, child: child);
+  }) {
+    final section = _Section(title, end: trailing, child: child);
+    // What teammates say stands on the ground, as in a chat.
+    return title == context.words.comments ? _On.bare(child: section) : section;
+  }
 
   @override
   Widget list(

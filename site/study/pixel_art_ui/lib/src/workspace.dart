@@ -42,7 +42,13 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
             label: command.label,
             group: command.group,
             keywords: command.keywords,
-            icon: ExcludeSemantics(child: command.leading),
+            icon: ExcludeSemantics(
+              // Signs and faces on one line.
+              child: SizedBox(
+                width: PixelGrid.of(context).art(16),
+                child: Center(widthFactor: 1, child: command.leading),
+              ),
+            ),
             onPressed: command.run,
           ),
       ],

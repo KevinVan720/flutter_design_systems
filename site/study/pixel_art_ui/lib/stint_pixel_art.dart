@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 import 'package:stint_core/stint_core.dart';

@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -58,6 +59,48 @@ void main() {
       }
     }
   });
+
+  // A sign alone ends where its line does, and the room round it past that.
+  for (final lang in ['en', 'ar']) {
+    testWidgets('a sign alone is pressed past the line it ends ($lang)', (
+      tester,
+    ) async {
+      var seen = 0;
+      for (final width in [402.0, 834.0, 1440.0]) {
+        for (final page in [
+          'today',
+          'tasks&layout=list',
+          'project&id=guide',
+          'project&id=guide&tab=about',
+          'time',
+        ]) {
+          await studio.open(tester, 'page=$page&lang=$lang', width: width);
+          final signs = find.byWidgetPredicate(
+            (widget) => widget is PixelIconButton && widget.flat,
+          );
+          for (final element in signs.evaluate()) {
+            final key = element.renderObject! as RenderBox;
+            final place = key.localToGlobal(Offset.zero) & key.size;
+            bool hears(Offset at) => tester
+                .hitTestOnBinding(at)
+                .path
+                .any((entry) => entry.target == key);
+            if (!hears(place.center)) continue;
+            final end = lang == 'ar' ? place.left + 1 : place.right - 1;
+            expect(
+              hears(Offset(end, place.center.dy)),
+              isTrue,
+              reason:
+                  '${(element.widget as PixelIconButton).semanticLabel} on '
+                  '$page at ${width.round()}',
+            );
+            seen++;
+          }
+        }
+      }
+      expect(seen, greaterThan(20));
+    });
+  }
 
   testWidgets('a companion in the status bar opens their talk', (tester) async {
     await studio.open(tester, 'page=tasks', width: 1440);

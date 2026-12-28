@@ -23,56 +23,58 @@ class _Dialogue extends StatelessWidget {
     final t = context.px, c = t.colors, grid = context.grid;
     final phone = context.isPhone;
     final said = _set(says, t.textTheme.title), known = Facts(facts);
-    return PixelPaint(
-      painter: (canvas) =>
-          canvas.window(colors: c, effects: t.relief, double: true),
-      child: Padding(
-        // Inside both its lines, and over its drop.
-        padding: EdgeInsets.fromLTRB(
-          grid.art(8),
-          grid.art(8),
-          grid.art(8),
-          grid.art(8 + t.relief.drop),
-        ),
-        child: _On.bare(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: phone
-                    ? CrossAxisAlignment.center
-                    : CrossAxisAlignment.start,
-                children: [
-                  _Portrait(who),
-                  const PixelGapX(7),
-                  // On a short line the words stand under both.
-                  Expanded(
-                    child: !phone
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const PixelGapY(1),
-                              said,
-                              const PixelGapY(2),
-                              known,
-                            ],
-                          )
-                        : context.isShort
-                        ? const SizedBox()
-                        : said,
-                  ),
-                  const PixelGapX(4),
-                  act,
+    return _Reach(
+      child: PixelPaint(
+        painter: (canvas) =>
+            canvas.window(colors: c, effects: t.relief, double: true),
+        child: Padding(
+          // Inside both its lines, and over its drop.
+          padding: EdgeInsets.fromLTRB(
+            grid.art(8),
+            grid.art(8),
+            grid.art(8),
+            grid.art(8 + t.relief.drop),
+          ),
+          child: _On.bare(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: phone
+                      ? CrossAxisAlignment.center
+                      : CrossAxisAlignment.start,
+                  children: [
+                    _Portrait(who),
+                    const PixelGapX(7),
+                    // On a short line the words stand under both.
+                    Expanded(
+                      child: !phone
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const PixelGapY(1),
+                                said,
+                                const PixelGapY(2),
+                                known,
+                              ],
+                            )
+                          : context.isShort
+                          ? const SizedBox()
+                          : said,
+                    ),
+                    const PixelGapX(4),
+                    act,
+                  ],
+                ),
+                if (phone) ...[
+                  const PixelGapY(4),
+                  if (context.isShort) ...[said, const PixelGapY(2)],
+                  known,
                 ],
-              ),
-              if (phone) ...[
-                const PixelGapY(4),
-                if (context.isShort) ...[said, const PixelGapY(2)],
-                known,
+                const PixelGapY(7),
+                child,
               ],
-              const PixelGapY(7),
-              child,
-            ],
+            ),
           ),
         ),
       ),

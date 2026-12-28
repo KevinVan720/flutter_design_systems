@@ -295,34 +295,41 @@ class _MenuRow extends StatelessWidget {
       ].join(context.words.listSeparator),
       selected: selected,
       onPressed: onPressed,
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: grid.art(1),
-          vertical: grid.art(1),
-        ),
-        child: Row(
-          children: [
-            PixelPaint(
-              size: (7, 16),
-              painter: (canvas) {
-                if (!selected) return;
-                canvas.bitmap(_Glyphs.cursor, 1, 5, c.text, mirror: canvas.rtl);
-              },
-            ),
-            SizedBox(
-              width: grid.art(16),
-              child: Center(child: lead),
-            ),
-            const PixelGapX(5),
-            Expanded(child: _set(name, t.textTheme.body, lines: 1)),
-            if (count > 0) ...[
-              const PixelGapX(3),
-              _Count(count),
-            ] else if (end case final end?) ...[
-              const PixelGapX(3),
-              end,
+      child: PixelPaint(
+        painter: (canvas) {
+          if (!selected) return;
+          canvas.bitmap(
+            _Glyphs.cursor,
+            canvas.rtl ? canvas.width - 7 : 2,
+            (canvas.height - 7) ~/ 2,
+            c.text,
+            mirror: canvas.rtl,
+          );
+        },
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            grid.art(8),
+            grid.art(1),
+            grid.art(1),
+            grid.art(1),
+          ),
+          child: Row(
+            children: [
+              SizedBox.square(
+                dimension: grid.art(16),
+                child: Center(child: lead),
+              ),
+              const PixelGapX(5),
+              Expanded(child: _set(name, t.textTheme.body, lines: 1)),
+              if (count > 0) ...[
+                const PixelGapX(3),
+                _Count(count),
+              ] else if (end case final end?) ...[
+                const PixelGapX(3),
+                end,
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
