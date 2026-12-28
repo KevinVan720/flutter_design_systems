@@ -24,7 +24,8 @@ extension _Today on _WorkspaceState {
         ),
       ],
     ];
-    final both = wide && !largeText(context);
+    final both =
+        wide && _width >= _WorkspaceState._twoColumns && !largeText(context);
     return Builder(
       builder: (context) => _Page(
         title: w.greeting,
