@@ -69,6 +69,7 @@ class _Page extends StatefulWidget {
   const _Page({
     required this.title,
     this.facts,
+    this.brief,
     this.lead,
     this.mark,
     this.back,
@@ -87,6 +88,9 @@ class _Page extends StatefulWidget {
 
   /// Words and a picture that go with the title.
   final String? facts;
+
+  /// What stands in place of the [facts] where a narrow bar has no room for all of them.
+  final String? brief;
 
   /// One quiet line right under the title, on its edge.
   final String? lead;
@@ -285,6 +289,14 @@ class _PageState extends State<_Page> {
     );
   }
 
+  /// The facts under the title, or the page's brief where the bar, [room] wide, has none for them between its keys: 16 at each side, a key of 44, and
+  /// 12 from there.
+  String? _said(double room) {
+    final _Page(:facts, :brief) = widget;
+    if (facts == null || brief == null) return facts;
+    return textWidth(context, facts, const TextStyle(fontSize: 12)) <= room - 2 * (16 + 44 + 12) ? facts : brief;
+  }
+
   Widget _bar(BuildContext context, _Frame frame, StudioText text, {required bool first, required bool aside, required double room}) {
     final page = widget, host = context.workspace, w = context.words;
     // The keys share one glass, search the last of them in every place; what isn't a sign stands beside it.
@@ -299,7 +311,7 @@ class _PageState extends State<_Page> {
     return _InBar(
       child: GlassNavigationBar(
         title: frame == _Frame.side || frame == _Frame.strip && first ? null : Text(page.title),
-        subtitle: frame == _Frame.side ? null : stintText(page.facts),
+        subtitle: frame == _Frame.side ? null : stintText(_said(room)),
         large: large,
         titleInRow: large,
         controller: page.scroll ? _scroll : null,

@@ -147,6 +147,8 @@ class _GlassKit extends StudioKit {
   }) => _Page(
     title: title,
     facts: facts.join(context.words.dot),
+    // How things stand now is the last of them. The others are under About.
+    brief: facts.lastOrNull,
     mark: mark,
     back: back,
     acts: [?act],
@@ -226,9 +228,9 @@ class _GlassKit extends StudioKit {
   );
 
   @override
-  Widget over(Widget words, Widget act) => Padding(
-    padding: const EdgeInsetsDirectional.only(start: 20),
-    child: super.over(words, act),
+  Widget over(Widget words, Widget act) => Builder(
+    // On the line of the titles under it.
+    builder: (context) => Padding(padding: EdgeInsetsDirectional.only(start: _inset(context).left), child: super.over(words, act)),
   );
 
   /// A chat's time stands on the line of its name whether or not there is something under it.

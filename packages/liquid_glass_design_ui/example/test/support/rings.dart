@@ -60,8 +60,11 @@ Future<String?> _hidden(
   Size window,
 ) async {
   final ring = e.widget as Ring, box = e.renderObject! as RenderBox;
+  // How large it is drawn, across: a matrix's greatest scale is at least the 1 of its depth.
   final toWindow = box.getTransformTo(null),
-      drawn = toWindow.getMaxScaleOnAxis();
+      drawn = math.sqrt(
+        math.pow(toWindow.entry(0, 0), 2) + math.pow(toWindow.entry(1, 0), 2),
+      );
   final path = switch (ring.outline) {
     final outline? => outline(box.size, round: true),
     null => ring.shape.path((Offset.zero & box.size).deflate(ring.lap / drawn)),

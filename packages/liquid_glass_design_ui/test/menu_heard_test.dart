@@ -87,6 +87,7 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
     tester.semantics.tap(find.semantics.byLabel('Size, Small'));
     await _pass(tester, 1000);
     expect(_heard(tester), isNot(contains('Page')));

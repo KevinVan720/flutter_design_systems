@@ -1479,20 +1479,25 @@ class StintWords {
   String get hoursUsed =>
       _w('Hours used', 'الساعات المستخدمة', '已用工时', 'Horas usadas');
 
-  /// The hours used of a budget: "118h of 160h", or once past it, "86h of
-  /// 80h, 6h over".
-  String usedOfBudget(int used, int budget) {
+  /// The hours used and the budget alone: "118h of 160h", "86h of 80h".
+  String hoursOfBudget(int used, int budget) {
     final u = wholeHours(used), b = wholeHours(budget);
     // Chinese and Spanish give the unit once, after the budget.
     final n = grouped((used / 60).round());
-    if (used <= budget) {
-      return _w(
-        '$u of $b',
-        '$u من $b',
-        '$n\u00a0/\u00a0$b',
-        '$n\u00a0de\u00a0$b',
-      );
-    }
+    return _w(
+      '$u of $b',
+      '$u من $b',
+      '$n\u00a0/\u00a0$b',
+      '$n\u00a0de\u00a0$b',
+    );
+  }
+
+  /// The hours used of a budget: "118h of 160h", or once past it, "86h of
+  /// 80h, 6h over".
+  String usedOfBudget(int used, int budget) {
+    if (used <= budget) return hoursOfBudget(used, budget);
+    final u = wholeHours(used), b = wholeHours(budget);
+    final n = grouped((used / 60).round());
     final over = wholeHours(used - budget);
     return _w(
       '$u of $b, $over\u00a0over',
