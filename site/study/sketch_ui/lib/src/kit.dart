@@ -460,7 +460,8 @@ class _SketchKit extends StudioKit {
     }
     // The words say it.
     final leading = sign == null ? null : ExcludeSemantics(child: sign);
-    final words = Text(label);
+    // What one may ask an agent is never cut on a small phone.
+    final words = Text(label, maxLines: small ? 2 : null);
     return switch (act) {
       StudioAct.main => SketchButton.primary(
         icon: leading,

@@ -537,7 +537,8 @@ class _PixelKit extends StudioKit {
         icon: icon,
         isDestructiveAction: act == StudioAct.danger,
         onPressed: onPressed,
-        child: Text(label),
+        // What one may ask an agent is never cut on a small phone.
+        child: Text(label, maxLines: small ? 2 : null),
       ),
     };
   }
