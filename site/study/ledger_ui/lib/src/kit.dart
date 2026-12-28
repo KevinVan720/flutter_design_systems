@@ -50,6 +50,17 @@ class _LedgerKit extends StudioKit {
   /// More air before the rule a part of a page begins with.
   @override
   double between(double gap) => gap < 14 ? gap : gap + 14;
+
+  /// On a sheet the fields stand closer: a phone's keyboard leaves it half of the
+  /// screen.
+  @override
+  Widget form(BuildContext context, List<Widget> parts, {double gap = 14}) =>
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: _OnSheet.of(context) ? gap : between(gap),
+        children: parts,
+      );
   @override
   double get gutter => 2 * _Facing.fold;
   @override
@@ -1626,8 +1637,9 @@ class _LedgerKit extends StudioKit {
     // Its first field stands as far under the title's line as the others under
     // each other's.
     builder: (context) => [
-      const SizedBox(height: LedgerSpacing.s6),
-      ...builder(context),
+      // Less on a phone, for its keyboard's sake.
+      SizedBox(height: context.isPhone ? LedgerSpacing.s2 : LedgerSpacing.s6),
+      for (final part in builder(context)) _OnSheet(child: part),
     ],
   );
 
@@ -1666,6 +1678,17 @@ class _LedgerKit extends StudioKit {
     int first, {
     required ValueChanged<Attachment> onRemove,
   }) => showFilesIn(context, files, first, onRemove: onRemove);
+}
+
+/// Says that [child] stands on a sheet, not on the page.
+class _OnSheet extends InheritedWidget {
+  const _OnSheet({required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_OnSheet>() != null;
+
+  @override
+  bool updateShouldNotify(_OnSheet old) => false;
 }
 
 /// A slip of paper laid on the page.
