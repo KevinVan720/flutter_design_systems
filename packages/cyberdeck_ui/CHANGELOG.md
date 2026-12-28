@@ -16,6 +16,7 @@
   fraction of a pixel off.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action.
+- In a `CyberdeckStatusStrip` the name of a readout and its value have one size. The name was smaller.
 
 ## 5.8.0
 
