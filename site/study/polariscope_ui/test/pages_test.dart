@@ -20,6 +20,5 @@ void main() => checkPages(
     ])
       'marks have their middle at $at':
           'the bands of the row that is open are measured as part of its mark',
-    'is 23 ("Cancel")': 'a sign without a ground has no height of its own',
   },
 );
