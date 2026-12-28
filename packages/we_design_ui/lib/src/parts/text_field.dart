@@ -14,7 +14,7 @@ import 'field.dart';
 import 'focus_line.dart';
 import 'ground.dart';
 import 'row_place.dart';
-import 'well.dart' show WeFieldButton;
+import 'well.dart' show WeFieldButton, weKeySide;
 
 /// A text field: a row with its name at the start and what is typed after it.
 ///
@@ -369,7 +369,12 @@ class _WeTextFieldState extends State<WeTextField> {
     final least = part.look.minimumSize;
     final button = widget.trailing is WeFieldButton;
     final room = part.padding(
-      EdgeInsetsDirectional.fromSTEB(weSide, weSide, button ? 8 : weSide, 16),
+      EdgeInsetsDirectional.fromSTEB(
+        weSide,
+        weSide,
+        button ? weKeySide(context) : weSide,
+        16,
+      ),
     );
     // Under its own name the text begins close to it.
     final under = weNameIsOver(context, over: !oneLine);

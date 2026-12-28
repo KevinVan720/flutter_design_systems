@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -72,7 +74,14 @@ class WeBadge extends StatelessWidget {
         child: words == null
             ? const SizedBox.square(dimension: 9.6)
             : ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                // Round for one figure, at any size of text.
+                constraints: BoxConstraints(
+                  minWidth: math.max(
+                    18,
+                    MediaQuery.textScalerOf(context).scale(12) * 4 / 3 + 2,
+                  ),
+                  minHeight: 18,
+                ),
                 child: Padding(
                   padding: part.padding(
                     const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
@@ -84,7 +93,7 @@ class WeBadge extends StatelessWidget {
                       words,
                       maxLines: 1,
                       style: part.text(
-                        part.type.caption,
+                        part.type.caption.copyWith(height: 4 / 3),
                         part.ink(const Color(0xFFFFFFFF)),
                       ),
                     ),

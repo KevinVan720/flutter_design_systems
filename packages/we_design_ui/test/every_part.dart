@@ -252,6 +252,23 @@ final Map<String, Widget Function()> everyPart = {
     lastDate: last,
     onChanged: any,
   ),
+  'ranges with a name': () => WeCalendar.range(
+    firstDate: first,
+    lastDate: last,
+    currentDate: DateTime(2026, 6, 18),
+    selectedRange: WeDateRange(
+      start: DateTime(2026, 6, 12),
+      end: DateTime(2026, 6, 18),
+    ),
+    onRangeChanged: any,
+    namedRanges: [
+      const RawNamedDateRange.today('Today'),
+      RawNamedDateRange.lastDays(7, 'Last 7 days'),
+      RawNamedDateRange.lastDays(14, 'Last 14 days'),
+      const RawNamedDateRange.thisMonth('This month'),
+      const RawNamedDateRange.lastMonth('Last month'),
+    ],
+  ),
   'date field': () =>
       const WeDateField(labelText: 'Born', value: null, onChanged: any),
   'typed day': () => WeDateField(

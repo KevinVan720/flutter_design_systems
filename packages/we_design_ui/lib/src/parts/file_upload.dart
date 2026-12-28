@@ -105,7 +105,12 @@ class WeFileUpload extends StatelessWidget {
           isError: errorText != null,
           active: dragging && enabled,
           nameOver: true,
-          padding: const EdgeInsets.all(weSide),
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            weSide,
+            weSide,
+            0,
+            weSide,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -148,7 +153,9 @@ class WeFileUpload extends StatelessWidget {
                           semanticLabel: '$remove $name',
                           onPressed: () => taken(index),
                         ),
-                      ],
+                        SizedBox(width: weKeySide(context)),
+                      ] else
+                        const SizedBox(width: weSide),
                     ],
                   ),
                 ),
@@ -206,6 +213,7 @@ class WeFileUpload extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(width: weSide),
         ],
       ),
     );

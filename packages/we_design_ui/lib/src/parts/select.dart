@@ -651,7 +651,13 @@ Widget weChoiceField(
   final c = part.colors;
   final least = part.look.minimumSize;
   final under = weNameIsOver(context);
-  final ink = part.iconInk(part.isDisabled ? c.inkOff : c.inkFaint);
+  final ink = part.iconInk(
+    part.isDisabled
+        ? c.inkOff
+        : icon == null
+        ? c.inkFaint
+        : c.inkMuted,
+  );
   return WePressable(
     child: WeSurface(
       face: weWellFace(context, part, veil: part.veil, line: part.isFocused),
@@ -667,6 +673,8 @@ Widget weChoiceField(
               Expanded(
                 child: weNamed(
                   context,
+                  whole: shown != null,
+                  tuck: 12,
                   child: Padding(
                     padding: EdgeInsets.only(top: under ? 4 : 16, bottom: 16),
                     child: Text(

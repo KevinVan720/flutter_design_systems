@@ -106,9 +106,10 @@ class _WeChooserState extends State<WeChooser> {
         child: WeFloating(
           animation: info.animation,
           style: const WeStyle(
-            padding: WidgetStatePropertyAll(EdgeInsets.all(16)),
+            padding: WidgetStatePropertyAll(EdgeInsets.zero),
           ),
           child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
             child: spread ? WeSpread(child: child) : child,
           ),
         ),

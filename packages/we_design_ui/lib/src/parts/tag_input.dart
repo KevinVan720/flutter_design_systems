@@ -160,6 +160,7 @@ class _WeTagInputState<T extends Object> extends State<WeTagInput<T>> {
     // Under a finger the line that is typed takes a press as high as the field,
     // and the tags keep their distance from the edge by themselves.
     final room = touch ? 6.0 : 14.0;
+    final row = touch ? 44.0 : 28.0;
     return weField(
       labelText: widget.labelText,
       helperText: widget.helperText,
@@ -186,14 +187,21 @@ class _WeTagInputState<T extends Object> extends State<WeTagInput<T>> {
           controller: widget.controller,
           focusNode: _focus,
           semanticLabel: widget.labelText,
-          fieldBuilder: (context, field) => WeEntry(
-            controller: field.controller,
-            focusNode: field.focusNode,
-            layers: layers,
-            hintText: widget.values.isEmpty ? widget.hintText : null,
-            enabled: enabled,
-            minSize: Size(96, touch ? 44 : 28),
-            onSubmitted: (_) => field.submit(),
+          fieldBuilder: (context, field) => ListenableBuilder(
+            listenable: _focus,
+            builder: (context, _) => WeEntry(
+              controller: field.controller,
+              focusNode: field.focusNode,
+              layers: layers,
+              hintText: widget.values.isEmpty ? widget.hintText : null,
+              enabled: enabled,
+              // Behind tags it needs no line of its own until it is written in.
+              minSize: Size(
+                widget.values.isEmpty || _focus.hasFocus ? 96 : row,
+                row,
+              ),
+              onSubmitted: (_) => field.submit(),
+            ),
           ),
           tagBuilder: (context, value, tag) => _tag(
             context,
@@ -216,6 +224,7 @@ class _WeTagInputState<T extends Object> extends State<WeTagInput<T>> {
             enabled: enabled,
             isError: widget.errorText != null,
             onTap: _focus.requestFocus,
+            firstRow: row,
             padding: EdgeInsets.symmetric(horizontal: weSide, vertical: room),
             child: Wrap(
               spacing: 6,

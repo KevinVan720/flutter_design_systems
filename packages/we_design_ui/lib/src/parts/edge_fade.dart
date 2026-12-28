@@ -74,6 +74,8 @@ class _FadeBox extends RenderProxyBox {
 
   double _left, _right;
 
+  final _clip = LayerHandle<ClipRectLayer>();
+
   bool get _fades => _left > 0 || _right > 0;
 
   void fade(double left, double right) {
@@ -113,6 +115,30 @@ class _FadeBox extends RenderProxyBox {
       ).createShader(Offset.zero & size)
       ..maskRect = offset & size
       ..blendMode = BlendMode.dstIn;
-    context.pushLayer(mask, super.paint, offset);
+    // Where the row goes on, nothing of it shows past the edge. Elsewhere a line
+    // round what has the focus may.
+    final edge = Rect.fromLTRB(
+      _left > 0 ? 0 : -reach,
+      -reach,
+      size.width + (_right > 0 ? 0 : reach),
+      size.height + reach,
+    );
+    context.pushLayer(
+      mask,
+      (context, offset) => _clip.layer = context.pushClipRect(
+        needsCompositing,
+        offset,
+        edge,
+        super.paint,
+        oldLayer: _clip.layer,
+      ),
+      offset,
+    );
+  }
+
+  @override
+  void dispose() {
+    _clip.layer = null;
+    super.dispose();
   }
 }

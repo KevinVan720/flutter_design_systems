@@ -79,6 +79,11 @@ class WeFieldButton extends StatelessWidget {
   }
 }
 
+/// The room after a [WeFieldButton] at a field's end, so that its icon ends
+/// where the arrows and the ticks of other rows do. Not exported.
+double weKeySide(BuildContext context) =>
+    weSide - (RawTapTargets.of(context).inputOn() == RawInput.touch ? 12 : 10);
+
 /// The face of a small button in a field, [least] wide and high at least. Not
 /// exported.
 Widget weFieldKey(
@@ -131,6 +136,8 @@ class WeWell extends StatefulWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: weSide, vertical: 8),
     this.nameOver = false,
     this.named = true,
+    this.whole = false,
+    this.firstRow,
     this.lead = 0,
     this.writes = false,
     this.onTap,
@@ -157,6 +164,14 @@ class WeWell extends StatefulWidget {
 
   /// Whether it draws the field's name; else what is in it does.
   final bool named;
+
+  /// Whether what is in it stays on one line, under the name where it has no
+  /// room beside it.
+  final bool whole;
+
+  /// How high the first of its rows is, where it can have several: the name
+  /// stands beside that one.
+  final double? firstRow;
 
   /// How far before its words what is in it begins.
   final double lead;
@@ -224,6 +239,9 @@ class _WeWellState extends State<WeWell> {
                   over: widget.nameOver,
                   top: 8,
                   lead: widget.lead,
+                  whole: widget.whole,
+                  tuck: 4,
+                  firstRow: widget.firstRow,
                   child: widget.child,
                 )
               : widget.child,
@@ -362,7 +380,7 @@ class WeEntry extends StatelessWidget {
               : Row(
                   spacing: 6,
                   children: [
-                    Expanded(child: line),
+                    Flexible(child: IntrinsicWidth(child: line)),
                     suffix!,
                   ],
                 ),

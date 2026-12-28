@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/theme.dart';
 import 'common.dart';
+import 'name_beside.dart';
 import 'row_ground.dart';
 import 'row_place.dart';
 
@@ -210,12 +211,18 @@ bool weNameIsOver(BuildContext context, {bool over = false}) {
 
 /// [child] with the name of its field before it, in a column as wide as every
 /// other field's, or over it, [top] under the edge. [child] begins [lead] before
-/// its words. Not exported.
+/// its words. With [whole] it stays on one line: where it has no room beside the
+/// name it goes under it, [tuck] into its own room over the words. A [child] of
+/// several rows, the first [firstRow] high, has the name beside that one. Not
+/// exported.
 Widget weNamed(
   BuildContext context, {
   bool over = false,
   double top = weSide,
   double lead = 0,
+  bool whole = false,
+  double tuck = 0,
+  double? firstRow,
   required Widget child,
 }) {
   final field = context.dependOnInheritedWidgetOfExactType<_FieldName>();
@@ -239,10 +246,33 @@ Widget weNamed(
             child,
           ],
         )
+      : whole
+      ? WeNameBeside(
+          column: weNameWidth,
+          lead: lead,
+          top: top,
+          tuck: tuck,
+          name: words,
+          value: child,
+        )
       : Row(
+          crossAxisAlignment: firstRow == null
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
           children: [
             SizedBox(width: lead),
-            SizedBox(width: weNameWidth - lead, child: words),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: weNameWidth - lead,
+                maxWidth: weNameWidth - lead,
+                minHeight: firstRow ?? 0,
+              ),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                heightFactor: 1,
+                child: words,
+              ),
+            ),
             Expanded(child: child),
           ],
         );
