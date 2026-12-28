@@ -551,7 +551,12 @@ class _PageState extends State<_Page> {
 
   Widget _layOut(BuildContext context, BoxConstraints box) {
     final margin = _Page.marginOf(context), phone = context.isPhone;
-    final widest = _Page.widestOf(context), colors = context.colors;
+    // A chat on its own is as wide as its talk, its bar's words too.
+    final column = PageColumn.widthOf(context);
+    final widest = column == null
+        ? _Page.widestOf(context)
+        : column - 2 * margin;
+    final colors = context.colors;
     final centred = math.max(
       margin,
       ((box.maxWidth - widest) / 2).floorToDouble(),

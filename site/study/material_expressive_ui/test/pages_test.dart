@@ -7,6 +7,10 @@ void main() => checkPages(
   app: (launch, repository) =>
       StintMaterialExpressive(launch: launch, repository: repository),
   loadFonts: expressiveLoadFonts,
+  switchesUnless: const {
+    '" of the switch moves':
+        'a button of a group grows under a press and its neighbours give way',
+  },
   roles: (width) => {
     'the running time': const (45, {500}),
     'a sum': const (36, {500}),
