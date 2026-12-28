@@ -295,11 +295,8 @@
       "says": "The HyperOS look in dark mode on a 1024 × 768 tablet: a project's talk on black, with its stages and hours on dark cards at the side."
     },
     "phone_dark": {
-      "page": "project&id=guide",
-      "press": [
-        "Running timer"
-      ],
-      "says": "The HyperOS look in dark mode on a 375 × 812 phone: the timer's pill, opened over a project's talk into a black card with Stop."
+      "page": "projects",
+      "says": "The HyperOS look in dark mode on a 375 × 812 phone: projects with coloured signs and bars for their hours on dark cards, over a floating bar."
     },
     "settings_light": {
       "page": "settings",
