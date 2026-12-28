@@ -9,6 +9,7 @@
 
 - Needs ui_core 3.18.0, which has what `ComicTooltip` did by itself: a tooltip that repeats its control's name is heard
   once.
+- The count at the head of a `ComicBoard`'s column ends where its cards do. It stood 4 further out.
 - A mouse lays nothing under a name of a `ComicTabBar`, a `ComicSegmentedButton`, a `ComicNavigationBar` or a
   `ComicNavigationRail`. A press and the keyboard's focus show as before.
 

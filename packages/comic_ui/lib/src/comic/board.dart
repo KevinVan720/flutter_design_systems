@@ -302,10 +302,13 @@ class _Column extends StatelessWidget {
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 56),
                   child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
+                    // The count ends where the cards do, a key's sign further out.
+                    padding: EdgeInsetsDirectional.fromSTEB(
                       ComicSpace.near,
                       ComicSpace.close,
-                      ComicSpace.close,
+                      column.trailing == null
+                          ? ComicSpace.near
+                          : ComicSpace.close,
                       ComicSpace.close,
                     ),
                     child: Row(
