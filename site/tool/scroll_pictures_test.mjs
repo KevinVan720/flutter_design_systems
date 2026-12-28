@@ -42,8 +42,8 @@ const WINDOWS = {
 // here draw outlines that are no round box (a hand-drawn line, a key's side walls): lower a limit once one draws fewer.
 const MOST = {
   appliance: [1, 3],
-  pixel_art: [7, 11],
-  sketch: [40, 140],
+  // Its scroll bar, which is drawn by hand.
+  sketch: [1, 2],
   studio: [16, 13],
 };
 const LOAD_MS = 90000;

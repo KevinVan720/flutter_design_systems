@@ -25,6 +25,8 @@
 - A small default `RetroDesktopButton` is as high as a plain one beside it. It was 2 higher.
 - In dark mode an empty radio, and in the chisel appearance an empty `RetroDesktopCheckbox`, has a clear edge. On a page
   it could hardly be told from what it stood on.
+- A `RetroDesktopSegmentedButton` stays in one row on a small phone: where equal segments would break a name, each is as
+  wide as its own. They went under each other.
 
 ## 5.7.0
 

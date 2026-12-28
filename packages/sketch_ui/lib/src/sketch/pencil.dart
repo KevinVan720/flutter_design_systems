@@ -15,7 +15,8 @@ library;
 
 import 'dart:collection';
 import 'dart:math' as math;
-import 'dart:ui' as ui show ImageFilter;
+import 'dart:typed_data';
+import 'dart:ui' as ui show ImageFilter, VertexMode, Vertices;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -23,7 +24,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'effects.dart';
 
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show internal, listEquals;
 
 import 'pen.dart';
 import 'shadow.dart';
@@ -81,6 +82,14 @@ T _cached<T extends Object>(Object key, T Function() draw) {
   if (_drawnPaths.length > 1024) _drawnPaths.remove(_drawnPaths.keys.first);
   return made;
 }
+
+// The points the strokes of a path go through, and those round a fill, by the
+// path: [SketchPencil.ink] and [SketchPencil.paper] draw from them.
+final Expando<List<List<Offset>>> _strokesOf = Expando();
+final Expando<List<Offset>> _edgeOf = Expando();
+
+// What was last laid of strokes or of an edge, by their points.
+final Expando<_Mesh> _laidOf = Expando();
 
 /// The pencil's strokes as paths, each from a seed.
 ///
@@ -142,11 +151,13 @@ abstract final class SketchPencil {
       path
         ..moveTo(s.dx, s.dy)
         ..cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, e.dx, e.dy);
+      (_strokesOf[path] ??= []).add(_along(s, c1, c2, e));
       // The same bow from a to b without the run past them: the edge a fill
       // follows.
       if (through != null) {
         opens ? through.moveTo(a.dx, a.dy) : through.lineTo(a.dx, a.dy);
         through.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, b.dx, b.dy);
+        (_edgeOf[through] ??= []).addAll(_along(a, c1, c2, b));
       }
       return;
     }
@@ -174,11 +185,13 @@ abstract final class SketchPencil {
     );
     r._s = after;
     path.addPath(line, Offset.zero);
+    (_strokesOf[path] ??= []).addAll(_strokesOf[line]!);
     if (through != null) {
       opens
           ? through.moveTo(points.first.dx, points.first.dy)
           : through.lineTo(points.first.dx, points.first.dy);
       _smoothOnto(through, points);
+      (_edgeOf[through] ??= []).addAll(_dense(points));
     }
   }
 
@@ -249,7 +262,18 @@ abstract final class SketchPencil {
       ...points,
       if (o2 != 0) e + n * off(length),
     ];
-    return (_smooth(line), points, r._s);
+    final path = _smooth(line);
+    // Where the hand stops short of an end it swings past it and goes back over
+    // the line: what is seen runs from the one furthest point to the other.
+    final drawn = _dense(line);
+    var first = 0, last = 0;
+    double along(int i) => drawn[i].dx * u.dx + drawn[i].dy * u.dy;
+    for (var i = 1; i < drawn.length; i++) {
+      if (along(i) < along(first)) first = i;
+      if (along(i) > along(last)) last = i;
+    }
+    _strokesOf[path] = [drawn.sublist(first, last + 1)];
+    return (path, points, r._s);
   }
 
   /// A circle drawn by hand round [oval]: one stroke from a point picked by
@@ -354,7 +378,7 @@ abstract final class SketchPencil {
       final rx = oval.width / 2 - shrink;
       final ry = oval.height / 2 - shrink;
       final count = math.max(16, (math.pi * (rx + ry) / 4).ceil());
-      return _smoothClosed([
+      final points = <Offset>[
         for (var k = 0; k < count; k++)
           () {
             final angle = 2 * math.pi * k / count;
@@ -367,7 +391,10 @@ abstract final class SketchPencil {
                   math.sin(angle) * (ry + grow),
                 );
           }(),
-      ]);
+      ];
+      final edge = _smoothClosed(points);
+      _edgeOf[edge] = _dense([...points, points.first]);
+      return edge;
     });
   }
 
@@ -394,7 +421,10 @@ abstract final class SketchPencil {
       corners,
       bowing,
     ), () => _box(seed, rect, wobble, overshoot, corners ?? seed, bowing));
-    fill?.addPath(edge, Offset.zero);
+    if (fill != null) {
+      fill.addPath(edge, Offset.zero);
+      _edgeOf[fill] = _edgeOf[edge];
+    }
     return line;
   }
 
@@ -510,7 +540,10 @@ abstract final class SketchPencil {
       over,
       bowing,
     ), () => _loop(seed, shape, wobble, over, bowing));
-    fill?.addPath(edge, Offset.zero);
+    if (fill != null) {
+      fill.addPath(edge, Offset.zero);
+      _edgeOf[fill] = _edgeOf[edge];
+    }
     return line;
   }
 
@@ -556,6 +589,7 @@ abstract final class SketchPencil {
           : points[i] + d / length * o + bows[i];
     }
     final fill = _smoothClosed(points);
+    _edgeOf[fill] = _dense([...points, points.first]);
     final k = (r.next() * n).floor();
     final turned = [...points.sublist(k), ...points.sublist(0, k)];
     final extra = over <= 0
@@ -686,10 +720,17 @@ abstract final class SketchPencil {
       if (points.length < 3) continue;
       if (!metric.isClosed) {
         line.addPath(_smooth(points), Offset.zero);
+        (_strokesOf[line] ??= []).add(points);
         fill?.addPath(_smooth(points)..close(), Offset.zero);
         continue;
       }
-      fill?.addPath(_smoothClosed(points), Offset.zero);
+      if (fill != null) {
+        fill.addPath(_smoothClosed(points), Offset.zero);
+        // Two edges are no fan.
+        _edgeOf[fill] = _edgeOf[fill] == null && line.computeMetrics().isEmpty
+            ? _dense([...points, points.first])
+            : null;
+      }
       final k = (r.next() * points.length).floor();
       final turned = [...points.sublist(k), ...points.sublist(0, k)];
       final extra = over <= 0 ? 0 : math.max(1, (points.length * over).round());
@@ -704,6 +745,7 @@ abstract final class SketchPencil {
       }
       if (extra == 0) turned.add(turned.first);
       line.addPath(_smooth(turned), Offset.zero);
+      (_strokesOf[line] ??= []).add(turned);
     }
     return line;
   }
@@ -848,7 +890,309 @@ abstract final class SketchPencil {
       final c2 = p2 - (p3 - p1) / 6;
       path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p2.dx, p2.dy);
     }
+    _strokesOf[path] = [p];
     return path;
+  }
+
+  // Points along a cubic.
+  static List<Offset> _along(Offset a, Offset c1, Offset c2, Offset b) => [
+    for (var k = 0; k <= 8; k++) _at(a, c1, c2, b, k / 8),
+  ];
+
+  static Offset _at(Offset a, Offset c1, Offset c2, Offset b, double t) {
+    final s = 1 - t;
+    return a * (s * s * s) +
+        c1 * (3 * s * s * t) +
+        c2 * (3 * s * t * t) +
+        b * (t * t * t);
+  }
+
+  // Points on the smooth line through [p], so near each other that straight
+  // pieces between them stay within a tenth of a pixel of it.
+  static List<Offset> _dense(List<Offset> p) {
+    final out = [p.first];
+    for (var i = 0; i < p.length - 1; i++) {
+      final p0 = p[math.max(0, i - 1)];
+      final p1 = p[i];
+      final p2 = p[i + 1];
+      final p3 = p[math.min(p.length - 1, i + 2)];
+      final c1 = p1 + (p2 - p0) / 6;
+      final c2 = p2 - (p3 - p1) / 6;
+      final chord = p2 - p1;
+      final bend =
+          (c1 - p1 - chord / 3).distance + (p2 - c2 - chord / 3).distance;
+      final pieces = math.sqrt(bend / 0.13).ceil().clamp(1, 12);
+      for (var k = 1; k <= pieces; k++) {
+        out.add(_at(p1, c1, c2, p2, k / pieces));
+      }
+    }
+    return out;
+  }
+
+  /// Draws [line], one of the pencil's own, with [pen]; with [dash] in dashes so
+  /// long and so far apart. [crosses] is false where none of its strokes meets
+  /// itself or another.
+  ///
+  /// A browser's engine without WebAssembly works out a line of many curves as a
+  /// picture, anew for every place a scroll takes it to. A solid one is laid as a
+  /// band of triangles instead, which the graphics card draws; where a fainter
+  /// one crosses itself the crossing would show, and it stays a path.
+  @internal
+  static void ink(
+    Canvas canvas,
+    Path line,
+    Paint pen, {
+    (double long, double apart)? dash,
+    bool crosses = true,
+  }) {
+    final strokes = switch ((_strokesOf[line], _edgeOf[line])) {
+      (final strokes?, _) => strokes,
+      (_, final edge?) => [
+        [...edge, edge.first],
+      ],
+      _ => null,
+    };
+    // The four of a box cross at its corners alone.
+    final shows =
+        pen.color.a < 1 &&
+        crosses &&
+        (strokes?.length != 4 || pen.color.a < .75);
+    if (strokes == null || shows || pen.shader != null) {
+      canvas.drawPath(
+        dash == null ? line : SketchPen.dashPath(line, [dash.$1, dash.$2]),
+        pen,
+      );
+      return;
+    }
+    final width = pen.strokeWidth, soft = _Mesh.pixel;
+    var mesh = _laidOf[strokes];
+    if (mesh == null || !mesh.isOf(pen.color, soft, width)) {
+      mesh = _Mesh(pen.color, soft, width);
+      for (final stroke in strokes) {
+        final points = _dense(stroke);
+        if (dash == null) {
+          mesh.stroke(points);
+        } else {
+          _dashes(points, dash).forEach(mesh.stroke);
+        }
+      }
+      _laidOf[strokes] = mesh;
+    }
+    mesh.fits ? mesh.paint(canvas) : canvas.drawPath(line, pen);
+  }
+
+  static List<List<Offset>> _dashes(List<Offset> line, (double, double) dash) {
+    final (long, apart) = dash;
+    final out = <List<Offset>>[];
+    var drawn = true, left = long;
+    var piece = [line.first];
+    for (var i = 1; i < line.length; i++) {
+      var from = line[i - 1];
+      final to = line[i];
+      while ((to - from).distance > left) {
+        from += (to - from) / (to - from).distance * left;
+        if (drawn) out.add([...piece, from]);
+        piece = [from];
+        drawn = !drawn;
+        left = drawn ? long : apart;
+      }
+      left -= (to - from).distance;
+      piece.add(to);
+    }
+    if (drawn && piece.length > 1) out.add(piece);
+    return out;
+  }
+
+  /// Fills [edge], the closed edge of one of the pencil's boxes or loops, with
+  /// [color], as [ink] draws a line.
+  @internal
+  static void paper(Canvas canvas, Path edge, Color color) {
+    final round = _edgeOf[edge], soft = _Mesh.pixel;
+    var mesh = round == null ? null : _laidOf[round];
+    if (round != null && (mesh == null || !mesh.isOf(color, soft, 0))) {
+      mesh = _Mesh(color, soft, 0);
+      _laidOf[round] = mesh = mesh.fill(round) ? mesh : null;
+    }
+    mesh == null
+        ? canvas.drawPath(edge, Paint()..color = color)
+        : mesh.paint(canvas);
+  }
+}
+
+// Triangles in one colour that fade over a pixel at their edges.
+class _Mesh {
+  _Mesh(this.color, this.soft, this.width)
+    : _full = color.toARGB32(),
+      _none = color.withValues(alpha: 0).toARGB32();
+
+  final Color color;
+
+  // How wide an edge fades, and a line's width.
+  final double soft, width;
+
+  final int _full, _none;
+  final _places = <double>[];
+  final _colors = <int>[];
+  final _corners = <int>[];
+
+  late final _laid = (
+    places: Float32List.fromList(_places),
+    colors: Int32List.fromList(_colors),
+    corners: Uint16List.fromList(_corners),
+  );
+
+  // One of the screen's pixels.
+  static double get pixel {
+    final views = WidgetsBinding.instance.platformDispatcher.views;
+    return views.isEmpty ? 1 : 1 / views.first.devicePixelRatio;
+  }
+
+  bool isOf(Color color, double soft, double width) =>
+      this.color == color && this.soft == soft && this.width == width;
+
+  // Whether its triangles can be numbered.
+  bool get fits => _colors.length <= 0xFFFF;
+
+  int _add(Offset at, int color) {
+    _places
+      ..add(at.dx)
+      ..add(at.dy);
+    _colors.add(color);
+    return _colors.length - 1;
+  }
+
+  // A band along [points] with round ends.
+  void stroke(List<Offset> points) {
+    // Points on top of each other give the band no direction.
+    final line = [points.first];
+    for (final at in points.skip(1)) {
+      if ((at - line.last).distance > .4) line.add(at);
+    }
+    if (line.length > 1) line.last = points.last;
+    final n = line.length;
+    if (n < 2) return;
+    final half = width / 2;
+    Offset toward(int i) {
+      final d = line[math.min(i + 1, n - 1)] - line[math.max(i - 1, 0)];
+      return d.distance == 0 ? const Offset(1, 0) : d / d.distance;
+    }
+
+    var begun = false;
+    void cut(Offset at, Offset along, double half) {
+      final across = Offset(-along.dy, along.dx);
+      final inner = across * math.max(0, half - soft / 2);
+      final outer = across * (half + soft / 2);
+      final share = math.min(1.0, 2 * half / soft);
+      final ink = share == 1
+          ? _full
+          : color.withValues(alpha: color.a * share).toARGB32();
+      final first = _add(at - outer, _none);
+      _add(at - inner, ink);
+      _add(at + inner, ink);
+      _add(at + outer, _none);
+      if (begun) {
+        for (var k = 0; k < 3; k++) {
+          final a = first - 4 + k, b = first + k;
+          _corners.addAll([a, a + 1, b, a + 1, b + 1, b]);
+        }
+      }
+      begun = true;
+    }
+
+    // How far out a round end is cut, a share of its half.
+    const out = [1.0, .9, .7, .4];
+    final start = toward(0), end = toward(n - 1);
+    for (final by in out) {
+      cut(
+        line.first - start * (half * by),
+        start,
+        half * math.sqrt(1 - by * by),
+      );
+    }
+    for (var i = 0; i < n; i++) {
+      cut(line[i], toward(i), half);
+    }
+    for (final by in out.reversed) {
+      cut(line.last + end * (half * by), end, half * math.sqrt(1 - by * by));
+    }
+  }
+
+  // The inside of the closed line [round], clockwise. False where not all of it
+  // is in sight of its middle, as a horseshoe's isn't.
+  bool fill(List<Offset> edge) {
+    final middle = edge.reduce((a, b) => a + b) / edge.length.toDouble();
+    // How far [b] lies back from [a] on the way round.
+    double back(Offset a, Offset b) {
+      final from = a - middle, to = b - middle;
+      return (from.dy * to.dx - from.dx * to.dy) / math.max(1, from.distance);
+    }
+
+    // A corner goes back on itself as far as a hand is off there. Two triangles
+    // on one place would show in a wash.
+    // It begins over the middle, where no corner is.
+    var top = 0;
+    for (var i = 1; i < edge.length; i++) {
+      double beside(int i) => edge[i].dy > middle.dy
+          ? double.infinity
+          : (edge[i].dx - middle.dx).abs();
+      if (beside(i) < beside(top)) top = i;
+    }
+    final way = [edge[top]];
+    for (final at in edge.skip(top + 1).followedBy(edge.take(top))) {
+      final by = back(way.last, at);
+      if (by > 4) return false;
+      if (by < 0) way.add(at);
+    }
+    while (way.length > 3 && back(way.last, way.first) >= 0) {
+      way.removeLast();
+    }
+    final n = way.length;
+    if (n < 3) return false;
+    final round = <(Offset inside, Offset outside)>[];
+    for (var i = 0; i < n; i++) {
+      final along = way[(i + 1) % n] - way[(i - 1 + n) % n];
+      final inward = Offset(-along.dy, along.dx) / along.distance * (soft / 2);
+      final (inside, outside) = (way[i] + inward, way[i] - inward);
+      if (round.isEmpty ||
+          (back(round.last.$1, inside) < 0 &&
+              back(round.last.$2, outside) < 0)) {
+        round.add((inside, outside));
+      }
+    }
+    while (round.length > 3 &&
+        (back(round.last.$1, round.first.$1) >= 0 ||
+            back(round.last.$2, round.first.$2) >= 0)) {
+      round.removeLast();
+    }
+    final center = _add(middle, _full);
+    for (final (i, (inside, outside)) in round.indexed) {
+      final at = _add(inside, _full);
+      _add(outside, _none);
+      final next = i == round.length - 1 ? center + 1 : at + 2;
+      _corners
+        ..addAll([center, at, next])
+        ..addAll([at, at + 1, next, at + 1, next + 1, next]);
+    }
+    return true;
+  }
+
+  void paint(Canvas canvas) {
+    final (:places, :colors, :corners) = _laid;
+    final vertices = ui.Vertices.raw(
+      ui.VertexMode.triangles,
+      places,
+      colors: colors,
+      indices: corners,
+    );
+    // The triangles bring their colour; the paint names it for who looks on.
+    canvas.drawVertices(
+      vertices,
+      BlendMode.dst,
+      Paint()
+        ..color = color.withValues(alpha: 1)
+        ..strokeWidth = width,
+    );
+    vertices.dispose();
   }
 }
 
@@ -1251,9 +1595,10 @@ class SketchDecorationPainter extends CustomPainter {
     // filled to the line itself: an offset fill would show the paper in a
     // sliver between them.
     void paper(Color color) => outline != null
-        ? canvas.drawPath(outline, Paint()..color = color)
+        ? SketchPencil.paper(canvas, outline, color)
         : circle
-        ? canvas.drawPath(
+        ? SketchPencil.paper(
+            canvas,
             lined && color == edge
                 ? SketchPencil.circle(
                     seed,
@@ -1262,9 +1607,9 @@ class SketchDecorationPainter extends CustomPainter {
                     overlap: 0.1,
                   )
                 : SketchPencil.disc(seed, rect, wobble: roundWobble),
-            Paint()..color = color,
+            color,
           )
-        : canvas.drawPath(handPaper(), Paint()..color = color);
+        : SketchPencil.paper(canvas, handPaper(), color);
     final fill = decoration.fill;
     if (fill != null && fill.a > 0) paper(fill);
     final wash = decoration.overlay;
@@ -1705,9 +2050,12 @@ class _RulePainter extends CustomPainter {
     final low = across ? bounds.top : bounds.left;
     final high = across ? bounds.bottom : bounds.right;
     final shift = outer ? math.min(0.0, at - high) : math.max(0.0, at - low);
+    canvas
+      ..save()
+      ..translate(across ? 0 : shift, across ? shift : 0);
     pen.draw(
       canvas,
-      shift == 0 ? p : p.shift(across ? Offset(0, shift) : Offset(shift, 0)),
+      p,
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
@@ -1715,6 +2063,7 @@ class _RulePainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
       seed: seed,
     );
+    canvas.restore();
   }
 
   @override

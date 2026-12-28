@@ -788,7 +788,8 @@ class _PixelKit extends StudioKit {
     unit: unit,
     controller: controller,
     value: value,
-    lines: lines > 1 || (wraps && context.isPhone) ? math.max(2, lines) : 1,
+    lines: lines,
+    most: lines > 1 || (wraps && context.isPhone) ? lines + 4 : 1,
     autofocus: autofocus,
     onChanged: onChanged,
   );
@@ -1621,6 +1622,7 @@ class _Field extends StatefulWidget {
     required this.controller,
     required this.value,
     required this.lines,
+    required this.most,
     required this.autofocus,
     required this.onChanged,
   });
@@ -1628,7 +1630,7 @@ class _Field extends StatefulWidget {
   final String label;
   final String? hint, error, unit, value;
   final TextEditingController? controller;
-  final int lines;
+  final int lines, most;
   final bool autofocus;
   final ValueChanged<String> onChanged;
 
@@ -1656,7 +1658,7 @@ class _FieldState extends State<_Field> {
     keyboardType: widget.unit == null ? null : TextInputType.number,
     controller: widget.controller ?? own,
     minLines: widget.lines,
-    maxLines: widget.lines == 1 ? 1 : widget.lines + 4,
+    maxLines: widget.most,
     autofocus: widget.autofocus,
     onChanged: widget.onChanged,
   );

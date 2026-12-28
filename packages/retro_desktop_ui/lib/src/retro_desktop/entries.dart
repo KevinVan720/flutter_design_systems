@@ -2984,19 +2984,29 @@ class _ChoiceState<T> extends State<_ChoiceGroup<T>> {
     );
     final share =
         (constraints.maxWidth - (count + 1) * rim) / math.max(1, count);
-    final vertical =
-        constraints.hasBoundedWidth &&
-        widget.options.any((option) {
-          final words = TextPainter(
-            text: TextSpan(text: option.label, style: labelStyle),
-            textDirection: Directionality.of(context),
-            textScaler: MediaQuery.textScalerOf(context),
-            maxLines: 1,
-          )..layout();
-          final width = words.width + 26 + (option.icon == null ? 0 : 22);
-          words.dispose();
-          return width > share;
-        });
+    // What each cell's words need, and its glyph.
+    final needs = [
+      for (final option in widget.options)
+        TextPainter.computeWidth(
+              text: TextSpan(text: option.label, style: labelStyle),
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+              maxLines: 1,
+            ) +
+            (option.icon == null ? 0 : 22),
+    ];
+    // Whether they fit the row with [room] round each, no two of one width.
+    bool fits(double room) =>
+        needs.fold<double>(0, (sum, need) => sum + need + room) <=
+        constraints.maxWidth - (count + 1) * rim;
+    final even =
+        !constraints.hasBoundedWidth ||
+        needs.every((need) => need + 26 <= share);
+    // Where equal cells would break a word, each is as wide as its own; under
+    // each other they stand only where that has no room either.
+    final close = !even && !fits(26);
+    final vertical = close && !fits(14);
+    final beside = close ? 14 : 26;
     // A row of segments shows a button's face height, as every control that
     // stands in a row with buttons does (Platinum's frame round its cells,
     // Chisel's cells whole buttons), in a reach of its own: one top and one
@@ -3072,7 +3082,9 @@ class _ChoiceState<T> extends State<_ChoiceGroup<T>> {
                         // the middle: room of the cell's own above and below
                         // them left less than their line and cut its tails.
                         padding: EdgeInsets.symmetric(
-                          horizontal: RetroDesktopSpacing.s12,
+                          horizontal: close && !vertical
+                              ? RetroDesktopSpacing.s6
+                              : RetroDesktopSpacing.s12,
                           vertical: vertical ? RetroDesktopSpacing.s8 : 0,
                         ),
                         gradient: LinearGradient(
@@ -3149,7 +3161,12 @@ class _ChoiceState<T> extends State<_ChoiceGroup<T>> {
     final items = <Widget>[
       for (var i = 0; i < count; i++) ...[
         if (i > 0 && rim > 0) divider,
-        vertical ? parts[i] : Expanded(child: parts[i]),
+        vertical
+            ? parts[i]
+            : Expanded(
+                flex: even ? 1 : (100 * (needs[i] + beside)).round(),
+                child: parts[i],
+              ),
       ],
     ];
     final contents = vertical

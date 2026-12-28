@@ -6,6 +6,7 @@ import 'package:sketch_ui/sketch_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'support/host.dart';
+import 'support/laid.dart';
 
 const _blue = Color(0xFF2040C0);
 const _green = Color(0xFF1A7F37);
@@ -138,9 +139,9 @@ void main() {
     );
     expect(
       upload,
-      paints..path(color: _colors(tester, upload).danger, strokeWidth: 2),
+      paints..something(laid(color: _colors(tester, upload).danger, width: 2)),
     );
-    expect(upload, isNot(paints..path(color: _blue)));
+    expect(upload, isNot(paints..something(laid(color: _blue))));
     await pumpSketch(
       tester,
       SketchFileUpload(
@@ -151,6 +152,6 @@ void main() {
         style: _stated,
       ),
     );
-    expect(upload, paints..path(color: _green, strokeWidth: 2));
+    expect(upload, paints..something(laid(color: _green, width: 2)));
   });
 }

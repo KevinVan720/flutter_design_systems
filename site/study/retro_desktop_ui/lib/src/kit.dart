@@ -748,14 +748,24 @@ class _DeskKit extends StudioKit {
     bool wraps = false,
     bool autofocus = false,
     required ValueChanged<String> onChanged,
-  }) => lines > 1 || (wraps && context.inHand)
+  }) => wraps && lines == 1 && context.inHand
+      ? _Wrapping(
+          label: label,
+          hint: hint,
+          error: error,
+          controller: controller,
+          value: value,
+          autofocus: autofocus,
+          onChanged: onChanged,
+        )
+      : lines > 1
       ? RetroDesktopTextArea(
           labelText: label,
           hintText: hint,
           errorText: error,
           controller: controller,
           initialValue: value,
-          lines: math.max(2, lines),
+          lines: lines,
           autofocus: autofocus,
           onChanged: onChanged,
         )
@@ -1485,6 +1495,76 @@ class _DeskKit extends StudioKit {
       context,
       builder: (_) =>
           _Viewer(c: c, files: files, start: first, onRemove: onRemove),
+    );
+  }
+}
+
+/// A field for a few words, as high as they need: a second line opens as they
+/// come to it.
+class _Wrapping extends StatefulWidget {
+  const _Wrapping({
+    required this.label,
+    required this.hint,
+    required this.error,
+    required this.controller,
+    required this.value,
+    required this.autofocus,
+    required this.onChanged,
+  });
+
+  final String label;
+  final String? hint, error, value;
+  final TextEditingController? controller;
+  final bool autofocus;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_Wrapping> createState() => _WrappingState();
+}
+
+class _WrappingState extends State<_Wrapping> {
+  late final own = widget.controller == null
+      ? TextEditingController(text: widget.value)
+      : null;
+
+  @override
+  void dispose() {
+    own?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = widget.controller ?? own!;
+    return LayoutBuilder(
+      builder: (context, box) => ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          // The box's rim and padding, and the caret after the last letter.
+          final words = TextPainter(
+            text: TextSpan(
+              text: controller.text,
+              style: context.retroDesktopTheme.textTheme.body,
+            ),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+          )..layout(maxWidth: math.max(0, box.maxWidth - 24));
+          final lines = words.computeLineMetrics().length.clamp(1, 4);
+          words.dispose();
+          return RetroDesktopTextField(
+            labelText: widget.label,
+            hintText: widget.hint,
+            errorText: widget.error,
+            controller: controller,
+            lines: lines,
+            // A title has no line breaks of its own.
+            keyboardType: TextInputType.text,
+            textInputAction: TextInputAction.done,
+            autofocus: widget.autofocus,
+            onChanged: widget.onChanged,
+          );
+        },
+      ),
     );
   }
 }

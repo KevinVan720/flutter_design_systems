@@ -136,6 +136,23 @@ void main() {
     }
   });
 
+  testWidgets('names that need more have the same room round each', (
+    tester,
+  ) async {
+    final selected = ValueNotifier(0);
+    addTearDown(selected.dispose);
+    const names = ['To do', 'In work', 'Needs you', 'Done'];
+    await show(tester, names, selected, width: 336);
+    final unit = PixelGrid.of(tester.element(find.byType(PixelTabBar))).unit;
+    final rooms = [
+      for (final name in names)
+        tabOf(tester, name).width - tester.getSize(find.text(name)).width,
+    ];
+    for (final room in rooms) {
+      expect(room, closeTo(rooms.first, 2 * unit + 1e-3));
+    }
+  });
+
   for (final direction in TextDirection.values) {
     for (final width in const [390.0, 391.0, 820.0, 821.0, 1440.0]) {
       testWidgets('tabs stand on whole art pixels, one apart, $width wide, '
