@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import 'package:pixel_art_ui/pixel_art_parts.dart' show debugPixelDisposeTiles;
+import 'package:ui_core_test/text_actions.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   if (!kIsWeb) {
@@ -22,5 +23,6 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   }
   // Pixel keeps its dither tiles between frames; a test lets them go.
   tearDown(debugPixelDisposeTiles);
+  answerTextActions();
   await testMain();
 }
