@@ -411,9 +411,6 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
   ) {
     final t = context.ledgerTheme;
     final enabled = widget.enabled;
-    final words = widget.prefix == null
-        ? LedgerTextField.textStyleOf(t)
-        : LedgerTextField.sumOf(t);
     final so = LedgerStyleOf(
       [widget.style, t.components.textField],
       {
@@ -424,12 +421,18 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
     );
     final ink =
         so.foregroundColor ?? (enabled ? t.textPrimary : t.textTertiary);
+    final words = so.textStyleIn(
+      widget.prefix == null
+          ? LedgerTextField.textStyleOf(t)
+          : LedgerTextField.sumOf(t),
+      ink,
+    );
     final oneLine = widget.maxLines == 1 || widget.obscureText;
     return RawTextField(
       controller: _controller,
       focusNode: _focus,
       // What Material's field laid under the look's words, the words winning.
-      style: _materialBody.merge(so.textStyleIn(words, ink)),
+      style: _materialBody.merge(words),
       cursorColor: t.textPrimary,
       cursorWidth: 1.5,
       enabled: enabled,

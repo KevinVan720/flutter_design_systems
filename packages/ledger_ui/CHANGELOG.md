@@ -4,6 +4,8 @@
 
 - A toast is as wide as its words and its action need, up to 380, and stands in the middle of the page's foot. It was
   always 380 wide, at the end, and on a tablet as wide as the page. On a phone it still is.
+- The hint of a `LedgerTextField` and a `LedgerTextArea`, and the lines ruled in the second, follow the `textStyle` you
+  give the field. Only the typed words did.
 - The words of a `LedgerMultiSelect` with nothing in it stand on the line, as in a `LedgerTextField`. They hung close
   under the label.
 - A toast's action has the size of its words (`LedgerThemeData.toastAction`: 15, semibold). It stood in small typewriter
