@@ -427,6 +427,31 @@ void main() {
         ),
         (-12, 8),
       );
+      // Inside the card's frame, whose lines stay whole.
+      expect(
+        await cut(
+          DecoratedBox(
+            decoration: BoxDecoration(border: Border.all(width: 3)),
+            child: Padding(padding: const EdgeInsets.all(16), child: row),
+          ),
+        ),
+        (-13, 13),
+      );
+      expect(
+        await cut(
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: ShapeDecoration(
+              shape: RoundedRectangleBorder(
+                side: const BorderSide(width: 2),
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: row,
+          ),
+        ),
+        (-16, 16),
+      );
       expect(
         await cut(
           ListView(

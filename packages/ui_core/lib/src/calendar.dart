@@ -614,15 +614,26 @@ class _RenderRunsOut extends RenderProxyBox {
     );
   }
 
-  // The nearest padding on each side, where the row reaches up to it.
+  // The nearest padding on each side, where the row reaches up to it, less the
+  // lines of a decoration round it: a frame stays whole.
   (double, double) _padding() {
     double? left, right;
+    var outer = 0.0;
     RenderObject inner = this;
-    for (
-      var box = parent;
-      box != null && (left == null || right == null);
-      inner = box, box = box.parent
-    ) {
+    for (var box = parent; box != null; inner = box, box = box.parent) {
+      if (left != null && right != null) {
+        if (box is! RenderBox) continue;
+        if ((box.size.width - outer).abs() > 0.5) break;
+        if (box case RenderDecoratedBox(
+          :final decoration,
+          :final configuration,
+        )) {
+          final lines = decoration.padding.resolve(configuration.textDirection);
+          left = math.max(0, left - lines.left);
+          right = math.max(0, right - lines.right);
+        }
+        continue;
+      }
       final (padding, width) = switch (box) {
         RenderPadding(:final child?) => (
           box.padding.resolve(box.textDirection),
@@ -634,6 +645,7 @@ class _RenderRunsOut extends RenderProxyBox {
         _ => (EdgeInsets.zero, 0.0),
       };
       if (padding.horizontal == 0) continue;
+      outer = width + padding.horizontal;
       final row = MatrixUtils.transformRect(
         getTransformTo(inner),
         Offset.zero & size,
