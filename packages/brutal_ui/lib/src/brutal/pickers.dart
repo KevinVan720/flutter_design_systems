@@ -16,6 +16,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'shared/field_frame.dart';
 import 'shared/keyed_row.dart';
+import 'shared/named_ranges.dart';
 import 'shared/pointer_rule.dart';
 import 'shared/state_rule.dart';
 import 'surface.dart';
@@ -23,6 +24,8 @@ import 'theme.dart';
 import 'shared/slot.dart';
 
 import 'shared/glyph_slot.dart';
+
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -299,6 +302,7 @@ class BrutalCalendar extends StatefulWidget {
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
+       namedRanges = const [],
        onRangeChanged = null,
        months = 1,
        _range = false;
@@ -313,6 +317,7 @@ class BrutalCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.months = 1,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   }) : selectedDate = null,
@@ -346,6 +351,11 @@ class BrutalCalendar extends StatefulWidget {
   /// How many months stand side by side.
   final int months;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// {@macro design.autofocus}
   final bool autofocus;
 
@@ -370,6 +380,11 @@ class BrutalCalendar extends StatefulWidget {
       ..add(DiagnosticsProperty<DateTime>('selectedDate', selectedDate))
       ..add(
         DiagnosticsProperty<BrutalDateRange>('selectedRange', selectedRange),
+      )
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
       )
       ..add(FlagProperty('range', value: _range, ifTrue: 'range'));
   }
@@ -424,6 +439,12 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
     super.dispose();
   }
 
+  // The place of [month] among those that show.
+  int _placeOf(DateTime month) {
+    final first = _controller.month;
+    return (month.year - first.year) * 12 + month.month - first.month;
+  }
+
   void _changed(DateTime day) {
     if (!widget._range) {
       widget.onDateChanged?.call(day);
@@ -436,7 +457,18 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => widget.namedRanges.isEmpty
+      ? _months(context)
+      : BrutalNamedRanges(
+          controller: _controller,
+          ranges: widget.namedRanges,
+          months: widget.months,
+          width: widget.months * 300,
+          onChanged: (range) => _changed(range.end!),
+          calendar: _months(context),
+        );
+
+  Widget _months(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
@@ -506,49 +538,58 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
             // The header is a row of the day grid: each way a day's column
             // wide, the month's name over the five between, on the grid's
             // rules.
-            headerBuilder: (context, header) => IntrinsicHeight(
-              // Every cell the row's height (the arrows' tap target's, where
-              // it is taller than a cell), so its rules meet the table's.
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: turn(
-                      RawGlyph.chevronStart,
-                      words.previousMonthTooltip,
-                      header.previous,
-                    ),
-                  ),
-                  Expanded(
-                    flex: 5,
-                    child: _Cell(
-                      height: dayHeight + w,
-                      grows: true,
-                      rule: rule,
-                      width: w,
-                      child: RawCapCenter(
-                        capHeightFactor: BrutalTheme.of(context)
-                            .capHeightFactor,
-                        // At large text a long month takes a second line
-                        // rather than lose its year.
-                        child: Text(
-                          header.label,
-                          textAlign: TextAlign.center,
-                          style: t.label,
+            headerBuilder: (context, header) {
+              final place = _placeOf(header.month);
+              // Months side by side share a pair of arrows: back over the
+              // first, on over the last. A name has the cells between.
+              final back = place == 0;
+              final on = place == widget.months - 1;
+              return IntrinsicHeight(
+                // Every cell the row's height (the arrows' tap target's, where
+                // it is taller than a cell), so its rules meet the table's.
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (back)
+                      Expanded(
+                        child: turn(
+                          RawGlyph.chevronStart,
+                          words.previousMonthTooltip,
+                          header.previous,
+                        ),
+                      ),
+                    Expanded(
+                      flex: 7 - (back ? 1 : 0) - (on ? 1 : 0),
+                      child: _Cell(
+                        height: dayHeight + w,
+                        grows: true,
+                        rule: rule,
+                        width: w,
+                        child: RawCapCenter(
+                          capHeightFactor: BrutalTheme.of(context)
+                              .capHeightFactor,
+                          // At large text a long month takes a second line
+                          // rather than lose its year.
+                          child: Text(
+                            header.label,
+                            textAlign: TextAlign.center,
+                            style: t.label,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    child: turn(
-                      RawGlyph.chevronEnd,
-                      words.nextMonthTooltip,
-                      header.next,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+                    if (on)
+                      Expanded(
+                        child: turn(
+                          RawGlyph.chevronEnd,
+                          words.nextMonthTooltip,
+                          header.next,
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
             weekdayBuilder: (context, weekday, label) => _Cell(
               height: 32,
               rule: rule,
@@ -800,6 +841,8 @@ Widget _panel(
   List<BrutalStyle?> layers,
   Widget child, {
   required int months,
+  // What stands beside the months, where there is room for it.
+  double beside = 0,
 }) {
   final theme = BrutalTheme.of(context);
   final c = theme.colors;
@@ -808,8 +851,12 @@ Widget _panel(
   final least = (months == 1 ? 320.0 : 600.0) + 2 * inset;
   final own = 360.0 * months;
   final field = info.anchorRect.width;
+  final calendar = field <= own * _fieldWideUpTo ? math.max(field, least) : own;
   final width = math.min(
-    field <= own * _fieldWideUpTo ? math.max(field, least) : own,
+    // Beside the names the months give way, down to their least.
+    beside > 0 && least + beside <= info.maxSize.width
+        ? math.max(own, least) + beside
+        : calendar,
     info.maxSize.width,
   );
   return FadeTransition(
@@ -1069,6 +1116,7 @@ class BrutalDateRangePicker extends StatelessWidget {
     this.helper,
     this.error,
     this.currentDate,
+    this.namedRanges = const [],
     this.style,
   });
 
@@ -1109,6 +1157,11 @@ class BrutalDateRangePicker extends StatelessWidget {
   /// Today; null: the clock's.
   final DateTime? currentDate;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// The calendar's style, over [BrutalThemeData.calendarStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
@@ -1137,7 +1190,8 @@ class BrutalDateRangePicker extends StatelessWidget {
         RawInputDecorator.isErrorOf(context);
     final words = RawWidgetsLocalizations.of(context);
     final enabled = onChanged != null;
-    final two = MediaQuery.sizeOf(context).width >= 600;
+    final list = namedRanges.isEmpty ? 0.0 : BrutalNamedRanges.room;
+    final two = MediaQuery.sizeOf(context).width >= 600 + list;
     final layers = [style, BrutalTheme.of(context).calendarStyle];
     return _labelled(
       RawPopover(
@@ -1178,6 +1232,7 @@ class BrutalDateRangePicker extends StatelessWidget {
             selectedRange: value,
             currentDate: currentDate,
             months: two ? 2 : 1,
+            namedRanges: namedRanges,
             autofocus: true,
             style: style,
             onRangeChanged: (r) {
@@ -1186,6 +1241,7 @@ class BrutalDateRangePicker extends StatelessWidget {
             },
           ),
           months: two ? 2 : 1,
+          beside: list,
         ),
       ),
       label: labelText,
@@ -1218,6 +1274,11 @@ class BrutalDateRangePicker extends StatelessWidget {
       ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
       ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))

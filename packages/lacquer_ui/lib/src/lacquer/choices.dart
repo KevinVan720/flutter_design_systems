@@ -1395,6 +1395,7 @@ class LacquerChip extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     this.icon,
+    this.focusNode,
     this.style,
   });
 
@@ -1406,6 +1407,9 @@ class LacquerChip extends StatelessWidget {
 
   /// Called with the next value; null turns it off.
   final ValueChanged<bool>? onSelected;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
 
   /// A glyph before the text.
   final Widget? icon;
@@ -1427,6 +1431,7 @@ class LacquerChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     return RawButton(
+      focusNode: focusNode,
       onPressed: onSelected == null ? null : () => onSelected!(!selected),
       selected: selected,
       semanticSelected: selected,

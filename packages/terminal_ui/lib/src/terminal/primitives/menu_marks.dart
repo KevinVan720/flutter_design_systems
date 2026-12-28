@@ -44,6 +44,12 @@ class TermMenuMarks extends StatefulWidget {
   /// The menu's rows.
   final Widget child;
 
+  /// [child]'s rows as on a page, though a menu is round them: the pointer
+  /// leaves the keys where they are, as over the names beside a date field's
+  /// days.
+  static Widget none({required Widget child}) =>
+      _Marks(shown: null, pointerLed: null, state: null, child: child);
+
   /// Notes from now on whether a key or a pointer's press came last, which
   /// tells a menu what opened it. A menu's anchor calls it as it builds.
   static void watchInput() => _LastInput.watch();
@@ -61,14 +67,14 @@ class TermMenuMarks extends StatefulWidget {
   /// Shows the keys' row in the menu round [context], cursor and all, as a
   /// key does. A row the pointer moves onto calls [point] instead.
   static void show(BuildContext context) =>
-      context.getInheritedWidgetOfExactType<_Marks>()?.state._show();
+      context.getInheritedWidgetOfExactType<_Marks>()?.state?._show();
 
   /// Shows the current row in the menu round [context] as the pointer's, as
   /// the pointer moves onto a row.
   static void point(BuildContext context) => context
       .getInheritedWidgetOfExactType<_Marks>()
       ?.state
-      ._show(pointer: true);
+      ?._show(pointer: true);
 
   @override
   State<TermMenuMarks> createState() => _TermMenuMarksState();
@@ -139,9 +145,9 @@ class _Marks extends InheritedWidget {
     required super.child,
   });
 
-  final bool shown;
-  final bool pointerLed;
-  final _TermMenuMarksState state;
+  final bool? shown;
+  final bool? pointerLed;
+  final _TermMenuMarksState? state;
 
   @override
   bool updateShouldNotify(_Marks old) =>

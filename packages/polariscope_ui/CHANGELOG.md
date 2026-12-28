@@ -1,7 +1,15 @@
-## 5.4.1
+## 5.5.0
+
+### Added
+
+- `namedRanges` on `PolariscopeCalendar.range` and `PolariscopeDateRangePicker`: ranges to choose by their names,
+  "Last 7 days" or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days
+  chosen is marked. They stand beside the calendar, and on a phone in a row over it.
+- `PolariscopeChip.focusNode`.
 
 ### Fixed
 
+- On a phone `PolariscopeCalendar` is as wide as the page. It left room at one side.
 - A `PolariscopeCarousel` too narrow for a dot a slide no longer overflows: its dots then only show the page.
 - `PolariscopeDisclosure`: a `trailing` too long to stand beside the title goes under it. In a narrow row or with large text
   it ran over the edge.

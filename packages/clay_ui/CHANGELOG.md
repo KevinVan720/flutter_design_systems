@@ -1,7 +1,15 @@
-## 5.6.1
+## 5.7.0
+
+### Added
+
+- `namedRanges` on `ClayCalendar.range` and `ClayDateRangePicker`: ranges to choose by their names, "Last 7 days" or
+  "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is marked.
+  They stand beside the calendar, and on a phone in a row over it.
 
 ### Fixed
 
+- Months side by side share one pair of arrows, back over the first and on over the last. Each had its own, the second
+  always dead.
 - A tab whose `TextSpan.semanticsLabel` says more than its words (“Tasks 2”, heard “Tasks, 2 wait for you”) no longer
   widens every tab of a `ClayTabBar`, and stands on the other tabs' line.
 - A screen reader hears a control's name once where its `ClayTooltip` says the same. On the web it heard it twice.

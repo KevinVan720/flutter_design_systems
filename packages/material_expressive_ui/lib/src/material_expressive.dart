@@ -25,7 +25,7 @@ export 'package:ui_core/ui_core.dart' show RawForm, RawFormState;
 export 'package:ui_core/ui_core.dart' show RawGlyph, RawGlyphs;
 export 'package:ui_core/ui_core.dart'
     show RawMotion, RawMotionMode, RawMotionScope, RawSpringMotion;
-export 'package:ui_core/ui_core.dart' show RawNamedPalette;
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange, RawNamedPalette;
 export 'package:ui_core/ui_core.dart'
     show RawCornerStyle, RawCorners, RawShapeRanges, RawShapeScheme;
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;

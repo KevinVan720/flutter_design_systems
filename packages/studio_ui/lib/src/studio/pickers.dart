@@ -19,6 +19,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'component_themes.dart';
 import 'lettering.dart';
 import 'parts/corners.dart';
+import 'parts/named_ranges.dart';
 import 'parts/control_light.dart';
 import 'parts/field_frame.dart';
 
@@ -31,6 +32,8 @@ import 'theme.dart';
 import 'words.dart';
 import 'glyphs.dart';
 import 'pointer_light.dart';
+
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 Color _ring(StudioColors c, Set<WidgetState> states) =>
     studioEdgeLight(c, states);
@@ -127,6 +130,7 @@ class StudioCalendar extends StatefulWidget {
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
+       namedRanges = const [],
        onRangeChanged = null,
        months = 1,
        _range = false;
@@ -142,6 +146,7 @@ class StudioCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.months = 1,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   }) : selectedDate = null,
@@ -175,6 +180,11 @@ class StudioCalendar extends StatefulWidget {
   /// How many months show side by side.
   final int months;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// {@macro design.autofocus}
   final bool autofocus;
 
@@ -198,6 +208,11 @@ class StudioCalendar extends StatefulWidget {
       ..add(DiagnosticsProperty<DateTime>('selectedDate', selectedDate))
       ..add(
         DiagnosticsProperty<StudioDateRange>('selectedRange', selectedRange),
+      )
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
       )
       ..add(FlagProperty('range', value: _range, ifTrue: 'range'));
   }
@@ -256,6 +271,12 @@ class _StudioCalendarState extends State<StudioCalendar> {
     super.dispose();
   }
 
+  // The place of [month] among those that show.
+  int _placeOf(DateTime month) {
+    final first = _controller.month;
+    return (month.year - first.year) * 12 + month.month - first.month;
+  }
+
   void _changed(DateTime day) {
     if (!widget._range) {
       widget.onDateChanged?.call(day);
@@ -268,7 +289,18 @@ class _StudioCalendarState extends State<StudioCalendar> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => widget.namedRanges.isEmpty
+      ? _display(context)
+      : StudioNamedRanges(
+          controller: _controller,
+          ranges: widget.namedRanges,
+          months: widget.months,
+          width: widget.months * _calendarFloor,
+          onChanged: (range) => _changed(range.end!),
+          calendar: _display(context),
+        );
+
+  Widget _display(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
@@ -277,15 +309,24 @@ class _StudioCalendarState extends State<StudioCalendar> {
     final frame = RawStyleOf(layers, const {});
     final dayHeight = _dayHeight(context);
     final night = c.brightness == Brightness.dark;
-    Widget turn(RawGlyph icon, String label, VoidCallback? onPressed) =>
-        ExcludeSemantics(
-          excluding: false,
-          child: StudioIconButton(
-            icon: StudioGlyph(icon),
-            tooltip: label,
-            onPressed: onPressed,
-          ),
-        );
+    // Months side by side share a pair of arrows: back over the first, on over
+    // the last. The others keep the room, so that each name is in the middle.
+    Widget turn(
+      RawGlyph icon,
+      String label,
+      VoidCallback? onPressed, {
+      required bool shown,
+    }) => Visibility(
+      visible: shown,
+      maintainState: true,
+      maintainAnimation: true,
+      maintainSize: true,
+      child: StudioIconButton(
+        icon: StudioGlyph(icon),
+        tooltip: label,
+        onPressed: onPressed,
+      ),
+    );
     final body = Padding(
       padding:
           frame.padding(Directionality.of(context)) ??
@@ -303,6 +344,7 @@ class _StudioCalendarState extends State<StudioCalendar> {
                 RawGlyph.chevronStart,
                 words.previousMonthTooltip,
                 header.previous,
+                shown: _placeOf(header.month) == 0,
               ),
               Expanded(
                 child: Center(
@@ -318,7 +360,12 @@ class _StudioCalendarState extends State<StudioCalendar> {
                   ),
                 ),
               ),
-              turn(RawGlyph.chevronEnd, words.nextMonthTooltip, header.next),
+              turn(
+                RawGlyph.chevronEnd,
+                words.nextMonthTooltip,
+                header.next,
+                shown: _placeOf(header.month) == widget.months - 1,
+              ),
             ],
           ),
         ),
@@ -376,8 +423,10 @@ class _StudioCalendarState extends State<StudioCalendar> {
                 ? layered.foregroundColor ?? c.onDisplay
                 : c.onDisplayMuted;
           }
+          // Its edges on whole pixels, so that a week's band is one piece.
           final band = ColoredBox(
             color: Color.lerp(c.displayLow, c.shadow, 0.05)!,
+            isAntiAlias: false,
           );
           // The span's band runs from one end's slot to the other's: whole
           // under a day inside it, half under an end, toward the span.
@@ -733,19 +782,26 @@ Widget _clearable(BuildContext context, Widget calendar, VoidCallback? clear) {
 // comfortable width; under a narrower field it keeps a month's width, and
 // under a wider one the comfortable width, from the field's leading edge.
 // Never wider than the screen allows.
-Widget _panel(BuildContext context, RawPopoverInfo info, Widget child) =>
-    FadeTransition(
-      opacity: info.animation,
-      child: SizedBox(
-        width: math.min(
-          info.maxSize.width,
-          info.anchorRect.width.clamp(_calendarFloor, _calendarCap(context)),
-        ),
-        child: StudioListBezel(
-          child: _InPopover(child: SingleChildScrollView(child: child)),
-        ),
-      ),
-    );
+// [beside]: what stands beside the month, where there is room for it.
+Widget _panel(
+  BuildContext context,
+  RawPopoverInfo info,
+  Widget child, {
+  double beside = 0,
+}) => FadeTransition(
+  opacity: info.animation,
+  child: SizedBox(
+    width: beside > 0 && info.maxSize.width >= _calendarFloor + beside + 24
+        ? math.min(info.maxSize.width, _calendarCap(context) + beside)
+        : math.min(
+            info.maxSize.width,
+            info.anchorRect.width.clamp(_calendarFloor, _calendarCap(context)),
+          ),
+    child: StudioListBezel(
+      child: _InPopover(child: SingleChildScrollView(child: child)),
+    ),
+  ),
+);
 
 // The glass window a day and a time are typed in: the readout's glass,
 // lit amber at its edge while the keys are in it; the segment the keys are
@@ -1371,6 +1427,7 @@ class StudioDateRangePicker extends StatelessWidget {
     this.helper,
     this.error,
     this.currentDate,
+    this.namedRanges = const [],
     this.clearable = true,
     this.style,
   });
@@ -1420,6 +1477,11 @@ class StudioDateRangePicker extends StatelessWidget {
 
   /// Today; the clock's when null.
   final DateTime? currentDate;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// The calendar's style.
   ///
@@ -1484,6 +1546,7 @@ class StudioDateRangePicker extends StatelessWidget {
                     lastDate: lastDate,
                     selectedRange: value,
                     currentDate: currentDate,
+                    namedRanges: namedRanges,
                     autofocus: true,
                     style: style,
                     onRangeChanged: (r) {
@@ -1498,6 +1561,7 @@ class StudioDateRangePicker extends StatelessWidget {
                           onChanged?.call(null);
                         },
                 ),
+                beside: namedRanges.isEmpty ? 0 : StudioNamedRanges.room,
               ),
             ),
       label: labelText,
@@ -1514,6 +1578,11 @@ class StudioDateRangePicker extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(
         DiagnosticsProperty<StudioDateRange>(
           'value',
@@ -2527,6 +2596,7 @@ class StudioChip extends StatelessWidget {
     this.icon,
     this.enabled = true,
     this.deleteLabel,
+    this.focusNode,
     this.style,
   });
 
@@ -2552,6 +2622,9 @@ class StudioChip extends StatelessWidget {
   /// null, the localized [RawWidgetsLocalizations.tagInputDeleteLabel]
   /// ("Remove").
   final String? deleteLabel;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
 
   /// Its style, over [StudioComponentThemes.chip].
   ///
@@ -2684,6 +2757,7 @@ class StudioChip extends StatelessWidget {
 
     final Widget chip = latching
         ? RawButton(
+            focusNode: focusNode,
             onPressed: enabled ? () => onSelected!(!selected) : null,
             semanticLabel: studioPlainText(label),
             selected: selected,
@@ -2760,6 +2834,13 @@ class StudioChip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));

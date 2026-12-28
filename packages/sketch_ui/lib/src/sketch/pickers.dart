@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'icons.dart';
 import 'parts/words.dart';
+import 'parts/named_ranges.dart';
 import 'parts/field_box.dart';
 import 'parts/menu.dart';
 import 'parts/state_wash.dart';
@@ -20,6 +21,8 @@ import 'parts/styled.dart';
 import 'pencil.dart';
 import 'text_field.dart';
 import 'theme.dart';
+
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 /// A span of days, both ends counted.
 ///
@@ -88,6 +91,7 @@ class SketchCalendar extends StatefulWidget {
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
+       namedRanges = const [],
        onRangeChanged = null,
        months = 1,
        _range = false;
@@ -102,6 +106,7 @@ class SketchCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.months = 1,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   }) : selectedDate = null,
@@ -135,6 +140,11 @@ class SketchCalendar extends StatefulWidget {
   /// How many months show side by side.
   final int months;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Whether it takes focus when it first appears.
   final bool autofocus;
 
@@ -165,6 +175,11 @@ class SketchCalendar extends StatefulWidget {
       ..add(DiagnosticsProperty<DateTime>('selectedDate', selectedDate))
       ..add(
         DiagnosticsProperty<SketchDateRange>('selectedRange', selectedRange),
+      )
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
       )
       ..add(FlagProperty('range', value: _range, ifTrue: 'range'));
   }
@@ -214,6 +229,12 @@ class _SketchCalendarState extends State<SketchCalendar> {
     super.dispose();
   }
 
+  // The place of [month] among those that show.
+  int _placeOf(DateTime month) {
+    final first = _controller.month;
+    return (month.year - first.year) * 12 + month.month - first.month;
+  }
+
   void _changed(DateTime day) {
     if (!widget._range) {
       widget.onDateChanged?.call(day);
@@ -242,56 +263,71 @@ class _SketchCalendarState extends State<SketchCalendar> {
     final layers = [widget.style, theme.calendarStyle];
     final rest = RawStyleOf(layers, const {});
     final room = rest.padding(Directionality.of(context));
+    // On a phone it is as wide as the page.
+    final window = MediaQuery.sizeOf(context).width;
+    final width = window < 480
+        ? window
+        : widget.months * 360.0 + (widget.months - 1) * SketchSpacing.large;
     final calendar = ConstrainedBox(
-      constraints: sketchConstraints(
-        rest,
-        maxWidth:
-            widget.months * 360.0 + (widget.months - 1) * SketchSpacing.large,
-      ),
+      constraints: sketchConstraints(rest, maxWidth: width),
       child: RawCalendarDatePicker(
         controller: _controller,
         months: widget.months,
         autofocus: widget.autofocus,
         onChanged: _changed,
         minDayWidth: 40,
-        headerBuilder: (context, header) => Padding(
-          padding: const EdgeInsets.only(bottom: SketchSpacing.small),
-          child: Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: SketchSpacing.small,
+        headerBuilder: (context, header) {
+          final place = _placeOf(header.month);
+          return Padding(
+            padding: const EdgeInsets.only(bottom: SketchSpacing.small),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: SketchSpacing.small,
+                    ),
+                    child: Text(
+                      header.label,
+                      style: theme.textTheme.label.copyWith(color: c.text),
+                    ),
                   ),
-                  child: Text(
-                    header.label,
-                    style: theme.textTheme.label.copyWith(color: c.text),
+                ),
+                // Months side by side share a pair of arrows: back over the first,
+                // on over the last.
+                if (place == 0)
+                  SketchIconButton(
+                    onPressed: header.previous,
+                    semanticLabel: words.previousMonthTooltip,
+                    icon: sketchGlyph(
+                      context,
+                      RawGlyph.chevronStart,
+                      size: rest.iconSize,
+                      color: rest.iconColor,
+                    ),
                   ),
-                ),
-              ),
-              SketchIconButton(
-                onPressed: header.previous,
-                semanticLabel: words.previousMonthTooltip,
-                icon: sketchGlyph(
-                  context,
-                  RawGlyph.chevronStart,
-                  size: rest.iconSize,
-                  color: rest.iconColor,
-                ),
-              ),
-              SketchIconButton(
-                onPressed: header.next,
-                semanticLabel: words.nextMonthTooltip,
-                icon: sketchGlyph(
-                  context,
-                  RawGlyph.chevronEnd,
-                  size: rest.iconSize,
-                  color: rest.iconColor,
-                ),
-              ),
-            ],
-          ),
-        ),
+                // A middle one keeps the room of one, so that the weeks stand level.
+                if (place > 0 || widget.months == 1)
+                  Visibility(
+                    visible: place == widget.months - 1,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: SketchIconButton(
+                      onPressed: header.next,
+                      semanticLabel: words.nextMonthTooltip,
+                      icon: sketchGlyph(
+                        context,
+                        RawGlyph.chevronEnd,
+                        size: rest.iconSize,
+                        color: rest.iconColor,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
         weekdayBuilder: (context, weekday, label) => ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 28),
           // A day's name stays whole in its column ("Mo", never "M" over
@@ -361,7 +397,8 @@ class _SketchCalendarState extends State<SketchCalendar> {
                       start: bandFrom ? dayHeight / 2 : 0,
                       end: bandTo && !bandFrom ? dayHeight / 2 : 0,
                     ),
-                    child: ColoredBox(color: wash),
+                    // Its edges on whole pixels, so that a week's band is one piece.
+                    child: ColoredBox(color: wash, isAntiAlias: false),
                   ),
                 Center(
                   child: SizedBox.fromSize(
@@ -425,7 +462,20 @@ class _SketchCalendarState extends State<SketchCalendar> {
         },
       ),
     );
-    return room == null ? calendar : Padding(padding: room, child: calendar);
+    final shown = widget.namedRanges.isEmpty
+        ? calendar
+        : SketchNamedRanges(
+            controller: _controller,
+            ranges: widget.namedRanges,
+            months: widget.months,
+            // The months give way to the list, a little.
+            width:
+                widget.months * 312.0 +
+                (widget.months - 1) * SketchSpacing.large,
+            onChanged: (range) => _changed(range.end!),
+            calendar: calendar,
+          );
+    return room == null ? shown : Padding(padding: room, child: shown);
   }
 }
 
@@ -433,7 +483,8 @@ const _calendarPlacement = RawPopoverPlacement(
   gap: SketchSpacing.tight,
   margin: SketchSpacing.small,
   matchAnchorWidth: false,
-  maxWidth: 760,
+  // Two months, and ranges with a name beside them.
+  maxWidth: 1000,
   // The side that holds the month whole, else the roomier one, where it
   // scrolls.
   fit: RawPopoverFit.whole,
@@ -459,6 +510,15 @@ Widget _clearable(BuildContext context, Widget calendar, VoidCallback? clear) {
   );
 }
 
+// The widest a panel stands: on a phone it ends where its field does, if a
+// month has room there.
+double _widest(RawPopoverInfo info) {
+  final field = info.anchorRect.width;
+  return info.maxSize.width < 464 && field >= 304 && field < info.maxSize.width
+      ? field
+      : info.maxSize.width;
+}
+
 // The sheet of paper [calendar] stands on, no taller than the room beside its
 // field: where the month is taller it scrolls, inside the pencil line, which
 // wobbles and so keeps a gap of its own.
@@ -468,17 +528,16 @@ Widget _calendarPanel(RawPopoverInfo info, Widget calendar) => Builder(
     below: info.side != RawPopoverSide.above,
     child: SketchPanel(
       style: RawStyleOf([SketchTheme.of(context).popoverStyle], const {}),
-      padding: const EdgeInsets.symmetric(
-        horizontal: SketchSpacing.medium,
-        vertical: SketchSpacing.tight,
-      ),
+      // The outline's room on its own: names in a row run on up to it.
+      padding: const EdgeInsets.all(SketchSpacing.tight),
       child: ConstrainedBox(
         constraints: BoxConstraints(
+          maxWidth: _widest(info) - 2 * SketchSpacing.tight,
           maxHeight: math.max(0, info.maxSize.height - 2 * SketchSpacing.tight),
         ),
         child: _DayScroll(
-          padding: const EdgeInsets.symmetric(
-            vertical: SketchSpacing.medium - SketchSpacing.tight,
+          padding: const EdgeInsets.all(
+            SketchSpacing.medium - SketchSpacing.tight,
           ),
           child: calendar,
         ),
@@ -770,6 +829,7 @@ class SketchDateRangePicker extends StatelessWidget {
     this.errorText,
     this.error,
     this.currentDate,
+    this.namedRanges = const [],
     this.clearable = false,
     this.style,
     this.calendarStyle,
@@ -820,6 +880,11 @@ class SketchDateRangePicker extends StatelessWidget {
   /// Today; null: the clock's.
   final DateTime? currentDate;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Overrides for the field, over [SketchThemeData.datePickerStyle] (then
   /// [SketchThemeData.textFieldStyle]), as [SketchSelect.style] reads them.
   ///
@@ -840,7 +905,9 @@ class SketchDateRangePicker extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final theme = SketchTheme.of(context);
     final enabled = onChanged != null;
-    final wide = MediaQuery.widthOf(context) >= 760;
+    final wide =
+        MediaQuery.widthOf(context) >=
+        760 + (namedRanges.isEmpty ? 0 : SketchNamedRanges.room);
     final span = value;
     return SketchField(
       labelText: labelText,
@@ -889,6 +956,7 @@ class SketchDateRangePicker extends StatelessWidget {
                 selectedRange: value,
                 currentDate: currentDate,
                 months: wide ? 2 : 1,
+                namedRanges: namedRanges,
                 autofocus: true,
                 style: calendarStyle,
                 onRangeChanged: (range) {
@@ -912,7 +980,13 @@ class SketchDateRangePicker extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<SketchDateRange>('value', value));
+    properties
+      ..add(DiagnosticsProperty<SketchDateRange>('value', value))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      );
   }
 }
 

@@ -659,6 +659,7 @@ class StreamlineChip extends StatelessWidget {
     this.onSelected,
     this.onDeleted,
     this.icon,
+    this.focusNode,
     this.style,
   });
 
@@ -676,6 +677,9 @@ class StreamlineChip extends StatelessWidget {
 
   /// An icon before the name, for a chip that is not a choice.
   final Widget? icon;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
 
   /// Its style over [StreamlineThemeData.chipStyle]: `backgroundColor` (the
   /// catalin of its face), `foregroundColor` and `textStyle` (its words),
@@ -710,6 +714,7 @@ class StreamlineChip extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     return RawTapTargetPadding(
       child: RawButton(
+        focusNode: focusNode,
         onPressed: removes
             ? delete
             : (toggle == null ? null : () => toggle(!on)),

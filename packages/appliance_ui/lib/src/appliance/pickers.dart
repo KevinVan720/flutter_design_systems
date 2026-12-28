@@ -783,6 +783,7 @@ class ApplianceChip extends StatelessWidget {
     this.onDeleted,
     this.deleteLabel,
     this.icon,
+    this.focusNode,
     this.style,
   });
 
@@ -805,6 +806,9 @@ class ApplianceChip extends StatelessWidget {
   /// The remove key's name for a screen reader; null says the reader's word
   /// ([RawWidgetsLocalizations.tagInputDeleteLabel], "Remove") and [label].
   final String? deleteLabel;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
 
   /// A glyph before the text.
   final Widget? icon;
@@ -992,6 +996,7 @@ class ApplianceChip extends StatelessWidget {
       );
     }
     return RawButton(
+      focusNode: focusNode,
       onPressed: onSelected == null ? null : () => onSelected!(!selected),
       selected: selected,
       // A button that is selected, as a Material filter chip reads.
@@ -1010,6 +1015,13 @@ class ApplianceChip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(
         FlagProperty(

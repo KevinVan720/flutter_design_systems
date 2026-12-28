@@ -18,6 +18,7 @@ import 'parts/field_icon.dart';
 import 'parts/lamp_line.dart';
 import 'parts/list_open.dart';
 import 'parts/lettering.dart' show comicCalendarScaleMost, comicDisplayFor;
+import 'parts/named_ranges.dart';
 import 'parts/pop.dart';
 import 'parts/track.dart';
 import 'editing.dart';
@@ -34,6 +35,8 @@ import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
 import 'parts/corners.dart';
 import 'parts/glyph.dart';
+
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The text field's parts, shared by the rows that hold an editor inside a frame of their own.
@@ -1706,8 +1709,11 @@ class ComicCalendar extends StatelessWidget {
               children: [
                 for (final month in months)
                   ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: ComicDatePicker.maxWidth,
+                    // On a phone a month is as wide as the page.
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(context).width < 480
+                          ? double.infinity
+                          : ComicDatePicker.maxWidth,
                     ),
                     child: month,
                   ),
@@ -1968,6 +1974,7 @@ class ComicDateRangePicker extends StatefulWidget {
     this.onChanged,
     this.errorText,
     this.months = 1,
+    this.namedRanges = const [],
     this.currentDate,
     this.firstWeekday,
   });
@@ -2000,6 +2007,10 @@ class ComicDateRangePicker extends StatefulWidget {
   /// How many months show side by side.
   final int months;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months or in a row over them, the one with the
+  /// days chosen marked. None by default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Overrides the device's today.
   final DateTime? currentDate;
 
@@ -2027,6 +2038,11 @@ class ComicDateRangePicker extends StatefulWidget {
         ),
       )
       ..add(IntProperty('months', months, defaultValue: 1))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(
         DiagnosticsProperty<DateTime>(
           'currentDate',
@@ -2068,6 +2084,11 @@ class _ComicDateRangePickerState extends State<ComicDateRangePicker> {
     super.dispose();
   }
 
+  void _changed(RawDateRange? next) {
+    setState(() {});
+    if (next != null && next.isComplete) widget.onChanged?.call(next);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
@@ -2089,6 +2110,15 @@ class _ComicDateRangePickerState extends State<ComicDateRangePicker> {
         locale: Localizations.maybeLocaleOf(context),
       ),
     );
+    final calendar = ComicCalendar(
+      style: widget.style,
+      controller: _calendar,
+      months: widget.months,
+      firstWeekday: widget.firstWeekday,
+      onChanged: widget.onChanged == null
+          ? null
+          : (_) => _changed(_calendar.selectedRange),
+    );
     return comicErrorField(
       errorText: widget.errorText,
       enabled: widget.onChanged != null,
@@ -2109,21 +2139,24 @@ class _ComicDateRangePickerState extends State<ComicDateRangePicker> {
                 : heading,
           ),
           const SizedBox(height: ComicSpace.close),
-          ComicCalendar(
-            style: widget.style,
-            controller: _calendar,
-            months: widget.months,
-            firstWeekday: widget.firstWeekday,
-            onChanged: widget.onChanged == null
-                ? null
-                : (_) {
-                    setState(() {});
-                    final next = _calendar.selectedRange;
-                    if (next != null && next.isComplete) {
-                      widget.onChanged?.call(next);
-                    }
-                  },
-          ),
+          if (widget.namedRanges.isEmpty)
+            calendar
+          else
+            ComicNamedRanges(
+              controller: _calendar,
+              ranges: widget.namedRanges,
+              months: widget.months,
+              // The months give way to the list, a little.
+              width:
+                  widget.months * 7 * 40 +
+                  (widget.months - 1) * ComicSpace.room,
+              widest: ComicMonthsAbreast.of(context)
+                  ? double.infinity
+                  : widget.months * ComicDatePicker.maxWidth +
+                        (widget.months - 1) * ComicSpace.room,
+              onChanged: _changed,
+              calendar: calendar,
+            ),
         ],
       ),
     );
@@ -2131,7 +2164,8 @@ class _ComicDateRangePickerState extends State<ComicDateRangePicker> {
 }
 
 /// Raises a [ComicDateRangePicker] in the dialog and returns the confirmed span, or null on dismissal. Two months stand
-/// side by side where the window has the room for them, and the dialog is as wide as what it shows.
+/// side by side where the window has the room for them, and the dialog is as wide as what it shows. [namedRanges] offers
+/// ranges by their names, as the picker's own do.
 ///
 /// ```dart
 /// final stay = await showComicDateRangePicker(context, firstDate: DateTime(2026), lastDate: DateTime(2027));
@@ -2142,6 +2176,7 @@ Future<RawDateRange?> showComicDateRangePicker(
   required DateTime lastDate,
   RawDateRange? value,
   DateTime? currentDate,
+  List<RawNamedDateRange> namedRanges = const [],
   String? title,
   String? confirmText,
   String? cancelText,
@@ -2151,7 +2186,10 @@ Future<RawDateRange?> showComicDateRangePicker(
     context,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) {
-        final (style, months) = comicRangeDialogOf(context);
+        final (style, months) = comicRangeDialogOf(
+          context,
+          beside: namedRanges.isEmpty ? 0 : ComicNamedRanges.room,
+        );
         return ComicDialog(
           style: style,
           title: Text(title ?? ComicLocalizations.of(context).chooseDates),
@@ -2163,6 +2201,7 @@ Future<RawDateRange?> showComicDateRangePicker(
                 value: picked,
                 currentDate: currentDate,
                 months: months,
+                namedRanges: namedRanges,
                 onChanged: (span) => setState(() => picked = span),
               ),
             ),

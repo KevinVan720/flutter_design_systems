@@ -57,6 +57,8 @@
     round its button. It never got there.
 - Enter or Space held a moment longer than it takes to open a menu, a popover, a dialog, a sheet or the command palette
   presses nothing in it.
+- What scrolls in a `RawScrollingBody` goes to the edges of the dialog or the sheet, its padding inside, and so does its
+  scrollbar. It was cut at the padding.
 - `RawSplitButton`: a press on the main half closes the open menu.
 - `RawContextMenu`: a text field with `autofocus` that a command brings has the focus.
 - `RawCommandShortcut` hears its keys in a page where nothing has the focus yet. Around the app, pressing them again

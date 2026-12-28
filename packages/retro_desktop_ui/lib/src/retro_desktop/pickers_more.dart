@@ -18,12 +18,15 @@ import 'parts/caps.dart';
 import 'parts/face.dart';
 import 'parts/common.dart';
 import 'parts/layout.dart' show RetroDesktopReach;
+import 'parts/named_ranges.dart';
 import 'format.dart' show RetroDesktopFormat;
 import 'press.dart';
 import 'theme.dart';
 import 'tokens.dart';
 import 'parts/words.dart';
 import 'component_themes.dart' show RetroDesktopStyle;
+
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 /// A slider's grip, in the appearance's hand: Platinum's grey block with its
 /// ridges, Chisel's bevelled block. Held, it shows its press (Platinum's
@@ -650,18 +653,11 @@ Widget _day(
   Widget cell = DecoratedBox(
     decoration: day.isToday && !lit
         ? ShapeDecoration(
-            color: tint ? c.highlightContainer : null,
             shape: t.shapes.small.copyWith(
               side: BorderSide(color: c.text, width: t.strokes.regular),
             ),
           )
-        : BoxDecoration(
-            color: lit
-                ? c.highlight
-                : tint
-                ? c.highlightContainer
-                : null,
-          ),
+        : const BoxDecoration(),
     // The month's numbers shrink together to their cells, the widest with a
     // gap either side, rather than running into each other (twice the text
     // size on a phone read "21222324", and 4 px apart "1920" still read as
@@ -703,6 +699,14 @@ Widget _day(
   );
   if (states.contains(WidgetState.pressed) && !lit) {
     cell = retroDesktopHeldWell(t, held: true, child: cell);
+  }
+  if (lit || tint) {
+    // Its edges on whole pixels, so that a week's band is one piece.
+    cell = ColoredBox(
+      color: lit ? c.highlight : c.highlightContainer,
+      isAntiAlias: false,
+      child: cell,
+    );
   }
   return RetroDesktopHighlight(
     shape: const RoundedRectangleBorder(),
@@ -1126,6 +1130,8 @@ class RetroDesktopDateRangePicker extends StatefulWidget {
     this.labelText,
     this.label,
     this.initialMonth,
+    this.currentDate,
+    this.namedRanges = const [],
     this.errorText,
   });
 
@@ -1155,6 +1161,13 @@ class RetroDesktopDateRangePicker extends StatefulWidget {
 
   /// The month shown first.
   final DateTime? initialMonth;
+
+  /// The day marked as today when it first shows; the device's when null.
+  final DateTime? currentDate;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the calendar or in a row over it, the one with the
+  /// days chosen marked. None by default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// {@macro retro_desktop.style}
   ///
@@ -1191,7 +1204,19 @@ class RetroDesktopDateRangePicker extends StatefulWidget {
         ),
       )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<DateTime>(
           'initialMonth',
@@ -1209,6 +1234,7 @@ class _RangePickerState extends State<RetroDesktopDateRangePicker> {
     mode: RawCalendarMode.range,
     selectedRange: widget.value,
     initialMonth: widget.initialMonth ?? widget.value?.start,
+    currentDate: widget.currentDate,
   );
 
   @override
@@ -1256,6 +1282,15 @@ class _RangePickerState extends State<RetroDesktopDateRangePicker> {
       builder: (context, box) => ListenableBuilder(
         listenable: _calendar,
         builder: (context, _) {
+          final beside = widget.namedRanges.isEmpty
+              ? 0
+              : RetroDesktopNamedRanges.room;
+          final months = box.maxWidth >= 560 + beside ? 2 : 1;
+          final calendar = RetroDesktopCalendar(
+            controller: _calendar,
+            months: months,
+            onChanged: (_) => widget.onChanged?.call(_calendar.selectedRange),
+          );
           final range = _calendar.selectedRange;
           final readout = range == null
               ? '—'
@@ -1290,12 +1325,18 @@ class _RangePickerState extends State<RetroDesktopDateRangePicker> {
               ),
               IgnorePointer(
                 ignoring: widget.onChanged == null,
-                child: RetroDesktopCalendar(
-                  controller: _calendar,
-                  months: box.maxWidth >= 560 ? 2 : 1,
-                  onChanged: (_) =>
-                      widget.onChanged?.call(_calendar.selectedRange),
-                ),
+                child: widget.namedRanges.isEmpty
+                    ? calendar
+                    : RetroDesktopNamedRanges(
+                        controller: _calendar,
+                        ranges: widget.namedRanges,
+                        months: months,
+                        width:
+                            months * 7 * 40 +
+                            (months - 1) * RetroDesktopCalendar._monthGap,
+                        onChanged: (range) => widget.onChanged?.call(range),
+                        calendar: calendar,
+                      ),
               ),
             ],
           );

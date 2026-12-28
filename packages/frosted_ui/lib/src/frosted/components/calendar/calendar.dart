@@ -436,6 +436,12 @@ class _FrostedMonths extends StatelessWidget {
   /// Whether [namedRanges] stand beside the months, not over them.
   final bool beside;
 
+  // The place of [month] among those that show.
+  int _placeOf(DateTime month) {
+    final first = controller.month;
+    return (month.year - first.year) * 12 + month.month - first.month;
+  }
+
   @override
   Widget build(BuildContext context) {
     // The month stands straight on the page: its words take the page's ink
@@ -482,39 +488,45 @@ class _FrostedMonths extends StatelessWidget {
     // Months side by side carry one arrow each, on the outer side: the side
     // with none keeps an arrow's room empty, so each title stands over its
     // own grid's centre.
-    Widget header(String label, VoidCallback? previous, VoidCallback? next) =>
-        SizedBox(
-          height: head,
-          child: Row(
-            children: [
-              if (previous != null || months == 1)
-                step(
-                  RawGlyph.chevronStart,
-                  RawWidgetsLocalizations.of(context).previousMonthTooltip,
-                  previous,
-                  AlignmentDirectional.centerStart,
-                )
-              else
-                SizedBox(width: head),
-              Expanded(
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: t.textTheme.labelLarge.c(t.colorScheme.textPrimary),
-                ),
-              ),
-              if (next != null || months == 1)
-                step(
-                  RawGlyph.chevronEnd,
-                  RawWidgetsLocalizations.of(context).nextMonthTooltip,
-                  next,
-                  AlignmentDirectional.centerEnd,
-                )
-              else
-                SizedBox(width: head),
-            ],
+    // One that leads nowhere is dim, and stays.
+    Widget header(
+      String label,
+      VoidCallback? previous,
+      VoidCallback? next, {
+      bool first = true,
+      bool last = true,
+    }) => SizedBox(
+      height: head,
+      child: Row(
+        children: [
+          if (first)
+            step(
+              RawGlyph.chevronStart,
+              RawWidgetsLocalizations.of(context).previousMonthTooltip,
+              previous,
+              AlignmentDirectional.centerStart,
+            )
+          else
+            SizedBox(width: head),
+          Expanded(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: t.textTheme.labelLarge.c(t.colorScheme.textPrimary),
+            ),
           ),
-        );
+          if (last)
+            step(
+              RawGlyph.chevronEnd,
+              RawWidgetsLocalizations.of(context).nextMonthTooltip,
+              next,
+              AlignmentDirectional.centerEnd,
+            )
+          else
+            SizedBox(width: head),
+        ],
+      ),
+    );
     // In a card laid sideways, the month's name and its steps over the acts.
     Widget aside() => ListenableBuilder(
       listenable: controller,
@@ -529,8 +541,11 @@ class _FrostedMonths extends StatelessWidget {
       ),
     );
     // A month stands at most 400 wide, at the start of a wider field: on a
-    // desktop column its days keep together rather than spread 100 apart.
-    final monthsMax = months * 400.0 + (months - 1) * FrostedSpacing.s24;
+    // desktop column its days keep together rather than spread 100 apart. On a
+    // phone it is as wide as the page.
+    final monthsMax = MediaQuery.sizeOf(context).width < 480
+        ? double.infinity
+        : months * 400.0 + (months - 1) * FrostedSpacing.s24;
     final calendar = RawCalendarDatePicker(
       controller: controller,
       months: months,
@@ -562,7 +577,13 @@ class _FrostedMonths extends StatelessWidget {
           ? const SizedBox.shrink()
           : Padding(
               padding: EdgeInsets.only(bottom: headGap),
-              child: header(shown.label, shown.previous, shown.next),
+              child: header(
+                shown.label,
+                shown.previous,
+                shown.next,
+                first: _placeOf(shown.month) == 0,
+                last: _placeOf(shown.month) == months - 1,
+              ),
             ),
       weekdayBuilder: (context, weekday, label) => SizedBox(
         height: _weekdayRow,

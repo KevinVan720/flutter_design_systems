@@ -1764,6 +1764,7 @@ class LedgerDateRangeField extends StatefulWidget {
     this.errorText,
     this.isRequired = false,
     this.currentDate,
+    this.namedRanges = const [],
     this.unit = 'nights',
     this.spanLabel,
     this.focusNode,
@@ -1806,6 +1807,11 @@ class LedgerDateRangeField extends StatefulWidget {
   /// The day the sheet's month rings; none when null.
   final DateTime? currentDate;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// The word after the count in the sheet's head, as
   /// [LedgerDateRangePicker.unit] reads it.
   final String unit;
@@ -1847,6 +1853,11 @@ class LedgerDateRangeField extends StatefulWidget {
       ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
       ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
@@ -1914,6 +1925,7 @@ class _LedgerDateRangeFieldState extends State<LedgerDateRangeField> {
             firstDate: widget.firstDate,
             lastDate: widget.lastDate,
             currentDate: widget.currentDate,
+            namedRanges: widget.namedRanges,
             unit: widget.unit,
             spanLabel: widget.spanLabel,
             onChanged: (next) => draft.value = next,

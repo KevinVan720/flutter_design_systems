@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../parts/glyph_slot.dart';
+import '../../parts/named_ranges.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
 import '../../parts/style_slots.dart';
@@ -12,12 +13,14 @@ import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 
 // A calendar's caller builds its controller and reads the day it holds.
-export 'package:ui_core/ui_core.dart' show RawCalendarController, RawDateRange;
+export 'package:ui_core/ui_core.dart'
+    show RawCalendarController, RawDateRange, RawNamedDateRange;
 
 /// A month of days to choose from: the month's name between the ways to
 /// the month before and after, the weekdays, and the days on square surfaces.
 /// A month stands at most [monthWidth] wide from the start of its column, as
-/// Material's calendar does, wider only as far as larger text needs; its
+/// Material's calendar does, wider only as far as larger text needs, and on
+/// a phone as wide as the page; its
 /// words grow at most [textScaleMost] times with the reader's text.
 /// The day chosen is solid in the action colour; a range's days between
 /// its ends stand on the action's tint; today's number is bold over a short
@@ -52,6 +55,7 @@ class CivicCalendar extends StatefulWidget {
     required this.controller,
     this.onChanged,
     this.months = 1,
+    this.namedRanges = const [],
     this.focusNode,
     this.autofocus = false,
     this.style,
@@ -68,6 +72,11 @@ class CivicCalendar extends StatefulWidget {
   /// How many months show at once: two for a range on a wide window. They
   /// stack where they don't fit side by side.
   final int months;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default. They need a [controller] that chooses a range.
+  final List<RawNamedDateRange> namedRanges;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
@@ -134,6 +143,11 @@ class CivicCalendar extends StatefulWidget {
       )
       ..add(IntProperty('months', months, defaultValue: 1))
       ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
+      ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );
   }
@@ -155,7 +169,22 @@ class _CivicCalendarState extends State<CivicCalendar> {
     // shows only while the grid itself holds the focus, not a button.
     return ListenableBuilder(
       listenable: _grid,
-      builder: (context, _) => _calendar(context, _grid.hasPrimaryFocus),
+      builder: (context, _) {
+        final calendar = _calendar(context, _grid.hasPrimaryFocus);
+        final months = widget.months;
+        return widget.namedRanges.isEmpty
+            ? calendar
+            : CivicNamedRanges(
+                controller: widget.controller,
+                ranges: widget.namedRanges,
+                months: months,
+                width:
+                    months * 7 * RawTapTargets.of(context).touch.width +
+                    (months - 1) * CivicCalendar.monthGap,
+                onChanged: (range) => widget.onChanged?.call(range.end!),
+                calendar: calendar,
+              );
+      },
     );
   }
 
@@ -165,7 +194,10 @@ class _CivicCalendarState extends State<CivicCalendar> {
     final t = context.civicTheme;
     final text = context.civicText;
     final words = RawWidgetsLocalizations.of(context);
-    final widest = CivicCalendar.monthWidthOf(context);
+    // On a phone a month is as wide as the page.
+    final widest = MediaQuery.sizeOf(context).width < 480
+        ? double.infinity
+        : CivicCalendar.monthWidthOf(context);
     final so = RawStyleOf([style, t.calendarStyle], const {});
     final months = widget.months;
     final dayWidth = RawTapTargets.of(context).touch.width;
@@ -341,62 +373,68 @@ class _Day extends StatelessWidget {
         value: focused ? 1 : 0,
         role: CivicMotionRole.focus,
         effects: true,
-        builder: (context, focus, _) => CustomPaint(
-          painter: CivicSurfacePainter(
-            fill: Color.lerp(fill, touched, touch)!,
-            edgeColor: t.onFocus,
-            edgeHeight: 0,
-            press: 0,
-            focus: focus,
-            focusColor: t.focus,
-            barColor: t.focusBar,
-          ),
-          // At least a finger's floor (40), under a pointer too, so each
-          // day's face fills the target its calendar gives it; taller as
-          // the text grows; every day keeps room for today's rule, so a
-          // week's days stand level.
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: math.max(
-                RawTapTargets.of(context).touch.height,
-                RawTapTargets.of(context).sizeOn().height,
-              ),
+        // A range's days stand on their colour with its edges on whole pixels:
+        // a week's band is one piece.
+        builder: (context, focus, _) => ColoredBox(
+          color: enabled && (end || between) ? fill : const Color(0x00000000),
+          isAntiAlias: false,
+          child: CustomPaint(
+            painter: CivicSurfacePainter(
+              fill: Color.lerp(fill, touched, touch)!,
+              edgeColor: t.onFocus,
+              edgeHeight: 0,
+              press: 0,
+              focus: focus,
+              focusColor: t.focus,
+              barColor: t.focusBar,
             ),
-            child: Padding(
-              padding:
-                  so.padding(Directionality.of(context)) ??
-                  const EdgeInsets.symmetric(vertical: CivicSpacing.s4),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    day.label,
-                    style: (day.isToday || end ? text.label : text.body)
-                        .merge(so.textStyle)
-                        .copyWith(
-                          height: 1.2,
-                          color: Color.lerp(ink, t.onFocus, focus),
-                          decoration: enabled
-                              ? null
-                              : TextDecoration.lineThrough,
-                          decorationColor: t.textDisabled,
-                        ),
-                  ),
-                  SizedBox(
-                    width: 16,
-                    height: 3,
-                    child: day.isToday
-                        ? ColoredBox(
-                            color: Color.lerp(
-                              end ? ink : t.action,
-                              t.onFocus,
-                              focus,
-                            )!,
-                          )
-                        : null,
-                  ),
-                ],
+            // At least a finger's floor (40), under a pointer too, so each
+            // day's face fills the target its calendar gives it; taller as
+            // the text grows; every day keeps room for today's rule, so a
+            // week's days stand level.
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: math.max(
+                  RawTapTargets.of(context).touch.height,
+                  RawTapTargets.of(context).sizeOn().height,
+                ),
+              ),
+              child: Padding(
+                padding:
+                    so.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(vertical: CivicSpacing.s4),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      day.label,
+                      style: (day.isToday || end ? text.label : text.body)
+                          .merge(so.textStyle)
+                          .copyWith(
+                            height: 1.2,
+                            color: Color.lerp(ink, t.onFocus, focus),
+                            decoration: enabled
+                                ? null
+                                : TextDecoration.lineThrough,
+                            decorationColor: t.textDisabled,
+                          ),
+                    ),
+                    SizedBox(
+                      width: 16,
+                      height: 3,
+                      child: day.isToday
+                          ? ColoredBox(
+                              color: Color.lerp(
+                                end ? ink : t.action,
+                                t.onFocus,
+                                focus,
+                              )!,
+                            )
+                          : null,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

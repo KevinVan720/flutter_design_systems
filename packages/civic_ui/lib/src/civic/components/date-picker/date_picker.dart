@@ -14,6 +14,7 @@ import '../button/button.dart';
 import '../icon-button/icon_button.dart';
 import '../calendar/calendar.dart';
 import '../../parts/glyph_slot.dart';
+import '../../parts/named_ranges.dart';
 
 // A date's caller reads the range it holds; a time's caller, the time.
 export 'package:ui_core/ui_core.dart' show RawTimeOfDay;
@@ -285,6 +286,7 @@ class _CalendarButton extends StatelessWidget {
     required this.builder,
     required this.around,
     this.months = 1,
+    this.beside = 0,
     this.enabled = true,
     this.joined = false,
   });
@@ -293,6 +295,9 @@ class _CalendarButton extends StatelessWidget {
   final Widget Function(BuildContext context, VoidCallback close) builder;
   final Widget Function(Widget Function() button) around;
   final int months;
+
+  /// The room of what stands beside the months, where the window has it.
+  final double beside;
   final bool enabled;
 
   /// Whether the button is a calendar control joined at a well's end, its
@@ -345,7 +350,11 @@ class _CalendarButton extends StatelessWidget {
       overlayBuilder: (context, info) => FadeTransition(
         opacity: info.animation,
         child: SizedBox(
-          width: math.min(_widthOf(context), info.maxSize.width),
+          width: math.min(
+            _widthOf(context) +
+                (_widthOf(context) + beside <= info.maxSize.width ? beside : 0),
+            info.maxSize.width,
+          ),
           child: DecoratedBox(
             decoration: civicFloating(
               color: face,
@@ -403,6 +412,8 @@ class CivicDateRangePicker extends StatefulWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.currentDate,
+    this.namedRanges = const [],
     this.labelText,
     this.helperText,
     this.errorText,
@@ -425,6 +436,14 @@ class CivicDateRangePicker extends StatefulWidget {
 
   /// The last day it offers.
   final DateTime lastDate;
+
+  /// The day marked as today; the device's when null.
+  final DateTime? currentDate;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// The question.
   final String? labelText;
@@ -483,6 +502,18 @@ class CivicDateRangePicker extends StatefulWidget {
         ),
       )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(FlagProperty('isQuestion', value: isQuestion, ifTrue: 'question'))
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
@@ -505,6 +536,7 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
       mode: RawCalendarMode.range,
       selectedRange: value,
       initialMonth: value?.start,
+      currentDate: widget.currentDate,
     );
   }
 
@@ -520,7 +552,8 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
     if (old.value?.start != widget.value?.start ||
         old.value?.end != widget.value?.end ||
         old.firstDate != widget.firstDate ||
-        old.lastDate != widget.lastDate) {
+        old.lastDate != widget.lastDate ||
+        old.currentDate != widget.currentDate) {
       _dates.dispose();
       _dates = _make();
     }
@@ -607,8 +640,10 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
   @override
   Widget build(BuildContext context) {
     final change = widget.onChanged;
+    final beside = widget.namedRanges.isEmpty ? 0.0 : CivicNamedRanges.room;
     final wide =
-        (MediaQuery.maybeSizeOf(context)?.width ?? 1024) >= CivicLayout.medium;
+        (MediaQuery.maybeSizeOf(context)?.width ?? 1024) >=
+        CivicLayout.medium + beside;
     final months = wide ? 2 : 1;
     return _CalendarButton(
       label:
@@ -619,6 +654,7 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
             RawWidgetsLocalizations.of(context).dateRangePickerHelpText,
           ),
       months: months,
+      beside: beside,
       enabled: change != null,
       joined: true,
       // The calendar opens from the whole field, its legend and help too.
@@ -673,6 +709,7 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
       builder: (context, close) => CivicCalendar(
         controller: _dates,
         months: months,
+        namedRanges: widget.namedRanges,
         autofocus: true,
         onChanged: (_) {
           final range = _dates.selectedRange;

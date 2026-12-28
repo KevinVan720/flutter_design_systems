@@ -20,6 +20,7 @@ import 'input/field_core.dart';
 import 'input/input.dart';
 import 'pressable/pressable.dart';
 import 'raised.dart';
+import 'tag/tag.dart';
 
 import '../styled.dart';
 import 'icon/icon.dart';
@@ -848,7 +849,9 @@ class Fluent2FileUpload extends StatelessWidget {
 /// between on its tint. Holds its range in [controller], the caller's own
 /// (made in range mode, `RawCalendarController(firstDate: start,
 /// lastDate: end, mode: RawCalendarMode.range)`, and disposed by the
-/// caller). [showFluent2DateRangePicker] raises one in a dialog.
+/// caller). [showFluent2DateRangePicker] raises one in a dialog. With
+/// [namedRanges] it offers ranges by their names, "Last 7 days": one press
+/// chooses both days.
 ///
 /// ```dart
 /// Fluent2DateRangePicker(controller: stay)
@@ -861,6 +864,7 @@ class Fluent2DateRangePicker extends StatelessWidget {
     required this.controller,
     this.onChanged,
     this.months,
+    this.namedRanges = const [],
     this.firstDayOfWeek,
     this.invalid = false,
   });
@@ -873,6 +877,11 @@ class Fluent2DateRangePicker extends StatelessWidget {
 
   /// How many months show; null fits the space.
   final int? months;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// The week's first day ([DateTime.monday] … [DateTime.sunday]); null is
   /// the app's localizations' (RawWidgetsLocalizations.firstDayOfWeek; English is
@@ -912,14 +921,16 @@ class Fluent2DateRangePicker extends StatelessWidget {
     final picker = LayoutBuilder(
       builder: (context, box) {
         final room = box.hasBoundedWidth ? box.maxWidth : 640.0;
-        final count = months ?? (room >= 640 ? 2 : 1);
         // A day is 32 square; under a finger at least the floor where an app
         // raises it past that, so a day never reaches into its neighbour's,
         // the grid scrolling where the months do not fit; a whole even
         // number of pixels, so its disc and number sit on whole pixels in it.
         final cell =
             (Fluent2Layout.controlExtent(context, 32) / 2).ceilToDouble() * 2;
+        final list = namedRanges.isEmpty ? 0.0 : _namedWidth + t.spacing.xxl;
+        final count = months ?? (room - list >= 640 ? 2 : 1);
         final least = 7 * cell * count + t.spacing.xxl * (count - 1);
+        final beside = namedRanges.isNotEmpty && room >= least + list;
         final grid = RawCalendarDatePicker(
           controller: controller,
           months: count,
@@ -941,42 +952,58 @@ class Fluent2DateRangePicker extends StatelessWidget {
               ),
             ),
           ),
-          headerBuilder: (context, h) => Padding(
-            padding: EdgeInsets.only(bottom: t.spacing.s),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.only(start: t.spacing.xs),
-                    child: Text(
-                      h.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.body1Strong,
+          headerBuilder: (context, h) {
+            final start = controller.month;
+            final place =
+                (h.month.year - start.year) * 12 + h.month.month - start.month;
+            return Padding(
+              padding: EdgeInsets.only(bottom: t.spacing.s),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.only(start: t.spacing.xs),
+                      child: Text(
+                        h.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.body1Strong,
+                      ),
                     ),
                   ),
-                ),
-                first(
-                  Fluent2IconButton(
-                    const Fluent2Icon(Fluent2Icons.chevronLeft),
-                    semanticLabel: RawWidgetsLocalizations.of(context)
-                        .previousMonthTooltip,
-                    size: Fluent2ButtonSize.small,
-                    onPressed: h.previous,
-                  ),
-                ),
-                first(
-                  Fluent2IconButton(
-                    const Fluent2Icon(Fluent2Icons.chevronRight),
-                    semanticLabel: RawWidgetsLocalizations.of(context)
-                        .nextMonthTooltip,
-                    size: Fluent2ButtonSize.small,
-                    onPressed: h.next,
-                  ),
-                ),
-              ],
-            ),
-          ),
+                  // Months side by side share a pair of arrows: back over the
+                  // first, on over the last.
+                  if (place == 0)
+                    first(
+                      Fluent2IconButton(
+                        const Fluent2Icon(Fluent2Icons.chevronLeft),
+                        semanticLabel: RawWidgetsLocalizations.of(context)
+                            .previousMonthTooltip,
+                        size: Fluent2ButtonSize.small,
+                        onPressed: h.previous,
+                      ),
+                    ),
+                  // A middle one keeps the room of one, so that the weeks stand level.
+                  if (place > 0 || count == 1)
+                    Visibility(
+                      visible: place == count - 1,
+                      maintainState: true,
+                      maintainAnimation: true,
+                      maintainSize: true,
+                      child: first(
+                        Fluent2IconButton(
+                          const Fluent2Icon(Fluent2Icons.chevronRight),
+                          semanticLabel: RawWidgetsLocalizations.of(context)
+                              .nextMonthTooltip,
+                          size: Fluent2ButtonSize.small,
+                          onPressed: h.next,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
           // The band runs from the start to the end, or to the day the
           // pointer or the keyboard rests on after the first press
           // (isPreviewEnd), which stands as the end it would be. A start
@@ -1005,11 +1032,59 @@ class Fluent2DateRangePicker extends StatelessWidget {
             child: grid,
           ),
         );
-        return !box.hasBoundedWidth || room >= least
+        final days = !box.hasBoundedWidth || room >= least
             ? calendar
             : SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: SizedBox(width: least, child: calendar),
+              );
+        if (namedRanges.isEmpty) return days;
+        final ranges = RawNamedDateRanges(
+          controller: controller,
+          months: count,
+          ranges: namedRanges,
+          firstWeekday: firstDayOfWeek,
+          dayLabel: words.fullDate,
+          onChanged: (range) => onChanged?.call(range),
+          direction: beside ? Axis.vertical : Axis.horizontal,
+          spacing: beside ? 0 : t.spacing.s,
+          rangeBuilder: (context, range) => beside
+              ? Fluent2OptionRow(
+                  label: range.label,
+                  selected: range.selected,
+                  onPressed: range.onPressed,
+                  focusNode: range.focusNode,
+                )
+              : Fluent2InteractionTag(
+                  Text(range.label),
+                  selected: range.selected,
+                  onPressed: range.onPressed,
+                  focusNode: range.focusNode,
+                ),
+        );
+        return beside
+            ? Row(
+                // The first name on the line of the month's.
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                spacing: t.spacing.xxl,
+                children: [
+                  // Long names, or large ones, take some of the months' room.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: _namedWidth,
+                      maxWidth: 1.5 * _namedWidth,
+                    ),
+                    child: ranges,
+                  ),
+                  Expanded(child: days),
+                ],
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: t.spacing.m,
+                children: [ranges, days],
               );
       },
     );
@@ -1044,10 +1119,18 @@ class Fluent2DateRangePicker extends StatelessWidget {
         ),
       )
       ..add(IntProperty('months', months, defaultValue: null))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(IntProperty('firstDayOfWeek', firstDayOfWeek, defaultValue: null))
       ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'));
   }
 }
+
+// The named ranges' list beside the months.
+const double _namedWidth = 168;
 
 class _RangeDay extends StatelessWidget {
   const _RangeDay(
@@ -1220,7 +1303,8 @@ class _Band extends CustomPainter {
 }
 
 /// Raises a [Fluent2DateRangePicker] in Fluent's dialog; answers the range on
-/// OK, or null.
+/// OK, or null. [currentDate] is the day marked as today (the clock's when
+/// null), and [namedRanges] are ranges to choose by their names.
 ///
 /// ```dart
 /// final stay = await showFluent2DateRangePicker(context, firstDate: today, lastDate: nextYear);
@@ -1230,6 +1314,8 @@ Future<RawDateRange?> showFluent2DateRangePicker(
   required DateTime firstDate,
   required DateTime lastDate,
   RawDateRange? initial,
+  DateTime? currentDate,
+  List<RawNamedDateRange> namedRanges = const [],
   String? title,
 }) => showFluent2Dialog<RawDateRange>(
   context,
@@ -1237,6 +1323,8 @@ Future<RawDateRange?> showFluent2DateRangePicker(
     firstDate: firstDate,
     lastDate: lastDate,
     initial: initial,
+    currentDate: currentDate,
+    namedRanges: namedRanges,
     title: title,
   ),
 );
@@ -1248,12 +1336,16 @@ class _RangeDialog extends StatefulWidget {
     required this.firstDate,
     required this.lastDate,
     required this.initial,
+    required this.currentDate,
+    required this.namedRanges,
     required this.title,
   });
 
   final DateTime firstDate;
   final DateTime lastDate;
   final RawDateRange? initial;
+  final DateTime? currentDate;
+  final List<RawNamedDateRange> namedRanges;
   final String? title;
 
   @override
@@ -1266,6 +1358,7 @@ class _RangeDialogState extends State<_RangeDialog> {
     lastDate: widget.lastDate,
     mode: RawCalendarMode.range,
     selectedRange: widget.initial,
+    currentDate: widget.currentDate,
   );
 
   @override
@@ -1286,7 +1379,10 @@ class _RangeDialogState extends State<_RangeDialog> {
             fluent2LocalizedString(context, (w) => w.chooseDates) ??
             '',
       ),
-      content: Fluent2DateRangePicker(controller: _controller),
+      content: Fluent2DateRangePicker(
+        controller: _controller,
+        namedRanges: widget.namedRanges,
+      ),
       actions: [
         Fluent2Button(
           onPressed: () => Navigator.of(context).pop(),

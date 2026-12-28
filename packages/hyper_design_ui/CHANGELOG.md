@@ -9,6 +9,7 @@
   fetched a font for them.
 - A `HyperTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
+- On a phone `HyperCalendar` is as wide as the page. It left room at one side.
 
 ### Fixed
 

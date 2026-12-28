@@ -14,6 +14,7 @@ import '../../chrome_metrics.dart';
 import '../../format.dart';
 import '../../localizations.dart';
 import '../../parts/face.dart';
+import '../../parts/named_ranges.dart';
 import '../../parts/pointer_wash.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
@@ -23,6 +24,8 @@ import '../../parts/end_glyph.dart';
 import '../../style.dart';
 import '../../parts/rules.dart';
 import '../../parts/styled.dart';
+
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 /// A span of days, its end null while half chosen: ui_core's
 /// [RawDateRange].
@@ -53,6 +56,7 @@ class LedgerDateRangePicker extends StatefulWidget {
     this.value,
     this.currentDate,
     this.months = 1,
+    this.namedRanges = const [],
     this.unit = 'nights',
     this.spanLabel,
     this.style,
@@ -77,6 +81,11 @@ class LedgerDateRangePicker extends StatefulWidget {
 
   /// How many months show at once.
   final int months;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// What the days between are counted as ("nights", "days").
   final String unit;
@@ -125,6 +134,11 @@ class LedgerDateRangePicker extends StatefulWidget {
         ),
       )
       ..add(IntProperty('months', months))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(StringProperty('unit', unit))
       ..add(
         ObjectFlagProperty<String Function(int)?>.has('spanLabel', spanLabel),
@@ -168,6 +182,12 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  // The place of [month] among those that show.
+  int _placeOf(DateTime month) {
+    final first = _controller.month;
+    return (month.year - first.year) * 12 + month.month - first.month;
   }
 
   void _chosen(DateTime _) {
@@ -221,81 +241,112 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
     final t = context.ledgerTheme;
     final words = RawWidgetsLocalizations.of(context);
     final range = _controller.selectedRange;
+    final calendar = RawCalendarDatePicker(
+      controller: _controller,
+      months: widget.months,
+      minDayWidth: RawTapTargets.of(context).sizeOn().width,
+      onChanged: widget.onChanged == null ? null : _chosen,
+      monthsBuilder: (context, months) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: LedgerSpacing.s24,
+        children: [for (final m in months) Expanded(child: m)],
+      ),
+      headerBuilder: (context, header) {
+        final place = _placeOf(header.month);
+        return Padding(
+          padding: const EdgeInsets.only(bottom: LedgerSpacing.s12),
+          child: Row(
+            spacing: LedgerSpacing.s8,
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  liveRegion: true,
+                  child: RawWholeLetters(
+                    child: Text(
+                      header.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.barTitle.colored(t.textPrimary),
+                    ),
+                  ),
+                ),
+              ),
+              // Months side by side share a pair of arrows: back over the first,
+              // on over the last. The month's name alone is the line that a list
+              // beside it stands on.
+              if (place == 0)
+                IgnoreBaseline(
+                  child: LedgerIconButton.outlined(
+                    const LedgerRoleGlyph(
+                      RawGlyph.chevronStart,
+                      LucideIcons.chevronLeft,
+                    ),
+                    semanticLabel: words.previousMonthTooltip,
+                    size: LedgerIconButtonSize.small,
+                    tapAlignment: AlignmentDirectional.centerEnd,
+                    onPressed: header.previous,
+                  ),
+                ),
+              // A middle one keeps the room of one, so that the weeks stand level.
+              if (place > 0 || widget.months == 1)
+                Visibility(
+                  visible: place == widget.months - 1,
+                  maintainState: true,
+                  maintainAnimation: true,
+                  maintainSize: true,
+                  child: IgnoreBaseline(
+                    child: LedgerIconButton.outlined(
+                      const LedgerRoleGlyph(
+                        RawGlyph.chevronEnd,
+                        LucideIcons.chevronRight,
+                      ),
+                      semanticLabel: words.nextMonthTooltip,
+                      size: LedgerIconButtonSize.small,
+                      tapAlignment: AlignmentDirectional.centerEnd,
+                      onPressed: header.next,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+      weekdayBuilder: (context, weekday, label) => Padding(
+        padding: const EdgeInsets.only(bottom: LedgerSpacing.s4),
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              upperCaseFor(label, Localizations.maybeLocaleOf(context)),
+              semanticsLabel: label,
+              maxLines: 1,
+              style: t.tag.colored(t.textTertiary),
+            ),
+          ),
+        ),
+      ),
+      dayBuilder: (context, day, states) =>
+          _Day(day: day, states: states, style: widget.style),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         _Span(range: range, unit: widget.unit, label: widget.spanLabel),
         const SizedBox(height: LedgerSpacing.s16),
-        RawCalendarDatePicker(
-          controller: _controller,
-          months: widget.months,
-          minDayWidth: RawTapTargets.of(context).sizeOn().width,
-          onChanged: widget.onChanged == null ? null : _chosen,
-          monthsBuilder: (context, months) => Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: LedgerSpacing.s24,
-            children: [for (final m in months) Expanded(child: m)],
+        if (widget.namedRanges.isEmpty)
+          calendar
+        else
+          LedgerNamedRanges(
+            controller: _controller,
+            ranges: widget.namedRanges,
+            months: widget.months,
+            width:
+                widget.months * 280 + (widget.months - 1) * LedgerSpacing.s24,
+            onChanged: (range) => _chosen(range.end!),
+            calendar: calendar,
           ),
-          headerBuilder: (context, header) => Padding(
-            padding: const EdgeInsets.only(bottom: LedgerSpacing.s12),
-            child: Row(
-              spacing: LedgerSpacing.s8,
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    liveRegion: true,
-                    child: RawWholeLetters(
-                      child: Text(
-                        header.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: t.barTitle.colored(t.textPrimary),
-                      ),
-                    ),
-                  ),
-                ),
-                LedgerIconButton.outlined(
-                  const LedgerRoleGlyph(
-                    RawGlyph.chevronStart,
-                    LucideIcons.chevronLeft,
-                  ),
-                  semanticLabel: words.previousMonthTooltip,
-                  size: LedgerIconButtonSize.small,
-                  tapAlignment: AlignmentDirectional.centerEnd,
-                  onPressed: header.previous,
-                ),
-                LedgerIconButton.outlined(
-                  const LedgerRoleGlyph(
-                    RawGlyph.chevronEnd,
-                    LucideIcons.chevronRight,
-                  ),
-                  semanticLabel: words.nextMonthTooltip,
-                  size: LedgerIconButtonSize.small,
-                  tapAlignment: AlignmentDirectional.centerEnd,
-                  onPressed: header.next,
-                ),
-              ],
-            ),
-          ),
-          weekdayBuilder: (context, weekday, label) => Padding(
-            padding: const EdgeInsets.only(bottom: LedgerSpacing.s4),
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  upperCaseFor(label, Localizations.maybeLocaleOf(context)),
-                  semanticsLabel: label,
-                  maxLines: 1,
-                  style: t.tag.colored(t.textTertiary),
-                ),
-              ),
-            ),
-          ),
-          dayBuilder: (context, day, states) =>
-              _Day(day: day, states: states, style: widget.style),
-        ),
       ],
     );
   }

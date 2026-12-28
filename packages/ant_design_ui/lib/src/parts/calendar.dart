@@ -9,6 +9,7 @@ import '../surface/face.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'named_ranges.dart';
 import 'outset.dart';
 
 /// The days from [start] to [end], both of them in it.
@@ -67,6 +68,7 @@ class AntCalendar extends StatefulWidget {
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
+       namedRanges = const [],
        onRangeChanged = null,
        _range = false;
 
@@ -81,6 +83,7 @@ class AntCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.months = 1,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   }) : selectedDate = null,
@@ -115,6 +118,11 @@ class AntCalendar extends StatefulWidget {
   /// How many months stand side by side.
   final int months;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Whether a day takes the focus when it opens.
   final bool autofocus;
 
@@ -134,6 +142,11 @@ class AntCalendar extends StatefulWidget {
       ..add(DiagnosticsProperty<DateTime>('selectedDate', selectedDate))
       ..add(DiagnosticsProperty<AntDateRange>('selectedRange', selectedRange))
       ..add(IntProperty('months', months, defaultValue: 1))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
   }
 }
@@ -197,21 +210,36 @@ class _AntCalendarState extends State<AntCalendar> {
   }
 
   @override
-  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+  Widget build(BuildContext context) {
     // Seven days have to fit a phone, so past 130 % the figures stay as they
     // are.
-    maxScaleFactor: 1.3,
-    child: Builder(
-      builder: (context) {
-        final part = AntPart(context, const [], const {});
-        if (part.isMobile) return _build(context, null);
-        final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-        final day = part.metrics.controlHeightSmall * scale;
-        final whole = widget.months * (day * 1.5 * 7 + 2 * _side(part));
-        return SizedBox(width: whole, child: _build(context, day));
-      },
-    ),
-  );
+    const most = 1.3;
+    final part = AntPart(context, const [], const {});
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: most);
+    final day = part.isMobile
+        ? null
+        : part.metrics.controlHeightSmall * scaler.scale(14) / 14;
+    final whole = day == null
+        ? null
+        : widget.months * (day * 1.5 * 7 + 2 * _side(part));
+    final calendar = MediaQuery.withClampedTextScaling(
+      maxScaleFactor: most,
+      child: SizedBox(
+        width: whole,
+        child: Builder(builder: (context) => _build(context, day)),
+      ),
+    );
+    return widget.namedRanges.isEmpty
+        ? calendar
+        : AntNamedRanges(
+            controller: _controller,
+            ranges: widget.namedRanges,
+            months: widget.months,
+            width: whole,
+            onChanged: (range) => _changed(range.end!),
+            calendar: calendar,
+          );
+  }
 
   static double _side(AntPart part) => part.metrics.base + 2;
 
@@ -388,31 +416,41 @@ class _AntCalendarState extends State<AntCalendar> {
     final open = day.inRange || day.inPreview;
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
-      child: part.surface(
-        AntFace(
-          fill: chosen ? c.primary.base : c.primary.base.withValues(alpha: 0),
-          corners: BorderRadiusDirectional.horizontal(
-            start: chosen && (isStart || !open) ? corner : Radius.zero,
-            end: chosen && (isEnd || !open) ? corner : Radius.zero,
-          ).resolve(part.direction),
-          focusGap: -3,
-        ),
-        child: SizedBox(
+      // Under the days' own colour, on whole pixels: a week's band is one piece.
+      child: CustomPaint(
+        painter: _Band(
+          color: chosen && open ? c.primary.base : null,
           height: 48,
-          child: Center(
-            child: Text(
-              words.formatDecimal(day.date.day),
-              maxLines: 1,
-              style: part.text(
-                part.type.large.copyWith(fontSize: 18, height: 1),
-                part.ink(
-                  off
-                      ? c.textQuaternary
-                      : chosen
-                      ? c.onSolid
-                      : day.isToday
-                      ? c.primary.base
-                      : c.text,
+          fromStart: isStart ? 0.5 : 0,
+          toEnd: isEnd ? 0.5 : 1,
+          leftToRight: part.direction == TextDirection.ltr,
+        ),
+        child: part.surface(
+          AntFace(
+            fill: chosen ? c.primary.base : c.primary.base.withValues(alpha: 0),
+            corners: BorderRadiusDirectional.horizontal(
+              start: chosen && (isStart || !open) ? corner : Radius.zero,
+              end: chosen && (isEnd || !open) ? corner : Radius.zero,
+            ).resolve(part.direction),
+            focusGap: -3,
+          ),
+          child: SizedBox(
+            height: 48,
+            child: Center(
+              child: Text(
+                words.formatDecimal(day.date.day),
+                maxLines: 1,
+                style: part.text(
+                  part.type.large.copyWith(fontSize: 18, height: 1),
+                  part.ink(
+                    off
+                        ? c.textQuaternary
+                        : chosen
+                        ? c.onSolid
+                        : day.isToday
+                        ? c.primary.base
+                        : c.text,
+                  ),
                 ),
               ),
             ),

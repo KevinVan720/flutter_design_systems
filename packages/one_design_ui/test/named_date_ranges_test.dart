@@ -18,6 +18,7 @@ void main() => testNamedDateRanges(
     onRangeChanged: (range) =>
         tested.onChanged(RawDateRange(range.start, range.end)),
     namedRanges: tested.namedRanges,
+    months: tested.months,
   ),
   field: (tested) => OneDateRangePicker(
     labelText: 'Period',
@@ -29,6 +30,8 @@ void main() => testNamedDateRanges(
         tested.onChanged(RawDateRange(range.start, range.end)),
     namedRanges: tested.namedRanges,
   ),
+  // Each day of a range is a tile of its own.
+  oneBand: false,
 );
 
 OneDateRange? _own(RawDateRange? range) => range == null
