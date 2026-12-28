@@ -13,6 +13,14 @@ class _WallKit extends StudioKit {
   double get bare => 0;
   @override
   double get columnGap => 24;
+  // A mark and the words after it stand as far apart in every list.
+  @override
+  double along(double gap) => gap == 10 ? 12 : gap;
+  // In the report a teammate's face is as wide as a project's mark under it.
+  @override
+  double get faceOverMarks => 32;
+  @override
+  double get signInset => _Key.inset;
 
   // Words and marks.
 
@@ -311,12 +319,14 @@ class _WallKit extends StudioKit {
                 child: PagePart(
                   child: SingleChildScrollView(
                     clipBehavior: Clip.none,
-                    padding: EdgeInsetsDirectional.only(
-                      top: 16,
-                      end: _Page.marginOf(context),
-                      bottom: 32,
+                    child: StintRoom(
+                      padding: EdgeInsetsDirectional.only(
+                        top: 16,
+                        end: _Page.marginOf(context),
+                        bottom: 32,
+                      ),
+                      child: side,
                     ),
-                    child: side,
                   ),
                 ),
               ),
@@ -456,6 +466,14 @@ class _WallKit extends StudioKit {
 
   // What a person presses.
 
+  /// The style of a button or a choice in a line of words [like] these: it is
+  /// as large as they are.
+  static BacklitStyle _inLine(TextStyle like) => BacklitStyle(
+    textStyle: WidgetStatePropertyAll(
+      TextStyle(fontSize: like.fontSize, height: like.height),
+    ),
+  );
+
   @override
   Widget button(
     BuildContext context,
@@ -480,6 +498,7 @@ class _WallKit extends StudioKit {
         ),
       ),
       StudioAct.quiet => BacklitButton.text(
+        style: small ? _inLine(text(context).quiet) : null,
         icon: icon,
         onPressed: onPressed,
         child: words,
@@ -516,6 +535,8 @@ class _WallKit extends StudioKit {
         semanticLabel: label,
         child: button,
       ),
+      // It ends the line of the search.
+      _ when sign == StudioSign.filters => _AtEnd(child: button),
       _ => button,
     };
   }
@@ -639,7 +660,7 @@ class _WallKit extends StudioKit {
     ];
     return clears
         ? BacklitToggleGroup<T>(
-            style: context.unlit,
+            style: _inLine(text(context).reading).merge(context.unlit),
             semanticLabel: label,
             multiSelectionEnabled: false,
             selected: {?value},
@@ -961,6 +982,7 @@ class _WallKit extends StudioKit {
     required TextEditingController controller,
     required ValueChanged<String> onChanged,
   }) => BacklitSearchField(
+    style: _beside(context),
     hintText: hint,
     controller: controller,
     onChanged: onChanged,
