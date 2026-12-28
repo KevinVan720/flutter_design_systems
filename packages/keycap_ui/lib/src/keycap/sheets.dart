@@ -302,14 +302,13 @@ class KeycapActionSheet extends StatelessWidget {
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
     final media = MediaQuery.of(context);
     final words = RawWidgetsLocalizations.of(context);
-    final top = Radius.circular(theme.radius(RawCorner.large));
     return ConstrainedBox(
       constraints: keycapConstraints(layered, maxWidth: KeycapSheet.maxWidth),
       child: Semantics(
         explicitChildNodes: true,
         child: KeycapPanel(
           color: layered.backgroundColor,
-          radius: BorderRadius.only(topLeft: top, topRight: top),
+          radius: keycapSheetRadius(context),
           child: RawScrollingBody(
             controller: keycapSheetScroll(context),
             // An action at least.
@@ -401,8 +400,8 @@ class KeycapActionSheet extends StatelessWidget {
   }
 }
 
-/// Slides a [KeycapActionSheet] up from the keyboard's front edge; an
-/// action closes it before it runs.
+/// Slides a [KeycapActionSheet] up from the keyboard's front edge, or sets it in
+/// the middle of a window [dialogFrom] wide; an action closes it before it runs.
 ///
 /// ```dart
 /// showKeycapActionSheet(context: context, title: const Text('Garden plan'), actions: [KeycapSheetAction(const Text('Delete'), isDestructiveAction: true, onPressed: delete)])
@@ -414,8 +413,10 @@ Future<void> showKeycapActionSheet({
   Widget? message,
   Widget? cancelLabel,
   String? semanticLabel,
+  double? dialogFrom = 600,
 }) => showKeycapSheet<void>(
   context: context,
+  dialogFrom: dialogFrom,
   semanticLabel: semanticLabel ?? keycapTextOf(title),
   builder: (sheetContext) => KeycapActionSheet(
     title: title,
