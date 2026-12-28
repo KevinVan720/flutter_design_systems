@@ -44,6 +44,7 @@ void main() {
   }
 
   checkEnds(studio);
+  checkOneSize(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {
