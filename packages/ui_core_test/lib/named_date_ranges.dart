@@ -40,6 +40,7 @@ typedef NamedDateRangesCase = ({
   RawDateRange? value,
   ValueChanged<RawDateRange> onChanged,
   List<RawNamedDateRange> namedRanges,
+  int months,
 });
 
 /// Tests the ranges with a name of a date range picker.
@@ -50,7 +51,8 @@ typedef NamedDateRangesCase = ({
 /// press on the field's middle opens it, or one on [opener], and [confirm] is
 /// the button that takes the range there, if it has one. [shown] is how the
 /// design system writes a name, where it is not as it is given (in capitals).
-/// [oneBand] is false where each day of a range is a tile of its own.
+/// [oneBand] is false where each day of a range is a tile of its own; its band is
+/// read off the picture, so a surface with a grain needs a plain one under it.
 ///
 /// In both directions:
 ///
@@ -67,7 +69,8 @@ typedef NamedDateRangesCase = ({
 /// * Tab reaches them, the arrow keys move between them, Enter chooses;
 /// * nothing overflows on a small phone, with large text too;
 /// * the same in [field]: in a wide window, on a phone and on its side, and two
-///   months side by side share one pair of arrows.
+///   months side by side share one pair of arrows;
+/// * three months, where [calendar] shows as many as it is given, stand level.
 void testNamedDateRanges({
   required Widget Function(Widget child, TextDirection direction) app,
   Widget Function(NamedDateRangesCase tested)? calendar,
@@ -80,10 +83,10 @@ void testNamedDateRanges({
   assert(calendar != null || field != null, 'Nothing to test.');
   final opens = calendar == null;
   String text(String name) => shown?.call(name) ?? name;
-  // Lettered in capitals or not.
+  // Lettered in capitals or not, a sign in one text with it or none.
   Finder named(String name) => find
       .textContaining(
-        RegExp('^${RegExp.escape(text(name))}\$', caseSensitive: false),
+        RegExp('^\\W*${RegExp.escape(text(name))}\\W*\$', caseSensitive: false),
       )
       .last;
   final phones = const TargetPlatformVariant({
@@ -98,6 +101,7 @@ void testNamedDateRanges({
     RawDateRange? value,
     double textScale = 1,
     TextDirection direction = TextDirection.ltr,
+    int months = 1,
   }) async {
     tester.view
       ..physicalSize = window
@@ -127,6 +131,7 @@ void testNamedDateRanges({
                       setState(() => chosen = range);
                     },
                     namedRanges: _named,
+                    months: months,
                   )),
                 ),
               ),
@@ -211,18 +216,16 @@ void testNamedDateRanges({
       if (place.left < own.left) lefts.add(place.left);
       if (place.right > own.right) rights.add(place.right);
     }
-    Matcher atOneOf(List<double> edges) =>
-        anyOf([for (final edge in edges) moreOrLessEquals(edge, epsilon: 0.5)]);
-    expect(
-      seen.left,
-      atOneOf(lefts),
-      reason: 'the row at $own is cut at no edge',
-    );
-    expect(
-      seen.right,
-      atOneOf(rights),
-      reason: 'the row at $own is cut at no edge',
-    );
+    // A frame's lines there stay whole: at most a character's cell wide.
+    double inside(double cut, double edge) =>
+        edge < own.center.dx ? cut - edge : edge - cut;
+    for (final (cut, edges) in [(seen.left, lefts), (seen.right, rights)]) {
+      expect(
+        [for (final edge in edges) inside(cut, edge)],
+        contains(inInclusiveRange(-0.5, 10)),
+        reason: 'the row at $own is cut at $cut, at no edge: $edges',
+      );
+    }
   }
 
   bool isChosen(WidgetTester tester, String name) {
@@ -338,7 +341,7 @@ void testNamedDateRanges({
       for (final width in const [360.0, 402.0, 440.0]) {
         await show(tester, Size(width, 840), value: _lastWeek);
         final days = [
-          for (var day = 8; day <= 14; day++)
+          for (var day = 15; day <= 21; day++)
             tester.getCenter(find.text('$day').first).dx,
         ];
         expect(
@@ -348,6 +351,44 @@ void testNamedDateRanges({
         );
       }
     }, variant: phones);
+  }
+
+  if (calendar != null) {
+    testWidgets('three months stand level, with one pair of arrows', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pump(
+        tester,
+        calendar,
+        const Size(1600, 900),
+        value: _lastWeek,
+        // A test's font is wide: no name in two lines.
+        textScale: 0.5,
+        months: 3,
+      );
+      // September, October and November 2026 have it in their third week.
+      final days = [
+        for (final day in find.text('15').evaluate())
+          tester.getCenter(find.byElementPredicate((e) => e == day)).dy,
+      ];
+      expect(
+        days,
+        everyElement(moreOrLessEquals(days.first, epsilon: 0.5)),
+        reason: 'the weeks of the months do not stand level',
+      );
+      for (final arrow in const ['previous month', 'next month']) {
+        expect(
+          find.semantics
+              .byLabel(RegExp(arrow, caseSensitive: false))
+              .evaluate()
+              .length,
+          lessThanOrEqualTo(1),
+          reason: 'months side by side share one pair of arrows',
+        );
+      }
+      semantics.dispose();
+    });
   }
 
   if (oneBand) {
@@ -369,29 +410,46 @@ void testNamedDateRanges({
             return (bytes: bytes!, across: across);
           }))!;
           Offset placeOf(int day) => tester.getCenter(find.text('$day').first);
+          // Over and under the figures, which are wide in a test's font.
           for (final (name, place) in [
             // Where one day ends and the next begins, away from the ends of
             // the range, which cast a shadow.
             for (final day in const [13, 15, 16])
               ('after the $day.', (placeOf(day) + placeOf(day + 1)) / 2),
-            // The middle of a day, over its figure.
+            // The middle of a day.
             for (final day in const [13, 16, 17])
-              ('over the $day.', placeOf(day) - const Offset(0, 12)),
+              ('over the $day.', placeOf(day)),
           ]) {
             final x = (place.dx * density).round();
-            final y = (place.dy * density).round();
-            // Each of a few pixels against the mean of the two beside it.
-            for (var i = x - 4; i <= x + 4; i++) {
-              int at(int x, int channel) =>
-                  pixels.bytes.getUint8((y * pixels.across + x) * 4 + channel);
+            for (final above in const [
+              -20,
+              -18,
+              -16,
+              -14,
+              -12,
+              12,
+              14,
+              16,
+              18,
+              20,
+            ]) {
+              final y = ((place.dy + above) * density).round();
+              // How far a pixel is from the mean of the two beside it.
+              double off(int x, int channel) {
+                int at(int x) => pixels.bytes.getUint8(
+                  (y * pixels.across + x) * 4 + channel,
+                );
+                return (at(x) - (at(x - 1) + at(x + 1)) / 2).abs();
+              }
+
               for (var channel = 0; channel < 3; channel++) {
-                final own = at(i, channel);
-                final round = (at(i - 1, channel) + at(i + 1, channel)) / 2;
-                if ((own - round).abs() > 2) {
-                  seams.add(
-                    '$name on a phone $width wide at $density: '
-                    '$own beside $round',
-                  );
+                for (var i = x - 4; i <= x + 4; i++) {
+                  if (off(i, channel) > 2) {
+                    seams.add(
+                      '$name on a phone $width wide at $density, $above from '
+                      'the middle: off by ${off(i, channel)}',
+                    );
+                  }
                 }
               }
             }
