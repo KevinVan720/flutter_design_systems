@@ -182,7 +182,10 @@ class _SearchHollow extends StatelessWidget {
           focus: states.contains(WidgetState.focused) ? 1 : 0,
         ),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          // As high as the search of a page.
+          constraints: BoxConstraints(
+            minHeight: context.clayTheme.controlHeight,
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: 14,

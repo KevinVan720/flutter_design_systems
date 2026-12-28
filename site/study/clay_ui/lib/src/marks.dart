@@ -325,6 +325,12 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final margin = marginOf(context);
+    // The bar stays the one it is as a view that scrolls takes the place of one
+    // that doesn't: the light of its switch goes from name to name.
+    final topBar = KeyedSubtree(
+      key: GlobalObjectKey(context),
+      child: this.topBar ?? const SizedBox.shrink(),
+    );
     if (scroll) {
       return LayoutBuilder(
         builder: (context, box) => ClayScreen(
