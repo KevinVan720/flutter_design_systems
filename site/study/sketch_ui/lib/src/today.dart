@@ -117,6 +117,11 @@ class _Timer extends StatelessWidget {
       ],
     );
 
+    final figures = t.textTheme.figure.copyWith(
+      fontSize: 40,
+      height: 1.2,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
     Widget reading(DateTime now) {
       final value = w.elapsed(
         running == null ? Duration.zero : now.difference(running.start),
@@ -131,11 +136,8 @@ class _Timer extends StatelessWidget {
             value,
             textDirection: TextDirection.ltr,
             maxLines: 1,
-            style: t.textTheme.figure.copyWith(
-              fontSize: 40,
-              height: 1.2,
+            style: figures.copyWith(
               color: active ? colors.text : colors.textMuted,
-              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ),
@@ -162,28 +164,23 @@ class _Timer extends StatelessWidget {
         share: spent == null ? 0 : spent.spent / math.max(1, spent.estimate),
       );
     });
+    final title = shown == null ? w.noTimerTasks : w.text(shown.title);
+    final heading = context.isPhone ? t.textTheme.title : t.textTheme.headline;
+    String facts(DateTime now) => [
+      if (active) ...[
+        c.projectName(task.project),
+        if (c.estimateAt(now) case final spent?)
+          w.spentOfEstimate(spent.spent, spent.estimate)
+        else
+          w.since(running.start),
+      ] else
+        w.stoppedTimer,
+    ].join(w.dot);
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          shown == null ? w.noTimerTasks : w.text(shown.title),
-          style: context.isPhone ? t.textTheme.title : t.textTheme.headline,
-        ),
-        minutely(
-          (now) => Text(
-            [
-              if (active) ...[
-                c.projectName(task.project),
-                if (c.estimateAt(now) case final spent?)
-                  w.spentOfEstimate(spent.spent, spent.estimate)
-                else
-                  w.since(running.start),
-              ] else
-                w.stoppedTimer,
-            ].join(w.dot),
-            style: t.textTheme.bodySmall,
-          ),
-        ),
+        Text(title, style: heading),
+        minutely((now) => Text(facts(now), style: t.textTheme.bodySmall)),
       ],
     );
     Widget start({required bool wide}) => SketchButton.primary(
@@ -204,16 +201,39 @@ class _Timer extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, box) {
-        final width = box.maxWidth / MediaQuery.textScalerOf(context).scale(1);
-        if (width >= 700) {
+        double line(String words, TextStyle style) =>
+            widthOfAll(context, [TextSpan(text: words)], style);
+        final scale = MediaQuery.textScalerOf(context).scale(1);
+        final said = math.max(
+          line(title, heading),
+          line(facts(c.repository.now()), t.textTheme.bodySmall),
+        );
+        final figure = line('00:00:00', figures);
+        // The dial, what is between them, and the two keys.
+        final rest = 72 + 3 * 20 + 250 * scale;
+        final one = box.maxWidth >= rest + said + figure;
+        // The figures stand under the words where a line has no room for both.
+        if (one ||
+            box.maxWidth >= rest + math.max(said, figure) ||
+            box.maxWidth >= 700 * scale) {
           return Row(
             spacing: 20,
             children: [
               SizedBox.square(dimension: 72, child: dial),
-              Expanded(child: words),
-              clock,
-              start(wide: false),
-              turn(wide: false),
+              Expanded(
+                child: one
+                    ? words
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [words, clock],
+                      ),
+              ),
+              if (one) clock,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 10,
+                children: [start(wide: false), turn(wide: false)],
+              ),
             ],
           );
         }
@@ -268,6 +288,7 @@ class _Dial extends StatelessWidget {
           if (gone > 0)
             ClipPath(
               clipper: _Wedge(gone),
+              clipBehavior: gone < 1 ? Clip.antiAlias : Clip.none,
               child: SketchFrame(
                 seed: 0xd1a1,
                 decoration: SketchDecoration(
