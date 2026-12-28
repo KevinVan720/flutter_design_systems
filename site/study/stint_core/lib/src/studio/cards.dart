@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
+import 'beside_all.dart';
 import 'faces.dart';
 import 'kit.dart';
 import 'plates.dart';
@@ -711,22 +712,6 @@ class _EntriesCard extends StatelessWidget {
   final Message message;
   final bool leaves;
 
-  // The words of an entry and its project beside them, or under them where that
-  // would break the words.
-  Widget _beside(BuildContext context, Widget words, Widget project) =>
-      context.isPhone && largeText(context)
-      ? Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: context.kit.down(6),
-          children: [words, project],
-        )
-      : RawBesideOrUnder(
-          spacing: context.kit.along(10),
-          underSpacing: context.kit.down(6),
-          end: project,
-          child: words,
-        );
-
   @override
   Widget build(BuildContext context) {
     final kit = context.kit, text = kit.text(context);
@@ -734,46 +719,45 @@ class _EntriesCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final (i, entry) in looseEntries.indexed) ...[
-          if (i > 0) ?kit.rule(context),
-          Padding(
-            padding: EdgeInsets.only(
-              top: i == 0 ? 0 : kit.between(8),
-              bottom: i == looseEntries.length - 1 ? 0 : kit.between(8),
-            ),
-            child: _beside(
-              context,
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  KitText(w.text(entry.note), style: text.row),
-                  KitText(
-                    w.fromUntil(entry.start, entry.end),
-                    style: text.quiet,
-                  ),
-                ],
-              ),
-              message.answer == null
-                  ? ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 280),
-                      child: kit.pick<String>(
-                        context,
-                        label: w.projectOf(w.text(entry.note)),
-                        value: crew.entryProjects[i],
-                        options: [
-                          for (final p in c.projects)
-                            (p.id, c.projectName(p.id)),
-                        ],
-                        onChanged: (id) => crew.setEntry(i, id),
-                      ),
-                    )
-                  : KitText(
-                      c.projectName(crew.entryProjects[i]),
+        BesideAll(
+          spacing: kit.along(10),
+          underSpacing: kit.down(6),
+          between: kit.between(8),
+          rule: kit.rule(context),
+          lines: [
+            for (final (i, entry) in looseEntries.indexed)
+              (
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    KitText(w.text(entry.note), style: text.row),
+                    KitText(
+                      w.fromUntil(entry.start, entry.end),
                       style: text.quiet,
                     ),
-            ),
-          ),
-        ],
+                  ],
+                ),
+                message.answer == null
+                    ? ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 280),
+                        child: kit.pick<String>(
+                          context,
+                          label: w.projectOf(w.text(entry.note)),
+                          value: crew.entryProjects[i],
+                          options: [
+                            for (final p in c.projects)
+                              (p.id, c.projectName(p.id)),
+                          ],
+                          onChanged: (id) => crew.setEntry(i, id),
+                        ),
+                      )
+                    : KitText(
+                        c.projectName(crew.entryProjects[i]),
+                        style: text.quiet,
+                      ),
+              ),
+          ],
+        ),
         SizedBox(height: kit.down(14)),
         _YesNo(message, leaves: leaves, yes: w.saveBoth, kept: w.bothSaved),
       ],
