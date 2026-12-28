@@ -4,6 +4,8 @@
 
 - A screen reader hears the number of a `KeycapStepper` once, with its name. It heard it twice, and in a browser a
   number typed into an emptied one was lost.
+- A `KeycapScreen` that comes back as far down as it was left, on the page of a tab for example, has the line under its
+  bar from the first frame. It came one frame late.
 
 ## 5.7.0
 

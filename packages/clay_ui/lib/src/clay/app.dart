@@ -792,11 +792,39 @@ class _FadeUnderBar extends StatefulWidget {
 }
 
 class _FadeUnderBarState extends State<_FadeUnderBar> {
+  final GlobalKey _page = GlobalKey();
   double _shade = 0;
+
+  // Whether the page has told where it is. It does so after its first frame, and
+  // it may come back as far down as it was left: that frame asks it.
+  bool _hasTold = false;
+
+  static double _shadeAt(double pixels) =>
+      (pixels / ClaySpacing.large).clamp(0.0, 1.0);
+
+  double _opensAt() {
+    var shade = 0.0;
+    void look(Element element) {
+      if (shade > 0 || element.widget is EditableText) return;
+      if (element case StatefulElement(
+        state: ScrollableState(:final position),
+      )) {
+        if (position.axis == Axis.vertical && position.hasPixels) {
+          shade = _shadeAt(position.pixels);
+        }
+        return;
+      }
+      element.visitChildren(look);
+    }
+
+    look(_page.currentContext! as Element);
+    return shade;
+  }
 
   bool _read(ScrollMetrics metrics, int depth) {
     if (depth != 0 || metrics.axis != Axis.vertical) return false;
-    final shade = (metrics.pixels / ClaySpacing.large).clamp(0.0, 1.0);
+    _hasTold = true;
+    final shade = _shadeAt(metrics.pixels);
     if (shade != _shade) setState(() => _shade = shade);
     return false;
   }
@@ -809,24 +837,30 @@ class _FadeUnderBarState extends State<_FadeUnderBar> {
           onNotification: (n) => _read(n.metrics, n.depth),
           child: Stack(
             children: [
-              widget.child,
+              KeyedSubtree(key: _page, child: widget.child),
               PositionedDirectional(
                 start: 0,
                 end: 0,
                 top: 0,
                 height: ClaySpacing.large,
                 child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          widget.ground.withValues(alpha: _shade),
-                          widget.ground.withValues(alpha: 0),
-                        ],
-                      ),
-                    ),
+                  // It is built after the page.
+                  child: Builder(
+                    builder: (context) {
+                      if (!_hasTold) _shade = _opensAt();
+                      return DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              widget.ground.withValues(alpha: _shade),
+                              widget.ground.withValues(alpha: 0),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),

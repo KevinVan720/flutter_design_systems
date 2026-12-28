@@ -4,6 +4,8 @@
 
 - A screen reader hears the number of a `ClayNumberField` once, on the field that has its name. It heard it twice, and the
   field to type in had no name.
+- A `ClayScreen` that comes back as far down as it was left, on the page of a tab for example, fades under its bar from
+  the first frame. The fade came one frame late.
 
 ## 5.7.0
 

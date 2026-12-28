@@ -12,18 +12,16 @@ void main() {
 
   // The colour of the rule along the bar's foot, transparent when none.
   Color rule(WidgetTester tester) {
-    final boxes = find
-        .ancestor(
-          of: find.byType(KeycapAppBar),
-          matching: find.byType(DecoratedBox),
-        )
-        .evaluate()
-        .map((e) => (e.widget as DecoratedBox).decoration)
-        .whereType<BoxDecoration>()
-        .where((d) => d.border is Border)
-        .toList();
-    expect(boxes, hasLength(1));
-    return (boxes.single.border! as Border).bottom.color;
+    final foot = tester.getBottomLeft(find.byType(KeycapAppBar));
+    final lines = tester
+        .elementList(find.byType(ColoredBox))
+        .where((line) => line.size!.height == 1)
+        .where((line) {
+          final box = line.renderObject! as RenderBox;
+          return box.localToGlobal(Offset(0, line.size!.height)).dy == foot.dy;
+        });
+    expect(lines, hasLength(1));
+    return (lines.single.widget as ColoredBox).color;
   }
 
   Widget rows() => KeycapListGroup(
@@ -76,4 +74,27 @@ void main() {
       expect(rule(tester).a, 0);
     });
   }
+
+  testWidgets('a page that comes back scrolled is ruled from its first frame', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final scroll = ScrollController(initialScrollOffset: 300);
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      KeycapApp(
+        home: KeycapScreen(
+          topBar: const KeycapAppBar(title: Text('Books')),
+          scrollController: scroll,
+          body: rows(),
+        ),
+      ),
+    );
+    final hairline = KeycapThemeData.light().colors.hairline;
+    expect(rule(tester), hairline);
+    await tester.pumpAndSettle();
+    expect(rule(tester), hairline);
+  });
 }
