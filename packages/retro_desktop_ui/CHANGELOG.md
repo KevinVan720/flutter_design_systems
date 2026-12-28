@@ -7,6 +7,8 @@
 
 ### Fixed
 
+- A `RetroDesktopSegmentedButton` stays in one row on a small phone: where equal segments would break a name, each is as
+  wide as its own. They went under each other.
 - On a tablet a notice is as wide as its words and its buttons need, as on a desk. It was always 520 wide.
 - A small default `RetroDesktopButton` is as high as a plain one beside it. It was 2 higher.
 - A screen reader hears a control's name once where its `RetroDesktopTooltip` says the same. On the web it heard it
