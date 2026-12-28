@@ -122,6 +122,13 @@ Future<void> press(WidgetTester tester, Pattern label) async {
   await settle(tester);
 }
 
+/// Opens the question [asks] on Today, where a look shows the ones that wait
+/// their turn by their names alone; in the others it is open already.
+Future<void> ask(WidgetTester tester, String asks) async {
+  if (control(starting(asks)).evaluate().isEmpty) return;
+  await press(tester, starting(asks));
+}
+
 /// Begins a [thing] from its page: from the page's head, or, where a phone has the
 /// button for what can be begun beside its bar, from there, by its [short] name.
 Future<void> begin(
