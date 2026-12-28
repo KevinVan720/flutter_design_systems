@@ -668,7 +668,7 @@ class _Row extends StatelessWidget {
     );
     return StintRow(
       control: switch (act) {
-        final act? => Padding(
+        final act? => StintRoom(
           padding: EdgeInsetsDirectional.only(end: context.grid.art(5)),
           child: act,
         ),

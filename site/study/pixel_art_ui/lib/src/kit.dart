@@ -217,9 +217,9 @@ class _PixelKit extends StudioKit {
     ], context.px.textTheme.body);
     // Too long for the line, in large type or in a wide script, they are in a
     // list that opens, as wide as the page.
-    if (close &&
-        names + grid.art(5 * views.names.length + 4) >
-            MediaQuery.sizeOf(context).width - margins(context).horizontal) {
+    final spare =
+        MediaQuery.sizeOf(context).width - margins(context).horizontal - names;
+    if (close && spare < grid.art(3 * views.names.length + 4)) {
       return Semantics(
         container: true,
         explicitChildNodes: true,
@@ -241,7 +241,9 @@ class _PixelKit extends StudioKit {
           ? PixelStyle(
               padding: WidgetStatePropertyAll(
                 EdgeInsets.symmetric(
-                  horizontal: grid.art(2),
+                  horizontal: grid.art(
+                    spare < grid.art(5 * views.names.length + 4) ? 1 : 2,
+                  ),
                   vertical: grid.art(3),
                 ),
               ),

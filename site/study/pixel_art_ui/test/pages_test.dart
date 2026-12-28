@@ -26,7 +26,6 @@ void main() => checkPages(
     '0h" is': 'an empty day is a line and its name, which is read',
     '("Texts")': 'a file stands a step in from its folder',
     '("Tue, ': 'read with the light at the head of a window',
-    '68 ("Quill")': 'the notice lies over that row',
-    '40 ("Quill")': 'the notice lies over that row',
+    '("Quill"), ': 'the notice lies over that row',
   },
 );
