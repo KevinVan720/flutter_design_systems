@@ -566,24 +566,13 @@ class _StreamlineKit extends StudioKit {
     bool small = false,
     (int, String)? badge,
   }) {
-    Widget button = _Tool(
+    final button = _Tool(
       _icons[sign]!,
       label: label,
       hint: hint ?? label,
       small: small,
       onPressed: onPressed,
     );
-    if (context.widget is! NeedsYou &&
-        context.findAncestorWidgetOfExactType<NeedsYou>() != null) {
-      // Its sign ends where the lines of its question do.
-      button = Transform.translate(
-        offset: Offset(
-          Directionality.of(context) == TextDirection.rtl ? -14 : 14,
-          0,
-        ),
-        child: button,
-      );
-    }
     return switch (badge) {
       (final count, final said) when count > 0 => StreamlineBadge(
         label: context.words.number(count),
@@ -598,6 +587,10 @@ class _StreamlineKit extends StudioKit {
   static const _close = StreamlineStyle(
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 14)),
   );
+
+  /// A sign has no face: at a line's end it ends there itself.
+  @override
+  double get signInset => 14;
 
   /// The sign that opens the talk stands on the middle of the question's two
   /// lines, and what is asked begins where the question does.
@@ -638,7 +631,15 @@ class _StreamlineKit extends StudioKit {
               ),
             ),
           ),
-          open,
+          Transform.translate(
+            offset: Offset(
+              Directionality.of(context) == TextDirection.rtl
+                  ? -signInset
+                  : signInset,
+              0,
+            ),
+            child: open,
+          ),
         ],
       ),
       Padding(

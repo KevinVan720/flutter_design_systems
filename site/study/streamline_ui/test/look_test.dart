@@ -5,6 +5,7 @@ import 'package:stint_streamline/design/theme.dart';
 import 'package:stint_streamline/stint_streamline.dart';
 import 'package:streamline_ui/streamline_ui.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Streamline's own on the pages: Today is the cab of an express, with
@@ -17,6 +18,8 @@ void main() {
         StintStreamline(launch: launch, repository: repository),
     loadFonts: streamlineLoadFonts,
   );
+
+  checkEnds(studio);
 
   // Until all is still an agent would be through with its work.
   Future<void> moment(WidgetTester tester) async {
