@@ -687,8 +687,8 @@ class _EntriesCard extends StatelessWidget {
   final Message message;
   final bool leaves;
 
-  // The words of an entry and its project beside them, or under them where a
-  // phone's enlarged text leaves the words no room.
+  // The words of an entry and its project beside them, or under them where that
+  // would break the words.
   Widget _beside(BuildContext context, Widget words, Widget project) =>
       context.isPhone && largeText(context)
       ? Column(
@@ -696,12 +696,11 @@ class _EntriesCard extends StatelessWidget {
           spacing: context.kit.down(6),
           children: [words, project],
         )
-      : Row(
+      : RawBesideOrUnder(
           spacing: context.kit.along(10),
-          children: [
-            Expanded(child: words),
-            project,
-          ],
+          underSpacing: context.kit.down(6),
+          end: project,
+          child: words,
         );
 
   @override
@@ -732,7 +731,7 @@ class _EntriesCard extends StatelessWidget {
               ),
               message.answer == null
                   ? ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 220),
+                      constraints: const BoxConstraints(maxWidth: 280),
                       child: kit.pick<String>(
                         context,
                         label: w.projectOf(w.text(entry.note)),
