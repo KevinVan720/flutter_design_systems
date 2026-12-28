@@ -605,11 +605,12 @@ class _RenderRunsOut extends RenderProxyBox {
 
   Rect get _cut {
     final (left, right) = _padding();
+    // Nothing scrolls out over and under it: a shadow there is whole.
     return Rect.fromLTRB(
       -math.max(left, _ring),
-      -_ring,
+      -size.height,
       size.width + math.max(right, _ring),
-      size.height + _ring,
+      2 * size.height,
     );
   }
 
