@@ -70,6 +70,7 @@ typedef NamedDateRangesCase = ({
 /// * nothing overflows on a small phone, with large text too;
 /// * the same in [field]: in a wide window, on a phone and on its side, and two
 ///   months side by side share one pair of arrows;
+/// * on a phone a panel under the field ends where the field does;
 /// * three months, where [calendar] shows as many as it is given, stand level.
 void testNamedDateRanges({
   required Widget Function(Widget child, TextDirection direction) app,
@@ -194,8 +195,8 @@ void testNamedDateRanges({
         words.getDryBaseline(words.constraints, TextBaseline.alphabetic)!;
   }
 
-  // The row runs out to an edge of something round it.
-  void expectRunsOut(WidgetTester tester) {
+  // The row runs out to an edge of something round it, which is told.
+  ({double left, double right}) expectRunsOut(WidgetTester tester) {
     final RenderBox row = tester.renderObject(find.byType(RawNamedDateRanges));
     Rect placeOf(RenderObject box, Rect rect) =>
         MatrixUtils.transformRect(box.getTransformTo(null), rect);
@@ -226,6 +227,7 @@ void testNamedDateRanges({
         reason: 'the row at $own is cut at $cut, at no edge: $edges',
       );
     }
+    return (left: seen.left, right: seen.right);
   }
 
   bool isChosen(WidgetTester tester, String name) {
@@ -482,6 +484,7 @@ void testNamedDateRanges({
   for (final (window, platform) in const [
     (Size(1200, 900), TargetPlatform.macOS),
     (Size(880, 640), TargetPlatform.macOS),
+    (Size(402, 874), TargetPlatform.iOS),
     (Size(360, 740), TargetPlatform.android),
     (Size(320, 568), TargetPlatform.iOS),
     (Size(740, 360), TargetPlatform.android),
@@ -494,7 +497,19 @@ void testNamedDateRanges({
         of: find.byType(RawNamedDateRanges),
         matching: find.byType(Scrollable),
       );
-      if (row.evaluate().isNotEmpty) expectRunsOut(tester);
+      if (row.evaluate().isNotEmpty) {
+        final edges = expectRunsOut(tester);
+        // A panel under the field ends where the field does, once a month has
+        // room there. A sheet or a dialog is a route of its own.
+        final route = ModalRoute.of(
+          tester.element(find.byType(RawNamedDateRanges)),
+        );
+        if (window.width == 402 && route!.isFirst) {
+          final field = tester.getRect(find.byKey(_picker));
+          expect(edges.left, greaterThanOrEqualTo(field.left - 0.5));
+          expect(edges.right, lessThanOrEqualTo(field.right + 0.5));
+        }
+      }
       // Where two months and the names don't fit, one month gives way.
       if (window.width == 880) {
         expect(
