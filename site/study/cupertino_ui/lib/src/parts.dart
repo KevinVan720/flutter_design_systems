@@ -1813,110 +1813,139 @@ class _Board extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => RawBoard<Task>(
-      semanticLabel: label,
-      columns: columns,
-      columnWidth: math.max(232, ((box.maxWidth - 48) / 4).floorToDouble()),
-      columnSpacing: 16,
-      itemSpacing: 10,
-      itemsPadding: const EdgeInsets.only(top: 2, bottom: 24),
-      keyOf: (task) => task.id,
-      labelOf: (task) => context.words.text(task.title),
-      canMove: canMove,
-      onMove: onMove,
-      onActivate: onOpen,
-      slotBuilder: (context) => DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: _round,
-          color: context.ios(CupertinoColors.tertiarySystemFill),
-        ),
-      ),
-      columnBuilder: (context, column, cards) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    builder: (context, box) {
+      const least = 232.0, gaps = 48.0;
+      // Where the stages don't all fit, they go on to the window's edges.
+      final over = box.maxWidth >= 4 * least + gaps
+          ? 0.0
+          : _Page.marginOf(context);
+      return Stack(
+        clipBehavior: Clip.none,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-            child: Row(
-              spacing: 8,
-              children: [
-                Icon(
-                  CupertinoIcons.circle_fill,
-                  size: 9,
-                  color: context.ios(_stages[column.index]),
+          Positioned(
+            left: -over,
+            right: -over,
+            top: 0,
+            bottom: 0,
+            child: RawBoard<Task>(
+              padding: EdgeInsets.symmetric(horizontal: over),
+              semanticLabel: label,
+              columns: columns,
+              columnWidth: math.max(
+                least,
+                ((box.maxWidth - gaps) / 4).floorToDouble(),
+              ),
+              columnSpacing: 16,
+              itemSpacing: 10,
+              itemsPadding: const EdgeInsets.only(top: 2, bottom: 24),
+              keyOf: (task) => task.id,
+              labelOf: (task) => context.words.text(task.title),
+              canMove: canMove,
+              onMove: onMove,
+              onActivate: onOpen,
+              slotBuilder: (context) => DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: _round,
+                  color: context.ios(CupertinoColors.tertiarySystemFill),
                 ),
-                Flexible(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      column.column.label,
-                      style: context.type(17, FontWeight.w600),
+              ),
+              columnBuilder: (context, column, cards) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+                    child: Row(
+                      spacing: 8,
+                      children: [
+                        Icon(
+                          CupertinoIcons.circle_fill,
+                          size: 9,
+                          color: context.ios(_stages[column.index]),
+                        ),
+                        Flexible(
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              column.column.label,
+                              style: context.type(17, FontWeight.w600),
+                            ),
+                          ),
+                        ),
+                        Text(
+                          context.words.number(column.count),
+                          style: context
+                              .type(17)
+                              .copyWith(color: context.quiet),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                Text(
-                  context.words.number(column.count),
-                  style: context.type(17).copyWith(color: context.quiet),
-                ),
-              ],
-            ),
-          ),
-          // The column a card would go to answers.
-          AnimatedContainer(
-            duration: context.still
-                ? Duration.zero
-                : const Duration(milliseconds: 180),
-            height: 3,
-            margin: const EdgeInsets.only(bottom: 8),
-            decoration: ShapeDecoration(
-              shape: const StadiumBorder(),
-              color: column.isTarget
-                  ? context.accent
-                  : context.ios(CupertinoColors.tertiarySystemFill),
-            ),
-          ),
-          Expanded(child: cards),
-        ],
-      ),
-      itemBuilder: (context, task, details) => AnimatedBuilder(
-        animation: details.lift,
-        builder: (context, child) {
-          final states = details.states;
-          final up = context.still
-              ? (details.isDragged ? 1.0 : 0.0)
-              : details.lift.value.clamp(0.0, 1.0);
-          return Transform.scale(
-            scale: 1 + .03 * up,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: _round,
-                color: Color.alphaBlend(
-                  states.contains(WidgetState.pressed) && !details.isDragged
-                      ? context.ios(CupertinoColors.quaternarySystemFill)
-                      : const Color(0x00000000),
-                  context.ios(CupertinoColors.secondarySystemGroupedBackground),
-                ),
-                border: states.contains(WidgetState.focused)
-                    ? Border.all(color: context.accent, width: 2.5)
-                    : null,
-                boxShadow: [
-                  if (up > 0)
-                    BoxShadow(
-                      color: Color.fromRGBO(0, 0, 0, .2 * up),
-                      blurRadius: 24 * up,
-                      offset: Offset(0, 10 * up),
+                  // The column a card would go to answers.
+                  AnimatedContainer(
+                    duration: context.still
+                        ? Duration.zero
+                        : const Duration(milliseconds: 180),
+                    height: 3,
+                    margin: const EdgeInsets.only(bottom: 8),
+                    decoration: ShapeDecoration(
+                      shape: const StadiumBorder(),
+                      color: column.isTarget
+                          ? context.accent
+                          : context.ios(CupertinoColors.tertiarySystemFill),
                     ),
+                  ),
+                  Expanded(child: cards),
                 ],
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: SizedBox(width: double.infinity, child: child),
+              itemBuilder: (context, task, details) => AnimatedBuilder(
+                animation: details.lift,
+                builder: (context, child) {
+                  final states = details.states;
+                  final up = context.still
+                      ? (details.isDragged ? 1.0 : 0.0)
+                      : details.lift.value.clamp(0.0, 1.0);
+                  return Transform.scale(
+                    scale: 1 + .03 * up,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: _round,
+                        color: Color.alphaBlend(
+                          states.contains(WidgetState.pressed) &&
+                                  !details.isDragged
+                              ? context.ios(
+                                  CupertinoColors.quaternarySystemFill,
+                                )
+                              : const Color(0x00000000),
+                          context.ios(
+                            CupertinoColors.secondarySystemGroupedBackground,
+                          ),
+                        ),
+                        border: states.contains(WidgetState.focused)
+                            ? Border.all(color: context.accent, width: 2.5)
+                            : null,
+                        boxShadow: [
+                          if (up > 0)
+                            BoxShadow(
+                              color: Color.fromRGBO(0, 0, 0, .2 * up),
+                              blurRadius: 24 * up,
+                              offset: Offset(0, 10 * up),
+                            ),
+                        ],
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: SizedBox(width: double.infinity, child: child),
+                      ),
+                    ),
+                  );
+                },
+                child: card(task),
               ),
             ),
-          );
-        },
-        child: card(task),
-      ),
-    ),
+          ),
+        ],
+      );
+    },
   );
 }
 

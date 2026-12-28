@@ -1744,105 +1744,132 @@ class _Board extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors, type = context.type;
     return LayoutBuilder(
-      builder: (context, box) => RawBoard<Task>(
-        semanticLabel: label,
-        columns: columns,
-        columnWidth: math.max(256, ((box.maxWidth - 36) / 4).floorToDouble()),
-        columnSpacing: 12,
-        itemSpacing: 8,
-        itemsPadding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-        keyOf: (task) => task.id,
-        labelOf: (task) => context.words.text(task.title),
-        canMove: canMove,
-        onMove: onMove,
-        onActivate: onOpen,
-        motion: const RawMotion.timed(
-          duration: Durations.medium2,
-          curve: Easing.standard,
-        ),
-        slotBuilder: (context) => DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: _round,
-            color: colors.primary.withValues(alpha: .1),
-          ),
-        ),
-        columnBuilder: (context, column, cards) => AnimatedContainer(
-          duration: context.still ? Duration.zero : Durations.short4,
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            // The column a card would go to stands out.
-            color: column.isTarget
-                ? colors.surfaceContainerHighest
-                : colors.surfaceContainerLow,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 10),
-                child: Row(
-                  spacing: 8,
-                  children: [
-                    Flexible(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          column.column.label,
-                          style: type.titleSmall,
+      builder: (context, box) {
+        const least = 256.0, gaps = 36.0;
+        // Where the stages don't all fit, they go on to the window's edges.
+        final over = box.maxWidth >= 4 * least + gaps
+            ? 0.0
+            : _Page.marginOf(context);
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: -over,
+              right: -over,
+              top: 0,
+              bottom: 0,
+              child: RawBoard<Task>(
+                padding: EdgeInsets.symmetric(horizontal: over),
+                semanticLabel: label,
+                columns: columns,
+                columnWidth: math.max(
+                  least,
+                  ((box.maxWidth - gaps) / 4).floorToDouble(),
+                ),
+                columnSpacing: 12,
+                itemSpacing: 8,
+                itemsPadding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                keyOf: (task) => task.id,
+                labelOf: (task) => context.words.text(task.title),
+                canMove: canMove,
+                onMove: onMove,
+                onActivate: onOpen,
+                motion: const RawMotion.timed(
+                  duration: Durations.medium2,
+                  curve: Easing.standard,
+                ),
+                slotBuilder: (context) => DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: _round,
+                    color: colors.primary.withValues(alpha: .1),
+                  ),
+                ),
+                columnBuilder: (context, column, cards) => AnimatedContainer(
+                  duration: context.still ? Duration.zero : Durations.short4,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    // The column a card would go to stands out.
+                    color: column.isTarget
+                        ? colors.surfaceContainerHighest
+                        : colors.surfaceContainerLow,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          16,
+                          12,
+                          8,
+                          10,
+                        ),
+                        child: Row(
+                          spacing: 8,
+                          children: [
+                            Flexible(
+                              child: Semantics(
+                                header: true,
+                                child: Text(
+                                  column.column.label,
+                                  style: type.titleSmall,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              context.words.number(column.count),
+                              style: type.labelMedium?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                    Text(
-                      context.words.number(column.count),
-                      style: type.labelMedium?.copyWith(
-                        color: colors.onSurfaceVariant,
+                      Expanded(child: cards),
+                    ],
+                  ),
+                ),
+                itemBuilder: (context, task, details) => AnimatedBuilder(
+                  animation: details.lift,
+                  builder: (context, child) {
+                    final states = details.states;
+                    final up = context.still
+                        ? (details.isDragged ? 1.0 : 0.0)
+                        : details.lift.value.clamp(0.0, 1.0);
+                    return Material(
+                      elevation: 6 * up,
+                      color: Color.alphaBlend(
+                        colors.onSurface.withValues(
+                          alpha: details.isDragged
+                              ? 0
+                              : states.contains(WidgetState.pressed)
+                              ? .1
+                              : states.contains(WidgetState.hovered)
+                              ? .05
+                              : 0,
+                        ),
+                        colors.surface,
                       ),
-                    ),
-                  ],
+                      surfaceTintColor: Colors.transparent,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: _round,
+                        side: states.contains(WidgetState.focused)
+                            ? BorderSide(color: colors.primary, width: 2)
+                            : BorderSide.none,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: SizedBox(width: double.infinity, child: child),
+                      ),
+                    );
+                  },
+                  child: card(task),
                 ),
               ),
-              Expanded(child: cards),
-            ],
-          ),
-        ),
-        itemBuilder: (context, task, details) => AnimatedBuilder(
-          animation: details.lift,
-          builder: (context, child) {
-            final states = details.states;
-            final up = context.still
-                ? (details.isDragged ? 1.0 : 0.0)
-                : details.lift.value.clamp(0.0, 1.0);
-            return Material(
-              elevation: 6 * up,
-              color: Color.alphaBlend(
-                colors.onSurface.withValues(
-                  alpha: details.isDragged
-                      ? 0
-                      : states.contains(WidgetState.pressed)
-                      ? .1
-                      : states.contains(WidgetState.hovered)
-                      ? .05
-                      : 0,
-                ),
-                colors.surface,
-              ),
-              surfaceTintColor: Colors.transparent,
-              shape: RoundedRectangleBorder(
-                borderRadius: _round,
-                side: states.contains(WidgetState.focused)
-                    ? BorderSide(color: colors.primary, width: 2)
-                    : BorderSide.none,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: SizedBox(width: double.infinity, child: child),
-              ),
-            );
-          },
-          child: card(task),
-        ),
-      ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

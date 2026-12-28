@@ -14,11 +14,14 @@ final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
     .toList();
 
 /// Flutter's own two and Liquid Glass have a bar of their own, and so have Ant
-/// Design and Spectrum, whose bar stands under the page, and Nothing: there it
-/// floats with the button beside it, and the two leave together.
+/// Design, Fluent, Material 3 Expressive and Spectrum, whose bar stands under the
+/// page, and Nothing: there it floats with the button beside it, and the two leave
+/// together.
 const ownBar = {
   'ant',
+  'fluent2',
   'material',
+  'material_expressive',
   'cupertino',
   'liquid_glass',
   'nothing',

@@ -40,6 +40,10 @@ class ExpressiveTableColumn {
 String _words(ExpressiveTableColumn column) =>
     expressiveChildText(column.label) ?? '';
 
+/// [cell]'s words after the name of its [column].
+String _under(ExpressiveTableColumn column, Object cell) =>
+    '${_words(column)}: $cell';
+
 /// A row of an [ExpressiveTable]: its cells in column order, each a
 /// `String` or a `Widget`. The first cell is what the row is called.
 @immutable
@@ -85,7 +89,8 @@ class ExpressiveTableRow {
 /// instead, its other cells named lines under its first.
 ///
 /// A screen reader hears each row as one node: every cell under its
-/// column's name.
+/// column's name. A cell that is a widget is heard as it is after the name,
+/// and a button in one is a node of its own.
 ///
 /// ```dart
 /// ExpressiveTable(columns: [ExpressiveTableColumn(Text('Plant'), flex: 2), ExpressiveTableColumn(Text('Water'), numeric: true)], rows: [ExpressiveTableRow(['Fern', '200 ml']), ExpressiveTableRow(['Cactus', '50 ml'])])
@@ -123,10 +128,15 @@ class ExpressiveTable extends StatelessWidget {
   /// least width, each row stacks as a list item.
   final RawWindowSizeClass stackBelow;
 
-  String _spoken(ExpressiveTableRow row) => <String>[
-    for (var i = 0; i < row.cells.length && i < columns.length; i++)
-      if (row.cells[i] is String) '${_words(columns[i])}: ${row.cells[i]}',
-  ].join(', ');
+  /// [row] in one line, where all of its cells are words. Null: its cells are
+  /// heard one after the other ([_Heard]).
+  String? _spoken(ExpressiveTableRow row) =>
+      row.cells.take(columns.length).any((cell) => cell is Widget)
+      ? null
+      : <String>[
+          for (final (i, cell) in row.cells.take(columns.length).indexed)
+            _under(columns[i], cell),
+        ].join(', ');
 
   @override
   Widget build(BuildContext context) {
@@ -210,15 +220,19 @@ class ExpressiveTable extends StatelessWidget {
                     .layeredUnder(row.style),
                 row.selected,
               ),
-              title: _cellText(
-                row.cells.isEmpty ? '' : row.cells.first,
-                row.selected
-                    ? TextStyle(
-                        color: t.colors.role(
-                          ExpressiveListTokens.itemSelectedLabelTextColor,
-                        ),
-                      )
-                    : null,
+              title: _heard(
+                row,
+                0,
+                _cellText(
+                  row.cells.isEmpty ? '' : row.cells.first,
+                  row.selected
+                      ? TextStyle(
+                          color: t.colors.role(
+                            ExpressiveListTokens.itemSelectedLabelTextColor,
+                          ),
+                        )
+                      : null,
+                ),
               ),
               subtitle: _supporting(
                 row,
@@ -230,7 +244,10 @@ class ExpressiveTable extends StatelessWidget {
                       )
                     : null,
               ),
-              trailing: _trailingWidget(row),
+              trailing: switch (_trailing(row)) {
+                null => null,
+                final i => _heard(row, i, row.cells[i] as Widget),
+              },
               semanticLabel: _spoken(row),
               onTap: row.onPressed,
             ),
@@ -254,34 +271,60 @@ class ExpressiveTable extends StatelessWidget {
           },
         );
 
+  /// The other cells of a stacked [row], each a line under its column's name.
   Widget? _supporting(ExpressiveTableRow row, [TextStyle? style]) {
-    final lines = <String>[
+    final trailing = _trailing(row);
+    final lines = <int>[
       for (var i = 1; i < row.cells.length && i < columns.length; i++)
-        if (row.cells[i] is String) '${_words(columns[i])}: ${row.cells[i]}',
+        if (i != trailing) i,
     ];
-    return lines.isEmpty
-        ? null
-        : Builder(
-            builder: (context) {
-              final scope = ExpressiveStyleScope.maybeOf(context);
-              final ink = scope?.style.foregroundColor?.resolve(scope.states);
-              return Text(
-                lines.join('\n'),
-                style: (style ?? const TextStyle()).copyWith(
-                  color: ink ?? style?.color,
+    if (lines.isEmpty) return null;
+    return Builder(
+      builder: (context) {
+        final scope = ExpressiveStyleScope.maybeOf(context);
+        final ink = scope?.style.foregroundColor?.resolve(scope.states);
+        final own = (style ?? const TextStyle()).copyWith(
+          color: ink ?? style?.color,
+        );
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            for (final i in lines)
+              _heard(row, i, switch (row.cells[i]) {
+                final Widget cell => Wrap(
+                  spacing: ExpressiveListTokens.itemBetweenSpace,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    ExcludeSemantics(
+                      child: Text('${_words(columns[i])}:', style: own),
+                    ),
+                    cell,
+                  ],
                 ),
-              );
-            },
-          );
+                final cell => Text(_under(columns[i], cell), style: own),
+              }),
+          ],
+        );
+      },
+    );
   }
 
-  Widget? _trailingWidget(ExpressiveTableRow row) {
-    for (var i = 1; i < row.cells.length; i++) {
-      final cell = row.cells[i];
-      if (cell is Widget) return cell;
-    }
-    return null;
+  /// The cell at the end of a stacked [row]: its last widget after the name.
+  int? _trailing(ExpressiveTableRow row) {
+    final i = row.cells
+        .take(columns.length)
+        .toList()
+        .lastIndexWhere((cell) => cell is Widget);
+    return i < 1 ? null : i;
   }
+
+  Widget _heard(ExpressiveTableRow row, int i, Widget child) => _Heard(
+    column: columns[i],
+    cell: i < row.cells.length ? row.cells[i] : '',
+    alone: _spoken(row) == null,
+    child: child,
+  );
 
   Widget _ruled(BuildContext context) {
     final t = context.expressiveTheme;
@@ -294,15 +337,13 @@ class ExpressiveTable extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        ExcludeSemantics(
-          child: _Cells(
-            columns: columns,
-            cells: <Object>[for (final c in columns) c.label],
-            labels: true,
-            style: head,
-            numericStyle: head,
-            visual: t.tableTheme.layeredUnder(style),
-          ),
+        _Cells(
+          columns: columns,
+          cells: <Object>[for (final c in columns) c.label],
+          labels: true,
+          style: head,
+          numericStyle: head,
+          visual: t.tableTheme.layeredUnder(style),
         ),
         for (final row in rows) ...<Widget>[
           const ExpressiveDivider(),
@@ -342,6 +383,33 @@ class ExpressiveTable extends StatelessWidget {
   }
 }
 
+/// [child], which draws [cell], as a screen reader hears it: [alone] under the
+/// name of its [column], else as a part of its row's line.
+class _Heard extends StatelessWidget {
+  const _Heard({
+    required this.column,
+    required this.cell,
+    required this.alone,
+    required this.child,
+  });
+
+  final ExpressiveTableColumn column;
+  final Object cell;
+  final bool alone;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => !alone
+      ? ExcludeSemantics(child: child)
+      : cell is Widget
+      ? Semantics(label: _words(column), child: child)
+      : Semantics(
+          label: _under(column, cell),
+          excludeSemantics: true,
+          child: child,
+        );
+}
+
 class _RuledRow extends StatelessWidget {
   const _RuledRow({
     required this.columns,
@@ -353,7 +421,9 @@ class _RuledRow extends StatelessWidget {
 
   final List<ExpressiveTableColumn> columns;
   final ExpressiveTableRow row;
-  final String spoken;
+
+  /// The row in one line; null where its cells are heard one by one.
+  final String? spoken;
   final ExpressiveComponentThemeData style;
 
   @override
@@ -373,6 +443,7 @@ class _RuledRow extends StatelessWidget {
       visual: this.style,
       selected: row.selected,
       inheritState: row.onPressed != null,
+      alone: spoken == null,
       style: style,
       numericStyle: style.copyWith(
         fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
@@ -383,11 +454,10 @@ class _RuledRow extends StatelessWidget {
         : expressiveTransparent;
     final pressed = row.onPressed;
     if (pressed == null) {
-      return Semantics(
-        container: true,
-        selected: row.selected,
-        label: spoken,
-        child: ExcludeSemantics(
+      return ExpressiveSemanticsGroup(
+        child: Semantics(
+          selected: row.selected,
+          label: spoken,
           child: ExpressiveSurface(
             // The properties a row that takes taps reads through its pressable,
             // so a still row draws as one.
@@ -426,7 +496,7 @@ class _RuledRow extends StatelessWidget {
       selected: row.selected,
       semanticLabel: spoken,
       onPressed: pressed,
-      child: ExcludeSemantics(child: cells),
+      child: cells,
     );
   }
 }
@@ -443,6 +513,7 @@ class _Cells extends StatelessWidget {
     this.selected = false,
     this.inheritState = false,
     this.labels = false,
+    this.alone = false,
   });
 
   final List<ExpressiveTableColumn> columns;
@@ -451,6 +522,9 @@ class _Cells extends StatelessWidget {
   /// Whether the cells are the columns' labels: a widget cell is then a label
   /// cell, drawn in [style] (a [Text] keeps its own settings over it).
   final bool labels;
+
+  /// Whether each cell is heard by itself, under its column's name.
+  final bool alone;
   final TextStyle style;
   final TextStyle numericStyle;
   final ExpressiveComponentThemeData visual;
@@ -486,10 +560,15 @@ class _Cells extends StatelessWidget {
                 const SizedBox(width: ExpressiveListTokens.itemBetweenSpace),
               Expanded(
                 flex: columns[i].flex,
-                child: _cell(
-                  i < cells.length ? cells[i] : '',
-                  columns[i].numeric,
-                  textStyle(columns[i].numeric ? numericStyle : style),
+                child: _Heard(
+                  column: columns[i],
+                  cell: i < cells.length ? cells[i] : '',
+                  alone: alone,
+                  child: _cell(
+                    i < cells.length ? cells[i] : '',
+                    columns[i].numeric,
+                    textStyle(columns[i].numeric ? numericStyle : style),
+                  ),
                 ),
               ),
             ],
