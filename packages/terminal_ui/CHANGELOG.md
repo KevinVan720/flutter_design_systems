@@ -1,5 +1,10 @@
 ## 5.7.1
 
+### Added
+
+- `TermPopover` takes an `align`: a popover whose button stands at the end of a page may end where the button does. It ran
+  past the page's edge.
+
 ### Fixed
 
 - A screen reader hears a control's name once where its `TermTooltip` says the same. On the web it heard it twice.
