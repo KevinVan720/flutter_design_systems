@@ -73,7 +73,13 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phone = context.isPhone, side = sideOf(context);
-    final measure = narrow || _HasSide.of(context) ? 800.0 : 1200.0;
+    final measure = switch (PageColumn.widthOf(context)) {
+      final talk? => talk - 2 * side,
+      null when narrow => 800.0,
+      // As its side goes with a view, the page begins where it did.
+      null when _HasSide.of(context) => 1200 - _Workbench.width,
+      null => 1200.0,
+    };
     return StintEdgeSigns(
       child: _Sheet(
         child: Builder(
@@ -111,8 +117,13 @@ class _Page extends StatelessWidget {
                     Expanded(
                       child: !scroll
                           ? Padding(
+                              // As far under the head as what scrolls with it.
                               padding: margins.copyWith(
-                                top: head == null ? over : 16,
+                                top: head == null
+                                    ? over
+                                    : phone
+                                    ? 16
+                                    : 24,
                               ),
                               child: body,
                             )

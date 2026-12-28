@@ -241,7 +241,10 @@ class _SearchPill extends StatelessWidget {
           focus: states.contains(WidgetState.focused),
         ),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 32),
+          // As high as a page's own search, by finger and by pointer.
+          constraints: BoxConstraints(
+            minHeight: 32 * context.type.scale.factor,
+          ),
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 14, 4),
             child: Row(

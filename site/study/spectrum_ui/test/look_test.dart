@@ -69,7 +69,10 @@ void main() {
   testWidgets(
     'the arrow keys go from view to view, with the side and without',
     (tester) async {
-      for (final page in ['project&id=guide', 'time']) {
+      for (final (page, stays) in [
+        ('project&id=guide', findsNothing),
+        ('time', findsOne),
+      ]) {
         await studio.open(tester, 'page=$page', width: 1440);
         expect(pane(StintPaneKind.side), findsOne);
         bool inTabs() {
@@ -88,7 +91,7 @@ void main() {
           await tester.pump();
         }
         for (final (key, sides) in [
-          (LogicalKeyboardKey.arrowRight, findsNothing),
+          (LogicalKeyboardKey.arrowRight, stays),
           (LogicalKeyboardKey.arrowLeft, findsOne),
         ]) {
           await tester.sendKeyEvent(key);

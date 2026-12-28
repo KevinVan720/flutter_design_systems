@@ -54,10 +54,6 @@ class _SpectrumKit extends StudioKit {
   @override
   double get bare => 0;
 
-  /// A form and a talk begin where the page's name does.
-  @override
-  bool get columnsAtStart => true;
-
   @override
   double get columnGap => 16;
 
@@ -1049,6 +1045,7 @@ class _SpectrumKit extends StudioKit {
   }) => SpectrumPopover(
     semanticLabel: label,
     width: 440,
+    alignEnd: true,
     padding: const EdgeInsets.all(16),
     builder: (context, anchor) =>
         this.button(context, button, anchor.toggle, sign: this.sign(sign)),
@@ -1056,6 +1053,10 @@ class _SpectrumKit extends StudioKit {
   );
 
   // A talk.
+
+  /// The sheet runs over the whole page, its column stands in the middle.
+  @override
+  bool get talkBarRunsOn => true;
 
   @override
   Widget talkFrame(
@@ -1593,11 +1594,13 @@ class _SpectrumKit extends StudioKit {
     required List<StudioChoice<T>> choices,
   }) async {
     T? chosen;
+    final atEnd = standsAtEnd(anchor);
     await openAt(
       anchor,
       label: label,
       menu: (context, builder) => SpectrumMenu(
         semanticLabel: label,
+        alignEnd: atEnd,
         entries: [
           for (final choice in choices)
             SpectrumMenuEntry(

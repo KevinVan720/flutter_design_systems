@@ -10,8 +10,14 @@ void main() {
         StintSpectrum(launch: launch, repository: repository),
     loadFonts: spectrumLoadFonts,
     sizesUnless: const {
-      '46 between "The new names stay" and "Undo"': toast,
+      ' between "The new names stay" and "Undo"': toast,
       '"The new names stay" stands -': toast,
+      'SpectrumDatePicker with a sign is ':
+          "the parts of a date are as high as the field they are written in, the "
+          "key at its end has the field's room round it",
+      '"System" is 14 beside "Weekly target" of 18':
+          'the two stand in two columns: a choice in the first, a title in the '
+          'second',
     },
     fieldGlow: (6, 'the ring of light round the field an agent is asked in'),
   );

@@ -1,7 +1,8 @@
 part of '../stint_spectrum.dart';
 
 extension _Time on _WorkspaceState {
-  /// The week's entries on the sheet, what they come to on the one beside it.
+  /// The week's entries or its report on the sheet, what the week comes to on the
+  /// one beside it. That stays from view to view, and the page as wide as it is.
   Widget time() {
     final view = c.timeView, phone = context.isPhone;
     final tabs = SpectrumTabs(
@@ -16,7 +17,7 @@ extension _Time on _WorkspaceState {
     return LayoutBuilder(
       builder: (context, box) {
         final sheet = view == TimeView.timesheet;
-        final sided = sheet && _Workbench.fits(context, box.maxWidth);
+        final sided = _Workbench.fits(context, box.maxWidth);
         final page = _Page(
           bar: _barOf(
             context,
