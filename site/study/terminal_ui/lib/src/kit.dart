@@ -1201,13 +1201,39 @@ class _TerminalKit extends StudioKit {
       minutes == 0 ? '–' : w.duration(minutes),
       style: all ? strong : null,
     );
-    return TermTable(
+    int cells(Iterable<String> words) => words
+        .map((said) => (grid.widthOf(said) / grid.cellWidth).ceil())
+        .reduce(math.max);
+    // A column is as wide as its widest word, and the names have the rest; where
+    // there is none, the table is pulled along.
+    final names = cells([
+      w.name,
+      w.everybody,
+      for (final (who, _) in rows) c.personName(who),
+    ]);
+    final widths = [
+      for (final (i, project) in projects.indexed)
+        cells([
+          c.projectName(project),
+          for (final (_, minutes) in rows) w.duration(minutes[i]),
+          w.duration(sum([for (final (_, minutes) in rows) minutes[i]])),
+        ]),
+      cells([
+        w.total,
+        w.duration(sum([for (final (_, minutes) in rows) sum(minutes)])),
+      ]),
+    ];
+    Widget table({required bool fits}) => TermTable(
       semanticLabel: label,
       columns: [
-        TermColumn(label: w.name),
-        for (final project in projects)
-          TermColumn(label: c.projectName(project), numeric: true),
-        TermColumn(label: w.total, numeric: true),
+        TermColumn(label: w.name, cols: fits ? null : names),
+        for (final (i, project) in projects.indexed)
+          TermColumn(
+            label: c.projectName(project),
+            cols: widths[i],
+            numeric: true,
+          ),
+        TermColumn(label: w.total, cols: widths.last, numeric: true),
       ],
       rows: [
         for (final (who, minutes) in rows)
@@ -1232,6 +1258,13 @@ class _TerminalKit extends StudioKit {
           ),
         ],
       ],
+    );
+    return LayoutBuilder(
+      builder: (context, box) => table(
+        fits:
+            grid.colsIn(box.maxWidth) >=
+            names + sum(widths) + 2 * widths.length,
+      ),
     );
   }
 
