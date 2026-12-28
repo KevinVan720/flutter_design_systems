@@ -376,9 +376,10 @@ class _PlanRow extends StatelessWidget {
             radius: context.look.corners.small,
             focus: states.contains(WidgetState.focused),
           ),
-          // The tick on one line with the grip, in the middle of the row.
+          // The tick on one line with the grip, in the middle of the row. The
+          // words begin where those after a face do.
           child: Row(
-            spacing: 16,
+            spacing: 28,
             children: [
               _Tick(on: task.done, over: states.contains(WidgetState.hovered)),
               Expanded(
