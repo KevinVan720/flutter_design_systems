@@ -3,6 +3,7 @@ import 'dart:ui' show Tristate;
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart';
 import 'package:stint_cupertino/stint_cupertino.dart';
 
 import '../../stint_core/test/support/ends.dart';
@@ -19,6 +20,7 @@ void main() {
     loadFonts: loadSystemFont,
   );
   checkEnds(studio);
+  checkFacesAtEnds(studio);
 
   Finder large(String title) => find
       .byWidgetPredicate(
@@ -70,6 +72,32 @@ void main() {
     expect(control(starting('Quill')), findsAtLeast(1));
     await press(tester, starting('Field guide'));
     expect(control(starting('Workshop series')), findsAtLeast(1));
+  });
+
+  testWidgets('a title keeps the colour of its place as its page leaves', (
+    tester,
+  ) async {
+    await studio.open(
+      tester,
+      'page=project&id=guide',
+      width: 1440,
+      height: 1000,
+    );
+    final host = tester
+        .widget<StudioScope>(find.byType(StudioScope).first)
+        .host
+        .currentState!;
+    Color? ink() =>
+        tester.widget<RichText>(large(w.taskDetail)).text.style?.color;
+    host.open(host.c.openTasks.first, from: 'guide');
+    await settle(tester);
+    final own = ink();
+    host.leaveTask();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(host.c.place, Place.projects);
+    expect(ink(), own);
+    await settle(tester);
   });
 
   testWidgets('a page stands in the middle of a wide window', (tester) async {

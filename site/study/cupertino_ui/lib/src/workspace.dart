@@ -847,7 +847,7 @@ class _LargeBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hue = _hues[context.crew.c.place]!;
+    final hue = _hues[context.place]!;
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: context.isPhone ? 64 : 72),
       child: Row(

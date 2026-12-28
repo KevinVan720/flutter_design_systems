@@ -244,11 +244,7 @@ class _CupertinoKit extends StudioKit {
       switch (child) {
         Lines(:final lines) => _Rows(lines, inset: true),
         // What Settings and a teammate's page say stands in groups too.
-        _
-            when const {
-              Place.settings,
-              Place.chats,
-            }.contains(context.crew.c.place) =>
+        _ when const {Place.settings, Place.chats}.contains(context.place) =>
           _Group(padding: const EdgeInsets.all(16), child: child),
         _ => child,
       },
