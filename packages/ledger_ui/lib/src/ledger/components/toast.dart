@@ -19,8 +19,9 @@ import '../parts/content.dart';
 /// A short confirmation over the page, as Ledger raises one (Moved to
 /// Groceries, Card number copied): the toast rising 12 clear of the tab bar
 /// on a tab's page (96 over its foot), 24 over the bottom edge elsewhere,
-/// 16 in from either side; at desktop width 380 wide at the window's bottom
-/// right, 32 in. It stays 4 seconds, 10 with its one inline action (Undo),
+/// at least 16 in from either side; at desktop width at the window's bottom
+/// right, 32 in. It is as wide as its words and its action need, at most 380
+/// at desktop width. It stays 4 seconds, 10 with its one inline action (Undo),
 /// and a new toast replaces the one still showing. Its time stops
 /// while a pointer rests on it or the keyboard is in it; F6 takes the
 /// keyboard to it, Escape dismisses it, and a screen reader hears it. The
@@ -216,8 +217,8 @@ class _LedgerToasterState extends State<LedgerToaster> {
           ? EdgeInsetsDirectional.fromSTEB(edge, edge, edge, bottom)
           : EdgeInsetsDirectional.fromSTEB(side, side, side, bottom),
       constraints: _place.wide
-          ? const BoxConstraints.tightFor(width: LedgerChromeMetrics.toastWidth)
-          : const BoxConstraints(minWidth: double.infinity),
+          ? const BoxConstraints(maxWidth: LedgerChromeMetrics.toastWidth)
+          : const BoxConstraints(),
       swipeDirection: DismissDirection.horizontal,
       toastBuilder: _toast,
       child: widget.child,

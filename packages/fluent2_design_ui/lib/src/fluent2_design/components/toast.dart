@@ -75,10 +75,10 @@ _Overlaid? _up;
 /// Raises a short notice over the page, Fluent 2's Toast. Under a
 /// [Fluent2Toaster] it queues there, after any already showing; with no
 /// toaster it stands alone: a new one replaces the one still up, 16 over the
-/// tab bar on a phone, at the window's bottom end on the desktop. It is as wide
-/// as its words and its action need, at most gutter to gutter on a phone and
-/// at most 292 on the desktop. It stays for [duration] (four seconds, ten with
-/// its one inline action) and a tap on the action takes it down.
+/// tab bar on a phone, from gutter to gutter, and at the window's bottom end on
+/// the desktop, as wide as its words and its action need, at most 292. It stays
+/// for [duration] (four seconds, ten with its one inline action) and a tap on
+/// the action takes it down.
 ///
 /// ```dart
 /// showFluent2Toast(context, 'File moved to Archive', actionLabel: 'Undo', onAction: undo)
@@ -132,7 +132,7 @@ Fluent2Raised showFluent2Toast(
   _up = handle;
   final timer = Timer(stays, handle.dismiss);
   final themes = InheritedTheme.capture(from: context, to: overlay.context);
-  final card = Semantics(
+  Widget card = Semantics(
     container: true,
     liveRegion: true,
     child: Fluent2Toast(
@@ -148,22 +148,17 @@ Fluent2Raised showFluent2Toast(
             },
     ),
   );
-  // As wide as its words and its action need, as under a toaster.
-  Widget fitted(Widget toast) => Align(
-    alignment: wide
-        ? AlignmentDirectional.bottomEnd
-        : AlignmentDirectional.bottomCenter,
-    widthFactor: wide ? 1 : null,
-    heightFactor: 1,
-    child: IntrinsicWidth(
+  if (wide) {
+    // As wide as its words and its action need, as under a toaster.
+    card = IntrinsicWidth(
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: wide ? Fluent2ChromeMetrics.toastWidth : double.infinity,
+        constraints: const BoxConstraints(
+          maxWidth: Fluent2ChromeMetrics.toastWidth,
         ),
-        child: toast,
+        child: card,
       ),
-    ),
-  );
+    );
+  }
   final entry = OverlayEntry(
     // Torn down with its overlay (the app gone while it is up), it goes
     // too, so its time never runs on past the app.
@@ -180,7 +175,7 @@ Fluent2Raised showFluent2Toast(
           IgnorePointer(
             ignoring: actionLabel == null,
             child: !moves
-                ? fitted(card)
+                ? card
                 : TweenAnimationBuilder<double>(
                     tween: Tween(begin: 0, end: 1),
                     duration: Fluent2Theme.of(context).motion.normal,
@@ -192,7 +187,7 @@ Fluent2Raised showFluent2Toast(
                         child: child,
                       ),
                     ),
-                    child: fitted(card),
+                    child: card,
                   ),
           ),
         ),
@@ -259,9 +254,10 @@ class Fluent2Toaster extends StatelessWidget {
       alignment: wide
           ? AlignmentDirectional.bottomEnd
           : AlignmentDirectional.bottomCenter,
-      constraints: BoxConstraints(
-        maxWidth: wide ? Fluent2ChromeMetrics.toastWidth : 560,
-      ),
+      // Across a phone, from gutter to gutter, as Fluent 2 has it there.
+      constraints: wide
+          ? const BoxConstraints(maxWidth: Fluent2ChromeMetrics.toastWidth)
+          : const BoxConstraints.tightFor(width: 560),
       toastBuilder: (context, v) => AnimatedBuilder(
         animation: v.animation,
         builder: (context, toast) {

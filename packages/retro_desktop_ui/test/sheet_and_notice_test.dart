@@ -296,13 +296,12 @@ void main() {
     );
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
-  testWidgets('on a phone a notice stands as far in as the page\'s window', (
-    tester,
-  ) async {
+  testWidgets('on a phone a long notice stands as far in as the page\'s '
+      'window', (tester) async {
     _size(tester, 390);
     await _raise(
       tester,
-      (context) => showRetroDesktopSnackBar(context, 'Moved to Archive'),
+      (context) => showRetroDesktopSnackBar(context, longLine),
     );
     final face = tester.getRect(_noticeFace);
     expect(face.left, RetroDesktopSpacing.s12);

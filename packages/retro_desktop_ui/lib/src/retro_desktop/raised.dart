@@ -2329,10 +2329,9 @@ class RetroDesktopSnackBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
-    // On a desk a notice is as wide as its words and keys need, up to its room (the toaster's 520), from its start;
-    // the toaster stands it on the room's middle. On a phone it spans the screen, its edges on the windows'. One with a
-    // title spans its room on a desk too.
-    final fits = t.desk && title == null;
+    // A notice is as wide as its words and keys need, up to its room (the toaster's 520), from its start; the toaster
+    // stands it on the room's middle. One with a title spans its room, which the toaster makes as wide as it needs.
+    final fits = title == null;
     final face = Semantics(
       liveRegion: true,
       child: _RaisedSurface(
@@ -2776,13 +2775,17 @@ class _RetroDesktopToasterState extends State<RetroDesktopToaster> {
       dismissLabel: look is _NoticeLook ? look.dismissLabel : null,
       style: look is _NoticeLook ? look.style : null,
     );
-    if (look is! _NoticeLook) return notice;
+    // With its keys under its words it is narrower than the room the toaster gives it.
+    final face = v.toast.title == null
+        ? Center(heightFactor: 1, child: notice)
+        : notice;
+    if (look is! _NoticeLook) return face;
     // The look's motion: instant, as the period was, unless the theme gives a notice's rise or fall a time.
     final motion = look.carried.motion;
     if (v.exiting && motion.leave == Duration.zero) {
       return const SizedBox.shrink();
     }
-    final shown = look.carried.wrap(notice);
+    final shown = look.carried.wrap(face);
     if (!v.exiting && motion.raise == Duration.zero) return shown;
     return AnimatedBuilder(
       animation: v.animation,
@@ -2801,7 +2804,7 @@ class _RetroDesktopToasterState extends State<RetroDesktopToaster> {
     return RawToaster(
       key: _toaster,
       maxVisible: 1,
-      // On a phone a notice stands as far in from the screen's sides as the page's window, so their edges line up.
+      // On a phone a long notice stands as far in from the screen's sides as the page's window, so their edges line up.
       padding: EdgeInsets.fromLTRB(
         side,
         RetroDesktopSpacing.s16,
@@ -2809,10 +2812,7 @@ class _RetroDesktopToasterState extends State<RetroDesktopToaster> {
         RetroDesktopSpacing.s16 +
             math.max(media.viewInsets.bottom - media.padding.bottom, 0.0),
       ),
-      constraints: BoxConstraints(
-        minWidth: RetroDesktopTheme.of(context).desk ? 0 : 520,
-        maxWidth: 520,
-      ),
+      constraints: const BoxConstraints(maxWidth: 520),
       toastBuilder: _notice,
       child: widget.child,
     );

@@ -1,5 +1,5 @@
-// A toast is as wide as its words and its action need, also where no toaster
-// holds it.
+// On a computer a toast is as wide as its words and its action need, and on a
+// phone it spans the page, also where no toaster holds it.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
@@ -14,10 +14,11 @@ void main() {
       actionLabel: action,
       onAction: () {},
     ),
+    oneWidth: (window) => window < 600,
   );
 
   for (final (window, most) in const [(402.0, 370.0), (1200.0, 292.0)]) {
-    testWidgets('a toast without a toaster is as wide as its words need, in a '
+    testWidgets('a toast without a toaster is as wide as under one, in a '
         'window ${window.round()} wide', (tester) async {
       tester.view
         ..physicalSize = Size(window, 900)
@@ -52,13 +53,9 @@ void main() {
 
       final short = await shown('Kept');
       final long = await shown('The three new names stay in the field guide');
-      expect(short.width, lessThan(most - 40));
       expect(long.width, most);
-      if (window < 600) {
-        expect(short.center.dx, moreOrLessEquals(window / 2));
-      } else {
-        expect(short.right, long.right);
-      }
+      expect(short.right, long.right);
+      expect(short.width, window < 600 ? most : lessThan(most - 40));
       await tester.pumpWidget(const SizedBox());
     });
   }

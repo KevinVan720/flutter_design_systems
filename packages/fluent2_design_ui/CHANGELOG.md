@@ -8,7 +8,7 @@
   fetched a font for them.
 - A `Fluent2Tour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
-- A toast is as wide as its words and its action need, at most 292 on a computer. A short one was as wide as a long one,
+- On a computer a toast is as wide as its words and its action need, at most 292. A short one was as wide as a long one,
   with a hole before its action.
 
 ## 5.6.0

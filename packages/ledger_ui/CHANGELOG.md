@@ -6,6 +6,8 @@
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - A `LedgerTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
+- A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
+  action.
 
 ## 5.6.0
 

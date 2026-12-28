@@ -10,6 +10,7 @@
   fetched a font for them.
 - The heads and the rows of a `RetroDesktopDataTable` without boxes are 40 high under a finger, as those with boxes
   are. They were 36 and 38.
+- On a phone too, a notice is as wide as its words and its keys need. A short one spanned the screen.
 
 ## 5.7.0
 
