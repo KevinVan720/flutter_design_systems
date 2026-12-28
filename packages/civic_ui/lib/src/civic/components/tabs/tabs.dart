@@ -379,10 +379,11 @@ class _Tab extends StatelessWidget {
         final ink = Color.lerp(rest, t.onFocus, focus)!;
         return CustomPaint(
           painter: CivicSurfacePainter(
+            // Nothing is laid under a name that a mouse passes.
             fill: civicPointerFill(
               t.focus.withValues(alpha: 0),
               t.action,
-              states,
+              states.difference(const {WidgetState.hovered}),
             ),
             edgeColor: t.onFocus,
             edgeHeight: 0,

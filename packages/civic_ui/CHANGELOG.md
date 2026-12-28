@@ -13,6 +13,8 @@
   once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action.
+- Under a mouse a tab of a `CivicTabBar`, a choice of a `CivicSegmentedControl` and a place of a `CivicNavigationBar`
+  take no grey ground. A press shows as before.
 
 ## 5.6.0
 
