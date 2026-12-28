@@ -19,6 +19,7 @@ void main() => testNamedDateRanges(
     onRangeChanged: (range) =>
         tested.onChanged(RawDateRange(range.start, range.end)),
     namedRanges: tested.namedRanges,
+    months: tested.months,
   ),
   field: (tested) => SpectrumDateRangePicker(
     labelText: 'Period',

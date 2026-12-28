@@ -336,13 +336,14 @@ class SpectrumMonths extends StatelessWidget {
           child: Row(
             children: [
               // Months side by side share one pair of arrows: back over the
-              // first, on over the last.
-              if (place <= 0)
-                _arrow(
-                  SpectrumIcons.chevronLeft,
-                  words.previousMonthTooltip,
-                  header.previous,
-                ),
+              // first, on over the last. The others keep the room, so that
+              // each name is in the middle and the weeks stand level.
+              _arrow(
+                SpectrumIcons.chevronLeft,
+                words.previousMonthTooltip,
+                header.previous,
+                shown: place <= 0,
+              ),
               Expanded(
                 child: Text(
                   header.label,
@@ -350,12 +351,12 @@ class SpectrumMonths extends StatelessWidget {
                   style: part.text(part.type.title.l, part.ink(c.heading)),
                 ),
               ),
-              if (place >= months - 1)
-                _arrow(
-                  SpectrumIcons.chevronRight,
-                  words.nextMonthTooltip,
-                  header.next,
-                ),
+              _arrow(
+                SpectrumIcons.chevronRight,
+                words.nextMonthTooltip,
+                header.next,
+                shown: place >= months - 1,
+              ),
             ],
           ),
         );
@@ -393,13 +394,23 @@ class SpectrumMonths extends StatelessWidget {
     );
   }
 
-  static Widget _arrow(SpectrumIconData icon, String label, VoidCallback? go) =>
-      SpectrumActionButton.icon(
-        icon: SpectrumIcon(icon),
-        quiet: true,
-        semanticLabel: label,
-        onPressed: go,
-      );
+  static Widget _arrow(
+    SpectrumIconData icon,
+    String label,
+    VoidCallback? go, {
+    required bool shown,
+  }) => Visibility(
+    visible: shown,
+    maintainState: true,
+    maintainAnimation: true,
+    maintainSize: true,
+    child: SpectrumActionButton.icon(
+      icon: SpectrumIcon(icon),
+      quiet: true,
+      semanticLabel: label,
+      onPressed: go,
+    ),
+  );
 
   // The columns are as wide as one another and the first and the last day stand
   // on the month's edges, so each stands a little further along in its own.
@@ -550,39 +561,49 @@ class _Band extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Past the day where the span goes on, and cut there on a whole pixel, so
-    // that a week's band is one piece.
-    final round = Radius.circular(size.height / 2);
-    final inset = isEdge ? 0.5 : 0.0;
-    final box = RRect.fromLTRBAndCorners(
-      closesLeft ? inset : -reach - 2,
-      inset,
-      size.width + (closesRight ? -inset : reach + 2),
-      size.height - inset,
-      topLeft: closesLeft ? round : Radius.zero,
-      bottomLeft: closesLeft ? round : Radius.zero,
-      topRight: closesRight ? round : Radius.zero,
-      bottomRight: closesRight ? round : Radius.zero,
-    );
+    final height = size.height;
+    final middle = size.width / 2;
     final paint = Paint()..color = color;
-    if (isEdge) {
-      paint
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1;
+    // The round ends, each a half of a capsule.
+    final inset = isEdge ? 0.5 : 0.0;
+    final capsule = RRect.fromRectAndRadius(
+      (Offset.zero & size).deflate(inset),
+      Radius.circular(height / 2),
+    );
+    for (final (closes, half) in [
+      (closesLeft, Rect.fromLTRB(-1, -1, middle + 1, height + 1)),
+      (closesRight, Rect.fromLTRB(middle - 1, -1, size.width + 1, height + 1)),
+    ]) {
+      if (!closes) continue;
+      canvas
+        ..save()
+        ..clipRect(half, doAntiAlias: false)
+        ..drawRRect(
+          capsule,
+          isEdge
+              ? (Paint()
+                  ..color = color
+                  ..style = PaintingStyle.stroke)
+              : paint,
+        )
+        ..restore();
     }
-    canvas
-      ..save()
-      ..clipRect(
-        Rect.fromLTRB(
-          closesLeft ? -1 : -reach,
-          -1,
-          size.width + (closesRight ? 1 : reach),
-          size.height + 1,
-        ),
-        doAntiAlias: false,
-      )
-      ..drawRRect(box, paint)
-      ..restore();
+    // Straight on to the next day, its edges on whole pixels, so that a week's
+    // band is one piece.
+    paint.isAntiAlias = false;
+    for (final (closes, left, right) in [
+      (closesLeft, -reach, middle),
+      (closesRight, middle, size.width + reach),
+    ]) {
+      if (closes) continue;
+      if (isEdge) {
+        canvas
+          ..drawRect(Rect.fromLTRB(left, 0, right, 1), paint)
+          ..drawRect(Rect.fromLTRB(left, height - 1, right, height), paint);
+      } else {
+        canvas.drawRect(Rect.fromLTRB(left, 0, right, height), paint);
+      }
+    }
   }
 
   @override
