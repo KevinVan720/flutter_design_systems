@@ -135,17 +135,34 @@ void checkSwitches(
           (pane) => pane is StintPane && pane.kind == StintPaneKind.body,
         );
         // The list at the side has some of these names, too.
-        SemanticsNode? key(String name) {
+        List<SemanticsNode> keysOf(String name) {
           final room = body.evaluate().isEmpty
               ? Offset.zero & tester.view.physicalSize
               : tester.getRect(body.last);
-          final found = [
+          return [
             for (final node in control(tab(name)).evaluate())
               if (room.contains(placeOf(node).center) &&
                   placeOf(node).height <= 64)
                 node,
           ]..sort((a, b) => placeOf(a).top.compareTo(placeOf(b).top));
-          return found.firstOrNull;
+        }
+
+        // So has a bar of places over the page: the switch has all of them on one
+        // line.
+        SemanticsNode? key(String name) {
+          final others = [for (final name in views) keysOf(name)];
+          return keysOf(name)
+              .where(
+                (node) => others.every(
+                  (nodes) => nodes.any(
+                    (other) =>
+                        (placeOf(other).center.dy - placeOf(node).center.dy)
+                            .abs() <
+                        12,
+                  ),
+                ),
+              )
+              .firstOrNull;
         }
 
         final views = [
@@ -162,13 +179,19 @@ void checkSwitches(
           final place = placeOf(key(to)!);
           final keys = {for (final name in views) name: placeOf(key(name)!)};
           bool inSwitch(String said, Rect at) =>
-              views.any(said.startsWith) &&
+              views.any(
+                (name) => said.toLowerCase().startsWith(name.toLowerCase()),
+              ) &&
               (at.center.dy - place.center.dy).abs() < 12;
           final drawn = _drawn(tester);
           final names = [
             for (final name in views)
-              for (final (at, element, list) in drawn[name] ?? const <_Thing>[])
-                if (keys[name]!.inflate(1).contains(at.center)) (element, list),
+              // Some looks draw it in capitals.
+              for (final said in {name, name.toUpperCase()})
+                for (final (at, element, list)
+                    in drawn[said] ?? const <_Thing>[])
+                  if (keys[name]!.inflate(1).contains(at.center))
+                    (element, list),
           ];
           final switched = _round([for (final (element, _) in names) element]);
           // What stands over the switch and beside it, and doesn't scroll by

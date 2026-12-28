@@ -122,6 +122,8 @@ Iterable<String> columnFaults(WidgetTester tester) sync* {
         if (words != null) (place, words),
     ];
     if (said.isEmpty) continue;
+    // A page under a dialog is the one before it: nothing in it can be pressed.
+    if (!things.any((thing) => thing.$2 == null)) continue;
     final (title, words) = said.reduce((a, b) {
       final over = a.$1.top - b.$1.top;
       return over.abs() < 4
