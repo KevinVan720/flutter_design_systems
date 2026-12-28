@@ -172,38 +172,42 @@ class _ChatPageState extends State<ChatPage> {
     final agent = only == null ? null : agentOf(only);
     final aboutIt = agent != null ? _AgentAbout(agent) : _PeopleAbout(talk);
     Widget page(Widget body, {bool beside = false}) => PageEdges(
-      child: kit.talkPage(
-        context,
-        mark: TalkFace(talk, size: 40),
-        title: crew.titleOf(talk),
-        facts: [
-          if (only != null)
-            c.roleOf(only)
-          else
-            w.peopleCount(talk.members.length + 1),
-          if (agent != null) w.agentState(crew.stateOf(agent.id)),
-        ],
-        back: widget.onBack,
-        views: StudioViews(
-          label: crew.titleOf(talk),
-          names: [w.chat, if (!beside) w.aboutIt],
-          open: about && !beside ? 1 : 0,
-          onChanged: (i) => setState(() => about = i == 1),
-        ),
-        act: Builder(
-          builder: (anchor) => kit.signButton(
-            context,
-            StudioSign.more,
-            w.more,
-            () => _more(anchor, agent),
+      child: TalkRoom(
+        alone: !beside,
+        child: kit.talkPage(
+          context,
+          mark: TalkFace(talk, size: 40),
+          title: crew.titleOf(talk),
+          facts: [
+            if (only != null)
+              c.roleOf(only)
+            else
+              w.peopleCount(talk.members.length + 1),
+            if (agent != null) w.agentState(crew.stateOf(agent.id)),
+          ],
+          back: widget.onBack,
+          views: StudioViews(
+            label: crew.titleOf(talk),
+            names: [w.chat, if (!beside) w.aboutIt],
+            open: about && !beside ? 1 : 0,
+            onChanged: (i) => setState(() => about = i == 1),
           ),
+          act: Builder(
+            builder: (anchor) => kit.signButton(
+              context,
+              StudioSign.more,
+              w.more,
+              () => _more(anchor, agent),
+            ),
+          ),
+          scroll: about && !beside,
+          body: body,
         ),
-        scroll: about && !beside,
-        body: body,
       ),
     );
-    final view = TalkView(talk, key: ObjectKey(talk));
-    if (!kit.chatsHaveSide) return page(about ? aboutIt : view);
+    Widget view({bool beside = false}) =>
+        TalkView(talk, key: ObjectKey(talk), whole: beside);
+    if (!kit.chatsHaveSide) return page(about ? aboutIt : view());
     return LayoutBuilder(
       builder: (context, box) {
         final beside = kit.hasRoomBeside(
@@ -215,7 +219,7 @@ class _ChatPageState extends State<ChatPage> {
           context,
           page: (body) => page(body, beside: beside),
           together: (talk, about) => kit.beside(talk, about),
-          body: about && !beside ? aboutIt : view,
+          body: about && !beside ? aboutIt : view(beside: beside),
           side: beside ? aboutIt : null,
         );
       },
@@ -433,47 +437,49 @@ class _NewChatState extends State<NewChat> {
   @override
   Widget build(BuildContext context) {
     final kit = context.kit, crew = context.crew, c = crew.c, w = c.words;
-    return kit.page(
-      context,
-      title: w.newChat,
-      back: widget.onBack,
-      whole: true,
-      scroll: false,
-      body: kit.formOverField(
+    return TalkRoom(
+      child: kit.page(
         context,
-        form: TalkColumn(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: kit.between(20),
-            children: [
-              kit.chooseSeveral<String>(
-                context,
-                label: w.to,
-                hint: w.toHint,
-                error: missing ? w.toMissing : null,
-                values: to,
-                options: [
-                  for (final id in everybodyElse) (id, c.personName(id)),
-                ],
-                onChanged: (ids) => setState(() {
-                  to = ids;
-                  missing = false;
-                }),
-              ),
-              if (to.isEmpty)
-                for (final agent in agents) _AgentOffer(agent),
-              const SizedBox.shrink(),
-            ],
+        title: w.newChat,
+        back: widget.onBack,
+        whole: true,
+        scroll: false,
+        body: kit.formOverField(
+          context,
+          form: TalkColumn(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: kit.between(20),
+              children: [
+                kit.chooseSeveral<String>(
+                  context,
+                  label: w.to,
+                  hint: w.toHint,
+                  error: missing ? w.toMissing : null,
+                  values: to,
+                  options: [
+                    for (final id in everybodyElse) (id, c.personName(id)),
+                  ],
+                  onChanged: (ids) => setState(() {
+                    to = ids;
+                    missing = false;
+                  }),
+                ),
+                if (to.isEmpty)
+                  for (final agent in agents) _AgentOffer(agent),
+                const SizedBox.shrink(),
+              ],
+            ),
           ),
-        ),
-        field: TalkColumn(
-          child: Writing(
-            controller: field,
-            focusNode: focus,
-            hint: to.isEmpty
-                ? w.writeAMessage
-                : w.messageTo(to.map(crew.shortName).join(w.listSeparator)),
-            onSend: _send,
+          field: TalkColumn(
+            child: Writing(
+              controller: field,
+              focusNode: focus,
+              hint: to.isEmpty
+                  ? w.writeAMessage
+                  : w.messageTo(to.map(crew.shortName).join(w.listSeparator)),
+              onSend: _send,
+            ),
           ),
         ),
       ),

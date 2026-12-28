@@ -15,12 +15,21 @@ import 'studio.dart';
 /// runs to the window's sides, so that no card's shadow is cut; its words keep
 /// to a column in the middle.
 class TalkView extends StatefulWidget {
-  const TalkView(this.talk, {super.key, this.beside = false});
+  const TalkView(
+    this.talk, {
+    super.key,
+    this.beside = false,
+    this.whole = false,
+  });
 
   final Talk talk;
 
   /// Whether something stands at its end, where the talk then stops short.
   final bool beside;
+
+  /// Whether it is as wide as its page leaves it: in a project, whose other views
+  /// are, and beside what the chat is about.
+  final bool whole;
 
   @override
   State<TalkView> createState() => _TalkViewState();
@@ -105,7 +114,7 @@ class _TalkViewState extends State<TalkView> {
               child: Padding(
                 padding: EdgeInsets.only(left: room.left, right: room.right),
                 child: TalkColumn(
-                  beside: widget.beside,
+                  whole: widget.whole,
                   // A short talk stands at the foot, over the field.
                   alignment: Alignment.bottomCenter,
                   child: Column(
@@ -143,7 +152,7 @@ class _TalkViewState extends State<TalkView> {
         ),
       ),
       field: TalkColumn(
-        beside: widget.beside,
+        whole: widget.whole,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -201,32 +210,56 @@ class _TalkViewState extends State<TalkView> {
       next.at.difference(message.at).inMinutes.abs() < 10;
 }
 
+/// The page of a chat: one column, as wide as its talk, where the talk stands
+/// [alone]; else it keeps its room.
+class TalkRoom extends StatelessWidget {
+  const TalkRoom({super.key, this.alone = true, required this.child});
+
+  final bool alone;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final kit = context.kit;
+    return PageColumn(
+      atStart: kit.columnsAtStart,
+      runsOn: kit.talkBarRunsOn,
+      width: alone
+          ? (context) =>
+                kit.talkWidth +
+                kit.talkPadding(context, beside: false).horizontal
+          : null,
+      child: child,
+    );
+  }
+}
+
 /// The one column of a talk: its messages and its field.
 class TalkColumn extends StatelessWidget {
   const TalkColumn({
     super.key,
     required this.child,
+    this.whole = false,
     this.alignment = Alignment.topCenter,
-    this.beside = false,
   });
 
   final Widget child;
-  final Alignment alignment;
 
-  /// Whether something stands beside it: then it begins where the page's head
-  /// does and is as wide as its half, not in the middle of it.
-  final bool beside;
+  /// Whether it is as wide as its place, not as a talk on its own
+  /// ([StudioKit.talkWidth]).
+  final bool whole;
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) => Align(
     alignment: AlignmentDirectional(
-      beside || context.kit.columnsAtStart ? -1 : 0,
+      context.kit.columnsAtStart ? -1 : 0,
       alignment.y,
     ),
     heightFactor: alignment == Alignment.topCenter ? 1 : null,
     child: ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: math.max(context.kit.talkWidth, beside ? 880 : 0),
+        maxWidth: whole ? double.infinity : context.kit.talkWidth,
       ),
       child: child,
     ),

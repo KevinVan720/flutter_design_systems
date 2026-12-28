@@ -996,7 +996,8 @@ abstract class StudioKit {
     required ValueChanged<String> onChanged,
   });
 
-  /// A button that opens a panel under itself.
+  /// A button at the end of a page, and the panel it opens under itself, which ends
+  /// where the button does.
   Widget panel(
     BuildContext context, {
     required String label,
@@ -1009,6 +1010,12 @@ abstract class StudioKit {
 
   /// How wide a talk's column is.
   double get talkWidth => 800;
+
+  /// Whether the bar of a chat runs over the whole page. A chat with nothing
+  /// beside its talk is one column, as wide as the talk, from the name of the chat
+  /// to the field. A page whose bar runs on keeps its room, and holds the bar's
+  /// words and the talk to [PageColumn.widthOf] itself.
+  bool get talkBarRunsOn => false;
 
   /// The [talk] over its [field]. [beside] something it stops short at its end.
   Widget talkFrame(
