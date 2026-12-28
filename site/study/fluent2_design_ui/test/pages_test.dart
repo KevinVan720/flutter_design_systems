@@ -7,7 +7,6 @@ void main() => checkPages(
       StintFluent2Design(launch: launch, repository: repository),
   loadFonts: loadStintFluent2Fonts,
   sizesUnless: const {
-    'notice: ': "Fluent's toasts have one width, 292 on a desktop",
     'beside the middle of the page':
         "on a desktop Fluent's toasts stand at the window's bottom end",
     'beside "Projects" of 20': "a page's views stand in the line of its name",

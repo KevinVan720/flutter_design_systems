@@ -711,9 +711,16 @@ class _MaterialKit extends StudioKit {
                   style: context.type.bodyLarge,
                 ),
               ),
-              Icon(
-                Icons.arrow_drop_down,
-                color: context.colors.onSurfaceVariant,
+              // Its arrow is narrow, and ends where the line does.
+              Transform.translate(
+                offset: Offset(
+                  Directionality.of(context) == TextDirection.rtl ? -7 : 7,
+                  0,
+                ),
+                child: Icon(
+                  Icons.arrow_drop_down,
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             ],
           ),
