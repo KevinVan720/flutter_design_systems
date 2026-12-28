@@ -12,6 +12,11 @@
 
 - `dialogOnDesk` on `showSketchBottomSheet`: use `dialogFrom: null`.
 
+### Fixed
+
+- `SketchSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
+  fill stopped half-way under the knob.
+
 ## 5.6.0
 
 ### Added
