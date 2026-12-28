@@ -1,7 +1,8 @@
 // What the audit of 5.0.0 found faint or missing: a pointer and the keyboard
-// on a pale key (a sliver of reflection only), a bar's places (nothing), a
-// press on a flat part (a page, a toggle, a day, a dot), and the keyboard on
-// a rating, a colour's beads and a row's grip.
+// on a pale key (a sliver of reflection only), the keyboard on a bar's places
+// (nothing; a pointer leaves them as they are), a press on a flat part (a page,
+// a toggle, a day, a dot), and the keyboard on a rating, a colour's beads and a
+// row's grip.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_parts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -129,6 +130,11 @@ final _pale = <String, (Widget Function(), Finder Function(), int)>{
     () => find.byType(GlossSwitch),
     1,
   ),
+};
+
+/// Where one picks a place, the keyboard lights it as it lights a pale key;
+/// under a pointer it stays as it is.
+final _places = <String, (Widget Function(), Finder Function(), int)>{
   "a bar's place": (
     () => GlossNavigationBar(
       destinations: const [
@@ -202,7 +208,7 @@ void main() {
   for (final brightness in Brightness.values) {
     final by = brightness == Brightness.light ? 'by day' : 'by night';
     group(by, () {
-      for (final MapEntry(key: name, value: (build, find, tabs))
+      for (final MapEntry(key: name, value: (build, find, _))
           in _pale.entries) {
         testWidgets('$name lights from its foot under a pointer', (
           tester,
@@ -217,7 +223,22 @@ void main() {
             reason: '$under',
           );
         });
+      }
 
+      for (final MapEntry(key: name, value: (build, find, _))
+          in _places.entries) {
+        testWidgets('$name stays as it is under a pointer', (tester) async {
+          await _show(tester, build(), brightness: brightness);
+          final (under, held, _) = await _touched(tester, find(), around: 12);
+          expect(under.most, 0, reason: '$under');
+          expect(held.over8, greaterThan(0), reason: '$held');
+        });
+      }
+
+      for (final MapEntry(key: name, value: (build, find, tabs)) in {
+        ..._pale,
+        ..._places,
+      }.entries) {
         testWidgets('$name lights further under the keyboard', (tester) async {
           await _show(tester, build(), brightness: brightness);
           final part = find();
