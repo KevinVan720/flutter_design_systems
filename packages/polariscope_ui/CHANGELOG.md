@@ -16,7 +16,8 @@
 - A `PolariscopeTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and
   gone, at once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
-  action.
+  action. Its action is as large as its words, too.
+- `PolariscopeTextField.minLines`: a field for several lines with 1 begins as one line and grows. It was as high as three.
 
 ## 5.4.0
 
