@@ -330,7 +330,7 @@ class RawNamedDateRanges extends StatefulWidget {
   /// [RawWidgetsLocalizations.formatFullDate].
   final String Function(DateTime day)? dayLabel;
 
-  /// {@macro design.mouseCursor}
+  /// The cursor over a range's button; null: [RawButton]'s.
   final MouseCursor? mouseCursor;
 
   /// Builds one range's button; null shows its name.
