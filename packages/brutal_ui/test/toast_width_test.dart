@@ -1,5 +1,4 @@
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The toast that says [message], in a window [width] wide.
