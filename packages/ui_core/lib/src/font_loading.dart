@@ -14,6 +14,8 @@ import 'package:flutter/services.dart';
 /// three times over three quarters of a second, then reported to
 /// [FlutterError.reportError] by name, and the others load all the same.
 ///
+/// A file that has been loaded isn't loaded again, however often this is called.
+///
 /// [families] gives each family, under the name a text style asks for
 /// (`packages/<package>/<family>` for a package's), the assets of its files.
 /// They are read from [bundle], the [rootBundle] by default.
@@ -40,10 +42,18 @@ Future<void> rawLoadFonts(
     for (final asset in assets) _load(family, asset, bundle ?? rootBundle),
 ]);
 
+// The files each bundle has given, by family. Flutter keeps every file it is
+// given, so a file loaded again would be held twice. One on its way isn't in
+// here: it may never arrive, in a test whose clock stands.
+final _loaded = Expando<Set<(String, String)>>();
+
 Future<void> _load(String family, String asset, AssetBundle bundle) async {
+  final loaded = _loaded[bundle] ??= {};
+  if (loaded.contains((family, asset))) return;
   try {
     final loader = FontLoader(family)..addFont(_fetch(asset, bundle));
     await loader.load();
+    loaded.add((family, asset));
   } on Object catch (error, stack) {
     FlutterError.reportError(
       FlutterErrorDetails(
