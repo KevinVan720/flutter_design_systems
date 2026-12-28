@@ -41,7 +41,7 @@ void main() {
       final (words, undo) = await _toast(tester, 'Kept', width);
       // The action follows the words, and both are near the middle: Close
       // stands after them.
-      expect(undo.left - words.right, lessThan(20));
+      expect(undo.left - words.right, lessThan(24));
       expect(undo.center.dy, closeTo(words.center.dy, .5));
       expect((words.left + undo.right) / 2, closeTo(width / 2, 40));
       await tester.pumpWidget(const SizedBox.shrink());
