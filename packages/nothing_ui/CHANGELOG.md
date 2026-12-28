@@ -13,6 +13,7 @@
 - A `NothingTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
 - A toast's action stands farther from its words. The two read as one sentence.
+- On a phone `NothingCalendar` is as wide as the page. It left room at one side.
 
 ## 0.2.0
 

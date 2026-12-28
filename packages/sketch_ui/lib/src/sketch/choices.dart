@@ -1149,6 +1149,7 @@ class SketchChip extends StatelessWidget {
     this.icon,
     this.avatar,
     this.semanticLabel,
+    this.focusNode,
     this.style,
   });
 
@@ -1164,6 +1165,9 @@ class SketchChip extends StatelessWidget {
 
   /// Called with the next value; null turns it off.
   final ValueChanged<bool>? onSelected;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
 
   /// A glyph before its text, when not chosen.
   final Widget? icon;
@@ -1199,6 +1203,7 @@ class SketchChip extends StatelessWidget {
     final change = onSelected;
     final said = sketchStringOf(label);
     return RawButton(
+      focusNode: focusNode,
       onPressed: change == null ? null : () => change(!selected),
       selected: selected,
       semanticSelected: selected,
@@ -1339,6 +1344,13 @@ class SketchChip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('label', sketchStringOf(label)))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'));
   }

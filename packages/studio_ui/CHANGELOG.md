@@ -2,12 +2,19 @@
 
 ### Added
 
+- `namedRanges` on `StudioCalendar.range` and `StudioDateRangePicker`: ranges to choose by their names, "Last 7 days"
+  or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is
+  marked. They stand beside the calendar, and on a phone in a row over it.
+- `StudioChip.focusNode`.
 - `StudioIconButton`, `StudioTransportKey` and a round `StudioFloatingKey` show their `tooltip` over the key while a
   mouse rests on it or the keyboard is on it. Until now only a screen reader heard it. A `StudioTooltip` you put round
   the key shows in its place.
 
 ### Fixed
 
+- The band behind a range of days is one piece in each week. On many phones a fine seam showed between two days.
+- Months side by side share one pair of arrows, back over the first and on over the last. Each had its own, the second
+  always dead.
 - A screen reader hears a control's name once where its `StudioTooltip` says the same.
 - A `StudioTooltip` in a toast no longer fails for want of an overlay: a screen reader hears its words.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had

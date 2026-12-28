@@ -1,7 +1,15 @@
-## 5.4.1
+## 5.5.0
+
+### Added
+
+- `namedRanges` on `StreamlineCalendar.range` and `StreamlineDateRangePicker`: ranges to choose by their names, "Last
+  7 days" or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen
+  is marked. They stand beside the calendar, and on a phone in a row over it.
+- `StreamlineChip.focusNode`.
 
 ### Fixed
 
+- On a phone `StreamlineCalendar` is as wide as the page. It left room at one side.
 - A screen reader hears a control's name once where its `StreamlineTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - A count on a place's icon can be heard: `StreamlineDestination.semanticLabel`. A screen reader heard the place's name

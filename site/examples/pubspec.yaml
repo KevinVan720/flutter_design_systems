@@ -36,7 +36,7 @@ dependencies:
   material_expressive_ui: ^5.5.1
   minimal_ui: ^5.5.1
   neumorphism_ui: ^5.8.1
-  northern_lights_ui: ^0.2.1
+  northern_lights_ui: ^0.3.0
   nothing_ui: ^0.3.0
   one_design_ui: ^0.3.0
   retro_desktop_ui: ^5.7.1
@@ -48,7 +48,7 @@ dependencies:
   carbon_ui: ^5.6.1
   pixel_art_ui: ^5.5.1
   polariscope_ui: ^5.4.1
-  backlit_ui: ^0.2.1
+  backlit_ui: ^0.3.0
   liquid_glass_design_ui: ^0.5.0
   stint_material:
     path: ../study/material_ui

@@ -10,6 +10,7 @@ import '../light/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'named_ranges.dart';
 import 'well.dart';
 
 /// The days from [start] to [end], both of them in it.
@@ -67,6 +68,7 @@ class AuroraCalendar extends StatefulWidget {
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
+       namedRanges = const [],
        onRangeChanged = null,
        months = 1,
        _range = false;
@@ -82,6 +84,7 @@ class AuroraCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.months = 1,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   }) : selectedDate = null,
@@ -116,6 +119,11 @@ class AuroraCalendar extends StatefulWidget {
   /// How many months stand side by side.
   final int months;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Whether a day takes the focus when it opens.
   final bool autofocus;
 
@@ -145,6 +153,11 @@ class AuroraCalendar extends StatefulWidget {
           selectedRange,
           defaultValue: null,
         ),
+      )
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
       )
       ..add(IntProperty('months', months, defaultValue: 1))
       ..add(
@@ -212,13 +225,25 @@ class _AuroraCalendarState extends State<AuroraCalendar> {
   }
 
   @override
-  Widget build(BuildContext context) => AuroraMonths(
-    controller: _controller,
-    months: widget.months,
-    autofocus: widget.autofocus,
-    onChanged: _changed,
-    style: widget.style,
-  );
+  Widget build(BuildContext context) {
+    final calendar = AuroraMonths(
+      controller: _controller,
+      months: widget.months,
+      autofocus: widget.autofocus,
+      onChanged: _changed,
+      style: widget.style,
+    );
+    return widget.namedRanges.isEmpty
+        ? calendar
+        : AuroraNamedRanges(
+            controller: _controller,
+            ranges: widget.namedRanges,
+            months: widget.months,
+            width: AuroraMonths.widthOf(context, months: widget.months),
+            onChanged: (range) => _changed(range.end!),
+            calendar: calendar,
+          );
+  }
 }
 
 /// The months of [controller], drawn. Not exported.
@@ -250,6 +275,14 @@ class AuroraMonths extends StatelessWidget {
 
   static const double _gap = 24;
 
+  /// How wide [months] of them are at their widest: on a phone as wide as the
+  /// page.
+  static double widthOf(BuildContext context, {int months = 1}) {
+    final window = MediaQuery.sizeOf(context).width;
+    if (window < 480) return window;
+    return months * dayOf(context) * 7 + (months - 1) * _gap;
+  }
+
   /// How wide a day is here.
   static double dayOf(BuildContext context) {
     // Seven days have to fit a phone, so past 130 % the figures stay as they
@@ -280,9 +313,7 @@ class AuroraMonths extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final day = dayOf(context);
     return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: months * day * 7 + (months - 1) * _gap,
-      ),
+      constraints: BoxConstraints(maxWidth: widthOf(context, months: months)),
       child: RawCalendarDatePicker(
         controller: controller,
         months: months,
@@ -313,11 +344,18 @@ class AuroraMonths extends StatelessWidget {
                     semanticLabel: words.previousMonthTooltip,
                     onPressed: header.previous,
                   ),
-                if (place >= months - 1)
-                  AuroraFieldButton(
-                    icon: const AuroraIcon(AuroraIcons.chevronEnd),
-                    semanticLabel: words.nextMonthTooltip,
-                    onPressed: header.next,
+                // A middle one keeps the room of one, so that the weeks stand level.
+                if (place > 0 || months == 1)
+                  Visibility(
+                    visible: place == months - 1,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: AuroraFieldButton(
+                      icon: const AuroraIcon(AuroraIcons.chevronEnd),
+                      semanticLabel: words.nextMonthTooltip,
+                      onPressed: header.next,
+                    ),
                   ),
               ],
             ),

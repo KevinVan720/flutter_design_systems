@@ -19,6 +19,7 @@
   the whole alone.
 - A `OneTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
+- On a phone `OneCalendar` is as wide as the page. It left room at one side.
 
 ## 0.2.0
 

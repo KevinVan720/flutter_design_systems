@@ -15,9 +15,18 @@ import 'day_scroll.dart';
 import 'error_cap.dart';
 import 'error_field.dart';
 import 'label.dart';
+import 'named_ranges.dart';
 import 'text_field.dart';
 import 'theme.dart';
 import 'touched.dart';
+
+// What a calendar's caller hands it and reads from it.
+export 'package:ui_core/ui_core.dart'
+    show
+        RawCalendarController,
+        RawCalendarMode,
+        RawDateRange,
+        RawNamedDateRange;
 
 /// An inline cut-grid calendar built on ui_core's [RawCalendarDatePicker].
 /// Chosen days invert into the fill text colour; keyboard focus draws corner pips.
@@ -35,6 +44,8 @@ class CyberdeckCalendar extends StatefulWidget {
     this.selectedRange,
     this.mode = RawCalendarMode.single,
     this.controller,
+    this.currentDate,
+    this.namedRanges = const [],
     this.onChanged,
     this.onRangeChanged,
     this.style,
@@ -57,6 +68,14 @@ class CyberdeckCalendar extends StatefulWidget {
 
   /// Optional external calendar controller.
   final RawCalendarController? controller;
+
+  /// The day marked as today without a [controller]; the device's when null.
+  final DateTime? currentDate;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the month
+  /// or in a row over it, the one with the days chosen marked, where [mode] is
+  /// [RawCalendarMode.range]. None by default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// Called when a single day is selected.
   final ValueChanged<DateTime>? onChanged;
@@ -91,11 +110,17 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
         mode: widget.mode,
         selectedDate: widget.selectedDate,
         selectedRange: widget.selectedRange,
+        currentDate: widget.currentDate,
       ));
+
+  // The range last told: the controller changes with the month, the keyboard's
+  // day and the pointer too.
+  RawDateRange? _told;
 
   @override
   void initState() {
     super.initState();
+    _told = _controller.selectedRange;
     _controller.addListener(_onController);
   }
 
@@ -104,14 +129,25 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
     super.didUpdateWidget(old);
     if (old.controller != widget.controller) {
       (old.controller ?? _own)?.removeListener(_onController);
+      _told = _controller.selectedRange;
       _controller.addListener(_onController);
     }
   }
 
   void _onController() {
-    if (widget.mode == RawCalendarMode.range) {
-      widget.onRangeChanged?.call(_controller.selectedRange);
-    }
+    final range = _controller.selectedRange;
+    if (widget.mode == RawCalendarMode.range && range != _told) _tell(range);
+  }
+
+  void _tell(RawDateRange? range) {
+    _told = range;
+    widget.onRangeChanged?.call(range);
+  }
+
+  // A name pressed again is told again, as an option of a select is.
+  void _named(RawDateRange _) {
+    final range = _controller.selectedRange;
+    if (!identical(range, _told)) _tell(range);
   }
 
   @override
@@ -141,6 +177,134 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
     final dayBorder = cyberdeckBorder(theme, RawCorner.extraSmall);
     final words = RawWidgetsLocalizations.of(context);
     final side = cyberdeckStateSide(layered, c.edge, theme.stroke);
+    final calendar = RawCalendarDatePicker(
+      controller: _controller,
+      onChanged: widget.onChanged,
+      headerBuilder: (context, header) => Padding(
+        padding: const EdgeInsets.only(bottom: CyberdeckSpacing.small),
+        child: Row(
+          children: [
+            CyberdeckIconButton(
+              icon: cyberdeckGlyph(context, RawGlyph.chevronStart),
+              semanticLabel: words.previousMonthTooltip,
+              onPressed: header.previous,
+            ),
+            Expanded(
+              child: Center(
+                child: DefaultTextStyle(
+                  style: cyberdeckLabelStyle(context, theme.textTheme.label),
+                  child: cyberdeckCaps(context, Text(header.label)),
+                ),
+              ),
+            ),
+            CyberdeckIconButton(
+              icon: cyberdeckGlyph(context, RawGlyph.chevronEnd),
+              semanticLabel: words.nextMonthTooltip,
+              onPressed: header.next,
+            ),
+          ],
+        ),
+      ),
+      weekdayBuilder: (context, weekday, label) => Padding(
+        padding: const EdgeInsets.only(bottom: CyberdeckSpacing.tight),
+        child: Center(
+          child: Text(
+            upperCaseFor(label, Localizations.maybeLocaleOf(context)),
+            semanticsLabel: label,
+            style: theme.textTheme.mono.copyWith(
+              fontSize: 11,
+              color: c.textMuted,
+            ),
+          ),
+        ),
+      ),
+      dayBuilder: (context, day, states) {
+        final own = RawStyleOf([widget.style, theme.calendarStyle], states);
+        final picked = day.selected || day.isRangeStart || day.isRangeEnd;
+        final mark = cyberdeckMarkOf(theme, picked);
+        final chosen = picked && mark == null;
+        final inSpan = day.inRange && !picked;
+        final rest = cyberdeckMarkedFill(
+          theme,
+          mark != null,
+          layered.backgroundColor ?? c.surface,
+        );
+        final fill = chosen
+            ? c.fill
+            : inSpan
+            ? c.fill.withValues(alpha: 0.22)
+            : cyberdeckStateFill(
+                own,
+                states,
+                rest: rest,
+                stated: cyberdeckTouchedFill(c, states, rest),
+              );
+        // Under the pointer or a press a day's box is outlined, as a
+        // button's; a chosen day keeps its block.
+        final touched = !chosen && day.enabled && cyberdeckTouched(states);
+        final ink = !day.enabled
+            ? c.textFaint
+            : chosen
+            ? c.onFill
+            : day.inMonth
+            ? c.text
+            : c.textFaint;
+        final cell = RawTapTargetPadding(
+          child: CyberdeckPips(
+            // While the grid holds the keyboard: the day it would move
+            // from is not marked at rest.
+            shown: states.contains(WidgetState.focused),
+            color: c.focus,
+            border: dayBorder,
+            spec: const CyberdeckPipSpec.cut(4),
+            child: CyberdeckSurface(
+              style: layered,
+              fill: fill,
+              edge: chosen
+                  ? c.fillEdge
+                  : day.isToday || touched
+                  ? c.line
+                  : rest,
+              width: theme.stroke * (chosen || day.isToday ? 1.5 : 1),
+              foreground: ink,
+              border: dayBorder,
+              builder: (context, fg) => CustomPaint(
+                foregroundPainter: mark,
+                child: SizedBox(
+                  height: cyberdeckIndicatorSize(
+                    own,
+                    Size(0, own.minimumSize?.height ?? 36),
+                  ).height,
+                  child: Center(
+                    child: Text(
+                      day.label,
+                      style: cyberdeckTextOf(
+                        theme.textTheme.mono.copyWith(
+                          fontSize: 13,
+                          fontWeight: picked || day.isToday
+                              ? FontWeight.w700
+                              : FontWeight.w400,
+                          color: fg,
+                        ),
+                        own.textStyle,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        final opens =
+            _controller.selectedDate == null &&
+                _controller.selectedRange == null
+            ? day.isToday
+            : _controller.mode == RawCalendarMode.range
+            ? day.isRangeStart
+            : day.selected;
+        return opens && day.inMonth ? CyberdeckOpeningDay(child: cell) : cell;
+      },
+    );
     return DecoratedBox(
       decoration: ShapeDecoration(
         color: layered.backgroundColor ?? c.surface,
@@ -153,139 +317,16 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
         padding:
             layered.padding(dir) ??
             const EdgeInsets.all(CyberdeckSpacing.regular),
-        child: RawCalendarDatePicker(
-          controller: _controller,
-          onChanged: widget.onChanged,
-          headerBuilder: (context, header) => Padding(
-            padding: const EdgeInsets.only(bottom: CyberdeckSpacing.small),
-            child: Row(
-              children: [
-                CyberdeckIconButton(
-                  icon: cyberdeckGlyph(context, RawGlyph.chevronStart),
-                  semanticLabel: words.previousMonthTooltip,
-                  onPressed: header.previous,
-                ),
-                Expanded(
-                  child: Center(
-                    child: DefaultTextStyle(
-                      style: cyberdeckLabelStyle(
-                        context,
-                        theme.textTheme.label,
-                      ),
-                      child: cyberdeckCaps(context, Text(header.label)),
-                    ),
-                  ),
-                ),
-                CyberdeckIconButton(
-                  icon: cyberdeckGlyph(context, RawGlyph.chevronEnd),
-                  semanticLabel: words.nextMonthTooltip,
-                  onPressed: header.next,
-                ),
-              ],
-            ),
-          ),
-          weekdayBuilder: (context, weekday, label) => Padding(
-            padding: const EdgeInsets.only(bottom: CyberdeckSpacing.tight),
-            child: Center(
-              child: Text(
-                upperCaseFor(label, Localizations.maybeLocaleOf(context)),
-                semanticsLabel: label,
-                style: theme.textTheme.mono.copyWith(
-                  fontSize: 11,
-                  color: c.textMuted,
-                ),
+        child: widget.namedRanges.isEmpty
+            ? calendar
+            : CyberdeckNamedRanges(
+                controller: _controller,
+                ranges: widget.namedRanges,
+                months: 1,
+                width: 7 * 40,
+                onChanged: _named,
+                calendar: calendar,
               ),
-            ),
-          ),
-          dayBuilder: (context, day, states) {
-            final own = RawStyleOf([widget.style, theme.calendarStyle], states);
-            final picked = day.selected || day.isRangeStart || day.isRangeEnd;
-            final mark = cyberdeckMarkOf(theme, picked);
-            final chosen = picked && mark == null;
-            final inSpan = day.inRange && !picked;
-            final rest = cyberdeckMarkedFill(
-              theme,
-              mark != null,
-              layered.backgroundColor ?? c.surface,
-            );
-            final fill = chosen
-                ? c.fill
-                : inSpan
-                ? c.fill.withValues(alpha: 0.22)
-                : cyberdeckStateFill(
-                    own,
-                    states,
-                    rest: rest,
-                    stated: cyberdeckTouchedFill(c, states, rest),
-                  );
-            // Under the pointer or a press a day's box is outlined, as a
-            // button's; a chosen day keeps its block.
-            final touched = !chosen && day.enabled && cyberdeckTouched(states);
-            final ink = !day.enabled
-                ? c.textFaint
-                : chosen
-                ? c.onFill
-                : day.inMonth
-                ? c.text
-                : c.textFaint;
-            final cell = RawTapTargetPadding(
-              child: CyberdeckPips(
-                // While the grid holds the keyboard: the day it would move
-                // from is not marked at rest.
-                shown: states.contains(WidgetState.focused),
-                color: c.focus,
-                border: dayBorder,
-                spec: const CyberdeckPipSpec.cut(4),
-                child: CyberdeckSurface(
-                  style: layered,
-                  fill: fill,
-                  edge: chosen
-                      ? c.fillEdge
-                      : day.isToday || touched
-                      ? c.line
-                      : rest,
-                  width: theme.stroke * (chosen || day.isToday ? 1.5 : 1),
-                  foreground: ink,
-                  border: dayBorder,
-                  builder: (context, fg) => CustomPaint(
-                    foregroundPainter: mark,
-                    child: SizedBox(
-                      height: cyberdeckIndicatorSize(
-                        own,
-                        Size(0, own.minimumSize?.height ?? 36),
-                      ).height,
-                      child: Center(
-                        child: Text(
-                          day.label,
-                          style: cyberdeckTextOf(
-                            theme.textTheme.mono.copyWith(
-                              fontSize: 13,
-                              fontWeight: picked || day.isToday
-                                  ? FontWeight.w700
-                                  : FontWeight.w400,
-                              color: fg,
-                            ),
-                            own.textStyle,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            );
-            final opens =
-                _controller.selectedDate == null &&
-                    _controller.selectedRange == null
-                ? day.isToday
-                : _controller.mode == RawCalendarMode.range
-                ? day.isRangeStart
-                : day.selected;
-            return opens && day.inMonth
-                ? CyberdeckOpeningDay(child: cell)
-                : cell;
-          },
-        ),
       ),
     );
   }
@@ -622,6 +663,8 @@ class CyberdeckDateRangePicker extends StatelessWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.currentDate,
+    this.namedRanges = const [],
     this.labelText,
     this.hintText,
     this.label,
@@ -642,6 +685,14 @@ class CyberdeckDateRangePicker extends StatelessWidget {
 
   /// Latest selectable date.
   final DateTime lastDate;
+
+  /// The day marked as today; the device's when null.
+  final DateTime? currentDate;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// Optional label above the field.
   final String? labelText;
@@ -688,14 +739,15 @@ class CyberdeckDateRangePicker extends StatelessWidget {
         ? words.formatMediumDate(value!.start)
         : '${words.formatMediumDate(value!.start)} – '
               '${words.formatMediumDate(value!.end!)}';
+    final beside = namedRanges.isEmpty ? 0.0 : CyberdeckNamedRanges.room;
     final picker = RawPopover(
       semanticLabel: named,
       // The month takes the side that holds it whole, above the field near
       // the screen's foot; where neither does (a phone on its side), the
       // roomier one, and scrolls there.
-      placement: const RawPopoverPlacement(
+      placement: RawPopoverPlacement(
         matchAnchorWidth: false,
-        maxWidth: 340,
+        maxWidth: 340 + beside,
         fit: RawPopoverFit.whole,
       ),
       // The label stands in the anchor, so a month that opens above the
@@ -850,12 +902,15 @@ class CyberdeckDateRangePicker extends StatelessWidget {
         child: _CalendarRoom(
           height: info.maxSize.height,
           child: SizedBox(
-            width: 312,
+            // A month, and what stands beside it where the window has the room.
+            width: 312 + (info.maxSize.width >= 312 + beside ? beside : 0),
             child: CyberdeckCalendar(
               firstDate: firstDate,
               lastDate: lastDate,
               mode: RawCalendarMode.range,
               selectedRange: value,
+              currentDate: currentDate,
+              namedRanges: namedRanges,
               style: calendarStyle,
               onRangeChanged: (r) {
                 onChanged?.call(r);

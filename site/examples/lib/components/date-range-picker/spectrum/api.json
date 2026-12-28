@@ -9,7 +9,8 @@
     "helperText": "Help under the field.",
     "errorText": "An error message under the field. The outline turns red.",
     "currentDate": "The day marked as today. Null uses the device's date.",
-    "months": "How many months the calendar shows beside each other."
+    "months": "How many months the calendar shows beside each other.",
+    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
   },
   "keyboardNote": "Both days can be typed, or chosen in the calendar behind the button at the end."
 }

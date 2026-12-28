@@ -732,6 +732,7 @@ class PolariscopeChip extends StatelessWidget {
     this.onSelected,
     this.onDeleted,
     this.icon,
+    this.focusNode,
     this.style,
   });
 
@@ -749,6 +750,9 @@ class PolariscopeChip extends StatelessWidget {
 
   /// An icon before the words.
   final Widget? icon;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
 
   /// Its style over [PolariscopeThemeData.chipStyle]: `backgroundColor` (its
   /// ink when on), `foregroundColor`, `textStyle`, `borderRadius`, `padding`,
@@ -769,6 +773,7 @@ class PolariscopeChip extends StatelessWidget {
     final toggle = onSelected;
     final layers = [style, PolariscopeTheme.of(context).chipStyle];
     return RawButton(
+      focusNode: focusNode,
       onPressed: toggle == null ? null : () => toggle(!on),
       selected: on,
       semanticSelected: selected,

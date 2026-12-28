@@ -525,6 +525,7 @@ class BrutalChip extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     this.icon,
+    this.focusNode,
     this.style,
   });
 
@@ -536,6 +537,9 @@ class BrutalChip extends StatelessWidget {
 
   /// Called with the new state; null disables it.
   final ValueChanged<bool>? onSelected;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
 
   /// A glyph before the text.
   final Widget? icon;
@@ -559,6 +563,7 @@ class BrutalChip extends StatelessWidget {
       context,
       RawStyleOf([style, theme.chipStyle], const {}),
       child: RawButton(
+        focusNode: focusNode,
         mouseCursor: brutalCursor([style, theme.chipStyle]),
         onPressed: onSelected == null ? null : () => onSelected!(!selected),
         selected: selected,
@@ -667,6 +672,13 @@ class BrutalChip extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FocusNode>(
+        'focusNode',
+        focusNode,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))

@@ -1,7 +1,16 @@
-## 5.5.1
+## 5.6.0
+
+### Added
+
+- `namedRanges` on `PixelCalendar.range` and `PixelDateRangePicker`: ranges to choose by their names, "Last 7 days" or
+  "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is marked.
+  They stand beside the calendar, and on a phone in a row over it.
 
 ### Fixed
 
+- On a phone `PixelCalendar` is as wide as the page. It left room at one side.
+- Months side by side share one pair of arrows, back over the first and on over the last. Each had its own, the second
+  always dead.
 - A screen reader hears a control's name once where its `PixelTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - A `PixelAvatarGroup` in an `IntrinsicWidth` or a column as wide as its content takes the width it draws. It asked for

@@ -1,5 +1,7 @@
 // Ranges with a name in FrostedDateRangePicker and FrostedDateRangeField: a column beside two months, a row of chips over
 // one; a press chooses both ends.
+import 'dart:math' as math;
+
 import 'dart:ui' show Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -154,6 +156,7 @@ void main() {
       value: tested.value,
       onChanged: tested.onChanged,
       namedRanges: tested.namedRanges,
+      months: math.max(2, tested.months),
     ),
     field: (tested) => FrostedDateRangeField(
       labelText: 'Period',

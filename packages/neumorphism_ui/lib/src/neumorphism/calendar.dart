@@ -23,9 +23,12 @@ import 'helpers/reach.dart' show neumorphicAtEnd;
 import 'helpers/day_face.dart';
 import 'helpers/out_of_use.dart';
 import 'helpers/moulded.dart';
+import 'helpers/named_ranges.dart';
 import 'helpers/relief.dart';
 import 'helpers/icon_slot.dart';
 import 'helpers/inner_shade.dart';
+
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 bool _sameMonth(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month;
@@ -641,6 +644,7 @@ class NeumorphicDateRangePicker extends StatefulWidget {
     this.firstDate,
     this.lastDate,
     this.initialDateRange,
+    this.namedRanges = const [],
     this.onChanged,
     this.nightsLabel,
     this.style,
@@ -667,6 +671,10 @@ class NeumorphicDateRangePicker extends StatefulWidget {
 
   /// The range chosen when it first shows, without a [controller]; later changes are not read.
   final RawDateRange? initialDateRange;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the calendar or in a row over it, the one with the
+  /// days chosen marked. None by default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// Called when the range changes.
   final ValueChanged<RawDateRange?>? onChanged;
@@ -713,6 +721,11 @@ class NeumorphicDateRangePicker extends StatefulWidget {
           initialDateRange,
           defaultValue: null,
         ),
+      )
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
       )
       ..add(
         ObjectFlagProperty<ValueChanged<RawDateRange?>>.has(
@@ -796,6 +809,16 @@ class _NeumorphicDateRangePickerState extends State<NeumorphicDateRangePicker>
       builder: (context, box) => ListenableBuilder(
         listenable: controller,
         builder: (context, _) {
+          final months =
+              box.maxWidth >= _twoMonths + _besideOf(widget.namedRanges)
+              ? 2
+              : 1;
+          final calendar = NeumorphicCalendar(
+            controller: controller,
+            months: months,
+            style: widget.style,
+            onChanged: (_) => onChanged?.call(controller.selectedRange),
+          );
           final r = controller.selectedRange;
           final nights = r == null || r.end == null
               ? null
@@ -813,12 +836,19 @@ class _NeumorphicDateRangePickerState extends State<NeumorphicDateRangePicker>
                 child: Text(span, style: t.textTheme.body.tabular),
               ),
               const SizedBox(height: 12),
-              NeumorphicCalendar(
-                controller: controller,
-                months: box.maxWidth >= _twoMonths ? 2 : 1,
-                style: widget.style,
-                onChanged: (_) => onChanged?.call(controller.selectedRange),
-              ),
+              if (widget.namedRanges.isEmpty)
+                calendar
+              else
+                NeumorphicNamedRanges(
+                  controller: controller,
+                  ranges: widget.namedRanges,
+                  months: months,
+                  width:
+                      months * NeumorphicCalendar.minMonthWidth +
+                      (months - 1) * 28,
+                  onChanged: onChanged ?? (_) {},
+                  calendar: calendar,
+                ),
             ],
           );
         },
@@ -830,11 +860,16 @@ class _NeumorphicDateRangePickerState extends State<NeumorphicDateRangePicker>
 /// The width from which [NeumorphicDateRangePicker] shows two months.
 const double _twoMonths = 640;
 
+/// The room the list of [ranges] takes beside the months.
+double _besideOf(List<RawNamedDateRange> ranges) =>
+    ranges.isEmpty ? 0 : NeumorphicNamedRanges.room;
+
 /// The range dialog's own style. On a phone its sides give way, from 24 to 12, before the days narrow under 40 each, the
 /// size of a touch; a day's well keeps its shade clear of the slab's edge at either. From a medium window up the slab is
-/// as wide as its months, two where the window has the room for them and else one, so nothing stands empty beside them.
+/// as wide as its months, two where the window has the room for them and else one, and the [beside] of a list beside
+/// them, so nothing stands empty.
 /// An app's own padding and width for its dialogs, on the theme, stay.
-NeumorphicStyle? _rangeDialogStyle(BuildContext context) {
+NeumorphicStyle? _rangeDialogStyle(BuildContext context, double beside) {
   final look = neumorphicStyleOf([
     NeumorphicTheme.of(context).dialogStyle,
   ], const {});
@@ -850,7 +885,8 @@ NeumorphicStyle? _rangeDialogStyle(BuildContext context) {
       NeumorphicWindow.forWidth(media.size.width) != NeumorphicWindow.compact) {
     final month =
         7 * math.max<double>(44, NeumorphicChromeMetrics.lineOf(context));
-    most = sides + (room - sides >= _twoMonths ? 2 * month + 28 : month);
+    final months = room - sides >= _twoMonths + beside ? 2 * month + 28 : month;
+    most = sides + months + (room - sides >= months + beside ? beside : 0);
   }
   if ((own != null || side == 24) && most == null) return null;
   return NeumorphicStyle(
@@ -867,7 +903,8 @@ NeumorphicStyle? _rangeDialogStyle(BuildContext context) {
 
 /// Raises a [NeumorphicDateRangePicker] in a dialog; completes with the range on Done, or null. [nightsLabel] names
 /// the span as the picker's own does. Two months stand side by side where the window has the room for them, and the
-/// dialog is as wide as what it shows.
+/// dialog is as wide as what it shows. [namedRanges] offers ranges by their names, as the picker's own do, counted from
+/// [currentDate], the device's day when null.
 ///
 /// ```dart
 /// final stay = await showNeumorphicDateRangePicker(context, firstDate: today, lastDate: nextYear);
@@ -877,6 +914,8 @@ Future<RawDateRange?> showNeumorphicDateRangePicker(
   required DateTime firstDate,
   required DateTime lastDate,
   RawDateRange? initialDateRange,
+  DateTime? currentDate,
+  List<RawNamedDateRange> namedRanges = const [],
   String? title,
   String? doneLabel,
   String Function(int nights)? nightsLabel,
@@ -886,16 +925,18 @@ Future<RawDateRange?> showNeumorphicDateRangePicker(
     lastDate: lastDate,
     mode: RawCalendarMode.range,
     selectedRange: initialDateRange,
+    currentDate: currentDate,
   );
   final words = NeumorphicLocalizations.of(context);
   return showNeumorphicDialog<RawDateRange>(
     context,
     builder: (context) => NeumorphicDialog(
-      style: _rangeDialogStyle(context),
+      style: _rangeDialogStyle(context, _besideOf(namedRanges)),
       title: Text(title ?? words.chooseDates),
       content: [
         NeumorphicDateRangePicker(
           controller: controller,
+          namedRanges: namedRanges,
           nightsLabel: nightsLabel,
         ),
       ],

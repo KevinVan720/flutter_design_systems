@@ -7,7 +7,8 @@
     "lastDate": "The last day that can be chosen.",
     "labelText": "Asks for the range.",
     "startLabel": "Names the first date’s boxes.",
-    "endLabel": "Names the last date’s boxes."
+    "endLabel": "Names the last date’s boxes.",
+    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
   },
   "keyboardNote": "Each date is typed as day, month and year; Choose dates opens a calendar to pick both ends."
 }
