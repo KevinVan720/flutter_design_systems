@@ -32,6 +32,9 @@ void checkPages({
 
   /// What a look sizes or places otherwise on purpose, and why ([checkSizes]).
   Map<String, String> sizesUnless = const {},
+
+  /// A look's own table of sizes at a width ([checkSizes]).
+  Map<String, (double size, Set<int> weights)> Function(double width)? roles,
 }) {
   const w = StintWords();
   final studio = StudioTester(app, loadFonts: loadFonts);
@@ -39,7 +42,7 @@ void checkPages({
   checkDateOrder(app: app);
   checkRows(app: app, menus: false, loadFonts: loadFonts);
   checkFieldEdges(studio, inset: fieldInset);
-  checkSizes(studio, unless: sizesUnless);
+  checkSizes(studio, unless: sizesUnless, roles: roles);
 
   // What the studio holds now, as the app reads it.
   T read<T>(StintRepository kept, T Function(StintController c) of) {
