@@ -1032,7 +1032,9 @@ class _CupertinoKit extends StudioKit {
       duration: Duration(milliseconds: 200),
       curve: Curves.easeOut,
     ),
+    // Its button stands at the end of the page.
     placement: const RawPopoverPlacement(
+      align: RawPopoverAlign.end,
       matchAnchorWidth: false,
       gap: 8,
       margin: 16,
@@ -1068,6 +1070,9 @@ class _CupertinoKit extends StudioKit {
 
   @override
   double get talkWidth => 720;
+
+  @override
+  bool get talkBarRunsOn => true;
 
   @override
   Widget talkFrame(
