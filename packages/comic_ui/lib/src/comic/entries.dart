@@ -1637,7 +1637,7 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
                 ? c.text
                 : c.onPaper);
         return ComicTrackCell(
-          // A pointer over it changes nothing, as on a phone; a press does.
+          // A mouse lays nothing under a name; a press does.
           states: states.difference({WidgetState.hovered}),
           shape: inner,
           wrap: true,

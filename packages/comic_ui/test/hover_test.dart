@@ -8,7 +8,7 @@
 // arrow on whatever is disabled. A press inside one that lights as a whole (a table's row round its pick box) may
 // light that one with it, the pointer being over both; a press the pointer can't reach at its middle (a switch row's
 // own switch, a carousel's card beside the current one) is the press over it's to light, and is left out. The look's
-// exceptions are left out too: a segmented button and a navigation bar, an open menu's or an autocomplete's active row (it follows the pointer), a tooltip, a
+// exceptions are left out too: tabs, segments, a bar's and a rail's places, an open menu's or an autocomplete's active row (it follows the pointer), a tooltip, a
 // chart's readout and the rating's preview of the stars it would set.
 // Reduce Motion is on, so a hover change shows at once and a spinner stands still between the two pictures.
 import 'dart:typed_data';
@@ -34,9 +34,11 @@ bool _excepted(Element e) {
   bool check(Widget w) =>
       w is ComicTooltip ||
       w is ComicRating ||
-      // Under a mouse they are as on a phone.
+      // A mouse lays nothing under a name there.
+      w is ComicTabBar ||
       w is ComicSegmentedButton ||
       w is ComicNavigationBar ||
+      w is ComicNavigationRail ||
       w is ComicMenu ||
       // Its rows light as a menu's: the pointer moves the active row, as the keys do.
       w is ComicActionSheet ||

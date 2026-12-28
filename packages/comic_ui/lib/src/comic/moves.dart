@@ -421,7 +421,8 @@ class _ComicTabBarState extends State<ComicTabBar>
                     child: SizedBox(
                       height: height,
                       child: ComicTrackCell(
-                        states: at.states,
+                        // A mouse lays nothing under a name; a press does.
+                        states: at.states.difference({WidgetState.hovered}),
                         shape: inner,
                         padding:
                             look.padding(Directionality.of(context)) ??

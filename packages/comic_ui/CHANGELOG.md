@@ -1,11 +1,16 @@
 ## 5.8.1
 
+### Added
+
+- `showComicMenu` takes an `align`: the menu of a control at the end of a page may end where the control does. It ran
+  past the page's edge.
+
 ### Changed
 
 - Needs ui_core 3.18.0, which has what `ComicTooltip` did by itself: a tooltip that repeats its control's name is heard
   once.
-- A `ComicSegmentedButton` and a `ComicNavigationBar` look the same under a mouse as without one, as they do on a phone.
-  A press and the keyboard's focus show as before.
+- A mouse lays nothing under a name of a `ComicTabBar`, a `ComicSegmentedButton`, a `ComicNavigationBar` or a
+  `ComicNavigationRail`. A press and the keyboard's focus show as before.
 
 ### Fixed
 
