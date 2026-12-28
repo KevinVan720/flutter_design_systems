@@ -25,6 +25,8 @@
   smaller, beside others that had room.
 - Under a mouse the tabs of a `ClayTabBar`, the segments of a `ClaySegmentedButton` and the places of a
   `ClayNavigationBar` and a `ClayNavigationRail` lie still: no clay comes up under a name. A press shows as before.
+- A long `ClayTextField` hint ends in an ellipsis inside its well. In a field of several lines, and in one that grows with
+  its text, it ran on below.
 
 ## 5.6.0
 

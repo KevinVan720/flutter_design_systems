@@ -82,6 +82,10 @@ Widget _bar() => SizedBox(
   ),
 );
 
+/// Names one picks between lie still under a mouse: what came up under each name
+/// it passed read as a choice. Only a press shows.
+const _still = {'a place of the bar', 'a tab'};
+
 /// The flat parts and the choices the pointer found nothing on, each with
 /// where it rests.
 final _parts = <String, (Widget Function(), Finder Function(), {bool flat})>{
@@ -161,9 +165,12 @@ void main() {
       ) async {
         await _show(tester, build(), brightness: brightness);
         final (under, held, sunk) = await _touched(tester, find());
-        expect(under.missing, isFalse, reason: 'pointer: $under');
+        final still = _still.contains(name);
+        expect(under.missing, still, reason: 'pointer: $under');
         // A flat part's mound shows all over it, not as a breath of colour.
-        if (flat) expect(under.drawn, isTrue, reason: 'pointer: $under');
+        if (flat && !still) {
+          expect(under.drawn, isTrue, reason: 'pointer: $under');
+        }
         expect(held.missing, isFalse, reason: 'press: $held');
         expect(sunk.missing, isFalse, reason: 'press past the pointer: $sunk');
       });
@@ -238,7 +245,7 @@ void main() {
     });
   }
 
-  testWidgets('a place of the bar under the pointer reads the same from the '
+  testWidgets('a place of the bar under a press reads the same from the '
       'right', (tester) async {
     await _show(tester, _bar(), direction: TextDirection.rtl);
     expect(
@@ -246,7 +253,7 @@ void main() {
       greaterThan(tester.getCenter(find.text('Search')).dx),
     );
     final (under, held, _) = await _touched(tester, _faceOf('Search'));
-    expect(under.missing, isFalse, reason: '$under');
+    expect(under.missing, isTrue, reason: '$under');
     expect(held.missing, isFalse, reason: '$held');
   });
 
