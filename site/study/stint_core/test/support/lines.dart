@@ -76,9 +76,67 @@ Iterable<String> lineFaults(WidgetTester tester, {required bool phone}) sync* {
   }
 }
 
+bool _scrolls(RenderObject child) {
+  for (var parent = child.parent; parent != null; parent = parent.parent) {
+    if (parent is RenderAbstractViewport) return true;
+  }
+  return false;
+}
+
+/// What is wrong with the [names] of the places at the foot of a page [height] high:
+/// they make more than one row, or are written in more than one size.
+///
+/// One that is pressed in stands a little lower and still in its row: the next row
+/// begins where the middles are more than half a line apart.
+Iterable<String> footFaults(
+  WidgetTester tester,
+  List<String> names,
+  double height,
+) sync* {
+  final all = {for (final name in names) name.toLowerCase()};
+  final places = <Rect>[], sizes = <double, String>{};
+  for (final words in tester.allRenderObjects.whereType<RenderParagraph>()) {
+    if (!words.attached || !words.hasSize) continue;
+    final said = words.text.toPlainText();
+    if (!all.contains(said.toLowerCase())) continue;
+    // In a list it is a heading of the page.
+    if (_scrolls(words)) continue;
+    // A name may be shrunk to fit.
+    final at = MatrixUtils.transformRect(
+      words.getTransformTo(null),
+      Offset.zero & words.size,
+    );
+    if (at.top <= height - 120) continue;
+    places.add(at);
+    final size =
+        words.textScaler.scale(words.text.style?.fontSize ?? 14) *
+        at.height /
+        words.size.height;
+    if (!sizes.keys.any((other) => (other - size).abs() < .1)) {
+      sizes[size] = said;
+    }
+  }
+  places.sort((a, b) => a.center.dy.compareTo(b.center.dy));
+  var rows = 0;
+  double? row;
+  for (final place in places) {
+    if (row != null && place.center.dy - row <= place.height / 2) continue;
+    row = place.center.dy;
+    rows++;
+  }
+  if (rows > 1) yield 'the places stand in $rows rows';
+  if (sizes.length > 1) {
+    final each = [
+      for (final MapEntry(key: size, value: said) in sizes.entries)
+        '"$said" ${size.toStringAsFixed(1)}',
+    ];
+    yield 'the names of a bar have ${sizes.length} sizes: ${each.join(', ')}';
+  }
+}
+
 /// A small phone, 360 wide, and a small laptop or a tablet on its side, 1024 wide:
 /// no line ends inside a word, no head is cut short, and the places at the foot
-/// stand in one row, each on one line.
+/// stand in one row, all in one size.
 ///
 /// [unless] holds what a look does otherwise on purpose: a piece of the line that
 /// says it, and the reason.
@@ -88,12 +146,15 @@ void checkLines(StudioTester studio, {Map<String, String> unless = const {}}) {
       testWidgets('no line ends inside a word at ${width.round()}, '
           '${language.name}', (tester) async {
         final w = StintWords(language), faults = <String>{};
-        void look(String page) {
-          for (final fault in lineFaults(tester, phone: width < 600)) {
+        void note(String page, Iterable<String> found) {
+          for (final fault in found) {
             final whole = '$page: $fault';
             if (!unless.keys.any(whole.contains)) faults.add(whole);
           }
         }
+
+        void look(String page) =>
+            note(page, lineFaults(tester, phone: width < 600));
 
         for (final page in [
           'today',
@@ -119,24 +180,12 @@ void checkLines(StudioTester studio, {Map<String, String> unless = const {}}) {
           );
           look(page);
           if (page == 'today' && width < 600) {
-            final names = [for (final place in Place.tabs) w.nameOf(place)];
-            final places = [
-              for (final words
-                  in tester.allRenderObjects.whereType<RenderParagraph>())
-                if (words.attached && words.hasSize)
-                  if ((
-                        words.text.toPlainText().toLowerCase(),
-                        words.localToGlobal(Offset.zero) & words.size,
-                      )
-                      case (final said, final at)
-                      when at.top > height - 120 &&
-                          names.any((name) => said == name.toLowerCase()))
-                    (said, at),
-            ];
-            final tops = {for (final (_, at) in places) at.center.dy.round()};
-            if (tops.length > 1) {
-              faults.add('the places stand in ${tops.length} rows');
-            }
+            note(
+              page,
+              footFaults(tester, [
+                for (final place in Place.tabs) w.nameOf(place),
+              ], height),
+            );
           }
         }
         for (final view in RoomView.values) {
