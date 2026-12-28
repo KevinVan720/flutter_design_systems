@@ -1417,6 +1417,9 @@ class _TerminalKit extends StudioKit {
       label: label,
       menu: (context, builder) => TermMenu(
         semanticLabel: label,
+        align: standsAtEnd(anchor)
+            ? RawPopoverAlign.end
+            : RawPopoverAlign.start,
         anchorBuilder: builder,
         items: [
           for (final choice in choices)
