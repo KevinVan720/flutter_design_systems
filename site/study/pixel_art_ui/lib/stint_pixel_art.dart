@@ -1,20 +1,24 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart';
 import 'package:stint_pixel_art/design/theme.dart';
 import 'package:ui_core/ui_core.dart';
 
 part 'src/workspace.dart';
-part 'src/assistant.dart';
+part 'src/menu.dart';
+part 'src/status.dart';
+part 'src/page.dart';
+part 'src/kit.dart';
+part 'src/crew.dart';
+part 'src/marks.dart';
+part 'src/talk.dart';
+part 'src/files.dart';
 part 'src/today.dart';
-part 'src/tasks.dart';
 part 'src/projects.dart';
-part 'src/detail.dart';
-part 'src/time_settings.dart';
-part 'src/report.dart';
+part 'src/time.dart';
 
 /// Opens the standalone app and the documentation site's embed with Pixel's
 /// bundled faces.
@@ -23,6 +27,9 @@ Future<Widget> openStintPixelArt(StintLaunch launch) async {
   return StintPixelArt(launch: launch);
 }
 
+/// Stint in Pixel: a game one plays with the studio. The day's plan is the quest
+/// log, the timer stands in the status bar on every page, and the agents are
+/// companions with faces of their own, who ask in a dialogue box.
 class StintPixelArt extends StatefulWidget {
   const StintPixelArt({
     super.key,
@@ -57,6 +64,13 @@ class _StintPixelArtState extends State<StintPixelArt> {
     listenable: model.settings,
     builder: (context, _) {
       final settings = model.settings;
+      PixelThemeData themed(Brightness brightness) {
+        final theme = siteTheme(settings.preset, settings.accent, brightness);
+        return settings.compact
+            ? theme.copyWith(density: PixelDensity.compact)
+            : theme;
+      }
+
       // Pixel spends the reader's text size on its own ladder of whole font
       // pixels, read where the app's theme starts: the chosen size is given
       // above the app.
@@ -69,12 +83,8 @@ class _StintPixelArtState extends State<StintPixelArt> {
               : TextScaler.linear(settings.scale!),
         ),
         child: PixelApp(
-          theme: siteTheme(settings.preset, settings.accent, Brightness.light),
-          darkTheme: siteTheme(
-            settings.preset,
-            settings.accent,
-            Brightness.dark,
-          ),
+          theme: themed(Brightness.light),
+          darkTheme: themed(Brightness.dark),
           brightness: switch (settings.appearance) {
             Appearance.system => null,
             Appearance.light => Brightness.light,
@@ -87,19 +97,31 @@ class _StintPixelArtState extends State<StintPixelArt> {
           home: _Workspace(key: workspace, model: model),
           builder: (context, child) => StintTapTargets(
             settings: settings,
-            child: RawCommandShortcut(
-              onOpen: () => workspace.currentState?.palette(),
+            // Its type is set at the reader's size already.
+            child: StintTextSize(
+              size: PixelTheme.textScaleOf(context),
               child: CallbackShortcuts(
                 bindings: {
-                  for (final meta in [false, true])
+                  for (final meta in [false, true]) ...{
+                    SingleActivator(
+                      LogicalKeyboardKey.keyK,
+                      meta: meta,
+                      control: !meta,
+                    ): () =>
+                        workspace.currentState?.openSearch(),
                     SingleActivator(
                       LogicalKeyboardKey.keyS,
                       meta: meta,
                       control: !meta,
                     ): () =>
                         workspace.currentState?.save(),
+                  },
                 },
-                child: child!,
+                child: StudioScope(
+                  crew: model.crew,
+                  host: workspace,
+                  child: child!,
+                ),
               ),
             ),
           ),

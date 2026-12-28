@@ -1,532 +1,197 @@
 part of '../stint_pixel_art.dart';
 
 extension _Projects on _WorkspaceState {
-  /// Projects: the projects by client and, side by side on a wide window,
-  /// the one open; or the team.
-  Widget projectsPlace() => NavigatorPopHandler<void>(
-    onPopWithResult: (_) => projectNavigator.currentState?.maybePop(),
-    child: Semantics(
-      explicitChildNodes: true,
-      child: Navigator(
-        key: projectNavigator,
-        onGenerateRoute: (_) => PageRouteBuilder<void>(
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-          pageBuilder: (ctx, _, _) => ListenableBuilder(
-            listenable: c,
-            builder: (ctx, _) => LayoutBuilder(
-              builder: (_, panes) {
-                if (c.projectView == ProjectView.team) {
-                  return _teamPage(panes.maxWidth);
-                }
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
-                return RawListDetail<String>(
-                  sideBySide: sideBySide,
-                  selectedItem: c.openedProject,
-                  onSelectedItemChanged: (id) {
-                    if (id == null) c.openProject(null);
-                  },
-                  listWidth: 400,
-                  listBuilder: (_) => _listPane(
-                    sideBySide,
-                    sideBySide
-                        ? StintPane.list(child: _projectList(tree: true))
-                        : _projectList(tree: false),
-                  ),
-                  detailRouteBuilder: (builder) =>
-                      PixelPageRoute<void>(builder: builder),
-                  detailBuilder: (_, id) => sideBySide
-                      ? StintPane.detail(child: _projectPage(id, pushed: false))
-                      : _projectPage(id, pushed: true),
-                  emptyDetailBuilder: (_) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      besideBar(
-                        (room) => PixelAppBar(
-                          title: Text(w.projectDetail),
-                          style: room,
-                        ),
-                      ),
-                      Expanded(
-                        child: _centred(
-                          Visibility(
-                            visible: c.state == DataState.ready,
-                            child: PixelStatusView(
-                              icon: PixelIcons.folder,
-                              title: Text(w.chooseProject),
-                              message: Text(w.chooseProjectHelp),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
+  /// The projects as levels, or the team.
+  Widget overview() => _Page(
+    title: w.projects,
+    acts: [
+      if (context.isPhone)
+        _IconAct(icon: PixelIcons.add, label: w.newProject, act: newProject)
+      else
+        kit.button(
+          context,
+          w.newProject,
+          newProject,
+          sign: kit.sign(StudioSign.add),
         ),
-      ),
+      ?searchAct,
+    ],
+    views: PixelTabBar(
+      key: projectTabs,
+      semanticLabel: w.projects,
+      expand: context.isPhone,
+      selectedIndex: c.projectView.index,
+      onChanged: (i) => c.showProjects(ProjectView.values[i]),
+      tabs: [
+        for (final name in [w.projects, w.team]) PixelTab(label: Text(name)),
+      ],
+    ),
+    body: WhenReady(
+      this,
+      builder: (_) => c.projectView == ProjectView.team
+          ? const TeamList()
+          : const _Levels(),
     ),
   );
+}
 
-  /// The place's two views, under its bar.
-  Widget get _projectTabs => PixelTabBar(
-    key: projectTabs,
-    semanticLabel: w.projects,
-    selectedIndex: c.projectView.index,
-    onChanged: (i) => c.showProjects(ProjectView.values[i]),
-    tabs: [
-      PixelTab(label: Text(w.projects)),
-      PixelTab(label: Text(w.team)),
-    ],
-  );
+/// The projects under way, each as a level with how far it is, the ones
+/// delivered in a list under them.
+class _Levels extends StatelessWidget {
+  const _Levels();
 
-  /// The place's bar.
-  Widget get _projectsBar =>
-      PixelAppBar(title: Text(w.projects), style: barRoom, actions: [command]);
-
-  /// The list pane: side by side, a seam stands at its end, as the task
-  /// list's does.
-  Widget _listPane(bool sideBySide, Widget child) =>
-      _Seam(shown: sideBySide, child: child);
-
-  /// The projects under their clients: a tree on a wide window, a group of
-  /// rows for each client on a phone.
-  Widget _projectList({required bool tree}) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      _projectsBar,
-      Expanded(
-        child: scrolled(
-          (_) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 16,
-            children: [
-              _projectTabs,
-              dataBody(
-                () => tree
-                    ? PixelTree<String>(
-                        controller: projectTree.controller,
-                        labelOf: projectTree.labelOf,
-                        onActivate: projectTree.activate,
-                        semanticLabel: w.projectsByClient,
-                        iconOf: (node, {required expanded}) => PixelIcon(
-                          projectTree.controller.hasChildren(node)
-                              ? PixelIcons.users
-                              : PixelIcons.folder,
-                        ),
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 24,
-                        children: [
-                          for (final client in c.clientsWithWork)
-                            _clientGroup(client.id, [
-                              for (final plan in c.projectsFor(client.id))
-                                PixelListTile(
-                                  title: Text(
-                                    c.projectName(plan.project),
-                                    maxLines: 2,
-                                  ),
-                                  subtitle: large
-                                      ? _withPeople(
-                                          Text(_projectLine(plan)),
-                                          _people(plan, most: 3),
-                                        )
-                                      : Text(_projectLine(plan)),
-                                  trailing: large ? null : _peopleAtEnd(plan),
-                                  onTap: () => c.openProject(plan.project),
-                                ),
-                            ]),
-                        ],
-                      ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
-
-  /// A client's projects under its name.
-  Widget _clientGroup(String client, List<Widget> rows) =>
-      _Group(header: c.clientName(client), rows: rows);
-
-  /// The line under a project's name: its stage and its hours of the budget.
-  String _projectLine(ProjectPlan plan) => w.metaLine([
-    w.stageName(plan.stage),
-    w.usedOfBudget(c.minutesOn(plan.project), plan.budget),
-  ]);
-
-  /// The people on [plan] at a row's end: three discs at most, the count one
-  /// of them, small enough to leave the row's words their line.
-  Widget _peopleAtEnd(ProjectPlan plan) =>
-      _people(plan, most: plan.members.length > 3 ? 2 : 3, size: 18);
-
-  /// The people on [plan], their avatars overlapping, the lead first.
-  Widget _people(ProjectPlan plan, {int most = 4, int size = 20}) =>
-      PixelAvatarGroup(
-        semanticLabel: w.peopleOn(c.peopleOn(plan.project)),
-        // Large ones leave a phone's line room for three.
-        max: large && most > 3 ? 3 : most,
-        size: size,
-        children: [
-          for (final person in plan.members)
-            PixelAvatar(
-              initials: _initials(c.personName(person)),
-              tone: _tone(person),
-              size: size,
-            ),
-        ],
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, kit = context.kit;
+    final plans = [
+      for (final project in c.everyProject) ?c.data.plans[project.id],
+    ];
+    if (plans.isEmpty) {
+      return kit.empty(
+        context,
+        title: w.nothingHere,
+        act: w.newProject,
+        sign: StudioSign.project,
+        onAct: context.host.newProject,
       );
-
-  /// [words] with [people] at their end; under them where the letters are large.
-  Widget _withPeople(Widget words, Widget people) => large
-      ? Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
-          children: [words, people],
-        )
-      : Row(
-          spacing: 16,
+    }
+    final under = plans.where((plan) => !plan.delivered).toList();
+    final delivered = plans.where((plan) => plan.delivered).toList();
+    return LayoutBuilder(
+      builder: (context, box) {
+        final grid = context.grid;
+        final width = box.maxWidth / StintTextSize.of(context);
+        final across = math.min(
+          under.length,
+          width >= 840
+              ? 3
+              : width >= 560
+              ? 2
+              : 1,
+        );
+        final gap = grid.art(8);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: grid.art(11),
           children: [
-            Expanded(child: words),
-            people,
+            for (var i = 0; i < under.length; i += across)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: gap,
+                  children: [
+                    for (var j = i; j < i + across; j++)
+                      SizedBox(
+                        width: grid.art(
+                          (grid.floor(box.maxWidth) - 8 * (across - 1)) ~/
+                              across,
+                        ),
+                        child: j < under.length
+                            ? _Level(under[j], short: width / across < 260)
+                            : null,
+                      ),
+                  ],
+                ),
+              ),
+            if (delivered.isNotEmpty)
+              kit.list(
+                context,
+                title: w.stageName(ProjectStage.delivered),
+                rows: [for (final plan in delivered) ProjectRow(plan)],
+              ),
           ],
         );
+      },
+    );
+  }
+}
 
-  /// [child], with [person]'s facts in a card as a pointer rests on it.
-  Widget _personCard(String person, Widget child) => KeyedSubtree(
-    key: ValueKey('person-$person'),
-    child: PixelHoverCard(card: (_) => _personFacts(person), child: child),
-  );
+/// A project as a level: its emblem and its name, how much of its hours is spent
+/// in blocks, and who is on it.
+class _Level extends StatelessWidget {
+  const _Level(this.plan, {required this.short});
 
-  /// Who [person] is, what they are on now and their week so far.
-  Widget _personFacts(String person) {
-    final theme = PixelTheme.of(context);
-    final type = theme.textTheme, colors = theme.colors;
-    final task = c.currentTask(person);
-    return Column(
+  final ProjectPlan plan;
+
+  /// Whether its line is too short for its name beside its emblem.
+  final bool short;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.px, text = context.kit.text(context);
+    final grid = context.grid;
+    final crew = context.crew, c = crew.c, w = c.words, id = plan.project;
+    final used = c.minutesOn(id), needs = crew.needsIn(id);
+    final name = c.projectName(id), over = used > plan.budget;
+    final names = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      spacing: 4,
       children: [
-        Text(c.personName(person), style: type.body),
-        Text(
-          c.roleOf(person),
-          style: type.caption.copyWith(color: colors.textMuted),
-        ),
-        Text(
-          task == null ? w.noTimerRunning : w.nowOn(w.text(task.title)),
-          style: type.body,
-        ),
-        Text(
-          w.weekHours(c.weekMinutesOf(person)),
-          style: type.caption.copyWith(color: colors.textMuted),
+        _set(name, t.textTheme.title),
+        const PixelGapY(1),
+        _set(
+          [c.clientName(plan.client), w.stageName(plan.stage)].join(w.dot),
+          text.quiet,
         ),
       ],
     );
-  }
-
-  /// A section's name on a project's page.
-  Widget _heading(String text) => _SectionHead(text);
-
-  /// A project's page: its client and stage, its budget against the hours
-  /// used, its dates, its hours week by week, its people and its tasks.
-  /// [pushed]: a page over the list, with a key back to it.
-  Widget _projectPage(String id, {required bool pushed}) => ListenableBuilder(
-    listenable: budget,
-    builder: (ctx, _) {
-      if (c.data.plans[id] == null) return const SizedBox.shrink();
-      final plan = c.planOf(id), used = c.minutesOn(id);
-      final theme = PixelTheme.of(ctx);
-      final type = theme.textTheme, colors = theme.colors;
-      final next = plan.stage.next;
-      final chart = c.chartOf(id);
-      final wide = MediaQuery.sizeOf(ctx).width >= 600;
-      final budgetField = PixelTextField(
-        controller: budget.showing(id),
-        labelText: w.budget,
-        suffixText: w.hoursUnit,
-        keyboardType: TextInputType.number,
-        errorText: budget.error,
-        onChanged: budget.changed,
-      );
-      final meter = Column(
+    return PixelCard(
+      padding: 8,
+      onTap: () => context.host.openRoom(id),
+      semanticLabel: [
+        name,
+        w.stageName(plan.stage),
+        w.usedOfBudget(used, plan.budget),
+        if (needs > 0) w.waitingForYou(needs),
+      ].join(w.listSeparator),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
         children: [
-          // The bar's label and figure, said by the bar itself.
-          ExcludeSemantics(
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              spacing: 8,
+          if (short) ...[
+            Row(
               children: [
-                Text(
-                  w.hoursUsed,
-                  style: type.caption.copyWith(color: colors.textMuted),
-                ),
-                Text(
-                  w.usedOfBudget(used, plan.budget),
-                  style: PixelTheme.of(context).textTheme.caption,
-                ),
+                _Emblem(id, art: 26),
+                const Spacer(),
+                if (needs > 0) _Count(needs),
               ],
             ),
+            const PixelGapY(4),
+            names,
+          ] else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Emblem(id, art: 26),
+                const PixelGapX(6),
+                Expanded(child: names),
+                if (needs > 0) _Count(needs),
+              ],
+            ),
+          const PixelGapY(8),
+          ExcludeSemantics(
+            child: PixelMeter(
+              value: (used / math.max(1, plan.budget)).clamp(0, 1),
+              // Over its hours, its blocks warn.
+              low: over ? .5 : null,
+              high: over ? .9 : null,
+              optimum: over ? .1 : null,
+            ),
           ),
-          PixelMeter(
-            value: math.min(used, plan.budget) / 60,
-            max: plan.budget / 60,
-            high: plan.budget * 0.9 / 60,
-            optimum: 0,
-            semanticLabel: w.hoursUsed,
-            semanticValue: w.usedOfBudget(used, plan.budget),
+          const PixelGapY(3),
+          _set(
+            w.usedOfBudget(used, plan.budget),
+            over ? text.quiet.copyWith(color: text.bad) : text.quiet,
+          ),
+          const PixelGapY(8),
+          Wrap(
+            spacing: grid.art(2),
+            runSpacing: grid.art(2),
+            children: [
+              for (final who in ['maya', ...crew.roomOf(id).members])
+                _Face(who, size: grid.art(18)),
+            ],
           ),
         ],
-      );
-      final dates = PixelDateRangePicker(
-        labelText: w.dates,
-        value: PixelDateRange(start: plan.start, end: plan.end),
-        firstDate: DateTime(2026),
-        lastDate: DateTime(2027, 12, 31),
-        currentDate: studyToday,
-        onChanged: (range) {
-          if (range != null) c.setDates(id, range.start, range.end);
-        },
-      );
-      return StintBack(
-        onBack: () => c.openProject(null),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            besideBar(
-              (room) => PixelAppBar(
-                title: Text(c.projectName(id)),
-                style: room,
-                automaticallyImplyLeading: false,
-                leading: pushed
-                    ? PixelIconButton(
-                        flat: true,
-                        icon: const PixelIcon(PixelIcons.back),
-                        semanticLabel: RawWidgetsLocalizations.of(context)
-                            .backButtonTooltip,
-                        onPressed: () => c.openProject(null),
-                      )
-                    : null,
-                actions: [if (pushed) command],
-              ),
-            ),
-            Expanded(
-              child: scrolled(
-                (_) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 24,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 16,
-                      children: [
-                        _withPeople(
-                          Text(
-                            c.clientName(plan.client),
-                            style: type.caption.copyWith(
-                              color: colors.textMuted,
-                            ),
-                          ),
-                          _people(plan),
-                        ),
-                        PixelStepProgress(
-                          steps: [
-                            for (final stage in ProjectStage.values)
-                              w.stageName(stage),
-                          ],
-                          currentStep: plan.stage.index,
-                        ),
-                        if (next != null)
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: PixelButton(
-                              icon: const PixelIcon(PixelIcons.forward),
-                              onPressed: () => c.advanceStage(id),
-                              child: Text(w.moveTo(next)),
-                            ),
-                          ),
-                      ],
-                    ),
-                    if (wide)
-                      // Budget and Dates side by side, level, and the hours used under
-                      // them across the whole width: nothing stands alone in a half.
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 16,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 24,
-                            children: [
-                              Expanded(child: budgetField),
-                              Expanded(child: dates),
-                            ],
-                          ),
-                          meter,
-                        ],
-                      )
-                    else
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 16,
-                        children: [budgetField, dates, meter],
-                      ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 16,
-                      children: [
-                        _heading(w.hoursToDate),
-                        PixelAreaChart(
-                          height: 110,
-                          labels: chart.labels,
-                          series: [
-                            // The budget behind, the hours to date in front of it.
-                            PixelChartSeries(w.budget, chart.budget),
-                            PixelChartSeries(w.hoursSeries, chart.hours),
-                          ],
-                          valueFormat: w.wholeHoursFormat,
-                          semanticLabel: w.hoursToDate,
-                          semanticSummary: w.hoursChartSummary(
-                            used,
-                            plan.budget,
-                            chart.labels.length,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 16,
-                      children: [
-                        _heading(w.team),
-                        Wrap(
-                          spacing: 24,
-                          runSpacing: 8,
-                          children: [
-                            for (final (i, person) in plan.members.indexed)
-                              _personCard(
-                                person,
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  spacing: 8,
-                                  children: [
-                                    ExcludeSemantics(
-                                      child: PixelAvatar(
-                                        initials: _initials(
-                                          c.personName(person),
-                                        ),
-                                        tone: _tone(person),
-                                      ),
-                                    ),
-                                    Flexible(
-                                      child: Text(
-                                        i == 0
-                                            ? w.metaLine([
-                                                c.personName(person),
-                                                w.lead,
-                                              ])
-                                            : c.personName(person),
-                                        style: type.body,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 16,
-                      children: [
-                        _heading(w.tasks),
-                        Text(
-                          w.openTaskCount(c.openTasksIn(id)),
-                          style: type.body,
-                        ),
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: PixelButton(
-                            icon: const PixelIcon(PixelIcons.tasks),
-                            onPressed: () => c.showProjectTasks(id),
-                            child: Text(w.showTasks),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                measure: 360,
-              ),
-            ),
-          ],
-        ),
-      );
-    },
-  );
-
-  /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage(double place) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      _projectsBar,
-      Expanded(
-        child: scrolled(
-          edge: true,
-          (_) => TabbedPage(
-            place: place,
-            spacing: 16,
-            measure: grid.art(_measure),
-            tabs: _projectTabs,
-            body: dataBody(
-              () => _Group(
-                rows: [
-                  for (final person in team)
-                    PixelListTile(
-                      leading: ExcludeSemantics(
-                        child: _Lead(
-                          size: 24,
-                          child: PixelAvatar(
-                            initials: _initials(c.personName(person.id)),
-                            tone: _tone(person.id),
-                          ),
-                        ),
-                      ),
-                      title: Text(c.personName(person.id)),
-                      // Each line wraps on its own: pixel type is wide.
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            w.metaLine([
-                              c.roleOf(person.id),
-                              w.weekHours(c.weekMinutesOf(person.id)),
-                            ]),
-                          ),
-                          Text(_nowOf(person.id)),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          measure: place.ceil(),
-        ),
       ),
-    ],
-  );
-
-  /// What [person] is on now.
-  String _nowOf(String person) => switch (c.currentTask(person)) {
-    final task? => w.nowOn(w.text(task.title)),
-    null => w.noTimerRunning,
-  };
+    );
+  }
 }

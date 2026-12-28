@@ -1,0 +1,265 @@
+part of '../stint_pixel_art.dart';
+
+/// A page of the game on its ground: its name and what can be done on one line,
+/// its views under them, and what it holds.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.mark,
+    required this.title,
+    this.facts = const [],
+    this.back,
+    this.acts = const [],
+    this.views,
+    this.scroll = true,
+    this.bleeds = false,
+    this.footer,
+    required this.body,
+  });
+
+  /// Whose page it is, before its name.
+  final Widget? mark;
+  final String title;
+  final List<String> facts;
+  final VoidCallback? back;
+  final List<Widget> acts;
+
+  /// The page's views, which stay while it scrolls.
+  final Widget? views;
+  final bool scroll;
+
+  /// Whether what does not scroll with the page keeps its own margins, as a talk
+  /// does: it scrolls over the page's whole width.
+  final bool bleeds;
+  final Widget? footer;
+  final Widget body;
+
+  static EdgeInsets marginsOf(BuildContext context) => EdgeInsets.all(
+    context.grid.art(
+      context.isPhone
+          ? 7
+          : MediaQuery.sizeOf(context).width < 1200
+          ? 9
+          : 12,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final t = context.px.textTheme, grid = context.grid;
+      final phone = context.isPhone, inset = marginsOf(context);
+      // A page takes what a window of 1440 leaves it beside the menu, and stands
+      // in the middle of a wider one.
+      final most =
+          1440 -
+          _Menu.widthOf(context) -
+          (_Sheeted.beside(context) ? _Sheeted.widthOf(context) : 0);
+      final room = inset.copyWith(
+        left: inset.left + grid.art(grid.floor((box.maxWidth - most) / 2)),
+        right: inset.right + grid.art(grid.floor((box.maxWidth - most) / 2)),
+      );
+      final sides = box.maxWidth > most ? room : inset;
+      // Enlarged, what can be done stands under the name.
+      final under =
+          acts.isNotEmpty &&
+          !phone &&
+          largeText(context) &&
+          box.maxWidth / StintTextSize.of(context) < 560;
+      final name = Semantics(
+        header: true,
+        child: PixelText(
+          title,
+          fit: true,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: mark == null ? t.headline : t.title,
+        ),
+      );
+      final page = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: sides.copyWith(
+              top: grid.art(phone ? 5 : 9),
+              bottom: grid.art(phone ? 4 : 5),
+            ),
+            child: Row(
+              children: [
+                if (back case final back?) ...[
+                  _IconAct(
+                    icon: PixelIcons.back,
+                    label: context.words.back,
+                    act: back,
+                  ),
+                  const PixelGapX(6),
+                ],
+                if (mark case final mark? when !phone) ...[
+                  mark,
+                  const PixelGapX(6),
+                ],
+                Expanded(
+                  child: facts.isEmpty
+                      ? name
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [name, const PixelGapY(1), Facts(facts)],
+                        ),
+                ),
+                if (!under)
+                  for (final act in acts) ...[const PixelGapX(5), act],
+              ],
+            ),
+          ),
+          if (under)
+            Padding(
+              padding: sides.copyWith(top: 0, bottom: grid.art(5)),
+              child: context.kit.run(acts),
+            ),
+          if (views case final views?)
+            Padding(
+              padding: sides.copyWith(top: 0, bottom: grid.art(5)),
+              child: phone
+                  ? views
+                  : Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: views,
+                    ),
+            ),
+          Expanded(
+            // Tab walks what scrolls by itself, however far it has scrolled.
+            child: FocusTraversalGroup(
+              policy: StintPaneTraversalPolicy(
+                requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                    ?.requestFocusCallback,
+              ),
+              child: scroll
+                  ? SingleChildScrollView(
+                      padding: sides.copyWith(top: grid.art(3)),
+                      child: body,
+                    )
+                  : bleeds
+                  ? body
+                  : Padding(
+                      padding: sides.copyWith(top: grid.art(2), bottom: 0),
+                      child: body,
+                    ),
+            ),
+          ),
+          if (footer case final footer?)
+            SafeArea(
+              top: false,
+              left: false,
+              right: false,
+              child: Padding(
+                padding: sides.copyWith(top: grid.art(4)),
+                child: footer,
+              ),
+            ),
+          // A phone's status bar stands on a place's first page: a page opened from
+          // it covers both. It makes room for the keyboard.
+          if (phone &&
+              back == null &&
+              MediaQuery.viewInsetsOf(context).bottom == 0)
+            const _Status(),
+        ],
+      );
+      return RawRoutePresentationScope(
+        presentation: back == null
+            ? RawRoutePresentation.root
+            : RawRoutePresentation.pushed,
+        child: PixelPaint(
+          painter: (canvas) => canvas.rect(
+            0,
+            0,
+            canvas.width,
+            canvas.height,
+            context.px.colors.background,
+          ),
+          child: Padding(
+            padding: EdgeInsets.only(
+              top: MediaQuery.paddingOf(context).top,
+              bottom: MediaQuery.viewInsetsOf(context).bottom,
+            ),
+            child: MediaQuery.removeViewInsets(
+              context: context,
+              removeBottom: true,
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: page,
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// A [page], and what it is about on a sheet of its own at the window's end, as a
+/// game keeps a character's: it stays the same page as its [side] comes and goes.
+class _Sheeted extends StatelessWidget {
+  const _Sheeted({required this.page, required this.side});
+
+  final Widget page;
+  final Widget? side;
+
+  static double widthOf(BuildContext context) =>
+      context.grid.round(332) * context.grid.unit;
+
+  /// Whether a sheet stands beside the page.
+  static bool beside(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_HasSheet>()?.has ?? false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.px.colors, grid = context.grid;
+    // Tab walks the page whole before its sheet, however far either has scrolled.
+    Widget pane(Widget child) => FocusTraversalGroup(
+      policy: StintPaneTraversalPolicy(
+        requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+            ?.requestFocusCallback,
+      ),
+      child: child,
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: _HasSheet(side != null, child: pane(page))),
+        if (side case final side?)
+          RawToasterKeepClear(
+            edge: RawKeepClearEdge.end,
+            child: SizedBox(
+              width: widthOf(context),
+              child: StintPane.side(
+                child: pane(
+                  PixelPaint(
+                    painter: (canvas) => canvas
+                      ..rect(0, 0, canvas.width, canvas.height, c.surface.face)
+                      ..startRect(0, 0, 1, canvas.height, c.edge),
+                    child: PagePart(
+                      child: SingleChildScrollView(
+                        primary: false,
+                        padding: EdgeInsets.all(grid.art(10)),
+                        child: _On.bare(child: side),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Whether the page has a sheet beside it.
+class _HasSheet extends InheritedWidget {
+  const _HasSheet(this.has, {required super.child});
+
+  final bool has;
+
+  @override
+  bool updateShouldNotify(_HasSheet old) => has != old.has;
+}

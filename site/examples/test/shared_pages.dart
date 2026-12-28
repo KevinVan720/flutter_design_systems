@@ -8,6 +8,7 @@ const sharedPages = {
   'frosted',
   'material',
   'minimal',
+  'pixel_art',
   'retro_desktop',
   'spectrum',
   'terminal',
