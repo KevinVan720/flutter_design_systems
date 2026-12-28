@@ -241,31 +241,16 @@ class _WeKit extends StudioKit {
   EdgeInsets margins(BuildContext context) =>
       EdgeInsets.symmetric(horizontal: _Page.sideOf(context));
 
-  /// The views of a page: tabs as wide as a phone, a choice of a few on a wider
-  /// window.
+  /// The views of a page, one of them chosen: as wide as a phone's page, as wide
+  /// as their names on a wider window.
   Widget _tabs(BuildContext context, StudioViews views) {
     String? newIn(int i) => switch (views.badges[i]) {
       (final count, _) => context.words.number(count),
       null => null,
     };
-    if (context.isPhone) {
-      return WeTabBar(
-        semanticLabel: views.label,
-        expand: true,
-        selectedIndex: views.open,
-        onChanged: views.onChanged,
-        tabs: [
-          for (final (i, name) in views.names.indexed)
-            WeTab(
-              label: name,
-              badge: newIn(i),
-              badgeLabel: views.badges[i]?.$2,
-            ),
-        ],
-      );
-    }
     return WeSegmentedButton<int>(
       semanticLabel: views.label,
+      expanded: context.isPhone,
       value: views.open,
       onChanged: views.onChanged,
       segments: [
@@ -284,14 +269,8 @@ class _WeKit extends StudioKit {
 
   @override
   Widget views(BuildContext context, StudioViews views, {bool wide = false}) =>
-      // A page's own stand right under its bar, the stages under the search.
-      wide && views.counts == null && context.isPhone
-      ? StintRow(
-          reach: const EdgeInsets.fromLTRB(_side, 12, _side, 0),
-          row: _tabs(context, views),
-        )
-      : context.isPhone
-      ? _Across(child: _tabs(context, views))
+      context.isPhone
+      ? _tabs(context, views)
       : Align(
           alignment: AlignmentDirectional.centerStart,
           child: _tabs(context, views),
@@ -482,8 +461,8 @@ class _WeKit extends StudioKit {
   }) {
     final row = this.row(
       context,
-      // So that the words begin where those of the plan do.
-      leading: face(context, who, size: 24),
+      // So that the words begin where those of the questions do.
+      leading: face(context, who),
       title: title,
       facts: facts,
       trailing: time,
@@ -493,7 +472,7 @@ class _WeKit extends StudioKit {
         ? row
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [const _Rule(inset: 56, reach: false), row],
+            children: [const _Rule(inset: 68, reach: false), row],
           );
   }
 

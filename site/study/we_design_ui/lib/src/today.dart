@@ -137,6 +137,13 @@ class _Spent extends StatelessWidget {
             WeProgressBar(
               value: estimate == 0 ? 1 : (spent / estimate).clamp(0.0, 1.0),
               semanticLabel: w.estimateHeading,
+              style: spent > estimate
+                  ? WeStyle(
+                      backgroundColor: WidgetStatePropertyAll(
+                        context.colors.danger,
+                      ),
+                    )
+                  : null,
             ),
             Facts([w.spentOfEstimate(spent, estimate)]),
           ],
@@ -359,24 +366,79 @@ class _PlanRow extends StatelessWidget {
     return Padding(
       // As high as the other rows of two lines.
       padding: const EdgeInsets.symmetric(vertical: 10),
-      child: WeCheckbox(
+      child: RawButton(
         key: ValueKey('plan-${task.id}'),
-        value: task.done,
-        onChanged: (_) => c.changeTasks([task.id], done: !task.done),
-        label: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              w.text(task.title),
-              style: text.row.copyWith(
-                color: task.done ? text.faint : null,
-                decoration: task.done ? TextDecoration.lineThrough : null,
+        role: RawButtonRole.checkbox,
+        checked: task.done,
+        onPressed: () => c.changeTasks([task.id], done: !task.done),
+        builder: (context, states, _) => WeSurface(
+          face: WeFace(
+            radius: context.look.corners.small,
+            focus: states.contains(WidgetState.focused),
+          ),
+          // The tick on one line with the grip, in the middle of the row.
+          child: Row(
+            spacing: 16,
+            children: [
+              _Tick(on: task.done, over: states.contains(WidgetState.hovered)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      w.text(task.title),
+                      style: text.row.copyWith(
+                        color: task.done ? text.faint : null,
+                        decoration: task.done
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                    Facts([
+                      c.projectName(task.project),
+                      if (running) w.runningTimer,
+                    ]),
+                  ],
+                ),
               ),
-            ),
-            Facts([c.projectName(task.project), if (running) w.runningTimer]),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// The checkbox of a row that is itself what is pressed: its drawing alone,
+/// from the row's edge on.
+class _Tick extends StatelessWidget {
+  const _Tick({required this.on, required this.over});
+
+  final bool on, over;
+
+  @override
+  Widget build(BuildContext context) => ExcludeFocus(
+    child: ExcludeSemantics(
+      child: IgnorePointer(
+        child: SizedBox.square(
+          dimension: 24,
+          child: OverflowBox(
+            maxWidth: 44,
+            maxHeight: 44,
+            child: WeCheckbox(
+              value: on,
+              onChanged: (_) {},
+              style: over
+                  ? WeStyle(
+                      sideColor: WidgetStatePropertyAll(
+                        context.colors.inkMuted,
+                      ),
+                    )
+                  : null,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
