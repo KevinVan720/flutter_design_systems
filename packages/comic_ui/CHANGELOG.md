@@ -4,6 +4,8 @@
 
 - Needs ui_core 3.18.0, which has what `ComicTooltip` did by itself: a tooltip that repeats its control's name is heard
   once.
+- A `ComicSegmentedButton` and a `ComicNavigationBar` look the same under a mouse as without one, as they do on a phone.
+  A press and the keyboard's focus show as before.
 
 ### Fixed
 
