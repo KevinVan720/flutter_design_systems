@@ -221,6 +221,7 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                 ? _page(context, layers, open, beside)
                 : HyperPlaces(
                     index: widget.selectedIndex,
+                    slides: widget.showNavigation,
                     page: widget.backdrop == null
                         ? HyperTheme.of(context).colors.page
                         : null,
