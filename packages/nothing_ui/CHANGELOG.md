@@ -18,6 +18,7 @@
   stand in a row with buttons and a search field. It was passed over.
 - `NothingPopover.align` and `NothingMenu.align`: what opens ends where its button does. At the end of a page it ran past
   the page.
+- `NothingTable` stays as wide as its place while its words fit. With little room to spare, its last column was cut.
 
 ## 0.2.0
 
