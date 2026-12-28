@@ -20,7 +20,6 @@
 - `showFluent2Toast` stands over a `Fluent2NavigationBar` that an app places itself. It covered the bar.
 - The names of a phone's bar have their size where a `labelWidget` shows less than the `label` says, such as "Today"
   for "Today, 3 questions". They shrank until the longer words would have fitted.
-- A toast is as wide as its words, and its action stands beside them. A short one was as wide as a long one.
 - A `Fluent2SegmentedButton` keeps its width when another segment is chosen. It grew and shrank with the bold name, and
   what stood beside it moved.
 - A long `Fluent2TextArea` hint in large text ends in an ellipsis inside its box. It ran on below.

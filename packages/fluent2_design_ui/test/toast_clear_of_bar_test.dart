@@ -165,54 +165,59 @@ void main() {
 
   for (final (width, most) in [(390.0, 358.0), (1200.0, 292.0)]) {
     for (final toaster in [false, true]) {
-      testWidgets('a toast is as wide as its words at ${width.round()}, '
-          '${toaster ? 'with' : 'without'} a toaster', (tester) async {
-        tester.view.physicalSize = Size(width, 844);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        late BuildContext page;
-        await tester.pumpWidget(
-          WidgetsApp(
-            color: const Color(0xFF000000),
-            builder: (context, child) => _dressed(child!, toaster: toaster),
-            onGenerateRoute: (settings) => PageRouteBuilder<void>(
-              settings: settings,
-              pageBuilder: (context, _, _) {
-                page = context;
-                return const SizedBox.expand();
-              },
+      final phone = width < 600;
+      testWidgets(
+        'a toast ${phone ? 'spans the page' : 'is as wide as its words'} '
+        'at ${width.round()}, ${toaster ? 'with' : 'without'} a toaster',
+        (tester) async {
+          tester.view.physicalSize = Size(width, 844);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          late BuildContext page;
+          await tester.pumpWidget(
+            WidgetsApp(
+              color: const Color(0xFF000000),
+              builder: (context, child) => _dressed(child!, toaster: toaster),
+              onGenerateRoute: (settings) => PageRouteBuilder<void>(
+                settings: settings,
+                pageBuilder: (context, _, _) {
+                  page = context;
+                  return const SizedBox.expand();
+                },
+              ),
             ),
-          ),
-        );
-        showFluent2Toast(page, 'Saved', actionLabel: 'Undo', onAction: () {});
-        await tester.pumpAndSettle();
-        final short = _shown(tester);
-        expect(short.width, lessThan(200));
-        expect(
-          tester.getRect(find.text('Undo')).left -
-              tester.getRect(find.text('Saved')).right,
-          // A finger's target may be a little wider than the word.
-          inInclusiveRange(12, 20),
-        );
-        if (width < 600) {
-          expect(short.center.dx, closeTo(width / 2, 0.5));
-        } else {
-          expect(width - short.right, closeTo(16, 0.5));
-        }
-        await tester.tap(find.text('Undo'));
-        await tester.pumpAndSettle();
-        showFluent2Toast(
-          page,
-          'The three new names stay in the guide, and the two old ones are '
-          'kept in its notes',
-          actionLabel: 'Undo',
-          onAction: () {},
-        );
-        await tester.pumpAndSettle();
-        expect(_shown(tester).width, lessThanOrEqualTo(most));
-        await tester.tap(find.text('Undo'));
-        await tester.pumpAndSettle();
-      });
+          );
+          showFluent2Toast(page, 'Saved', actionLabel: 'Undo', onAction: () {});
+          await tester.pumpAndSettle();
+          final short = _shown(tester);
+          if (phone) {
+            expect(short.width, most);
+            expect(short.center.dx, closeTo(width / 2, 0.5));
+          } else {
+            expect(short.width, lessThan(200));
+            expect(
+              tester.getRect(find.text('Undo')).left -
+                  tester.getRect(find.text('Saved')).right,
+              // A finger's target may be a little wider than the word.
+              inInclusiveRange(12, 20),
+            );
+            expect(width - short.right, closeTo(16, 0.5));
+          }
+          await tester.tap(find.text('Undo'));
+          await tester.pumpAndSettle();
+          showFluent2Toast(
+            page,
+            'The three new names stay in the guide, and the two old ones are '
+            'kept in its notes',
+            actionLabel: 'Undo',
+            onAction: () {},
+          );
+          await tester.pumpAndSettle();
+          expect(_shown(tester).width, lessThanOrEqualTo(most));
+          await tester.tap(find.text('Undo'));
+          await tester.pumpAndSettle();
+        },
+      );
     }
   }
 }
