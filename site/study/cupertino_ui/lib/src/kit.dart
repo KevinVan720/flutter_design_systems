@@ -1017,12 +1017,18 @@ class _CupertinoKit extends StudioKit {
     required String clear,
     required TextEditingController controller,
     required ValueChanged<String> onChanged,
-  }) => CupertinoSearchTextField(
-    controller: controller,
-    placeholder: hint,
-    // In a window it is as high as the buttons beside it.
-    style: context.type(context.isPhone ? 17 : 15),
-    onChanged: onChanged,
+  }) => _Clearable(
+    controller,
+    onChanged,
+    (padding) => CupertinoSearchTextField(
+      controller: controller,
+      placeholder: hint,
+      // In a window it is as high as the buttons beside it.
+      style: context.type(context.isPhone ? 17 : 15),
+      suffixMode: OverlayVisibilityMode.never,
+      padding: padding,
+      onChanged: onChanged,
+    ),
   );
 
   @override

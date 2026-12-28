@@ -93,6 +93,51 @@ class _Press extends StatelessWidget {
   );
 }
 
+/// The clear button of a search field, on a semantics node of its own.
+/// Flutter's has none: as it comes, the field becomes another node, and a
+/// browser with a screen reader on takes that one for empty.
+class _Clearable extends StatelessWidget {
+  const _Clearable(this.text, this.onChanged, this.field);
+
+  final TextEditingController text;
+  final ValueChanged<String> onChanged;
+  final Widget Function(EdgeInsetsGeometry padding) field;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: text,
+    builder: (context, _) {
+      final size = MediaQuery.textScalerOf(context).scale(20);
+      final empty = text.text.isEmpty;
+      final end = empty ? 5.5 : 10.5 + size;
+      return Stack(
+        alignment: AlignmentDirectional.centerEnd,
+        children: [
+          field(EdgeInsetsDirectional.fromSTEB(5.5, 8, end, 8)),
+          if (!empty)
+            Semantics(
+              container: true,
+              label: context.words.clear,
+              child: CupertinoButton(
+                padding: const EdgeInsetsDirectional.only(end: 5),
+                minimumSize: Size.zero,
+                onPressed: () {
+                  text.clear();
+                  onChanged('');
+                },
+                child: Icon(
+                  CupertinoIcons.xmark_circle_fill,
+                  size: size,
+                  color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
 /// iOS's plain button. It tells a screen reader its name, what a press does and
 /// whether it is off as one thing.
 class _Plain extends StatelessWidget {
