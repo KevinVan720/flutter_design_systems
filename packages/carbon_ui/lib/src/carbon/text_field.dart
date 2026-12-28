@@ -653,7 +653,20 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
                                         ? c.iconPrimary
                                         : c.iconDisabled),
                               ),
-                              child: widget.trailing!,
+                              // In a field of several lines it stands on the
+                              // first, in the middle of an empty field.
+                              child: oneLine
+                                  ? widget.trailing!
+                                  : ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        minHeight: height,
+                                      ),
+                                      child: Center(
+                                        widthFactor: 1,
+                                        heightFactor: 1,
+                                        child: widget.trailing,
+                                      ),
+                                    ),
                             ),
                           ),
                         ),
