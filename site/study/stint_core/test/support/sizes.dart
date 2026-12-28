@@ -22,6 +22,7 @@ class DrawnWords {
     this.part, {
     required this.floats,
     required this.layer,
+    required this.card,
   });
 
   final String words;
@@ -39,6 +40,9 @@ class DrawnWords {
 
   /// What they are drawn on: the page, or what is open over it.
   final Element? layer;
+
+  /// The question, the message or the task they are a part of.
+  final Element? card;
 }
 
 /// What is pressed or written in, and is no row of a list.
@@ -344,19 +348,15 @@ String _kindOf(Element element) {
   return kind;
 }
 
-// A route, or what an overlay portal shows.
-Element? _layerOf(Element element) {
-  Element? layer;
+// The nearest of [names] over [element]. A route is an _OverlayEntryWidget, what
+// an overlay portal shows a _DeferredLayout.
+Element? _above(Element element, Set<String> names) {
+  Element? found;
   element.visitAncestorElements((up) {
-    if (const {
-      '_OverlayEntryWidget',
-      '_DeferredLayout',
-    }.contains(_nameOf(up.widget))) {
-      layer = up;
-    }
-    return layer == null;
+    if (names.contains(_nameOf(up.widget))) found = up;
+    return found == null;
   });
-  return layer;
+  return found;
 }
 
 Rect _placed(RenderBox box) =>
@@ -414,7 +414,11 @@ List<DrawnWords> _wordsOn(WidgetTester tester, List<Rect> signs) {
         box,
         part,
         floats: Scrollable.maybeOf(element) == null,
-        layer: _layerOf(element),
+        layer: _above(element, const {
+          '_OverlayEntryWidget',
+          '_DeferredLayout',
+        }),
+        card: _above(element, const {'_NeedRow', 'MessageLine', 'TaskCard'}),
       ),
     );
   }
@@ -688,16 +692,24 @@ Iterable<String> _heights(DrawnPage page) sync* {
   }
 }
 
-// Words under each other that miss each other by a hair, whatever they lie on.
+// Words of one card under each other that miss each other by a hair.
 Iterable<String> _starts(DrawnPage page) sync* {
+  bool first(DrawnWords word) => !page.words.any(
+    (other) =>
+        other != word &&
+        _onOneLine(other.box, word.box) &&
+        other.box.left < word.box.left &&
+        _between(other.box, word.box) < 24,
+  );
   final said = [
     for (final word in page.words)
-      if (!_initials.hasMatch(word.words) &&
+      if (word.card != null &&
+          first(word) &&
+          !_initials.hasMatch(word.words) &&
           !page.keys.any(
             (key) =>
                 key.face != null &&
-                key.box.inflate(1).contains(word.box.center) &&
-                key.box.height > 0,
+                key.box.inflate(1).contains(word.box.center),
           ))
         word,
   ];
@@ -705,7 +717,7 @@ Iterable<String> _starts(DrawnPage page) sync* {
     DrawnWords? under;
     for (final word in said) {
       final gap = word.box.top - over.box.bottom;
-      if (word.layer != over.layer || gap < -2 || gap > 40) continue;
+      if (word.card != over.card || gap < -2 || gap > 40) continue;
       if (word.box.left > over.box.right || word.box.right < over.box.left) {
         continue;
       }
