@@ -727,16 +727,18 @@ const double _monthLeast = 288;
 // The calendar's panel, no taller than the room on its side ([info]), the
 // month scrolling inside where it must. One month opened from a field
 // narrower than the month takes the field's width, edge to edge with it
-// (down to [_monthLeast]); two keep their own.
+// (down to [_monthLeast]); two keep their own, and so does one beside the
+// names of [ranges].
 Widget _calendarPanel(
   BuildContext context,
   RawPopoverInfo info,
   Widget calendar, {
   int months = 1,
+  List<RawNamedDateRange> ranges = const [],
 }) => ConstrainedBox(
   constraints: BoxConstraints(
     maxHeight: info.maxSize.height,
-    maxWidth: months == 1
+    maxWidth: months == 1 && ranges.isEmpty
         ? math.max(info.anchorRect.width, _monthLeast)
         : double.infinity,
   ),
@@ -1151,6 +1153,7 @@ class GlossDateRangePicker extends StatelessWidget {
           context,
           info,
           months: wide ? 2 : 1,
+          ranges: namedRanges,
           calendar(info.close),
         ),
       ),
