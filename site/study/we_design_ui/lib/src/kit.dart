@@ -1037,6 +1037,9 @@ class _WeKit extends StudioKit {
   }
 
   @override
+  StudioSeveral get several => StudioSeveral.row;
+
+  @override
   Widget chooseSeveral<T extends Object>(
     BuildContext context, {
     required String label,

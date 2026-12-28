@@ -52,7 +52,13 @@ class FiltersKey extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: kit.between(14),
               children: [
-                _Fields(host, c.filters, c.filter, live: true, board: board),
+                FilterFields(
+                  host,
+                  c.filters,
+                  c.filter,
+                  live: true,
+                  board: board,
+                ),
                 if (c.filters.chosen > 0)
                   Align(
                     alignment: AlignmentDirectional.centerStart,
@@ -78,7 +84,7 @@ class FiltersKey extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: kit.between(14),
             children: [
-              _Fields(
+              FilterFields(
                 host,
                 draft,
                 (edit) => set(() => edit(draft)),
@@ -109,17 +115,21 @@ class FiltersKey extends StatelessWidget {
   }
 }
 
-/// The fields of the filters [f], in two columns where they fit; [change] edits
-/// them, a sheet's copy or the list's own ([live]). People and labels each take
-/// several at once.
-class _Fields extends StatelessWidget {
-  const _Fields(
+/// The fields of the filters [f], in two columns where they fit and both are
+/// about as high; [change] edits them, a sheet's copy or the list's own ([live]).
+/// People and labels each take several at once.
+class FilterFields extends StatelessWidget {
+  const FilterFields(
     this.host,
     this.f,
     this.change, {
+    super.key,
     this.live = false,
     required this.board,
   });
+
+  /// The key of the row of its two columns.
+  static const columns = ValueKey('filter columns');
 
   final StudioHost host;
   final TaskFilters f;
@@ -130,7 +140,10 @@ class _Fields extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final kit = context.kit, c = host.c, w = host.w;
+      // Whether people and labels have all their choices in sight.
+      final open = live || kit.several == StudioSeveral.chips;
       final paired =
+          (open || kit.several != StudioSeveral.row) &&
           MediaQuery.sizeOf(context).width >= 600 &&
           box.maxWidth / StintTextSize.of(context) >= 350;
       // A menu would close the panel round it, so a panel has every choice in
@@ -194,11 +207,16 @@ class _Fields extends StatelessWidget {
         ]);
       }
       return Row(
+        key: columns,
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: kit.along(16),
         children: [
-          Expanded(child: column([if (!board) status, project, labels])),
-          Expanded(child: column([if (!board) sort, assignee])),
+          Expanded(
+            child: column([if (!board) status, project, if (open) labels]),
+          ),
+          Expanded(
+            child: column([if (!board) sort, assignee, if (!open) labels]),
+          ),
         ],
       );
     },

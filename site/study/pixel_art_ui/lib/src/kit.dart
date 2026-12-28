@@ -833,6 +833,9 @@ class _PixelKit extends StudioKit {
         );
 
   @override
+  StudioSeveral get several => StudioSeveral.chips;
+
+  @override
   Widget chooseSeveral<T extends Object>(
     BuildContext context, {
     required String label,

@@ -321,6 +321,10 @@ class KitText extends StatelessWidget {
   );
 }
 
+/// What a choice of several is where it isn't asked to show all it has: chips,
+/// which show it all the same, a field that opens, or a row of a list's card.
+enum StudioSeveral { chips, field, row }
+
 /// What Stint's pages ask of a look, in the words of the app: a page, a card, a
 /// row, a section, a question's buttons. The pages say what stands where; a look
 /// says how it looks.
@@ -644,6 +648,9 @@ abstract class StudioKit {
   /// Whether what a chat is about stands beside its talk where there is room, as
   /// a project's does, rather than in a view of its own.
   bool get chatsHaveSide => false;
+
+  /// What [chooseSeveral] draws where it isn't open.
+  StudioSeveral get several => StudioSeveral.field;
 
   /// One of the questions that wait for Maya, among the others.
   Widget need(
