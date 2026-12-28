@@ -189,7 +189,7 @@ class _Pick extends StatelessWidget {
               line: states.contains(WidgetState.focused) ? 1 : 0,
             ),
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 8),
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 0, 8),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: 4,
@@ -198,10 +198,8 @@ class _Pick extends StatelessWidget {
                     child: Text(
                       names[value],
                       textAlign: TextAlign.end,
-                      style: context.kit
-                          .text(context)
-                          .small
-                          .copyWith(color: ink),
+                      // As large as the name before it.
+                      style: context.look.textTheme.body.copyWith(color: ink),
                     ),
                   ),
                   HyperIcon(HyperIcons.updown, size: 17, color: c.mark),
@@ -288,7 +286,49 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      HyperCard(child: _On(_Ground.card, child: child));
+      // Its room hears a press beside a sign that ends on the edge.
+      HyperCard(
+        style: const HyperStyle(
+          padding: WidgetStatePropertyAll(EdgeInsets.zero),
+        ),
+        child: StintRoom(
+          padding: const EdgeInsets.all(16),
+          child: _On(_Ground.card, child: child),
+        ),
+      );
+}
+
+/// What a line of words offers: a word of it, as Undo after what was done.
+class _Word extends StatelessWidget {
+  const _Word(this.label, {required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = context.colors.accent;
+    return RawButton(
+      onPressed: onPressed,
+      semanticLabel: label,
+      excludeSemantics: true,
+      builder: (context, states, _) => HyperSurface(
+        states: states,
+        face: HyperFace(
+          fill: ink.withValues(alpha: 0),
+          radius: 8,
+          line: states.contains(WidgetState.focused) ? 1 : 0,
+        ),
+        child: Text(
+          label,
+          style: context.look.textTheme.secondary.copyWith(
+            color: ink,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Rows of one white group, with a line between them.

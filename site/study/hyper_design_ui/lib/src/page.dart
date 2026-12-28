@@ -43,9 +43,20 @@ class _Page extends StatelessWidget {
     final phone = context.workspace.phone;
     final place = phone && back == null && mark == null;
     // What a place begins stands beside the bar, under the thumb.
-    final acts = [
+    final shown = [
       for (final act in this.acts)
         if (!(place && (act is Builder || act is _Tool && act.begins))) act,
+    ];
+    // The bar ends a little further out than the page, for signs that have room
+    // of their own: a button with a face ends where the page does.
+    final acts = [
+      for (final (i, act) in shown.indexed)
+        i == shown.length - 1 && act is! _Tool && !phone
+            ? Padding(
+                padding: const EdgeInsetsDirectional.only(end: 6),
+                child: act,
+              )
+            : act,
     ];
     final leading = back == null
         ? null
