@@ -19,12 +19,16 @@ class _Row extends StatelessWidget implements _Bleeds {
     this.factLines,
     this.trailing,
     this.act,
+    this.faced = false,
     this.selected = false,
     this.onPressed,
     this.onHold,
   });
 
   final Widget? leading, trailing, act;
+
+  /// Whether [act] has a face of its own, which ends where the row's words may.
+  final bool faced;
   final String title;
   final String? facts;
   final int titleLines;
@@ -37,11 +41,15 @@ class _Row extends StatelessWidget implements _Bleeds {
     // Large text puts what a row says at its end under its words.
     final under = largeText(context) && trailing != null && act == null;
     final end = [if (!under) ?trailing, if (act != null) const StintRowSpace()];
+    final edge = EdgeInsetsDirectional.only(end: faced ? _inset(context).right : 0);
     // What can be pressed on a row is heard, and pressed, by itself.
-    return StintRow(
+    final row = StintRow(
+      reach: edge,
       // What one sees of it ends where the lines between the rows do.
       control: act == null
           ? null
+          : faced
+          ? act
           : Padding(
               padding: EdgeInsetsDirectional.only(end: GlassSizes.isDesktopOf(context) ? 4 : 10),
               child: selected && !context.isPhone ? _OnAccent(child: act!) : act,
@@ -70,6 +78,7 @@ class _Row extends StatelessWidget implements _Bleeds {
         onTap: onPressed,
       ),
     );
+    return faced ? Padding(padding: edge, child: row) : row;
   }
 }
 
