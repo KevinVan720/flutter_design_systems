@@ -910,7 +910,8 @@ class NeumorphicNavigationRail extends StatelessWidget {
 
 /// The phone's tab bar: raised, its shoulders on the slab's radius. The current tab is pressed with the accent in its glyph and heavier
 /// text, so it reads with no shadow. The app's action stands in the middle as a small accent key.
-/// Destinations keep their text size and wrap into additional rows when they no longer fit.
+/// The bar is one row on the smallest phone, too. Where the names have no room the places move closer, then each is as
+/// wide as its own name needs, and last all the names are set smaller together.
 ///
 /// ```dart
 /// NeumorphicNavigationBar(items: const [NeumorphicNavItem(label: Text('Home'), icon: Icon(NeumorphicGlyphs.house))], onDestinationSelected: (index) {})
@@ -971,92 +972,22 @@ class NeumorphicNavigationBar extends StatelessWidget {
         inset,
         bottom > 26 ? bottom : 26,
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          const gap = 6.0;
-          final themeStyle = neumorphicUnsized(t.segmentedButtonStyle);
-          final padding = t.density.padding(
-            const EdgeInsets.fromLTRB(6, 8, 6, 6),
-          );
-          var cellWidth = NeumorphicChromeMetrics.targetOf(context).width;
-          for (var i = 0; i < items.length; i++) {
-            final item = items[i];
-            final selected = i == selectedIndex;
-            final look = neumorphicStyleOf(
-              [style, themeStyle],
-              {if (selected) WidgetState.selected},
-            );
-            final pen = TextPainter(
-              text: TextSpan(
-                text: neumorphicStringOf(item.short ?? item.label) ?? '',
-                style: t.textTheme.micro
-                    .copyWith(
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                    )
-                    .merge(look.textStyle),
-              ),
-              textDirection: Directionality.of(context),
-              textScaler: MediaQuery.textScalerOf(context),
-            )..layout();
-            cellWidth = math.max(
-              cellWidth,
-              math.max(pen.width.ceilToDouble(), look.iconSize ?? 22) +
-                  padding.horizontal,
-            );
-            pen.dispose();
-          }
-          final withAction = action != null && items.isNotEmpty;
-          // The act's key is its 44 face, never under the touch floor ([_ActKey]).
-          final actionWidth = withAction
-              ? math.max(NeumorphicChromeMetrics.targetOf(context).width, 44) +
-                    gap
-              : 0.0;
-          final fits =
-              items.length * cellWidth +
-                  math.max(0, items.length - 1) * gap +
-                  actionWidth <=
-              constraints.maxWidth;
-          final slots = <Widget>[];
-          for (var i = 0; i < items.length; i++) {
-            if (withAction && i == (items.length + 1) ~/ 2) {
-              slots.add(
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: _ActKey(action: action!),
-                ),
-              );
-            }
-            final tab = _Tab(
+      child: _BarRow(
+        labels: [for (final item in items) item.short ?? item.label],
+        style: style,
+        act: action == null || items.isEmpty ? null : _ActKey(action: action!),
+        places: [
+          for (final (i, item) in items.indexed)
+            _Tab(
               style: style,
               radius: math.max(NeumorphicRadii.least, t.shapes.slab - inset),
-              item: items[i],
+              item: item,
               on: i == selectedIndex,
               onPressed: onDestinationSelected == null
                   ? null
                   : () => onDestinationSelected!(i),
-            );
-            slots.add(fits ? Expanded(child: tab) : tab);
-          }
-          if (fits) {
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: gap,
-              children: slots,
-            );
-          }
-          final count = math.max(
-            1,
-            ((constraints.maxWidth + gap) / (cellWidth + gap)).floor(),
-          );
-          final width = (constraints.maxWidth - (count - 1) * gap) / count;
-          return Wrap(
-            spacing: gap,
-            runSpacing: gap,
-            children: [
-              for (final slot in slots) SizedBox(width: width, child: slot),
-            ],
-          );
-        },
+            ),
+        ],
       ),
     );
     // Toasts stand above the bar (ui_core's RawToasterKeepClear), and follow it as it slides in or away.
@@ -1114,6 +1045,117 @@ class NeumorphicNavigationBar extends StatelessWidget {
   }
 }
 
+/// The places of a bar at the foot, each with its [labels]' name, in one row whatever its width; the [act] in their
+/// middle.
+class _BarRow extends StatelessWidget {
+  const _BarRow({
+    required this.labels,
+    required this.places,
+    this.style,
+    this.act,
+  });
+
+  final List<Widget> labels;
+  final List<Widget> places;
+  final NeumorphicStyle? style;
+  final Widget? act;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final t = NeumorphicTheme.of(context);
+      final target = NeumorphicChromeMetrics.targetOf(context).width;
+      final scaler = MediaQuery.textScalerOf(context);
+      final look = neumorphicStyleOf(
+        [style, neumorphicUnsized(t.segmentedButtonStyle)],
+        const {WidgetState.selected},
+      );
+      // As heavy as the chosen one: a choice moves nothing.
+      final words = t.textTheme.micro
+          .copyWith(fontWeight: FontWeight.w700)
+          .merge(look.textStyle);
+      final names = [
+        for (final label in labels)
+          TextPainter.computeWidth(
+            text: TextSpan(text: neumorphicStringOf(label) ?? '', style: words),
+            textDirection: Directionality.of(context),
+            textScaler: scaler,
+          ).ceilToDouble(),
+      ];
+      final n = places.length;
+      // The act's key is its 44 face, never under the touch floor ([_ActKey]).
+      final actWidth = act == null ? 0.0 : math.max(target, 44.0);
+      double room(double gap) =>
+          constraints.maxWidth -
+          actWidth -
+          math.max(0, n - (act == null ? 1 : 0)) * gap;
+      double place(double name, double sides) =>
+          math.max(target, math.max(name, look.iconSize ?? 22) + sides);
+      final widest = names.fold(0.0, math.max);
+      final easy =
+          room(6) >=
+          n * place(widest, t.density.padding(_TabFace.inset).horizontal);
+      final gap = easy ? 6.0 : 2.0;
+      // A hair over what they need, for what smaller letters round to.
+      final sides = _TabFace.tightInset.horizontal + 1;
+      var size = 1.0;
+      List<double>? widths;
+      if (!easy && room(gap) < n * place(widest, sides)) {
+        double all(double size) =>
+            names.fold(0, (sum, name) => sum + place(name * size, sides));
+        if (all(1) > room(gap)) {
+          var least = 0.0, most = 1.0;
+          for (var i = 0; i < 16; i++) {
+            size = (least + most) / 2;
+            all(size) > room(gap) ? most = size : least = size;
+          }
+          size = least;
+        }
+        final over = (room(gap) - all(size)) / n;
+        widths = [for (final name in names) place(name * size, sides) + over];
+      }
+      Widget row = _BarRoom(
+        tight: !easy,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: gap,
+          children: [
+            for (final (i, place) in places.indexed) ...[
+              if (i == (n + 1) ~/ 2 && act != null)
+                Padding(padding: const EdgeInsets.only(top: 4), child: act),
+              if (widths == null)
+                Expanded(child: place)
+              else
+                SizedBox(width: math.max(0, widths[i]), child: place),
+            ],
+          ],
+        ),
+      );
+      if (size < 1) {
+        final points = words.fontSize ?? 11;
+        row = MediaQuery.withClampedTextScaling(
+          maxScaleFactor: scaler.scale(points) / points * size,
+          child: row,
+        );
+      }
+      return row;
+    },
+  );
+}
+
+/// Whether the places of a bar have little room at their sides, as on a small phone.
+class _BarRoom extends InheritedWidget {
+  const _BarRoom({required this.tight, required super.child});
+
+  final bool tight;
+
+  static bool tightOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_BarRoom>()?.tight ?? false;
+
+  @override
+  bool updateShouldNotify(_BarRoom oldWidget) => tight != oldWidget.tight;
+}
+
 /// What a tab shows in the states of the pressable round it (its [NeumorphicStatesScope]).
 class _TabFace extends StatelessWidget {
   const _TabFace({
@@ -1129,6 +1171,7 @@ class _TabFace extends StatelessWidget {
 
   // A word keeps a breath from its well's walls: 2 in, at large text 'Account' ran from wall to wall.
   static const inset = EdgeInsets.fromLTRB(6, 8, 6, 6);
+  static const tightInset = EdgeInsets.fromLTRB(2, 8, 2, 6);
 
   @override
   Widget build(BuildContext context) {
@@ -1178,7 +1221,10 @@ class _TabFace extends StatelessWidget {
         ),
       ],
     );
-    final pad = t.density.padding(inset);
+    final dense = t.density.padding(inset);
+    final pad = _BarRoom.tightOf(context)
+        ? tightInset.copyWith(top: dense.top, bottom: dense.bottom)
+        : dense;
     final styled =
         !(style?.isEmpty ?? true) ||
         !(neumorphicUnsized(t.segmentedButtonStyle)?.isEmpty ?? true);
@@ -2965,6 +3011,8 @@ class _NeumorphicAppShellState extends State<NeumorphicAppShell> {
         navigationBuilder: (context, details) => details.mode.isHorizontal
             ? _ShellBar(
                 details: details,
+                labels: [for (final d in widget.destinations) d.label],
+                style: widget.style,
                 room: look.padding(Directionality.of(context)),
               )
             : SizedBox(
@@ -2998,9 +3046,18 @@ class _ShellTop extends InheritedWidget {
 /// The shell's tab bar: the raised slab along the foot, its destinations side by
 /// side, the shown one pressed in.
 class _ShellBar extends StatelessWidget {
-  const _ShellBar({required this.details, this.room});
+  const _ShellBar({
+    required this.details,
+    required this.labels,
+    this.style,
+    this.room,
+  });
 
   final RawNavigationDetails details;
+
+  /// The destinations' names, and the style they are drawn in.
+  final List<Widget> labels;
+  final NeumorphicStyle? style;
 
   /// The space round the destinations; null: the plate's inset, over the home indicator.
   final EdgeInsets? room;
@@ -3022,14 +3079,7 @@ class _ShellBar extends StatelessWidget {
             room ??
             EdgeInsets.fromLTRB(inset, inset, inset, math.max(bottom, 26)),
         child: details.group(
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 6,
-            children: [
-              for (final destination in details.destinations)
-                Expanded(child: destination),
-            ],
-          ),
+          _BarRow(labels: labels, style: style, places: details.destinations),
         ),
       ),
     );
