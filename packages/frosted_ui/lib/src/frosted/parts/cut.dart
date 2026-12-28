@@ -62,6 +62,12 @@ class FrostedCut extends StatelessWidget {
   Widget build(BuildContext context) => frostedWithoutWasm
       ? _TakenOut(clipper: clipper, child: child)
       : ClipPath(clipper: clipper, child: child);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DiagnosticsProperty<FrostedCutClipper>('clipper', clipper));
+  }
 }
 
 class _TakenOut extends SingleChildRenderObjectWidget {
