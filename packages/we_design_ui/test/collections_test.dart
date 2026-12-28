@@ -214,15 +214,15 @@ Widget _carousel({ValueChanged<int>? onPageChanged}) => WeCarousel(
 final _sent = DateTime(2026, 5, 4, 15, 41);
 
 Widget _bubble({
-  WeChatStatus status = WeChatStatus.read,
-  WeChatSide side = WeChatSide.outgoing,
+  WeBubbleStatus status = WeBubbleStatus.read,
+  WeBubbleSide side = WeBubbleSide.outgoing,
   VoidCallback? onRetry,
-}) => WeChatBubble(
+}) => WeBubble(
   side: side,
   text: 'I will bring the prints on Tuesday, if the frames are dry.',
-  sender: side == WeChatSide.incoming ? 'Maya Reed' : null,
+  sender: side == WeBubbleSide.incoming ? 'Maya Reed' : null,
   time: _sent,
-  status: side == WeChatSide.outgoing ? status : null,
+  status: side == WeBubbleSide.outgoing ? status : null,
   onRetry: onRetry,
 );
 
@@ -270,7 +270,7 @@ void main() {
         second: Text('File'),
       ),
     ),
-    'chat bubble from another': () => _bubble(side: WeChatSide.incoming),
+    'chat bubble from another': () => _bubble(side: WeBubbleSide.incoming),
   };
   buildsEverywhere({
     ...parts,
@@ -283,7 +283,7 @@ void main() {
       itemBuilder: (context, index) => Text('Room $index'),
     ),
     'chat bubble that was not sent': () =>
-        _bubble(status: WeChatStatus.failed, onRetry: () {}),
+        _bubble(status: WeBubbleStatus.failed, onRetry: () {}),
   });
 
   for (final MapEntry(key: name, value: build) in parts.entries) {
@@ -650,7 +650,7 @@ void main() {
       for (final direction in TextDirection.values) {
         final ltr = direction == TextDirection.ltr;
         await show(tester, _bubble(), direction: direction);
-        final page = tester.getRect(find.byType(WeChatBubble));
+        final page = tester.getRect(find.byType(WeBubble));
         final mine = tester.getRect(find.byType(WeSurface));
         // Its corner reaches the side, 4 beside it.
         expect(
@@ -660,7 +660,7 @@ void main() {
         expect(mine.width, lessThanOrEqualTo(page.width * 0.85));
         await show(
           tester,
-          _bubble(side: WeChatSide.incoming),
+          _bubble(side: WeBubbleSide.incoming),
           direction: direction,
         );
         final theirs = tester.getRect(find.byType(WeSurface));
@@ -676,7 +676,7 @@ void main() {
       var again = 0;
       await show(
         tester,
-        _bubble(status: WeChatStatus.failed, onRetry: () => again++),
+        _bubble(status: WeBubbleStatus.failed, onRetry: () => again++),
       );
       expect((await colour(tester)).most, greaterThan(60));
       await tester.tap(find.byType(WeLink));

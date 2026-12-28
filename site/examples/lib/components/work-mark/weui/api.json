@@ -1,5 +1,5 @@
 {
-  "widget": "WeWorkMark",
+  "widget": "WeTaskMark",
   "parameters": {
     "state": "Where the work stands.",
     "size": "Its side, at the reader's normal text size; it grows with the text.",

@@ -536,7 +536,7 @@ class WeThemeData with Diagnosticable {
   /// The look of every [WeFollowEnd]'s button.
   final WeStyle? followEndStyle;
 
-  /// Every [WeWorkMark]'s look.
+  /// Every [WeTaskMark]'s look.
   final WeStyle? workMarkStyle;
 
   /// Every [WeCodeBlock]'s look.
@@ -608,7 +608,7 @@ class WeThemeData with Diagnosticable {
   /// Every [WeCarousel]'s look.
   final WeStyle? carouselStyle;
 
-  /// Every [WeChatBubble]'s look.
+  /// Every [WeBubble]'s look.
   final WeStyle? chatBubbleStyle;
 
   /// Every [WeStatusView]'s look.

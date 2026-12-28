@@ -1,5 +1,5 @@
 {
-  "widget": "WeChatBubble",
+  "widget": "WeBubble",
   "parameters": {
     "side": "Whose message it is.",
     "text": "The message.",

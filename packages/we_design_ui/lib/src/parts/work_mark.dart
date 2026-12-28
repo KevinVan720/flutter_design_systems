@@ -9,15 +9,18 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'rise.dart';
 
-/// Where a piece of work stands: what a [WeWorkMark] shows.
+/// Where a piece of work stands: what a [WeTaskMark] shows.
 ///
 /// {@category Feedback}
-typedef WeWorkState = RawWorkState;
+typedef WeTaskState = RawWorkState;
 
 /// A mark that says where a piece of work stands: an upload, a build, a step
 /// of a plan. An empty ring waits, and turns at work; two bars in
 /// it are a pause; a check on green is done, a cross on red has failed, and a
 /// question mark on orange needs its reader.
+///
+/// It is the mark of an agent's work, and of any other, that ui_core calls
+/// `RawWorkMark`.
 ///
 /// When [state] changes one sign is drawn as the other goes. Under Reduce
 /// Motion nothing turns and the states fade into each other.
@@ -26,13 +29,13 @@ typedef WeWorkState = RawWorkState;
 /// that say it already, give an empty one and the mark is silent.
 ///
 /// ```dart
-/// const WeWorkMark(state: WeWorkState.working)
+/// const WeTaskMark(state: WeTaskState.working)
 /// ```
 ///
 /// {@category Feedback}
-class WeWorkMark extends StatelessWidget {
+class WeTaskMark extends StatelessWidget {
   /// A mark for work in [state].
-  const WeWorkMark({
+  const WeTaskMark({
     super.key,
     required this.state,
     this.size = 20,
@@ -41,7 +44,7 @@ class WeWorkMark extends StatelessWidget {
   });
 
   /// Where the work stands.
-  final WeWorkState state;
+  final WeTaskState state;
 
   /// Its side, at the reader's normal text size; it grows with the text.
   final double size;

@@ -76,7 +76,7 @@ void main() {
         style: WeStyle(padding: WidgetStatePropertyAll(inset)),
         child: child,
       ),
-      workMark: (state, size) => WeWorkMark(state: state, size: size),
+      workMark: (state, size) => WeTaskMark(state: state, size: size),
       codeBlock: (lines, label) =>
           WeCodeBlock.lines(lines, label: label, lineNumbers: true),
       soundBars: (levels, position, duration, onSeek) => WeSoundBars(
@@ -125,7 +125,7 @@ void main() {
     ),
     'marks': () => Wrap(
       children: [
-        for (final state in WeWorkState.values) WeWorkMark(state: state),
+        for (final state in WeTaskState.values) WeTaskMark(state: state),
       ],
     ),
     'code': () => const WeCodeBlock.lines(
@@ -264,17 +264,17 @@ void main() {
   testWidgets('Work has a colour once it goes on, and none before', (
     tester,
   ) async {
-    for (final state in WeWorkState.values) {
+    for (final state in WeTaskState.values) {
       await show(
         tester,
-        WeWorkMark(state: state, size: 40),
+        WeTaskMark(state: state, size: 40),
         width: 60,
         settle: false,
       );
       await tester.pump(const Duration(milliseconds: 600));
       final most = (await colour(tester)).most;
       switch (state) {
-        case WeWorkState.waiting || WeWorkState.paused:
+        case WeTaskState.waiting || WeTaskState.paused:
           expect(most, lessThan(8), reason: '$state');
         case _:
           expect(most, greaterThan(40), reason: '$state');
@@ -286,16 +286,16 @@ void main() {
   testWidgets('A mark says its state, its own words, or nothing', (
     tester,
   ) async {
-    await show(tester, const WeWorkMark(state: WeWorkState.done));
+    await show(tester, const WeTaskMark(state: WeTaskState.done));
     expect(find.bySemanticsLabel('Done'), findsOneWidget);
     await show(
       tester,
-      const WeWorkMark(state: WeWorkState.done, semanticLabel: 'Sent'),
+      const WeTaskMark(state: WeTaskState.done, semanticLabel: 'Sent'),
     );
     expect(find.bySemanticsLabel('Sent'), findsOneWidget);
     await show(
       tester,
-      const WeWorkMark(state: WeWorkState.done, semanticLabel: ''),
+      const WeTaskMark(state: WeTaskState.done, semanticLabel: ''),
     );
     expect(find.bySemanticsLabel('Done'), findsNothing);
   });

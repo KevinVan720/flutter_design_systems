@@ -13,21 +13,21 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'link.dart';
 
-/// Whose message a [WeChatBubble] is.
+/// Whose message a [WeBubble] is.
 ///
 /// {@category Containers}
-typedef WeChatSide = RawChatSide;
+typedef WeBubbleSide = RawChatSide;
 
-/// Where a [WeChatBubble] falls among the messages one person sent one
+/// Where a [WeBubble] falls among the messages one person sent one
 /// after the other.
 ///
 /// {@category Containers}
-typedef WeChatRunPosition = RawChatRunPosition;
+typedef WeBubbleRunPosition = RawChatRunPosition;
 
 /// What became of a message that was sent.
 ///
 /// {@category Containers}
-typedef WeChatStatus = RawChatStatus;
+typedef WeBubbleStatus = RawChatStatus;
 
 /// One message of a conversation: yours at the reading end on green, the
 /// others' on white.
@@ -36,22 +36,22 @@ typedef WeChatStatus = RawChatStatus;
 /// and how to send it again.
 ///
 /// ```dart
-/// WeChatBubble(
-///   side: WeChatSide.outgoing,
+/// WeBubble(
+///   side: WeBubbleSide.outgoing,
 ///   text: 'I will bring the prints on Tuesday.',
 ///   time: message.time,
-///   status: WeChatStatus.read,
+///   status: WeBubbleStatus.read,
 /// )
 /// ```
 ///
 /// {@category Containers}
-class WeChatBubble extends StatelessWidget {
+class WeBubble extends StatelessWidget {
   /// A bubble that says [text], from [side].
-  const WeChatBubble({
+  const WeBubble({
     super.key,
     required this.side,
     required this.text,
-    this.position = WeChatRunPosition.single,
+    this.position = WeBubbleRunPosition.single,
     this.sender,
     this.time,
     this.status,
@@ -61,13 +61,13 @@ class WeChatBubble extends StatelessWidget {
   });
 
   /// Whose message it is.
-  final WeChatSide side;
+  final WeBubbleSide side;
 
   /// The message.
   final String text;
 
   /// Where it falls among those of its sender.
-  final WeChatRunPosition position;
+  final WeBubbleRunPosition position;
 
   /// Who sent it, over the first of theirs.
   final String? sender;
@@ -76,7 +76,7 @@ class WeChatBubble extends StatelessWidget {
   final DateTime? time;
 
   /// What became of a message of yours.
-  final WeChatStatus? status;
+  final WeBubbleStatus? status;
 
   /// Sends it again, when it was not sent.
   final VoidCallback? onRetry;
@@ -148,7 +148,7 @@ class WeChatBubble extends StatelessWidget {
               child: Text(who, style: type.caption),
             ),
           Opacity(
-            opacity: mine && status == WeChatStatus.sending ? 0.5 : 1,
+            opacity: mine && status == WeBubbleStatus.sending ? 0.5 : 1,
             child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -230,9 +230,9 @@ class WeChatBubble extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(EnumProperty<WeChatSide>('side', side))
+      ..add(EnumProperty<WeBubbleSide>('side', side))
       ..add(StringProperty('text', text))
-      ..add(EnumProperty<WeChatStatus>('status', status, defaultValue: null))
+      ..add(EnumProperty<WeBubbleStatus>('status', status, defaultValue: null))
       ..add(DiagnosticsProperty<WeStyle>('style', style, defaultValue: null));
   }
 }

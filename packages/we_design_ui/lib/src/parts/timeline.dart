@@ -55,7 +55,7 @@ class WeTimelineEntry {
   /// How far it has come.
   final WeTimelineStatus status;
 
-  /// A mark of its own in place of [status]'s, such as a `WeWorkMark`: the
+  /// A mark of its own in place of [status]'s, such as a `WeTaskMark`: the
   /// line makes room for it.
   final Widget? mark;
 

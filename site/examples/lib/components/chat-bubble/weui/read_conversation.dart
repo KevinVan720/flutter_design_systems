@@ -20,34 +20,34 @@ class _ReadConversationState extends State<ReadConversation> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 4,
         children: [
-          WeChatBubble(
-            side: WeChatSide.incoming,
+          WeBubble(
+            side: WeBubbleSide.incoming,
             text: 'Are we still on for tonight?',
-            position: WeChatRunPosition.first,
+            position: WeBubbleRunPosition.first,
             sender: 'Ana',
             time: DateTime(2026, 11, 12, 18, 1),
           ),
-          WeChatBubble(
-            side: WeChatSide.incoming,
+          WeBubble(
+            side: WeBubbleSide.incoming,
             text: 'I booked the table for six.',
-            position: WeChatRunPosition.last,
+            position: WeBubbleRunPosition.last,
             sender: 'Ana',
             time: DateTime(2026, 11, 12, 18, 2),
           ),
           const SizedBox(height: 8),
-          WeChatBubble(
-            side: WeChatSide.outgoing,
+          WeBubble(
+            side: WeBubbleSide.outgoing,
             text: 'Yes, see you at six',
-            position: WeChatRunPosition.first,
+            position: WeBubbleRunPosition.first,
             time: DateTime(2026, 11, 12, 18, 4),
-            status: WeChatStatus.read,
+            status: WeBubbleStatus.read,
           ),
-          WeChatBubble(
-            side: WeChatSide.outgoing,
+          WeBubble(
+            side: WeBubbleSide.outgoing,
             text: "I'll bring the tickets",
-            position: WeChatRunPosition.last,
+            position: WeBubbleRunPosition.last,
             time: DateTime(2026, 11, 12, 18, 5),
-            status: sent ? WeChatStatus.sent : WeChatStatus.failed,
+            status: sent ? WeBubbleStatus.sent : WeBubbleStatus.failed,
             onRetry: () => setState(() => sent = true),
           ),
         ],

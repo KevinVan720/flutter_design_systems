@@ -29,14 +29,14 @@ class _CompareAnswersState extends State<CompareAnswers> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          WeChatBubble(
-            side: WeChatSide.outgoing,
+          WeBubble(
+            side: WeBubbleSide.outgoing,
             text: 'Which train do I take on Friday?',
             time: DateTime(2026, 11, 12, 18, 1),
           ),
           const SizedBox(height: 8),
-          WeChatBubble(
-            side: WeChatSide.incoming,
+          WeBubble(
+            side: WeBubbleSide.incoming,
             text: _answers[shown % _answers.length],
             sender: 'Assistant',
             time: DateTime(2026, 11, 12, 18, 2),
