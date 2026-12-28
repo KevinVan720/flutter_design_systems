@@ -36,6 +36,10 @@ void checkPages({
   /// measured by their place, not in the picture.
   bool soft = false,
 
+  /// How far a light round that field shines past its edges, and why
+  /// ([checkFieldEdges]).
+  (double by, String why) fieldGlow = const (0, ''),
+
   /// What a look sizes or places otherwise on purpose, and why ([checkSizes]).
   Map<String, String> sizesUnless = const {},
 
@@ -62,7 +66,7 @@ void checkPages({
   final plain = measured == null
       ? studio
       : StudioTester(measured, loadFonts: loadFonts);
-  checkFieldEdges(plain, soft: soft, inset: fieldInset);
+  checkFieldEdges(plain, soft: soft, inset: fieldInset, glow: fieldGlow);
   checkSizes(plain, soft: soft, unless: sizesUnless, roles: roles);
   checkColumns(studio, unless: columnsUnless, fold: fold);
   checkSwitches(studio, unless: switchesUnless);
