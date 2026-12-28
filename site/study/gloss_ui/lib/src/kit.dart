@@ -341,6 +341,23 @@ class _GlossKit extends StudioKit {
   Widget line(BuildContext context) => const _Seam();
 
   /// A question is an alert of its own.
+  /// The sign after it ends on the card's edge.
+  @override
+  Widget factsHead(
+    BuildContext context,
+    String title, {
+    Widget? act,
+    bool next = false,
+  }) {
+    final head = super.factsHead(context, title, act: act, next: next);
+    return act == null
+        ? head
+        : StintRow(
+            reach: const EdgeInsetsDirectional.only(end: _SignAct.over),
+            row: head,
+          );
+  }
+
   @override
   Widget need(
     BuildContext context,
@@ -349,7 +366,16 @@ class _GlossKit extends StudioKit {
     required bool last,
   }) => Padding(
     padding: EdgeInsets.only(top: first ? 0 : 14),
-    child: GlossCard(padding: const EdgeInsets.all(_Well.inset), child: child),
+    child: GlossCard(
+      // The sign at the end of the question ends on the edge.
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        _Well.inset,
+        _Well.inset,
+        _Well.inset - _SignAct.over,
+        _Well.inset,
+      ),
+      child: child,
+    ),
   );
 
   /// The icon of who asks, the question in bold, and under it what one can answer.
@@ -390,6 +416,7 @@ class _GlossKit extends StudioKit {
         Padding(
           padding: EdgeInsetsDirectional.only(
             start: context.isPhone ? 0 : _icon + _gap,
+            end: _SignAct.over,
           ),
           child: body,
         ),

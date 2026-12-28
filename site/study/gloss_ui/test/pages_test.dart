@@ -11,6 +11,18 @@ void main() => checkPages(
   app: (launch, repository) =>
       StintGloss(launch: launch, repository: repository),
   loadFonts: loadGlossSiteFonts,
+  roles: (width) {
+    final phone = width < 600;
+    return {
+      'the clock': (phone ? 52 : 62, {700}),
+      'a figure': (32, {700}),
+      if (!phone) "a page's title": (24, {700}),
+      "the name of a thing, a phone's title": (18, {600}),
+      'a row, a key, a field, running words': (15, {400, 500, 600}),
+      'under a name, over a field': (14, {400, 600}),
+      'the head over a list, what is small': (13, {400, 500, 600, 700}),
+    };
+  },
   sizesUnless: const {
     '"Settings" is 38 high': _word,
     '"Settings" of 38': _word,

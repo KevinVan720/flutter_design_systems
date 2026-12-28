@@ -260,6 +260,10 @@ class _SignAct extends StatelessWidget {
   final String label;
   final VoidCallback? act;
 
+  /// How far its slot runs past the sign. A sign that ends a line ends on the
+  /// edge, its slot over it.
+  static const over = 9.0;
+
   @override
   Widget build(BuildContext context) {
     final t = context.glossTheme;
