@@ -42,7 +42,7 @@ void main() => runApp(
 `builder` and the rest, as `CupertinoApp` does) and Appliance's own: `theme`, `darkTheme`, `palette`, `brightness`
 (null follows the device) and `density`.
 
-`example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
+`example/lib/main.dart` grows this into Shelf, a reading list: three destinations, a book list that opens
 each book beside it on a wide window and on its own page on a phone, a form that checks itself and takes a date, a
 dialog answered, and settings with Appliance's palette and two of the app's own.
 

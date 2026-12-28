@@ -21,13 +21,13 @@ environment:
 resolution: workspace
 
 screenshots:
-  - description: "Stint's Today in the Nothing OS look on a dark desktop: the running timer as a dial of fine strokes with a yellow hand, and the day's figures made of dots."
+  - description: "The Nothing OS look on a 1024 × 768 desktop in dark mode: a dial with a yellow hand, the day's hours in figures made of dots, and the day's plan."
     path: screenshots/desktop_dark.webp
-  - description: "The same page on a dark phone: the greeting in a slab serif, the dial of the running timer and a floating bar of icons at the foot."
+  - description: "The Nothing OS look on a 375 × 812 phone in dark mode: projects on tiles, each with a row of dots for the hours used."
     path: screenshots/phone_dark.webp
-  - description: "The same page in the light look: white cards on pale grey, with a black button for the main action."
+  - description: "The Nothing OS look on a 1024 × 768 desktop in light mode: the week's hours as columns of dots, and a row of dots for the weekly target."
     path: screenshots/desktop_light.webp
-  - description: "The light look on a phone: the dial of the running timer above its task, with the floating bar at the foot."
+  - description: "The Nothing OS look on a 375 × 812 phone in light mode: the running timer as a dial of fine strokes with a yellow hand, over questions from agents."
     path: screenshots/phone_light.webp
 
 dependencies:

@@ -4,12 +4,12 @@ Backlit is a design system for Flutter lit from behind: buttons and panels stand
 them, and fields, sliders and switches are openings in it with light inside.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/desktop_light.webp" width="72.7%" alt="Backlit in light mode on a 1024 × 768 desktop: the running task on a panel with a lamp behind it, a black Stop button, and the week’s hours as bars of light.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/phone_light.webp" width="25.2%" alt="Backlit in light mode on a 375 × 812 phone: the running task, the week’s hours and a bar of places with the open one raised.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/desktop_light.webp" width="72.7%" alt="Backlit on a 1024 × 768 desktop in light mode: the running task on a panel with a lamp behind it, questions from agents and the day's plan.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/phone_light.webp" width="25.2%" alt="Backlit on a 375 × 812 phone in light mode: the week's hours as openings in the wall, filled with amber light.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Backlit in dark mode on a 1024 × 768 desktop: warm light above and cool light below the running task and the open place, on a dark wall.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/phone_dark.webp" width="25.2%" alt="Backlit in dark mode on a 375 × 812 phone: the running task lit from behind above the week’s hours, on a dark wall.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Backlit on a 1024 × 768 desktop in dark mode: three projects on panels, with light behind the one that waits for an answer.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/phone_dark.webp" width="25.2%" alt="Backlit on a 375 × 812 phone in dark mode: the running task lit from behind, over questions from agents.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/backlit/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=backlit) · [API reference](https://pub.dev/documentation/backlit_ui/latest/)

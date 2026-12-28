@@ -21,13 +21,13 @@ environment:
 resolution: workspace
 
 screenshots:
-  - description: "Stint on a light desktop: a project's talk on a white sheet over a grey workspace, a faint coloured light in its field, its facts on a second sheet."
+  - description: "The Spectrum look on a 1024 × 768 desktop in light mode: a project's talk on a white sheet over a grey workspace, faint coloured light in the message field."
     path: screenshots/desktop_light.webp
-  - description: "Today on a light phone: the greeting, the running timer on a grey card with a black Stop button, and the questions that wait, over a bar of five places."
+  - description: "The Spectrum look on a 375 × 812 phone in light mode: the running timer on a grey card with a black Stop button, and questions from agents."
     path: screenshots/phone_light.webp
-  - description: "The same project in the dark look: near-black sheets on a dark grey workspace, with the coloured light in the field."
+  - description: "The Spectrum look on a 1024 × 768 desktop in dark mode: the week's hours as bars on a near-black sheet, today's in blue."
     path: screenshots/desktop_dark.webp
-  - description: "The project's talk on a dark phone, with the coloured light in the field at the foot."
+  - description: "The Spectrum look on a 375 × 812 phone in dark mode: a chat with an agent, with coloured light in the message field at the foot."
     path: screenshots/phone_dark.webp
 
 dependencies:

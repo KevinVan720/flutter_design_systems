@@ -6,12 +6,12 @@ cursor as the keyboard's focus and the key beside every action, across navigatio
 in light and dark mode.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/desktop_light.webp" width="72.7%" alt="Terminal on a 1024 × 768 desktop in light mode: numbered places down the left, the book list in a box-drawn pane beside the open book's form, bracketed buttons.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/phone_light.webp" width="25.2%" alt="Terminal on a 375 × 812 phone in light mode: the book list in a box-drawn pane on paper, above a window list.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/desktop_light.webp" width="72.7%" alt="Terminal on a 1024 × 768 desktop in light mode: the running timer, questions from agents and a status line, in panes drawn with box lines.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/phone_light.webp" width="25.2%" alt="Terminal on a 375 × 812 phone in light mode: the week's hours as bars, dots for what is left, and the entries of each day in a pane.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Terminal on a 1024 × 768 desktop in dark mode: the same panes, list and form in light text on a dark screen.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/phone_dark.webp" width="25.2%" alt="Terminal on a 375 × 812 phone in dark mode: the book list and the window list on a dark screen.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Terminal on a 1024 × 768 desktop in dark mode: a project's talk with times and names in columns, three pictures, and a box that asks before it sends.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/phone_dark.webp" width="25.2%" alt="Terminal on a 375 × 812 phone in dark mode: tasks in panes by week, each with a coloured mark for its project, over a bar of places.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/) · [Try it in
@@ -42,7 +42,7 @@ void main() => runApp(
 `TermApp` is the whole app: Terminal's light and dark themes, its screen change, its labels and each language's
 reading direction, with no other import.
 
-`example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
+`example/lib/main.dart` grows this into Shelf, a reading list: three destinations, a book list that opens
 each book beside it on a wide window and on its own screen on a phone, a form that checks its answers and takes a
 date, a y/N question answered, and settings with Terminal's palette and Shelf's own.
 

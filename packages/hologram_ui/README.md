@@ -6,12 +6,12 @@ pooled under it and a little instability. Words stay crisp on top. Dark mode is 
 studio with the same light.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/desktop_light.webp" width="72.7%" alt="Hologram on a 1024 × 768 desktop in light mode: Stint's Today with the running timer, the week's hours as columns of light and today's plan.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/phone_light.webp" width="25.2%" alt="Hologram on a 375 × 812 phone in light mode: the running timer card with its lit Stop key, the week's columns of light and the tab bar below.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/desktop_light.webp" width="72.7%" alt="Hologram on a 1024 × 768 desktop in light mode: the running timer on a pane of blue light with a thin lit edge, over questions from agents.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/phone_light.webp" width="25.2%" alt="Hologram on a 375 × 812 phone in light mode: the week's hours as columns of light, today's the brightest.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Hologram on a 1024 × 768 desktop in dark mode, its native room: the same Today drawn in light, lit edges over faint planes and scan lines.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/phone_dark.webp" width="25.2%" alt="Hologram on a 375 × 812 phone in dark mode: the timer, the week's columns of light and today's plan, lit edges over the dark room.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Hologram on a 1024 × 768 desktop in dark mode: three projects as panes of light, filled up to the hours used, the one over its budget in red.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/phone_dark.webp" width="25.2%" alt="Hologram on a 375 × 812 phone in dark mode: the running timer on a pane of light in the dark, over questions from agents.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram/) · [Try it in

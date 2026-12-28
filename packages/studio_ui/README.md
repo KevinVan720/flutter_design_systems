@@ -44,7 +44,7 @@ void main() => runApp(
 the metal under every page, Studio's page change for every route, its scroll bars, and the labels every part says, the
 text selection menu's included.
 
-`example/lib/main.dart` grows this into the app in the pictures, a podcast recorder.
+`example/lib/main.dart` grows this into a podcast recorder.
 
 ## What's inside
 

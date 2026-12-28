@@ -38,7 +38,7 @@ void main() => runApp(
 );
 ```
 
-In the example, `lib/main.dart` is Shelf, the reading list in the pictures, and `lib/gallery.dart` is Simmer, a week
+In the example, `lib/main.dart` is Shelf, a reading list, and `lib/gallery.dart` is Simmer, a week
 of dinners with every part on its page.
 
 ## What's inside

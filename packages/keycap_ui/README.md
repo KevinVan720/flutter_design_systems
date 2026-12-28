@@ -6,12 +6,12 @@ of navigation, forms, lists, overlays and charts, in Keycap's classic colourway 
 mode.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/desktop_light.webp" width="72.7%" alt="Keycap on a 1024 × 768 desktop in light mode: the book list in a well cut into the case beside the open book's form, a cobalt Save key.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/phone_light.webp" width="25.2%" alt="Keycap on a 375 × 812 phone in light mode: the book list in a well with status tags, above a row of keys for the places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/desktop_light.webp" width="72.7%" alt="Keycap on a 1024 × 768 desktop in light mode: the week's hours as stacks of keycaps, today's in blue, beside the entries of each day.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/phone_light.webp" width="25.2%" alt="Keycap on a 375 × 812 phone in light mode: the running timer in a well, a wide Stop key lit in blue, and questions from agents.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Keycap on a 1024 × 768 desktop in dark mode: the same list and form on a dark keyboard case, legends lit.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/phone_dark.webp" width="25.2%" alt="Keycap on a 375 × 812 phone in dark mode: the book list and the row of place keys on the dark case.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Keycap on a 1024 × 768 desktop in dark mode: questions from agents on raised plates, the running timer in a well, and a key for each answer.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/phone_dark.webp" width="25.2%" alt="Keycap on a 375 × 812 phone in dark mode: projects on raised plates with bars for their hours, under two keys for Projects and Team.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap/) · [Try it in
@@ -42,7 +42,7 @@ void main() => runApp(
 `KeycapApp` is the whole app: Keycap's theme in light and dark mode, its case, its toasts, its page motion (the iOS swipe
 back included), its localized strings and each language's reading direction, with no other import.
 
-`example/lib/main.dart` grows this into Shelf, the app in the pictures.
+`example/lib/main.dart` grows this into Shelf, a reading list.
 
 ## What's inside
 

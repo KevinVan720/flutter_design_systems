@@ -13,13 +13,13 @@ topics:
   - theme
   - comic
 screenshots:
-  - description: "Comic on a 1024 × 768 desktop in light mode: the book list in inked rows beside the open book's form, lettered in capitals on warm newsprint."
+  - description: "Comic on a 1024 × 768 desktop in light mode: the timer in yellow letters on blue dots, and questions from agents in speech balloons."
     path: screenshots/desktop_light.webp
-  - description: "Comic on a 375 × 812 phone in light mode: the book list with coloured status tags in inked rows, above the tab bar."
+  - description: "Comic on a 375 × 812 phone in light mode: projects as covers in dotted colours, each with a starburst."
     path: screenshots/phone_light.webp
-  - description: "Comic on a 1024 × 768 desktop in dark mode: the same list and form in the dark issue's inks."
+  - description: "Comic on a 1024 × 768 desktop in dark mode: the week's hours as bars of blue dots, today's in yellow, in inked panels."
     path: screenshots/desktop_dark.webp
-  - description: "Comic on a 375 × 812 phone in dark mode: the book list and the tab bar in dark inks."
+  - description: "Comic on a 375 × 812 phone in dark mode: the timer in yellow letters on blue dots, the task in a speech balloon."
     path: screenshots/phone_dark.webp
 
 environment:

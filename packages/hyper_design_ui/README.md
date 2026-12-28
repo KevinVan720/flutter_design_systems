@@ -4,15 +4,15 @@ A HyperOS look for Flutter: white groups on pale grey, one blue for what is on, 
 the bar. A button grows into its menu, and over a picture cards and bars turn to clear glass.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/tablet_light.webp" width="72.7%" alt="The HyperOS look in light mode on a 1024 × 768 tablet: a large clock on a blue sky over clear cards with the day’s plan and the week’s hours.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/phone_light.webp" width="25.2%" alt="The HyperOS look in light mode on a 375 × 812 phone: the running task as a large clock on a blue sky, over clear cards and a floating bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/tablet_light.webp" width="72.7%" alt="The HyperOS look in light mode on a 1024 × 768 tablet: the running timer in thin figures on a blue sky, the day's plan and the week's hours on clear cards.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/phone_light.webp" width="25.2%" alt="The HyperOS look in light mode on a 375 × 812 phone: the running timer on a blue sky, over clear cards and a floating bar.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/tablet_dark.webp" width="72.7%" alt="The HyperOS look in dark mode on a 1024 × 768 tablet: the same page on a night sky.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/phone_dark.webp" width="25.2%" alt="The HyperOS look in dark mode on a 375 × 812 phone: the running task on a night sky, over clear cards and a floating bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/tablet_dark.webp" width="72.7%" alt="The HyperOS look in dark mode on a 1024 × 768 tablet: a project's talk on black, with its stages and hours on dark cards at the side.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/phone_dark.webp" width="25.2%" alt="The HyperOS look in dark mode on a 375 × 812 phone: the timer's pill, opened over a project's talk into a black card with Stop.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/settings_light.webp" width="24.3%" alt="Settings in light mode: white groups on pale grey under a large title, with one blue for what is chosen.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/settings_light.webp" width="24.3%" alt="Settings in light mode: white groups on pale grey, with one blue for what is on.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/menu_light.webp" width="24.3%" alt="A menu in light mode, open in the place of the button it grew out of.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/settings_dark.webp" width="24.3%" alt="Settings in dark mode: dark grey groups on black.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/menu_dark.webp" width="24.3%" alt="A menu in dark mode, open in the place of the button it grew out of.">
@@ -28,7 +28,7 @@ Stint, a sample app, in light and dark mode:
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
-<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/chats_light.webp" width="96" alt="Assistant, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
 </p>
 <p>
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
@@ -36,7 +36,7 @@ Stint, a sample app, in light and dark mode:
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
-<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/chats_dark.webp" width="96" alt="Assistant, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
 </p>
 
 An independent Flutter look after HyperOS 4, not affiliated with or endorsed by Xiaomi. It has none of Xiaomi's artwork,

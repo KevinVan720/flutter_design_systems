@@ -13,13 +13,13 @@ topics:
   - theme
   - hand-drawn
 screenshots:
-  - description: "Sketch on a 1024 × 768 desktop in light mode: the book list in pencil-drawn boxes on paper beside the open book, hand-lettered headings, a blue Read button."
+  - description: "Sketch on a 1024 × 768 desktop in light mode: a ring-bound notebook open at the day, a hand-drawn clock, and questions in dashed boxes."
     path: screenshots/desktop_light.webp
-  - description: "Sketch on a 375 × 812 phone in light mode: the book list drawn in pencil on paper, with hatched status tags, above a row of places."
+  - description: "Sketch on a 375 × 812 phone in light mode: projects in pencil boxes, with hatched bars for the hours used."
     path: screenshots/phone_light.webp
-  - description: "Sketch on a 1024 × 768 desktop in dark mode: the same list and open book drawn in light pencil on dark paper."
+  - description: "Sketch on a 1024 × 768 desktop in dark mode: the week's hours as hatched pencil bars, today's in blue, in a ring-bound notebook."
     path: screenshots/desktop_dark.webp
-  - description: "Sketch on a 375 × 812 phone in dark mode: the pencil-drawn book list and its row of places on dark paper."
+  - description: "Sketch on a 375 × 812 phone in dark mode: a page of a notepad with a hand-drawn clock for the timer and questions in dashed boxes."
     path: screenshots/phone_dark.webp
 
 environment:

@@ -7,12 +7,12 @@ An independent Flutter look after One UI 9, not affiliated with or endorsed by S
 icons or typefaces.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/desktop_light.webp" width="72.7%" alt="Stint, a team planner, in the One UI look on a light desktop: the running timer in large figures, the day’s tasks and the hours of the week on white cards.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/phone_light.webp" width="25.2%" alt="The same page on a phone: counts, the running timer and the day’s tasks in white groups on pale grey, over a floating bar and a round button.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/desktop_light.webp" width="72.7%" alt="The One UI look on a 1024 × 768 desktop in light mode: projects with their hours on the left, the talk of the open one on the right, on pale grey.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/phone_light.webp" width="25.2%" alt="The One UI look on a 375 × 812 phone in light mode: the running timer in the upper third, the buttons within reach of the thumb.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/desktop_dark.webp" width="72.7%" alt="The same page on a dark desktop: near-black cards on black, with one blue.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/phone_dark.webp" width="25.2%" alt="The dark look on a phone, with the floating bar at the foot.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/desktop_dark.webp" width="72.7%" alt="The One UI look on a 1024 × 768 desktop in dark mode: the running timer, the week's hours as bars, and questions from agents on dark cards.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/phone_dark.webp" width="25.2%" alt="The One UI look on a 375 × 812 phone in dark mode: the week's total alone in the upper third, the days as bars under it, and a floating bar.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui) · [API reference](https://pub.dev/documentation/one_design_ui/latest/)

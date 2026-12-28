@@ -13,13 +13,13 @@ topics:
   - theme
   - fluent
 screenshots:
-  - description: "Fluent on a 1024 × 768 desktop in light mode: the book list with status badges beside the open book's form, with its switch, notes, Cancel and Save."
+  - description: "Fluent on a 1024 × 768 desktop in light mode: questions from agents with blue buttons, the running timer beside them, and a bar of commands above."
     path: screenshots/desktop_light.webp
-  - description: "Fluent on a 375 × 812 phone in light mode: the book list with status badges and chevrons above the tab bar."
+  - description: "Fluent on a 375 × 812 phone in light mode: the week's hours as blue bars, then the entries of each day with the icons of their projects."
     path: screenshots/phone_light.webp
-  - description: "Fluent on a 1024 × 768 desktop in dark mode: the same list and form in Fluent's dark theme."
+  - description: "Fluent on a 1024 × 768 desktop in dark mode: a list of chats beside an open one, where an agent asks which projects two entries belong to."
     path: screenshots/desktop_dark.webp
-  - description: "Fluent on a 375 × 812 phone in dark mode: the book list and the tab bar in Fluent's dark theme."
+  - description: "Fluent on a 375 × 812 phone in dark mode: the running timer over a blue Stop button, and questions from agents on cards."
     path: screenshots/phone_dark.webp
 
 environment:

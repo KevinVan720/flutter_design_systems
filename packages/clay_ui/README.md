@@ -5,12 +5,12 @@ pale background, lit from the top and shaded below, with one accent, across a fu
 overlays and charts, in light and dark mode, in Claymorphism's own colours or your brand's.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/desktop_light.webp" width="72.7%" alt="Claymorphism on a 1024 × 768 desktop in light mode: a sidebar, the book list on a soft clay slab beside the open book's form, puffy fields, a coral Save.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/phone_light.webp" width="25.2%" alt="Claymorphism on a 375 × 812 phone in light mode: the book list on a clay slab with status tags, above a floating dock.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/desktop_light.webp" width="72.7%" alt="Claymorphism on a 1024 × 768 desktop in light mode: projects on soft blue, green and yellow clay cards with bars for their hours.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/phone_light.webp" width="25.2%" alt="Claymorphism on a 375 × 812 phone in light mode: the running timer on a coral clay card, questions from agents on white ones.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Claymorphism on a 1024 × 768 desktop in dark mode: the same list and form moulded in dark clay, a coral Save.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/phone_dark.webp" width="25.2%" alt="Claymorphism on a 375 × 812 phone in dark mode: the book list and the floating dock in dark clay.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Claymorphism on a 1024 × 768 desktop in dark mode: the running timer on a coral clay card, over questions from agents.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/phone_dark.webp" width="25.2%" alt="Claymorphism on a 375 × 812 phone in dark mode: the week's hours as clay bars in pressed-in channels, over the entries of each day.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/) · [Try it in
@@ -42,7 +42,7 @@ void main() => runApp(
 rest, as `CupertinoApp` does) and Claymorphism's own: `theme`, `darkTheme`, `palette`, `brightness` (null follows the
 device) and `density`.
 
-`example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
+`example/lib/main.dart` grows this into Shelf, a reading list: three destinations, a book list that opens
 each book beside it on a wide window and on its own page on a phone, a form that checks its answers and takes a date,
 a dialog answered, and settings with Claymorphism's palette and two of the app's own.
 

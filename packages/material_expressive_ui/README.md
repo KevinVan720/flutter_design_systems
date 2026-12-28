@@ -4,12 +4,12 @@ Material 3 Expressive for Flutter, after the AndroidX Compose implementation: bu
 fields, pickers, charts and adaptive navigation.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_light.webp" width="72.7%" alt="Material 3 Expressive on a desktop in light mode: a navigation rail, the book list and the open book's form.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_light.webp" width="25.2%" alt="Material 3 Expressive on a phone in light mode: the book list above a navigation bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_light.webp" width="72.7%" alt="Material 3 Expressive on a 1024 × 768 desktop in light mode: the running timer in a scalloped pink shape beside questions from agents.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_light.webp" width="25.2%" alt="Material 3 Expressive on a 375 × 812 phone in light mode: a wavy line for the weekly target over the week's hours as rounded bars.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Material 3 Expressive on a desktop in dark mode: the same rail, list and form.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_dark.webp" width="25.2%" alt="Material 3 Expressive on a phone in dark mode: the book list and the navigation bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Material 3 Expressive on a 1024 × 768 desktop in dark mode: projects on rounded cards with their hours, people and agents.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_dark.webp" width="25.2%" alt="Material 3 Expressive on a 375 × 812 phone in dark mode: the running timer in a large scalloped shape over Switch task and Stop.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/) · [Try it in
@@ -38,7 +38,7 @@ void main() => runApp(
 );
 ```
 
-In the example, `lib/main.dart` is this app with a button that adds books, `lib/shelf.dart` is the app in the pictures
+In the example, `lib/main.dart` is this app with a button that adds books, `lib/shelf.dart` is a reading list
 and `lib/gallery.dart` shows every part.
 
 ## What's inside

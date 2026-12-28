@@ -5,12 +5,12 @@ colour, one solid button for each page's main action, across a full set of navig
 and charts, in Opal's colours in light and dark mode or in a palette built from a colour of your own.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_light.webp" width="72.7%" alt="Frosted Glass on a 1024 × 768 desktop in light mode: the book list in a glass panel beside the open book's form, over a pale canvas tinted with colour.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_light.webp" width="25.2%" alt="Frosted Glass on a 375 × 812 phone in light mode: the book list with status tags in a glass panel, above the floating glass tab bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_light.webp" width="72.7%" alt="Frosted Glass on a 1024 × 768 desktop in light mode: a project's talk with three pictures on panes of glass, over a canvas of rose, gold and violet.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_light.webp" width="25.2%" alt="Frosted Glass on a 375 × 812 phone in light mode: questions from agents on a pane of glass, a solid black button for each answer.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Frosted Glass on a 1024 × 768 desktop in dark mode: the same list and form as dark glass rimmed with light, designed rather than inverted.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_dark.webp" width="25.2%" alt="Frosted Glass on a 375 × 812 phone in dark mode: the book list and the glass tab bar on the dark canvas.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Frosted Glass on a 1024 × 768 desktop in dark mode: the week's hours on a round gauge and as bars, on panes of glass over a dark canvas.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_dark.webp" width="25.2%" alt="Frosted Glass on a 375 × 812 phone in dark mode: the hours of people and agents on panes of glass, and who worked on what.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/) · [Try it in
@@ -45,7 +45,7 @@ void main() => runApp(
 `FrostedApp` is the whole app: the look's theme in light and dark mode, its page motion, its thin scroll bar on a
 desktop, its words and each language's reading direction, with no other import.
 
-`example/lib/main.dart` grows this into Shelf, the app in the pictures.
+`example/lib/main.dart` grows this into Shelf, a reading list.
 
 ## What's inside
 

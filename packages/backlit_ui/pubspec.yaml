@@ -14,13 +14,13 @@ topics:
   - theme
   - shaders
 screenshots:
-  - description: "Backlit in light mode on a 1024 × 768 desktop: the running task on a panel with a lamp behind it, a black Stop button, and the week’s hours as bars of light."
+  - description: "Backlit on a 1024 × 768 desktop in light mode: the running task on a panel with a lamp behind it, questions from agents and the day's plan."
     path: screenshots/desktop_light.webp
-  - description: "Backlit in light mode on a 375 × 812 phone: the running task, the week’s hours and a bar of places with the open one raised."
+  - description: "Backlit on a 375 × 812 phone in light mode: the week's hours as openings in the wall, filled with amber light."
     path: screenshots/phone_light.webp
-  - description: "Backlit in dark mode on a 1024 × 768 desktop: warm light above and cool light below the running task and the open place, on a dark wall."
+  - description: "Backlit on a 1024 × 768 desktop in dark mode: three projects on panels, with light behind the one that waits for an answer."
     path: screenshots/desktop_dark.webp
-  - description: "Backlit in dark mode on a 375 × 812 phone: the running task lit from behind above the week’s hours, on a dark wall."
+  - description: "Backlit on a 375 × 812 phone in dark mode: the running task lit from behind, over questions from agents."
     path: screenshots/phone_dark.webp
 
 environment:

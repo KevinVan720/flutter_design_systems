@@ -13,6 +13,15 @@ topics:
   - ui
   - theme
   - shaders
+screenshots:
+  - description: "Polariscope on a 1024 × 768 desktop in light mode: a board of tasks, those in work on clear plastic with bands of pale rainbow colour."
+    path: screenshots/desktop_light.webp
+  - description: "Polariscope on a 375 × 812 phone in light mode: the running timer on a plate of clear plastic that holds pale rainbow bands."
+    path: screenshots/phone_light.webp
+  - description: "Polariscope on a 1024 × 768 desktop in dark mode: projects on clear plates that glow in bands of colour on black."
+    path: screenshots/desktop_dark.webp
+  - description: "Polariscope on a 375 × 812 phone in dark mode: the running timer on a plate that glows in bands of colour on black."
+    path: screenshots/phone_dark.webp
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
