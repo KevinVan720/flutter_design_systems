@@ -127,40 +127,43 @@ class SpectrumTable extends StatelessWidget {
               constraints: BoxConstraints(
                 minWidth: box.hasBoundedWidth ? box.maxWidth : 0,
               ),
-              child: Table(
-                columnWidths: {
-                  for (final (i, column) in columns.indexed)
-                    i: IntrinsicColumnWidth(flex: column.flex),
-                },
-                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-                children: [
-                  TableRow(
-                    decoration: BoxDecoration(
-                      color: c.gray[75],
-                      border: Border(
-                        top: quiet ? line : BorderSide.none,
-                        bottom: line,
-                      ),
-                    ),
-                    children: [
-                      for (final column in columns)
-                        Semantics(
-                          role: SemanticsRole.columnHeader,
-                          child: _cell(part, column, column.label, head, 32),
-                        ),
-                    ],
-                  ),
-                  for (final (i, row) in rows.indexed)
+              // As wide as its place, or as its words where they need more.
+              child: IntrinsicWidth(
+                child: Table(
+                  columnWidths: {
+                    for (final (i, column) in columns.indexed)
+                      i: _ByWords(flex: column.flex),
+                  },
+                  defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                  children: [
                     TableRow(
-                      decoration: i == rows.length - 1 && !quiet
-                          ? null
-                          : BoxDecoration(border: Border(bottom: line)),
+                      decoration: BoxDecoration(
+                        color: c.gray[75],
+                        border: Border(
+                          top: quiet ? line : BorderSide.none,
+                          bottom: line,
+                        ),
+                      ),
                       children: [
-                        for (final (k, cell) in row.indexed)
-                          _cell(part, columns[k], cell, body, density.height),
+                        for (final column in columns)
+                          Semantics(
+                            role: SemanticsRole.columnHeader,
+                            child: _cell(part, column, column.label, head, 32),
+                          ),
                       ],
                     ),
-                ],
+                    for (final (i, row) in rows.indexed)
+                      TableRow(
+                        decoration: i == rows.length - 1 && !quiet
+                            ? null
+                            : BoxDecoration(border: Border(bottom: line)),
+                        children: [
+                          for (final (k, cell) in row.indexed)
+                            _cell(part, columns[k], cell, body, density.height),
+                        ],
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -212,6 +215,17 @@ class SpectrumTable extends StatelessWidget {
         DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
       );
   }
+}
+
+/// A column's width: its share of the room, and never less than its words need.
+class _ByWords extends IntrinsicColumnWidth {
+  const _ByWords({super.flex});
+
+  // Room that others need goes back from what a column has to spare, not from
+  // its words.
+  @override
+  double minIntrinsicWidth(Iterable<RenderBox> cells, double containerWidth) =>
+      maxIntrinsicWidth(cells, containerWidth);
 }
 
 /// The edge round a table. Not exported.
