@@ -522,9 +522,6 @@ class PixelSegmentedButton<T> extends StatelessWidget {
         final on = states.contains(WidgetState.selected);
         final off = states.contains(WidgetState.disabled);
         final pressed = states.contains(WidgetState.pressed);
-        // The chosen key keeps its face under a pointer: a press on it changes
-        // nothing.
-        final hovered = !on && states.contains(WidgetState.hovered);
         final sink = on && pressed ? band : 0;
         final look = PixelStyleOf(layers, {
           for (final state in states)
@@ -533,7 +530,8 @@ class PixelSegmentedButton<T> extends StatelessWidget {
         final ramp = on ? look.ramp(c.fill) : c.fill;
         final ink = off
             ? c.textFaint
-            : look.words(on ? ramp.onFace : (hovered ? c.text : c.textMuted));
+            // A pointer over it changes nothing, as on a phone; a press does.
+            : look.words(on ? ramp.onFace : (pressed ? c.text : c.textMuted));
         // The well's row stands at least as high as a finger's or a
         // pointer's reach.
         return RawTapTargetPadding(
@@ -564,7 +562,7 @@ class PixelSegmentedButton<T> extends StatelessWidget {
                               ? PixelKeyState.pressed
                               : PixelKeyState.rest),
                   );
-                } else if (!off && (hovered || pressed)) {
+                } else if (!off && pressed) {
                   canvas.ditherShape(
                     PixelShape.box(
                       canvas.width,
@@ -572,7 +570,7 @@ class PixelSegmentedButton<T> extends StatelessWidget {
                       PixelCorners.small,
                     ),
                     c.key.shade,
-                    pressed ? 8 : 4,
+                    8,
                   );
                 }
               },
