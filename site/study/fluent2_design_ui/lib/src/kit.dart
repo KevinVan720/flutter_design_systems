@@ -114,6 +114,9 @@ class _FluentKit extends StudioKit {
   double get signInset => 10.5;
 
   @override
+  double underMark(BuildContext context) => 44;
+
+  @override
   Widget projectMark(
     BuildContext context,
     String project, {
