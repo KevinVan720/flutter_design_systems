@@ -188,7 +188,11 @@ class _Tabs extends StatelessWidget {
             states,
             child: HologramSurface(
               kind: HologramSurfaceKind.segment,
-              states: {...states, if (i == open) WidgetState.selected},
+              // Under a mouse only the name lights.
+              states: {
+                ...states.difference(const {WidgetState.hovered}),
+                if (i == open) WidgetState.selected,
+              },
               radius: 8,
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: high - 6),
