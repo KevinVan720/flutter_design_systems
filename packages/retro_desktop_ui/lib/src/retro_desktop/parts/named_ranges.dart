@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -146,4 +147,22 @@ class RetroDesktopNamedRanges extends StatelessWidget {
         onPressed: range.onPressed,
         focusNode: range.focusNode,
       );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RawCalendarController>('controller', controller),
+      )
+      ..add(IterableProperty<String>('ranges', ranges.map((r) => r.label)))
+      ..add(IntProperty('months', months))
+      ..add(DoubleProperty('width', width))
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawDateRange>>.has(
+          'onChanged',
+          onChanged,
+        ),
+      );
+  }
 }

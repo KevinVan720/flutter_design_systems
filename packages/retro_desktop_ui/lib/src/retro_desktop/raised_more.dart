@@ -860,6 +860,13 @@ class RetroDesktopPopover extends StatelessWidget {
       )
       ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(DoubleProperty('width', width, defaultValue: 280))
+      ..add(
+        EnumProperty<RawPopoverAlign>(
+          'align',
+          align,
+          defaultValue: RawPopoverAlign.start,
+        ),
+      )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
