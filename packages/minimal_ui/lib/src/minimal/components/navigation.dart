@@ -209,6 +209,7 @@ class _RailCell extends StatelessWidget {
     onPressed: onPressed,
     selected: selected,
     shape: shape,
+    hovers: false,
     semanticLabel: item.label ?? item.semanticLabel,
     // The current place's ink fades in, the last one's out.
     child: MinimalRailCell(

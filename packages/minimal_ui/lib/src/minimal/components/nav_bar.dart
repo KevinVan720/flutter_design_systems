@@ -211,6 +211,7 @@ class _Tab extends StatelessWidget {
       semanticLabel: item.semanticLabel ?? item.label,
       selected: active,
       shape: shape,
+      hovers: false,
       // The current tab's ink fades in, the last one's out.
       child: MinimalTabCell(item: item, selected: active, styles: styles),
     );

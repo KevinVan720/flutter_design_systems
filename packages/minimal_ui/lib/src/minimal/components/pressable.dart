@@ -70,6 +70,7 @@ class MinimalPressable extends StatefulWidget {
     this.tapTarget = true,
     this.tapAlignment,
     this.invalid = false,
+    this.hovers = true,
   }) : assert(
          (child == null) != (builder == null),
          'a pressable takes a child or a builder, one of them',
@@ -170,6 +171,10 @@ class MinimalPressable extends StatefulWidget {
   /// states hold [WidgetState.error] and the focus ring is drawn in the
   /// destructive colour. The part draws its own border in error.
   final bool invalid;
+
+  /// Whether it is tinted under a pointer. False for one of several names that
+  /// choose a view or a place: nothing is laid under those before a press.
+  final bool hovers;
 
   /// Whether the control is laid out at least the minimum tap target
   /// ([RawTapTargetPadding]); false for a part whose larger control lays the
@@ -389,7 +394,7 @@ class _MinimalPressableState extends State<MinimalPressable> {
             child: MinimalPressFeedback(
               // A link stays untinted under the pointer: its underline
               // answers.
-              states: widget.link
+              states: widget.link || !widget.hovers
                   ? states.difference(const {WidgetState.hovered})
                   : states,
               enabled: enabled,

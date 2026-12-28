@@ -358,6 +358,7 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
         checked: selected,
         inMutuallyExclusiveGroup: true,
         focusable: false,
+        hovers: false,
         tapTarget: false,
         builder: (context, states) => content(states),
       );
