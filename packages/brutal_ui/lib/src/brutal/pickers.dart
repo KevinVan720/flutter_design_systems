@@ -853,7 +853,8 @@ Widget _panel(
   final field = info.anchorRect.width;
   final calendar = field <= own * _fieldWideUpTo ? math.max(field, least) : own;
   final width = math.min(
-    beside > 0 && math.max(own, least) + beside <= info.maxSize.width
+    // Beside the names the months give way, down to their least.
+    beside > 0 && least + beside <= info.maxSize.width
         ? math.max(own, least) + beside
         : calendar,
     info.maxSize.width,
