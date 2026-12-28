@@ -83,6 +83,24 @@ void main() {
     expect(bundle.asked['fonts/Whole-Regular.ttf'], 1);
   });
 
+  testWidgets('a file that has been loaded is not loaded again, and one that '
+      'failed is tried again', (tester) async {
+    final bundle = _Bundle();
+    final onError = FlutterError.onError;
+    FlutterError.onError = (_) {};
+    for (var i = 0; i < 2; i++) {
+      await tester.runAsync(
+        () => rawLoadFonts({
+          'Once': ['fonts/Once.ttf', 'fonts/Once-Missing.ttf'],
+        }, bundle: bundle),
+      );
+    }
+    FlutterError.onError = onError;
+    expect(_registered('Once'), isTrue);
+    expect(bundle.asked['fonts/Once.ttf'], 1);
+    expect(bundle.asked['fonts/Once-Missing.ttf'], 6);
+  });
+
   testWidgets('with no bundle given, the app\'s own assets', (tester) async {
     final errors = <FlutterErrorDetails>[];
     final onError = FlutterError.onError;
