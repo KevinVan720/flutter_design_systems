@@ -188,6 +188,53 @@ void main() {
     }
   }
 
+  // In Spanish at 640 the bar was 36 px too long.
+  testWidgets('a narrow bar has all its keys, and Stint where there is room', (
+    tester,
+  ) async {
+    for (final language in StintLanguage.values) {
+      final w = StintWords(language);
+      for (final scale in ['1', '1.5', '2']) {
+        for (var width = 600.0; width <= 1020; width += 20) {
+          await studio.open(
+            tester,
+            'page=today&lang=${language.name}&scale=$scale',
+            width: width,
+          );
+          final where = '${language.name}, ${width.round()}, $scale';
+          fits(tester, where);
+          final names = [
+            for (final place in Place.values)
+              if (find.text(w.nameOf(place)).evaluate().isNotEmpty)
+                w.nameOf(place),
+            w.searchOrAsk,
+            w.startNew,
+          ];
+          Rect? inBar(String name) => [
+            for (final e in find.text(name).evaluate())
+              if (tester.getRect(find.byWidget(e.widget)).bottom < 100)
+                tester.getRect(find.byWidget(e.widget)),
+          ].firstOrNull;
+          final line = [?inBar('Stint'), for (final name in names) ?inBar(name)]
+            ..sort((a, b) => a.left.compareTo(b.left));
+          expect(line.length, greaterThanOrEqualTo(8), reason: where);
+          expect(line.first.left, greaterThanOrEqualTo(6), reason: where);
+          expect(line.last.right, lessThanOrEqualTo(width - 6), reason: where);
+          for (final (i, part) in line.indexed.skip(1)) {
+            expect(
+              part.left - line[i - 1].right,
+              greaterThan(6),
+              reason: where,
+            );
+          }
+          if (language == StintLanguage.es && width == 640 && scale == '1') {
+            expect(inBar('Stint'), isNotNull);
+          }
+        }
+      }
+    }
+  });
+
   testWidgets('a task of the list slides out beside it', (tester) async {
     await studio.open(tester, 'page=tasks&layout=list', width: 1440);
     await tester.tap(find.text('Edit the walking route'));
