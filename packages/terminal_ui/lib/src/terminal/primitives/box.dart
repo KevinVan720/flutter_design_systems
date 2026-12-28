@@ -289,12 +289,6 @@ class TermFramePainter extends CustomPainter {
         canvas.drawRect(outer, Paint()..color = fill!);
       }
     }
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.butt
-      ..strokeJoin = StrokeJoin.miter;
     if (fill != null && textBackground == null) {
       // The words cut into the line stand on the ground a whole cell tall,
       // as a terminal's cells do, over whatever is under their half past
@@ -322,7 +316,7 @@ class TermFramePainter extends CustomPainter {
         bottom: bottom,
       );
     } else if (half < 0.01) {
-      _rect(canvas, mid, paint, top, bottom, radius);
+      _rect(canvas, mid, top, bottom, radius);
     } else {
       _rect(
         canvas,
@@ -332,7 +326,6 @@ class TermFramePainter extends CustomPainter {
           mid.right + dx,
           mid.bottom + dy,
         ),
-        paint,
         top,
         bottom,
         rounded ? radius + math.min(dx, dy) : 0,
@@ -345,7 +338,6 @@ class TermFramePainter extends CustomPainter {
           mid.right - dx,
           mid.bottom - dy,
         ),
-        paint,
         top,
         bottom,
         rounded ? math.max(0, radius - math.min(dx, dy)) : 0,
@@ -459,64 +451,49 @@ class TermFramePainter extends CustomPainter {
   void _rect(
     Canvas canvas,
     Rect r,
-    Paint paint,
     List<TermGap> topGaps,
     List<TermGap> bottomGaps, [
     double radius = 0,
   ]) {
-    final path = Path();
+    final dashes = box.line == TermBoxLine.dashed ? grid : null;
     final k = math.min(radius, math.min(r.width, r.height) / 2);
-    // Left, bottom and right as one run where nothing breaks them.
-    _horizontal(path, r.left + k, r.right - k, r.top, topGaps);
-    path
-      ..moveTo(r.left, r.top + k)
-      ..lineTo(r.left, r.bottom - k);
-    path
-      ..moveTo(r.right, r.top + k)
-      ..lineTo(r.right, r.bottom - k);
-    _horizontal(path, r.left + k, r.right - k, r.bottom, bottomGaps);
-    if (k > 0) {
-      // The arcs, each a quarter turn on its corner cell's middle.
-      for (final (x, y, from) in [
-        (r.left + k, r.top + k, math.pi),
-        (r.right - k, r.top + k, -math.pi / 2),
-        (r.right - k, r.bottom - k, 0.0),
-        (r.left + k, r.bottom - k, math.pi / 2),
-      ]) {
-        path.addArc(
-          Rect.fromCircle(center: Offset(x, y), radius: k),
-          from,
-          math.pi / 2,
+    // A square corner belongs to the upright lines, which stand on whole
+    // pixels, so that no two overlap and none shows a seam.
+    final reach = k > 0 ? 0.0 : stroke / 2;
+    void line(Offset from, Offset to) =>
+        _paintLine(canvas, from, to, color, stroke, dashes: dashes);
+    for (final (y, gaps) in [(r.top, topGaps), (r.bottom, bottomGaps)]) {
+      final from = r.left + k + reach;
+      final to = r.right - k - reach;
+      for (final run in _between(from, to, gaps)) {
+        line(Offset(run.start, y), Offset(run.end, y));
+      }
+    }
+    for (final x in [r.left, r.right]) {
+      line(Offset(x, r.top + k - reach), Offset(x, r.bottom - k + reach));
+    }
+    if (k <= 0) return;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke;
+    // The arcs, each a quarter turn on its corner cell's middle.
+    for (final (x, y, from) in [
+      (r.left + k, r.top + k, math.pi),
+      (r.right - k, r.top + k, -math.pi / 2),
+      (r.right - k, r.bottom - k, 0.0),
+      (r.left + k, r.bottom - k, math.pi / 2),
+    ]) {
+      final circle = Rect.fromCircle(center: Offset(x, y), radius: k);
+      for (final p in _pieces(k * math.pi / 2, dashes)) {
+        canvas.drawArc(
+          circle,
+          from + p.start / k,
+          (p.end - p.start) / k,
+          false,
+          paint,
         );
       }
-    }
-    canvas.drawPath(
-      box.line == TermBoxLine.dashed ? termDashed(path, grid) : path,
-      paint,
-    );
-  }
-
-  void _horizontal(
-    Path path,
-    double from,
-    double to,
-    double y,
-    List<TermGap> gaps,
-  ) {
-    final sorted = [...gaps]..sort((a, b) => a.start.compareTo(b.start));
-    var x = from;
-    for (final gap in sorted) {
-      if (gap.start > x) {
-        path
-          ..moveTo(x, y)
-          ..lineTo(math.min(gap.start, to), y);
-      }
-      x = math.max(x, gap.end);
-    }
-    if (x < to) {
-      path
-        ..moveTo(x, y)
-        ..lineTo(to, y);
     }
   }
 
@@ -636,42 +613,25 @@ class TermRulePainter extends CustomPainter {
       text.dispose();
       return;
     }
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = stroke
-      ..style = PaintingStyle.stroke;
     final mid = (across ? size.height : size.width) / 2;
     final length = across ? size.width : size.height;
     final pair = box.line == TermBoxLine.doubled
         ? 1.0
         : doubled.clamp(0.0, 1.0);
     final half = gap / 2 * pair;
+    Offset at(double along, double beside) =>
+        across ? Offset(along, beside) : Offset(beside, along);
     for (final d in half < 0.01 ? const [0.0] : [-half, half]) {
-      final path = Path();
-      void run(double from, double to) {
-        if (across) {
-          path
-            ..moveTo(from, mid + d)
-            ..lineTo(to, mid + d);
-        } else {
-          path
-            ..moveTo(mid + d, from)
-            ..lineTo(mid + d, to);
-        }
+      for (final run in _between(0, length, gaps)) {
+        _paintLine(
+          canvas,
+          at(run.start, mid + d),
+          at(run.end, mid + d),
+          color,
+          stroke,
+          dashes: box.line == TermBoxLine.dashed ? g : null,
+        );
       }
-
-      var x = 0.0;
-      for (final s in sorted) {
-        if (s.start > x) run(x, s.start);
-        x = math.max(x, s.end);
-      }
-      if (x < length) run(x, length);
-      canvas.drawPath(
-        box.line == TermBoxLine.dashed && g != null
-            ? termDashed(path, g)
-            : path,
-        paint,
-      );
     }
   }
 
@@ -696,17 +656,70 @@ TextStyle termGlyphStyle(TermGrid grid) => TextStyle(
   height: grid.heightFactor,
 );
 
+// What is left of a line from [from] to [to] with [gaps] cut out.
+List<TermGap> _between(double from, double to, List<TermGap> gaps) {
+  final left = <TermGap>[];
+  var x = from;
+  for (final gap in [...gaps]..sort((a, b) => a.start.compareTo(b.start))) {
+    final end = math.min(gap.start, to);
+    if (end > x) left.add((start: x, end: end));
+    x = math.max(x, gap.end);
+  }
+  if (x < to) left.add((start: x, end: to));
+  return left;
+}
+
+// The pieces a line [length] long is drawn in: the whole of it, or its
+// [dashes] on their grid, two to a cell, as `╌` draws them.
+List<TermGap> _pieces(double length, TermGrid? dashes) {
+  if (dashes == null) return [(start: 0, end: length)];
+  final period = dashes.cellWidth / 2;
+  return [
+    for (var d = 0.0; d < length; d += period)
+      (start: d, end: math.min(d + period * 0.6, length)),
+  ];
+}
+
+// Draws a level or an upright line, each piece of it a rectangle. A browser
+// draws lines gathered in one path on the processor, again in every frame.
+void _paintLine(
+  Canvas canvas,
+  Offset from,
+  Offset to,
+  Color color,
+  double stroke, {
+  TermGrid? dashes,
+}) {
+  final paint = Paint()..color = color;
+  final across = from.dy == to.dy;
+  final length = across ? to.dx - from.dx : to.dy - from.dy;
+  if (length <= 0) return;
+  for (final p in _pieces(length, dashes)) {
+    canvas.drawRect(
+      across
+          ? Rect.fromLTRB(
+              from.dx + p.start,
+              from.dy - stroke / 2,
+              from.dx + p.end,
+              from.dy + stroke / 2,
+            )
+          : Rect.fromLTRB(
+              from.dx - stroke / 2,
+              from.dy + p.start,
+              from.dx + stroke / 2,
+              from.dy + p.end,
+            ),
+      paint,
+    );
+  }
+}
+
 /// [path] broken into dashes on [grid]: two to a cell, as `╌` draws them.
 Path termDashed(Path path, TermGrid grid) {
-  final period = grid.cellWidth / 2;
-  final on = period * 0.6;
   final out = Path();
   for (final metric in path.computeMetrics()) {
-    for (var d = 0.0; d < metric.length; d += period) {
-      out.addPath(
-        metric.extractPath(d, math.min(d + on, metric.length)),
-        Offset.zero,
-      );
+    for (final p in _pieces(metric.length, grid)) {
+      out.addPath(metric.extractPath(p.start, p.end), Offset.zero);
     }
   }
   return out;

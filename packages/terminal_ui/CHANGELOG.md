@@ -5,6 +5,8 @@
 - A screen reader hears a control's name once where its `TermTooltip` says the same. On the web it heard it twice.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action.
+- In a browser a page of boxes scrolls more smoothly: the browser drew the frame of every box in view again for each
+  step. The corners of a frame are whole, too. A quarter of the pixel was missing.
 
 ## 5.7.0
 
