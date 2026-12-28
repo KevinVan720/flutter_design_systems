@@ -234,7 +234,7 @@ class _CarbonKit extends StudioKit {
   @override
   Widget views(BuildContext context, StudioViews views, {bool wide = false}) {
     final w = context.words, type = context.type.headingCompact01;
-    final names = [
+    final named = [
       for (final (i, name) in views.names.indexed)
         switch ((views.badges[i], views.counts)) {
           ((final count, _), _) => '$name (${w.number(count)})',
@@ -244,22 +244,44 @@ class _CarbonKit extends StudioKit {
     ];
     return LayoutBuilder(
       builder: (context, box) {
-        // A phone's are as wide as its page where all of them have room.
-        final each = (box.maxWidth / names.length).floorToDouble();
-        final fill =
-            context.isPhone &&
-            names.every((name) => textWidth(context, name, type) + 33 <= each);
+        final count = named.length, room = box.maxWidth;
+        double least(List<String> names) =>
+            names.fold(0, (sum, name) => sum + textWidth(context, name, type));
+        // A phone's fill the line: with one width where all of them have room, else
+        // each as wide as its name needs, and the narrowest phones leave the counts
+        // out. What doesn't fit then scrolls.
+        var names = named;
+        CarbonStyle? style;
+        if (context.isPhone) {
+          final each = (room / count).floorToDouble();
+          if (names.every(
+            (name) => textWidth(context, name, type) + 33 <= each,
+          )) {
+            style = CarbonStyle(
+              minimumSize: WidgetStatePropertyAll(
+                Size(each, context.look.fieldHeight),
+              ),
+            );
+          } else {
+            double beside(List<String> names) =>
+                (room - least(names) - .1) / (2 * count);
+            if (beside(names) < 8) names = views.names;
+            if (beside(names) >= 8) {
+              style = CarbonStyle(
+                padding: WidgetStatePropertyAll(
+                  EdgeInsets.symmetric(horizontal: beside(names), vertical: 4),
+                ),
+              );
+            } else {
+              names = named;
+            }
+          }
+        }
         return CarbonTabBar<int>(
           semanticLabel: views.label,
           value: views.open,
           onChanged: views.onChanged,
-          style: fill
-              ? CarbonStyle(
-                  minimumSize: WidgetStatePropertyAll(
-                    Size(each, context.look.fieldHeight),
-                  ),
-                )
-              : null,
+          style: style,
           tabs: [
             for (final (i, name) in names.indexed)
               CarbonSegment(
@@ -270,7 +292,7 @@ class _CarbonKit extends StudioKit {
                     views.names[i],
                     said,
                   ].join(w.listSeparator),
-                  null => name,
+                  null => named[i],
                 },
               ),
           ],

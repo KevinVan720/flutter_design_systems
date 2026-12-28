@@ -116,6 +116,29 @@ void main() {
     expect(find.bySemanticsLabel(said), findsNothing);
   });
 
+  for (final (width, counted) in [(402.0, true), (360.0, false)]) {
+    testWidgets('a phone has its four stages in one line, ${width.round()}', (
+      tester,
+    ) async {
+      await studio.open(tester, 'page=tasks', width: width);
+      Finder stage(Stage stage) => find.descendant(
+        of: find.byType(CarbonTabBar<int>).first,
+        matching: find.textContaining(RegExp('^${w.taskStage(stage)}')),
+      );
+      for (final each in Stage.values) {
+        final said = tester.widget<Text>(stage(each)).data!;
+        expect(said.contains(RegExp(r'\d')), counted, reason: said);
+      }
+      // The first begins and the last ends where the page does.
+      final room = tester.getRect(stage(Stage.todo)).left - 16;
+      expect(room, greaterThanOrEqualTo(8));
+      expect(
+        tester.getRect(stage(Stage.done)).right + room,
+        moreOrLessEquals(width - 16, epsilon: 1),
+      );
+    });
+  }
+
   testWidgets('a phone shows on its first screen that the timer runs', (
     tester,
   ) async {
