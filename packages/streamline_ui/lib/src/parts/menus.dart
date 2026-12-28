@@ -491,6 +491,7 @@ class StreamlineMenu extends StatelessWidget {
     super.key,
     required this.entries,
     required this.builder,
+    this.align = RawPopoverAlign.start,
     this.semanticLabel,
     this.style,
   });
@@ -500,6 +501,10 @@ class StreamlineMenu extends StatelessWidget {
 
   /// Builds the anchor.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
+
+  /// The edge of what opens it that it lines up with: its start, or its end
+  /// where it stands at the end of a row or a page.
+  final RawPopoverAlign align;
 
   /// What a screen reader calls the menu.
   final String? semanticLabel;
@@ -522,7 +527,8 @@ class StreamlineMenu extends StatelessWidget {
     arrowKeyNavigation: true,
     semanticLabel: semanticLabel,
     role: SemanticsRole.menu,
-    placement: const RawPopoverPlacement(
+    placement: RawPopoverPlacement(
+      align: align,
       gap: 6,
       margin: 12,
       matchAnchorWidth: false,

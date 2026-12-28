@@ -655,6 +655,7 @@ class NothingMenu extends StatelessWidget {
     super.key,
     required this.entries,
     required this.builder,
+    this.align = RawPopoverAlign.start,
     this.semanticLabel,
     this.style,
   });
@@ -664,6 +665,10 @@ class NothingMenu extends StatelessWidget {
 
   /// Draws what opens it.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
+
+  /// The edge of what opens it that it lines up with: its start, or its end
+  /// where it stands at the end of a row or a page.
+  final RawPopoverAlign align;
 
   /// What a screen reader calls the menu.
   final String? semanticLabel;
@@ -683,7 +688,8 @@ class NothingMenu extends StatelessWidget {
       motion: nothingOpeningMotion,
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
-      placement: const RawPopoverPlacement(
+      placement: RawPopoverPlacement(
+        align: align,
         gap: 8,
         matchAnchorWidth: false,
         maxWidth: 320,

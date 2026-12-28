@@ -15,6 +15,7 @@
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action. The action is as large as the words, not smaller.
 - A toast stands in the middle of a wide `HyperScaffold` whose list is away. It stood aside, as if the list were there.
+- `HyperPopover.align`: a panel ends where its button does. At the end of a page it ran past the page.
 
 ## 0.2.0
 

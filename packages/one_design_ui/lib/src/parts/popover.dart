@@ -109,6 +109,7 @@ class OnePopover extends StatelessWidget {
     required this.content,
     this.semanticLabel,
     this.width = 320,
+    this.align = RawPopoverAlign.start,
     this.style,
   });
 
@@ -124,6 +125,10 @@ class OnePopover extends StatelessWidget {
   /// How wide it is at most.
   final double width;
 
+  /// The edge of what opens it that it lines up with: its start, or its end
+  /// where it stands at the end of a page.
+  final RawPopoverAlign align;
+
   /// Its look over [OneThemeData.popoverStyle]: the levers, the face, the
   /// words, the corner and the padding.
   final OneStyle? style;
@@ -133,7 +138,14 @@ class OnePopover extends StatelessWidget {
     motion: oneOpeningMotion,
     consumeOutsideTaps: true,
     semanticLabel: semanticLabel,
-    placement: _placement,
+    placement: RawPopoverPlacement(
+      align: align,
+      gap: _placement.gap,
+      margin: _placement.margin,
+      matchAnchorWidth: _placement.matchAnchorWidth,
+      maxWidth: _placement.maxWidth,
+      preferredExtent: _placement.preferredExtent,
+    ),
     anchorBuilder: builder,
     overlayBuilder: (context, info) => ConstrainedBox(
       constraints: BoxConstraints(
@@ -158,6 +170,13 @@ class OnePopover extends StatelessWidget {
     properties
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DoubleProperty('width', width, defaultValue: 320.0))
+      ..add(
+        EnumProperty<RawPopoverAlign>(
+          'align',
+          align,
+          defaultValue: RawPopoverAlign.start,
+        ),
+      )
       ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
   }
 }

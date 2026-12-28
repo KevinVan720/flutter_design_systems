@@ -12,6 +12,8 @@
 - A `NothingTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
 - A toast's action stands farther from its words. The two read as one sentence.
+- `NothingPopover.align` and `NothingMenu.align`: what opens ends where its button does. At the end of a page it ran past
+  the page.
 
 ## 0.2.0
 

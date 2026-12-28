@@ -228,6 +228,7 @@ class StreamlinePopover extends StatelessWidget {
     required this.content,
     this.semanticLabel,
     this.width = 320,
+    this.align = RawPopoverAlign.start,
     this.style,
   });
 
@@ -243,6 +244,10 @@ class StreamlinePopover extends StatelessWidget {
   /// Its widest.
   final double width;
 
+  /// The edge of what opens it that it lines up with: its start, or its end
+  /// where it stands at the end of a page.
+  final RawPopoverAlign align;
+
   /// Its style over [StreamlineThemeData.popoverStyle]: `backgroundColor` (its
   /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
   /// `padding`, and its own light
@@ -252,7 +257,14 @@ class StreamlinePopover extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RawPopover(
     semanticLabel: semanticLabel,
-    placement: _placement,
+    placement: RawPopoverPlacement(
+      align: align,
+      gap: _placement.gap,
+      margin: _placement.margin,
+      matchAnchorWidth: _placement.matchAnchorWidth,
+      maxWidth: _placement.maxWidth,
+      preferredExtent: _placement.preferredExtent,
+    ),
     anchorBuilder: builder,
     overlayBuilder: (context, info) => ConstrainedBox(
       constraints: BoxConstraints(
@@ -280,7 +292,14 @@ class StreamlinePopover extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
-      ..add(DoubleProperty('width', width));
+      ..add(DoubleProperty('width', width))
+      ..add(
+        EnumProperty<RawPopoverAlign>(
+          'align',
+          align,
+          defaultValue: RawPopoverAlign.start,
+        ),
+      );
   }
 }
 

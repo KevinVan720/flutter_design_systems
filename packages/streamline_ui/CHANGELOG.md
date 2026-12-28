@@ -17,6 +17,8 @@
   at once.
 - A toast is as wide as its words and its action need, up to 440. It was 440 wide however few they were, with a hole
   before its action.
+- `StreamlinePopover.align` and `StreamlineMenu.align`: what opens ends where its button does. At the end of a page it
+  ran past the page.
 
 ## 5.4.0
 
