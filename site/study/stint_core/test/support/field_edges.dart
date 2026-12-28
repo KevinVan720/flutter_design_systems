@@ -42,13 +42,19 @@ Future<(double, double)> paintedRound(
   // Further out may stand what divides the talk from its neighbour, and outside
   // the page what stands beside it. A field known to be [wider] begins there.
   final beyond = 10 + wider.round();
-  final page = tester.getRect(
-    find
-        .byWidgetPredicate(
-          (pane) => pane is StintPane && pane.kind == StintPaneKind.body,
-        )
-        .last,
-  );
+  List<Rect> panes(StintPaneKind kind) => [
+    for (final pane
+        in find
+            .byWidgetPredicate((pane) => pane is StintPane && pane.kind == kind)
+            .evaluate())
+      tester.getRect(find.byElementPredicate((element) => element == pane)),
+  ];
+  // A talk in a window of its own may stand half over the page and half past it.
+  final page =
+      panes(StintPaneKind.side)
+          .where((pane) => pane.contains(words.center))
+          .lastOrNull ??
+      panes(StintPaneKind.body).last;
   var left = math.max(column.left.round() - beyond, page.left.round() + 1);
   while (left < words.left && !changes(left)) {
     left++;
