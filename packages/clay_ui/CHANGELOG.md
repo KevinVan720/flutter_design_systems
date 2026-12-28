@@ -16,6 +16,8 @@
   once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action. Its action is as large as its words, too.
+- With large text the names of a `ClayNavigationBar` and of a `ClayTabBar` stay one size. The widest alone was made
+  smaller, beside others that had room.
 
 ## 5.6.0
 
