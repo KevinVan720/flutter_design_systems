@@ -1,5 +1,8 @@
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:stint_gloss/design/theme.dart';
+
+import '../preview_platform.dart';
+
 export 'package:stint_gloss/fonts.dart' show loadGlossSiteFonts;
 
 Widget wrapLook(
@@ -10,14 +13,27 @@ Widget wrapLook(
   TransitionBuilder builder,
   Widget home,
 ) {
-  final theme = siteTheme(preset, palette, brightness);
-  return GlossApp(
-    theme: theme,
-    darkTheme: theme,
-    brightness: brightness,
-    navigatorKey: navigator,
-    builder: builder,
-    home: home,
-    debugShowCheckedModeBanner: false,
+  return Builder(
+    builder: (context) {
+      final own = siteTheme(preset, palette, brightness);
+      final theme = own.copyWith(
+        density: previewDensity(
+          context,
+          own.density,
+          compact: GlossDensity.compact,
+          standard: GlossDensity.standard,
+        ),
+      );
+      return GlossApp(
+        theme: theme,
+        darkTheme: theme,
+        brightness: brightness,
+        navigatorKey: navigator,
+        builder: builder,
+        // The app sets its own scrolling below its builder.
+        home: PreviewScrolling(child: home),
+        debugShowCheckedModeBanner: false,
+      );
+    },
   );
 }

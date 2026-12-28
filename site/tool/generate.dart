@@ -608,6 +608,12 @@ void generateRoutes([String build = 'all']) {
         );
       }
     }
+    // What PreviewLook has a default for, where this look differs.
+    final options = [
+      if (look['toEdges'] case final List<Object?> slugs)
+        ", toEdges: const {${[for (final slug in slugs) "'$slug'"].join(', ')}}",
+      if (look['phone'] == 'android') ', android: true',
+    ].join();
     write(
       File.fromUri(libraries.uri.resolve('generated/$id.dart')),
       [
@@ -620,10 +626,7 @@ void generateRoutes([String build = 'all']) {
         "  await ${look['fontLoader']}();",
         "  return PreviewLook('${look['name']}', wrapLook, {",
         ...builders,
-        if (look['toEdges'] case final List<Object?> slugs)
-          "  }, toEdges: const {${[for (final slug in slugs) "'$slug'"].join(', ')}});"
-        else
-          '  });',
+        '  }$options);',
         '}',
         '',
       ].join('\n'),

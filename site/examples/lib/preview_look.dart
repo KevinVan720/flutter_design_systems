@@ -7,6 +7,7 @@ class PreviewLook {
     this.wrapTheme,
     this.examples, {
     this.toEdges = const {},
+    this.android = false,
   });
 
   final String name;
@@ -24,4 +25,8 @@ class PreviewLook {
   /// The components that reach the sides of a phone's window: the look's
   /// "toEdges" in looks.json.
   final Set<String> toEdges;
+
+  /// Whether the look comes from Android, so that its phone is an Android one:
+  /// "phone": "android" in looks.json. Any other look's is an iPhone.
+  final bool android;
 }

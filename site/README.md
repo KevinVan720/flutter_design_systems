@@ -87,6 +87,10 @@ It says which pictures hardly differ from their look's default. A preset's page 
 Look, component and Stint links retain the selected look, preset, palette and brightness. A documentation link such as `/docs/dialog/?look=ledger` opens the component in that look. A standalone link such as
 `/docs/examples/#/ledger/dialog/draft-details?theme=night&dir=rtl&scale=2&width=390` also carries its preview settings.
 
+Phone (`width=390`) and Desktop (`width=1440`) also choose the platform an example is drawn for, whatever device the
+reader sits at: an iPhone, or an Android phone for a look with `"phone": "android"` in `looks.json`, and a Mac. A reader
+who is on a phone or at a computer already keeps their own (`examples/lib/preview_platform.dart`).
+
 Open `/docs/looks/minimal/` to browse one design system, `/docs/presets/?q=minimal` for its styles and
 `/docs/presets/minimal/bento/` for one of them. Open `/docs/stint/?look=minimal` for the framed team planner or
 `/docs/examples/?stint=minimal&page=tasks` for its full-window Tasks screen (Liquid Glass's is in
