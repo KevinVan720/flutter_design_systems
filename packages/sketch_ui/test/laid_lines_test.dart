@@ -1,4 +1,5 @@
-// What the pencil lays as triangles looks like the path it is laid from.
+// What the pencil lays as triangles on the web looks like the path it is laid
+// from.
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -8,7 +9,10 @@ import 'package:sketch_ui/sketch_ui.dart';
 const _size = Size(240, 120);
 
 void main() {
-  final box = Path(), loop = Path();
+  setUp(() => SketchPencil.lays = true);
+  tearDown(() => SketchPencil.lays = false);
+
+  final box = Path(), loop = Path(), row = Path();
   final boxLine = SketchPencil.box(
     7,
     (Offset.zero & _size).deflate(12),
@@ -24,6 +28,14 @@ void main() {
     ),
     wobble: 1.4,
     fill: loop,
+  );
+  // A row under a pointer: low and wide, with no line over its corners.
+  SketchPencil.box(
+    9,
+    const Rect.fromLTWH(6, 40, 228, 26),
+    wobble: 1.2,
+    overshoot: 0,
+    fill: row,
   );
   final hatch = SketchPencil.hatch(7, (Offset.zero & _size).deflate(30));
   final pen = Paint()
@@ -55,6 +67,11 @@ void main() {
       (canvas) => canvas.drawPath(box, Paint()..color = wash),
     ),
     (
+      'the wash of a row',
+      (canvas) => SketchPencil.paper(canvas, row, wash),
+      (canvas) => canvas.drawPath(row, Paint()..color = wash),
+    ),
+    (
       'the paper of a round box',
       (canvas) => SketchPencil.paper(canvas, loop, wash),
       (canvas) => canvas.drawPath(loop, Paint()..color = wash),
@@ -74,11 +91,22 @@ void main() {
           sum += off;
         }
         // An edge may fall a third of a pixel to one side.
-        expect(most, lessThan(105));
+        expect(most, lessThan(name == 'the wash of a row' ? 45 : 105));
         expect(sum / a.length, lessThan(4));
       });
     }
   }
+
+  testWidgets('off the web it draws paths', (tester) async {
+    SketchPencil.lays = false;
+    void draw(Canvas canvas) {
+      SketchPencil.paper(canvas, box, wash);
+      SketchPencil.ink(canvas, boxLine, pen);
+    }
+
+    expect(draw, paintsExactlyCountTimes(#drawPath, 2));
+    expect(draw, paintsExactlyCountTimes(#drawVertices, 0));
+  });
 }
 
 typedef _Draw = void Function(Canvas canvas);

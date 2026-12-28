@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 import 'support/host.dart';
-import 'support/laid.dart';
 
 class _HatchProbe extends CustomPainter {
   const _HatchProbe(this.hatch);
@@ -76,8 +75,8 @@ void main() {
       ),
     );
     await frame(SketchPen.pencil);
-    expect(find.byType(CustomPaint), paints..something(laid(width: 1.5)));
-    expect(find.byType(CustomPaint), isNot(paints..something(laid(width: 3))));
+    expect(find.byType(CustomPaint), paints..path(strokeWidth: 1.5));
+    expect(find.byType(CustomPaint), isNot(paints..path(strokeWidth: 3)));
     await frame(const SketchPen(weight: 2));
     expect(find.byType(CustomPaint), paints..path(strokeWidth: 3));
   });
@@ -117,11 +116,11 @@ void main() {
       CustomPaint(size: const Size(60, 40), painter: _HatchProbe(hatch)),
     );
     await probe(SketchHatch.dense);
-    expect(find.byType(CustomPaint), paintsExactlyCountTimes(#drawVertices, 1));
+    expect(find.byType(CustomPaint), paintsExactlyCountTimes(#drawPath, 1));
     await probe(const SketchHatch(pattern: SketchHatchPattern.crossHatch));
-    expect(find.byType(CustomPaint), paintsExactlyCountTimes(#drawVertices, 2));
+    expect(find.byType(CustomPaint), paintsExactlyCountTimes(#drawPath, 2));
     await probe(SketchHatch.flat);
-    expect(find.byType(CustomPaint), paintsExactlyCountTimes(#drawVertices, 0));
+    expect(find.byType(CustomPaint), paintsExactlyCountTimes(#drawPath, 0));
   });
 
   test("bowing curves a box's sides; none leaves them as drawn", () {
