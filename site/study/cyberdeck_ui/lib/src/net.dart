@@ -561,7 +561,7 @@ class _NetRow extends StatelessWidget {
               child: Row(
                 spacing: wide ? 12 : 10,
                 children: [
-                  kit.face(context, who, size: wide ? 34 : 30),
+                  kit.face(context, who, size: wide ? 36 : 30),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -712,8 +712,6 @@ class _Alert extends StatelessWidget {
               context.capitals(title),
               semanticsLabel: title,
               style: type.label.copyWith(
-                fontSize: 17,
-                height: 22 / 17,
                 fontWeight: FontWeight.w800,
                 color: count == null ? c.textMuted : c.mark,
               ),
@@ -747,8 +745,9 @@ class _Alert extends StatelessWidget {
             ),
             child: head,
           ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(inner, 0, inner, 14),
+          // It hears a press beside a sign that ends on the edge.
+          StintRoom(
+            padding: const EdgeInsets.fromLTRB(inner, 0, inner, 14),
             child: _On(_Ground.card, child: child),
           ),
         ],

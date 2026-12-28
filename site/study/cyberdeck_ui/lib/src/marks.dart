@@ -269,6 +269,7 @@ class _Tool extends StatelessWidget {
     required this.onPressed,
     this.hint,
     this.outlined = false,
+    this.narrow = false,
   });
 
   final IconData icon;
@@ -277,6 +278,9 @@ class _Tool extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool outlined;
 
+  /// Whether its slot is as narrow as its face, beside something else.
+  final bool narrow;
+
   @override
   Widget build(BuildContext context) => CyberdeckTooltip(
     message: hint ?? label,
@@ -284,6 +288,12 @@ class _Tool extends StatelessWidget {
       icon: Icon(icon),
       semanticLabel: label,
       outlined: outlined,
+      style: narrow
+          ? const CyberdeckStyle(
+              minimumSize: WidgetStatePropertyAll(Size.square(34)),
+              tapTargetSize: Size(34, 44),
+            )
+          : null,
       onPressed: onPressed,
     ),
   );
@@ -457,7 +467,7 @@ class _Pick extends StatelessWidget {
         child: _Lit(
           states,
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(10, 7, 6, 7),
+            padding: const EdgeInsetsDirectional.fromSTEB(10, 7, 0, 7),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               spacing: 4,
@@ -466,7 +476,10 @@ class _Pick extends StatelessWidget {
                   child: Text(
                     names[value],
                     textAlign: TextAlign.end,
-                    style: context.kit.text(context).small,
+                    // As large as the name before it.
+                    style: context.look.textTheme.body.copyWith(
+                      color: context.colors.textMuted,
+                    ),
                   ),
                 ),
                 Icon(
@@ -552,7 +565,42 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      CyberdeckCard(child: _On(_Ground.card, child: child));
+      // Its room hears a press beside a sign that ends on the edge.
+      CyberdeckCard(
+        style: const CyberdeckStyle(
+          padding: WidgetStatePropertyAll(EdgeInsets.zero),
+        ),
+        child: StintRoom(
+          padding: const EdgeInsets.all(CyberdeckSpacing.regular),
+          child: _On(_Ground.card, child: child),
+        ),
+      );
+}
+
+/// What a line of words offers: a word of it, as Undo after what was done.
+class _Word extends StatelessWidget {
+  const _Word(this.label, {required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => RawButton(
+    onPressed: onPressed,
+    semanticLabel: label,
+    excludeSemantics: true,
+    builder: (context, states, _) => _Lit(
+      states,
+      child: Text(
+        label,
+        style: context.look.textTheme.secondary.copyWith(
+          color: context.colors.lineText,
+          fontWeight: FontWeight.w700,
+          fontVariations: const [FontVariation('wght', 700)],
+        ),
+      ),
+    ),
+  );
 }
 
 /// Rows in one frame, with a rule between them.

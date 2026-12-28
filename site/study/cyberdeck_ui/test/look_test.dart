@@ -4,6 +4,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_cyberdeck/design/theme.dart';
 import 'package:stint_cyberdeck/stint_cyberdeck.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Cyberpunk's own on the pages: Today is the net with who is wired to
@@ -16,6 +17,8 @@ void main() {
         StintCyberdeck(launch: launch, repository: repository),
     loadFonts: cyberdeckLoadFonts,
   );
+
+  checkEnds(studio);
 
   // Until all is still an agent would be through with its work.
   Future<void> moment(WidgetTester tester) async {
