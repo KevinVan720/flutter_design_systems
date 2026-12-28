@@ -74,10 +74,11 @@ _Overlaid? _up;
 
 /// Raises a short notice over the page, Fluent 2's Toast. Under a
 /// [Fluent2Toaster] it queues there, after any already showing; with no
-/// toaster it stands alone: a new one replaces the one still up, gutter to
-/// gutter 16 over the tab bar on a phone, 292 wide at the window's bottom
-/// end on the desktop. It stays for [duration] (four seconds, ten with
-/// its one inline action) and a tap on the action takes it down.
+/// toaster it stands alone: a new one replaces the one still up, 16 over the
+/// tab bar in the middle of a phone, at the window's bottom end on the desktop.
+/// It is as wide as its words, from gutter to gutter at most, on the desktop
+/// 292. It stays for [duration] (four seconds, ten with its one inline action)
+/// and a tap on the action takes it down.
 ///
 /// ```dart
 /// showFluent2Toast(context, 'File moved to Archive', actionLabel: 'Undo', onAction: undo)
@@ -157,27 +158,33 @@ Fluent2Raised showFluent2Toast(
       },
       child: PositionedDirectional(
         bottom: bottom,
-        start: wide ? null : Fluent2ChromeMetrics.gutter,
+        start: Fluent2ChromeMetrics.gutter,
         end: wide ? Fluent2ChromeMetrics.toastGap : Fluent2ChromeMetrics.gutter,
-        width: wide ? Fluent2ChromeMetrics.toastWidth : null,
-        child: themes.wrap(
-          IgnorePointer(
-            ignoring: actionLabel == null,
-            child: !moves
-                ? card
-                : TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: 1),
-                    duration: Fluent2Theme.of(context).motion.normal,
-                    curve: Fluent2Theme.of(context).motion.decelerateMid,
-                    builder: (_, v, child) => Opacity(
-                      opacity: v,
-                      child: Transform.translate(
-                        offset: Offset(0, (1 - v) * 16),
-                        child: child,
+        child: Align(
+          alignment: _alignment(wide: wide),
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: _constraints(wide: wide),
+            child: themes.wrap(
+              IgnorePointer(
+                ignoring: actionLabel == null,
+                child: !moves
+                    ? card
+                    : TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: 1),
+                        duration: Fluent2Theme.of(context).motion.normal,
+                        curve: Fluent2Theme.of(context).motion.decelerateMid,
+                        builder: (_, v, child) => Opacity(
+                          opacity: v,
+                          child: Transform.translate(
+                            offset: Offset(0, (1 - v) * 16),
+                            child: child,
+                          ),
+                        ),
+                        child: card,
                       ),
-                    ),
-                    child: card,
-                  ),
+              ),
+            ),
           ),
         ),
       ),
@@ -192,6 +199,13 @@ Fluent2Raised showFluent2Toast(
   overlay.insert(entry);
   return handle;
 }
+
+// A toast is as wide as its words, up to this.
+BoxConstraints _constraints({required bool wide}) =>
+    BoxConstraints(maxWidth: wide ? Fluent2ChromeMetrics.toastWidth : 560);
+
+AlignmentDirectional _alignment({required bool wide}) =>
+    wide ? AlignmentDirectional.bottomEnd : AlignmentDirectional.bottomCenter;
 
 /// A standalone toast in its overlay: [onGone] once it leaves the tree.
 class _Standing extends StatefulWidget {
@@ -240,13 +254,8 @@ class Fluent2Toaster extends StatelessWidget {
     return RawToaster(
       maxVisible: maxVisible,
       regionLabel: Fluent2Localizations.of(context).notifications,
-      alignment: wide
-          ? AlignmentDirectional.bottomEnd
-          : AlignmentDirectional.bottomCenter,
-      // Across a phone, from gutter to gutter.
-      constraints: BoxConstraints.tightFor(
-        width: wide ? Fluent2ChromeMetrics.toastWidth : 560,
-      ),
+      alignment: _alignment(wide: wide),
+      constraints: _constraints(wide: wide),
       toastBuilder: (context, v) => AnimatedBuilder(
         animation: v.animation,
         builder: (context, toast) {
@@ -372,31 +381,42 @@ class Fluent2Toast extends StatelessWidget {
         child: DefaultTextStyle(
           style: t.body1.merge(look.textStyle),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
+            // Given more room than its words need, the action keeps to the end.
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: t.spacing.s,
+            spacing: t.spacing.m,
             children: [
-              Padding(
-                padding: EdgeInsets.only(top: t.spacing.xxs),
-                child: Icon(
-                  glyph,
-                  size: look.iconSize ?? Fluent2ChromeMetrics.toastGlyph,
-                  color: ink,
-                ),
-              ),
-              Expanded(
-                child: Column(
+              Flexible(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: t.spacing.xs,
+                  spacing: t.spacing.s,
                   children: [
-                    if (head != null)
-                      fluent2Text(
-                        head,
-                        style: t.body1Strong.merge(look.textStyle),
+                    Padding(
+                      padding: EdgeInsets.only(top: t.spacing.xxs),
+                      child: Icon(
+                        glyph,
+                        size: look.iconSize ?? Fluent2ChromeMetrics.toastGlyph,
+                        color: ink,
                       ),
-                    fluent2Text(
-                      message,
-                      style: (head == null ? t.body1Strong : t.body1).merge(
-                        look.textStyle,
+                    ),
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: t.spacing.xs,
+                        children: [
+                          if (head != null)
+                            fluent2Text(
+                              head,
+                              style: t.body1Strong.merge(look.textStyle),
+                            ),
+                          fluent2Text(
+                            message,
+                            style: (head == null ? t.body1Strong : t.body1)
+                                .merge(look.textStyle),
+                          ),
+                        ],
                       ),
                     ),
                   ],
