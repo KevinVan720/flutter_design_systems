@@ -311,32 +311,56 @@ class _Lit extends StatelessWidget {
   }
 }
 
-/// A sign with a count at its shoulder, clear of most of it.
+/// A sign with a count: at its shoulder, clear of most of it, or [atEnd] of the
+/// line in the side, where the sign's name follows at once.
 class _Counted extends StatelessWidget {
-  const _Counted(this.icon, {required this.count, required this.out});
+  const _Counted(this.icon, {required this.count, required this.atEnd});
 
   final StreamlineIconData icon;
   final int count;
+  final bool atEnd;
 
-  /// How far out of the sign the count stands.
-  final double out;
+  /// From a place's sign to the line on which the counts of the projects and the
+  /// chats under it end.
+  static const _line = 198.0;
 
   @override
-  Widget build(BuildContext context) => SizedBox.square(
-    // As wide as the signs without one.
-    dimension: IconTheme.of(context).size ?? 21,
-    child: OverflowBox(
-      maxWidth: 44,
-      maxHeight: 44,
-      child: StreamlineBadge(
-        label: context.words.number(count),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: out, vertical: 7),
-          child: StreamlineIcon(icon),
-        ),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final size = IconTheme.of(context).size ?? 21;
+    final label = context.words.number(count);
+    return SizedBox.square(
+      // As wide as the signs without one.
+      dimension: size,
+      child: atEnd
+          ? Stack(
+              clipBehavior: Clip.none,
+              children: [
+                StreamlineIcon(icon),
+                PositionedDirectional(
+                  start: 0,
+                  top: -11,
+                  bottom: -11,
+                  width: _line,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: StreamlineBadge(label: label),
+                  ),
+                ),
+              ],
+            )
+          : OverflowBox(
+              maxWidth: 44,
+              maxHeight: 44,
+              child: StreamlineBadge(
+                label: label,
+                child: Padding(
+                  padding: const EdgeInsets.all(7),
+                  child: StreamlineIcon(icon),
+                ),
+              ),
+            ),
+    );
+  }
 }
 
 /// A button with a sign for its words, which stand beside it under a pointer.
