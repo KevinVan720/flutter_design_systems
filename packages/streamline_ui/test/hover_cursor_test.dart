@@ -3,7 +3,8 @@
 // grab or a resize where the part is dragged), and its paint changes under
 // the pointer by at least [_floor] levels of 255, the change the lamp's
 // reflection makes on the large keys. A line to type in keeps its quiet
-// glass. A part that takes no input shows the arrow and keeps its paint.
+// glass, and so does a view or a place one picks. A part that takes no input
+// shows the arrow and keeps its paint.
 import 'dart:math' as math;
 import 'dart:ui' show CheckedState, Tristate;
 
@@ -27,9 +28,10 @@ final _pointers = {
   SystemMouseCursors.precise,
 };
 
-/// The chosen key of the segmented button: a press on it changes nothing, so
-/// it keeps its face under a mouse.
-const _chosen = 'Coach';
+/// Whether [name] is one of a view or a place one picks: a key of the segmented
+/// button, a tab, a place in the bar or the rail. A mouse lays nothing under it.
+bool _picked(String name) =>
+    const {'Coach', 'Club'}.contains(name) || name.contains('\nTab ');
 
 enum _Fare { economy, first }
 
@@ -228,8 +230,8 @@ class _PartsState extends State<_Parts> {
           ),
           StreamlineSegmentedButton<_Fare>(
             options: const [
-              StreamlineToggleOption(value: _Fare.economy, label: _chosen),
-              StreamlineToggleOption(value: _Fare.first, label: 'First'),
+              StreamlineToggleOption(value: _Fare.economy, label: 'Coach'),
+              StreamlineToggleOption(value: _Fare.first, label: 'Club'),
             ],
             value: _Fare.economy,
             onChanged: on ? pick : null,
@@ -587,7 +589,7 @@ void main() {
             faults.add('${t.name}: the cursor is $shown');
           }
           // Over a line the text cursor says it: a bright window would be a bar.
-          if (t.name == _chosen) {
+          if (_picked(t.name)) {
             if (change > 0) faults.add('${t.name}: hover changes $change');
           } else if (t.live && !t.line && change < _floor) {
             faults.add('${t.name}: a mouse over it changes $change of 255');
