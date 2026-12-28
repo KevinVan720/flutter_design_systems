@@ -563,6 +563,7 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
   ModalRoute<Object?>? _modal;
   ModalRoute<Object?>? _ownRoute;
   bool _aside = false;
+  final _place = GlobalKey();
   late final AnimationController _standing = AnimationController(
     vsync: this,
     duration: _asideDuration,
@@ -602,12 +603,36 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
   // reading while that route stands.
   void _readModal() {
     final route = _routeOf(FocusManager.instance.primaryFocus);
+    final before = _modal;
     if (route != null) {
       _modal = !route.opaque && route != _ownRoute ? route : null;
     } else if (_modal?.isActive == false) {
       _modal = null;
     }
+    if (_modal case final modal? when modal != before) {
+      unawaited(modal.completed.then((_) => _tellPlace()));
+    }
     _stepAside(_modal != null);
+  }
+
+  // A route over the page hides it from a screen reader until it has left, some
+  // time after it closed. Flutter 3.47 forgets where a hidden part has moved
+  // and how large it has become: a toast shown as a dialog closed was in a
+  // region that still had no size, and never heard. So the region and what is
+  // in it tell their place once more when the route is gone.
+  void _tellPlace() {
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        void tell(RenderObject part) => part
+          ..markNeedsSemanticsUpdate()
+          ..visitChildren(tell);
+
+        if (!mounted) return;
+        if (_place.currentContext?.findRenderObject() case final place?) {
+          tell(place);
+        }
+      })
+      ..ensureVisualUpdate();
   }
 
   ModalRoute<Object?>? _routeOf(FocusNode? node) {
@@ -1043,6 +1068,7 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
             child: Padding(
               padding: widget.padding,
               child: _ToastPlace(
+                key: _place,
                 alignment: alignment,
                 floating: [for (final r in _floating) r.shift(-origin)],
                 padding: padding,
@@ -1589,6 +1615,7 @@ List<Rect> _floatingParts(List<_KeptPart> parts, Size size) {
 // finds what it found before.
 class _ToastPlace extends SingleChildRenderObjectWidget {
   const _ToastPlace({
+    super.key,
     required this.alignment,
     required this.floating,
     required this.padding,

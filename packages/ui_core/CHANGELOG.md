@@ -44,6 +44,8 @@
 - `RawToaster`: where one fills another from edge to edge (an app with one for its middle and one for its foot), the
   toasts of both keep clear of the same parts. The outer one's stood in the middle of the window beside a side bar, not
   of the page.
+- `RawToaster`: a screen reader hears a toast that is shown as a dialog, a sheet or a menu closes, where the toaster is in
+  the page under it. On Flutter 3.47 it never did, though the toast was on the screen.
 - A tooltip in a `RawTooltipPlacement` or round a `RawTooltipFocusTrigger` stays down while the menu or panel of its
   control is open, also where a screen reader pressed the control. It lay over the menu and took the first Escape.
 - `RawBesideOrUnder` measures words that are laid out in device pixels as large as they are drawn. On a sharp screen it
