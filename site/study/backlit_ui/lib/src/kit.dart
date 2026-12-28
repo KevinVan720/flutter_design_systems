@@ -205,18 +205,31 @@ class _WallKit extends StudioKit {
                       8 <=
                   box.maxWidth;
           final all = wide || context.isPhone;
+          final names = fits ? counted : views.names;
+          final tabs = _Tabs(
+            wide: all,
+            label: views.label,
+            open: views.open,
+            onChanged: views.onChanged,
+            names: names,
+            badges: views.badges,
+          );
           return Align(
             alignment: AlignmentDirectional.centerStart,
             widthFactor: all ? null : 1,
             heightFactor: 1,
-            child: _Tabs(
-              wide: all,
-              label: views.label,
-              open: views.open,
-              onChanged: views.onChanged,
-              names: fits ? counted : views.names,
-              badges: views.badges,
-            ),
+            child: all
+                ? StintEvenly(
+                    names: names,
+                    style: context.lit.textTheme.label,
+                    room: (box.maxWidth - 8) / names.length - 8,
+                    beside: {
+                      for (final MapEntry(:key, :value) in views.badges.entries)
+                        if (value.$1 > 0) key: 28,
+                    },
+                    child: tabs,
+                  )
+                : tabs,
           );
         },
       );
