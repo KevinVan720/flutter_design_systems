@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,6 +82,12 @@ class _MenuRoute extends PopupRoute<void> {
     alignment: Alignment.topLeft,
     child: SizedBox(width: 160, height: 120, child: Text('Menu')),
   );
+}
+
+// One that takes longer to leave than a toast to come in.
+class _SlowRoute extends _MenuRoute {
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 600);
 }
 
 // The modal routes a look stands over the page: a dialog, a sheet, and a
@@ -431,4 +438,86 @@ void main() {
     expect(_toaster.paused, isFalse, reason: 'it closed');
     expect(find.semantics.byLabel(RegExp('Saved')), findsOneWidget);
   });
+
+  // A page is a node of its own to a screen reader, as Material's and
+  // Cupertino's routes make it.
+  Widget inPage() => harness(
+    Semantics(
+      scopesRoute: true,
+      explicitChildNodes: true,
+      child: RawToaster(
+        toastBuilder: _paint,
+        child: Builder(
+          builder: (context) {
+            _page = context;
+            _toaster = RawToaster.of(context);
+            return const Center(child: Text('The page'));
+          },
+        ),
+      ),
+    ),
+  );
+
+  // Heard, and outlined where it stands.
+  void expectHeardWhereItIs(WidgetTester tester, String message) {
+    final node = find.semantics.byLabel(RegExp(message));
+    expect(node, findsOneWidget);
+    var rect = node.evaluate().single.rect;
+    for (
+      SemanticsNode? at = node.evaluate().single;
+      at != null;
+      at = at.parent
+    ) {
+      if (at.transform case final to?) {
+        rect = MatrixUtils.transformRect(to, rect);
+      }
+    }
+    final ratio = tester.view.devicePixelRatio;
+    final drawn = tester.getRect(find.byKey(ValueKey('toast-$message')));
+    expect(rect.left / ratio, moreOrLessEquals(drawn.left, epsilon: 1));
+    expect(rect.top / ratio, moreOrLessEquals(drawn.top, epsilon: 1));
+    expect(rect.right / ratio, moreOrLessEquals(drawn.right, epsilon: 1));
+    expect(rect.bottom / ratio, moreOrLessEquals(drawn.bottom, epsilon: 1));
+  }
+
+  // The route hides the page from a screen reader until it is gone. What the
+  // region of the toasts becomes in that time has to count afterwards.
+  for (final MapEntry(key: name, value: route) in {
+    ..._modals,
+    'slow menu': _SlowRoute.new,
+  }.entries) {
+    testWidgets('in a page, a toast shown as a $name closes is heard', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(inPage());
+      unawaited(Navigator.of(_page).push(route()));
+      await tester.pumpAndSettle();
+      Navigator.of(_page).pop();
+      _toaster.show(const RawToast(message: 'Saved', duration: null));
+      await tester.pumpAndSettle();
+      expect(find.semantics.byLabel(RegExp('The page')), findsOneWidget);
+      expectHeardWhereItIs(tester, 'Saved');
+      semantics.dispose();
+    });
+
+    testWidgets('in a page, a second toast shown as a $name closes is heard, '
+        'and the first still is', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(inPage());
+      final first = _watch(
+        _toaster.show(const RawToast(message: 'Saved', duration: null)),
+      );
+      await tester.pumpAndSettle();
+      unawaited(Navigator.of(_page).push(route()));
+      await tester.pumpAndSettle();
+      Navigator.of(_page).pop();
+      _toaster.show(const RawToast(message: 'Moved', duration: null));
+      await tester.pumpAndSettle();
+      expectHeardWhereItIs(tester, 'Saved');
+      expectHeardWhereItIs(tester, 'Moved');
+      expect(_reasons[first], isNull);
+      semantics.dispose();
+    });
+  }
 }
