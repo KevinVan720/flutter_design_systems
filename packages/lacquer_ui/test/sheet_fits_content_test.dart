@@ -39,12 +39,9 @@ void main() {
       await tester.tap(find.byType(LacquerButton));
       await tester.pumpAndSettle();
       final group = find.byType(LacquerRadioGroup<String>);
-      // A dialog from 1024 wide, a sheet under it.
       final panel = find.ancestor(
         of: group,
-        matching: size.width >= 1024
-            ? find.byType(LacquerDialog)
-            : find.byType(LacquerSheet),
+        matching: find.byType(LacquerSheet),
       );
       expect(tester.getSize(group).height, lessThan(3 * 64));
       expect(tester.getSize(panel).height, lessThan(size.height * 0.5));
