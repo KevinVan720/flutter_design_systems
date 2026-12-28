@@ -1,10 +1,10 @@
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_pixel_art/design/theme.dart';
 import 'package:stint_pixel_art/stint_pixel_art.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Pixel's own: everything stands on its grid, the timer and the
@@ -101,6 +101,8 @@ void main() {
       expect(seen, greaterThan(20));
     });
   }
+
+  checkEnds(studio);
 
   testWidgets('a companion in the status bar opens their talk', (tester) async {
     await studio.open(tester, 'page=tasks', width: 1440);

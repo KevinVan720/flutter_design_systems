@@ -29,7 +29,7 @@ class _Menu extends StatelessWidget {
     final crew = context.crew, c = crew.c, w = c.words, host = context.host;
     final t = context.px, colors = t.colors, grid = context.grid;
     final needs = crew.needs.length;
-    Widget heading(String text, String add, VoidCallback act) => Padding(
+    Widget heading(String text, String add, VoidCallback act) => StintRoom(
       padding: EdgeInsetsDirectional.fromSTEB(
         grid.art(10),
         grid.art(7),
@@ -63,7 +63,7 @@ class _Menu extends StatelessWidget {
         painter: (canvas) => canvas
           ..rect(0, 0, canvas.width, canvas.height, colors.surface.face)
           ..startRect(canvas.width - 1, 0, 1, canvas.height, colors.edge),
-        child: Padding(
+        child: StintRoom(
           padding: EdgeInsetsDirectional.fromSTEB(
             grid.art(3),
             0,

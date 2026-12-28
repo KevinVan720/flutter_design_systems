@@ -94,7 +94,7 @@ class _WhoAndWhat extends StatelessWidget {
           for (final MapEntry(key: who, value: by) in minutesOf.entries)
             kit.row(
               context,
-              leading: kit.face(context, who),
+              leading: kit.face(context, who, size: kit.faceOverMarks),
               title: c.personName(who),
               titleLines: 1,
               facts: [

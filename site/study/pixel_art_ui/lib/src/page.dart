@@ -78,38 +78,36 @@ class _Page extends StatelessWidget {
       final page = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Reach(
-            child: Padding(
-              padding: sides.copyWith(
-                top: grid.art(phone ? 5 : 9),
-                bottom: grid.art(phone ? 4 : 5),
-              ),
-              child: Row(
-                children: [
-                  if (back case final back?) ...[
-                    _IconAct(
-                      icon: PixelIcons.back,
-                      label: context.words.back,
-                      act: back,
-                    ),
-                    const PixelGapX(6),
-                  ],
-                  if (mark case final mark? when !phone) ...[
-                    mark,
-                    const PixelGapX(6),
-                  ],
-                  Expanded(
-                    child: facts.isEmpty
-                        ? name
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [name, const PixelGapY(1), Facts(facts)],
-                          ),
+          StintRoom(
+            padding: sides.copyWith(
+              top: grid.art(phone ? 5 : 9),
+              bottom: grid.art(phone ? 4 : 5),
+            ),
+            child: Row(
+              children: [
+                if (back case final back?) ...[
+                  _IconAct(
+                    icon: PixelIcons.back,
+                    label: context.words.back,
+                    act: back,
                   ),
-                  if (!under)
-                    for (final act in acts) ...[const PixelGapX(5), act],
+                  const PixelGapX(6),
                 ],
-              ),
+                if (mark case final mark? when !phone) ...[
+                  mark,
+                  const PixelGapX(6),
+                ],
+                Expanded(
+                  child: facts.isEmpty
+                      ? name
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [name, const PixelGapY(1), Facts(facts)],
+                        ),
+                ),
+                if (!under)
+                  for (final act in acts) ...[const PixelGapX(5), act],
+              ],
             ),
           ),
           if (under)
@@ -136,8 +134,10 @@ class _Page extends StatelessWidget {
               ),
               child: scroll
                   ? SingleChildScrollView(
-                      padding: sides.copyWith(top: grid.art(3)),
-                      child: body,
+                      child: StintRoom(
+                        padding: sides.copyWith(top: grid.art(3)),
+                        child: body,
+                      ),
                     )
                   : bleeds
                   ? body
@@ -242,11 +242,9 @@ class _Sheeted extends StatelessWidget {
                     child: PagePart(
                       child: SingleChildScrollView(
                         primary: false,
-                        child: _Reach(
-                          child: Padding(
-                            padding: EdgeInsets.all(grid.art(10)),
-                            child: _On.bare(child: side),
-                          ),
+                        child: StintRoom(
+                          padding: EdgeInsets.all(grid.art(10)),
+                          child: _On.bare(child: side),
                         ),
                       ),
                     ),

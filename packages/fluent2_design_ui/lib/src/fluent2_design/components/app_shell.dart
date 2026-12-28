@@ -136,7 +136,10 @@ class Fluent2AppShell extends StatelessWidget {
       // bar sets them.
       final scale = fluent2FitScale(
         context,
-        [for (final item in destinations) item.label],
+        [
+          for (final item in destinations)
+            fluent2PlainText(item.labelWidget) ?? item.label,
+        ],
         t.caption1Strong,
         width / math.max(1, destinations.length) -
             2 * Fluent2ChromeMetrics.tabLabelSide,

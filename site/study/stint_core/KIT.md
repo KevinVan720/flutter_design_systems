@@ -32,11 +32,11 @@ These have an answer already. Replace one only where the look has a better idea.
 - **Forms and filters.** `fields` holds fields that belong together, such as from when to when. `controls` wraps the search and the filters over the tasks, for a look that sets them on a ground of their own. `form` is given all parts of a form, for a look whose forms are lists of rows; `until` its two ways out and whether it has what it can't do without, for one whose button sleeps until then (pass `sleeps` to the checks).
 - **Under the stages.** `under` is given a phone's list of tasks, for a look whose stages float over it.
 - **Questions.** `need` wraps each question that waits, for a look whose questions are cards of their own.
-- **Who asks, who is at work.** `asks` is given who asks, the question, its facts and its body; `atWork` who is at which task, and for how long.
+- **Who asks, who is at work.** `asks` is given who asks, the question, its facts and its body; with `signInset` the sign at the end of its head ends on the edge, not the button round it; `atWork` who is at which task, and for how long.
 - **Speech.** `says` is given the words of a message, `thinks` what an agent does for its answer: for a look whose teammates speak in balloons.
-- **Rows.** `rule`, `ends`, `over`, `rowMenu`, `swipe`.
+- **Rows.** `rule`, `ends`, `over`, `rowMenu`, `swipe`. A sign without a face that ends a line ends on the edge itself: `StintRow.past` lets its slot run over it, and a `StintRoom` instead of the card's or the page's padding hears a press there. `checkEnds` in [`ends.dart`](test/support/ends.dart) tries both ends of such a slot; call it from the look's `look_test.dart`.
 - **What is done.** `settled` is given each list of finished tasks, for a look that tells them apart from the ones still to do.
-- **People.** `faces`.
+- **People.** `faces`; `faceOverMarks` is a face's size in a list over one with small project marks, for a look that gives both one width.
 - **Answers.** `run`, `answers`. Only an answer that waits for the reader takes the accent.
 - **A whole message.** `message` is given the `MessageLine` and may set it as a log, a letter or a card.
 - **The host.** `ownDisplay` adds the look's own lines to Settings, `addTime` its own way to enter time. `openTask` is null for a new task that a look writes on a sheet, and `needs` leaves out a question that Maya has put off.
