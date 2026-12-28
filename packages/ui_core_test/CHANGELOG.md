@@ -6,6 +6,8 @@
   system's own typefaces and in an app's.
 - `toast.dart` with `testToast`: a toast is as wide as its words and its action need, on a phone and on a computer, and a
   long one wraps its words at the greatest width.
+- `hint.dart` with `testHint`: a hint too long for an empty text field stays inside it, in fields that grow with their
+  text too.
 
 ### Changed
 
