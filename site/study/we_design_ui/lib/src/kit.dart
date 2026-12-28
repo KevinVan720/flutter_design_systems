@@ -1479,6 +1479,20 @@ class _WeKit extends StudioKit {
   }
 
   @override
+  HoursTableWords hoursTableWords(BuildContext context) {
+    final type = context.type;
+    return HoursTableWords(
+      head: type.secondary,
+      body: type.body.copyWith(
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+      strong: type.label,
+      cell: 16,
+      around: 2 * (_side - 8),
+    );
+  }
+
+  @override
   Widget hoursTable(
     BuildContext context, {
     required String label,

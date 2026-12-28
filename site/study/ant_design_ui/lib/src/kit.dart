@@ -1514,6 +1514,20 @@ class _AntKit extends StudioKit {
   }
 
   @override
+  HoursTableWords hoursTableWords(BuildContext context) {
+    final body = context.type.base.copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return HoursTableWords(
+      head: body.copyWith(fontWeight: FontWeight.w600),
+      body: body,
+      strong: text(context).heading,
+      cell: 32,
+      around: 50,
+    );
+  }
+
+  @override
   Widget hoursTable(
     BuildContext context, {
     required String label,

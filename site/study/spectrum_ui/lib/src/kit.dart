@@ -1331,6 +1331,23 @@ class _SpectrumKit extends StudioKit {
   }
 
   @override
+  HoursTableWords hoursTableWords(BuildContext context) {
+    final body = context.type.ui.m.copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return HoursTableWords(
+      head: body.copyWith(
+        fontWeight: FontWeight.w700,
+        fontVariations: const [FontVariation.weight(700)],
+      ),
+      body: body,
+      strong: context.type.title.s,
+      cell: 32,
+      around: 2,
+    );
+  }
+
+  @override
   Widget hoursTable(
     BuildContext context, {
     required String label,
@@ -1481,7 +1498,10 @@ class _SpectrumKit extends StudioKit {
     builder: (context, box) => SpectrumBoard<Task>(
       semanticLabel: label,
       columns: columns,
-      columnWidth: math.max(240, ((box.maxWidth - 36) / 4).floorToDouble()),
+      columnWidth: math.max(
+        MediaQuery.textScalerOf(context).scale(160),
+        ((box.maxWidth - 3 * 12) / 4).floorToDouble(),
+      ),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,

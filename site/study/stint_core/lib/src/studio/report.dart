@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../../stint_core.dart';
@@ -86,32 +88,31 @@ class _WhoAndWhat extends StatelessWidget {
           project.id,
     ];
     if (worked.isEmpty) return kit.empty(context, title: w.noEntries);
-    if (context.isPhone || largeText(context)) {
-      return kit.list(
-        context,
-        title: w.whoWorkedOnWhat,
-        rows: [
-          for (final MapEntry(key: who, value: by) in minutesOf.entries)
-            kit.row(
-              context,
-              leading: kit.face(context, who, size: kit.faceOverMarks),
-              title: c.personName(who),
-              titleLines: 1,
-              facts: [
-                for (final MapEntry(key: project, value: minutes) in by.entries)
-                  '${c.projectName(project)} ${w.duration(minutes)}',
-              ].join('\n'),
-              factLines: 6,
-              trailing: KitText(
-                w.duration(sum(by.values)),
-                style: _strong(context),
-              ),
-              onPressed: who == 'maya' ? null : () => context.host.message(who),
+    Widget list() => kit.list(
+      context,
+      title: w.whoWorkedOnWhat,
+      rows: [
+        for (final MapEntry(key: who, value: by) in minutesOf.entries)
+          kit.row(
+            context,
+            leading: kit.face(context, who, size: kit.faceOverMarks),
+            title: c.personName(who),
+            titleLines: 1,
+            facts: [
+              for (final MapEntry(key: project, value: minutes) in by.entries)
+                '${c.projectName(project)} ${w.duration(minutes)}',
+            ].join('\n'),
+            factLines: 6,
+            trailing: KitText(
+              w.duration(sum(by.values)),
+              style: _strong(context),
             ),
-        ],
-      );
-    }
-    return kit.section(
+            onPressed: who == 'maya' ? null : () => context.host.message(who),
+          ),
+      ],
+    );
+    if (context.isPhone || largeText(context)) return list();
+    Widget table() => kit.section(
       context,
       title: w.whoWorkedOnWhat,
       child: kit.hoursTable(
@@ -123,6 +124,52 @@ class _WhoAndWhat extends StatelessWidget {
             (who, [for (final project in worked) by[project] ?? 0]),
         ],
       ),
+    );
+    final set = kit.hoursTableWords(context);
+    if (set == null) return table();
+    double column(String name, Iterable<int> minutes, Iterable<int> sums) => [
+      widestOf(context, [name], set.head, least: 0, gap: set.cell),
+      widestOf(
+        context,
+        minutes.map(w.duration),
+        set.body,
+        least: 0,
+        gap: set.cell,
+      ),
+      widestOf(
+        context,
+        sums.map(w.duration),
+        set.strong,
+        least: 0,
+        gap: set.cell,
+      ),
+    ].reduce(math.max);
+    final sums = [for (final by in minutesOf.values) sum(by.values)];
+    final names = [
+      widestOf(
+        context,
+        minutesOf.keys.map(c.personName),
+        set.body,
+        least: 0,
+        // After the face and the room behind it.
+        gap: 32 + set.cell,
+      ),
+      widestOf(context, [w.name], set.head, least: 0, gap: set.cell),
+      widestOf(context, [w.everybody], set.strong, least: 0, gap: set.cell),
+    ].reduce(math.max);
+    final needs = [
+      set.around,
+      names,
+      for (final project in worked)
+        column(
+          c.projectName(project),
+          [for (final by in minutesOf.values) by[project] ?? 0],
+          [sum(minutesOf.values.map((by) => by[project] ?? 0))],
+        ),
+      column(w.total, const [], [...sums, sum(sums)]),
+    ].reduce((a, b) => a + b);
+    return LayoutBuilder(
+      builder: (context, box) => box.maxWidth >= needs ? table() : list(),
     );
   }
 }

@@ -158,6 +158,13 @@ class _ProjectCard extends StatelessWidget {
               value: plan.budget == 0
                   ? 0
                   : (used / plan.budget).clamp(0.0, 1.0),
+              style: used > plan.budget
+                  ? WeStyle(
+                      backgroundColor: WidgetStatePropertyAll(
+                        context.colors.danger,
+                      ),
+                    )
+                  : null,
             ),
             Row(
               spacing: 12,

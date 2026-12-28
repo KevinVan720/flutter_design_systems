@@ -97,41 +97,44 @@ class WeTable extends StatelessWidget {
             constraints: BoxConstraints(
               minWidth: box.hasBoundedWidth ? box.maxWidth : 0,
             ),
-            child: Table(
-              columnWidths: {
-                for (final (i, column) in columns.indexed)
-                  i: IntrinsicColumnWidth(flex: column.flex),
-              },
-              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-              children: [
-                TableRow(
-                  children: [
-                    for (final column in columns)
-                      Semantics(
-                        role: SemanticsRole.columnHeader,
-                        child: _cell(
-                          part,
-                          column,
-                          column.label,
-                          head,
-                          height: 44,
-                        ),
-                      ),
-                  ],
-                ),
-                for (final row in rows)
+            // As wide as its place, or as its words where they need more.
+            child: IntrinsicWidth(
+              child: Table(
+                columnWidths: {
+                  for (final (i, column) in columns.indexed)
+                    i: _ByWords(flex: column.flex),
+                },
+                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                children: [
                   TableRow(
-                    decoration: BoxDecoration(
-                      border: Border(
-                        top: BorderSide(color: c.line, width: weLine),
-                      ),
-                    ),
                     children: [
-                      for (final (k, cell) in row.indexed)
-                        _cell(part, columns[k], cell, body, height: 56),
+                      for (final column in columns)
+                        Semantics(
+                          role: SemanticsRole.columnHeader,
+                          child: _cell(
+                            part,
+                            column,
+                            column.label,
+                            head,
+                            height: 44,
+                          ),
+                        ),
                     ],
                   ),
-              ],
+                  for (final row in rows)
+                    TableRow(
+                      decoration: BoxDecoration(
+                        border: Border(
+                          top: BorderSide(color: c.line, width: weLine),
+                        ),
+                      ),
+                      children: [
+                        for (final (k, cell) in row.indexed)
+                          _cell(part, columns[k], cell, body, height: 56),
+                      ],
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -184,4 +187,15 @@ class WeTable extends StatelessWidget {
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DiagnosticsProperty<WeStyle>('style', style, defaultValue: null));
   }
+}
+
+/// A column's width: its share of the room, and never less than its words need.
+class _ByWords extends IntrinsicColumnWidth {
+  const _ByWords({super.flex});
+
+  // Room that others need goes back from what a column has to spare, not from
+  // its words.
+  @override
+  double minIntrinsicWidth(Iterable<RenderBox> cells, double containerWidth) =>
+      maxIntrinsicWidth(cells, containerWidth);
 }
