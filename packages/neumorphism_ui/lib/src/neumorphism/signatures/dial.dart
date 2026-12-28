@@ -13,6 +13,7 @@ import '../controls.dart';
 import '../localizations.dart';
 import '../frames.dart';
 import '../helpers/geometry.dart';
+import '../helpers/inner_shade.dart';
 import '../helpers/reach.dart' show NeumorphicSurfacePlace;
 import '../chrome_metrics.dart';
 import '../helpers/part_layout.dart';
@@ -90,7 +91,7 @@ class _DialPainter extends CustomPainter {
 
     neumorphicPaintRaised(
       canvas,
-      Path()..addOval(body),
+      neumorphicOval(body),
       c,
       light: (Offset(-u(14, 24), -u(14, 24)), u(30, 54)),
       dark: (Offset(u(16, 28), u(16, 28)), u(36, 64)),
@@ -103,7 +104,7 @@ class _DialPainter extends CustomPainter {
     }
     neumorphicPaintPressed(
       canvas,
-      Path()..addOval(moat),
+      neumorphicOval(moat),
       c,
       light: (Offset(-u(8, 12), -u(8, 12)), u(16, 26)),
       dark: (Offset(u(9, 14), u(9, 14)), u(18, 28)),
@@ -139,16 +140,13 @@ class _DialPainter extends CustomPainter {
     }
 
     final from = -135.0;
-    final arc = neumorphicDialArc(mid.dx, mid.dy, 136 * k, from, arcTo);
     if (arcTo > from) {
+      void arc(Paint paint) =>
+          neumorphicDialArc(canvas, mid, 136 * k, from, arcTo, paint);
       if (!flat) {
-        canvas.drawPath(
-          arc,
-          neumorphicStrokePaint(c.mark.withValues(alpha: .10), 30 * k),
-        );
+        arc(neumorphicStrokePaint(c.mark.withValues(alpha: .10), 30 * k));
       }
-      canvas.drawPath(
-        arc,
+      arc(
         neumorphicStrokePaint(c.mark, 14 * k)
           ..shader = _gradient(
             gradFrom.scale(k, k) + (mid - Offset(s.width / 2, s.width / 2)),
@@ -168,7 +166,7 @@ class _DialPainter extends CustomPainter {
 
     neumorphicPaintRaised(
       canvas,
-      Path()..addOval(collar),
+      neumorphicOval(collar),
       c,
       light: (Offset(-u(7, 11), -u(7, 11)), u(16, 24)),
       dark: (Offset(u(9, 14), u(9, 14)), u(20, 32)),
@@ -196,7 +194,7 @@ class _DialPainter extends CustomPainter {
 
     neumorphicPaintRaised(
       canvas,
-      Path()..addOval(dome),
+      neumorphicOval(dome),
       c,
       light: (Offset(-u(4, 6), -u(4, 6)), u(10, 14)),
       lightColor: c.highlightSoft,
@@ -218,7 +216,7 @@ class _DialPainter extends CustomPainter {
       final box = Rect.fromCircle(center: b, radius: beadR);
       neumorphicPaintRaised(
         canvas,
-        Path()..addOval(box),
+        neumorphicOval(box),
         c,
         light: (const Offset(-2, -2), 4),
         lightColor: c.highlightSoft,
@@ -1167,7 +1165,7 @@ class _MiniPainter extends CustomPainter {
     final mid = s.center(Offset.zero);
     neumorphicPaintPressed(
       canvas,
-      Path()..addOval(Offset.zero & s),
+      neumorphicOval(Offset.zero & s),
       c,
       light: (const Offset(-5, -5), 11),
       dark: (const Offset(5, 5), 11),
@@ -1177,8 +1175,12 @@ class _MiniPainter extends CustomPainter {
     if (flat) {
       canvas.drawOval(Offset.zero & s, neumorphicStrokePaint(c.quiet, 1));
     }
-    canvas.drawPath(
-      neumorphicDialArc(mid.dx, mid.dy, 49 * k, -135, to),
+    neumorphicDialArc(
+      canvas,
+      mid,
+      49 * k,
+      -135,
+      to,
       neumorphicStrokePaint(live ? c.mark : c.textSecondary, 8 * k),
     );
     if (tick != null) {
@@ -1191,7 +1193,7 @@ class _MiniPainter extends CustomPainter {
     final dome = Rect.fromCircle(center: mid, radius: s.width * .31);
     neumorphicPaintRaised(
       canvas,
-      Path()..addOval(dome),
+      neumorphicOval(dome),
       c,
       light: (const Offset(-3, -3), 7),
       lightColor: c.highlightSoft,
@@ -1589,7 +1591,7 @@ class _KnobPainter extends CustomPainter {
     final cap = Rect.fromCircle(center: mid, radius: s.width * .34);
     neumorphicPaintRaised(
       canvas,
-      Path()..addOval(cap),
+      neumorphicOval(cap),
       c,
       light: (const Offset(-3, -3), 7),
       dark: (const Offset(4, 4), 9),

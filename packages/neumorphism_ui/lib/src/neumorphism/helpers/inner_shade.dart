@@ -12,6 +12,40 @@ Path neumorphicRound(RRect box) {
   return path;
 }
 
+/// The outline of an oval in [box]. A circle is a round box, too, and [neumorphicPaintInside] knows it as one.
+Path neumorphicOval(Rect box) {
+  final path = Path()..addOval(box);
+  if ((box.width - box.height).abs() < .01) {
+    _boxes[path] = RRect.fromRectAndRadius(
+      box,
+      Radius.circular(box.shortestSide / 2),
+    );
+  }
+  return path;
+}
+
+/// What [paint] draws round [shape], within [reach] of it, and never over it.
+///
+/// The shape is taken out of a layer. A canvas clipped to an outline with a hole costs the web's engine a picture of
+/// that outline for everything drawn, in every frame.
+void neumorphicPaintAround(
+  Canvas canvas,
+  Path shape,
+  double reach,
+  VoidCallback paint,
+) {
+  canvas.saveLayer(shape.getBounds().inflate(reach), Paint());
+  paint();
+  canvas
+    ..drawPath(
+      shape,
+      Paint()
+        ..isAntiAlias = true
+        ..blendMode = BlendMode.dstOut,
+    )
+    ..restore();
+}
+
 /// Lays [color] inside [shape] everywhere but over [shape] moved [by], its edge softened by [blur]. [canvas] is clipped
 /// to [shape]; [pad] is how far outside it the colour has to start for the soft edge to be full there.
 ///

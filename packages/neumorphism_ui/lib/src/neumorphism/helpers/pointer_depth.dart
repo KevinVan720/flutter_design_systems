@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
+import 'inner_shade.dart';
 import 'relief.dart';
 
 /// How much of the keyboard lift's wide pair a pointer raises round a face.
@@ -37,30 +38,24 @@ void neumorphicPaintHoverSwell(
     ..color = color
     ..isAntiAlias = true
     ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur / 2);
-  canvas.save();
-  canvas.clipPath(
-    Path()
-      ..fillType = PathFillType.evenOdd
-      ..addRect(shape.getBounds().inflate(40 * d + 16))
-      ..addPath(shape, Offset.zero),
-  );
-  canvas.drawPath(
-    shape.shift(c.lit(const Offset(9, 9)) * d),
-    blurred(
-      shade.withValues(alpha: math.min(1, shade.a * 1.5) * share),
-      18 * d,
-    ),
-  );
   // In dark mode the shade is lost on the wall and a wide light reads as a glow, so the lit side comes in close under
   // the edge and carries the swell: a soft lip, wider and fainter than the lift's crisp one.
   final (reachLit, blurLit, alphaLit) = c.dark
       ? (4.0, 9.0, .85)
       : (7.0, 16.0, 1.0);
-  canvas.drawPath(
-    shape.shift(c.lit(Offset(-reachLit, -reachLit)) * d),
-    blurred(lit.withValues(alpha: alphaLit * share), blurLit * d),
-  );
-  canvas.restore();
+  neumorphicPaintAround(canvas, shape, 40 * d + 16, () {
+    canvas.drawPath(
+      shape.shift(c.lit(const Offset(9, 9)) * d),
+      blurred(
+        shade.withValues(alpha: math.min(1, shade.a * 1.5) * share),
+        18 * d,
+      ),
+    );
+    canvas.drawPath(
+      shape.shift(c.lit(Offset(-reachLit, -reachLit)) * d),
+      blurred(lit.withValues(alpha: alphaLit * share), blurLit * d),
+    );
+  });
 }
 
 /// The pointer on a part shaped [border] that draws its own surface ([neumorphicPaintHoverSwell]), [reach] scaling it

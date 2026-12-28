@@ -12,6 +12,7 @@ import 'frames.dart';
 import 'component_themes.dart';
 import 'shapes.dart';
 import 'helpers/geometry.dart';
+import 'helpers/inner_shade.dart';
 import 'helpers/part_layout.dart';
 import 'theme.dart';
 import 'helpers/moulded.dart';
@@ -544,7 +545,7 @@ class NeumorphicBrandMark extends StatelessWidget {
         final k = s.shortestSide / 36;
         neumorphicPaintCast(
           canvas,
-          Path()..addOval(Offset.zero & s),
+          neumorphicOval(Offset.zero & s),
           NeumorphicDraw.part,
           c,
           flat: flat,
@@ -553,7 +554,7 @@ class NeumorphicBrandMark extends StatelessWidget {
         );
         neumorphicPaintPressed(
           canvas,
-          Path()..addOval(Rect.fromCircle(center: mid, radius: 8 * k)),
+          neumorphicOval(Rect.fromCircle(center: mid, radius: 8 * k)),
           c,
           light: (const Offset(-2, -2), 4),
           dark: (const Offset(2, 2), 4),
@@ -653,7 +654,7 @@ void neumorphicPaintDimple(
   );
   neumorphicPaintPressed(
     canvas,
-    Path()..addOval(outer),
+    neumorphicOval(outer),
     c,
     light: (const Offset(-2, -2), 5),
     dark: (const Offset(2, 2), 5),
@@ -685,7 +686,7 @@ void neumorphicPaintDome(
 }) {
   neumorphicPaintRaised(
     canvas,
-    Path()..addOval(box),
+    neumorphicOval(box),
     c,
     light: (Offset(-light, -light), light * 2.3),
     dark: (Offset(dark, dark), dark * 2.5),

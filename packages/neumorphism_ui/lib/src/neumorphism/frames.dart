@@ -568,8 +568,6 @@ void neumorphicPaintFocusLift(
   final least = 5.5 * lift;
   final d = depth * reach;
   final box = shape.getBounds();
-  canvas.save();
-  canvas.clipPath(_outside(shape, box, Offset.zero, 40 * d + 16));
   final shade = c.shadowDeep;
   final white = const Color(0xFFFFFFFF);
   // The lit side: light mode's white, and in dark mode the wall lit toward its ink, without the pigment's hue.
@@ -589,34 +587,35 @@ void neumorphicPaintFocusLift(
       box.shortestSide >= 40 &&
       box.longestSide >= 1.5 * box.shortestSide;
   final rim = large ? 5 * lift : near * .9;
-  // The wide pair.
-  canvas.drawPath(
-    shape.shift(c.lit(const Offset(9, 9)) * d),
-    _blurred(
-      shade.withValues(alpha: math.min(1, shade.a * 1.5) * amount),
-      18 * d,
-    ),
-  );
-  canvas.drawPath(
-    shape.shift(c.lit(const Offset(-7, -7)) * d),
-    _blurred(
-      lit.withValues(alpha: (large ? .12 : (c.dark ? .28 : 1)) * amount),
-      16 * d,
-    ),
-  );
-  // The near pair, crisp under the edge.
-  canvas.drawPath(
-    shape.shift(c.lit(Offset(near, near))),
-    _blurred(
-      shade.withValues(alpha: math.min(1, shade.a * 2.1) * amount),
-      near * .55,
-    ),
-  );
-  canvas.drawPath(
-    shape.shift(c.lit(Offset(-rim, -rim))),
-    _blurred(lit.withValues(alpha: (c.dark ? .95 : 1) * amount), near * .55),
-  );
-  canvas.restore();
+  neumorphicPaintAround(canvas, shape, 40 * d + 16, () {
+    // The wide pair.
+    canvas.drawPath(
+      shape.shift(c.lit(const Offset(9, 9)) * d),
+      _blurred(
+        shade.withValues(alpha: math.min(1, shade.a * 1.5) * amount),
+        18 * d,
+      ),
+    );
+    canvas.drawPath(
+      shape.shift(c.lit(const Offset(-7, -7)) * d),
+      _blurred(
+        lit.withValues(alpha: (large ? .12 : (c.dark ? .28 : 1)) * amount),
+        16 * d,
+      ),
+    );
+    // The near pair, crisp under the edge.
+    canvas.drawPath(
+      shape.shift(c.lit(Offset(near, near))),
+      _blurred(
+        shade.withValues(alpha: math.min(1, shade.a * 2.1) * amount),
+        near * .55,
+      ),
+    );
+    canvas.drawPath(
+      shape.shift(c.lit(Offset(-rim, -rim))),
+      _blurred(lit.withValues(alpha: (c.dark ? .95 : 1) * amount), near * .55),
+    );
+  });
 }
 
 /// How far toward the wall's light a socket's lip lifts at rest in dark mode (1 is the light as given): a box or a
