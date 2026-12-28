@@ -195,10 +195,10 @@ class _Timer extends StatelessWidget {
                 null => const SizedBox.shrink(),
               },
             ),
-          _Pair(
+          kit.run([
             AntButton(
               type: AntButtonType.primary,
-              block: phone,
+              size: phone ? AntSize.small : AntSize.middle,
               icon: AntIcon(
                 active ? AntIcons.pauseOutlined : AntIcons.caretRightOutlined,
               ),
@@ -210,29 +210,16 @@ class _Timer extends StatelessWidget {
               child: Text(active ? w.stopTimer : w.startTimer),
             ),
             AntButton(
-              block: phone,
+              size: phone ? AntSize.small : AntSize.middle,
               icon: const AntIcon(AntIcons.swapOutlined),
               onPressed: choices.isEmpty ? null : pick,
               child: Text(w.switchTask),
             ),
-          ),
+          ]),
         ],
       ),
     );
   }
-}
-
-/// Two buttons: a phone's as wide as the card together, others beside each
-/// other.
-class _Pair extends StatelessWidget {
-  const _Pair(this.first, this.second);
-
-  final Widget first, second;
-
-  @override
-  Widget build(BuildContext context) => context.isPhone
-      ? StintPair(first: first, second: second)
-      : Wrap(spacing: 8, runSpacing: 8, children: [first, second]);
 }
 
 /// The day's plan in Maya's order: a press checks a task off, its grip moves it,

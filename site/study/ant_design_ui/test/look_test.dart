@@ -6,6 +6,7 @@ import 'package:stint_ant_design/fonts.dart';
 import 'package:stint_ant_design/stint_ant_design.dart';
 import 'package:stint_core/stint_core.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Ant Design's own on the pages: a dark list of places beside cards on
@@ -17,6 +18,8 @@ void main() {
         StintAntDesign(launch: launch, repository: repository),
     loadFonts: loadAntDesignSiteFonts,
   );
+
+  checkEnds(studio);
 
   testWidgets('the places stand beside the page, and are drawn in', (
     tester,

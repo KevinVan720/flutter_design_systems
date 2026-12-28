@@ -121,7 +121,11 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         onStepChanged: c.showTourStep,
         child: AntLayout(
           sider: _Side(narrow: drawnIn),
-          header: _Header(drawnIn: drawnIn),
+          // What the app says stands under it, not over the search.
+          header: RawToasterKeepClear(
+            edge: RawKeepClearEdge.top,
+            child: _Header(drawnIn: drawnIn),
+          ),
           tabBar: !shown
               ? null
               : AntTabBar(
