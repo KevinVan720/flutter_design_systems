@@ -58,8 +58,19 @@ extension _Today on _WorkspaceState {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: gap,
               children: [
-                Expanded(flex: 7, child: stack([needs, const _AtWorkNow()])),
-                Expanded(flex: 5, child: stack([timer, plan])),
+                for (final (flex, column) in [
+                  (7, [needs, const _AtWorkNow()]),
+                  (5, [timer, plan]),
+                ])
+                  Expanded(
+                    flex: flex,
+                    // Heard to its end before the one beside it.
+                    child: Semantics(
+                      container: true,
+                      explicitChildNodes: true,
+                      child: stack(column),
+                    ),
+                  ),
               ],
             );
           },

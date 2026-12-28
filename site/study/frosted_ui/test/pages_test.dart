@@ -3,10 +3,18 @@ import 'package:stint_frosted/stint_frosted.dart';
 
 import '../../stint_core/test/support/pages.dart';
 
+const _rim = 'its rim of light on the light foot is not read at one end';
+
 void main() => checkPages(
   app: (launch, repository) =>
       StintFrosted(launch: launch, repository: repository),
   loadFonts: frostedLoadFonts,
+  fieldInset: const {
+    402: (1, _rim),
+    834: (1, _rim),
+    1440: (1, _rim),
+    1920: (1, _rim),
+  },
   roles: (width) => {
     'the timer': (
       switch (width) {

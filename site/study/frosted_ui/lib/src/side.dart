@@ -56,11 +56,10 @@ class _SideList extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 14, 16),
-            // On the page title's line: the bar's row stands 32 down, as tall
-            // as its 44 acts.
+            padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 12, 16),
+            // On the page title's line, and its button's end on the search's.
             child: StintSideName(
-              middle: 32 + 44 / 2,
+              middle: _titleLine(context),
               child: Row(
                 spacing: 10,
                 children: [
@@ -165,6 +164,13 @@ class _SideList extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The middle of a page's title: its bar's row stands 32 down, as high as the
+/// buttons in it.
+double _titleLine(BuildContext context) {
+  final t = context.frostedTheme;
+  return 32 + t.controlHeights.atDensity(t.density).medium / 2;
 }
 
 class _ChatSideRow extends StatelessWidget {
