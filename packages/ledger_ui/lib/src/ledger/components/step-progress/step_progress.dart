@@ -24,8 +24,8 @@ import '../../parts/styled.dart';
 /// step at hand. Each step's name in the mono capitals under its mark (the
 /// one at hand in the text colour). A screen reader hears it as one line: "Step 2
 /// of 3, Amount". The marks move in Ledger's one motion as [currentStep]
-/// changes. On a phone with more steps than fit, the names under the marks
-/// give way to the step at hand's name alone.
+/// changes. Where the names have no room, on a phone with many steps or with
+/// long words, they give way to the step at hand's name alone.
 ///
 /// ```dart
 /// LedgerStepProgress(steps: const [Text('Payee'), Text('Amount'), Text('Review')], currentStep: 1)
@@ -63,6 +63,26 @@ class LedgerStepProgress extends StatelessWidget {
     );
   }
 
+  /// Whether each name's words stand whole in a room [each] wide, with some of
+  /// it left between two names.
+  bool _wordsFit(BuildContext context, double each, TextStyle face) {
+    final locale = Localizations.maybeLocaleOf(context);
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: locale,
+    );
+    var fit = true;
+    for (final words in steps.map(ledgerTextOf).nonNulls) {
+      painter
+        ..text = TextSpan(text: upperCaseFor(words, locale), style: face)
+        ..layout();
+      fit = fit && painter.minIntrinsicWidth <= each - LedgerSpacing.s4;
+    }
+    painter.dispose();
+    return fit;
+  }
+
   @override
   Widget build(BuildContext context) {
     assert(steps.length > 1 && currentStep < steps.length);
@@ -81,7 +101,9 @@ class LedgerStepProgress extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, box) {
           final each = box.maxWidth / steps.length;
-          final named = each >= MediaQuery.textScalerOf(context).scale(_named);
+          final named =
+              each >= MediaQuery.textScalerOf(context).scale(_named) &&
+              _wordsFit(context, each, so.textStyleOver(t.meta.medium));
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: LedgerSpacing.s8,
