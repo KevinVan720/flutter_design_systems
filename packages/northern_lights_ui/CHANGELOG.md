@@ -1,3 +1,11 @@
+## 0.4.0
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
+  They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
+  `showAuroraBottomSheet` and `showAuroraActionSheet` sets the width; null keeps them at the foot of every window.
+
 ## 0.3.0
 
 - `namedRanges` on `AuroraCalendar.range` and `AuroraDateRangePicker`: ranges to choose by their names, "Last 7 days"
