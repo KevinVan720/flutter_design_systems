@@ -56,23 +56,18 @@ class SketchDashedBox extends CustomPainter {
       SketchPencil.box(seed, rect, wobble: wobble, overshoot: 0, fill: outline);
     }
     if (fill case final paper?) {
-      canvas.drawPath(outline, Paint()..color = paper);
+      SketchPencil.paper(canvas, outline, paper);
     }
-    final pen = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round;
-    final dashes = Path();
-    for (final metric in outline.computeMetrics()) {
-      for (var d = 0.0; d < metric.length; d += 12) {
-        dashes.addPath(
-          metric.extractPath(d, math.min(d + 7, metric.length)),
-          Offset.zero,
-        );
-      }
-    }
-    canvas.drawPath(dashes, pen);
+    SketchPencil.ink(
+      canvas,
+      outline,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..strokeCap = StrokeCap.round,
+      dash: (7, 5),
+    );
   }
 
   @override

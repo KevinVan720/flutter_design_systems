@@ -701,7 +701,8 @@ class _StepLinePainter extends CustomPainter {
         1.4 * roughness,
         0,
       );
-      canvas.drawPath(
+      SketchPencil.ink(
+        canvas,
         p,
         pen
           ..color = done ? ink : pencil

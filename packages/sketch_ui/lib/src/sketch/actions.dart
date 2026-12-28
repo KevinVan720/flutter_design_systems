@@ -672,7 +672,8 @@ class _UnderlinePainter extends CustomPainter {
       1.2 * roughness,
       1.2 * roughness,
     );
-    canvas.drawPath(
+    SketchPencil.ink(
+      canvas,
       p,
       Paint()
         ..color = color

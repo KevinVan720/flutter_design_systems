@@ -1362,7 +1362,7 @@ class _SplitPainter extends CustomPainter {
         null => emphasis ? 2 : 1.2,
         final w => emphasis ? w + 0.8 : w,
       };
-    canvas.drawPath(p, pen);
+    SketchPencil.ink(canvas, p, pen);
     final g = Path();
     for (var i = -1; i <= 1; i++) {
       if (vertical) {

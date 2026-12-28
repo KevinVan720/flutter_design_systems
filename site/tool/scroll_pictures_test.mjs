@@ -48,8 +48,8 @@ const MOST = {
   lacquer: [18, 13],
   ledger: [2, 1],
   neumorphism: [5, 1],
-  pixel_art: [7, 11],
-  sketch: [40, 140],
+  // Its scroll bar, which is drawn by hand.
+  sketch: [1, 2],
   studio: [16, 13],
   terminal: [5, 11],
 };

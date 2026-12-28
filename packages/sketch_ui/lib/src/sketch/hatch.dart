@@ -154,24 +154,30 @@ class SketchHatch with Diagnosticable {
     }
     switch (pattern) {
       case SketchHatchPattern.hachure:
-        canvas.drawPath(
+        SketchPencil.ink(
+          canvas,
           SketchPencil.hatch(seed, area, gap: g, wobble: wobble),
           pen,
+          crosses: false,
         );
       case SketchHatchPattern.crossHatch:
-        canvas.drawPath(
+        SketchPencil.ink(
+          canvas,
           SketchPencil.hatch(seed, area, gap: g, wobble: wobble),
           pen,
+          crosses: false,
         );
         canvas
           ..save()
           ..translate(area.left + area.right, 0)
-          ..scale(-1, 1)
-          ..drawPath(
-            SketchPencil.hatch(seed ^ 0x2c1b3c6d, area, gap: g, wobble: wobble),
-            pen,
-          )
-          ..restore();
+          ..scale(-1, 1);
+        SketchPencil.ink(
+          canvas,
+          SketchPencil.hatch(seed ^ 0x2c1b3c6d, area, gap: g, wobble: wobble),
+          pen,
+          crosses: false,
+        );
+        canvas.restore();
       case SketchHatchPattern.zigzag:
         canvas.drawPath(_zigzag(seed, area, g, wobble), pen);
       case SketchHatchPattern.dots:

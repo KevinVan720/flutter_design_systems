@@ -160,7 +160,7 @@ class SketchPen with Diagnosticable {
   /// [path] with [paint] as it is.
   void draw(Canvas canvas, Path path, Paint paint, {int seed = 0}) {
     if (this == pencil) {
-      canvas.drawPath(path, paint);
+      SketchPencil.ink(canvas, path, paint);
       return;
     }
     final w = paint.strokeWidth * weight;

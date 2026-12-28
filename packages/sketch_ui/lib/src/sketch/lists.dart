@@ -134,7 +134,8 @@ class _UnderlinePainter extends CustomPainter {
       2.2 * effects.line,
       3 * effects.past,
     );
-    canvas.drawPath(
+    SketchPencil.ink(
+      canvas,
       p,
       Paint()
         ..color = color
