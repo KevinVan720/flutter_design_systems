@@ -143,7 +143,8 @@ void main() {
             onPressed: () => removed++,
           ),
         ],
-        child: const SizedBox(height: 56, child: Text('Orlando')),
+        // So wide that the drag opens the row and doesn't run the action itself.
+        child: const SizedBox(width: 390, height: 56, child: Text('Orlando')),
       ),
     );
     await tester.drag(find.text('Orlando'), const Offset(-120, 0));
