@@ -18,6 +18,7 @@ const sharedPages = {
   'pixel_art',
   'polariscope',
   'retro_desktop',
+  'sketch',
   'spectrum',
   'terminal',
 };

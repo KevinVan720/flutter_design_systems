@@ -1,874 +1,517 @@
 part of '../stint_sketch.dart';
 
-/// A row of a section, told whether a rule runs under it.
-typedef _Row = Widget Function(bool rule);
-
 extension _Today on _WorkspaceState {
-  /// The separator inside a meta line: a middle dot, or in Arabic the Arabic
-  /// comma, because a middle dot beside Arabic-Indic figures reads as a zero.
-  String get _sep => w.arabic ? '، ' : ' · ';
-
-  /// The separator inside a list or timer meta line. At 200% text such a
-  /// line wraps anyway, so its two parts take a line each rather than one
-  /// breaking at the separator.
-  String get _metaSep =>
-      MediaQuery.textScalerOf(context).scale(1) >= 1.5 ? '\n' : _sep;
-
-  /// A section's index, two figures in the app's digits: 01, 02…
-  String index(int n) => n < 10 ? '${w.number(0)}${w.number(n)}' : w.number(n);
-
-  Widget today() => _Page(
-    topBar: SketchAppBar(
-      title: Text(w.today),
-      actions: [
-        // A phone's bar has no place for Settings.
-        if (MediaQuery.sizeOf(context).width < _tabletWidth)
-          glyphKey(LucideIcons.settings2, w.settings, () => go(Place.settings)),
-        KeyedSubtree(key: commandSpot, child: command),
-      ],
-    ),
-    maxWidth: _measure,
-    body: dataBody(
-      () => LayoutBuilder(
-        builder: (ctx, box) {
-          final scale = MediaQuery.textScalerOf(ctx).scale(1);
-          final wide = box.maxWidth >= 590 * scale;
-          final tasks = c.todayTasks;
-          // The plan in Maya's order: a row moves by its grip, a long press
-          // anywhere on it, or Alt and an arrow.
-          final plan = _Section(
-            key: const ValueKey('today-plan-face'),
-            header: w.todaysPlan,
-            index: index(1),
-            rows: [
-              (rule) => FocusTraversalGroup(
-                key: const ValueKey('today-plan'),
-                child: tasks.isEmpty
-                    ? _plain(w.noTasksToday, rule)
-                    : StintGripList(
-                        builder: (row) => SketchReorderableList<Task>(
-                          items: tasks,
-                          labelOf: (task) => w.text(task.title),
-                          onReorder: c.movePlan,
-                          itemBuilder: (_, task) =>
-                              row((grip) => _planRow(task, grip)),
-                        ),
-                      ),
-              ),
-              (rule) => SketchListTile(
-                leading: const _Lead(
-                  key: ValueKey('today-plan-lead-all'),
-                  child: Icon(LucideIcons.listChecks),
-                ),
-                title: Text(w.viewTasks),
-                subtitle: tasks.isEmpty
-                    ? null
-                    : Text(
-                        w.progress(
-                          tasks.where((t) => t.done).length,
-                          tasks.length,
-                        ),
-                      ),
-                onTap: () => go(Place.tasks),
-              ),
-            ],
-          );
-          final entries = c.todayBlocks;
-          final blocks = _Section(
-            key: const ValueKey('today-blocks'),
-            header: w.timeBlocks,
-            index: index(wide ? 3 : 2),
-            rows: [
-              if (entries.isEmpty) (rule) => _plain(w.noBlocks, rule),
-              for (final (i, entry) in entries.indexed)
-                (rule) => _block(entry, i, rule),
-              (rule) => SketchListTile(
-                leading: const _Lead(child: Icon(LucideIcons.clock3)),
-                title: Text(w.seeTime),
-                onTap: () => go(Place.time),
-              ),
-            ],
-          );
-          final upcoming = c.laterThisWeek;
-          final later = _Section(
-            key: const ValueKey('today-later'),
-            header: w.laterThisWeek,
-            index: index(wide ? 4 : 5),
-            rows: [
-              if (upcoming.isEmpty) (rule) => _plain(w.allClear, rule),
-              for (final t in upcoming)
-                (rule) => SketchListTile(
-                  leading: _Lead(
-                    key: ValueKey('today-later-lead-${t.id}'),
-                    child: const Icon(LucideIcons.calendarDays),
-                  ),
-                  title: Text(w.text(t.title)),
-                  subtitle: Text(
-                    '${w.weekday(t.due)}$_metaSep${c.projectName(t.project)}',
-                  ),
-                  onTap: () => open(t),
-                ),
-            ],
-          );
-          final people = _Section(
-            key: const ValueKey('today-team'),
-            header: w.teamActivity,
-            index: index(wide ? 2 : 3),
-            rows: [
-              for (final p in team)
-                (rule) => SketchListTile(
-                  leading: _Avatar(
-                    key: ValueKey('today-team-lead-${p.id}'),
-                    id: p.id,
-                    name: w.text(p.name),
-                  ),
-                  title: Text(w.text(p.name)),
-                  subtitle: Text(switch (c.currentTask(p.id)) {
-                    final task? => w.text(task.title),
-                    null => w.notTracking,
-                  }),
-                ),
-            ],
-          );
-          // The team's last moves down a timeline, newest first.
-          final feed = StreamBuilder<DateTime>(
-            stream: c.ticks(const Duration(minutes: 1)),
-            initialData: c.repository.now(),
-            builder: (_, time) => _Section(
-              header: w.recentActivity,
-              index: index(wide ? 5 : 4),
-              rows: [
-                if (c.data.activity.isEmpty)
-                  (rule) => _plain(w.noActivity, rule)
-                else
-                  (rule) => Padding(
-                    padding: const EdgeInsets.all(SketchSpacing.medium),
-                    child: SketchTimeline(
-                      key: const ValueKey('today-feed'),
-                      entries: [
-                        for (final event in c.data.activity)
-                          SketchTimelineEntry(
-                            title: w.eventAction(
-                              event,
-                              c.personName(event.person),
-                            ),
-                            time: w.timeAgo(event.at, time.data!),
-                            body: w.text(event.subject),
-                          ),
-                      ],
-                    ),
-                  ),
-              ],
+  /// The day's page: what the timer is at, what the agents have pencilled in, and
+  /// on a loose sheet the plan and who is at what.
+  Widget today() {
+    final phone = context.isPhone;
+    return _Page(
+      title: w.today,
+      acts: [
+        if (searchAct case final search?)
+          KeyedSubtree(key: commandSpot, child: search),
+        // A phone's bar has no place for New and for Settings.
+        if (phone) ...[
+          Builder(
+            builder: (anchor) => _IconAct(
+              icon: LucideIcons.plus,
+              label: w.startNew,
+              act: () => startNew(anchor),
             ),
-          );
-          Widget sections(List<Widget> items) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: SketchSpacing.large,
-            children: items,
-          );
-          final timer = KeyedSubtree(key: timerSpot, child: _timerCard());
-          final week = KeyedSubtree(key: weekSpot, child: _weekCard());
-          return sections([
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: SketchSpacing.tight,
+          ),
+          _IconAct(
+            icon: LucideIcons.settings2,
+            label: w.settings,
+            act: () => go(Place.settings),
+          ),
+        ] else
+          const _When(),
+      ],
+      body: WhenReady(
+        this,
+        builder: (context) => LayoutBuilder(
+          builder: (context, box) {
+            final wide =
+                box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 820;
+            // A phone's tour points at the first question: all of them together
+            // are higher than the screen.
+            final needs = phone
+                ? NeedsYou(spot: needsSpot)
+                : KeyedSubtree(key: needsSpot, child: const NeedsYou());
+            final loose = _Torn(
               children: [
-                Text(
-                  '${w.weekday(studyToday)}$_sep${w.shortDate(studyToday)}',
-                  style: theme.textTheme.labelSmall.copyWith(
-                    color: theme.colors.textMuted,
-                  ),
-                ),
-                Semantics(
-                  header: true,
-                  child: Text(w.greeting, style: theme.textTheme.display),
-                ),
+                KeyedSubtree(key: planSpot, child: const _Plan()),
+                const AtWorkNow(),
               ],
-            ),
-            if (wide) ...[
-              Table(
-                defaultVerticalAlignment:
-                    TableCellVerticalAlignment.intrinsicHeight,
-                columnWidths: const {1: FixedColumnWidth(SketchSpacing.large)},
-                children: [
-                  TableRow(children: [timer, const SizedBox.shrink(), week]),
+            );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (phone) ...[
+                  const _When(),
+                  const SizedBox(height: SketchSpacing.small),
                 ],
-              ),
-              _paired(plan, people, together: tasks.isNotEmpty),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: SketchSpacing.large,
-                children: [
-                  Expanded(child: sections([blocks, later])),
-                  Expanded(child: feed),
-                ],
-              ),
-            ] else ...[
-              timer,
-              week,
-              FocusTraversalGroup(key: planSpot, child: plan),
-              blocks,
-              people,
-              feed,
-              later,
-            ],
-          ]);
-        },
-      ),
-    ),
-  );
-
-  Widget _plain(String text, bool rule) => SketchListTile(title: Text(text));
-
-  /// Two sections side by side: their headings on one line, their frames at
-  /// one height when [together]. A day with nothing due keeps its plan to its
-  /// own rows rather than a frame as tall as the team's.
-  Widget _paired(_Section first, _Section second, {bool together = true}) {
-    // Two one-row tables, not one table of two rows: each row still shares
-    // one height across both columns, but in a second table row Flutter's
-    // table semantics placed the list rows a header's height below where
-    // they paint, so a tap through the semantics tree reached the row above.
-    Widget row(Widget a, Widget b, {bool level = true}) => Table(
-      defaultVerticalAlignment: level
-          ? TableCellVerticalAlignment.intrinsicHeight
-          : TableCellVerticalAlignment.top,
-      columnWidths: const {1: FixedColumnWidth(SketchSpacing.large)},
-      children: [
-        TableRow(children: [a, const SizedBox.shrink(), b]),
-      ],
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        row(first.heading(), second.heading()),
-        // The frames lay out before they level: the plan's reorderable list
-        // is a scroll view, which can't say how tall it would be.
-        if (together)
-          StintColumns(
-            minWidth: 0,
-            spacing: SketchSpacing.large,
-            children: [
-              FocusTraversalGroup(key: planSpot, child: first.frame()),
-              second.frame(),
-            ],
-          )
-        else
-          row(
-            FocusTraversalGroup(key: planSpot, child: first.frame()),
-            second.frame(),
-            level: false,
-          ),
-      ],
-    );
-  }
-
-  Widget _timerCard() {
-    final timer = c.data.timer, task = c.currentTask('maya');
-    final active = timer != null && task != null;
-    final choices = c.openTasks.where((t) => t.id != timer?.taskId).toList();
-    final colors = theme.colors, type = theme.textTheme;
-    final latest = c.data.activity.firstOrNull;
-    final scale = MediaQuery.textScalerOf(context).scale(1);
-    Future<void> pick() async {
-      final title = active ? w.switchTask : w.startTimer;
-      final id = await showSketchDialog<String>(
-        context: context,
-        builder: (dialog) => SketchDialog(
-          title: Text(title),
-          actions: [
-            SketchButton.text(
-              onPressed: () => Navigator.pop(dialog),
-              child: Text(w.cancel),
-            ),
-          ],
-          content: Semantics(
-            label: title,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: 52 * scale.clamp(1, 1.6) * (scale > 1.4 ? 4 : 6),
-              ),
-              child: SketchCommandPalette(
-                autofocus: true,
-                hintText: w.search,
-                commands: [
-                  for (final item in choices)
-                    SketchCommand(
-                      label: w.text(item.title),
-                      keywords: [c.projectName(item.project)],
-                      onPressed: () => Navigator.pop(dialog, item.id),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-      if (mounted && id != null) c.track(id);
-    }
-
-    Widget clock(DateTime now) {
-      final value = w.elapsed(
-        timer == null ? Duration.zero : now.difference(timer.start),
-      );
-      return RepaintBoundary(
-        child: Semantics(
-          identifier: 'stint-elapsed',
-          label: w.elapsedLabel(value),
-          excludeSemantics: true,
-          child: FittedBox(
-            alignment: AlignmentDirectional.centerStart,
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              key: const ValueKey('today-timer-digits'),
-              textDirection: TextDirection.ltr,
-              style: type.figure.copyWith(
-                fontSize: 44,
-                height: 1.1,
-                color: active ? colors.text : colors.textMuted,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    // The timer is the page's featured card: a lamp filled in the accent
-    // while it runs, the task in the hand, the clock in big figures.
-    final readout = SketchCard(
-      key: const ValueKey('today-timer-well'),
-      featured: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        spacing: SketchSpacing.small,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: SketchSpacing.tight,
-            children: [
-              Row(
-                spacing: SketchSpacing.small,
-                children: [
-                  _Lamp(
-                    key: const ValueKey('today-timer-lamp'),
-                    lit: active,
-                    size: 10 * scale.clamp(1, 1.35),
-                  ),
-                  Flexible(
-                    child: Text(
-                      active ? w.runningTimer : w.stoppedTimer,
-                      key: const ValueKey('today-timer-label'),
-                      style: type.labelSmall.copyWith(
-                        color: active ? colors.text : colors.textMuted,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              Text(
-                active ? w.text(task.title) : w.chooseTask,
-                key: const ValueKey('today-timer-title'),
-                style: type.title.copyWith(
-                  color: active ? colors.text : colors.textMuted,
-                ),
-              ),
-              if (active)
-                Text(
-                  '${c.projectName(task.project)}$_metaSep${w.since(timer.start)}',
-                  style: type.bodySmall,
-                )
-              else if (latest != null &&
-                  latest.kind == ActivityKind.logged &&
-                  latest.person == 'maya')
-                Text(
-                  w.eventAction(latest, c.personName(latest.person)),
-                  style: type.bodySmall,
-                )
-              else if (choices.isEmpty)
-                Text(w.noTimerTasks, style: type.bodySmall),
-              if (active)
-                StreamBuilder<DateTime>(
-                  stream: c.ticks(const Duration(minutes: 1)),
-                  initialData: c.repository.now(),
-                  builder: (_, time) => switch (c.estimateAt(time.data!)) {
-                    final spent? => Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 6,
-                        children: [
-                          SketchProgressBar(
-                            value: (spent.spent / spent.estimate).clamp(
-                              0.0,
-                              1.0,
-                            ),
-                            semanticLabel: w.againstEstimate,
-                          ),
-                          Text(
-                            w.spentOfEstimate(spent.spent, spent.estimate),
-                            style: type.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                    null => const SizedBox.shrink(),
-                  },
-                ),
-            ],
-          ),
-          timer == null
-              ? clock(c.repository.now())
-              : StreamBuilder<DateTime>(
-                  stream: c.ticks(const Duration(seconds: 1)),
-                  initialData: c.repository.now(),
-                  builder: (_, time) => clock(time.data!),
-                ),
-        ],
-      ),
-    );
-    return LayoutBuilder(
-      key: const ValueKey('today-timer-card'),
-      builder: (ctx, box) {
-        // Stop is the primary key, the one main action while the clock runs;
-        // Switch task is an outlined key beside it.
-        final stop = SketchButton.primary(
-          key: const ValueKey('today-action-first'),
-          icon: const Icon(LucideIcons.square),
-          onPressed: c.stopTimer,
-          child: Text(w.stopTimer),
-        );
-        final change = SketchButton(
-          key: const ValueKey('today-action-last'),
-          icon: const Icon(LucideIcons.arrowLeftRight),
-          onPressed: choices.isEmpty ? null : pick,
-          child: Text(w.switchTask),
-        );
-        final buttons = active
-            ? StintPair(
-                first: stop,
-                second: change,
-                spacing: SketchSpacing.small,
-                runSpacing: SketchSpacing.small,
-              )
-            : SketchButton.primary(
-                icon: const Icon(LucideIcons.play),
-                onPressed: choices.isEmpty ? null : pick,
-                child: Text(w.startTimer),
-              );
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: SketchSpacing.medium,
-          children: [
-            Flexible(
-              fit: box.hasBoundedHeight ? FlexFit.tight : FlexFit.loose,
-              child: readout,
-            ),
-            buttons,
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _weekCard() {
-    final monday = mondayOf(studyToday);
-    final minutes = c.totalMinutes(monday), daily = c.dailyMinutes(monday);
-    return LayoutBuilder(
-      builder: (ctx, box) {
-        final scale = MediaQuery.textScalerOf(ctx).scale(1);
-        final width = box.maxWidth / scale;
-        final count = w.number(c.openTasks.length), hours = w.duration(minutes);
-        // Each reading is a card: its measure over its figure. Pressed, it
-        // opens the place the figure comes from.
-        final open = _Stat(
-          key: const ValueKey('today-stat-tasks'),
-          icon: LucideIcons.listChecks,
-          label: w.openTasks,
-          value: count,
-          onTap: () => go(Place.tasks),
-        );
-        final logged = _Stat(
-          key: const ValueKey('today-stat-hours'),
-          icon: LucideIcons.clock3,
-          label: w.hoursThisWeek,
-          value: hours,
-          onTap: () => go(Place.time),
-        );
-        final chart = _WeekHours(words: w, daily: daily, narrow: width < 260);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: SketchSpacing.medium,
-          children: [
-            // Two tiles of one row; at large text in a phone's column each
-            // takes the row, so neither reading is cut.
-            if (scale >= 1.5 && width < 300)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: SketchSpacing.small,
-                children: [open, logged],
-              )
-            else
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: SketchSpacing.small,
-                  children: [
-                    Expanded(child: open),
-                    Expanded(child: logged),
-                  ],
-                ),
-              ),
-            if (box.hasBoundedHeight)
-              Expanded(child: chart)
-            else
-              SizedBox(height: 148 * scale.clamp(1, 1.5), child: chart),
-          ],
-        );
-      },
-    );
-  }
-
-  /// A row of the plan, with the width of its grip.
-  Widget _planRow(Task task, double grip) {
-    final tracking = c.data.timer?.taskId == task.id;
-    final project = c.projectName(task.project);
-    final title = w.text(task.title);
-    return StintRow(
-      reach: EdgeInsetsDirectional.only(start: grip),
-      row: MergeSemantics(
-        key: ValueKey('plan-${task.id}'),
-        child: Semantics(
-          checked: task.done,
-          child: SketchListTile(
-            title: Text(
-              title,
-              style: task.done
-                  ? TextStyle(
-                      decoration: TextDecoration.lineThrough,
-                      color: theme.colors.textMuted,
-                    )
-                  : null,
-            ),
-            subtitle: Text(project),
-            onTap: () => c.changeTasks([task.id], done: !task.done),
-            showChevron: false,
-            // A row's own padding, past the grip.
-            style: SketchStyle(
-              padding: WidgetStatePropertyAll(
-                EdgeInsetsDirectional.fromSTEB(
-                  SketchSpacing.regular + grip,
-                  SketchSpacing.small + 2,
-                  SketchSpacing.regular,
-                  SketchSpacing.small + 2,
-                ),
-              ),
-            ),
-            leading: ExcludeSemantics(
-              child: _Lead(
-                key: ValueKey('today-plan-lead-${task.id}'),
-                child: _CheckMark(value: task.done),
-              ),
-            ),
-            // The running task's own lamp, lit at the row's end, and said.
-            trailing: tracking
-                ? Semantics(
-                    label: w.runningTimer,
-                    child: const _Lamp(
-                      key: ValueKey('today-plan-running'),
-                      lit: true,
-                      size: 10,
-                    ),
+                KeyedSubtree(key: timerSpot, child: const _Timer()),
+                SizedBox(height: phone ? 24 : 28),
+                if (wide)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 28,
+                    children: [
+                      Expanded(flex: 7, child: PagePart(child: needs)),
+                      Expanded(flex: 5, child: PagePart(child: loose)),
+                    ],
                   )
-                : null,
+                else ...[
+                  needs,
+                  const SizedBox(height: 28),
+                  loose,
+                ],
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// The day, and a word to the reader, as one heads a page.
+class _When extends StatelessWidget {
+  const _When();
+
+  @override
+  Widget build(BuildContext context) {
+    final w = context.words, t = context.sketchTheme.textTheme;
+    return Text(
+      [w.greeting, w.dayHeading(studyToday)].join(w.dot),
+      style: t.bodySmall,
+    );
+  }
+}
+
+/// What Maya is at, on a dial she fills in as the time goes, and the clock.
+/// Stopped, it stays, with the task it would start.
+class _Timer extends StatelessWidget {
+  const _Timer();
+
+  @override
+  Widget build(BuildContext context) {
+    final host = context.host, c = context.crew.c, w = c.words;
+    final t = context.sketchTheme, colors = t.colors;
+    final running = c.data.timer;
+    final (:task, :choices, :next) = host.timer;
+    final active = running != null && task != null;
+    final shown = active ? task : next;
+
+    void pick() => showSketchCommandPalette(
+      context,
+      hintText: w.search,
+      commands: [
+        for (final task in choices)
+          SketchCommand(
+            label: w.text(task.title),
+            group: c.projectName(task.project),
+            onPressed: () => active ? c.track(task.id) : host.queue(task.id),
           ),
-        ),
-      ),
+      ],
     );
-  }
 
-  Widget _block(TimeEntry entry, int index, bool rule) => SketchListTile(
-    leading: _Lead(
-      key: ValueKey('today-blocks-lead-$index'),
-      child: _ProjectMark(project: entry.project),
-    ),
-    title: Text(w.text(entry.note)),
-    subtitle: Text(
-      '${w.timeRange(entry)}$_metaSep${c.projectName(entry.project)}',
-    ),
-  );
-}
-
-/// The widest Today, Time and Settings stand under their top bar.
-const double _measure = 1136;
-
-/// A row's leading mark, centred in a square of one width, so a section's
-/// glyphs and marks share their centre line.
-class _Lead extends StatelessWidget {
-  const _Lead({super.key, required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: 24,
-    child: Center(
-      child: IconTheme.merge(data: const IconThemeData(size: 18), child: child),
-    ),
-  );
-}
-
-/// A project's mark: a small pencilled square in one of three inks, the
-/// open studio in the accent, the field guide in the success ink, the
-/// workshops in the warning ink.
-class _ProjectMark extends StatelessWidget {
-  const _ProjectMark({required this.project});
-  final String project;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = SketchTheme.of(context).colors;
-    final index = projects.indexWhere((p) => p.id == project);
-    final ink = switch (index % 3) {
-      0 => colors.accent,
-      1 => colors.success,
-      _ => colors.warning,
-    };
-    return SizedBox.square(
-      dimension: 14,
-      child: SketchFrame(
-        seed: 0x5e7 + index,
-        decoration: SketchDecoration(
-          fill: ink,
-          edge: colors.pencil,
-          stroke: 1.2,
-        ),
-      ),
-    );
-  }
-}
-
-/// A status lamp: a pencilled square, the sunk paper while off, filled in
-/// the accent while its timer runs.
-class _Lamp extends StatelessWidget {
-  const _Lamp({super.key, required this.lit, required this.size});
-  final bool lit;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = SketchTheme.of(context).colors;
-    return SizedBox.square(
-      dimension: size,
-      child: SketchFrame(
-        seed: 0x1a3,
-        decoration: SketchDecoration(
-          fill: lit ? colors.accent : colors.sunk,
-          edge: colors.pencil,
-          stroke: 1.2,
-        ),
-      ),
-    );
-  }
-}
-
-/// A reading on a card: its measure over its figure; a tap opens where the
-/// figure comes from.
-class _Stat extends StatelessWidget {
-  const _Stat({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.onTap,
-  });
-  final IconData icon;
-  final String label, value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = SketchTheme.of(context);
-    final type = theme.textTheme;
-    return SketchCard(
-      onTap: onTap,
-      semanticLabel: '$label, $value',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: SketchSpacing.tight,
-        children: [
-          Row(
-            spacing: SketchSpacing.small,
-            children: [
-              Icon(icon, size: 16, color: theme.colors.textMuted),
-              Flexible(
-                child: Text(
-                  label,
-                  style: type.labelSmall.copyWith(
-                    color: theme.colors.textMuted,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          // The timer is the figure Today leads with; a stat reads a step
-          // under it, so a narrow column keeps its value on one line.
-          Text(
+    Widget reading(DateTime now) {
+      final value = w.elapsed(
+        running == null ? Duration.zero : now.difference(running.start),
+      );
+      return Semantics(
+        identifier: 'stint-elapsed',
+        label: w.elapsedLabel(value),
+        excludeSemantics: true,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
             value,
-            style: type.title.copyWith(
+            textDirection: TextDirection.ltr,
+            maxLines: 1,
+            style: t.textTheme.figure.copyWith(
+              fontSize: 40,
+              height: 1.2,
+              color: active ? colors.text : colors.textMuted,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
+        ),
+      );
+    }
 
-/// A Today section: its heading over its rows in one pencilled group, so a
-/// pair can stand its two groups at one height.
-class _Section extends StatelessWidget {
-  const _Section({
-    super.key,
-    required this.header,
-    required this.index,
-    required this.rows,
-  });
-  final String header, index;
-  final List<_Row> rows;
+    final clock = running == null
+        ? reading(c.repository.now())
+        : StreamBuilder<DateTime>(
+            stream: c.ticks(const Duration(seconds: 1)),
+            initialData: c.repository.now(),
+            builder: (_, now) => reading(now.data!),
+          );
 
-  Widget heading() => SketchSectionHeader(Text(header));
-
-  /// The frame alone, keyed as the section when [keyed], for a pair under
-  /// its own headings; in a pair's row it takes the row's height.
-  Widget frame({bool keyed = true}) => SketchListGroup(
-    key: keyed ? key : null,
-    children: [for (final (i, row) in rows.indexed) row(i < rows.length - 1)],
-  );
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [heading(), frame(keyed: false)],
-  );
-}
-
-/// The week's hours on a card: each day a slot, its hours a block risen in
-/// it in the warning ink, today's in the accent.
-class _WeekHours extends StatelessWidget {
-  const _WeekHours({
-    required this.words,
-    required this.daily,
-    required this.narrow,
-  });
-  final StintWords words;
-  final List<int> daily;
-  final bool narrow;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = SketchTheme.of(context);
-    final colors = theme.colors, week = mondayOf(studyToday);
-    final scale = weekScale(daily);
-    return SketchCard(
-      key: const ValueKey('today-chart'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: SketchSpacing.tight,
-        children: [
-          Text(
-            words.duration(scale),
-            style: theme.textTheme.figure.copyWith(color: colors.textMuted),
+    Widget minutely(Widget Function(DateTime now) builder) =>
+        StreamBuilder<DateTime>(
+          stream: c.ticks(const Duration(minutes: 1)),
+          initialData: c.repository.now(),
+          builder: (context, time) => builder(time.data!),
+        );
+    final dial = minutely((now) {
+      final spent = active ? c.estimateAt(now) : null;
+      return _Dial(
+        share: spent == null ? 0 : spent.spent / math.max(1, spent.estimate),
+      );
+    });
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          shown == null ? w.noTimerTasks : w.text(shown.title),
+          style: context.isPhone ? t.textTheme.title : t.textTheme.headline,
+        ),
+        minutely(
+          (now) => Text(
+            [
+              if (active) ...[
+                c.projectName(task.project),
+                if (c.estimateAt(now) case final spent?)
+                  w.spentOfEstimate(spent.spent, spent.estimate)
+                else
+                  w.since(running.start),
+              ] else
+                w.stoppedTimer,
+            ].join(w.dot),
+            style: t.textTheme.bodySmall,
           ),
-          Expanded(
-            child: Row(
-              key: const ValueKey('today-chart-plot'),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+        ),
+      ],
+    );
+    Widget start({required bool wide}) => SketchButton.primary(
+      icon: SketchIcon(active ? LucideIcons.square : LucideIcons.play),
+      expand: wide,
+      onPressed: active
+          ? c.stopTimer
+          : next == null
+          ? null
+          : () => c.track(next.id),
+      child: Text(active ? w.stopTimer : w.startTimer),
+    );
+    Widget turn({required bool wide}) => SketchButton(
+      expand: wide,
+      onPressed: choices.isEmpty ? null : pick,
+      child: Text(w.switchTask),
+    );
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = box.maxWidth / MediaQuery.textScalerOf(context).scale(1);
+        if (width >= 700) {
+          return Row(
+            spacing: 20,
+            children: [
+              SizedBox.square(dimension: 72, child: dial),
+              Expanded(child: words),
+              clock,
+              start(wide: false),
+              turn(wide: false),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: SketchSpacing.medium,
+          children: [
+            Row(
+              spacing: SketchSpacing.regular,
               children: [
-                for (final (i, minutes) in daily.indexed)
-                  Expanded(
-                    child: Semantics(
-                      label:
-                          '${words.weekday(addDays(week, i))}, ${words.duration(minutes)}',
-                      excludeSemantics: true,
-                      child: Column(
-                        spacing: SketchSpacing.small,
-                        children: [
-                          Expanded(
-                            child: _DaySlot(
-                              key: ValueKey('today-day-slot-$i'),
-                              share: minutes / scale,
-                              today: addDays(week, i) == studyToday,
-                            ),
-                          ),
-                          Text(
-                            (narrow
-                                ? words.weekdayNarrow(addDays(week, i))
-                                : words.weekdayShort(addDays(week, i))),
-                            key: ValueKey('today-day-label-$i'),
-                            style: theme.textTheme.bodySmall.copyWith(
-                              color: addDays(week, i) == studyToday
-                                  ? colors.text
-                                  : colors.textMuted,
-                            ),
-                            maxLines: 1,
-                          ),
-                        ],
-                      ),
-                    ),
+                SizedBox.square(dimension: 64, child: dial),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [words, clock],
                   ),
+                ),
               ],
             ),
+            StintPair(first: start(wide: true), second: turn(wide: true)),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// A dial with [share] of its round hatched: how much of a task's time is gone.
+/// Past all of it the hatching is red.
+class _Dial extends StatelessWidget {
+  const _Dial({required this.share});
+
+  final double share;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.sketchTheme, c = t.colors;
+    final gone = share.clamp(0.0, 1.0);
+    return ExcludeSemantics(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          SketchFrame(
+            seed: 0xd1a1,
+            decoration: SketchDecoration(
+              round: true,
+              fill: c.surface,
+              edge: c.pencil,
+              stroke: t.stroke,
+            ),
           ),
+          if (gone > 0)
+            ClipPath(
+              clipper: _Wedge(gone),
+              child: SketchFrame(
+                seed: 0xd1a1,
+                decoration: SketchDecoration(
+                  round: true,
+                  hatch: share > 1 ? c.danger : c.accent,
+                ),
+              ),
+            ),
+          CustomPaint(painter: _DialPainter(c.text, gone)),
         ],
       ),
     );
   }
 }
 
-/// One day's slot: a narrow well, its hours a flat block risen in it from
-/// the foot. A day with no hours leaves the well empty.
-class _DaySlot extends StatelessWidget {
-  const _DaySlot({super.key, required this.share, required this.today});
-  final double share;
-  final bool today;
+/// The part of a round between twelve and where its hand is.
+class _Wedge extends CustomClipper<Path> {
+  const _Wedge(this.share);
 
-  static const double _width = 14;
+  final double share;
+
+  @override
+  Path getClip(Size size) => share >= 1
+      ? (Path()..addRect(Offset.zero & size))
+      : (Path()
+          ..moveTo(size.width / 2, size.height / 2)
+          ..arcTo(Offset.zero & size, -math.pi / 2, 2 * math.pi * share, false)
+          ..close());
+
+  @override
+  bool shouldReclip(_Wedge old) => share != old.share;
+}
+
+/// A dial's four marks and its hand.
+class _DialPainter extends CustomPainter {
+  const _DialPainter(this.ink, this.share);
+
+  final Color ink;
+  final double share;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final middle = size.center(Offset.zero), r = size.shortestSide / 2;
+    final line = Paint()
+      ..color = ink
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 1.4;
+    Offset at(double turn, double far) =>
+        middle +
+        Offset.fromDirection(2 * math.pi * turn - math.pi / 2, r * far);
+    for (var i = 0; i < 4; i++) {
+      canvas.drawLine(at(i / 4, .78), at(i / 4, .9), line);
+    }
+    canvas
+      ..drawLine(middle, at(share, .66), line..strokeWidth = 2.2)
+      ..drawCircle(middle, 2.6, Paint()..color = ink);
+  }
+
+  @override
+  bool shouldRepaint(_DialPainter old) => ink != old.ink || share != old.share;
+}
+
+/// A loose sheet, torn out along its holes.
+class _Torn extends StatelessWidget {
+  const _Torn({required this.children});
+
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    final colors = SketchTheme.of(context).colors;
-    // The hours read as data on the well's floor (3:1, a chart's marks):
-    // each ink keeps its hue at a tone that reads.
-    final ink = RawPalette.readableTone(
-      today ? colors.accent : colors.warning,
-      on: [colors.sunk],
-      ratio: 3,
+    final c = context.inks;
+    return CustomPaint(
+      foregroundPainter: _HolesPainter(ink: c.pencil, hole: c.paper),
+      child: _Sheet(
+        seed: 0x70a4,
+        padding: const EdgeInsets.fromLTRB(16, 30, 16, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 20,
+          children: children,
+        ),
+      ),
     );
-    return Center(
-      child: SizedBox(
-        width: _width,
-        child: LayoutBuilder(
-          builder: (_, box) => DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.sunk,
-              border: Border.all(color: colors.hairline),
+  }
+}
+
+/// The holes the binding's rings went through.
+class _HolesPainter extends CustomPainter {
+  const _HolesPainter({required this.ink, required this.hole});
+
+  final Color ink, hole;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const gap = 30.0;
+    final holes = ((size.width - 32) / gap).floor();
+    final first = (size.width - (holes - 1) * gap) / 2;
+    final line = Paint()
+      ..color = ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1;
+    for (var i = 0; i < holes; i++) {
+      final at = Offset(first + i * gap, 14);
+      canvas
+        ..drawCircle(at, 3.6, Paint()..color = hole)
+        ..drawCircle(at, 3.6, line);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_HolesPainter old) => ink != old.ink || hole != old.hole;
+}
+
+/// The day's plan in Maya's order: a press ticks a task off, its grip moves it, or
+/// a long press anywhere on it, or Alt and an arrow.
+class _Plan extends StatelessWidget {
+  const _Plan();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, tasks = c.todayTasks;
+    return _Section(
+      w.todaysPlan,
+      end: tasks.isEmpty
+          ? null
+          : Text(w.progress(tasks.where((t) => t.done).length, tasks.length)),
+      child: tasks.isEmpty
+          ? Text(w.noTasksToday, style: context.sketchTheme.textTheme.body)
+          : // Tab walks the whole list before what is under it.
+            FocusTraversalGroup(
+              child: StintGripList(
+                builder: (row) => SketchReorderableList<Task>(
+                  items: tasks,
+                  labelOf: (task) => w.text(task.title),
+                  onReorder: c.movePlan,
+                  itemBuilder: (_, task) =>
+                      row((beside) => _PlanRow(task, beside: beside)),
+                ),
+              ),
             ),
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: share <= 0
-                  ? const SizedBox(width: _width)
-                  : SizedBox(
-                      width: _width,
-                      height: (box.maxHeight * share).clamp(
-                        _width,
-                        box.maxHeight,
+    );
+  }
+}
+
+class _PlanRow extends StatelessWidget {
+  /// How wide a grip and a box are: who is at work stands under them, their words
+  /// under the plan's.
+  static const lead = 48.0 + _Tick.side;
+
+  const _PlanRow(this.task, {required this.beside});
+
+  final Task task;
+
+  /// The width the list keeps beside the row for its grip.
+  final double beside;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.sketchTheme, c = context.crew.c, w = c.words;
+    final running = c.data.timer?.taskId == task.id;
+    final reach = EdgeInsetsDirectional.only(start: beside);
+    return StintRow(
+      reach: reach,
+      row: _Press(
+        key: ValueKey('plan-${task.id}'),
+        onPressed: () => c.changeTasks([task.id], done: !task.done),
+        checked: task.done,
+        role: RawButtonRole.checkbox,
+        label: [
+          w.text(task.title),
+          c.projectName(task.project),
+          if (running) w.runningTimer,
+        ].join(w.listSeparator),
+        child: Padding(
+          padding: reach.add(const EdgeInsets.symmetric(vertical: 8)),
+          child: Row(
+            spacing: SketchSpacing.medium,
+            children: [
+              _Tick(task.done),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      w.text(task.title),
+                      style: t.textTheme.body.copyWith(
+                        color: task.done ? t.colors.textMuted : null,
+                        decoration: task.done
+                            ? TextDecoration.lineThrough
+                            : null,
                       ),
-                      child: ColoredBox(color: ink),
                     ),
-            ),
+                    Text(
+                      [
+                        c.projectName(task.project),
+                        if (running) w.runningTimer,
+                      ].join(w.dot),
+                      style: t.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A task's box, drawn by hand; what is done is ticked in pen.
+class _Tick extends StatelessWidget {
+  const _Tick(this.done, {this.size = side});
+
+  final bool done;
+  final double size;
+
+  static const side = 24.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.sketchTheme, c = t.colors;
+    return SizedBox.square(
+      dimension: size,
+      child: SketchFrame(
+        seed: 0x71c,
+        decoration: SketchDecoration(
+          fill: c.surface,
+          edge: done ? c.accent : c.pencil,
+          stroke: 1.7,
+        ),
+        child: SketchSwap<bool>(
+          value: done,
+          alignment: Alignment.center,
+          builder: (_, done) => SizedBox.square(
+            dimension: size - 2,
+            child: done
+                ? CustomPaint(
+                    painter: SketchTickPainter(
+                      c.accent,
+                      roughness: t.effects.line,
+                    ),
+                  )
+                : null,
           ),
         ),
       ),
