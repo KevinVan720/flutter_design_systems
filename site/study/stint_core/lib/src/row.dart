@@ -24,6 +24,7 @@ class StintRow extends StatelessWidget {
     required this.row,
     this.control,
     this.reach = EdgeInsets.zero,
+    this.past = 0,
   });
 
   /// The row, at the full width; a [StintRowSpace] at its end keeps its words
@@ -39,17 +40,28 @@ class StintRow extends StatelessWidget {
   /// so they keep their places inside its fill, as the [control] does.
   final EdgeInsetsGeometry reach;
 
+  /// How far the [control] runs past the end of the room the row takes, at most
+  /// as far as the row's [reach] there. A sign without a face then ends on the
+  /// edge itself; the [StintRoom] round the list hears a press past it.
+  final double past;
+
   @override
   Widget build(BuildContext context) =>
-      _Parts(row: row, control: control, reach: reach);
+      _Parts(row: row, control: control, reach: reach, past: past);
 }
 
 class _Parts extends SlottedMultiChildRenderObjectWidget<_Part, RenderBox> {
-  const _Parts({required this.row, required this.control, required this.reach});
+  const _Parts({
+    required this.row,
+    required this.control,
+    required this.reach,
+    required this.past,
+  });
 
   final Widget row;
   final Widget? control;
   final EdgeInsetsGeometry reach;
+  final double past;
 
   @override
   Iterable<_Part> get slots => _Part.values;
@@ -65,7 +77,7 @@ class _Parts extends SlottedMultiChildRenderObjectWidget<_Part, RenderBox> {
     BuildContext context,
   ) {
     final direction = Directionality.of(context);
-    return _RenderRow(reach.resolve(direction), direction);
+    return _RenderRow(reach.resolve(direction), direction, past);
   }
 
   @override
@@ -76,13 +88,21 @@ class _Parts extends SlottedMultiChildRenderObjectWidget<_Part, RenderBox> {
     final direction = Directionality.of(context);
     (renderObject as _RenderRow)
       ..reach = reach.resolve(direction)
-      ..textDirection = direction;
+      ..textDirection = direction
+      ..past = past;
   }
 }
 
 class _RenderRow extends RenderBox
     with SlottedContainerRenderObjectMixin<_Part, RenderBox> {
-  _RenderRow(this._reach, this._textDirection);
+  _RenderRow(this._reach, this._textDirection, this._past);
+
+  double _past;
+  set past(double value) {
+    if (_past == value) return;
+    _past = value;
+    markNeedsLayout();
+  }
 
   EdgeInsets _reach;
   set reach(EdgeInsets value) {
@@ -101,8 +121,11 @@ class _RenderRow extends RenderBox
   // The room the row keeps for the control, and how wide that is.
   _RenderRowSpace? _space;
   double? _controlWidth;
-  double get _controlExtent =>
-      _controlWidth ?? _control?.getMaxIntrinsicWidth(double.infinity) ?? 0;
+  double get _controlExtent => math.max(
+    0,
+    (_controlWidth ?? _control?.getMaxIntrinsicWidth(double.infinity) ?? 0) -
+        _past,
+  );
 
   RenderBox get _row => childForSlot(_Part.row)!;
   RenderBox? get _control => childForSlot(_Part.control);
@@ -185,7 +208,9 @@ class _RenderRow extends RenderBox
       _place(
         child,
         Offset(
-          _textDirection == TextDirection.ltr ? size.width - control.width : 0,
+          _textDirection == TextDirection.ltr
+              ? size.width - control.width + _past
+              : -_past,
           (size.height - control.height) / 2,
         ),
       );
@@ -240,6 +265,48 @@ class _RenderRow extends RenderBox
     hits(_row, under);
     _rest(result, under);
     return true;
+  }
+}
+
+/// [child] with the [padding] of a card, or a page's margin, round it. A finger
+/// that lands in that room just past the end of a line meets what stands on the
+/// edge there: a sign that ends on it is as easy to press as one with room round
+/// it.
+class StintRoom extends SingleChildRenderObjectWidget {
+  /// Creates a [StintRoom].
+  const StintRoom({super.key, required this.padding, required super.child});
+
+  final EdgeInsetsGeometry padding;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderRoom(padding: padding, textDirection: Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderRoom)
+        ..padding = padding
+        ..textDirection = Directionality.of(context);
+}
+
+class _RenderRoom extends RenderPadding {
+  _RenderRoom({required super.padding, super.textDirection});
+
+  // How far past the edge a finger may land.
+  static const _past = 12.0;
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    if (super.hitTestChildren(result, position: position)) return true;
+    final box = padding.resolve(textDirection).deflateRect(Offset.zero & size);
+    final rtl = textDirection == TextDirection.rtl;
+    final past = rtl ? box.left - position.dx : position.dx - box.right;
+    return past >= 0 &&
+        past <= _past &&
+        super.hitTestChildren(
+          result,
+          position: Offset(rtl ? box.left : box.right - 1, position.dy),
+        );
   }
 }
 
