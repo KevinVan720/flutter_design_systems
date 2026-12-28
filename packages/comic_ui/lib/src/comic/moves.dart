@@ -366,18 +366,22 @@ class _ComicTabBarState extends State<ComicTabBar>
         (look.padding(Directionality.of(context)) ??
                 const EdgeInsets.symmetric(horizontal: ComicSpace.gap))
             .horizontal;
-    var widest = 0.0;
-    for (final tab in widget.tabs) {
+    final owns = <double>[];
+    for (final (i, tab) in widget.tabs.indexed) {
+      final drawn = widget.tabWidgets?[i];
       final words = TextPainter(
-        text: TextSpan(text: tab, style: t.type.title.merge(look.textStyle)),
+        text: TextSpan(
+          text: drawn is Text ? drawn.data ?? tab : tab,
+          style: t.type.title.merge(look.textStyle),
+        ),
         textDirection: Directionality.of(context),
         maxLines: 1,
         textScaler: scaler,
       )..layout();
-      final own = words.width + face + 2 * ComicTrack.inset;
+      owns.add((words.width + face + 2 * ComicTrack.inset).ceilToDouble());
       words.dispose();
-      if (own > widest) widest = own;
     }
+    final widest = owns.fold(0.0, math.max);
     final enabled = widget.onTap != null;
     // Its box: the width an app's size slots ask, its height never under the tabs'.
     return ConstrainedBox(
@@ -393,6 +397,13 @@ class _ComicTabBarState extends State<ComicTabBar>
               wide ||
               (box.hasBoundedWidth &&
                   widest * widget.tabs.length + 2 * rim.width > box.maxWidth);
+          // Where tabs of one width would cut a name but the names fit, each is as wide as its own and an even part of
+          // what is left, so that the row still ends with the page.
+          final left =
+              box.maxWidth - 2 * rim.width - owns.fold(0.0, (a, b) => a + b);
+          final more = scrolls && !wide && left > 0 && widget.tabs.isNotEmpty
+              ? left / widget.tabs.length
+              : null;
           return Align(
             alignment: AlignmentDirectional.centerStart,
             heightFactor: 1,
@@ -419,6 +430,7 @@ class _ComicTabBarState extends State<ComicTabBar>
                   return ComicScreened(
                     on: at.states.contains(WidgetState.disabled),
                     child: SizedBox(
+                      width: more == null ? null : owns[at.index] + more,
                       height: height,
                       child: ComicTrackCell(
                         // A mouse lays nothing under a name; a press does.

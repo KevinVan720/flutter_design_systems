@@ -17,6 +17,8 @@
 
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- On a narrow phone a `ComicTabBar` still ends with the page where tabs of one width would cut a name: each is as wide as
+  its name and an even part of what is left. The bar stopped short of the page's edge.
 - A `ComicTabBar` with a `padding` of its own is measured with it: four tabs that fit a phone stand still there, where
   they scrolled as if they kept Comic's 16.
 - An oval, a cloud and a shout hold what they say on any number of lines: the body squares its corners round the words,
