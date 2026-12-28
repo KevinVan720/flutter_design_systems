@@ -142,13 +142,12 @@ class AntNamedRanges extends StatelessWidget {
                 ),
                 child: Text(
                   range.label,
+                  // As a select's chosen option: strong, in the text's colour.
                   style: part.text(
-                    words,
-                    part.isDisabled
-                        ? c.textQuaternary
-                        : range.selected
-                        ? c.primary.base
-                        : c.text,
+                    range.selected
+                        ? words.copyWith(fontWeight: FontWeight.w600)
+                        : words,
+                    part.isDisabled ? c.textQuaternary : c.text,
                   ),
                 ),
               ),
