@@ -9,7 +9,7 @@ void main() => checkPages(
   loadFonts: keycapLoadFonts,
   sizesUnless: {
     '"The new names stay" stands -18': 'the notice itself stands in the middle; the key that closes it comes after its words',
-    'KeycapField is 40 ("Delete':
+    'KeycapField is 3':
         'the teammates in a field are tags with a key each, measured as fields',
   },
 );

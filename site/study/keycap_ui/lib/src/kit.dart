@@ -128,6 +128,7 @@ class _KeycapKit extends StudioKit {
             _barOf(context, title: title, back: back, acts: acts),
       ),
       scroll: scroll,
+      bleeds: body is _TalkFrame,
       footer: footer,
       body: body,
     ),
@@ -1044,6 +1045,7 @@ class _KeycapKit extends StudioKit {
   }) => KeycapPopover(
     semanticLabel: label,
     width: 440,
+    align: RawPopoverAlign.end,
     // Beside an open task the list has little room: the search needs it more.
     builder: (context, anchor) =>
         StintPane.of(context) == StintPaneKind.list &&
@@ -1529,6 +1531,7 @@ class _KeycapKit extends StudioKit {
       label: label,
       menu: (context, builder) => KeycapMenu(
         semanticLabel: label,
+        align: RawPopoverAlign.end,
         entries: [
           for (final choice in choices)
             RawMenuEntry(
