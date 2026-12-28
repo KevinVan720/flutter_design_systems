@@ -211,6 +211,11 @@ class _GlassKit extends StudioKit {
   Widget section(BuildContext context, {required String title, Widget? trailing, required Widget child}) =>
       _Section(title: title, end: trailing, bare: context.widget is NeedsYou, child: child);
 
+  /// A row like the agents' under it, so that all faces stand on one line, and all names; enlarged the way to sign out has no room there.
+  @override
+  Widget account(BuildContext context, {required String name, required List<String> facts, required Widget signOut, required Widget card}) =>
+      largeText(context) ? card : Lines([row(context, leading: face(context, 'maya'), title: name, facts: facts.join(' · '), trailing: signOut)]);
+
   @override
   Widget list(BuildContext context, {String? title, String? aside, required List<Widget> rows}) => GlassListSection(
     margin: EdgeInsets.zero,
