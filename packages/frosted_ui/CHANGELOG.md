@@ -13,6 +13,8 @@
 - `FrostedToggleGroup.style.textStyle` sets its words, as its documentation says. It was passed over.
 - `FrostedSearchField` is as high as `FrostedThemeData.controlHeights` or its style says, as `FrostedSearchLink` is. It
   stayed at 44.
+- On the web without WebAssembly a scroll no longer draws the gap round a `FrostedBadge`, a bell's dot or faces in a
+  row again in each frame.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
 - A `FrostedTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at

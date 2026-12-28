@@ -322,7 +322,7 @@ Widget _cutForDot(
     rtl ? glyph - fromLeft : fromLeft,
     FrostedChromeMetrics.bellDotTop + r - inset,
   );
-  return ClipPath(
+  return FrostedCut(
     clipper: FrostedCutClipper(
       (_) => Path()
         ..addOval(
