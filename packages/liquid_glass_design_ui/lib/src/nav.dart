@@ -33,6 +33,7 @@ import 'package:ui_core/ui_core.dart'
         RawHaptics,
         RawMotion,
         RawFocusShown,
+        RawKeepClearEdge,
         RawPageItem,
         RawPageWindow,
         RawSwipeAction,
@@ -40,6 +41,7 @@ import 'package:ui_core/ui_core.dart'
         RawSwipeActions,
         RawSwipeActionsController,
         RawTapTargets,
+        RawToasterKeepClear,
         RawWidgetsLocalizations,
         rawFocusInView;
 
@@ -4953,11 +4955,15 @@ class _GlassSplitViewState extends State<GlassSplitView>
                     top: 0,
                     bottom: 0,
                     width: sideWide,
-                    child: _SideMorph(
-                      morph: wide,
-                      words: _source.words,
-                      strip: _source.glass,
-                      child: sidebar,
+                    // What a toaster round the app shows stands in the middle of the page beside it.
+                    child: RawToasterKeepClear(
+                      edge: RawKeepClearEdge.start,
+                      child: _SideMorph(
+                        morph: wide,
+                        words: _source.words,
+                        strip: _source.glass,
+                        child: sidebar,
+                      ),
                     ),
                   ),
                 // Over the page, a shade on it that a tap sends the sidebar back by.
@@ -5622,62 +5628,65 @@ class _GlassInspectorState extends State<GlassInspector>
                 top: 0,
                 bottom: 0,
                 width: _inspectorWide,
-                child: Semantics(
-                  label: widget.semanticLabel,
-                  container: true,
-                  explicitChildNodes: true,
-                  child: Shortcuts(
-                    shortcuts: const {
-                      SingleActivator(LogicalKeyboardKey.escape):
-                          DismissIntent(),
-                    },
-                    child: Actions(
-                      actions: {
-                        DismissIntent: CallbackAction<DismissIntent>(
-                          onInvoke: (_) => widget.onOpenChanged?.call(false),
-                        ),
+                child: RawToasterKeepClear(
+                  edge: RawKeepClearEdge.end,
+                  child: Semantics(
+                    label: widget.semanticLabel,
+                    container: true,
+                    explicitChildNodes: true,
+                    child: Shortcuts(
+                      shortcuts: const {
+                        SingleActivator(LogicalKeyboardKey.escape):
+                            DismissIntent(),
                       },
-                      child: Stack(
-                        children: [
-                          PositionedDirectional(
-                            start: 0,
-                            top: -40,
-                            bottom: -40,
-                            end: -40,
-                            child: ColumnGlass(
-                              child: GlassPanel(
-                                thin: 1,
-                                child: Glass(
-                                  shape: const GlassShape.rounded(0),
-                                  brightness: widget.brightness,
+                      child: Actions(
+                        actions: {
+                          DismissIntent: CallbackAction<DismissIntent>(
+                            onInvoke: (_) => widget.onOpenChanged?.call(false),
+                          ),
+                        },
+                        child: Stack(
+                          children: [
+                            PositionedDirectional(
+                              start: 0,
+                              top: -40,
+                              bottom: -40,
+                              end: -40,
+                              child: ColumnGlass(
+                                child: GlassPanel(
+                                  thin: 1,
+                                  child: Glass(
+                                    shape: const GlassShape.rounded(0),
+                                    brightness: widget.brightness,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          Positioned.fill(
-                            child: TonesChange(
-                              brightness: widget.brightness,
-                              builder: (context, dark, strong) =>
-                                  _Shade(dark: dark, strong: strong),
-                            ),
-                          ),
-                          Positioned.fill(
-                            child: MediaQuery(
-                              data: media.copyWith(
-                                padding: media.padding.copyWith(
-                                  left: rtl ? media.padding.left : 0,
-                                  right: rtl ? 0 : media.padding.right,
-                                ),
-                              ),
-                              child: OnGlass(
-                                child: ColumnGround(
-                                  brightness: widget.brightness,
-                                  child: BesideGlass(child: widget.inspector),
-                                ),
+                            Positioned.fill(
+                              child: TonesChange(
+                                brightness: widget.brightness,
+                                builder: (context, dark, strong) =>
+                                    _Shade(dark: dark, strong: strong),
                               ),
                             ),
-                          ),
-                        ],
+                            Positioned.fill(
+                              child: MediaQuery(
+                                data: media.copyWith(
+                                  padding: media.padding.copyWith(
+                                    left: rtl ? media.padding.left : 0,
+                                    right: rtl ? 0 : media.padding.right,
+                                  ),
+                                ),
+                                child: OnGlass(
+                                  child: ColumnGround(
+                                    brightness: widget.brightness,
+                                    child: BesideGlass(child: widget.inspector),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

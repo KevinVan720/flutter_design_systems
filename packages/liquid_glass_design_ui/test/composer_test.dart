@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/composer.dart'
     show composerInBrowser;
+import 'package:liquid_glass_design_ui/src/fields.dart' show ComposerField;
 import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
@@ -580,4 +581,76 @@ void main() {
       }
     },
   );
+
+  // Its keys, its field and a photo in it, on a page that has its margin already.
+  for (final desk in [false, true]) {
+    testWidgets(
+      'with a margin of nothing it ends where its room does, ${desk ? 'on a Mac' : 'on a phone'}',
+      (t) async {
+        const room = Rect.fromLTWH(40, 200, 320, 300);
+        Future<void> lay({
+          EdgeInsetsGeometry? margin,
+          double keyboard = 0,
+          TextDirection way = TextDirection.ltr,
+        }) async {
+          final composer = GlassComposer(
+            margin: margin,
+            hintText: 'Message',
+            onSend: (_) {},
+            attachments: const [
+              GlassComposerAttachment(
+                semanticLabel: 'A photo',
+                child: SizedBox(width: 60, height: 40),
+              ),
+            ],
+          );
+          await t.pumpWidget(
+            stage(
+              overlaid(
+                Builder(
+                  builder: (context) => MediaQuery(
+                    data: MediaQuery.of(
+                      context,
+                    ).copyWith(viewInsets: EdgeInsets.only(bottom: keyboard)),
+                    child: Stack(
+                      children: [
+                        Positioned.fromRect(
+                          rect: room,
+                          child: Align(
+                            alignment: Alignment.bottomCenter,
+                            child: desk
+                                ? GlassSizes.desktop(child: composer)
+                                : GlassSizes.touch(child: composer),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              way: way,
+            ),
+          );
+          await t.pumpAndSettle();
+        }
+
+        Rect field() => t.getRect(find.byType(ComposerField));
+        await ready(t, size: desk ? mac : phone);
+        await lay();
+        expect(field().left, room.left + (desk ? 12 : 28));
+        for (final keyboard in [0.0, 300.0]) {
+          await lay(margin: EdgeInsets.zero, keyboard: keyboard);
+          expect(field().left, room.left);
+          expect(field().right, room.right);
+          expect(field().bottom, room.bottom);
+        }
+        await lay(
+          margin: const EdgeInsetsDirectional.only(start: 10),
+          way: TextDirection.rtl,
+        );
+        expect(field().left, room.left);
+        expect(field().right, room.right - 10);
+      },
+    );
+  }
 }

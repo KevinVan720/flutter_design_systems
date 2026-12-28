@@ -3082,7 +3082,28 @@ class _RenderPicture extends RenderShiftedBox {
 
   // The width of all of it, for a picture [picture] wide.
   double _wide(double picture) =>
-      (picture > _column ? _gap + picture : _column) + _gap;
+      (_taken(picture) > _column ? _gap + picture : _column) + _gap;
+
+  // How much of its width counts: the room a control such as a [GlassCheckCircle] keeps for a finger lies over the column's edges, so that
+  // the words after it begin where they do after a picture.
+  double _taken(double picture) {
+    RenderObject? node = child;
+    while (node != null) {
+      if (node is RenderTapTargetPadding) {
+        return picture <= node.minSize.width
+            ? math.min(picture, _column)
+            : picture;
+      }
+      RenderObject? next;
+      var count = 0;
+      node.visitChildren((child) {
+        next = child;
+        count++;
+      });
+      node = count == 1 ? next : null;
+    }
+    return picture;
+  }
 
   @override
   double computeMinIntrinsicWidth(double height) =>
@@ -3111,7 +3132,7 @@ class _RenderPicture extends RenderShiftedBox {
     final picture = child.size.width, wide = _wide(picture);
     size = constraints.constrain(Size(wide, child.size.height));
     _wordsAt.value = _before + wide;
-    final start = picture > _column ? _gap : (_column - picture) / 2;
+    final start = _taken(picture) > _column ? _gap : (_column - picture) / 2;
     (child.parentData! as BoxParentData).offset = Offset(
       _way == TextDirection.ltr ? start : size.width - start - picture,
       0,

@@ -7,6 +7,12 @@ It needs ui_core 3.18.
   grey they are white. Tell the page's colour with `GlassHost.color` or `GlassApp.color`, `Color(0xFF1E1E1E)` for a Mac's dark window.
 - **With a Mac's sizes a list's card is a form of the Mac's**: its rows are 38 points high, and a `GlassSwitch` in one is the small switch of a
   Mac's settings, 36 by 16. Lists in a column, sidebars and tables keep their rows of 32, and a switch outside a card its size.
+- **A toast is as wide as its words need and stands in the middle of the page**: up to its greatest width it stretched before, with a hole
+  between two short words and Undo, and beside a `GlassSplitView`'s sidebar or a `GlassInspector` it stood in the middle of the window.
+- **Words beside a `GlassCheckCircle` begin where they do beside a picture** in a `GlassListRow`, on an iPhone and an iPad: they stood 12
+  points further in, as the circle's room for a finger pushed them.
+- **`GlassComposer.margin` sets the room round the composer**: with `EdgeInsets.zero` on a page that has its margin already, the field begins
+  and ends where the messages do. Without it the composer keeps Messages' room from the sides of the screen, as before.
 - **Five examples in the API docs compile again**: `GlassTour`, `GlassStepProgress`, `GlassTimeline` and its entry, and `GlassRefreshControl`
   used names that are gone.
 - **A `GlassBoard`'s cards show on a grey page**: on a grouped list's grey they had the page's own colour on an iPhone and an iPad.
