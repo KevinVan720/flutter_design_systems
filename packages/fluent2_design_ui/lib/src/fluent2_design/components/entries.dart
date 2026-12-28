@@ -983,14 +983,21 @@ class Fluent2DateRangePicker extends StatelessWidget {
                         onPressed: h.previous,
                       ),
                     ),
-                  if (place == count - 1)
-                    first(
-                      Fluent2IconButton(
-                        const Fluent2Icon(Fluent2Icons.chevronRight),
-                        semanticLabel: RawWidgetsLocalizations.of(context)
-                            .nextMonthTooltip,
-                        size: Fluent2ButtonSize.small,
-                        onPressed: h.next,
+                  // A middle one keeps the room of one, so that the weeks stand level.
+                  if (place > 0 || count == 1)
+                    Visibility(
+                      visible: place == count - 1,
+                      maintainState: true,
+                      maintainAnimation: true,
+                      maintainSize: true,
+                      child: first(
+                        Fluent2IconButton(
+                          const Fluent2Icon(Fluent2Icons.chevronRight),
+                          semanticLabel: RawWidgetsLocalizations.of(context)
+                              .nextMonthTooltip,
+                          size: Fluent2ButtonSize.small,
+                          onPressed: h.next,
+                        ),
                       ),
                     ),
                 ],

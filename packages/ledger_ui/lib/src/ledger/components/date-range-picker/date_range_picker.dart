@@ -288,17 +288,24 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
                     onPressed: header.previous,
                   ),
                 ),
-              if (place == widget.months - 1)
-                IgnoreBaseline(
-                  child: LedgerIconButton.outlined(
-                    const LedgerRoleGlyph(
-                      RawGlyph.chevronEnd,
-                      LucideIcons.chevronRight,
+              // A middle one keeps the room of one, so that the weeks stand level.
+              if (place > 0 || widget.months == 1)
+                Visibility(
+                  visible: place == widget.months - 1,
+                  maintainState: true,
+                  maintainAnimation: true,
+                  maintainSize: true,
+                  child: IgnoreBaseline(
+                    child: LedgerIconButton.outlined(
+                      const LedgerRoleGlyph(
+                        RawGlyph.chevronEnd,
+                        LucideIcons.chevronRight,
+                      ),
+                      semanticLabel: words.nextMonthTooltip,
+                      size: LedgerIconButtonSize.small,
+                      tapAlignment: AlignmentDirectional.centerEnd,
+                      onPressed: header.next,
                     ),
-                    semanticLabel: words.nextMonthTooltip,
-                    size: LedgerIconButtonSize.small,
-                    tapAlignment: AlignmentDirectional.centerEnd,
-                    onPressed: header.next,
                   ),
                 ),
             ],

@@ -22,6 +22,7 @@ void main() {
       end: tested.value?.end,
       onChanged: (start, end) => tested.onChanged(RawDateRange(start!, end)),
       namedRanges: tested.namedRanges,
+      months: tested.months,
     ),
     field: (tested) => Builder(
       builder: (context) => ExpressiveTextButton(

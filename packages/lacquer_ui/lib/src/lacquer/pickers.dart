@@ -309,12 +309,19 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
                   ),
                 if (widget.months == 1)
                   const SizedBox(width: LacquerSpacing.tight),
-                if (place == widget.months - 1)
-                  LacquerIconButton(
-                    onPressed: header.next,
-                    semanticLabel: words.nextMonthTooltip,
-                    style: turnStyle,
-                    icon: lacquerGlyph(context, RawGlyph.chevronEnd),
+                // A middle one keeps the room of one, so that the weeks stand level.
+                if (place > 0 || widget.months == 1)
+                  Visibility(
+                    visible: place == widget.months - 1,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: LacquerIconButton(
+                      onPressed: header.next,
+                      semanticLabel: words.nextMonthTooltip,
+                      style: turnStyle,
+                      icon: lacquerGlyph(context, RawGlyph.chevronEnd),
+                    ),
                   ),
               ],
             ),

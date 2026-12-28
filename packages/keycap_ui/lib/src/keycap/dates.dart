@@ -111,8 +111,11 @@ Widget _header(
         // over the last. The others keep the room, so that each name is in
         // the middle, and it alone is the line that a list beside it stands on.
         IgnoreBaseline(
-          child: Visibility.maintain(
+          child: Visibility(
             visible: place == 0,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainSize: true,
             child: KeycapSmallKey(
               icon: keycapGlyph(context, RawGlyph.chevronStart),
               semanticLabel: RawWidgetsLocalizations.of(context)
@@ -130,8 +133,11 @@ Widget _header(
           ),
         ),
         IgnoreBaseline(
-          child: Visibility.maintain(
+          child: Visibility(
             visible: place == months - 1,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainSize: true,
             child: KeycapSmallKey(
               icon: keycapGlyph(context, RawGlyph.chevronEnd),
               semanticLabel: RawWidgetsLocalizations.of(context)

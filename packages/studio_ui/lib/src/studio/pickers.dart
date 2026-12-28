@@ -316,8 +316,11 @@ class _StudioCalendarState extends State<StudioCalendar> {
       String label,
       VoidCallback? onPressed, {
       required bool shown,
-    }) => Visibility.maintain(
+    }) => Visibility(
       visible: shown,
+      maintainState: true,
+      maintainAnimation: true,
+      maintainSize: true,
       child: StudioIconButton(
         icon: StudioGlyph(icon),
         tooltip: label,

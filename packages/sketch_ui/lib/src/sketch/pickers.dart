@@ -306,15 +306,22 @@ class _SketchCalendarState extends State<SketchCalendar> {
                       color: rest.iconColor,
                     ),
                   ),
-                if (place == widget.months - 1)
-                  SketchIconButton(
-                    onPressed: header.next,
-                    semanticLabel: words.nextMonthTooltip,
-                    icon: sketchGlyph(
-                      context,
-                      RawGlyph.chevronEnd,
-                      size: rest.iconSize,
-                      color: rest.iconColor,
+                // A middle one keeps the room of one, so that the weeks stand level.
+                if (place > 0 || widget.months == 1)
+                  Visibility(
+                    visible: place == widget.months - 1,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: SketchIconButton(
+                      onPressed: header.next,
+                      semanticLabel: words.nextMonthTooltip,
+                      icon: sketchGlyph(
+                        context,
+                        RawGlyph.chevronEnd,
+                        size: rest.iconSize,
+                        color: rest.iconColor,
+                      ),
                     ),
                   ),
               ],
@@ -512,17 +519,15 @@ Widget _calendarPanel(RawPopoverInfo info, Widget calendar) => Builder(
     below: info.side != RawPopoverSide.above,
     child: SketchPanel(
       style: RawStyleOf([SketchTheme.of(context).popoverStyle], const {}),
-      padding: const EdgeInsets.symmetric(
-        horizontal: SketchSpacing.medium,
-        vertical: SketchSpacing.tight,
-      ),
+      // The outline's room on its own: names in a row run on up to it.
+      padding: const EdgeInsets.all(SketchSpacing.tight),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: math.max(0, info.maxSize.height - 2 * SketchSpacing.tight),
         ),
         child: _DayScroll(
-          padding: const EdgeInsets.symmetric(
-            vertical: SketchSpacing.medium - SketchSpacing.tight,
+          padding: const EdgeInsets.all(
+            SketchSpacing.medium - SketchSpacing.tight,
           ),
           child: calendar,
         ),

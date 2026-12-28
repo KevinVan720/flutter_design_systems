@@ -346,11 +346,18 @@ class BacklitMonths extends StatelessWidget {
                     semanticLabel: words.previousMonthTooltip,
                     onPressed: header.previous,
                   ),
-                if (place >= months - 1)
-                  BacklitFieldButton(
-                    icon: const BacklitIcon(BacklitIcons.chevronEnd),
-                    semanticLabel: words.nextMonthTooltip,
-                    onPressed: header.next,
+                // A middle one keeps the room of one, so that the weeks stand level.
+                if (place > 0 || months == 1)
+                  Visibility(
+                    visible: place == months - 1,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: BacklitFieldButton(
+                      icon: const BacklitIcon(BacklitIcons.chevronEnd),
+                      semanticLabel: words.nextMonthTooltip,
+                      onPressed: header.next,
+                    ),
                   ),
               ],
             ),

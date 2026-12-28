@@ -349,20 +349,25 @@ class OneMonths extends StatelessWidget {
           final place = _placeOf(header.month);
           // Months side by side share one pair of arrows: back over the
           // first, on over the last.
-          final back = place > 0
-              ? null
-              : OneFieldButton(
-                  icon: const OneIcon(OneIcons.chevronStart),
-                  semanticLabel: words.previousMonthTooltip,
-                  onPressed: header.previous,
-                );
-          final on = place < months - 1
-              ? null
-              : OneFieldButton(
-                  icon: const OneIcon(OneIcons.chevronEnd),
-                  semanticLabel: words.nextMonthTooltip,
-                  onPressed: header.next,
-                );
+          final back = OneFieldButton(
+            icon: const OneIcon(OneIcons.chevronStart),
+            semanticLabel: words.previousMonthTooltip,
+            onPressed: header.previous,
+          );
+          final on = OneFieldButton(
+            icon: const OneIcon(OneIcons.chevronEnd),
+            semanticLabel: words.nextMonthTooltip,
+            onPressed: header.next,
+          );
+          // The others keep the room, so that a name in the middle is there
+          // and the weeks stand level.
+          Widget kept(Widget arrow, {required bool shown}) => Visibility(
+            visible: shown,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainSize: true,
+            child: arrow,
+          );
           final name = Text(
             cells ? header.label.toUpperCase() : header.label,
             textAlign: cells ? null : TextAlign.center,
@@ -377,7 +382,7 @@ class OneMonths extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(
               children: [
-                if (!cells) back ?? const SizedBox(width: 40),
+                if (!cells) kept(back, shown: place <= 0),
                 Expanded(
                   child: cells
                       ? Padding(
@@ -386,8 +391,9 @@ class OneMonths extends StatelessWidget {
                         )
                       : name,
                 ),
-                if (cells) ?back,
-                on ?? SizedBox(width: cells ? 0 : 40),
+                if (cells && place <= 0) back,
+                if (!cells || place > 0 || months == 1)
+                  kept(on, shown: place >= months - 1),
               ],
             ),
           );

@@ -306,15 +306,22 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
                       color: rest.iconColor,
                     ),
                   ),
-                if (place == widget.months - 1)
-                  CarbonIconButton(
-                    onPressed: header.next,
-                    semanticLabel: words.nextMonthTooltip,
-                    icon: carbonGlyph(
-                      context,
-                      RawGlyph.chevronEnd,
-                      size: rest.iconSize,
-                      color: rest.iconColor,
+                // A middle one keeps the room of one, so that the weeks stand level.
+                if (place > 0 || widget.months == 1)
+                  Visibility(
+                    visible: place == widget.months - 1,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: CarbonIconButton(
+                      onPressed: header.next,
+                      semanticLabel: words.nextMonthTooltip,
+                      icon: carbonGlyph(
+                        context,
+                        RawGlyph.chevronEnd,
+                        size: rest.iconSize,
+                        color: rest.iconColor,
+                      ),
                     ),
                   ),
               ],

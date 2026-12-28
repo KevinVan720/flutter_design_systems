@@ -34,6 +34,7 @@ class _CalendarState extends State<_Calendar> {
       if (range.isComplete) widget.tested.onChanged(range);
     },
     namedRanges: widget.tested.namedRanges,
+    months: widget.tested.months,
   );
 }
 

@@ -376,11 +376,18 @@ class NothingMonths extends StatelessWidget {
                         onPressed: header.previous,
                       ),
                     const Spacer(),
-                    if (place >= months - 1)
-                      NothingFieldButton(
-                        icon: const NothingIcon(NothingIcons.chevronEnd),
-                        semanticLabel: words.nextMonthTooltip,
-                        onPressed: header.next,
+                    // A middle one keeps the room of one, so that the weeks stand level.
+                    if (place > 0 || months == 1)
+                      Visibility(
+                        visible: place == months - 1,
+                        maintainState: true,
+                        maintainAnimation: true,
+                        maintainSize: true,
+                        child: NothingFieldButton(
+                          icon: const NothingIcon(NothingIcons.chevronEnd),
+                          semanticLabel: words.nextMonthTooltip,
+                          onPressed: header.next,
+                        ),
                       ),
                   ],
                 ),

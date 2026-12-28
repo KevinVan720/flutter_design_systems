@@ -33,6 +33,7 @@ class _CalendarState extends State<_Calendar> {
     controller: _controller,
     onChanged: (_) => widget.tested.onChanged(_controller.selectedRange!),
     namedRanges: widget.tested.namedRanges,
+    months: widget.tested.months,
   );
 }
 

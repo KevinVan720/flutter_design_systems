@@ -355,13 +355,22 @@ class _GlossCalendarState extends State<GlossCalendar> {
                   ),
                 if (widget.months == 1)
                   const SizedBox(width: GlossSpacing.small),
-                if (place == widget.months - 1)
-                  GlossIconButton(
-                    onPressed: header.next,
-                    tooltip: words.nextMonthTooltip,
-                    style: turnStyle,
-                    icon: GlossRoleIcon(
-                      rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+                // A middle one keeps the room of one, so that the weeks stand level.
+                if (place > 0 || widget.months == 1)
+                  Visibility(
+                    visible: place == widget.months - 1,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: GlossIconButton(
+                      onPressed: header.next,
+                      tooltip: words.nextMonthTooltip,
+                      style: turnStyle,
+                      icon: GlossRoleIcon(
+                        rtl
+                            ? LucideIcons.chevronLeft
+                            : LucideIcons.chevronRight,
+                      ),
                     ),
                   ),
               ],

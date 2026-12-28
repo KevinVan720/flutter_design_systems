@@ -176,8 +176,11 @@ Widget _header(
         // Months side by side share a pair of keys: back over the first, on
         // over the last. The others keep the room, so that each name is in
         // the middle.
-        Visibility.maintain(
+        Visibility(
           visible: place == 0,
+          maintainState: true,
+          maintainAnimation: true,
+          maintainSize: true,
           child: _SmallKey(
             style: style,
             semanticLabel: words.previousMonthTooltip,
@@ -192,8 +195,11 @@ Widget _header(
             style: theme.textTheme.label.copyWith(color: theme.colors.text),
           ),
         ),
-        Visibility.maintain(
+        Visibility(
           visible: place == months - 1,
+          maintainState: true,
+          maintainAnimation: true,
+          maintainSize: true,
           child: _SmallKey(
             style: style,
             semanticLabel: words.nextMonthTooltip,

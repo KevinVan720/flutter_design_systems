@@ -34,6 +34,7 @@ class _PickerState extends State<_Picker> {
       if (range?.end != null) widget.tested.onChanged(range!);
     },
     namedRanges: widget.tested.namedRanges,
+    months: widget.tested.months > 1 ? widget.tested.months : null,
   );
 }
 

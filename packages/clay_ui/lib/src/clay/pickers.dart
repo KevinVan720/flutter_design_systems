@@ -350,12 +350,19 @@ class _ClayCalendarState extends State<ClayCalendar> {
                   ),
                 if (widget.months == 1)
                   const SizedBox(width: ClaySpacing.small),
-                if (place == widget.months - 1)
-                  ClayIconButton(
-                    onPressed: header.next,
-                    tooltip: words.nextMonthTooltip,
-                    style: turnStyle,
-                    icon: clayGlyph(context, RawGlyph.chevronEnd),
+                // A middle one keeps the room of one, so that the weeks stand level.
+                if (place > 0 || widget.months == 1)
+                  Visibility(
+                    visible: place == widget.months - 1,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: ClayIconButton(
+                      onPressed: header.next,
+                      tooltip: words.nextMonthTooltip,
+                      style: turnStyle,
+                      icon: clayGlyph(context, RawGlyph.chevronEnd),
+                    ),
                   ),
               ],
             ),

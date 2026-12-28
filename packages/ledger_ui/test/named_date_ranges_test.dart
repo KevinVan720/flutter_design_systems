@@ -19,6 +19,7 @@ void main() => testNamedDateRanges(
       if (range.isComplete) tested.onChanged(range);
     },
     namedRanges: tested.namedRanges,
+    months: tested.months,
   ),
   field: (tested) => LedgerDateRangeField(
     labelText: 'Period',
