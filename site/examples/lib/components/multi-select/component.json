@@ -5,6 +5,11 @@
   "opens": "click",
   "openText": "h",
   "previewHeight": 300,
+  "lookPreviewHeights": {
+    "terminal": {
+      "phonePreviewHeight": 325
+    }
+  },
   "examples": {
     "tag-draft": "Tag a draft"
   }
