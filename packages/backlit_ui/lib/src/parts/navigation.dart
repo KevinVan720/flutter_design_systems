@@ -515,12 +515,14 @@ class _Place extends StatelessWidget {
     final ink = part.ink(open || part.isOver ? c.ink : c.inkMuted);
     final wide = mode == RawNavigationMode.sidebar;
     final bar = mode == RawNavigationMode.bar;
+    // A row of a side list lights under a mouse, as every row does.
+    final faced = wide ? part : BacklitPart(context, layers, part.still);
     return BacklitPressable(
       child: BacklitSurface(
-        states: part.states,
+        states: faced.states,
         effects: part.effects,
         face: backlitPlaceFace(
-          part,
+          faced,
           open: open,
           radius: wide ? 22 : (bar ? 28 : 24),
           lamp: bar

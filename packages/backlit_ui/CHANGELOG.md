@@ -1,4 +1,4 @@
-## 0.2.1
+## 0.3.0
 
 - `BacklitSlider.semanticFormatterCallback`: what a screen reader says for a value. It heard “38%” of a week's 20 hours.
 - A screen reader hears the name of any control once where its `BacklitTooltip` says the same, not only an icon
@@ -10,6 +10,8 @@
   once.
 - `BacklitMenu.align` and `BacklitPopover.align`: at the end of a page they can
   end where their button does. They always began with it, and ran on past the page's edge.
+- Under a mouse a tab of a `BacklitTabBar`, a segment of a `BacklitSegmentedButton` and a place of a
+  `BacklitNavigationBar` or a `BacklitNavigationRail` shows its name in full ink, and no panel comes under it.
 
 ## 0.2.0
 
