@@ -327,7 +327,11 @@ class CivicTable<R> extends StatelessWidget {
         ),
         headerBuilder: (context, column, sort, states) {
           if (!column.sortable) {
-            return Text(column.label, style: names);
+            return Text(
+              column.label,
+              style: names,
+              textAlign: column.numeric ? TextAlign.end : null,
+            );
           }
           final focused = states.contains(WidgetState.focused);
           return CivicSpringValue(
@@ -382,7 +386,10 @@ class CivicTable<R> extends StatelessWidget {
                               focus,
                             ),
                           ),
-                          child: Text(column.label),
+                          child: Text(
+                            column.label,
+                            textAlign: column.numeric ? TextAlign.end : null,
+                          ),
                         ),
                         CivicGlyph(
                           switch (sort) {

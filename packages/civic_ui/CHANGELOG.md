@@ -24,6 +24,8 @@
   action.
 - Under a mouse a tab of a `CivicTabBar`, a choice of a `CivicSegmentedControl` and a place of a `CivicNavigationBar`
   take no grey ground. A press shows as before.
+- The name of a `CivicTable`'s column of figures that takes two lines ends on the figures' edge. Its lines began in
+  the middle of the column.
 
 ## 5.6.0
 
