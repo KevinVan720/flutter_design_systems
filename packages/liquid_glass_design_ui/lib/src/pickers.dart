@@ -15,7 +15,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'built_in_words.dart';
+import 'check_mark.dart';
+import 'chip.dart' show GlassChip;
 import 'dim.dart' show Tinted;
+import 'faint.dart';
 import 'glass.dart';
 import 'grip.dart';
 import 'laws.dart' show GlassKind;
@@ -40,8 +43,8 @@ import 'time_field.dart';
 import 'tone.dart';
 import 'tones.dart';
 
-// A stretch of days, as GlassCalendar.range takes it.
-export 'package:ui_core/ui_core.dart' show RawDateRange;
+// A stretch of days, as GlassCalendar.range takes it, and one with a name.
+export 'package:ui_core/ui_core.dart' show RawDateRange, RawNamedDateRange;
 
 // Apple's date pickers and wheels, as iOS 27 draws SwiftUI's DatePicker (.graphical and .wheel) and Picker (.wheel); every number
 // is measured on Apple's.
@@ -209,6 +212,7 @@ class GlassCalendar extends StatefulWidget {
   }) : _popover = false,
        _isRange = false,
        range = null,
+       namedRanges = const [],
        onRangeChanged = null;
 
   /// Creates a calendar to choose a stretch of days in: the first tap its first day, the next its last (or, before the first, a new first
@@ -222,6 +226,22 @@ class GlassCalendar extends StatefulWidget {
   ///   lastDate: today.add(const Duration(days: 365)),
   /// )
   /// ```
+  ///
+  /// With [namedRanges] a whole stretch is one tap away:
+  ///
+  /// ```dart
+  /// GlassCalendar.range(
+  ///   range: period,
+  ///   onRangeChanged: (next) => setState(() => period = next),
+  ///   firstDate: DateTime(2020),
+  ///   lastDate: today,
+  ///   namedRanges: [
+  ///     const RawNamedDateRange.today('Today'),
+  ///     RawNamedDateRange.lastDays(7, 'Last 7 days'),
+  ///     const RawNamedDateRange.thisMonth('This month'),
+  ///   ],
+  /// )
+  /// ```
   GlassCalendar.range({
     super.key,
     required this.range,
@@ -230,6 +250,7 @@ class GlassCalendar extends StatefulWidget {
     required this.lastDate,
     this.currentDate,
     this.selectable,
+    this.namedRanges = const [],
     this.brightness,
   }) : value = range?.start ?? firstDate,
        onChanged = onRangeChanged == null ? null : _ignore,
@@ -253,6 +274,7 @@ class GlassCalendar extends StatefulWidget {
   }) : _popover = true,
        _isRange = false,
        range = null,
+       namedRanges = const [],
        onRangeChanged = null,
        showTime = false,
        timeLabel = null,
@@ -268,6 +290,11 @@ class GlassCalendar extends StatefulWidget {
 
   /// Called with the stretch a tap or a key made ([GlassCalendar.range]): a first day alone, then the whole; null: it can't be used.
   final ValueChanged<RawDateRange>? onRangeChanged;
+
+  /// Stretches to choose by their names ([GlassCalendar.range]), such as "Last 7 days": a tap chooses both ends, and the one with the days
+  /// chosen is marked. Where there is room they stand under each other beside the days, elsewhere, as on a phone, in a row over them that
+  /// scrolls. None by default.
+  final List<RawNamedDateRange> namedRanges;
 
   final bool _isRange;
   bool get _ranged => _isRange;
@@ -580,6 +607,7 @@ class _GlassCalendarState extends State<GlassCalendar>
 
   @override
   Widget build(BuildContext context) {
+    if (widget.namedRanges.isNotEmpty) return _named(context);
     if (!widget.showTime) return _month(context);
     final body = MediaQuery.textScalerOf(context).scale(Sizes.of(context).body),
         v = widget.value,
@@ -636,6 +664,148 @@ class _GlassCalendarState extends State<GlassCalendar>
       ],
     );
   }
+
+  // The stretches with a name beside the month, or over it: both ours. The names have the size of the month's, the first of them on its line.
+  Widget _named(BuildContext context) {
+    final desk = GlassSizes.isDesktopOf(context),
+        by = desk ? Sizes.desktop.body / Sizes.touch.body : 1.0,
+        body = MediaQuery.textScalerOf(context).scale(17);
+    final size = _style(_headline, body) * by,
+        line = _byNumber(_titleMid, _style(_title3, body)) * by,
+        high = math.max(desk ? 24.0 : 44.0, 1.3 * size + 4);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final style = DefaultTextStyle.of(context).style
+            .merge(_words(size, const Color(0xFF000000)));
+        var widest = 0.0;
+        for (final range in widget.namedRanges) {
+          widest = math.max(
+            widest,
+            _width(
+              range.label,
+              style,
+              Directionality.of(context),
+              TextScaler.noScaling,
+            ),
+          );
+        }
+        // Room for the words, the check after them, and 10 at each side.
+        final wide = widest.ceilToDouble() + 1.4 * size + 20,
+            gap = desk ? 12.0 : 16.0;
+        final beside = box.maxWidth >= wide + gap + 320 * by;
+        final names = RawNamedDateRanges(
+          controller: _days,
+          ranges: widget.namedRanges,
+          onChanged: (range) => widget.onRangeChanged?.call(range),
+          direction: beside ? Axis.vertical : Axis.horizontal,
+          spacing: beside ? 0 : 8,
+          rangeBuilder: (context, range) => beside
+              ? _name(context, range, size: size, high: high)
+              : GlassChip(
+                  label: Text(range.label),
+                  selected: range.selected,
+                  onSelected: switch (range.onPressed) {
+                    null => null,
+                    final choose => (_) => choose(),
+                  },
+                  focusNode: range.focusNode,
+                  brightness: widget.brightness,
+                ),
+        );
+        if (!beside) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: desk ? 4 : 8,
+            children: [names, _month(context)],
+          );
+        }
+        final over = line - high / 2;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.only(top: math.max(0, over)),
+              child: SizedBox(width: wide, child: names),
+            ),
+            SizedBox(width: gap),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(top: math.max(0, -over)),
+                child: _month(context),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // One of them beside the month: its name, and a check after it while it is the one chosen.
+  Widget _name(
+    BuildContext context,
+    RawNamedDateRangeDetails range, {
+    required double size,
+    required double high,
+  }) => TonesChange(
+    brightness: widget.brightness,
+    builder: (context, dark, strong) {
+      final shape = GlassShape.rounded(high < 40 ? 6 : 12);
+      return RawButton(
+        focusNode: range.focusNode,
+        onPressed: range.onPressed,
+        selected: range.selected,
+        semanticSelected: range.selected,
+        builder: (context, states, _) => Faint(
+          off: range.onPressed == null,
+          child: Ring(
+            shown: states.contains(WidgetState.focused),
+            shape: shape,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(high < 40 ? 6 : 12),
+                ),
+                color: states.contains(WidgetState.pressed)
+                    ? _band.at(dark, strong)
+                    : null,
+              ),
+              child: SizedBox(
+                height: high,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          range.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textScaler: TextScaler.noScaling,
+                          style: _words(
+                            size,
+                            pageInk(context).at(dark, strong),
+                          ),
+                        ),
+                      ),
+                      if (range.selected)
+                        CustomPaint(
+                          size: Size.square(.843 * size),
+                          painter: CheckMarkPainter(
+                            controlTone(context, dark, strong, Tinted.words),
+                            size,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
 
   Widget _month(BuildContext context) =>
       MacScaled(child: Builder(builder: _monthIn));

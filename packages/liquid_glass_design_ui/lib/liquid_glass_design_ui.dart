@@ -189,7 +189,8 @@ export 'src/pickers.dart'
         GlassDateWheelMode,
         GlassEyedropper,
         GlassPicker,
-        RawDateRange;
+        RawDateRange,
+        RawNamedDateRange;
 export 'src/pages.dart' show GlassPage;
 export 'src/parts_meter.dart' show GlassMeterLegend;
 export 'src/popover.dart'
