@@ -19,6 +19,7 @@ class WeTab {
     required this.label,
     this.icon,
     this.badge,
+    this.badgeLabel,
     this.enabled = true,
   });
 
@@ -30,6 +31,10 @@ class WeTab {
 
   /// A short count or word after them.
   final String? badge;
+
+  /// What a screen reader says for [badge], such as "2 unread"; the badge itself
+  /// when null.
+  final String? badgeLabel;
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -98,6 +103,8 @@ class WeTabBar extends StatelessWidget {
             tab: tab,
             chosen: i == selectedIndex,
             enabled: change != null && tab.enabled,
+            // Tabs that share the width need no room of their own.
+            room: expand ? 4 : 16,
             layers: layers,
           ),
       ],
@@ -243,12 +250,14 @@ class _Tab extends StatelessWidget {
     required this.tab,
     required this.chosen,
     required this.enabled,
+    required this.room,
     required this.layers,
   });
 
   final int index;
   final WeTab tab;
   final bool chosen, enabled;
+  final double room;
   final List<WeStyle?> layers;
 
   @override
@@ -276,7 +285,7 @@ class _Tab extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 56),
             child: Padding(
               padding: part.padding(
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                EdgeInsets.symmetric(horizontal: room, vertical: 8),
               ),
               child: Center(
                 widthFactor: 1,
@@ -296,6 +305,7 @@ class _Tab extends StatelessWidget {
                         const SizedBox(width: 6),
                         Text(
                           badge,
+                          semanticsLabel: tab.badgeLabel,
                           style: part.type.secondary.copyWith(
                             color: part.isDisabled ? c.inkOff : null,
                             fontFeatures: const [FontFeature.tabularFigures()],

@@ -49,6 +49,26 @@ void main() {
     });
   }
 
+  testWidgets('tabs that share a narrow window have it all for their words', (
+    tester,
+  ) async {
+    const names = ['Overview', 'Hours', 'Tasks', 'Files'];
+    window(tester, const Size(320, 844));
+    await tester.pumpWidget(
+      WeApp(
+        home: Center(
+          child: WeTabBar(
+            tabs: [for (final name in names) WeTab(label: name)],
+            selectedIndex: 0,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(tester.getRect(find.text(names.first)).left, greaterThan(0));
+    expect(tester.getRect(find.text(names.last)).right, lessThan(320));
+  });
+
   testWidgets('a button at the end of one line stands in its middle', (
     tester,
   ) async {

@@ -236,7 +236,11 @@ class _WeTagInputState<T extends Object> extends State<WeTagInput<T>> {
                     padding: EdgeInsets.symmetric(vertical: touch ? 8 : 0),
                     child: tag,
                   ),
-                IntrinsicWidth(child: field),
+                // Alone it has the whole line for its hint.
+                SizedBox(
+                  width: widget.values.isEmpty ? double.infinity : null,
+                  child: IntrinsicWidth(child: field),
+                ),
               ],
             ),
           ),

@@ -32,6 +32,7 @@ class WeDestination {
     this.selectedIcon,
     required this.label,
     this.badge,
+    this.badgeLabel,
   });
 
   /// Its icon, an outlined one.
@@ -45,6 +46,10 @@ class WeDestination {
 
   /// A short count on the icon, white on red; an empty string for a dot.
   final String? badge;
+
+  /// What a screen reader says for [badge], such as "3 questions"; a count
+  /// itself when null.
+  final String? badgeLabel;
 }
 
 /// An app's places round its pages: a bar of icons and names from edge to edge
@@ -175,7 +180,7 @@ class WeScaffold extends StatelessWidget {
     final layers = [style, WeTheme.of(context).navigationStyle];
     final places = [
       for (final d in destinations)
-        RawNavigationDestination(label: d.label, icon: d.icon),
+        RawNavigationDestination(label: _spoken(d), icon: d.icon),
     ];
     final cursor = WePart.cursor(layers);
     Widget place(
@@ -332,12 +337,11 @@ class _Side extends StatelessWidget {
           SafeArea(
             left: false,
             right: false,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(end: weLine),
-              child: SizedBox(
-                width: extended ? 240 + 80 * larger : 60 + 30 * larger,
-                child: content,
-              ),
+            // The line at its end is within its width, so that the page beside
+            // it begins on a whole pixel.
+            child: SizedBox(
+              width: extended ? 240 + 80 * larger : 60 + 30 * larger,
+              child: content,
             ),
           ),
           const PositionedDirectional(
@@ -401,10 +405,13 @@ List<Widget> _places(
     ),
 ];
 
-String _spoken(WeDestination destination) =>
-    destination.badge == null || destination.badge!.isEmpty
-    ? destination.label
-    : '${destination.label}, ${destination.badge}';
+String _spoken(WeDestination destination) {
+  final badge = destination.badge;
+  final said = badge == null ? null : destination.badgeLabel ?? badge;
+  return said == null || said.isEmpty
+      ? destination.label
+      : '${destination.label}, $said';
+}
 
 /// An app's places from edge to edge at a phone's foot: an icon and a name each,
 /// green for the open one.

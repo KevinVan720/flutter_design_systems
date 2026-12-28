@@ -102,6 +102,47 @@ void main() {
     expect(figure.width, lessThan(40));
   }, variant: platforms);
 
+  testWidgets('without tags the hint has the whole line', (tester) async {
+    await _show(
+      tester,
+      WeTagInput<String>(
+        labelText: 'Labels',
+        hintText: 'Research, field work, print',
+        values: const [],
+        onChanged: (_) {},
+      ),
+    );
+    expect(
+      tester.getSize(find.byType(EditableText)).width,
+      greaterThan(390 - 2 * _side - 105 - 40),
+    );
+  }, variant: platforms);
+
+  testWidgets('the grips of a list end on the line of its other signs', (
+    tester,
+  ) async {
+    await _show(
+      tester,
+      WeReorderableList<String>(
+        items: const ['One', 'Two'],
+        labelOf: (item) => item,
+        onReorder: (_, _) {},
+      ),
+    );
+    final grip = tester.getRect(
+      find
+          .byWidgetPredicate(
+            (widget) => widget is WeIcon && widget.icon == WeIcons.dragHandle,
+          )
+          .first,
+    );
+    // The icon is drawn five of twenty-four in.
+    expect(
+      grip.right - grip.width * 5 / 24,
+      moreOrLessEquals(390 - _side, epsilon: 0.5),
+    );
+  }, variant: platforms);
+
   testWidgets('tags take no line for writing until it is written in', (
     tester,
   ) async {
