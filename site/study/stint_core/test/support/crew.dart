@@ -116,10 +116,17 @@ void checkCrew({
         ))
           line.name,
       };
-      expect(lines, isNotEmpty, reason: page);
-      for (final element in names.evaluate()) {
+      // A look with rows of its own for them: every word on the page.
+      final own = lines.isEmpty;
+      final said = own
+          ? find.byWidgetPredicate(
+              (widget) => widget is Text && widget.data != null,
+            )
+          : names;
+      expect(said, findsWidgets, reason: page);
+      for (final element in said.evaluate()) {
         final name = (element.widget as Text).data!;
-        if (!lines.contains(name)) continue;
+        if (!own && !lines.contains(name)) continue;
         final words = tester.renderObject<RenderParagraph>(
           find.descendant(
             of: find.byElementPredicate((e) => e == element),
