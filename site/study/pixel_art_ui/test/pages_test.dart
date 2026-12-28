@@ -28,4 +28,8 @@ void main() => checkPages(
     '("Tue, ': 'read with the light at the head of a window',
     '("Quill"), ': 'the notice lies over that row',
   },
+  columnsUnless: const {
+    'the talk under "Quill"': 'the head begins with a portrait, not a word',
+    'the talk under "Tally"': 'the head begins with a portrait, not a word',
+  },
 );

@@ -147,7 +147,7 @@ class _TalkFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.px.colors, grid = context.grid;
-    final inset = _Page.marginsOf(context);
+    final inset = _Sides.of(context);
     return LayoutBuilder(
       builder: (context, box) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -237,7 +237,8 @@ class _SearchLine extends StatelessWidget {
       onPressed: context.game.openSearch,
       label: w.searchOrAsk,
       child: PixelPaint(
-        minSize: const (0, 18),
+        // As high as the search of a page.
+        minSize: const (0, 20),
         painter: (canvas) => canvas.well(colors: c, effects: t.relief),
         child: Padding(
           padding: EdgeInsets.symmetric(

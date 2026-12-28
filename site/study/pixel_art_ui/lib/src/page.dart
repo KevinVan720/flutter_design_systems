@@ -59,6 +59,8 @@ class _Page extends StatelessWidget {
         right: inset.right + grid.art(grid.floor((box.maxWidth - most) / 2)),
       );
       final sides = box.maxWidth > most ? room : inset;
+      // The same for each view of a page: what stands over them keeps its place.
+      final bodyTop = grid.art(3);
       // Enlarged, what can be done stands under the name.
       final under =
           acts.isNotEmpty &&
@@ -135,15 +137,15 @@ class _Page extends StatelessWidget {
               child: scroll
                   ? SingleChildScrollView(
                       child: StintRoom(
-                        padding: sides.copyWith(top: grid.art(3)),
+                        padding: sides.copyWith(top: bodyTop),
                         child: body,
                       ),
                     )
                   : bleeds
-                  ? body
+                  ? _Sides(sides, child: body)
                   : Padding(
-                      padding: sides.copyWith(top: grid.art(2), bottom: 0),
-                      child: body,
+                      padding: sides.copyWith(top: bodyTop, bottom: 0),
+                      child: _Sides(EdgeInsets.zero, child: body),
                     ),
             ),
           ),
@@ -196,6 +198,20 @@ class _Page extends StatelessWidget {
       );
     },
   );
+}
+
+/// What a page leaves free beside its body, for a talk that scrolls over all of it.
+class _Sides extends InheritedWidget {
+  const _Sides(this.sides, {required super.child});
+
+  final EdgeInsets sides;
+
+  static EdgeInsets of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Sides>()?.sides ??
+      _Page.marginsOf(context);
+
+  @override
+  bool updateShouldNotify(_Sides old) => sides != old.sides;
 }
 
 /// A [page], and what it is about on a sheet of its own at the window's end, as a

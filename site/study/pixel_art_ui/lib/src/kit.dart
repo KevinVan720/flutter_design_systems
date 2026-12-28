@@ -504,8 +504,18 @@ class _PixelKit extends StudioKit {
     bool small = false,
     bool wide = false,
   }) {
-    // The words say it.
-    final icon = sign == null ? null : ExcludeSemantics(child: sign);
+    // The words say it. It is a pixel higher than they are, and a key with one no
+    // higher than a key without.
+    final icon = sign == null
+        ? null
+        : ExcludeSemantics(
+            child: Align(
+              alignment: Alignment.topCenter,
+              widthFactor: 1,
+              heightFactor: 11 / 12,
+              child: sign,
+            ),
+          );
     return switch (act) {
       StudioAct.main => PixelButton.primary(
         icon: icon,
@@ -967,6 +977,8 @@ class _PixelKit extends StudioKit {
   }) => PixelPopover(
     semanticLabel: label,
     width: 220,
+    // Its button stands at the end of the page.
+    align: RawPopoverAlign.end,
     builder: (context, anchor) =>
         this.button(context, button, anchor.toggle, sign: this.sign(sign)),
     content: (context, close) => _On.bare(child: Builder(builder: builder)),
@@ -985,7 +997,7 @@ class _PixelKit extends StudioKit {
 
   @override
   EdgeInsets talkPadding(BuildContext context, {required bool beside}) =>
-      margins(context).copyWith(top: grid.art(8), bottom: grid.art(10));
+      _Sides.of(context).copyWith(top: grid.art(8), bottom: grid.art(10));
 
   @override
   Widget formOverField(
@@ -994,7 +1006,8 @@ class _PixelKit extends StudioKit {
     required Widget field,
   }) => _TalkFrame(
     talk: SingleChildScrollView(
-      padding: margins(context).copyWith(top: grid.art(6), bottom: grid.art(8)),
+      padding: _Sides.of(context)
+          .copyWith(top: grid.art(6), bottom: grid.art(8)),
       child: form,
     ),
     field: field,
@@ -1497,6 +1510,8 @@ class _PixelKit extends StudioKit {
       label: label,
       menu: (context, builder) => PixelMenu(
         semanticLabel: label,
+        // What opens one stands at the end of its line.
+        align: RawPopoverAlign.end,
         entries: [
           for (final choice in choices)
             RawMenuEntry(
