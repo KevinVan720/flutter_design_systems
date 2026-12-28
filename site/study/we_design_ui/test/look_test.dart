@@ -2,12 +2,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_we_design/design/theme.dart';
-import 'package:stint_we_design/fonts.dart';
 import 'package:stint_we_design/stint_we_design.dart';
 import 'package:we_design_ui/we_design_ui.dart';
 
 import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
+import 'fonts.dart';
 
 // What is WeUI's own on the pages: white cells from edge to edge, the green
 // button at the foot under the thumb, a list beside what is open on a wider
@@ -17,7 +17,7 @@ void main() {
   final studio = StudioTester(
     (launch, repository) =>
         StintWeDesign(launch: launch, repository: repository),
-    loadFonts: loadWeDesignSiteFonts,
+    loadFonts: loadTestFonts,
   );
   checkEnds(studio);
 

@@ -1182,6 +1182,7 @@ class _WeKit extends StudioKit {
   }) => WePopover(
     semanticLabel: label,
     width: 440,
+    alignEnd: true,
     builder: (context, anchor) =>
         this.button(context, button, anchor.toggle, sign: this.sign(sign)),
     content: (context, _) =>
@@ -1796,11 +1797,13 @@ class _WeKit extends StudioKit {
       );
       return chosen;
     }
+    final atEnd = standsAtEnd(anchor);
     await openAt(
       anchor,
       label: label,
       menu: (context, builder) => WeMenu(
         semanticLabel: label,
+        alignEnd: atEnd,
         entries: [
           for (final choice in choices)
             WeMenuEntry(
