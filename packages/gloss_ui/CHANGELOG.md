@@ -9,6 +9,7 @@
 
 - `GlossThemeData.from` colours the wells, cards, menus and dialogs with your `finish` too, as light as they were. They
   stayed a cool grey on a page of another colour. A chosen row is lit in your `gel`; it was always jade.
+- A `GlossSegmentedButton` is as wide as the words it shows need. A longer `semanticLabel` made it wider.
 - A toast's action has the size of its words, and a toast may be 480 wide.
 - The names and amounts under a `GlossMeter.parts` begin and end with its bar. They stood 8 px further in.
 - A column's name on a `GlossBoard` stands over the words of its cards. It stood 4 px before them.
