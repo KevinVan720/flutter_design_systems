@@ -29,6 +29,8 @@
   once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action.
+- The names of a `SketchNavigationBar`, a `SketchNavigationRail` and a `SketchScaffold`'s places are one size. Where one
+  was too long for its place, it alone was set smaller.
 - On the web a page scrolls with less work: the graphics card draws the pencil's lines, its hatching and the paper
   inside them. The browser drew each anew for every place it scrolled to.
 
