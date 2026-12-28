@@ -379,8 +379,12 @@ bool _onBoard(Element element) {
   return from == null ? null : (from, to!);
 }
 
-// A teammate's initials in their picture, and a count or a time.
-final _initials = RegExp(r'^\p{Lu}{1,2}$', unicode: true);
+// A teammate's initials in their picture, which a look may letter as [MR] or Qu,
+// a file's kind in its mark, and a count or a time.
+final _initials = RegExp(
+  r'^(\p{Lu}{1,2}|\[\p{Lu}{1,2}\]|\p{Lu}\p{Ll}|[A-Z]{3,4})$',
+  unicode: true,
+);
 final _figure = RegExp(r'^[\d\s.,:/+%hm–-]+$');
 final _searches = RegExp(r'^(Search\b|Find a task)');
 // What a look's parts to press are called.
@@ -735,7 +739,8 @@ Iterable<String> _heights(DrawnPage page) sync* {
           (over) =>
               over.floats && !key.floats && over.box.contains(key.box.center),
         ))
-          (key, height),
+          // An edge found in the picture is a pixel to either side of its own.
+          (key, (height - key.box.height).abs() <= 1 ? key.box.height : height),
   ];
   for (final (i, (a, high)) in faced.indexed) {
     for (final (b, other) in faced.skip(i + 1)) {

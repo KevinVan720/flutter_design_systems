@@ -84,6 +84,9 @@ Element? _round(List<Element> elements) {
       .firstOrNull;
 }
 
+Rect _whole(Iterable<Rect> places) =>
+    places.reduce((a, b) => a.expandToInclude(b));
+
 double _apart(Rect a, Rect b) => [
   (a.left - b.left).abs(),
   (a.top - b.top).abs(),
@@ -116,12 +119,16 @@ void checkSwitches(
         '${width.round()}', (tester) async {
       await mouseOn(tester, width);
       final faults = <String>{};
-      for (final (page, query, views) in [
+      for (final (page, query, all) in [
         ('Tasks', 'tasks', [w.arrangementName(Arrangement.board), w.list]),
         ('Projects', 'projects', [w.projects, w.team]),
         ('Time', 'time', [w.timesheet, w.report]),
         ('a chat', 'chat&id=noor', [w.chat, w.aboutIt]),
-        ('a project', 'project&id=guide', [w.talk, w.tasks, w.files]),
+        (
+          'a project',
+          'project&id=guide',
+          [w.talk, w.tasks, w.files, w.aboutIt],
+        ),
       ]) {
         await studio.open(tester, 'page=$query', width: width, height: height);
         final body = find.byWidgetPredicate(
@@ -140,33 +147,39 @@ void checkSwitches(
           ]..sort((a, b) => placeOf(a).top.compareTo(placeOf(b).top));
         }
 
+        final views = [
+          for (final name in all)
+            if (keysOf(name).isNotEmpty) name,
+        ];
         // So has a bar of places over the page: the switch has all of them on one
         // line.
-        SemanticsNode? key(String name) {
-          final others = [for (final name in views) keysOf(name)];
-          return keysOf(name)
-              .where(
-                (node) => others.every(
-                  (nodes) => nodes.any(
-                    (other) =>
-                        (placeOf(other).center.dy - placeOf(node).center.dy)
-                            .abs() <
-                        12,
-                  ),
-                ),
-              )
-              .firstOrNull;
+        Map<String, SemanticsNode> theSwitch() {
+          final found = [for (final name in views) keysOf(name)];
+          bool onLine(SemanticsNode node, SemanticsNode other) =>
+              (placeOf(other).center.dy - placeOf(node).center.dy).abs() < 12;
+          for (final first in found.first) {
+            final line = [
+              for (final nodes in found)
+                nodes.where((node) => onLine(node, first)).firstOrNull,
+            ];
+            if (line.every((node) => node != null)) {
+              return {for (final (i, node) in line.indexed) views[i]: node!};
+            }
+          }
+          return const {};
         }
 
-        if (views.any((name) => key(name) == null)) continue;
+        if (views.length < 2 || theSwitch().isEmpty) continue;
         for (final to in [...views.skip(1), views.first]) {
           void found(String fault) {
             final whole = '$page, to "$to": $fault';
             if (!unless.keys.any(whole.contains)) faults.add(whole);
           }
 
-          final place = placeOf(key(to)!);
-          final keys = {for (final name in views) name: placeOf(key(name)!)};
+          final node = theSwitch()[to]!, place = placeOf(node);
+          final keys = theSwitch().map(
+            (name, key) => MapEntry(name, placeOf(key)),
+          );
           bool inSwitch(String said, Rect at) =>
               views.any(
                 (name) => said.toLowerCase().startsWith(name.toLowerCase()),
@@ -195,7 +208,7 @@ void checkSwitches(
                     (said, at),
           };
           tester.semantics.tap(
-            find.semantics.byPredicate((node) => node == key(to)),
+            find.semantics.byPredicate((other) => other == node),
           );
           for (var frame = 0; frame < 45; frame++) {
             await tester.pump(const Duration(milliseconds: 16));
@@ -211,11 +224,18 @@ void checkSwitches(
                 found('"$said" moves');
               }
             }
+            final there = theSwitch().map(
+              (name, key) => MapEntry(name, placeOf(key)),
+            );
+            if (there.isEmpty) {
+              found('the switch is gone');
+              continue;
+            }
+            if (_apart(_whole(there.values), _whole(keys.values)) > 1) {
+              found('the switch changes its width');
+            }
             for (final MapEntry(key: name, value: was) in keys.entries) {
-              final at = key(name);
-              if (at == null) {
-                found('"$name" of the switch is gone');
-              } else if (_apart(placeOf(at), was) > 1) {
+              if (_apart(there[name]!, was) > 1) {
                 found('"$name" of the switch moves');
               }
             }

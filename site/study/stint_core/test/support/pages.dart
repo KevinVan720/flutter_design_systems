@@ -32,6 +32,9 @@ void checkPages({
   /// how much, and why ([checkFieldEdges]).
   Map<int, (double by, String why)> fieldInset = const {},
 
+  /// The same under a task; as [fieldInset] when null.
+  Map<int, (double by, String why)>? taskFieldInset,
+
   /// Whether the look's keys are shaded without an edge, as clay is: they are
   /// measured by their place, not in the picture.
   bool soft = false,
@@ -62,7 +65,12 @@ void checkPages({
   final plain = measured == null
       ? studio
       : StudioTester(measured, loadFonts: loadFonts);
-  checkFieldEdges(plain, soft: soft, inset: fieldInset);
+  checkFieldEdges(
+    plain,
+    soft: soft,
+    inset: fieldInset,
+    taskInset: taskFieldInset,
+  );
   checkSizes(plain, soft: soft, unless: sizesUnless, roles: roles);
   checkColumns(studio, unless: columnsUnless, fold: fold);
   checkSwitches(studio, unless: switchesUnless);

@@ -121,7 +121,6 @@ class _RoomPageState extends State<RoomPage> {
               room,
               key: ValueKey(room.id),
               beside: beside,
-              whole: true,
             ),
             RoomView.tasks => _RoomTasks(id),
             RoomView.files => _RoomFiles(id),

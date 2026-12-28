@@ -726,9 +726,16 @@ abstract class StudioKit {
     onPressed: onPressed,
   );
 
-  /// Whether a column narrower than its page stands at the page's start rather
-  /// than in its middle.
-  bool get columnsAtStart => false;
+  /// The account in Settings: whose it is by its [name] and its [facts], with the
+  /// way to [signOut]. [card] is all of it for a look that sets it on a card of its
+  /// own; one whose lists are cards may make a row of it instead.
+  Widget account(
+    BuildContext context, {
+    required String name,
+    required List<String> facts,
+    required Widget signOut,
+    required Widget card,
+  }) => card;
 
   /// Whether two lists stand beside each other, each on half of the page.
   bool halves(BuildContext context) =>
