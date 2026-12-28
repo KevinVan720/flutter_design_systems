@@ -910,6 +910,11 @@ class _WriteField extends StatelessWidget {
               ? BrutalTooltip(
                   message: context.words.speak,
                   child: BrutalIconButton(
+                    // It ends where the talk over it does, without a shadow
+                    // that reaches further.
+                    style: const BrutalStyle(
+                      shadows: WidgetStatePropertyAll([]),
+                    ),
                     tooltip: context.words.speak,
                     icon: const Icon(LucideIcons.mic),
                     onPressed: onVoice,
