@@ -13,7 +13,8 @@
 - A `HyperTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
-  action.
+  action. The action is as large as the words, not smaller.
+- A toast stands in the middle of a wide `HyperScaffold` whose list is away. It stood aside, as if the list were there.
 
 ## 0.2.0
 

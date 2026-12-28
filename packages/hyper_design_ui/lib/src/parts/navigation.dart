@@ -500,8 +500,9 @@ class _HyperScaffoldState extends State<HyperScaffold> {
           child: HyperSprung(
             value: open ? 1 : 0,
             motion: HyperMotion.fold,
+            // Away it takes no room, which a toast would keep clear.
             builder: (context, t, child) => t <= 0.001
-                ? SizedBox(width: width)
+                ? const SizedBox.shrink()
                 : Transform.translate(
                     offset: Offset((width + 20) * toStart * (1 - t), 0),
                     child: HyperFading(
