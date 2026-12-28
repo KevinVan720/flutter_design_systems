@@ -18,9 +18,9 @@ Then open `http://127.0.0.1:8000/docs/`. The build resolves the site's packages,
 routes, and compiles the Flutter web app into `build/site/`. A look marked `wasm` in `looks.json` (Liquid Glass, whose
 glass needs WebAssembly) is compiled a second time, alone and with WebAssembly, into `docs/examples-wasm/`, and its
 pages open that build. Its files lie in a folder named after their content, so that a browser never mixes two builds.
-The compiler splits the looks' code into some 1800 small parts; `tool/join_parts.dart` joins them, so that a preview
-asks the server for about ten files of code. `serve.py` serves `build/site/` the way a static host does, missing pages
-included; `--port` picks another port.
+Both builds load Flutter's drawing engine from one folder, `docs/canvaskit/`. The compiler splits the looks' code into
+some 1800 small parts; `tool/join_parts.dart` joins them, so that a preview asks the server for about ten files of code.
+`serve.py` serves `build/site/` the way a static host does, missing pages included; `--port` picks another port.
 
 The looks' versions are the ones in `examples/pubspec.yaml` and `study/*/pubspec.yaml`. To see a change to a package
 before it is released, point the site at it in a `site/pubspec_overrides.yaml` of your own (git ignores it), for
@@ -31,9 +31,9 @@ and says which it built on: check a release's previews on that build, before it 
 ## Put it live
 
 The live site is the `gh-pages` branch. `bash site/tool/pages.sh <commit message file>` makes its next commit from
-`build/site/` and prints the push. It replaces `docs/` and keeps the live build's scripts beside the new ones, for
-readers whose browser still has a page from before the push; the next build takes them away. A browser keeps a page for
-ten minutes, so leave that long between two pushes.
+`build/site/` and prints the push. It replaces `docs/` and keeps the live build's scripts and drawing engine beside the
+new ones, for readers whose browser still has a page from before the push; the next build takes them away. A browser
+keeps a page for ten minutes, so leave that long between two pushes.
 
 ## What is where
 

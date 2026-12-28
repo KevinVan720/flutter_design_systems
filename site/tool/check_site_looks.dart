@@ -56,7 +56,8 @@ const designSystems = [
 /// checks each look's page, its place in the home page's and Stint's groups,
 /// its Stint edition and its part of every component page, and that every page
 /// loads its scripts, styles and icon with the version of their content and,
-/// once the example apps are built, names that build. Every page but Stint has
+/// once the example apps are built, names that build, whose apps share one
+/// CanvasKit. Every page but Stint has
 /// its text, with the page's own code and links that lead somewhere.
 ///
 ///   dart tool/check_site_looks.dart [built docs directory]
@@ -205,6 +206,7 @@ void main(List<String> args) {
     }
     problems
       ..addAll(staleAddresses(Directory(docs)))
+      ..addAll(wrongEngines(Directory(docs)))
       ..addAll(texts(Directory(docs), expected, components));
   }
   if (problems.isNotEmpty) {
@@ -544,7 +546,7 @@ List<String> staleAddresses(Directory docs) {
   final built = File('${docs.path}/examples/index.html').existsSync();
   for (final file in docs.listSync(recursive: true).whereType<File>()) {
     final page = file.path.substring(docs.path.length + 1);
-    if (page.startsWith(RegExp('examples(-wasm)?/'))) continue;
+    if (page.startsWith(RegExp('(examples(-wasm)?|canvaskit)/'))) continue;
     if (page.endsWith('.css')) {
       for (final m in RegExp(
         r'url\("([^"]+)"\)',
@@ -559,6 +561,41 @@ List<String> staleAddresses(Directory docs) {
     }
     if (built && text.contains(' data-build=""')) {
       problems.add('$page does not name the build of its previews');
+    }
+  }
+  return problems;
+}
+
+/// The apps of [docs] that don't load the site's one CanvasKit
+/// (`docs/canvaskit/<name of its content>/`) or still have a copy of their own.
+List<String> wrongEngines(Directory docs) {
+  final problems = <String>[];
+  for (final app in ['examples', 'examples-wasm']) {
+    final index = File('${docs.path}/$app/index.html');
+    if (!index.existsSync()) continue;
+    final folder = RegExp(r'src="(\w+)/flutter_bootstrap\.js"')
+        .firstMatch(index.readAsStringSync())?[1];
+    final scripts = '${docs.path}/$app/$folder';
+    final engine = RegExp(
+      r"'\.\./\.\./(canvaskit/\w+)/'",
+    ).firstMatch(File('$scripts/flutter_bootstrap.js').readAsStringSync())?[1];
+    if (engine == null || Directory('$scripts/canvaskit').existsSync()) {
+      problems.add('docs/$app/ does not share its CanvasKit');
+      continue;
+    }
+    for (final name in [
+      'canvaskit',
+      'chromium/canvaskit',
+      'skwasm',
+      'skwasm_heavy',
+    ]) {
+      for (final end in ['js', 'wasm']) {
+        if (!File('${docs.path}/$engine/$name.$end').existsSync()) {
+          problems.add(
+            'docs/$app/ loads docs/$engine/, which has no $name.$end',
+          );
+        }
+      }
     }
   }
   return problems;

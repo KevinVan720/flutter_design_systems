@@ -73,12 +73,37 @@ build_examples() {
   rm -f "$out/.last_build_id"
   dart tool/prepare_fonts.dart "$out/assets"
 }
+# A name for the content of folder $1.
+content_id() {
+  (cd "$1" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256 | cut -c1-12)
+}
+# CanvasKit, Flutter's drawing engine, is the same in every app that one Flutter built: docs/<build> loads it from
+# docs/canvaskit/<name of its content>/, and the site has it once. What our settings never load stays out: the symbols
+# for reading a crash, and two trial versions of the engine.
+share_canvaskit() {
+  local out="$stage/docs/$1" own="here + 'canvaskit/'" id
+  rm -rf "$out/canvaskit/webparagraph"
+  rm -f "$out"/canvaskit/wimp.* "$out"/canvaskit/*.symbols "$out"/canvaskit/chromium/*.symbols
+  id=$(content_id "$out/canvaskit")
+  if [[ "$(grep -cF "$own" "$out/flutter_bootstrap.js")" != 1 ]]; then
+    echo "build: site/examples/web/flutter_bootstrap.js doesn't say $own once" >&2
+    exit 1
+  fi
+  OWN="$own" SHARED="new URL('../../canvaskit/$id/', here).href" \
+    perl -pi -e 's/\Q$ENV{OWN}\E/$ENV{SHARED}/' "$out/flutter_bootstrap.js"
+  mkdir -p "$stage/docs/canvaskit"
+  if [[ -d "$stage/docs/canvaskit/$id" ]]; then
+    rm -rf "$out/canvaskit"
+  else
+    mv "$out/canvaskit" "$stage/docs/canvaskit/$id"
+  fi
+}
 # Puts what docs/<build> loads into a folder named after its content. A browser keeps the files of an earlier build for a
 # while, and WebAssembly doesn't start with some files of one build and some of another.
 # Only index.html keeps its place, and the worker that takes an old build's cache out of a browser.
 name_after_content() {
   local out="$stage/docs/$1" id entry
-  id=$(cd "$out" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256 | cut -c1-12)
+  id=$(content_id "$out")
   mkdir "$stage/$id"
   for entry in "$out"/*; do
     case "$(basename "$entry")" in
@@ -93,11 +118,13 @@ name_after_content() {
 build_examples examples --no-wasm-dry-run
 # A preview asks for some ten files of code then, not for some 450.
 dart tool/join_parts.dart "$stage/docs/examples"
+share_canvaskit examples
 name_after_content examples
 # The looks that need WebAssembly ("wasm" in looks.json), in a build of their own.
 only_wasm_routes=true
 dart tool/generate.dart --routes examples-wasm
 build_examples examples-wasm --wasm
+share_canvaskit examples-wasm
 name_after_content examples-wasm
 # Each page asks for the previews by the name of this build.
 build=$(cat "$stage"/docs/examples{,-wasm}/index.html | shasum -a 256 | cut -c1-12)

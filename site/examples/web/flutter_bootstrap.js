@@ -6,6 +6,7 @@ const here = new URL('.', document.currentScript.src).href;
 const config = {
   entrypointBaseUrl: here,
   assetBase: here,
+  // build.sh writes the address of the CanvasKit that all apps of the site share here.
   canvasKitBaseUrl: here + 'canvaskit/',
   // Flutter runs a WebAssembly build in Chrome by itself, and in Safari when asked. Firefox is not asked: without
   // isolation headers, which GitHub Pages doesn't send, it is slower there than the JavaScript build.
