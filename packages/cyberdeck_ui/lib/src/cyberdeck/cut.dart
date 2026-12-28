@@ -2638,7 +2638,7 @@ class CyberdeckBusTapPainter extends CustomPainter {
 
 /// Architectural top trim rail for HUD mastheads (AppBar & Sidebar):
 /// full-width rule anchored by a symmetric double-beveled accent crown and
-/// matching double-beveled partner bar.
+/// matching double-beveled partner bar. It runs under the status bar.
 class CyberdeckTopTrimPainter extends CustomPainter {
   /// Top trim rail in [accentColor] + [partnerColor] over [ruleColor].
   const CyberdeckTopTrimPainter({
@@ -2646,6 +2646,7 @@ class CyberdeckTopTrimPainter extends CustomPainter {
     required this.partnerColor,
     required this.ruleColor,
     required this.direction,
+    this.top = 0,
     this.crownLength = 96.0,
     this.showCrowns = true,
   });
@@ -2662,6 +2663,9 @@ class CyberdeckTopTrimPainter extends CustomPainter {
   /// Reading direction.
   final TextDirection direction;
 
+  /// How far down it runs: the status bar's height.
+  final double top;
+
   /// Width of the solid accent bar.
   final double crownLength;
 
@@ -2671,6 +2675,7 @@ class CyberdeckTopTrimPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
+    canvas.translate(0, top);
     final rtl = direction == TextDirection.rtl;
     // Full-width base top rule
     canvas.drawRect(
@@ -2718,6 +2723,7 @@ class CyberdeckTopTrimPainter extends CustomPainter {
       old.partnerColor != partnerColor ||
       old.ruleColor != ruleColor ||
       old.direction != direction ||
+      old.top != top ||
       old.crownLength != crownLength ||
       old.showCrowns != showCrowns;
 }
