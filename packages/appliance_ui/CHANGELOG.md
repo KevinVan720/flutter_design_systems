@@ -4,7 +4,10 @@
 
 - A toast is as wide as its words, and its action has their size. It took all the width it might have, with the action in
   small capitals.
+- The words in a select and in a date key begin where a text field's do. In a form they stood 4 px further in.
 - An empty `ApplianceTagInput` shows its whole hint. It was cut after a few letters.
+- `ApplianceBoard`: a column's name and count stand over the start and the end of its cards' words. They stood a few
+  pixels to the side.
 - `ApplianceBoard`: the grip at a card's foot is a quiet groove in the card's own material, dark only under a pointer or
   while the card is held. In light mode the empty place of a carried card is a shallow well in the board's material. Both
   were nearly black.

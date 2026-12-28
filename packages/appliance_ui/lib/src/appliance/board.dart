@@ -292,9 +292,13 @@ class _Bay extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: ApplianceSpacing.regular,
-                end: ApplianceSpacing.small,
+              // Over the words of its drawers, from their start to their end; a
+              // key at its end has room of its own.
+              padding: EdgeInsetsDirectional.only(
+                start: ApplianceSpacing.small + ApplianceSpacing.medium,
+                end: column.trailing == null
+                    ? ApplianceSpacing.small + ApplianceSpacing.medium
+                    : ApplianceSpacing.small,
                 top: ApplianceSpacing.tight,
                 bottom: ApplianceSpacing.tight,
               ),
