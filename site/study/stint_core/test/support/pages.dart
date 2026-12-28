@@ -10,6 +10,7 @@ import 'package:stint_core/stint_core.dart';
 
 import 'dates.dart';
 import 'columns.dart';
+import 'entries.dart';
 import 'field_edges.dart';
 import 'rows.dart';
 import 'screen.dart';
@@ -89,6 +90,7 @@ void checkPages({
   checkSwitches(studio, unless: switchesUnless);
   checkTurns(studio, unless: turnsUnless);
   checkEscape(studio);
+  checkEntries(studio);
 
   // What the studio holds now, as the app reads it.
   T read<T>(StintRepository kept, T Function(StintController c) of) {

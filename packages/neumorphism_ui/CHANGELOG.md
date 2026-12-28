@@ -12,6 +12,9 @@
 
 ### Fixed
 
+- A `NeumorphicNavigationBar` is one row on the smallest phone and in large text, too. With five places and an action it
+  broke in two on a narrow phone, and the last place stood alone. The bar of a `NeumorphicAppShell` no longer breaks a
+  name, either.
 - A `NeumorphicNavigationRail` is at least as wide as the longest word of its names. “Proyectos” was broken in two, and
   at large text “Projects” was.
 - Buttons of one size are one height: a filled, a plain and a text one. With a shape of your own in the theme (a capsule)

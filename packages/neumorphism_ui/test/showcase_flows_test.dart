@@ -136,10 +136,11 @@ void main() {
   );
 
   testWidgets(
-    'phone destinations retain full text size and fit both reading directions',
+    'phone destinations are one row of larger text, in both reading directions',
     (tester) async {
       for (final rtl in [false, true]) {
         await _open(tester, 'home', scale: 2, rtl: rtl);
+        final tops = <double>{}, sizes = <double>{};
         for (final page in ['home', 'list', 'checkout', 'form', 'settings']) {
           final button = _key('hearth-nav-$page');
           final text = find
@@ -147,11 +148,15 @@ void main() {
               .last;
           final paragraph = tester.renderObject<RenderParagraph>(text);
           final fontSize = paragraph.text.style!.fontSize!;
+          // As large as one row allows, and all alike: a second row left a
+          // place standing alone.
           expect(
             paragraph.textScaler.scale(fontSize),
-            closeTo(2 * fontSize, .01),
+            inExclusiveRange(fontSize, 2 * fontSize + .01),
             reason: page,
           );
+          sizes.add(paragraph.textScaler.scale(fontSize));
+          tops.add(tester.getTopLeft(button).dy.roundToDouble());
           final painted = MatrixUtils.transformRect(
             paragraph.getTransformTo(null),
             Offset.zero & paragraph.size,
@@ -164,6 +169,8 @@ void main() {
           expect(painted.left, greaterThanOrEqualTo(0));
           expect(painted.right, lessThanOrEqualTo(390));
         }
+        expect(tops, hasLength(1));
+        expect(sizes, hasLength(1));
         await tapLive(tester, _key('hearth-nav-settings'));
         expect(_key('hearth-settings'), findsOneWidget);
       }
