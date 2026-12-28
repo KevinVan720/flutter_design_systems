@@ -531,8 +531,9 @@ class _ArriveState extends State<_Arrive> {
 }
 
 /// Shows a sheet [builder] fills: on a phone a porcelain panel rising from
-/// the foot, its top rounded 24 with a grip pressed into it; from 600 px a
-/// panel 560 wide set down over the page's foot. A drag down on the panel,
+/// the foot, its top rounded 24 with a grip pressed into it; in a window
+/// [dialogFrom] wide a panel 560 wide in the middle, as a dialog, with no grip
+/// (null keeps it at the foot there too). A drag down on the panel at the foot,
 /// a press on the dimmed page or Escape closes it.
 ///
 /// ```dart
@@ -543,11 +544,13 @@ Future<T?> showGlossSheet<T>({
   required WidgetBuilder builder,
   Widget? title,
   WidgetBuilder? footerBuilder,
+  double? dialogFrom = 600,
 }) {
   final theme = GlossTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     _SheetRoute<T>(
+      dialogFrom: dialogFrom,
       motion: theme.motion,
       barrierLabel: words.modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim, 380),
@@ -695,6 +698,7 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> {
     super.semanticLabel,
     super.snapSizes,
     super.useSafeArea,
+    required super.dialogFrom,
     required GlossMotion motion,
     int ms = 380,
   }) : super(
@@ -729,6 +733,8 @@ class _TapBeside extends StatelessWidget {
     onTap: close,
     child: Align(
       alignment: Alignment.bottomCenter,
+      // The route sets a dialog in the middle by its own height.
+      heightFactor: RawBottomSheetRoute.isDialogOf(context) ? 1 : null,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
@@ -760,6 +766,7 @@ class _Sheet extends StatelessWidget {
     final c = theme.colors;
     final size = MediaQuery.sizeOf(context);
     final pad = MediaQuery.paddingOf(context);
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
     final framed = size.width >= 600;
     // Edge to edge on a phone, the sheet's words stand on the page margin;
     // framed, inset by the panel's own.
@@ -774,22 +781,27 @@ class _Sheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // The grip: a short slot pressed into the panel's top. The whole
-          // panel drags (the route's); its close bead closes it for keys and
-          // screen readers.
-          Padding(
-            padding: const EdgeInsets.only(
-              top: GlossSpacing.small,
-              bottom: GlossSpacing.tight,
-            ),
-            child: Center(
-              child: SizedBox(
-                width: 40,
-                height: 6,
-                child: GlossSurface(decoration: GlossSurfaceDecoration.well(c)),
+          if (dialog)
+            const SizedBox(height: GlossSpacing.small)
+          else
+            // The grip: a short slot pressed into the panel's top. The whole
+            // panel drags (the route's); its close bead closes it for keys and
+            // screen readers.
+            Padding(
+              padding: const EdgeInsets.only(
+                top: GlossSpacing.small,
+                bottom: GlossSpacing.tight,
+              ),
+              child: Center(
+                child: SizedBox(
+                  width: 40,
+                  height: 6,
+                  child: GlossSurface(
+                    decoration: GlossSurfaceDecoration.well(c),
+                  ),
+                ),
               ),
             ),
-          ),
           SizedBox(
             height: 52,
             child: Row(
@@ -874,11 +886,16 @@ class _Sheet extends StatelessWidget {
         maxHeight: size.height * 0.88,
       ),
       child: Padding(
-        padding: EdgeInsets.only(
-          bottom: framed ? GlossSpacing.large : 0,
-          left: framed ? GlossSpacing.large : 0,
-          right: framed ? GlossSpacing.large : 0,
-        ),
+        // Framed at the window's foot it keeps clear of its edges; round a
+        // dialog the route leaves the room.
+        padding: framed && !dialog
+            ? const EdgeInsets.fromLTRB(
+                GlossSpacing.large,
+                0,
+                GlossSpacing.large,
+                GlossSpacing.large,
+              )
+            : EdgeInsets.zero,
         child: sheet,
       ),
     );
@@ -887,9 +904,9 @@ class _Sheet extends StatelessWidget {
 
 /// The router's page for a route raised as a sheet: its screen on a glazed
 /// panel risen from the bottom edge, a grip pressed into its top, edge to
-/// edge on a phone and framed, 560 wide, from 600. It stands at most 88%
-/// of the screen tall, or as tall as its content when [drawer];
-/// [fullScreen] raises a whole page instead. Its screen reads the route as
+/// edge on a phone; in the middle of a window [dialogFrom] wide it is framed,
+/// 560 wide, with no grip. It stands at most 88% of the screen tall, or as tall
+/// as its content when [drawer]; [fullScreen] raises a whole page instead. Its screen reads the route as
 /// a sheet ([RawRoutePresentation.sheet]), so the bar's way out is a close. A
 /// tap on the scrim above it, Escape or Back closes it. A go_router route's
 /// `pageBuilder` returns it with the route's `state.pageKey`.
@@ -903,6 +920,7 @@ class GlossSheetPage<T> extends Page<T> {
     required this.child,
     this.drawer = false,
     this.fullScreen = false,
+    this.dialogFrom = 600,
     super.key,
     super.name,
     super.arguments,
@@ -918,6 +936,10 @@ class GlossSheetPage<T> extends Page<T> {
 
   /// Whether it is raised as a whole page rather than a sheet.
   final bool fullScreen;
+
+  /// The window's width from which it stands in the middle as a dialog; null: it
+  /// stands at the foot of every window.
+  final double? dialogFrom;
 
   @override
   Route<T> createRoute(BuildContext context) {
@@ -961,6 +983,7 @@ class GlossSheetPage<T> extends Page<T> {
           .modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim, 300),
       snapSizes: drawer ? null : const [0.88],
+      dialogFrom: dialogFrom,
       // Clear of a phone's status bar, however tall its content.
       useSafeArea: drawer,
       ms: 300,
@@ -994,7 +1017,8 @@ class _PageSheet extends StatelessWidget {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final size = MediaQuery.sizeOf(context);
-    final framed = size.width >= GlossMetrics.railBreakpoint;
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
+    final framed = dialog || size.width >= GlossMetrics.railBreakpoint;
     final panel = Column(
       mainAxisSize: drawer ? MainAxisSize.min : MainAxisSize.max,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1002,19 +1026,20 @@ class _PageSheet extends StatelessWidget {
         // The grip: a short slot pressed into the panel's top. The whole
         // panel drags (the route's); its close bead closes it for keys and
         // screen readers.
-        Padding(
-          padding: const EdgeInsets.only(
-            top: GlossSpacing.small,
-            bottom: GlossSpacing.tight,
-          ),
-          child: Center(
-            child: SizedBox(
-              width: 40,
-              height: 6,
-              child: GlossSurface(decoration: GlossSurfaceDecoration.well(c)),
+        if (!dialog)
+          Padding(
+            padding: const EdgeInsets.only(
+              top: GlossSpacing.small,
+              bottom: GlossSpacing.tight,
+            ),
+            child: Center(
+              child: SizedBox(
+                width: 40,
+                height: 6,
+                child: GlossSurface(decoration: GlossSurfaceDecoration.well(c)),
+              ),
             ),
           ),
-        ),
         if (drawer) Flexible(child: child) else Expanded(child: child),
       ],
     );
@@ -1036,11 +1061,16 @@ class _PageSheet extends StatelessWidget {
         maxHeight: size.height * 0.88,
       ),
       child: Padding(
-        padding: EdgeInsets.only(
-          bottom: framed ? GlossSpacing.large : 0,
-          left: framed ? GlossSpacing.large : 0,
-          right: framed ? GlossSpacing.large : 0,
-        ),
+        // Framed at the window's foot it keeps clear of its edges; round a
+        // dialog the route leaves the room.
+        padding: framed && !dialog
+            ? const EdgeInsets.fromLTRB(
+                GlossSpacing.large,
+                0,
+                GlossSpacing.large,
+                GlossSpacing.large,
+              )
+            : EdgeInsets.zero,
         child: sheet,
       ),
     );
@@ -1248,8 +1278,9 @@ class GlossSheetAction<T> {
 }
 
 /// Shows an action sheet: a few things to do with what was pressed, as
-/// pearl keys stacked on a porcelain panel rising from the foot, a cancel
-/// key apart under them. It closes with the pressed key's value, or null.
+/// pearl keys stacked on a porcelain panel rising from the foot, or in the
+/// middle of a window [dialogFrom] wide, a cancel key apart under them. It
+/// closes with the pressed key's value, or null.
 ///
 /// ```dart
 /// showGlossActionSheet<String>(context: context, title: Text('Lemon risotto'), actions: const [GlossSheetAction(label: Text('Add to week'), value: 'add'), GlossSheetAction(label: Text('Delete'), value: 'delete', isDestructiveAction: true)])
@@ -1260,11 +1291,13 @@ Future<T?> showGlossActionSheet<T>({
   Widget? title,
   Widget? message,
   Widget? cancelLabel,
+  double? dialogFrom = 600,
 }) {
   final theme = GlossTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     _SheetRoute<T>(
+      dialogFrom: dialogFrom,
       motion: theme.motion,
       barrierLabel: words.modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim, 340),
@@ -1323,12 +1356,15 @@ class _ActionSheet<T> extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            GlossSpacing.small,
-            0,
-            GlossSpacing.small,
-            GlossSpacing.small + pad.bottom,
-          ),
+          // Room at the window's foot; round a dialog the route leaves it.
+          padding: RawBottomSheetRoute.isDialogOf(context)
+              ? EdgeInsets.zero
+              : EdgeInsets.fromLTRB(
+                  GlossSpacing.small,
+                  0,
+                  GlossSpacing.small,
+                  GlossSpacing.small + pad.bottom,
+                ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
