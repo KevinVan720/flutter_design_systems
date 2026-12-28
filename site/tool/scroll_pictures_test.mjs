@@ -42,6 +42,12 @@ const WINDOWS = {
 // here draw outlines that are no round box (a hand-drawn line, a key's side walls): lower a limit once one draws fewer.
 const MOST = {
   appliance: [1, 3],
+  // Today's speech bubbles, their paper and their line. The wheel still scrolls at 16.7 ms a frame at the median and
+  // the 95th percentile (1440 × 900 at 2x), 3 frames of 592 took over 25 ms. To lower in the next version, with
+  // bubbles the graphics card draws, as it draws Sketch's lines.
+  comic: [4, 4],
+  // The timer's wavy disc, at 16.7 ms a frame, too; 1 frame of 446 took over 25 ms. To lower in the next version.
+  material_expressive: [4, 4],
   // Its scroll bar, which is drawn by hand.
   sketch: [1, 2],
   studio: [16, 13],
