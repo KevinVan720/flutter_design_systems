@@ -164,7 +164,7 @@ class _NamesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kit = context.kit, text = kit.text(context), w = context.words;
-    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final wide = kit.namesInColumns(context);
     final undone = message.answer == Answer.undone;
     Widget name(String name, {required bool gone, required Color ink}) =>
         KitText(
