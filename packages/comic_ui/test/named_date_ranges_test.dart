@@ -17,6 +17,7 @@ void main() => testNamedDateRanges(
     value: tested.value,
     onChanged: tested.onChanged,
     namedRanges: tested.namedRanges,
+    months: tested.months,
   ),
   field: (tested) => Builder(
     builder: (context) => ComicButton(

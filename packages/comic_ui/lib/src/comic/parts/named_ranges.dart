@@ -90,9 +90,11 @@ class ComicNamedRanges extends StatelessWidget {
         selected: range.selected,
         semanticSelected: range.selected,
         builder: (context, states, _) => ComicMenuRowBox(
-          states: states,
+          // The chosen one is marked, not lit.
+          states: states.difference(const {WidgetState.selected}),
           label: Text(range.label),
           checked: range.selected,
+          ground: const Color(0x00000000),
         ),
       );
 
