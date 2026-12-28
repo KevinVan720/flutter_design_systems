@@ -704,7 +704,10 @@ class _Page extends StatelessWidget {
               margin,
               0,
             ),
-            child: under,
+            // The switch between the views stays the one it is where one of them
+            // scrolls with its head and the other under it, so that its line
+            // goes from name to name.
+            child: KeyedSubtree(key: GlobalObjectKey(context), child: under!),
           );
     final body = bleeds
         ? this.body
