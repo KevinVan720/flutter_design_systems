@@ -477,6 +477,7 @@ iPad, as on an iPhone, nothing marks a part before a press.
 | `_fadeTime` | rec_p, rec_p_rm |
 | `_GlassCalendarState.build` | tw_p, t_calendar_time_light |
 | `_GlassCalendarState._month` | tw_c6p, place_d_220_478, tw_c6, month_big_light, r3_cal_l, r3_cal_d, r3_cal0_l, r3_cal0_d, tw_c6ar, place_d_rtl_370_120, tw_p_open, month_light |
+| `_GlassCalendarState._named`, `_GlassCalendarState._name` | ours: the rows with a check beside the days and the chips over them; the check is `CheckMarkPainter`'s, the words the size of the month's |
 | `_Wheels.build` | tw_c5, t_datewheel, tw_p_open |
 | `_Wheels._gap`, `_Wheels._spots` | wheel_\* |
 | `GlassPicker.build` | tw_c5 |

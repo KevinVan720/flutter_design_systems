@@ -4,6 +4,7 @@
 
 - `named_date_ranges.dart` with `testNamedDateRanges`: the ranges with a name of a date range picker, "Last 7 days",
   stand beside the days or over them, choose both days with one press, are marked, answer the keyboard and fit a phone.
+  `offMiddle` is for a calendar whose days stand nearer to one side.
 - `key_signs.dart` with `testKeySigns`: whatever shows ⌘ and its like has a font for them in a browser, in the design
   system's own typefaces and in an app's.
 - `toast.dart` with `testToast`: a toast is as wide as its words and its action need, on a phone and on a computer, and a

@@ -16,6 +16,8 @@ It needs ui_core 3.18.
 - **Five examples in the API docs compile again**: `GlassTour`, `GlassStepProgress`, `GlassTimeline` and its entry, and `GlassRefreshControl`
   used names that are gone.
 - **A `GlassBoard`'s cards show on a grey page**: on a grouped list's grey they had the page's own colour on an iPhone and an iPad.
+- **A calendar offers stretches of days by their names**: with `GlassCalendar.range(namedRanges:)` "Last 7 days" or "This month" is one tap away,
+  and the one with the days chosen is marked. The names stand beside the days where there is room, and in a row over them on a phone.
 - **`GlassTabBar.onChosenAgain` tells when the chosen tab is pressed once more**: bring its page back to the top, or to its first page.
 - **A screen reader hears a control's name once** where its `GlassTooltip` says the same: in a browser it heard it twice. While a tooltip shows,
   its words are no longer on the page a second time.

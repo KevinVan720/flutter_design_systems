@@ -54,6 +54,9 @@ typedef NamedDateRangesCase = ({
 /// [oneBand] is false where each day of a range is a tile of its own; its band is
 /// read off the picture, so a surface with a grain needs a plain one under it.
 ///
+/// [offMiddle] is how far the days on a phone may stand off the middle of the page
+/// where the design system follows an original whose margins differ.
+///
 /// In both directions:
 ///
 /// * in a wide window they stand one under the other beside the days, on a phone
@@ -80,6 +83,7 @@ void testNamedDateRanges({
   String? confirm,
   String Function(String name)? shown,
   bool oneBand = true,
+  double offMiddle = 0,
 }) {
   assert(calendar != null || field != null, 'Nothing to test.');
   final opens = calendar == null;
@@ -240,6 +244,24 @@ void testNamedDateRanges({
     return (left: seen.left, right: seen.right);
   }
 
+  // Whether a press on [name] meets the row: a name may let it through to the
+  // button it stands on.
+  bool isInSight(WidgetTester tester, String name) {
+    final row = tester.renderObject(find.byType(RawNamedDateRanges));
+    for (final entry
+        in tester.hitTestOnBinding(tester.getCenter(named(name))).path) {
+      RenderObject? at = switch (entry.target) {
+        final RenderObject target => target,
+        _ => null,
+      };
+      while (at != null && at != row) {
+        at = at.parent;
+      }
+      if (at != null) return true;
+    }
+    return false;
+  }
+
   bool isChosen(WidgetTester tester, String name) {
     final flags = tester
         .getSemantics(named(name))
@@ -311,7 +333,7 @@ void testNamedDateRanges({
           );
           expect(name.bottom, lessThan(day.top));
         }
-        expect(named('Last month').hitTestable(), findsOne);
+        expect(isInSight(tester, 'Last month'), isTrue);
         expectRunsOut(tester);
         await tester.drag(named('Last month'), Offset(rtl ? -900 : 900, 0));
         await tester.pumpAndSettle();
@@ -358,7 +380,10 @@ void testNamedDateRanges({
         ];
         expect(
           days.reduce(math.min),
-          moreOrLessEquals(width - days.reduce(math.max), epsilon: 2),
+          moreOrLessEquals(
+            width - days.reduce(math.max),
+            epsilon: 2 + 2 * offMiddle,
+          ),
           reason: 'the days leave room on one side of a page of $width',
         );
       }
