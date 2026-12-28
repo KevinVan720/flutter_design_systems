@@ -120,14 +120,11 @@ void main() {
     final select = tester.getRect(find.byType(LedgerMultiSelect<String>));
     final field = tester.getRect(find.byType(LedgerTextField));
     expect(select.height, field.height);
-    // The typed line stands at the top of the line, under the label.
-    final line = find.descendant(
-      of: find.byType(LedgerMultiSelect<String>),
-      matching: find.byType(Wrap),
-    );
+    // The typed line stands as far under its label in both.
+    final typed = find.byType(EditableText);
     expect(
-      tester.getRect(find.byType(EditableText).first).top,
-      tester.getRect(line).top,
+      tester.getCenter(typed.first).dy - select.top,
+      closeTo(tester.getCenter(typed.last).dy - field.top, 2),
     );
   });
 }
