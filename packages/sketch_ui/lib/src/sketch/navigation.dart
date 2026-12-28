@@ -276,11 +276,38 @@ Color? _placeWash(SketchColors c, Set<WidgetState> states) =>
 TextScaler _placeNameScaler(BuildContext context) =>
     MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
 
-// A place in a bar or a rail: its glyph (a loop drawn round it when it is
-// the current place) over its name. A mouse lays nothing under either.
+// How wide the widest of [places]' names is on one line, the current one's too.
+double _widestName(
+  BuildContext context,
+  List<SketchDestination> places,
+  List<RawStyle?> layers,
+) {
+  final own = SketchTheme.of(context).textTheme.labelSmall;
+  return [
+    for (final states in const [
+      <WidgetState>{},
+      {WidgetState.selected},
+    ])
+      for (final place in places)
+        TextPainter.computeWidth(
+          text: TextSpan(
+            text: place.label,
+            style: own.merge(RawStyleOf(layers, states).textStyle),
+          ),
+          textDirection: Directionality.of(context),
+          textScaler: _placeNameScaler(context),
+          maxLines: 1,
+        ),
+  ].fold(0, math.max);
+}
+
+// A place in a bar or a rail, one of [among]: its glyph (a loop drawn round it
+// when it is the current place) over its name. A mouse lays nothing under
+// either.
 Widget _stackedPlace(
   BuildContext context,
   SketchDestination d,
+  List<SketchDestination> among,
   Set<WidgetState> states,
   bool current,
   double height, [
@@ -330,20 +357,31 @@ Widget _stackedPlace(
           ),
         ),
         const SizedBox(height: 2),
+        // Where one name is wider than its place all of them are set smaller, as
+        // much as the widest needs.
         Flexible(
-          child: SketchScribble(
-            shown: states.contains(WidgetState.focused),
-            seed: sketchSeed(d.label),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                d.label,
-                maxLines: 1,
-                textAlign: TextAlign.center,
-                textScaler: _placeNameScaler(context),
-                style: theme.textTheme.labelSmall
-                    .merge(layered.textStyle)
-                    .copyWith(color: layered.foregroundColor ?? tone),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: _widestName(context, among, layers),
+              ),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: SketchScribble(
+                  shown: states.contains(WidgetState.focused),
+                  seed: sketchSeed(d.label),
+                  child: Text(
+                    d.label,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    textScaler: _placeNameScaler(context),
+                    style: theme.textTheme.labelSmall
+                        .merge(layered.textStyle)
+                        .copyWith(color: layered.foregroundColor ?? tone),
+                  ),
+                ),
               ),
             ),
           ),
@@ -543,6 +581,7 @@ class SketchNavigationBar extends StatelessWidget {
             child: _stackedPlace(
               context,
               d,
+              destinations,
               states,
               current,
               itemHeight,
@@ -672,8 +711,15 @@ class SketchNavigationRail extends StatelessWidget {
           destinations,
           selectedIndex,
           onDestinationSelected,
-          (context, d, states, current) =>
-              _stackedPlace(context, d, states, current, itemHeight, layers),
+          (context, d, states, current) => _stackedPlace(
+            context,
+            d,
+            destinations,
+            states,
+            current,
+            itemHeight,
+            layers,
+          ),
           sketchCursor(layers),
         );
     return SketchRule(
@@ -1078,6 +1124,7 @@ class SketchScaffold extends StatelessWidget {
           child: _stackedPlace(
             context,
             d,
+            destinations,
             details.states,
             current,
             SketchNavigationBar.itemHeight,
@@ -1089,6 +1136,7 @@ class SketchScaffold extends StatelessWidget {
           child: _stackedPlace(
             context,
             d,
+            destinations,
             details.states,
             current,
             SketchNavigationRail.itemHeight,

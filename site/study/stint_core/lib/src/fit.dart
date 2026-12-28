@@ -69,6 +69,7 @@ class StintTitle extends StatelessWidget {
     super.key,
     this.style,
     this.alignment = AlignmentDirectional.centerStart,
+    this.among = const [],
   });
 
   /// The page's, tab's or key's name.
@@ -80,12 +81,36 @@ class StintTitle extends StatelessWidget {
   /// Where the name stands in a place wider than it.
   final AlignmentGeometry alignment;
 
+  /// The names of the places it is one of, each as wide as the next: where one of
+  /// them is too long all are set smaller, as much as the widest needs.
+  final List<String> among;
+
   @override
-  Widget build(BuildContext context) => FittedBox(
-    fit: BoxFit.scaleDown,
-    alignment: alignment,
-    child: Text(name, style: style, softWrap: false),
-  );
+  Widget build(BuildContext context) {
+    Widget words = Text(name, style: style, softWrap: false);
+    if (among.isNotEmpty) {
+      final own = DefaultTextStyle.of(context).style.merge(style);
+      words = ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: [
+            for (final name in among)
+              TextPainter.computeWidth(
+                text: TextSpan(text: name, style: own),
+                textDirection: Directionality.of(context),
+                textScaler: MediaQuery.textScalerOf(context),
+              ),
+          ].reduce(math.max),
+        ),
+        child: Align(
+          alignment: alignment,
+          widthFactor: 1,
+          heightFactor: 1,
+          child: words,
+        ),
+      );
+    }
+    return FittedBox(fit: BoxFit.scaleDown, alignment: alignment, child: words);
+  }
 }
 
 /// [child], a key or a tab bar that would break or cut its [names] in larger

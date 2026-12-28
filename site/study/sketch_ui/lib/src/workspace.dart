@@ -225,6 +225,13 @@ class _Destination extends StatelessWidget {
             StintTitle(
               context.words.nameOf(place),
               alignment: Alignment.center,
+              // Enlarged, each has room by its length ([_Bar]).
+              among: largeText(context)
+                  ? const []
+                  : [
+                      for (final place in Place.tabs)
+                        context.words.nameOf(place),
+                    ],
               style: t.textTheme.label.copyWith(
                 color: selected ? c.text : c.textMuted,
               ),
