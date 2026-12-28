@@ -110,6 +110,15 @@ List<(Rect, String?)> _things(WidgetTester tester, Element part) {
   return things;
 }
 
+// What is wrong with where a [page] stands in a wide [room], where that is far from
+// the middle.
+String? _aside(Rect room, Rect page) {
+  final before = page.left - room.left, after = room.right - page.right;
+  if (room.width <= 1300 || (after - before).abs() <= 400) return null;
+  return 'stands ${before.round()} from the start and ${after.round()} from the '
+      'end of its room';
+}
+
 /// What is wrong with how the head of the page and what stands under it share a
 /// column, in each part of the page.
 Iterable<String> columnFaults(WidgetTester tester) sync* {
@@ -188,6 +197,11 @@ Iterable<String> columnFaults(WidgetTester tester) sync* {
         yield 'column: the talk under $name stands from ${at(whole.left)} to '
             '${at(whole.right)}, the head from ${at(head.left)} to '
             '${at(head.right)} of ${room.width.round()}';
+        continue;
+      }
+      final page = head.expandToInclude(whole);
+      if (_aside(room, page) case final fault?) {
+        yield 'column: the page of $name $fault';
       }
       continue;
     }
@@ -216,10 +230,8 @@ Iterable<String> columnFaults(WidgetTester tester) sync* {
       continue;
     }
     final whole = head.expandToInclude(content);
-    final before = whole.left - room.left, after = room.right - whole.right;
-    if (room.width > 1300 && (after - before).abs() > 400) {
-      yield 'column: the page of $name stands ${before.round()} from the start '
-          'and ${after.round()} from the end of its room';
+    if (_aside(room, whole) case final fault?) {
+      yield 'column: the page of $name $fault';
     }
   }
 }
