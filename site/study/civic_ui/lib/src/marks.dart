@@ -901,37 +901,35 @@ class _Tabs extends StatelessWidget {
     container: true,
     explicitChildNodes: true,
     label: label,
-    child: CivicTabBar(
-      // Four of them have their place on a phone, in every language.
-      style: context.isPhone
-          ? CivicStyle(
-              padding: const WidgetStatePropertyAll(
-                EdgeInsets.symmetric(
-                  horizontal: CivicSpacing.s8,
-                  vertical: CivicSpacing.s12,
+    // Its line runs from one edge of the page to the other.
+    child: SizedBox(
+      width: double.infinity,
+      child: CivicTabBar(
+        // Four of them have their place on a phone, in every language.
+        style: context.isPhone
+            ? CivicStyle(
+                textStyle: WidgetStatePropertyAll(
+                  context.kit.text(context).reading,
+                ),
+              )
+            : null,
+        selectedIndex: open,
+        onTap: onChanged,
+        tabs: [
+          for (final (name, count, badge) in tabs)
+            switch (badge) {
+              (final fresh, final said) => CivicTab(
+                label: Text('$name ${context.words.number(fresh)}'),
+                semanticLabel: '$name, $said',
+              ),
+              null => CivicTab(
+                label: Text(
+                  count == null || context.isPhone ? name : '$name $count',
                 ),
               ),
-              textStyle: WidgetStatePropertyAll(
-                context.kit.text(context).reading,
-              ),
-            )
-          : null,
-      selectedIndex: open,
-      onTap: onChanged,
-      tabs: [
-        for (final (name, count, badge) in tabs)
-          switch (badge) {
-            (final fresh, final said) => CivicTab(
-              label: Text('$name ${context.words.number(fresh)}'),
-              semanticLabel: '$name, $said',
-            ),
-            null => CivicTab(
-              label: Text(
-                count == null || context.isPhone ? name : '$name $count',
-              ),
-            ),
-          },
-      ],
+            },
+        ],
+      ),
     ),
   );
 }
