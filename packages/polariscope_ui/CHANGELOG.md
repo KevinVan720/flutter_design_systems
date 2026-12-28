@@ -30,6 +30,7 @@
 - `PolariscopeTextField.minLines`: a field for several lines with 1 begins as one line and grows. It was as high as three.
 - Under a mouse a `PolariscopeTabBar`, a `PolariscopeSegmentedButton`, a `PolariscopeNavigationBar` and a narrow
   `PolariscopeNavigationRail` stay as they are: no light runs into the plastic under a name. A press shows as before.
+- A page that scrolls to a piece a list has not laid out yet no longer throws.
 
 ## 5.4.0
 

@@ -1126,7 +1126,8 @@ class RenderPolariscopeSurface extends RenderProxyBox {
   /// Whether it is drawn now: a [Mould.clear] part only while it holds a
   /// load or the focus tint.
   bool get drawn {
-    if (size.isEmpty || _mould.opacity <= 0) return false;
+    // A list may hold a row it has not laid out yet.
+    if (!hasSize || size.isEmpty || _mould.opacity <= 0) return false;
     if (!_mould.clear) return true;
     final s = _stress;
     if ((s?.focus ?? 0) > 0) return true;
