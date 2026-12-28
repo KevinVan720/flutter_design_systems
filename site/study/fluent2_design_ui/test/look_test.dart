@@ -16,6 +16,7 @@ void main() {
     loadFonts: loadStintFluent2Fonts,
   );
   checkEnds(studio);
+  checkFacesAtEnds(studio);
 
   testWidgets('one bar over every page begins the same things, what the page '
       'begins first', (tester) async {
