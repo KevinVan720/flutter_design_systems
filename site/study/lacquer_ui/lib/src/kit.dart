@@ -768,6 +768,12 @@ class _DeskKit extends StudioKit {
     required ValueChanged<T?> onChanged,
   }) => clears || value == null
       ? LacquerToggleGroup<T>(
+          // As large as the name before it.
+          style: LacquerStyle(
+            textStyle: WidgetStatePropertyAll(
+              TextStyle(fontSize: context.lacquerTheme.textTheme.body.fontSize),
+            ),
+          ),
           semanticLabel: label,
           multiSelectionEnabled: false,
           toggles: [

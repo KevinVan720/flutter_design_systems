@@ -753,12 +753,6 @@ class _GlossKit extends StudioKit {
           ],
           selected: {?value},
           emptySelectionAllowed: clears,
-          // The size of the name before it.
-          style: GlossStyle(
-            textStyle: WidgetStatePropertyAll(
-              context.glossTheme.textTheme.secondary,
-            ),
-          ),
           onSelectionChanged: (chosen) => onChanged(chosen.firstOrNull),
         )
       : _Segments<T>(
