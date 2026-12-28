@@ -989,6 +989,12 @@ class _NothingKit extends StudioKit {
     bool parts = false,
   }) => NothingField(labelText: label, mergeSemantics: !parts, child: child);
 
+  // Half of Today doesn't hold them.
+  @override
+  bool namesInColumns(BuildContext context) =>
+      super.namesInColumns(context) &&
+      context.findAncestorWidgetOfExactType<NeedsYou>() == null;
+
   @override
   Widget search(
     BuildContext context, {
