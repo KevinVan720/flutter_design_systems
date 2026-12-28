@@ -1,7 +1,14 @@
 ## 5.7.1
 
+### Added
+
+- `showRetroDesktopMenu` and `RetroDesktopPopover` take an `align`: what a control at the end of a page opens may end
+  where the control does. It ran past the page's edge.
+
 ### Fixed
 
+- On a tablet a notice is as wide as its words and its buttons need, as on a desk. It was always 520 wide.
+- A small default `RetroDesktopButton` is as high as a plain one beside it. It was 2 higher.
 - A screen reader hears a control's name once where its `RetroDesktopTooltip` says the same. On the web it heard it
   twice.
 - A `RetroDesktopAvatarGroup` stays on one line in an `IntrinsicWidth` or a column as wide as its content. The last

@@ -715,6 +715,8 @@ class _Face extends StatelessWidget {
         slot((s) => s.padding) ??
         theme.density.apply(padding, Directionality.of(context));
     final EdgeInsetsGeometry spacing;
+    // What the ring needs beyond the padding, from the room over and under the words.
+    var beyond = EdgeInsets.zero;
     if (inBox == 0) {
       spacing = given;
     } else {
@@ -725,6 +727,10 @@ class _Face extends StatelessWidget {
         less(g.top),
         less(g.right),
         less(g.bottom),
+      );
+      beyond = EdgeInsets.only(
+        top: math.max(0, inBox - g.top),
+        bottom: math.max(0, inBox - g.bottom),
       );
     }
     final textStyle = theme.textTheme.body
@@ -871,7 +877,16 @@ class _Face extends StatelessWidget {
                             ),
                             child: RetroDesktopInnerOutline(
                               outline: _inner(context, outline, spacing),
-                              child: _content(context, alignment, foreground),
+                              child: inBox == 0
+                                  ? _content(context, alignment, foreground)
+                                  : _Under(
+                                      beyond,
+                                      child: _content(
+                                        context,
+                                        alignment,
+                                        foreground,
+                                      ),
+                                    ),
                             ),
                           ),
                         ),
@@ -1035,6 +1050,79 @@ class _Face extends StatelessWidget {
       insideColor: theme.focus.dotted || fill == theme.focus.color ? ink : null,
       child: face,
     );
+  }
+}
+
+// Its child, which reaches [by] past it: a line of words has room over and under
+// its letters.
+class _Under extends SingleChildRenderObjectWidget {
+  const _Under(this.by, {required super.child});
+
+  final EdgeInsets by;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderUnder(by);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderUnder renderObject) =>
+      renderObject.by = by;
+}
+
+class _RenderUnder extends RenderShiftedBox {
+  _RenderUnder(this._by) : super(null);
+
+  EdgeInsets _by;
+  set by(EdgeInsets value) {
+    if (value == _by) return;
+    _by = value;
+    markNeedsLayout();
+  }
+
+  double _less(double height) => math.max(0, height - _by.vertical);
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      child!.getMinIntrinsicWidth(height + _by.vertical);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      child!.getMaxIntrinsicWidth(height + _by.vertical);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _less(child!.getMinIntrinsicHeight(width));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _less(child!.getMaxIntrinsicHeight(width));
+
+  BoxConstraints _room(BoxConstraints constraints) => constraints.copyWith(
+    minHeight: constraints.minHeight + _by.vertical,
+    maxHeight: constraints.maxHeight + _by.vertical,
+  );
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final size = child!.getDryLayout(_room(constraints));
+    return constraints.constrain(Size(size.width, _less(size.height)));
+  }
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) => switch (child!.getDryBaseline(_room(constraints), baseline)) {
+    final from? => from - _by.top,
+    null => null,
+  };
+
+  @override
+  void performLayout() {
+    child!.layout(_room(constraints), parentUsesSize: true);
+    size = constraints.constrain(
+      Size(child!.size.width, _less(child!.size.height)),
+    );
+    (child!.parentData! as BoxParentData).offset = Offset(0, -_by.top);
   }
 }
 
