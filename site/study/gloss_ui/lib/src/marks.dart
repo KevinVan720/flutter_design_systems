@@ -309,6 +309,14 @@ class _Line extends StatelessWidget {
 
   static const reach = 12.0;
 
+  /// How far the slot of [act] runs past what is drawn in it: a face, or the dots
+  /// of a menu. They end on the edge.
+  static double _past(Widget? act) => switch (act) {
+    GiveTo() => 4,
+    StintRowMenu() || Row(children: [..., StintRowMenu()]) => _SignAct.over + 2,
+    _ => 0,
+  };
+
   @override
   Widget build(BuildContext context) {
     final t = context.glossTheme;
@@ -333,6 +341,7 @@ class _Line extends StatelessWidget {
     return StintRow(
       reach: const EdgeInsets.symmetric(horizontal: reach),
       control: act,
+      past: _past(act),
       row: onPressed == null
           ? MergeSemantics(
               child: _RowFace(const {}, chosen: selected, child: line),
@@ -526,7 +535,7 @@ class _Well extends StatelessWidget {
     ),
     child: GlossGroundScope(
       ground: GlossGround.well,
-      child: Padding(
+      child: StintRoom(
         padding: EdgeInsets.symmetric(horizontal: inset, vertical: vertical),
         child: child,
       ),

@@ -251,10 +251,14 @@ class _GlossKit extends StudioKit {
     Widget child, {
     String? project,
   }) => GlossCard(
-    padding: kind == StudioCard.picked
-        ? const EdgeInsets.symmetric(horizontal: _Well.inset, vertical: 8)
-        : const EdgeInsets.all(_Well.inset),
-    child: child,
+    padding: EdgeInsets.zero,
+    child: StintRoom(
+      padding: EdgeInsets.symmetric(
+        horizontal: _Well.inset,
+        vertical: kind == StudioCard.picked ? 8 : _Well.inset,
+      ),
+      child: child,
+    ),
   );
 
   @override
@@ -339,6 +343,20 @@ class _GlossKit extends StudioKit {
 
   @override
   Widget line(BuildContext context) => const _Seam();
+
+  @override
+  Widget rowMenu(
+    BuildContext context,
+    String label, {
+    required Future<void> Function(BuildContext anchor) open,
+  }) => StintRowMenu(
+    open: open,
+    builder: (context, isOpen, open) => StintRowDots(
+      open: isOpen,
+      dots: sign(StudioSign.more, size: 18, color: text(context).row.color),
+      child: signButton(context, StudioSign.more, label, open, small: true),
+    ),
+  );
 
   /// A question is an alert of its own.
   /// The sign after it ends on the card's edge.

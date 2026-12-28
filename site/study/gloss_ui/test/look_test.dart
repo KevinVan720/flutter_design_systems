@@ -8,6 +8,7 @@ import 'package:stint_gloss/fonts.dart';
 import 'package:stint_gloss/stint_gloss.dart';
 import 'package:ui_core/ui_core.dart' show RawButton;
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Gloss's own on the pages: the toolbar over the window, the source list,
@@ -18,6 +19,7 @@ void main() {
     (launch, repository) => StintGloss(launch: launch, repository: repository),
     loadFonts: loadGlossSiteFonts,
   );
+  checkEnds(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {
