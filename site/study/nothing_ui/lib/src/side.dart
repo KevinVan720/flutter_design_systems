@@ -80,9 +80,10 @@ class _SideListState extends State<_SideList> {
             Expanded(
               child: NotificationListener<ScrollMetricsNotification>(
                 onNotification: _measured,
-                child: _FadesUnder(
+                child: FadesUnder(
+                  ground: context.colors.page,
+                  height: 12,
                   child: SingleChildScrollView(
-                    // Its first row stands clear of what fades.
                     padding: const EdgeInsetsDirectional.fromSTEB(
                       16,
                       12,

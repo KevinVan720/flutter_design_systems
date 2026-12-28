@@ -63,7 +63,9 @@ class _Page extends StatelessWidget {
             Expanded(
               child: !scroll
                   ? Padding(padding: margins, child: body)
-                  : _FadesUnder(
+                  : FadesUnder(
+                      ground: context.colors.page,
+                      height: 12,
                       child: SingleChildScrollView(
                         padding: margins.copyWith(
                           top: 12,
@@ -136,41 +138,6 @@ class _Page extends StatelessWidget {
   }
 }
 
-/// What scrolls away goes out softly under what stands over it.
-class _FadesUnder extends StatelessWidget {
-  const _FadesUnder({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final page = context.colors.page;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        child,
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          height: 12,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [page, page.withValues(alpha: 0)],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 /// A part of a page under its name.
 class _Section extends StatelessWidget {
   const _Section({required this.title, this.end, required this.child});
@@ -218,7 +185,13 @@ class _TalkFrame extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: _FadesUnder(child: talk)),
+              Expanded(
+                child: FadesUnder(
+                  ground: context.colors.page,
+                  height: 12,
+                  child: talk,
+                ),
+              ),
               Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(
                   side,
