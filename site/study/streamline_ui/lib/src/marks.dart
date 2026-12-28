@@ -649,8 +649,12 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plate = StreamlineCard(
-      padding: const EdgeInsets.all(18),
-      child: _On(_Ground.card, child: child),
+      padding: EdgeInsets.zero,
+      // Its room hears a press beside a sign that ends on the edge.
+      child: StintRoom(
+        padding: const EdgeInsets.all(18),
+        child: _On(_Ground.card, child: child),
+      ),
     );
     return switch (states) {
       null => plate,

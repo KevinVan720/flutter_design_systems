@@ -189,11 +189,7 @@ class _WeekTotal extends StatelessWidget {
           Text(w.weekTotal, style: context.kit.text(context).heading),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(
-              w.duration(total),
-              maxLines: 1,
-              style: type.figure.copyWith(fontSize: 52, height: 1.12),
-            ),
+            child: Text(w.duration(total), maxLines: 1, style: type.figure),
           ),
         ],
       ),

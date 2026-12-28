@@ -65,7 +65,7 @@ class _StintNothingState extends State<StintNothing> {
     builder: (context, _) {
       final prefs = model.settings;
       NothingThemeData themed(Brightness brightness) =>
-          siteTheme(prefs.preset, prefs.accent, brightness);
+          _sized(siteTheme(prefs.preset, prefs.accent, brightness));
       return NothingApp(
         theme: themed(Brightness.light),
         darkTheme: themed(Brightness.dark),
@@ -116,6 +116,30 @@ class _StintNothingState extends State<StintNothing> {
         ),
       );
     },
+  );
+}
+
+/// How high a button, a choice and the search are, on every page and at every
+/// width: as the system's own round keys.
+const _height = 40.0;
+
+/// [look] with all of them that high, and one size for the words on them.
+NothingThemeData _sized(NothingThemeData look) {
+  const line = WidgetStatePropertyAll(Size(0, _height));
+  final key = NothingStyle(
+    minimumSize: line,
+    textStyle: WidgetStatePropertyAll(
+      TextStyle(fontSize: look.textTheme.label.fontSize),
+    ),
+  );
+  return look.copyWith(
+    buttonStyle: key.merge(look.buttonStyle),
+    iconButtonStyle: const NothingStyle(
+      minimumSize: WidgetStatePropertyAll(Size.square(_height)),
+    ).merge(look.iconButtonStyle),
+    segmentedStyle: const NothingStyle(minimumSize: line)
+        .merge(look.segmentedStyle),
+    toggleStyle: const NothingStyle(minimumSize: line).merge(look.toggleStyle),
   );
 }
 

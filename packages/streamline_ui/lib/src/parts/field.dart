@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -271,6 +273,10 @@ class StreamlineField extends StatelessWidget {
   );
 }
 
+/// The room over and under the line of a field that grows from one, with a key
+/// on it.
+const double _growsRoom = 5;
+
 /// A Streamline text field: a window of glass over a printed dial, set in a
 /// chrome bezel on the page or in a seat on a card. Focus lights the dial
 /// from below with the warm lamp; an error lights a red jewel at the
@@ -473,6 +479,14 @@ class StreamlineTextField extends StatelessWidget {
           final line =
               MediaQuery.textScalerOf(context).scale(shown.fontSize ?? 16) *
               (shown.height ?? 1.35);
+          // Growing from one line, it is a field of one line until then: its words
+          // and its key share the line, and the key keeps to the last one.
+          final grows = multi && (minLines ?? 2) <= 1;
+          final row = math.max(
+            0.0,
+            heightOf(context, look, fieldHeight) - 2 * _growsRoom,
+          );
+          final foot = multi && !grows ? 14.0 : (grows ? _growsRoom : 0.0);
           return ConstrainedBox(
             // A field of several lines starts at as many as [minLines] asks
             // for: a composer of one line grows as it is written.
@@ -492,34 +506,52 @@ class StreamlineTextField extends StatelessWidget {
                 seated,
                 error: error,
                 rtl: rtl,
-                errorLine: multi ? 14 + line / 2 : null,
+                errorLine: grows
+                    ? _growsRoom + math.max(row, line) / 2
+                    : multi
+                    ? 14 + line / 2
+                    : null,
               ),
               child: Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(
                   18,
-                  multi ? 14 : 0,
+                  foot,
                   trailing is StreamlineFieldButton || trailing is ListKey
                       ? fieldKeyEnd(error: error)
                       : error
                       ? Metal.windowJewelRoom + 8
                       : 16,
-                  multi ? 14 : 0,
+                  foot,
                 ),
                 child: IconTheme.merge(
                   data: IconThemeData(color: c.inkSoft, size: 20),
                   child: Row(
-                    crossAxisAlignment: multi
+                    crossAxisAlignment: grows
+                        ? CrossAxisAlignment.end
+                        : multi
                         ? CrossAxisAlignment.start
                         : CrossAxisAlignment.center,
                     children: [
-                      if (leading != null) ...[
-                        AppContent.orWords(leading!),
+                      if (leading case final leading?) ...[
+                        grows
+                            ? SizedBox(
+                                height: row,
+                                child: Center(
+                                  widthFactor: 1,
+                                  child: AppContent.orWords(leading),
+                                ),
+                              )
+                            : AppContent.orWords(leading),
                         const Gap(10),
                       ],
                       Expanded(
                         child: Padding(
                           padding: EdgeInsets.symmetric(
-                            vertical: multi ? 0 : airOf(theme),
+                            vertical: grows
+                                ? math.max(0, (row - line) / 2 - 1)
+                                : multi
+                                ? 0
+                                : airOf(theme),
                           ),
                           child: FieldList.say(
                             context,

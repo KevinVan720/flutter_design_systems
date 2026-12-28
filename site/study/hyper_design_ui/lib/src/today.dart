@@ -29,7 +29,6 @@ extension _Today on _WorkspaceState {
     return Builder(
       builder: (context) => _Page(
         title: w.greeting,
-        titleStyle: context.look.textTheme.headline,
         acts: acts,
         body: WhenReady(
           this,
@@ -242,17 +241,21 @@ class _TimerKeys extends StatelessWidget {
       ],
     );
 
-    final other = HyperButton(
-      onPressed: choices.isEmpty ? null : pick,
-      child: Text(w.switchTask),
+    final kit = context.kit;
+    final other = kit.button(
+      context,
+      w.switchTask,
+      choices.isEmpty ? null : pick,
     );
-    final main = HyperButton.primary(
-      onPressed: active
+    final main = kit.button(
+      context,
+      active ? w.stopTimer : w.startTimer,
+      active
           ? c.stopTimer
           : next == null
           ? null
           : () => c.track(next.id),
-      child: Text(active ? w.stopTimer : w.startTimer),
+      act: StudioAct.main,
     );
     return wide
         ? StintPair(spacing: 12, runSpacing: 10, first: other, second: main)
@@ -325,7 +328,7 @@ class _DayLine extends StatelessWidget {
     final entries = hours.on(day), minutes = hours.minutesOn(day);
     final now = day == studyToday;
     final name = type.body.copyWith(
-      fontSize: 16,
+      fontSize: type.reading.fontSize,
       height: 22 / 16,
       fontWeight: now ? type.bodyStrong.fontWeight : null,
       fontVariations: now ? type.bodyStrong.fontVariations : null,
@@ -479,12 +482,21 @@ class _Plan extends StatelessWidget {
               ),
               // Tab walks the whole list before what is under it.
               child: FocusTraversalGroup(
-                child: HyperReorderableList<Task>(
-                  items: tasks,
-                  keyOf: (task) => task.id,
-                  labelOf: (task) => w.text(task.title),
-                  onReorder: c.movePlan,
-                  itemBuilder: (_, task) => _PlanRow(task),
+                child: StintGripList(
+                  builder: (row) => HyperReorderableList<Task>(
+                    items: tasks,
+                    // The grips end where a question's sign does.
+                    style: const HyperStyle(
+                      padding: WidgetStatePropertyAll(
+                        EdgeInsetsDirectional.fromSTEB(16, 6, 0, 6),
+                      ),
+                    ),
+                    keyOf: (task) => task.id,
+                    labelOf: (task) => w.text(task.title),
+                    onReorder: c.movePlan,
+                    itemBuilder: (_, task) =>
+                        row((beside) => _PlanRow(task, beside: beside)),
+                  ),
                 ),
               ),
             ),
@@ -493,35 +505,83 @@ class _Plan extends StatelessWidget {
 }
 
 class _PlanRow extends StatelessWidget {
-  const _PlanRow(this.task);
+  const _PlanRow(this.task, {required this.beside});
 
   final Task task;
+
+  /// What the list keeps beside the row: its grip and its own padding.
+  final double beside;
 
   @override
   Widget build(BuildContext context) {
     final c = context.crew.c, w = c.words, text = context.kit.text(context);
     final running = c.data.timer?.taskId == task.id;
+    final reach = EdgeInsetsDirectional.fromSTEB(12, 7, beside - 20, 7);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      child: SizedBox(
-        key: ValueKey('plan-${task.id}'),
-        width: double.infinity,
-        child: HyperCheckbox(
-          value: task.done,
-          onChanged: (_) => c.changeTasks([task.id], done: !task.done),
-          label: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 2,
-            children: [
-              Text(
-                w.text(task.title),
-                style: text.row.copyWith(
-                  color: task.done ? text.faint : null,
-                  decoration: task.done ? TextDecoration.lineThrough : null,
-                ),
+      // It lights from edge to edge, under its grip too.
+      child: StintRow(
+        reach: reach,
+        row: RawButton(
+          key: ValueKey('plan-${task.id}'),
+          role: RawButtonRole.checkbox,
+          checked: task.done,
+          onPressed: () => c.changeTasks([task.id], done: !task.done),
+          builder: (context, states, _) => HyperSurface(
+            states: states,
+            face: HyperFace(
+              fill: context.colors.ink.withValues(alpha: 0),
+              radius: 12,
+              line: states.contains(WidgetState.focused) ? 1 : 0,
+            ),
+            // The tick is a picture: the row is what is pressed.
+            child: Padding(
+              padding: reach,
+              child: Row(
+                spacing: 26,
+                children: [
+                  // Its own room for a finger is the row's here.
+                  SizedBox.square(
+                    dimension: 26,
+                    child: OverflowBox(
+                      maxWidth: 56,
+                      maxHeight: 56,
+                      child: ExcludeFocus(
+                        child: IgnorePointer(
+                          child: ExcludeSemantics(
+                            child: HyperCheckbox(
+                              value: task.done,
+                              onChanged: (_) {},
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 2,
+                      children: [
+                        Text(
+                          w.text(task.title),
+                          style: text.row.copyWith(
+                            color: task.done ? text.faint : null,
+                            decoration: task.done
+                                ? TextDecoration.lineThrough
+                                : null,
+                          ),
+                        ),
+                        Facts([
+                          c.projectName(task.project),
+                          if (running) w.runningTimer,
+                        ]),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              Facts([c.projectName(task.project), if (running) w.runningTimer]),
-            ],
+            ),
           ),
         ),
       ),

@@ -536,7 +536,7 @@ class FrostedAvatarGroup extends StatelessWidget {
       padding: const EdgeInsets.all(gap),
       child: top
           ? child
-          : ClipPath(
+          : FrostedCut(
               clipper: FrostedCutClipper(
                 (size) =>
                     Path()..addOval((Offset(next, 0) & size).inflate(gap)),

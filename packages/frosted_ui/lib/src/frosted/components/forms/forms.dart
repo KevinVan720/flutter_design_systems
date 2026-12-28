@@ -1386,6 +1386,18 @@ class _FrostedTextFormFieldState extends FormFieldState<String> {
 // Search
 // ---------------------------------------------------------------------------
 
+// How high a search pill is: as high as the theme's fields or its own style say,
+// and at least a finger's target.
+double _searchHeight(BuildContext context, FrostedStyle? style) => math.max(
+  FrostedStyleLayers(
+    style,
+    const FrostedStyle(),
+    const {},
+    context.frostedTheme,
+  ).constraintsOr(frostedFieldHeight(context)).minHeight,
+  FrostedBreakpoints.touchTargetOf(context),
+);
+
 /// The search pill's surface: 44 tall on the brighter glass with
 /// its rim and hairline edge, 16 in at each side; once it holds a query,
 /// the plane at .9 and the text colour.
@@ -1700,10 +1712,7 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
       // As tall as the pill, so the line's room reaches its top and bottom.
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minHeight: math.max(
-            FrostedChromeMetrics.search,
-            FrostedBreakpoints.touchTargetOf(context),
-          ),
+          minHeight: _searchHeight(context, widget.style),
         ),
         child: Row(
           spacing: FrostedChromeMetrics.searchGap,

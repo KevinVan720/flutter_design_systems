@@ -244,8 +244,8 @@ class _FrostedTabBarState extends State<FrostedTabBar>
     final corner = FrostedStyleLayers.radiusOf(cut, height, height / 2);
     final inert = widget.onChanged == null;
 
-    // How wide [name]'s words stand chosen, to the whole pixel.
-    double chosenWords(String name) {
+    // How wide [name]'s words stand chosen, to the [whole] pixel or as they are.
+    double chosenWords(String name, {bool whole = true}) {
       final s = layers.at(const {WidgetState.selected});
       var words = DefaultTextStyle.of(context).style
           .merge(s.resolveTextStyle(t.textTheme.labelLarge.line(_line)));
@@ -259,9 +259,9 @@ class _FrostedTabBarState extends State<FrostedTabBar>
         locale: Localizations.maybeLocaleOf(context),
         maxLines: 1,
       )..layout();
-      final width = painter.width.ceilToDouble();
+      final width = painter.width;
       painter.dispose();
-      return width;
+      return whole ? width.ceilToDouble() : width;
     }
 
     // The chosen tab's edge, which a badged tab keeps room for unchosen.
@@ -274,9 +274,9 @@ class _FrostedTabBarState extends State<FrostedTabBar>
 
     // How wide [name]'s tab stands chosen: its words, the room round them
     // and its edge.
-    double chosenWidth(String name) {
+    double chosenWidth(String name, {required bool whole}) {
       final s = layers.at(const {WidgetState.selected});
-      return chosenWords(name) +
+      return chosenWords(name, whole: whole) +
           (s.padding?.horizontal ?? 2 * FrostedChromeMetrics.tabInset) +
           chosenEdges().horizontal;
     }
@@ -394,16 +394,18 @@ class _FrostedTabBarState extends State<FrostedTabBar>
       ],
       // The face is 40 tall; the tab stands in a row a target tall (the
       // floor, 40, or an app's higher one), so its tap reaches the box a
-      // screen reader outlines rather than being cut at the face's 40. In a
-      // shared row it keeps the width it takes chosen, so choosing one neither
-      // cuts its name nor moves the others.
+      // screen reader outlines rather than being cut at the face's 40. It
+      // keeps the width it takes chosen, so choosing one neither cuts its name
+      // nor moves the others.
       tabBuilder: (context, tab, details) => ConstrainedBox(
         key: _keys[details.index],
         constraints:
             BoxConstraints.tightFor(
               height: math.max(height, FrostedBreakpoints.hitTargetOf(context)),
             ).copyWith(
-              minWidth: widget.expand ? chosenWidth(names[details.index]) : 0,
+              // A row that scrolls has the tab as wide as it lies: the first on its
+              // edge, to a part of a pixel.
+              minWidth: chosenWidth(names[details.index], whole: widget.expand),
             ),
         child: Center(
           widthFactor: 1,

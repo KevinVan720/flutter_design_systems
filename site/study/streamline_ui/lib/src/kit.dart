@@ -566,24 +566,13 @@ class _StreamlineKit extends StudioKit {
     bool small = false,
     (int, String)? badge,
   }) {
-    Widget button = _Tool(
+    final button = _Tool(
       _icons[sign]!,
       label: label,
       hint: hint ?? label,
       small: small,
       onPressed: onPressed,
     );
-    if (context.widget is! NeedsYou &&
-        context.findAncestorWidgetOfExactType<NeedsYou>() != null) {
-      // Its sign ends where the lines of its question do.
-      button = Transform.translate(
-        offset: Offset(
-          Directionality.of(context) == TextDirection.rtl ? -14 : 14,
-          0,
-        ),
-        child: button,
-      );
-    }
     return switch (badge) {
       (final count, final said) when count > 0 => StreamlineBadge(
         label: context.words.number(count),
@@ -597,6 +586,74 @@ class _StreamlineKit extends StudioKit {
   /// The room beside a button's words where two share a line.
   static const _close = StreamlineStyle(
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 14)),
+  );
+
+  /// A sign has no face: at a line's end it ends there itself.
+  @override
+  double get signInset => 14;
+
+  /// The sign that opens the talk stands on the middle of the question's two
+  /// lines, and what is asked begins where the question does.
+  /// Its faces are 36 wide, and 10 from the words.
+  @override
+  double underMark(BuildContext context) => 46;
+
+  @override
+  Widget asks(
+    BuildContext context, {
+    required String who,
+    required String question,
+    required List<String> facts,
+    required Widget open,
+    required Widget body,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: face(context, who),
+          ),
+          Expanded(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                heightFactor: 1,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 1,
+                  children: [
+                    Text(question, style: text(context).name),
+                    Facts(facts),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Transform.translate(
+            offset: Offset(
+              Directionality.of(context) == TextDirection.rtl
+                  ? -signInset
+                  : signInset,
+              0,
+            ),
+            child: open,
+          ),
+        ],
+      ),
+      Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: context.isPhone ? 0 : underMark(context),
+          top: 11,
+        ),
+        child: body,
+      ),
+    ],
   );
 
   /// Two answers share the line of a phone, so that a thumb finds both.
@@ -1036,6 +1093,8 @@ class _StreamlineKit extends StudioKit {
     required WidgetBuilder builder,
   }) => StreamlinePopover(
     semanticLabel: label,
+    // Its button stands at the end of the page.
+    align: RawPopoverAlign.end,
     width: 460,
     // Beside an open task the line has no room for its word.
     builder: (context, anchor) =>
@@ -1056,6 +1115,9 @@ class _StreamlineKit extends StudioKit {
   // A talk.
 
   @override
+  bool get talkBarRunsOn => true;
+
+  @override
   Widget talkFrame(
     BuildContext context, {
     required bool beside,
@@ -1065,7 +1127,7 @@ class _StreamlineKit extends StudioKit {
 
   @override
   EdgeInsets talkPadding(BuildContext context, {required bool beside}) {
-    final side = _Page.sideOf(context);
+    final side = _PageSide.of(context);
     return EdgeInsetsDirectional.fromSTEB(
       side,
       16,
@@ -1607,6 +1669,8 @@ class _StreamlineKit extends StudioKit {
       anchor,
       label: label,
       menu: (context, builder) => StreamlineMenu(
+        // As what opens it does, at the end of a row or a page.
+        align: RawPopoverAlign.end,
         semanticLabel: label,
         entries: [
           for (final choice in choices)

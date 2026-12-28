@@ -241,28 +241,20 @@ class _TimerKeys extends StatelessWidget {
       ],
     );
 
-    return Center(
-      heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
-        child: StintPair(
-          spacing: 9,
-          runSpacing: 9,
-          first: OneButton(
-            size: OneButtonSize.large,
-            onPressed: choices.isEmpty ? null : pick,
-            child: Text(w.switchTask),
-          ),
-          second: OneButton.primary(
-            size: OneButtonSize.large,
-            onPressed: active
-                ? c.stopTimer
-                : next == null
-                ? null
-                : () => c.track(next.id),
-            child: Text(active ? w.stopTimer : w.startTimer),
-          ),
-        ),
+    return StintPair(
+      spacing: 9,
+      runSpacing: 9,
+      first: OneButton(
+        onPressed: choices.isEmpty ? null : pick,
+        child: Text(w.switchTask),
+      ),
+      second: OneButton.primary(
+        onPressed: active
+            ? c.stopTimer
+            : next == null
+            ? null
+            : () => c.track(next.id),
+        child: Text(active ? w.stopTimer : w.startTimer),
       ),
     );
   }
@@ -465,17 +457,27 @@ class _Plan extends StatelessWidget {
           : OneCard(
               style: const OneStyle(
                 padding: WidgetStatePropertyAll(
-                  EdgeInsetsDirectional.fromSTEB(8, 4, 8, 4),
+                  EdgeInsetsDirectional.fromSTEB(18, 4, 2, 4),
                 ),
               ),
               // Tab walks the whole list before what is under it.
               child: FocusTraversalGroup(
-                child: OneReorderableList<Task>(
-                  items: tasks,
-                  keyOf: (task) => task.id,
-                  labelOf: (task) => w.text(task.title),
-                  onReorder: c.movePlan,
-                  itemBuilder: (_, task) => _PlanRow(task),
+                child: StintGripList(
+                  builder: (row) => OneReorderableList<Task>(
+                    items: tasks,
+                    // The card has the room at the sides: the marks begin where
+                    // those of a question do, and the grips end where its sign does.
+                    style: const OneStyle(
+                      padding: WidgetStatePropertyAll(
+                        EdgeInsets.symmetric(vertical: 6),
+                      ),
+                    ),
+                    keyOf: (task) => task.id,
+                    labelOf: (task) => w.text(task.title),
+                    onReorder: c.movePlan,
+                    itemBuilder: (_, task) =>
+                        row((beside) => _PlanRow(task, beside: beside)),
+                  ),
                 ),
               ),
             ),
@@ -484,34 +486,82 @@ class _Plan extends StatelessWidget {
 }
 
 class _PlanRow extends StatelessWidget {
-  const _PlanRow(this.task);
+  const _PlanRow(this.task, {required this.beside});
 
   final Task task;
+
+  /// What the list keeps beside the row: its grip and its own padding.
+  final double beside;
 
   @override
   Widget build(BuildContext context) {
     final c = context.crew.c, w = c.words, text = context.kit.text(context);
     final running = c.data.timer?.taskId == task.id;
+    final reach = EdgeInsetsDirectional.fromSTEB(14, 7, beside - 2, 7);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      child: SizedBox(
-        key: ValueKey('plan-${task.id}'),
-        width: double.infinity,
-        child: OneCheckbox(
-          value: task.done,
-          onChanged: (_) => c.changeTasks([task.id], done: !task.done),
-          label: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                w.text(task.title),
-                style: text.row.copyWith(
-                  color: task.done ? text.faint : null,
-                  decoration: task.done ? TextDecoration.lineThrough : null,
-                ),
+      // It lights from edge to edge, under its grip too.
+      child: StintRow(
+        reach: reach,
+        row: RawButton(
+          key: ValueKey('plan-${task.id}'),
+          role: RawButtonRole.checkbox,
+          checked: task.done,
+          onPressed: () => c.changeTasks([task.id], done: !task.done),
+          builder: (context, states, _) => OneSurface(
+            states: states,
+            face: OneFace(
+              fill: context.colors.ink.withValues(alpha: 0),
+              radius: 12,
+              line: states.contains(WidgetState.focused) ? 1 : 0,
+            ),
+            // The tick is a picture: the row is what is pressed.
+            child: Padding(
+              padding: reach,
+              child: Row(
+                spacing: 28,
+                children: [
+                  // Its own room for a finger is the row's here.
+                  SizedBox.square(
+                    dimension: 20,
+                    child: OverflowBox(
+                      maxWidth: 56,
+                      maxHeight: 56,
+                      child: ExcludeFocus(
+                        child: IgnorePointer(
+                          child: ExcludeSemantics(
+                            child: OneCheckbox(
+                              value: task.done,
+                              onChanged: (_) {},
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          w.text(task.title),
+                          style: text.row.copyWith(
+                            color: task.done ? text.faint : null,
+                            decoration: task.done
+                                ? TextDecoration.lineThrough
+                                : null,
+                          ),
+                        ),
+                        Facts([
+                          c.projectName(task.project),
+                          if (running) w.runningTimer,
+                        ]),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              Facts([c.projectName(task.project), if (running) w.runningTimer]),
-            ],
+            ),
           ),
         ),
       ),

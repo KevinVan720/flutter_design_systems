@@ -63,7 +63,7 @@ class _HyperKit extends StudioKit {
     final t = context.look.textTheme, c = context.colors;
     return StudioText(
       title: t.title,
-      name: t.bodyStrong.copyWith(fontSize: 16.6, height: 22 / 16.6),
+      name: t.bodyStrong,
       row: t.body,
       body: t.reading,
       reading: t.reading,
@@ -100,6 +100,17 @@ class _HyperKit extends StudioKit {
     String project, {
     bool small = false,
   }) => _ProjectTile(project, size: small ? 27 : 36);
+
+  @override
+  double get faceOverMarks => 27;
+
+  /// The room between a mark and its words, as in the look's own rows.
+  @override
+  double get markGap => 16;
+
+  /// The room beside a sign in its key: at a line's end the sign ends there.
+  @override
+  double get signInset => 11;
 
   @override
   Color? nameColor(BuildContext context, String who) => null;
@@ -550,29 +561,40 @@ class _HyperKit extends StudioKit {
     bool wide = false,
   }) {
     final icon = sign == null ? null : ExcludeSemantics(child: sign);
-    // Only a phone's button is as wide as its page.
+    // What one may ask an agent is a suggestion, not a button beside others.
+    if (sign is _Face) return _suggestion(label, icon, onPressed);
+    // In a line of words it is one of them.
+    if (small && act == StudioAct.quiet && icon == null) {
+      return _Word(label, onPressed: onPressed);
+    }
+    // Only a phone's button is as wide as its page, and as high as those at the
+    // foot of one. All others have one height.
     final whole = wide && context.isPhone;
-    final size = whole
-        ? HyperButtonSize.large
-        : small
-        ? HyperButtonSize.small
-        : HyperButtonSize.medium;
+    final size = whole ? HyperButtonSize.large : HyperButtonSize.medium;
+    final style = whole
+        ? null
+        : small && context.isPhone
+        ? _close
+        : _high;
     final button = switch (act) {
       StudioAct.main => HyperButton.primary(
         icon: icon,
         size: size,
+        style: style,
         onPressed: onPressed,
         child: Text(label),
       ),
       StudioAct.quiet => HyperButton.text(
         icon: icon,
         size: size,
+        style: style,
         onPressed: onPressed,
         child: Text(label),
       ),
       _ => HyperButton(
         icon: icon,
         size: size,
+        style: style,
         isDestructiveAction: act == StudioAct.danger,
         onPressed: onPressed,
         child: Text(label),
@@ -588,6 +610,30 @@ class _HyperKit extends StudioKit {
             child: button,
           );
   }
+
+  static Widget _suggestion(
+    String words,
+    Widget? icon,
+    VoidCallback? onPressed,
+  ) => HyperChip(
+    label: Text(words),
+    icon: icon,
+    onSelected: onPressed == null ? null : (_) => onPressed(),
+  );
+
+  /// What an agent is good for: suggestions, as those over a talk's field.
+  @override
+  Widget run(List<Widget> buttons) => super.run([
+    for (final button in buttons)
+      switch (button) {
+        HyperButton(child: Text(:final data?), :final onPressed) => _suggestion(
+          data,
+          null,
+          onPressed,
+        ),
+        _ => button,
+      },
+  ]);
 
   @override
   Widget signButton(
@@ -616,8 +662,14 @@ class _HyperKit extends StudioKit {
     };
   }
 
+  /// How high a button, a choice and the search are.
+  static const _high = HyperStyle(
+    minimumSize: WidgetStatePropertyAll(Size(0, 40)),
+  );
+
   /// The room beside a button's words where two share a line.
   static const _close = HyperStyle(
+    minimumSize: WidgetStatePropertyAll(Size(0, 40)),
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
   );
 
@@ -625,7 +677,19 @@ class _HyperKit extends StudioKit {
   @override
   Widget answers(BuildContext context, List<(String, VoidCallback)> answers) {
     if (!context.isPhone || answers.length != 2) {
-      return super.answers(context, answers);
+      return Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final (i, (label, answer)) in answers.indexed)
+            button(
+              context,
+              label,
+              answer,
+              act: i == 0 ? StudioAct.main : StudioAct.plain,
+            ),
+        ],
+      );
     }
     final [(yes, onYes), (no, onNo)] = answers;
     return StintPair(
@@ -740,6 +804,12 @@ class _HyperKit extends StudioKit {
     return clears
         ? HyperToggleGroup<T>(
             semanticLabel: label,
+            // As large as the words before it.
+            style: HyperStyle(
+              textStyle: WidgetStatePropertyAll(
+                TextStyle(fontSize: context.look.textTheme.reading.fontSize),
+              ),
+            ),
             options: segments,
             multiSelectionEnabled: false,
             selected: {?value},
@@ -1032,6 +1102,7 @@ class _HyperKit extends StudioKit {
     required ValueChanged<String> onChanged,
   }) => HyperSearchField(
     hintText: hint,
+    style: _high,
     controller: controller,
     onChanged: onChanged,
   );
@@ -1045,6 +1116,8 @@ class _HyperKit extends StudioKit {
     required WidgetBuilder builder,
   }) => HyperPopover(
     semanticLabel: label,
+    // Its button stands at the end of the page.
+    align: RawPopoverAlign.end,
     width: 460,
     builder: (context, anchor) =>
         this.button(context, button, anchor.toggle, sign: this.sign(sign)),

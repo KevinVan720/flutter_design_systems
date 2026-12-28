@@ -17,6 +17,11 @@
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- A screen reader comes to the button of an `ExpressiveFabMenu` with a scrim inside an `ExpressiveTour`, or inside
+  anything else that puts something over its page. It passed it by.
+- An `ExpressiveTable` leaves out no cell that is a widget: a screen reader hears it under its column's name, a button in
+  it can be reached, and on a narrow page all of them show. There only the first one did.
+- A screen reader hears a row of a narrow `ExpressiveTable` once. It heard it twice.
 - The words of `ExpressiveSlideToConfirm` and `ExpressiveHoldToConfirm` stand on the middle, as every button's do. They
   stood a little above it.
 - A `ExpressiveTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone,

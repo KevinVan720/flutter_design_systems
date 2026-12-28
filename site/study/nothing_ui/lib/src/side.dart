@@ -74,15 +74,22 @@ class _SideListState extends State<_SideList> {
               ),
             ),
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 8, 10),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 8, 0),
               child: _SearchPill(key: host.commandSpot),
             ),
             Expanded(
               child: NotificationListener<ScrollMetricsNotification>(
                 onNotification: _measured,
-                child: _FadesUnder(
+                child: FadesUnder(
+                  ground: context.colors.page,
+                  height: 12,
                   child: SingleChildScrollView(
-                    padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 8, 16),
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      16,
+                      12,
+                      8,
+                      16,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 2,
@@ -343,7 +350,7 @@ class _SearchPill extends StatelessWidget {
             focus: states.contains(WidgetState.focused) ? 1 : 0,
           ),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
+            constraints: const BoxConstraints(minHeight: _height),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               child: Row(

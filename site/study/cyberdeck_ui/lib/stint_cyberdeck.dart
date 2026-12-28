@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart' show listEquals, mapEquals;
 import 'package:flutter/semantics.dart' show OrdinalSortKey;

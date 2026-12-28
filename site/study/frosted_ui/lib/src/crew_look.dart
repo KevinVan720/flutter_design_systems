@@ -7,15 +7,15 @@ extension _Look on BuildContext {
   FrostedTextTheme get type => frostedTheme.textTheme;
   FrostedColorScheme get ink => frostedTheme.colorScheme;
 
-  /// A row's own words: a task, a file, a rule.
-  TextStyle get rowStyle => type.bodyMedium.copyWith(
-    fontSize: 15,
-    height: 20 / 15,
-    fontWeight: FontWeight.w500,
-    color: ink.textPrimary,
-  );
+  // One size for each of a page's words, wherever it stands: 16 for a name and
+  // for what one reads, 14 for the line under it and on a key, 12 for a label.
 
-  TextStyle get quietStyle => type.bodySmall.copyWith(color: ink.textSecondary);
+  /// A row's own words: a task, a file, a rule.
+  TextStyle get rowStyle => type.titleMedium.copyWith(color: ink.textPrimary);
+
+  /// The line under them.
+  TextStyle get quietStyle =>
+      type.bodyMedium.copyWith(color: ink.textSecondary);
 }
 
 const _agentSigns = <String, IconData>{
@@ -106,21 +106,21 @@ class _Face extends StatelessWidget {
 }
 
 class _ProjectMark extends StatelessWidget {
-  const _ProjectMark(this.project, {this.small = false});
+  const _ProjectMark(this.project);
 
   final String project;
-  final bool small;
 
   @override
   Widget build(BuildContext context) {
     final (icon, hue) = _signOf(context, project);
-    return FrostedIconMark(
-      Icon(icon),
-      hue: hue,
-      size: small ? FrostedMarkSize.small : FrostedMarkSize.regular,
-    );
+    return FrostedIconMark(Icon(icon), hue: hue);
   }
 }
+
+/// The room inside every card that holds a list or a heading: their marks share
+/// a line down the page, and so do their words.
+EdgeInsets _inset(BuildContext context) =>
+    EdgeInsets.all(context.isPhone ? 16 : 20);
 
 /// A card with a heading, and a command at its end.
 class _Section extends StatelessWidget {
@@ -132,7 +132,7 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FrostedCard(
-    padding: EdgeInsets.all(context.isPhone ? 16 : 20),
+    padding: _inset(context),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -181,34 +181,70 @@ class _PickOne<T> extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => Builder(
-    builder: (anchor) => FrostedButton.glass(
-      size: FrostedButtonSize.small,
-      semanticLabel: '$label: ${options.firstWhere((o) => o.$1 == value).$2}',
-      onPressed: () async {
-        final chosen = await FrostedMenu.show<int>(
-          anchor,
-          semanticLabel: label,
-          items: [
-            for (final (i, o) in options.indexed)
-              FrostedMenuItem(i, Text(o.$2), checked: o.$1 == value),
-          ],
-        );
-        if (chosen != null) onChanged(options[chosen].$1);
-      },
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 4,
-        children: [
-          Flexible(
-            child: Text(
-              options.firstWhere((o) => o.$1 == value).$2,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+  Widget build(BuildContext context) {
+    final chosen = options.firstWhere((o) => o.$1 == value).$2;
+    // A value is a word of its row, the size of the name before it, and ends
+    // where the row does.
+    return Builder(
+      builder: (anchor) => FrostedPressable(
+        semanticLabel: '$label: $chosen',
+        radius: FrostedCorners.r10,
+        ringInsets: const EdgeInsets.symmetric(horizontal: -8, vertical: -6),
+        onPressed: () async {
+          final picked = await FrostedMenu.show<int>(
+            anchor,
+            semanticLabel: label,
+            items: [
+              for (final (i, o) in options.indexed)
+                FrostedMenuItem(i, Text(o.$2), checked: o.$1 == value),
+            ],
+          );
+          if (picked != null) onChanged(options[picked].$1);
+        },
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [
+            Flexible(
+              child: Text(
+                chosen,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.rowStyle.copyWith(
+                  color: context.ink.textSecondary,
+                ),
+              ),
             ),
-          ),
-          const Icon(LucideIcons.chevronDown, size: 14),
-        ],
+            Icon(
+              LucideIcons.chevronDown,
+              size: 16,
+              color: context.ink.textSecondary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What a line of words offers: a word of it, as Undo after what was done.
+class _Word extends StatelessWidget {
+  const _Word(this.label, {required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => FrostedPressable(
+    onPressed: onPressed,
+    semanticLabel: label,
+    radius: FrostedCorners.r10,
+    ringInsets: const EdgeInsets.symmetric(horizontal: -8, vertical: -6),
+    child: Text(
+      label,
+      style: context.quietStyle.copyWith(
+        color: context.ink.textPrimary,
+        fontWeight: FontWeight.w600,
       ),
     ),
   );

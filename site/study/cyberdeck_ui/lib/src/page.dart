@@ -40,7 +40,10 @@ class _Page extends StatelessWidget {
   Widget _build(BuildContext context, double width) {
     final least = sideOf(context), wide = !context.isPhone;
     // What a page holds is at most as wide as [_pageWidth].
-    final side = math.max(least, (width - _pageWidth) / 2);
+    // A chat on its own is as wide as its talk, its bar's words too.
+    final column = PageColumn.widthOf(context);
+    final most = column == null ? _pageWidth : column - 2 * least;
+    final side = math.max(least, ((width - most) / 2).floorToDouble());
     final margins = EdgeInsets.symmetric(horizontal: side);
     final media = MediaQuery.of(context);
     final foot = 16 + (footer == null ? media.padding.bottom : 0.0);
@@ -60,7 +63,10 @@ class _Page extends StatelessWidget {
                   padding: margins.copyWith(bottom: foot),
                   child: body,
                 )
-              : Padding(padding: margins, child: body),
+              : Padding(
+                  padding: margins,
+                  child: column == null ? body : _PageSide(side, child: body),
+                ),
         ),
       ],
     );
@@ -70,13 +76,14 @@ class _Page extends StatelessWidget {
         onBack: back,
         backLabel: context.words.back,
         actions: acts,
-        readouts: _isPlace(context) ? _readouts(context) : const [],
+        readouts: _isPlace(context) ? _readouts(context, width) : const [],
         style: CyberdeckStyle(
           padding: WidgetStatePropertyAll(
             EdgeInsetsDirectional.fromSTEB(
               side - (back == null ? 0 : 8),
               wide ? 14 : 8,
-              side - (acts.isEmpty ? 0 : 8),
+              // A sign has room of its own, a button with a face has none.
+              side - (acts.lastOrNull is _Tool ? 8 : 0),
               wide ? 14 : 10,
             ),
           ),
@@ -111,7 +118,7 @@ class _Page extends StatelessWidget {
       context.findAncestorWidgetOfExactType<TaskPage>() == null;
 
   /// What runs, for the line under a place's name.
-  List<CyberdeckReadout> _readouts(BuildContext context) {
+  List<CyberdeckReadout> _readouts(BuildContext context, double width) {
     final crew = context.crew, c = crew.c, w = c.words;
     if (c.state != DataState.ready || largeText(context)) return const [];
     final week = mondayOf(studyToday);
@@ -128,7 +135,8 @@ class _Page extends StatelessWidget {
         value: Text(w.number(crew.atWork.length)),
         tone: CyberdeckTagTone.info,
       ),
-      if (!context.isPhone)
+      // One line: the list beside an open task has no room for it.
+      if (width >= 560)
         CyberdeckReadout(
           label: Text(w.thisWeek),
           value: Text(w.duration(c.totalMinutes(week))),
@@ -137,12 +145,8 @@ class _Page extends StatelessWidget {
   }
 
   Widget _name(BuildContext context) {
-    final type = context.look.textTheme;
-    final style = back != null || mark != null
-        ? type.headline
-        : context.isPhone
-        ? type.title
-        : type.display;
+    // One size on every page.
+    final type = context.look.textTheme, style = type.title;
     // Drawn in capitals, heard as it is written.
     Widget name(TextStyle style) => Semantics(
       label: title,
@@ -153,7 +157,18 @@ class _Page extends StatelessWidget {
         alignment: AlignmentDirectional.centerStart,
       ),
     );
-    if (mark == null && facts == null) return name(style);
+    // As high as the bar's buttons, with facts under it too: every page's bar
+    // is as high as the next one's.
+    if (mark == null && facts == null) {
+      return ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          heightFactor: 1,
+          child: name(style),
+        ),
+      );
+    }
     return Row(
       spacing: 12,
       children: [
@@ -164,13 +179,13 @@ class _Page extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              name(style.copyWith(fontSize: 21, height: 24 / 21)),
+              name(style.copyWith(height: 1)),
               if (facts case final facts? when !largeText(context))
                 Text(
                   facts,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: type.secondary,
+                  style: type.secondary.copyWith(height: 16 / 13.5),
                 ),
             ],
           ),
@@ -193,10 +208,35 @@ class _Section extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      CyberdeckSectionHeader(title: Text(title), trailing: end),
+      CyberdeckSectionHeader(
+        title: Text(title),
+        // As large at the end of every list.
+        trailing: switch (end) {
+          final end? => DefaultTextStyle.merge(
+            style: context.kit.text(context).small,
+            child: end,
+          ),
+          _ => null,
+        },
+      ),
       child,
     ],
   );
+}
+
+/// The room at the sides of a chat that is one column in the middle of its page:
+/// its talk scrolls from there, too.
+class _PageSide extends InheritedWidget {
+  const _PageSide(this.side, {required super.child});
+
+  final double side;
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PageSide>()?.side ??
+      _Page.sideOf(context);
+
+  @override
+  bool updateShouldNotify(_PageSide old) => side != old.side;
 }
 
 /// A talk over its field. It runs over the page's margins, so that the talk
@@ -215,7 +255,7 @@ class _TalkFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final side = _Page.sideOf(context), phone = context.isPhone;
+    final side = _PageSide.of(context), phone = context.isPhone;
     return Stack(
       clipBehavior: Clip.none,
       children: [

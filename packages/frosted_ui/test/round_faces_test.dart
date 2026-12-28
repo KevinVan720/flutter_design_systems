@@ -121,4 +121,72 @@ void main() {
       expect(find.byType(ClipPath), without ? findsNothing : findsWidgets);
     });
   }
+
+  // The gap round a badge is cut, not painted, whichever way it is cut.
+  for (final without in [true, false]) {
+    testWidgets('the gap round a badge '
+        '${without ? 'without WebAssembly' : 'elsewhere'}', (tester) async {
+      frostedWithoutWasm = without;
+      const under = Color(0xFF00FF00), over = Color(0xFF0000FF);
+      await tester.pumpWidget(
+        const FrostedApp(
+          debugShowCheckedModeBanner: false,
+          home: Center(
+            child: RepaintBoundary(
+              child: ColoredBox(
+                color: under,
+                child: Padding(
+                  padding: EdgeInsets.all(20),
+                  child: FrostedBadge.dot(
+                    label: 'New',
+                    child: SizedBox.square(
+                      dimension: 40,
+                      child: ColoredBox(color: over),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final boundary = tester.renderObject<RenderRepaintBoundary>(
+        find
+            .ancestor(
+              of: find.byType(FrostedBadge),
+              matching: find.byType(RepaintBoundary),
+            )
+            .first,
+      );
+      final bytes = await tester.runAsync(() async {
+        final image = await boundary.toImage();
+        final bytes = await image.toByteData();
+        image.dispose();
+        return bytes!;
+      });
+      Color at(int x, int y) {
+        final i = (y * boundary.size.width.toInt() + x) * 4;
+        return Color.fromARGB(
+          bytes!.getUint8(i + 3),
+          bytes.getUint8(i),
+          bytes.getUint8(i + 1),
+          bytes.getUint8(i + 2),
+        );
+      }
+
+      // Its middle stands 6 out of the corner less half of itself.
+      final dot = tester.getRect(
+        find.descendant(
+          of: find.byType(FrostedBadge),
+          matching: find.byType(DecoratedBox),
+        ),
+      );
+      final place = dot.center - boundary.localToGlobal(Offset.zero);
+      final gap = place.dx - dot.width / 2 - 1;
+      expect(at(place.dx.round(), place.dy.round()), isNot(anyOf(under, over)));
+      expect(at(gap.round(), place.dy.round()), under);
+      expect(at(gap.round() - 4, place.dy.round() + 4), over);
+      expect(find.byType(ClipPath), without ? findsNothing : findsOneWidget);
+    });
+  }
 }

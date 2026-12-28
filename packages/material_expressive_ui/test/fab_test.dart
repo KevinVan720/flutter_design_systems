@@ -482,6 +482,34 @@ void main() {
       }
     });
 
+    testWidgets('with a scrim, a screen reader comes to its button inside '
+        'a tour', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          ExpressiveTour(
+            steps: const [],
+            step: null,
+            onStepChanged: (_) {},
+            child: Align(
+              alignment: Alignment.bottomRight,
+              child: ExpressiveFabMenu(
+                icon: const Icon(ExpressiveSymbols.add),
+                items: _items(2),
+                semanticLabel: 'New',
+                overlayItems: true,
+                scrim: true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.semantics.simulatedAccessibilityTraversal().map((n) => n.label),
+        contains('New'),
+      );
+    });
+
     group('the system back', () {
       /// A page pushed over the app's first one, holding [menu] and asking
       /// before it is left: [asked] counts the backs its PopScope saw.

@@ -1384,28 +1384,33 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
         ),
         child: CompositedTransformTarget(
           link: _anchor,
-          child: OverlayPortal(
-            controller: _portal,
-            overlayChildBuilder: (context) => !scrim
-                ? followItems
-                : Stack(
-                    fit: StackFit.expand,
-                    children: <Widget>[
-                      _scrim(t),
-                      followItems,
-                      // Above the scrim, the toggle stands where its box
-                      // holds its place.
-                      Align(
-                        alignment: AlignmentDirectional.topStart,
-                        child: CompositedTransformFollower(
-                          link: _anchor,
-                          showWhenUnlinked: false,
-                          child: button,
+          // A node of its own holds what is over the page: with something else
+          // over it too, such as a tour, a screen reader lost the toggle.
+          child: Semantics(
+            container: scrim,
+            child: OverlayPortal(
+              controller: _portal,
+              overlayChildBuilder: (context) => !scrim
+                  ? followItems
+                  : Stack(
+                      fit: StackFit.expand,
+                      children: <Widget>[
+                        _scrim(t),
+                        followItems,
+                        // Above the scrim, the toggle stands where its box
+                        // holds its place.
+                        Align(
+                          alignment: AlignmentDirectional.topStart,
+                          child: CompositedTransformFollower(
+                            link: _anchor,
+                            showWhenUnlinked: false,
+                            child: button,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-            child: scrim ? SizedBox.fromSize(size: _boxSize) : button,
+                      ],
+                    ),
+              child: scrim ? SizedBox.fromSize(size: _boxSize) : button,
+            ),
           ),
         ),
       );

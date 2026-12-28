@@ -19,7 +19,7 @@ class _SideList extends StatelessWidget {
       onPressed: () => host.go(place),
     );
     Widget heading(String text, String add, VoidCallback act) => Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 4, 2),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 2, 0),
       child: Row(
         children: [
           Expanded(
@@ -28,11 +28,23 @@ class _SideList extends StatelessWidget {
               child: Text(text, style: context.type.labelSmall),
             ),
           ),
-          FrostedIconButton(
-            const Icon(LucideIcons.plus),
-            size: FrostedIconButtonSize.small,
-            semanticLabel: add,
-            onPressed: act,
+          // A plain sign, that ends where the rows' counts do.
+          FrostedTooltip(
+            message: add,
+            child: FrostedPressable(
+              onPressed: act,
+              semanticLabel: add,
+              radius: 20,
+              child: SizedBox(
+                width: 40,
+                height: 40,
+                child: Icon(
+                  LucideIcons.plus,
+                  size: 18,
+                  color: context.ink.textSecondary,
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -44,11 +56,10 @@ class _SideList extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 14, 16),
-            // On the page title's line: the bar's row stands 32 down, as tall
-            // as its 44 acts.
+            padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 12, 16),
+            // On the page title's line, and its button's end on the search's.
             child: StintSideName(
-              middle: 32 + 44 / 2,
+              middle: _titleLine(context),
               child: Row(
                 spacing: 10,
                 children: [
@@ -62,7 +73,6 @@ class _SideList extends StatelessWidget {
                   ),
                   Builder(
                     builder: (anchor) => FrostedButton(
-                      size: FrostedButtonSize.small,
                       icon: const Icon(LucideIcons.plus),
                       onPressed: () => host.startNew(anchor),
                       child: Text(w.startNew),
@@ -140,7 +150,7 @@ class _SideList extends StatelessWidget {
             child: _SideRow(
               label: c.personName('maya'),
               spoken: '${w.settings}, ${c.personName('maya')}',
-              lead: const _Face('maya', size: 28),
+              lead: const _Face('maya', size: 24),
               end: Icon(
                 LucideIcons.settings,
                 size: 18,
@@ -154,6 +164,13 @@ class _SideList extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The middle of a page's title: its bar's row stands 32 down, as high as the
+/// buttons in it.
+double _titleLine(BuildContext context) {
+  final t = context.frostedTheme;
+  return 32 + t.controlHeights.atDensity(t.density).medium / 2;
 }
 
 class _ChatSideRow extends StatelessWidget {

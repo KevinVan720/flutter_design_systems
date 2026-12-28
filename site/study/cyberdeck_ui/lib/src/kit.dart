@@ -105,6 +105,17 @@ class _CyberKit extends StudioKit {
   }) => _ProjectTile(project, size: small ? 27 : 36);
 
   @override
+  double get faceOverMarks => 27;
+
+  /// The room beside a sign in its key: at a line's end the sign ends there.
+  @override
+  double get signInset => 13;
+
+  /// The room beside a face in its slot.
+  @override
+  double get faceInset => 8;
+
+  @override
   Color? nameColor(BuildContext context, String who) => null;
 
   @override
@@ -304,7 +315,13 @@ class _CyberKit extends StudioKit {
           for (final line in lines)
             switch (line) {
               Builder() || CyberdeckListTile() => line,
-              SettingLine() => _SettingRow(line),
+              SettingLine(:final name, :final control) => _SettingRow(
+                CyberdeckListTile(
+                  title: Text(name),
+                  trailing: control,
+                  showRule: false,
+                ),
+              ),
               _ => _Line(child: line),
             },
         ]),
@@ -519,9 +536,13 @@ class _CyberKit extends StudioKit {
     final words = sign is _Face
         ? Builder(builder: (_) => Text(label, style: _asWritten))
         : Text(label);
-    // Only a phone's button is as wide as its page.
+    // In a line of words it is one of them.
+    if (small && act == StudioAct.quiet && icon == null) {
+      return _Word(label, onPressed: onPressed);
+    }
+    // Only a phone's button is as wide as its page. All have one height.
     final whole = wide && context.isPhone;
-    final style = small ? _small : null;
+    final style = small && context.isPhone ? _close : null;
     final button = switch (act) {
       StudioAct.main => CyberdeckButton.primary(
         icon: icon,
@@ -594,14 +615,6 @@ class _CyberKit extends StudioKit {
     fontVariations: [FontVariation('wght', 600), FontVariation('wdth', 100)],
   );
 
-  /// A small button.
-  static const _small = CyberdeckStyle(
-    minimumSize: WidgetStatePropertyAll(Size(0, 36)),
-    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
-    textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 13.5)),
-    iconSize: WidgetStatePropertyAll(16),
-  );
-
   /// The room beside a button's words where two share a line.
   static const _close = CyberdeckStyle(
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
@@ -626,15 +639,39 @@ class _CyberKit extends StudioKit {
               : context.colors.text,
         ),
       ),
-      child: signButton(context, StudioSign.more, label, open),
+      // As narrow as its face: so the dots end on the row's edge.
+      child: _Tool(
+        LucideIcons.ellipsisVertical,
+        label: label,
+        hint: label,
+        narrow: true,
+        onPressed: open,
+      ),
     ),
   );
 
   /// Two answers share the line of a phone, so that a thumb finds both.
   @override
   Widget answers(BuildContext context, List<(String, VoidCallback)> answers) {
+    // A single one is as wide as two under each other.
+    if (context.isPhone && answers.length == 1) {
+      final [(label, answer)] = answers;
+      return button(context, label, answer, act: StudioAct.main, wide: true);
+    }
     if (!context.isPhone || answers.length != 2) {
-      return super.answers(context, answers);
+      return Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final (i, (label, answer)) in answers.indexed)
+            button(
+              context,
+              label,
+              answer,
+              act: i == 0 ? StudioAct.main : StudioAct.plain,
+            ),
+        ],
+      );
     }
     final [(yes, onYes), (no, onNo)] = answers;
     return StintPair(
@@ -699,7 +736,13 @@ class _CyberKit extends StudioKit {
       semanticLabel: label,
       excludeSemantics: true,
       builder: (context, states, _) =>
-          RawTapTargetPadding(child: _Lit(states, child: child)),
+          // One width on every device, so that a face ends where others do.
+          RawTapTargetPadding(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: faceInset),
+              child: _Lit(states, child: child),
+            ),
+          ),
     ),
   );
 
@@ -767,7 +810,11 @@ class _CyberKit extends StudioKit {
             ? const EdgeInsets.symmetric(vertical: 4)
             : null,
       );
-      return ground == null ? CyberdeckDataFrame(children: [row]) : row;
+      return switch (ground) {
+        null => CyberdeckDataFrame(children: [row]),
+        _Ground.group => _SettingRow(row),
+        _ => row,
+      };
     },
   );
 
@@ -1049,6 +1096,11 @@ class _CyberKit extends StudioKit {
     required WidgetBuilder builder,
   }) => CyberdeckPopover(
     semanticLabel: label,
+    // It ends with its button, on the edge of the page.
+    placement: const RawPopoverPlacement(
+      align: RawPopoverAlign.end,
+      matchAnchorWidth: false,
+    ),
     anchorBuilder: (context, anchor) =>
         this.button(context, button, anchor.toggle, sign: this.sign(sign)),
     overlayBuilder: (context, _) =>
@@ -1056,6 +1108,9 @@ class _CyberKit extends StudioKit {
   );
 
   // A talk.
+
+  @override
+  bool get talkBarRunsOn => true;
 
   @override
   Widget talkFrame(
@@ -1067,7 +1122,7 @@ class _CyberKit extends StudioKit {
 
   @override
   EdgeInsets talkPadding(BuildContext context, {required bool beside}) {
-    final side = _Page.sideOf(context);
+    final side = _PageSide.of(context);
     return EdgeInsetsDirectional.fromSTEB(
       side,
       16,
@@ -1316,8 +1371,8 @@ class _CyberKit extends StudioKit {
                 : figure.change > 0
                 ? RawStatTrend.up
                 : RawStatTrend.down,
-            comparison: figure.change == 0 ? null : figure.beside,
-            footnote: figure.change == 0 ? figure.note : null,
+            // One line under every figure.
+            comparison: figure.change == 0 ? figure.note : figure.beside,
           ),
       ],
     );
@@ -1332,7 +1387,7 @@ class _CyberKit extends StudioKit {
   }) {
     final c = context.crew.c, w = c.words;
     int sum(Iterable<int> minutes) => minutes.fold(0, (a, b) => a + b);
-    final strong = text(context).row.copyWith(fontWeight: FontWeight.w500);
+    final strong = text(context).row.copyWith(fontWeight: FontWeight.w600);
     Widget figure(int minutes, {bool isSum = false}) => Text(
       minutes == 0 ? '–' : w.duration(minutes),
       style: isSum ? strong : null,
@@ -1581,6 +1636,11 @@ class _CyberKit extends StudioKit {
       anchor,
       label: label,
       menu: (context, builder) => CyberdeckMenu(
+        // As what opens it does, at the end of a row or a page.
+        placement: const RawPopoverPlacement(
+          align: RawPopoverAlign.end,
+          matchAnchorWidth: false,
+        ),
         semanticLabel: label,
         items: [
           for (final choice in choices)

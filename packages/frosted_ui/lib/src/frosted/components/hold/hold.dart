@@ -338,7 +338,7 @@ class FrostedBadge extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           if (shown)
-            ClipPath(
+            FrostedCut(
               clipper: FrostedCutClipper((box) {
                 final at = Offset(
                   direction == TextDirection.rtl

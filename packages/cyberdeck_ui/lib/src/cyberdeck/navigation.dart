@@ -146,10 +146,7 @@ class CyberdeckStatusStrip extends StatelessWidget {
                       label: DefaultTextStyle(
                         style: cyberdeckLabelStyle(
                           context,
-                          theme.textTheme.caption.copyWith(
-                            fontSize: 11,
-                            color: c.textMuted,
-                          ),
+                          theme.textTheme.caption.copyWith(color: c.textMuted),
                         ),
                         child: _readoutText(cyberdeckCaps(context, item.label)),
                       ),
@@ -158,7 +155,8 @@ class CyberdeckStatusStrip extends StatelessWidget {
                         item.value,
                         cyberdeckTextOf(
                           theme.textTheme.mono.copyWith(
-                            fontSize: 12.5,
+                            // As large as its name.
+                            fontSize: theme.textTheme.caption.fontSize,
                             fontWeight: FontWeight.w700,
                             color: valInk,
                           ),
@@ -218,10 +216,7 @@ class CyberdeckStatusStrip extends StatelessWidget {
                       label: DefaultTextStyle(
                         style: cyberdeckLabelStyle(
                           context,
-                          theme.textTheme.caption.copyWith(
-                            fontSize: 11,
-                            color: keyInk,
-                          ),
+                          theme.textTheme.caption.copyWith(color: keyInk),
                         ),
                         child: _readoutText(cyberdeckCaps(context, item.label)),
                       ),
@@ -239,7 +234,8 @@ class CyberdeckStatusStrip extends StatelessWidget {
                         item.value,
                         cyberdeckTextOf(
                           theme.textTheme.mono.copyWith(
-                            fontSize: 12.5,
+                            // As large as its name.
+                            fontSize: theme.textTheme.caption.fontSize,
                             fontWeight: FontWeight.w700,
                             color: valInk,
                           ),

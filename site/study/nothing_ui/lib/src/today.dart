@@ -109,14 +109,16 @@ class _Dial extends StatelessWidget {
                       ? now.difference(timer.start)
                       : Duration.zero;
                   final value = w.elapsed(past);
-                  return NothingGauge.dial(
-                    value: past.inSeconds / 60 % 60,
-                    max: 60,
-                    size: box.maxWidth,
-                    child: Semantics(
-                      identifier: 'stint-elapsed',
-                      label: w.elapsedLabel(value),
-                      excludeSemantics: true,
+                  // A dial says how far round it is; here that is the time in its
+                  // middle.
+                  return Semantics(
+                    identifier: 'stint-elapsed',
+                    label: w.elapsedLabel(value),
+                    excludeSemantics: true,
+                    child: NothingGauge.dial(
+                      value: past.inSeconds / 60 % 60,
+                      max: 60,
+                      size: box.maxWidth,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
@@ -438,15 +440,21 @@ class _Plan extends StatelessWidget {
               ),
             )
           : NothingCard(
+              // Its lines run from edge to edge, its rows keep the card's room.
               style: const NothingStyle(
                 padding: WidgetStatePropertyAll(
-                  EdgeInsetsDirectional.fromSTEB(6, 2, 8, 2),
+                  EdgeInsets.symmetric(vertical: 2),
                 ),
               ),
               // Tab walks the whole list before what is under it.
               child: FocusTraversalGroup(
                 child: NothingReorderableList<Task>(
                   items: tasks,
+                  style: const NothingStyle(
+                    padding: WidgetStatePropertyAll(
+                      EdgeInsetsDirectional.fromSTEB(16, 6, 3, 6),
+                    ),
+                  ),
                   keyOf: (task) => task.id,
                   labelOf: (task) => w.text(task.title),
                   onReorder: c.movePlan,
@@ -468,24 +476,60 @@ class _PlanRow extends StatelessWidget {
     final c = context.crew.c, w = c.words, text = context.kit.text(context);
     final running = c.data.timer?.taskId == task.id;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: SizedBox(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: RawButton(
         key: ValueKey('plan-${task.id}'),
-        width: double.infinity,
-        child: NothingCheckbox(
-          value: task.done,
-          onChanged: (_) => c.changeTasks([task.id], done: !task.done),
-          label: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        role: RawButtonRole.checkbox,
+        checked: task.done,
+        onPressed: () => c.changeTasks([task.id], done: !task.done),
+        builder: (context, states, _) => NothingSurface(
+          face: NothingFace(
+            fill: context.colors.ink.withValues(alpha: 0),
+            radius: 12,
+            focus: states.contains(WidgetState.focused) ? 1 : 0,
+          ),
+          // The tick is a picture: the row is what is pressed.
+          child: Row(
+            spacing: 24,
             children: [
-              Text(
-                w.text(task.title),
-                style: text.row.copyWith(
-                  color: task.done ? text.faint : null,
-                  decoration: task.done ? TextDecoration.lineThrough : null,
+              // Its own room for a finger is the row's here.
+              SizedBox.square(
+                dimension: 24,
+                child: OverflowBox(
+                  maxWidth: 56,
+                  maxHeight: 56,
+                  child: ExcludeFocus(
+                    child: IgnorePointer(
+                      child: ExcludeSemantics(
+                        child: NothingCheckbox(
+                          value: task.done,
+                          onChanged: (_) {},
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              Facts([c.projectName(task.project), if (running) w.runningTimer]),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      w.text(task.title),
+                      style: text.row.copyWith(
+                        color: task.done ? text.faint : null,
+                        decoration: task.done
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                    Facts([
+                      c.projectName(task.project),
+                      if (running) w.runningTimer,
+                    ]),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

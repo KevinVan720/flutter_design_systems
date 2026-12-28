@@ -17,6 +17,16 @@
   away, and came back as you turned.
 - On a phone wider than 432 a calendar is as wide as the page. It left room at one side.
 - A screen reader no longer finds the words of a `FrostedTooltip` a second time while it shows. The control says them.
+- A toast is as wide as its words need, up to 440, and stands in the middle of the page. It was always 380 wide in the
+  corner of a wide window, with a hole between its words and its action.
+- `FrostedToggleGroup.style.textStyle` sets its words, as its documentation says. It was passed over.
+- `FrostedSearchField` is as high as `FrostedThemeData.controlHeights` or its style says, as `FrostedSearchLink` is. It
+  stayed at 44.
+- A `FrostedTabBar` stands still as another tab is chosen. The chosen word is bolder, and the tabs after it moved.
+- The bar of a `FrostedScaffold` keeps its state as `scroll` changes, and a page with a key in its bar stands in its
+  place from the first frame. It came 4 too high.
+- On the web without WebAssembly a scroll no longer draws the gap round a `FrostedBadge`, a bell's dot or faces in a
+  row again in each frame.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
 - A `FrostedTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at

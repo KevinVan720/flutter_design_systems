@@ -85,8 +85,8 @@ class NothingSegmentedButton<T> extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.segmentedStyle]: the words and the
-  /// cursor; [NothingStyle.backgroundColor] in [WidgetState.selected] is the
+  /// Its look over [NothingThemeData.segmentedStyle]: the words, the cursor
+  /// and, with [NothingStyle.minimumSize], how high it is; [NothingStyle.backgroundColor] in [WidgetState.selected] is the
   /// chosen piece's face.
   final NothingStyle? style;
 
@@ -137,7 +137,7 @@ class NothingSegmentedButton<T> extends StatelessWidget {
     final round =
         math.max(
           RawTapTargets.of(context).sizeOn().height,
-          math.max(part.chipHeight, line + 4),
+          math.max(part.bankHeight, line + 4),
         ) /
         2;
     return NothingSurface(
@@ -201,7 +201,7 @@ class NothingSegmentedButton<T> extends StatelessWidget {
           focus: part.isFocused ? 1 : 0,
         ),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: part.chipHeight - 4),
+          constraints: BoxConstraints(minHeight: part.bankHeight - 4),
           child: Padding(
             padding: part.padding(const EdgeInsets.symmetric(horizontal: 14)),
             child: Center(

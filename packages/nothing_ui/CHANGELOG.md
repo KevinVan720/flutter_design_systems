@@ -14,6 +14,10 @@
   once.
 - A toast's action stands farther from its words. The two read as one sentence.
 - On a phone `NothingCalendar` is as wide as the page. It left room at one side.
+- `NothingSegmentedButton` and `NothingToggleGroup` are as high as `NothingStyle.minimumSize` says, so that they can
+  stand in a row with buttons and a search field. It was passed over.
+- `NothingPopover.align` and `NothingMenu.align`: what opens ends where its button does. At the end of a page it ran past
+  the page.
 
 ## 0.2.0
 

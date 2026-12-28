@@ -115,6 +115,7 @@ class NothingPopover extends StatelessWidget {
     required this.content,
     this.semanticLabel,
     this.width = 320,
+    this.align = RawPopoverAlign.start,
     this.style,
   });
 
@@ -130,6 +131,10 @@ class NothingPopover extends StatelessWidget {
   /// How wide it is at most.
   final double width;
 
+  /// The edge of what opens it that it lines up with: its start, or its end
+  /// where it stands at the end of a page.
+  final RawPopoverAlign align;
+
   /// Its look over [NothingThemeData.popoverStyle]: the face, the
   /// words, the corner and the padding.
   final NothingStyle? style;
@@ -138,7 +143,14 @@ class NothingPopover extends StatelessWidget {
   Widget build(BuildContext context) => RawPopover(
     motion: nothingOpeningMotion,
     semanticLabel: semanticLabel,
-    placement: _placement,
+    placement: RawPopoverPlacement(
+      align: align,
+      gap: _placement.gap,
+      margin: _placement.margin,
+      matchAnchorWidth: _placement.matchAnchorWidth,
+      maxWidth: _placement.maxWidth,
+      preferredExtent: _placement.preferredExtent,
+    ),
     anchorBuilder: builder,
     overlayBuilder: (context, info) => ConstrainedBox(
       constraints: BoxConstraints(
@@ -164,6 +176,13 @@ class NothingPopover extends StatelessWidget {
     properties
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DoubleProperty('width', width, defaultValue: 320.0))
+      ..add(
+        EnumProperty<RawPopoverAlign>(
+          'align',
+          align,
+          defaultValue: RawPopoverAlign.start,
+        ),
+      )
       ..add(
         DiagnosticsProperty<NothingStyle>('style', style, defaultValue: null),
       );

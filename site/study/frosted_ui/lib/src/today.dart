@@ -9,7 +9,7 @@ const double _slotGap = 12;
 
 /// The leading slot's width, grown with the text as the marks in it are.
 double _slotOf(BuildContext context) =>
-    32 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 2);
+    36 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 2);
 
 const double _columnGap = 20;
 
@@ -58,8 +58,19 @@ extension _Today on _WorkspaceState {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: gap,
               children: [
-                Expanded(flex: 7, child: stack([needs, const _AtWorkNow()])),
-                Expanded(flex: 5, child: stack([timer, plan])),
+                for (final (flex, column) in [
+                  (7, [needs, const _AtWorkNow()]),
+                  (5, [timer, plan]),
+                ])
+                  Expanded(
+                    flex: flex,
+                    // Heard to its end before the one beside it.
+                    child: Semantics(
+                      container: true,
+                      explicitChildNodes: true,
+                      child: stack(column),
+                    ),
+                  ),
               ],
             );
           },
@@ -212,7 +223,7 @@ extension _Today on _WorkspaceState {
                 ),
           Text(
             timer == null ? w.notTracking : w.since(timer.start),
-            style: type.bodySmall,
+            style: type.bodyMedium,
           ),
         ],
       ),
@@ -276,7 +287,7 @@ extension _Today on _WorkspaceState {
                         ExcludeSemantics(
                           child: Text(
                             w.spentOfEstimate(spent.spent, spent.estimate),
-                            style: type.bodySmall,
+                            style: type.bodyMedium,
                           ),
                         ),
                       ],
@@ -291,11 +302,7 @@ extension _Today on _WorkspaceState {
               key: const ValueKey('stopped'),
               spacing: _slotGap,
               children: [
-                const FrostedIconMark(
-                  Icon(LucideIcons.timer),
-                  size: FrostedMarkSize.small,
-                  quiet: true,
-                ),
+                const FrostedIconMark(Icon(LucideIcons.timer), quiet: true),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -416,6 +423,7 @@ extension _Today on _WorkspaceState {
     return FrostedCard.record(
       key: const ValueKey('today-timer-card'),
       hue: hue,
+      padding: _inset(context),
       child: _Fill(spacing: 18, grow: 1, children: [readout, about, buttons]),
     );
   }
@@ -423,6 +431,7 @@ extension _Today on _WorkspaceState {
   Widget _tile(String key, String title, Widget body, {Widget? end}) =>
       FrostedCard(
         key: ValueKey(key),
+        padding: _inset(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
@@ -451,7 +460,6 @@ extension _Today on _WorkspaceState {
             _Line(
               lead: FrostedIconMark(
                 Icon(LucideIcons.calendarCheck),
-                size: FrostedMarkSize.small,
                 quiet: true,
               ),
               title: w.noTasksToday,
@@ -501,25 +509,31 @@ extension _Today on _WorkspaceState {
                 ),
               ),
             ),
-          _Line(
-            key: const ValueKey('today-plan-all'),
-            lead: FrostedIconMark(
-              Icon(LucideIcons.listChecks),
-              key: const ValueKey('today-plan-lead-all'),
-              size: FrostedMarkSize.small,
-              quiet: true,
+          // On the lines of the panes' marks and grips.
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: tasks.isEmpty ? 0 : FrostedSpacing.s14,
+              end: tasks.isEmpty ? 0 : 8,
             ),
-            title: w.viewTasks,
-            meta: tasks.isEmpty ? null : w.progress(done, tasks.length),
-            end: SizedBox(
-              width: FrostedChromeMetrics.check,
-              child: Icon(
-                LucideIcons.chevronRightDir,
-                size: 18,
-                color: glass.colorScheme.textSecondary,
+            child: _Line(
+              key: const ValueKey('today-plan-all'),
+              lead: FrostedIconMark(
+                Icon(LucideIcons.listChecks),
+                key: const ValueKey('today-plan-lead-all'),
+                quiet: true,
               ),
+              title: w.viewTasks,
+              meta: tasks.isEmpty ? null : w.progress(done, tasks.length),
+              end: SizedBox(
+                width: FrostedChromeMetrics.check,
+                child: Icon(
+                  LucideIcons.chevronRightDir,
+                  size: 18,
+                  color: glass.colorScheme.textSecondary,
+                ),
+              ),
+              onPressed: () => go(Place.tasks),
             ),
-            onPressed: () => go(Place.tasks),
           ),
         ],
       ),
@@ -841,7 +855,7 @@ class _AtWorkNow extends StatelessWidget {
                       w.duration(
                         math.max(1, crew.now.difference(n.since).inMinutes),
                       ),
-                      style: context.type.bodySmall.tabular,
+                      style: context.type.bodyMedium.tabular,
                     ),
                   ),
                 ],

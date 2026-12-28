@@ -186,6 +186,12 @@ class FrostedToggleGroup<T> extends StatelessWidget {
       final lit = states.contains(WidgetState.pressed);
       var words = t.textTheme.labelSmall;
       if (on) words = words.semibold.c(t.colorScheme.textPrimary);
+      words = FrostedStyleLayers(
+        style,
+        t.components.toggleGroup,
+        states,
+        t,
+      ).resolveTextStyle(words);
       final motion = FrostedMotion.of(context);
       // An on toggle stands on the chosen plate, the brightest glass on the
       // strip, as a segmented button's choice does; it fades in and out.

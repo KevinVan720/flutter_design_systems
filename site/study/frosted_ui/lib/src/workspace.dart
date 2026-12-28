@@ -320,10 +320,9 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(bottom: 14),
-                        // On the page title's line: the bar's row stands 32
-                        // down, as tall as its 44 acts.
+                        // On the page title's line.
                         child: StintSideName(
-                          middle: 32 + 44 / 2,
+                          middle: _titleLine(context),
                           child: Builder(
                             builder: (anchor) => Center(
                               child: _IconAct(
@@ -377,7 +376,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       c.crew.signOf(id)?.hue ??
       math.max(0, projects.indexWhere((p) => p.id == id));
 
-  Widget projectMark(String id) => _ProjectMark(id, small: true);
+  Widget projectMark(String id) => _ProjectMark(id);
 }
 
 class _IconAct extends StatelessWidget {
@@ -386,9 +385,7 @@ class _IconAct extends StatelessWidget {
     required this.label,
     required this.act,
     this.hint,
-    this.size = FrostedIconButtonSize.regular,
   });
-  final FrostedIconButtonSize size;
   final IconData icon;
   final String label;
 
@@ -403,7 +400,6 @@ class _IconAct extends StatelessWidget {
         Icon(icon),
         semanticLabel: label,
         onPressed: act,
-        size: size,
       ),
     );
   }

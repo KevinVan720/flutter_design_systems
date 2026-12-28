@@ -4,6 +4,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_hyper_design/design/theme.dart';
 import 'package:stint_hyper_design/stint_hyper_design.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is HyperOS's own on the pages: Today is a weather page, every other place
@@ -15,6 +16,8 @@ void main() {
         StintHyperDesign(launch: launch, repository: repository),
     loadFonts: hyperLoadFonts,
   );
+  checkEnds(studio);
+
   Finder timer() => find.bySemanticsLabel(
     [w.runningTimer, 'Open studio'].join(w.listSeparator),
   );

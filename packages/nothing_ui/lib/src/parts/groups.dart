@@ -57,7 +57,7 @@ Widget _piece(
         face,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minHeight: part.chipHeight - 4,
+            minHeight: part.bankHeight - 4,
             minWidth: part.height,
           ),
           child: Padding(
@@ -270,7 +270,8 @@ class NothingToggleGroup<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its look over [NothingThemeData.toggleStyle]: the faces, words
-  /// and icons of the options, and the padding.
+  /// and icons of the options, the padding and, with
+  /// [NothingStyle.minimumSize], how high it is.
   final NothingStyle? style;
 
   @override

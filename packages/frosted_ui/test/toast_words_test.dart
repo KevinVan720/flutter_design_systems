@@ -1,4 +1,4 @@
-// All toasts have one width, a short one too.
+// A toast is as wide as its words and its action need.
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:ui_core_test/toast.dart';
 
@@ -11,6 +11,5 @@ void main() {
       actionLabel: Text(action),
       onAction: () {},
     ),
-    oneWidth: (window) => true,
   );
 }

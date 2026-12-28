@@ -4,16 +4,10 @@ extension _Timesheet on _WorkspaceState {
   Widget weekHeader() {
     final range = w.weekRange(c.week),
         compact = w.weekRange(c.week, compact: true);
-    Widget arrow(bool previous) => SizedBox.square(
-      dimension: 48,
-      child: _IconAct(
-        size: FrostedIconButtonSize.large,
-        icon: previous
-            ? LucideIcons.chevronLeftDir
-            : LucideIcons.chevronRightDir,
-        label: previous ? w.previousWeek : w.nextWeek,
-        act: () => c.shiftWeek(previous ? -1 : 1),
-      ),
+    Widget arrow(bool previous) => _IconAct(
+      icon: previous ? LucideIcons.chevronLeftDir : LucideIcons.chevronRightDir,
+      label: previous ? w.previousWeek : w.nextWeek,
+      act: () => c.shiftWeek(previous ? -1 : 1),
     );
     return Row(
       spacing: 4,
@@ -153,7 +147,7 @@ extension _Timesheet on _WorkspaceState {
       children: [
         Text(w.weekTarget, style: glass.textTheme.labelMedium),
         Text(w.duration(target), style: glass.textTheme.titleLarge),
-        Text(w.toTarget(total, target), style: glass.textTheme.bodySmall),
+        Text(w.toTarget(total, target), style: glass.textTheme.bodyMedium),
       ],
     );
     return FrostedCard.hero(
@@ -278,14 +272,16 @@ class _EntryState extends State<_Entry> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
         children: [
-          FrostedDateTimePicker(
-            labelText: w.starts,
-            value: draft.startsAt,
-            firstDate: DateTime(2020),
-            lastDate: DateTime(2040, 12, 31),
-            currentDate: studyToday,
-            errorText: errors['start'],
-            onChanged: draft.setStart,
+          _KeyInField(
+            child: FrostedDateTimePicker(
+              labelText: w.starts,
+              value: draft.startsAt,
+              firstDate: DateTime(2020),
+              lastDate: DateTime(2040, 12, 31),
+              currentDate: studyToday,
+              errorText: errors['start'],
+              onChanged: draft.setStart,
+            ),
           ),
           FrostedFormField(
             errorText: errors['end'],
@@ -432,6 +428,28 @@ class _DayBars extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// A field whose own key is smaller than the field: it has room round it there.
+class _KeyInField extends StatelessWidget {
+  const _KeyInField({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.frostedTheme, components = theme.components;
+    return FrostedTheme(
+      data: theme.copyWith(
+        components: components.copyWith(
+          iconButton: const FrostedStyle(
+            minimumSize: WidgetStatePropertyAll(Size.square(32)),
+          ).merge(components.iconButton),
+        ),
+      ),
+      child: child,
     );
   }
 }

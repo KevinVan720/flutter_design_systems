@@ -114,14 +114,14 @@ class _Deck extends StatelessWidget {
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [_Elapsed(size: 68), _TimerTask()],
+                        children: [_Elapsed(), _TimerTask()],
                       ),
                     ),
                     _TimerKeys(wide: false),
                   ],
                 )
               else ...const [
-                _Elapsed(size: 64),
+                _Elapsed(),
                 _TimerTask(),
                 SizedBox(height: 14),
                 _TimerKeys(wide: true),
@@ -161,7 +161,10 @@ class _NetHead extends StatelessWidget {
           ),
         ),
         ExcludeSemantics(
-          child: Text(w.number(crew.atWork.length), style: type.caption),
+          child: Text(
+            w.number(crew.atWork.length),
+            style: context.kit.text(context).small,
+          ),
         ),
       ],
     );
@@ -199,9 +202,7 @@ class _NetList extends StatelessWidget {
 
 /// How long the timer has run.
 class _Elapsed extends StatelessWidget {
-  const _Elapsed({this.size = 64, this.small = false});
-
-  final double size;
+  const _Elapsed({this.small = false});
 
   /// Whether it is a word among others: the bar's.
   final bool small;
@@ -231,7 +232,7 @@ class _Elapsed extends StatelessWidget {
               textDirection: TextDirection.ltr,
               maxLines: 1,
               style: figure.copyWith(
-                fontSize: size,
+                fontSize: 64,
                 height: 1.12,
                 color: !active
                     ? context.colors.textFaint
@@ -390,6 +391,9 @@ class _Plan extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.crew.c, w = c.words, tasks = c.todayTasks;
+    // The grip's dots begin on the card's edge, 5 inside their picture.
+    final slot = math.max(18.0, RawTapTargets.of(context).sizeOn().width);
+    final before = math.max(0.0, 16 - (slot - 18) / 2 - 5);
     return _Section(
       title: w.todaysPlan,
       end: tasks.isEmpty
@@ -410,9 +414,9 @@ class _Plan extends StatelessWidget {
             FocusTraversalGroup(
               child: StintGripList(
                 builder: (row) => CyberdeckReorderableList<Task>(
-                  style: const CyberdeckStyle(
+                  style: CyberdeckStyle(
                     padding: WidgetStatePropertyAll(
-                      EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      EdgeInsetsDirectional.fromSTEB(before, 4, 0, 4),
                     ),
                   ),
                   items: tasks,
@@ -444,7 +448,7 @@ class _PlanRow extends StatelessWidget {
     // The row lights under its grip too, and over the list's own padding and
     // the rule under it.
     return StintRow(
-      reach: EdgeInsetsDirectional.fromSTEB(beside - 12, 4, 12, 5),
+      reach: EdgeInsetsDirectional.fromSTEB(beside, 4, 0, 5),
       row: MergeSemantics(
         key: ValueKey('plan-${task.id}'),
         child: Semantics(
@@ -454,7 +458,7 @@ class _PlanRow extends StatelessWidget {
             onTap: () => c.changeTasks([task.id], done: !task.done),
             style: CyberdeckStyle(
               padding: WidgetStatePropertyAll(
-                EdgeInsetsDirectional.fromSTEB(beside, 10, 28, 10),
+                EdgeInsetsDirectional.fromSTEB(beside - 10, 10, 16, 10),
               ),
             ),
             leading: ExcludeSemantics(

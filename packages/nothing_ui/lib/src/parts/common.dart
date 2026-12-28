@@ -73,6 +73,9 @@ class NothingPart {
   /// The height of a chip and of segments.
   double get chipHeight => isCompact ? 32 : 36;
 
+  /// The height of segments beside each other: the style's own, else a chip's.
+  double get bankHeight => look.minimumSize?.height ?? chipHeight;
+
   /// The height of a field.
   double get fieldHeight => isCompact ? 44 : 56;
 
