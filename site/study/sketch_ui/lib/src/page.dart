@@ -228,13 +228,25 @@ class _Page extends StatelessWidget {
       final t = context.sketchTheme.textTheme;
       final phone = context.isPhone, inset = marginsOf(context);
       // A page takes what a window of 1440 leaves it beside the contents, and
-      // stands in the middle of a wider one.
-      // With a margin, its head is as wide as the talk under it.
-      final most = _Margined.beside(context)
-          ? context.kit.talkWidth + inset.horizontal
-          : 1440 - _Contents.widthOf(context) - _Binding.width;
-      final spare = math.max(0.0, ((box.maxWidth - most) / 2).floorToDouble());
-      final sides = inset + EdgeInsets.symmetric(horizontal: spare);
+      // stands in the middle of a wider one. With a margin it begins at the same
+      // place, its head as wide as the talk under it: a project's name stays as
+      // its margin goes with the talk.
+      final most = 1440 - _Contents.widthOf(context) - _Binding.width;
+      final margined = _Margined.beside(context);
+      final whole = box.maxWidth + (margined ? _Margined.width : 0);
+      final start = math.max(0.0, ((whole - most) / 2).floorToDouble());
+      final end = margined
+          ? math.max(
+              0.0,
+              box.maxWidth - start - context.kit.talkWidth - inset.horizontal,
+            )
+          : start;
+      final sides =
+          inset +
+          EdgeInsetsDirectional.only(
+            start: start,
+            end: end,
+          ).resolve(Directionality.of(context));
       // The same for each view of a page: what stands over them keeps its place.
       final bodyTop = phone ? 14.0 : 20.0;
       // Enlarged, what can be done stands under the name.
@@ -322,7 +334,7 @@ class _Page extends StatelessWidget {
             Padding(padding: sides.copyWith(top: 0, bottom: 0), child: views)
           else
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: sides.left),
+              padding: sides.copyWith(top: 0, bottom: 0),
               child: const SketchDivider(seed: 0x11e),
             ),
           Expanded(
