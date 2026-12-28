@@ -12,6 +12,8 @@ import 'field.dart';
 import 'float.dart';
 import 'text_field.dart';
 
+export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
+
 /// How a menu, a dialog or a toast opens: quickly, and goes quicker.
 const RawMotion backlitOpeningMotion = RawMotion.timed(
   duration: Duration(milliseconds: 190),
@@ -384,6 +386,7 @@ class BacklitMenu extends StatelessWidget {
     required this.entries,
     required this.builder,
     this.semanticLabel,
+    this.align = RawPopoverAlign.start,
     this.style,
   });
 
@@ -395,6 +398,9 @@ class BacklitMenu extends StatelessWidget {
 
   /// What a screen reader calls the menu.
   final String? semanticLabel;
+
+  /// How it lines up with what opens it: with its start, its middle or its end.
+  final RawPopoverAlign align;
 
   /// Its look over [BacklitThemeData.menuStyle]: the light, the panel, the
   /// words and the icons.
@@ -412,7 +418,8 @@ class BacklitMenu extends StatelessWidget {
       motion: backlitOpeningMotion,
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
-      placement: const RawPopoverPlacement(
+      placement: RawPopoverPlacement(
+        align: align,
         // Room for its light under the button.
         gap: 12,
         matchAnchorWidth: false,

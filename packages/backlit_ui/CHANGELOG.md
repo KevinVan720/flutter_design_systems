@@ -8,6 +8,8 @@
   fetched a font for them.
 - A `BacklitTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
+- `BacklitMenu.align` and `BacklitPopover.align`: at the end of a page they can
+  end where their button does. They always began with it, and ran on past the page's edge.
 
 ## 0.2.0
 
