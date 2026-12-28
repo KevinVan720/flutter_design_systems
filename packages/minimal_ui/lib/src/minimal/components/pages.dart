@@ -177,10 +177,9 @@ mixin _MinimalPush<T> on PageRoute<T> {
 
 /// The go_router [Page] whose route is Minimal's page sheet: the modal
 /// card (or, with `drawer: true`, the edge-attached drawer), created on the
-/// root navigator so it rides above the shell's bar. In a wide window
-/// ([MinimalBottomSheet.centresAt]) the card stands centred over the page
-/// instead ([MinimalBottomSheet.centredRoute]); the drawer stays a drawer.
-/// A go_router route on the root navigator (`parentNavigatorKey:`) returns
+/// root navigator so it rides above the shell's bar
+/// ([MinimalBottomSheet.pageRoute]). In a window [dialogFrom] wide either
+/// stands in the middle of the page as a card. A go_router route on the root navigator (`parentNavigatorKey:`) returns
 /// it from its `pageBuilder` with `key: state.pageKey`.
 ///
 /// ```dart
@@ -191,6 +190,7 @@ class MinimalSheetPage<T> extends Page<T> {
   const MinimalSheetPage({
     required this.child,
     this.drawer = false,
+    this.dialogFrom = 600,
     super.key,
     super.name,
   });
@@ -201,18 +201,16 @@ class MinimalSheetPage<T> extends Page<T> {
   /// Whether it is the full-width drawer, rather than the inset card.
   final bool drawer;
 
+  /// The window's width from which it stands in the middle as a dialog; null: it
+  /// stands at the foot of every window.
+  final double? dialogFrom;
+
   @override
-  Route<T> createRoute(BuildContext context) =>
-      !drawer && MinimalBottomSheet.centresAt(MediaQuery.sizeOf(context).width)
-      ? MinimalBottomSheet.centredRoute<T>(
-          context: context,
-          settings: this,
-          builder: (_) => child,
-        )
-      : MinimalBottomSheet.pageRoute<T>(
-          context: context,
-          settings: this,
-          floating: !drawer,
-          builder: (_) => child,
-        );
+  Route<T> createRoute(BuildContext context) => MinimalBottomSheet.pageRoute<T>(
+    context: context,
+    settings: this,
+    floating: !drawer,
+    dialogFrom: dialogFrom,
+    builder: (_) => child,
+  );
 }
