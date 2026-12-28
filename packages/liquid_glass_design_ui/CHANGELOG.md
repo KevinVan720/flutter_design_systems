@@ -1,3 +1,8 @@
+## 0.6.1
+
+- **With a Mac's sizes a `GlassSheet` stands in the middle of the window**, whatever its height, as a Mac's sheet does. A low one stood too far
+  down, most of all in a high window.
+
 ## 0.6.0
 
 It needs ui_core 3.18.

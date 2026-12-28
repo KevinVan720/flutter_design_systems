@@ -218,7 +218,8 @@ void main() {
       t.getCenter(pane),
       kind: PointerDeviceKind.touch,
     );
-    for (var i = 0; i < 10; i++) {
+    // More than half of its way out of the window, 300 points.
+    for (var i = 0; i < 15; i++) {
       await g.moveBy(const Offset(0, 24));
       await t.pump(const Duration(milliseconds: 16));
     }
@@ -281,5 +282,127 @@ void main() {
     final out = await film(t, 0);
     expect(-out.last.above, greaterThan(800));
     expect(out.map((f) => f.there), everyElement(1));
+  });
+
+  // A sheet of a Mac's own window, 260 by 120 in 1200 by 760, stands exactly in its middle, across and down, over the sidebar too.
+  group('on a Mac it stands in the middle of the window', () {
+    const windows = [Size(1024, 1300), Size(1440, 900), Size(2560, 1300)];
+
+    // One sheet as high as what lies on it, [content]; a second one over it where [over] has a height.
+    Future<void> stand(
+      WidgetTester t,
+      Size window, {
+      required ValueNotifier<double> content,
+      double? over,
+      TextDirection way = TextDirection.ltr,
+      List<double>? heights,
+      Size card = const Size(580, 660),
+    }) async {
+      t.view
+        ..physicalSize = window
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      Widget sheet(Widget lies, Widget child) => GlassSheet(
+        open: true,
+        onOpenChanged: (_) {},
+        heights: heights,
+        card: card,
+        content: (_) => SingleChildScrollView(child: lies),
+        child: child,
+      );
+      await t.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(size: window),
+          child: Directionality(
+            textDirection: way,
+            child: GlassSizes.desktop(
+              child: GlassScope(
+                child: Overlay.wrap(
+                  child: sheet(
+                    ValueListenableBuilder(
+                      valueListenable: content,
+                      builder: (_, high, _) => SizedBox(height: high),
+                    ),
+                    over == null
+                        ? const SizedBox.expand()
+                        : sheet(
+                            SizedBox(height: over),
+                            const SizedBox.expand(),
+                          ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+    }
+
+    void middle(WidgetTester t, Size window, {double? high, int at = 0}) {
+      final box = t.getRect(pane.at(at));
+      expect(box.center.dx, moreOrLessEquals(window.width / 2, epsilon: .5));
+      expect(box.center.dy, moreOrLessEquals(window.height / 2, epsilon: .5));
+      if (high != null) {
+        expect(box.height, moreOrLessEquals(high, epsilon: .5));
+      }
+    }
+
+    for (final window in windows) {
+      final name = '${window.width.round()} by ${window.height.round()}';
+      testWidgets('$name, whatever its height', (t) async {
+        for (final way in TextDirection.values) {
+          for (final (high, seen) in [
+            (120.0, 120.0),
+            (300.0, 300.0),
+            (640.0, 640.0),
+            // No higher than its room, and what lies on it scrolls.
+            (3000.0, 660.0),
+          ]) {
+            final content = ValueNotifier(high);
+            addTearDown(content.dispose);
+            await stand(t, window, content: content, way: way);
+            middle(t, window, high: seen);
+            await t.pumpWidget(const SizedBox());
+          }
+        }
+      });
+
+      testWidgets('$name, with a margin where it is as high as the window', (
+        t,
+      ) async {
+        final content = ValueNotifier(3000.0);
+        addTearDown(content.dispose);
+        await stand(t, window, content: content, card: const Size(580, 5000));
+        middle(t, window, high: window.height - 48);
+      });
+
+      testWidgets('$name, as it gets higher and lower, and with heights', (
+        t,
+      ) async {
+        final content = ValueNotifier(120.0);
+        addTearDown(content.dispose);
+        await stand(t, window, content: content);
+        for (final high in [300.0, 640.0, 200.0]) {
+          content.value = high;
+          await t.pumpAndSettle();
+          middle(t, window, high: high);
+        }
+        await t.pumpWidget(const SizedBox());
+        content.value = 240;
+        await stand(t, window, content: content, heights: const [.4, .8]);
+        middle(t, window, high: 240);
+      });
+
+      testWidgets('$name, one over another', (t) async {
+        final content = ValueNotifier(480.0);
+        addTearDown(content.dispose);
+        await stand(t, window, content: content, over: 160);
+        expect(pane, findsNWidgets(2));
+        for (final at in [0, 1]) {
+          middle(t, window, at: at);
+        }
+      });
+    }
   });
 }

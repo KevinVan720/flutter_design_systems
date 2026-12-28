@@ -877,8 +877,8 @@ class SheetCover extends ChangeNotifier {
 /// content, in the middle of the screen; of several, standing on the foot of the screen. On a phone on its side it covers the screen, whatever
 /// its heights, as Apple's does.
 ///
-/// With a Mac's sizes ([GlassSizes]) a card doesn't come up from the bottom: it fades in where it stands, coming down a little, and goes the
-/// same way.
+/// With a Mac's sizes ([GlassSizes]) a card stands in the middle of the window, whatever its height, and doesn't come up from the bottom: it
+/// fades in where it stands, coming down a little, and goes the same way.
 ///
 /// With [from] it grows out of the button or the card that asked for it, and goes back into it.
 ///
@@ -952,7 +952,7 @@ class GlassSheet extends StatefulWidget {
   final double margin;
 
   /// The room it has in the middle of a screen that is wider. It is as wide as this, and lies at its lower end; a keyboard takes the room
-  /// up into the middle of what it leaves.
+  /// up into the middle of what it leaves. With a Mac's sizes ([GlassSizes]) it is itself in the middle, and no higher than this.
   final Size card;
 
   /// What lies over the page under it. When null, a black that is stronger in the dark; under a card with a Mac's sizes ([GlassSizes]) a
@@ -1855,6 +1855,7 @@ class _GlassSheetState extends State<GlassSheet>
                                 below: card ? keys : 0.0,
                                 foot: foot,
                                 still: Moves.of(context) == Moves.none,
+                                centred: desk,
                                 lift: several ? 0.0 : lift,
                                 child: RawGestureDetector(
                                   behavior: HitTestBehavior.opaque,
@@ -2500,6 +2501,7 @@ class _Place extends SingleChildRenderObjectWidget {
     required this.below,
     required this.foot,
     required this.still,
+    required this.centred,
     required this.lift,
     super.child,
   });
@@ -2513,6 +2515,8 @@ class _Place extends SingleChildRenderObjectWidget {
   final double margin, top, reach, below, foot, lift;
   final Size? card; // the room of a card, or null along the bottom
   final bool still; // nothing may move
+  final bool
+  centred; // a card stands in the middle of the window, whatever its height
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
@@ -2527,6 +2531,7 @@ class _Place extends SingleChildRenderObjectWidget {
           foot,
           lift,
           still: still,
+          centred: centred,
         )
         .._heights = heights
         .._passage = passage;
@@ -2544,6 +2549,7 @@ class _Place extends SingleChildRenderObjectWidget {
           foot,
           lift,
           still: still,
+          centred: centred,
         )
         .._passage = passage;
 }
@@ -2671,13 +2677,15 @@ class _RenderPlace extends RenderShiftedBox {
     this._foot,
     this._lift, {
     required bool still,
+    required bool centred,
   }) : _still = still,
+       _centred = centred,
        super(null);
 
   final SheetMotion _motion;
   final SheetMotion? _under;
   double _margin, _top, _reach, _below, _foot, _lift;
-  bool _still;
+  bool _still, _centred;
   Size? _card;
   List<double>? _heights;
   Passage? _passage;
@@ -2718,6 +2726,13 @@ class _RenderPlace extends RenderShiftedBox {
   // without one it reaches as near the top, over the middle of the page's bar, not half way down its title.
   static const _roomTop = 42.0, _cardTop = 8.0;
 
+  // A card in the middle of a Mac's window keeps at least this far from its top and its foot (ours).
+  static const _windowEdge = 24.0;
+
+  // The most room such a card has in [height].
+  double _between(double height) =>
+      math.max(height - 2 * math.max(_windowEdge, _top), 0);
+
   void update(
     List<double>? heights,
     double margin,
@@ -2728,9 +2743,11 @@ class _RenderPlace extends RenderShiftedBox {
     double foot,
     double lift, {
     required bool still,
+    required bool centred,
   }) {
     _still = still;
     if (listEquals(heights, _heights) &&
+        centred == _centred &&
         margin == _margin &&
         card == _card &&
         top == _top &&
@@ -2748,6 +2765,7 @@ class _RenderPlace extends RenderShiftedBox {
     _below = below;
     _foot = foot;
     _lift = lift;
+    _centred = centred;
     markNeedsLayout();
   }
 
@@ -2781,11 +2799,14 @@ class _RenderPlace extends RenderShiftedBox {
     var w = math.max(all.width - 2 * _margin, 0.0),
         below = _margin,
         room = math.max(all.height - 2 * _margin - _top, 0.0);
-    if (card != null) {
+    final open = all.height - _below, centred = card != null && _centred;
+    if (centred) {
+      w = card.width;
+      room = math.min(card.height, _between(open));
+    } else if (card != null) {
       // A card's room is in the middle of the screen, or of what a keyboard leaves above it; no higher than [_roomTop], and then down to
       // the keyboard.
-      final open = all.height - _below,
-          top = math.max((open - card.height) / 2, _roomTop);
+      final top = math.max((open - card.height) / 2, _roomTop);
       w = card.width;
       room = math.max(
         math.min(card.height, open - (_below > 0 ? 0 : _margin) - top),
@@ -2809,6 +2830,8 @@ class _RenderPlace extends RenderShiftedBox {
           ? BoxConstraints.tightFor(width: w, height: math.min(tall, room))
           : BoxConstraints(minWidth: w, maxWidth: w, maxHeight: room),
       (sheet) {
+        // On a Mac a card itself is in the middle, not its room, also as it gets higher or lower.
+        if (centred) below = _below + (open - sheet.height) / 2;
         if (rests) {
           _rest = sheet.height;
           _motion.place(_rest, below, card == null ? _margin : 0);
