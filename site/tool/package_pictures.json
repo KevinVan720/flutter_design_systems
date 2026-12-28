@@ -1,0 +1,92 @@
+{
+  "ledger": {
+    "desktop_light": {
+      "page": "time",
+      "says": "Ledger on a 1024 × 768 desktop in light mode: a week in the sample app Stint as an open book, hours by day on one page, the entries on the other."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "Ledger on a 375 × 812 phone in light mode: a running timer in large serif figures on ruled paper, the hours in columns, a question in blue ink."
+    },
+    "desktop_dark": {
+      "page": "today",
+      "says": "Ledger on a 1024 × 768 desktop in dark mode: the day's hours in ruled columns on dark paper, the running timer, and what an agent asks in blue."
+    },
+    "phone_dark": {
+      "page": "report",
+      "says": "Ledger on a 375 × 812 phone in dark mode: a week's report in ruled rows, the hours of people and agents in serif figures, then who worked on what."
+    }
+  },
+  "studio": {
+    "desktop_light": {
+      "page": "time",
+      "says": "Studio on a 1024 × 768 desktop in light mode: a week's hours as blocks on an amber window set in brushed silver, a meter for the weekly target under it."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "Studio on a 375 × 812 phone in light mode: the running timer on an amber display, over keys to stop and switch, and a bank of keys for the places."
+    },
+    "desktop_dark": {
+      "page": "today",
+      "says": "Studio on a 1024 × 768 desktop in dark mode: questions from agents on graphite metal, an amber lamp in each answer, the running timer on a display."
+    },
+    "phone_dark": {
+      "page": "project&id=guide",
+      "says": "Studio on a 375 × 812 phone in dark mode: a project's talk on graphite metal, with three pictures to choose from and a lit Send now key."
+    }
+  },
+  "appliance": {
+    "desktop_light": {
+      "page": "today",
+      "says": "Appliance on a 1024 × 768 desktop in light mode: the running timer on a pale green display, an orange Stop key, and questions from agents on cards."
+    },
+    "phone_light": {
+      "page": "time",
+      "says": "Appliance on a 375 × 812 phone in light mode: the week's hours as bars on a display, over a printed slip with the entries of each day."
+    },
+    "desktop_dark": {
+      "page": "projects",
+      "says": "Appliance on a 1024 × 768 desktop in dark mode: three projects, each with a dial for the hours used, beside keys for Today, Tasks and Time."
+    },
+    "phone_dark": {
+      "page": "today",
+      "says": "Appliance on a 375 × 812 phone in dark mode: the running timer on a dark display, an orange Stop key, and a row of keys for the five places."
+    }
+  },
+  "lacquer": {
+    "desktop_light": {
+      "page": "today",
+      "says": "Art Deco on a 1024 × 768 desktop in light mode: a clock and the running timer in a stepped brass frame, a red Stop button, and questions from agents."
+    },
+    "phone_light": {
+      "page": "time",
+      "says": "Art Deco on a 375 × 812 phone in light mode: the week's hours as a skyline of brass towers, today's in red, in a stepped frame on cream."
+    },
+    "desktop_dark": {
+      "page": "projects",
+      "says": "Art Deco on a 1024 × 768 desktop in dark mode: three projects in brass frames on black, each with a fan that fills with the hours used."
+    },
+    "phone_dark": {
+      "page": "today",
+      "says": "Art Deco on a 375 × 812 phone in dark mode: a clock and the running timer in a stepped brass frame on black, over a brass Stop button."
+    }
+  },
+  "gloss": {
+    "desktop_light": {
+      "page": "projects",
+      "says": "Gloss on a 1024 × 768 desktop in light mode: three projects as glossy green folders with glass tubes for their hours, under a bar of round buttons."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "Gloss on a 375 × 812 phone in light mode: the running timer in large green figures over a glass tube, and a glossy green Stop button."
+    },
+    "desktop_dark": {
+      "page": "today",
+      "says": "Gloss on a 1024 × 768 desktop in dark mode: the running timer on a dark card, a glossy green Stop button, and questions from agents under it."
+    },
+    "phone_dark": {
+      "page": "time",
+      "says": "Gloss on a 375 × 812 phone in dark mode: the week's hours as glass tubes filled with green, over the entries of each day."
+    }
+  }
+}

@@ -62,6 +62,14 @@ npx --prefix site/tool playwright-core install chromium
 node site/tool/stint_pictures.mjs --looks liquid_glass
 ```
 
+The pictures on a package's own page, in its README and on pub.dev, show Stint too: `packages/<package>/screenshots/`.
+Which page each shows, and the words beside it, are in `tool/package_pictures.json`; the script writes the words into the
+README and the pubspec. With `--out <folder>` it only takes the pictures, to look at them first:
+
+```sh
+node site/tool/package_pictures.mjs --looks ledger
+```
+
 The Presets pages show every style of every look (`styles` in `looks.json`) on one screen, from a picture of each in
 light and dark mode: `assets/presets/<look>-<style>-<day or night>.webp`. A new style, or a look or Stint that changed,
 needs its pictures taken from the served build, then one more build:
