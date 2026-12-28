@@ -147,7 +147,8 @@ class SettingsPage extends StatelessWidget {
               for (final (what, rule) in crew.rules[agent.id]!)
                 if (rule == Rule.ask) w.text(what),
             ]),
-            factLines: 3,
+            // Large text needs more lines to say it all.
+            factLines: largeText(context) ? 8 : 3,
             onPressed: () => host.showAgent(agent.id),
           ),
       ]),

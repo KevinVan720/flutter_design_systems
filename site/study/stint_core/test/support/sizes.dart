@@ -175,11 +175,14 @@ class _Picture {
 
 /// What is drawn on the page.
 class DrawnPage {
-  const DrawnPage(this.words, this.keys, this.rows);
+  const DrawnPage(this.words, this.keys, this.rows, this.middles);
 
   final List<DrawnWords> words;
   final List<DrawnKey> keys;
   final List<DrawnRow> rows;
+
+  /// The words in the middle of a wide button.
+  final List<DrawnWords> middles;
 
   /// With [soft] faces nothing is drawn where they end: a key is as high as its
   /// place.
@@ -188,7 +191,7 @@ class DrawnPage {
     final window = Offset.zero & view.size;
     final picture = await _Picture.of(tester);
     final signs = <Rect>[], words = wordsOn(tester, signs);
-    final keys = <DrawnKey>[], rows = <DrawnRow>[];
+    final keys = <DrawnKey>[], rows = <DrawnRow>[], middles = <DrawnWords>[];
     for (final node in heard(tester)) {
       final data = node.getSemanticsData(), box = placeOf(node);
       final field = data.flagsCollection.isTextField;
@@ -218,6 +221,10 @@ class DrawnPage {
       final hugs =
           names.length <= 1 &&
           (names.isEmpty || box.width - names.first.box.width <= 96);
+      if (names case [final own]
+          when !hugs && (own.box.center.dx - box.center.dx).abs() < 4) {
+        middles.add(own);
+      }
       // A wide key that says one can search looks like a field, and is as high as
       // the page's own.
       final searches = box.width >= 120 && _searches.hasMatch(label);
@@ -301,7 +308,7 @@ class DrawnPage {
         );
       }
     }
-    return DrawnPage(words, keys, rows);
+    return DrawnPage(words, keys, rows, middles);
   }
 }
 
@@ -722,6 +729,7 @@ Iterable<String> _starts(DrawnPage page) sync* {
     for (final word in page.words)
       if (word.card != null &&
           first(word) &&
+          !page.middles.contains(word) &&
           !_initials.hasMatch(word.words) &&
           !page.keys.any(
             (key) =>
