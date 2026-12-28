@@ -19,7 +19,7 @@ A date range picker takes a first and a last day.
 - `ValueChanged<RawDateRange>? onChanged`: Receives the chosen interval.
 - `DateTime? currentDate`: Today (the clock's, when null).
 - `int months = 2`: How many months stand side by side (one on a narrow page).
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, "Last 7 days", the one with the days chosen now marked; none by default.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
 - `String? errorText`: What is wrong with the dates chosen, said and drawn under it in the over text colour; null when nothing is.
 
 Used with it: [`FrostedDateRangeField`](rows-and-forms.md).
@@ -77,6 +77,65 @@ class _BookDatesState extends State<BookDates> {
           ),
           const SizedBox(height: 12),
           Text(bookingSummary(context)),
+        ],
+      ),
+    ),
+  );
+}
+```
+
+## Choose a period by its name
+
+A report asks for the same few periods again and again. Press Last 7 days: both days are chosen at once. Choose other days by hand, and no name is marked. In a narrow window the names stand in a row over the days.
+
+```dart
+import 'package:frosted_ui/frosted_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
+
+class NamedRanges extends StatefulWidget {
+  const NamedRanges({super.key});
+  @override
+  State<NamedRanges> createState() => _NamedRangesState();
+}
+
+class _NamedRangesState extends State<NamedRanges> {
+  // A set day for this page; an app has DateTime.now().
+  static final today = DateTime(2026, 11, 12);
+  static final ranges = [
+    const RawNamedDateRange.today('Today'),
+    RawNamedDateRange.lastDays(7, 'Last 7 days'),
+    RawNamedDateRange.lastDays(30, 'Last 30 days'),
+    const RawNamedDateRange.thisMonth('This month'),
+    const RawNamedDateRange.lastMonth('Last month'),
+  ];
+
+  RawDateRange? period;
+
+  String shown(BuildContext context) {
+    final start = period?.start;
+    final end = period?.end;
+    if (start == null || end == null) return 'Choose a period';
+    final dates = RawWidgetsLocalizations.of(context);
+    return 'Shown: ${dates.formatMediumDate(start)} – ${dates.formatMediumDate(end)}';
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 720),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FrostedDateRangePicker(
+            firstDate: DateTime(2025),
+            lastDate: today,
+            currentDate: today,
+            value: period,
+            namedRanges: ranges,
+            onChanged: (next) => setState(() => period = next),
+          ),
+          const SizedBox(height: 12),
+          Text(shown(context)),
         ],
       ),
     ),
