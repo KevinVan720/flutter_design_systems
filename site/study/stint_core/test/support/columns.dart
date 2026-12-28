@@ -174,10 +174,17 @@ Iterable<String> columnFaults(WidgetTester tester) sync* {
       final whole = beside.isEmpty
           ? column
           : column.expandToInclude(_round(beside));
-      // A head with nothing at its end ends with its words.
-      final ends = head.width > whole.width / 2;
+      // A head without a sign at its end, as the dots are, ends with its words.
+      final signed = things.any(
+        (thing) =>
+            thing.$2 == null &&
+            thing.$1.center.dy < top &&
+            thing.$1.width < 64 &&
+            thing.$1.right > head.right - 1,
+      );
       if ((whole.left - head.left).abs() > 24 ||
-          ends && (whole.right - head.right).abs() > 28) {
+          head.right > whole.right + 28 ||
+          signed && head.right < whole.right - 28) {
         yield 'column: the talk under $name stands from ${at(whole.left)} to '
             '${at(whole.right)}, the head from ${at(head.left)} to '
             '${at(head.right)} of ${room.width.round()}';

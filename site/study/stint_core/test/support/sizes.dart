@@ -22,6 +22,7 @@ class DrawnWords {
     this.part, {
     required this.floats,
     required this.layer,
+    required this.pane,
     required this.card,
   });
 
@@ -40,6 +41,9 @@ class DrawnWords {
 
   /// What they are drawn on: the page, or what is open over it.
   final Element? layer;
+
+  /// The pane of the page they are in; null in the side list and the bars.
+  final Element? pane;
 
   /// The question, the message or the task they are a part of.
   final Element? card;
@@ -151,6 +155,29 @@ class _Picture {
     ];
   }
 
+  /// How high the face of a key in [box] is drawn: its first and its last edge. A
+  /// line that goes on beside the key is its row's.
+  (double, double)? faceOf(Rect box) {
+    final at = box.center.dx.clamp(0, width - 2).round();
+    final beside = box.left.round() - 6;
+    int? first, end, ownFirst, ownEnd;
+    for (var y = box.top.round() - 1; y < box.bottom.round() + 1; y++) {
+      if (!changes(at, y)) continue;
+      first ??= y + 1;
+      end = y + 1;
+      if (changes(beside, y)) continue;
+      ownFirst ??= y + 1;
+      ownEnd = y + 1;
+    }
+    // Buttons beside each other begin and end on one line, too.
+    if (ownFirst != null && ownEnd! - ownFirst >= 20) {
+      (first, end) = (ownFirst, ownEnd);
+    }
+    return first == null || end == first
+        ? null
+        : (first.toDouble(), end!.toDouble());
+  }
+
   /// The first and the last change between [from] and [to], down the line [at]
   /// or [across] on it.
   (double, double)? drawn(
@@ -192,6 +219,19 @@ class DrawnPage {
     final picture = await _Picture.of(tester);
     final signs = <Rect>[], words = wordsOn(tester, signs);
     final keys = <DrawnKey>[], rows = <DrawnRow>[], middles = <DrawnWords>[];
+    final pressed = [
+      for (final node in heard(tester))
+        if (node.getSemanticsData() case final data
+            when data.hasAction(SemanticsAction.tap) ||
+                data.flagsCollection.isTextField)
+          placeOf(node),
+    ];
+    // Whether the edge at [x], [y] is of something beside the row [box].
+    bool others(Rect box, double x, double y) =>
+        [...pressed, for (final said in words) said.box].any(
+          (other) =>
+              !other.overlaps(box) && other.contains(Offset(x, y)),
+        );
     for (final node in heard(tester)) {
       final data = node.getSemanticsData(), box = placeOf(node);
       final field = data.flagsCollection.isTextField;
@@ -231,11 +271,7 @@ class DrawnPage {
       final key = box.height <= 64 && (field || hugs);
       if (key || box.height <= 64 && searches) {
         final own = names.firstOrNull;
-        var face = picture.drawn(
-          box.center.dx.clamp(0, window.width - 2),
-          box.top - 1,
-          box.bottom + 1,
-        );
+        var face = picture.faceOf(box);
         // Its own letters are no face, and neither is its sign.
         if (face case final drawn?) {
           final alone = own == null
@@ -299,10 +335,17 @@ class DrawnPage {
             box,
             start,
             _mark(picture, box, start),
-            // A card may reach a little further than its row.
+            // A card may reach a little further than its row, though not to what
+            // stands beside it.
             (
-              picture.edges(y, box.left - 14, box.left + 2),
-              picture.edges(y, box.right + 14, box.right - 2),
+              [
+                for (final x in picture.edges(y, box.left - 14, box.left + 2))
+                  if (!others(box, x, y)) x,
+              ],
+              [
+                for (final x in picture.edges(y, box.right + 14, box.right - 2))
+                  if (!others(box, x, y)) x,
+              ],
             ),
           ),
         );
@@ -437,6 +480,7 @@ List<DrawnWords> wordsOn(WidgetTester tester, List<Rect> signs) {
           '_OverlayEntryWidget',
           '_DeferredLayout',
         }),
+        pane: _above(element, const {'StintPane'}),
         card: _above(element, const {'_NeedRow', 'MessageLine', 'TaskCard'}),
       ),
     );
@@ -666,8 +710,10 @@ Iterable<String> _lines(DrawnPage page) sync* {
           _initials.hasMatch(said.words) ||
           _figure.hasMatch(said.words) ||
           !_onOneLine(own.box, said.box) ||
-          // What is open over the page is in no line with it.
-          own.layer != said.layer) {
+          // What is open over the page is in no line with it, nor is the list
+          // beside it.
+          own.layer != said.layer ||
+          own.pane != said.pane) {
         continue;
       }
       final gap = _between(own.box, said.box);
