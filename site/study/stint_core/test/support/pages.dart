@@ -8,9 +8,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
-import 'dates.dart';
 import 'columns.dart';
+import 'dates.dart';
 import 'field_edges.dart';
+import 'lines.dart';
 import 'rows.dart';
 import 'screen.dart';
 import 'sizes.dart';
@@ -66,6 +67,9 @@ void checkPages({
   /// What a look shows between two pages on purpose, and why ([checkTurns]).
   Map<String, String> turnsUnless = const {},
 
+  /// Where a look's lines end otherwise on purpose, and why ([checkLines]).
+  Map<String, String> linesUnless = const {},
+
   /// A look's own table of sizes at a width ([checkSizes]).
   Map<String, (double size, Set<int> weights)> Function(double width)? roles,
 }) {
@@ -89,6 +93,7 @@ void checkPages({
   checkSwitches(studio, unless: switchesUnless);
   checkTurns(studio, unless: turnsUnless);
   checkEscape(studio);
+  checkLines(studio, unless: linesUnless);
 
   // What the studio holds now, as the app reads it.
   T read<T>(StintRepository kept, T Function(StintController c) of) {

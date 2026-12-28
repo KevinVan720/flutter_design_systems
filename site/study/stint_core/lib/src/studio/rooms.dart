@@ -187,7 +187,7 @@ class RoomFacts extends StatelessWidget {
           KitText(
             brief.isEmpty ? w.noBriefYet : brief,
             style: text.quiet.copyWith(color: text.faint),
-            maxLines: whole ? null : 6,
+            maxLines: whole ? null : 9,
             overflow: whole ? null : TextOverflow.ellipsis,
           ),
           SizedBox(height: kit.down(20)),
@@ -386,33 +386,46 @@ class _RoomFilesState extends State<_RoomFiles> {
 
   @override
   Widget build(BuildContext context) {
-    final kit = context.kit, crew = context.crew, w = context.words;
+    final kit = context.kit, w = context.words;
     if (files.isEmpty) {
       return kit.empty(context, title: w.noAttachments, body: w.noFilesHelp);
     }
-    final wide = MediaQuery.sizeOf(context).width >= 900 && !largeText(context);
-    if (wide) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: kit.gutter,
-        children: [
-          SizedBox(
-            width: kit.along(360),
-            child: PagePart(
-              child: kit.files(
-                context,
-                files,
-                chosen: chosen!,
-                onChosen: (file) => setState(() => chosen = file),
+    if (MediaQuery.sizeOf(context).width < 900 || largeText(context)) {
+      return _list(context);
+    }
+    final tree = kit.along(360);
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Beside a list of projects a window may leave the file no room to be read
+        // in.
+        if (box.maxWidth < tree + kit.gutter + 280) return _list(context);
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: kit.gutter,
+          children: [
+            SizedBox(
+              width: tree,
+              child: PagePart(
+                child: kit.files(
+                  context,
+                  files,
+                  chosen: chosen!,
+                  onChosen: (file) => setState(() => chosen = file),
+                ),
               ),
             ),
-          ),
-          Expanded(
-            child: PagePart(child: FileCard(chosen!, key: ValueKey(chosen))),
-          ),
-        ],
-      );
-    }
+            Expanded(
+              child: PagePart(child: FileCard(chosen!, key: ValueKey(chosen))),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The files by their folders; a press opens one.
+  Widget _list(BuildContext context) {
+    final kit = context.kit, crew = context.crew, w = context.words;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: kit.apart(20),
