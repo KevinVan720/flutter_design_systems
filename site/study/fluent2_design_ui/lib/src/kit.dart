@@ -537,10 +537,18 @@ class _FluentKit extends StudioKit {
     required List<(T, String)> options,
     required ValueChanged<T> onChanged,
   }) {
-    final style = context.t.body1;
-    // As wide as the longest of them.
+    final style = context.t.body1, w = context.words;
+    // As wide as the longest of them, and no narrower than the longest of the
+    // settings, which stand under each other.
     final width = [
-      for (final (_, name) in options)
+      for (final name in [
+        for (final (_, name) in options) name,
+        for (final appearance in Appearance.values)
+          w.appearanceName(appearance),
+        for (final language in StintLanguage.values) language.nativeName,
+        w.standard,
+        w.compact,
+      ])
         widthOfAll(context, [TextSpan(text: name)], style),
     ].fold(0.0, math.max);
     return SizedBox(
@@ -627,7 +635,15 @@ class _FluentKit extends StudioKit {
             ],
           ),
         ),
-        Fluent2Switch(semanticLabel: label, value: value, onChanged: onChanged),
+        Fluent2Switch(
+          // Alone it keeps room at its sides, too; here the line has its own.
+          style: const Fluent2Style(
+            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 8)),
+          ),
+          semanticLabel: label,
+          value: value,
+          onChanged: onChanged,
+        ),
       ],
     ),
   );
@@ -1480,9 +1496,7 @@ class _FluentKit extends StudioKit {
   }) => showFluent2Menu<T>(
     anchor,
     // A sign stands at the end of its line, and its menu ends there, too.
-    align: (anchor.findRenderObject()! as RenderBox).size.width < 64
-        ? RawPopoverAlign.end
-        : RawPopoverAlign.start,
+    align: standsAtEnd(anchor) ? RawPopoverAlign.end : RawPopoverAlign.start,
     semanticLabel: label,
     items: [
       for (final choice in choices)
