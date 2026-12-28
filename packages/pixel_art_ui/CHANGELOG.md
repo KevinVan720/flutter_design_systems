@@ -10,6 +10,7 @@
   fetched a font for them.
 - On a sharp screen, as every phone has, the value of a `PixelListTile` stands beside its title while there is room. It
   went under it too soon.
+- A toast is as wide as what it says, up to 220 art pixels. It took all of them, its action far from its words.
 - A `PixelTabBar` whose tabs scroll is still heard as one bar of tabs. It lost its role, and its name with it.
 - `PixelTabBar.expand` may change while the bar shows, as a window is resized: its tabs keep their place. It failed an
   assertion.
