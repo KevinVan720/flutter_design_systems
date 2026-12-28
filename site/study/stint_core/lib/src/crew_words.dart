@@ -722,7 +722,8 @@ extension CrewWords on StintWords {
       'Esté hecha una tarea que encargué',
     ),
     _w(
-      'The day is over, with what happened in it',
+      // No short word is left alone on a line.
+      'The day is over, with what happened\u00A0in\u00A0it',
       'ينتهي اليوم، مع ملخّص لما جرى فيه',
       '一天结束时，附上当天的小结',
       'Acabe el día, con un resumen',

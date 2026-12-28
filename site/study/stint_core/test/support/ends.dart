@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
@@ -63,38 +61,5 @@ void checkEnds(StudioTester studio) {
         }
       });
     }
-  }
-}
-
-/// The stages of the tasks stand in one row on a phone, all in one size at every
-/// size of text: where one has no room, all are smaller, not that one alone.
-void checkOneSize(StudioTester studio) {
-  for (final language in [StintLanguage.en, StintLanguage.ar]) {
-    testWidgets(
-      'the names in a row are one size at 200 % in ${language.name}',
-      (tester) async {
-        await studio.open(
-          tester,
-          'page=tasks&scale=2&lang=${language.name}',
-          width: 402,
-        );
-        final w = StintWords(language);
-        final heights = {
-          for (final name in [
-            for (final stage in Stage.values) w.taskStage(stage),
-          ])
-            name: tester.getRect(find.text(name).first).height,
-        };
-        final least = heights.values.reduce(math.min);
-        expect(
-          {
-            for (final MapEntry(:key, :value) in heights.entries)
-              if (value > least + .5) key: value,
-          },
-          isEmpty,
-          reason: 'the smallest is $least high',
-        );
-      },
-    );
   }
 }

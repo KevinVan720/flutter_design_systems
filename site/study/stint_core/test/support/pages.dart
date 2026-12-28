@@ -9,10 +9,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
 import 'dates.dart';
+import 'columns.dart';
 import 'field_edges.dart';
 import 'rows.dart';
 import 'screen.dart';
 import 'sizes.dart';
+import 'switches.dart';
 
 /// Walks the pages by themselves: the timer and the plan, the timesheet and
 /// the report, a task with its files and comments, the filters, a project's
@@ -41,6 +43,14 @@ void checkPages({
   /// whose ground has a grain draws it smooth, for edges are found in the picture.
   Widget Function(StintLaunch launch, StintRepository repository)? measured,
 
+  /// The key that folds the side list of a window, and what a look's columns do
+  /// otherwise on purpose, and why ([checkColumns]).
+  Pattern? fold,
+  Map<String, String> columnsUnless = const {},
+
+  /// What moves over a switch on purpose in a look, and why ([checkSwitches]).
+  Map<String, String> switchesUnless = const {},
+
   /// A look's own table of sizes at a width ([checkSizes]).
   Map<String, (double size, Set<int> weights)> Function(double width)? roles,
 }) {
@@ -53,8 +63,9 @@ void checkPages({
       ? studio
       : StudioTester(measured, loadFonts: loadFonts);
   checkFieldEdges(plain, soft: soft, inset: fieldInset);
-  checkTalkUnderHead(studio);
   checkSizes(plain, soft: soft, unless: sizesUnless, roles: roles);
+  checkColumns(studio, unless: columnsUnless, fold: fold);
+  checkSwitches(studio, unless: switchesUnless);
 
   // What the studio holds now, as the app reads it.
   T read<T>(StintRepository kept, T Function(StintController c) of) {

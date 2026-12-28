@@ -89,10 +89,11 @@ class SettingsPage extends StatelessWidget {
               spacing: kit.along(12),
               underSpacing: kit.down(12),
               end: largeText(context) ? null : signOut,
+              // On one line with the agents' faces and names.
               child: Row(
-                spacing: kit.along(12),
+                spacing: kit.along(kit.markGap),
                 children: [
-                  kit.face(context, 'maya', size: 44),
+                  kit.face(context, 'maya'),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,7 +148,8 @@ class SettingsPage extends StatelessWidget {
               for (final (what, rule) in crew.rules[agent.id]!)
                 if (rule == Rule.ask) w.text(what),
             ]),
-            factLines: 3,
+            // Large text needs more lines to say it all.
+            factLines: largeText(context) ? 8 : 3,
             onPressed: () => host.showAgent(agent.id),
           ),
       ]),

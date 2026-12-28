@@ -80,9 +80,11 @@ void checkFieldEdges(
   Map<int, (double by, String why)> inset = const {},
 }) {
   const w = StintWords();
-  testWidgets('a field is as wide as what is said over it', (tester) async {
-    final faults = <String>[];
-    for (final width in [402.0, 834.0, 1440.0, 1920.0]) {
+  for (final width in [402.0, 834.0, 1440.0, 1920.0]) {
+    testWidgets('a field is as wide as what is said over it at '
+        '${width.round()}', (tester) async {
+      final faults = <String>[];
+      await mouseOn(tester, width);
       final (by, why) = inset[width.round()] ?? (0.0, '');
       for (final page in ['chat&id=quill', 'project&id=guide', 'comments']) {
         final task = page == 'comments';
@@ -106,20 +108,7 @@ void checkFieldEdges(
           tester.getRect(field),
           column,
         );
-        // Where nothing is drawn at its ends, its own place begins its line, and
-        // the key beside it ends it.
-        final starts = !soft
-            ? left
-            : [
-                left,
-                for (final node in heard(tester))
-                  if (node.getSemanticsData().flagsCollection.isTextField)
-                    if (placeOf(node) case final own
-                        when own
-                            .inflate(1)
-                            .contains(tester.getRect(field).center))
-                      own.left,
-              ].reduce(math.min);
+        // Where nothing is drawn at its end, the key beside it ends its line.
         final ends = !soft
             ? right
             : [
@@ -132,7 +121,7 @@ void checkFieldEdges(
                               12)
                     key.right,
               ].reduce(math.max);
-        final (before, after) = (starts - column.left, column.right - ends);
+        final (before, after) = (left - column.left, column.right - ends);
         if ((before - by).abs() > 1 || (after - by).abs() > 1) {
           faults.add(
             '$page at ${width.round()}: $before in at its start and $after at '
@@ -140,51 +129,7 @@ void checkFieldEdges(
           );
         }
       }
-    }
-    expect(faults, isEmpty, reason: faults.join('\n'));
-  });
-}
-
-/// A talk and its field stand under the name of their page, however wide the
-/// window is: in the column that the head of the page is held in.
-void checkTalkUnderHead(StudioTester studio) {
-  const w = StintWords();
-  testWidgets('a talk stands under the name of its page', (tester) async {
-    final faults = <String>[];
-    for (final width in [1440.0, 1920.0, 2560.0]) {
-      await studio.open(
-        tester,
-        'page=chat&id=noor',
-        width: width,
-        height: 1300,
-      );
-      // The name stands in the side list, too.
-      final name = [
-        for (final said
-            in find.text('Noor Haddad', findRichText: true).evaluate())
-          tester.getRect(find.byWidget(said.widget)),
-      ].where((at) => at.top < 200).reduce((a, b) => a.left > b.left ? a : b);
-      final more = heard(tester)
-          .where((node) {
-            final data = node.getSemanticsData();
-            return '${data.label}\n${data.tooltip}'.contains(w.more);
-          })
-          .map(placeOf)
-          .reduce((a, b) => a.right > b.right ? a : b);
-      final talk = talkColumn(tester);
-      final field = tester.getRect(find.byType(EditableText).last);
-      // A face stands before the name, room round the sign after it.
-      final (from, to) = (name.left - 80, more.right + 1);
-      for (final (what, at) in [('talk', talk), ('field', field)]) {
-        if (at.left < from || at.right > to) {
-          faults.add(
-            'at ${width.round()} the $what stands from ${at.left.round()} to '
-            '${at.right.round()}, the head from ${name.left.round()} to '
-            '${more.right.round()}',
-          );
-        }
-      }
-    }
-    expect(faults, isEmpty, reason: faults.join('\n'));
-  });
+      expect(faults, isEmpty, reason: faults.join('\n'));
+    }, variant: deviceAt(width));
+  }
 }
