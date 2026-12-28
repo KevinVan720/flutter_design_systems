@@ -737,10 +737,6 @@ abstract class StudioKit {
     required Widget card,
   }) => card;
 
-  /// Whether a column narrower than its page stands at the page's start rather
-  /// than in its middle.
-  bool get columnsAtStart => false;
-
   /// Whether two lists stand beside each other, each on half of the page.
   bool halves(BuildContext context) =>
       MediaQuery.sizeOf(context).width >= 900 && !largeText(context);

@@ -176,9 +176,7 @@ class Measured extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Align(
-    alignment: context.kit.columnsAtStart
-        ? AlignmentDirectional.topStart
-        : Alignment.topCenter,
+    alignment: Alignment.topCenter,
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 760),
       child: child,
