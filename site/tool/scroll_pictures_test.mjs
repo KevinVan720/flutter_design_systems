@@ -6,7 +6,9 @@
 // picture, again for every place a scroll takes it to: a slow scroll, and memory that fills. This counts the pictures
 // handed over for each step of a wheel through Today, once it has been scrolled through a first time. Every step is
 // drawn before the next is turned, and frames aren't counted. The graphics card's own work is left out: a machine
-// without one takes seconds for a frame, and what moves by itself on the page would be counted into each step.
+// without one takes seconds for a frame, and what moves by itself on the page would be counted into each step. The
+// page's clocks stand still for the same reason: an agent of Stint that finishes its work 24 seconds after the app
+// opened did so in the middle of the scroll on one machine and after it on another.
 //
 // Usage, from the repository root, after `bash site/tool/build.sh`:
 //
@@ -39,18 +41,20 @@ const WINDOWS = {
   desktop: {viewport: {width: 1440, height: 900}, deviceScaleFactor: 2},
 };
 // The most pictures for a step of the wheel, by look: [phone, desktop]. One is room for a word drawn at a new size. The looks named
-// here draw outlines that are no round box (a hand-drawn line, a key's side walls): lower a limit once one draws fewer.
+// here draw outlines that are no round box (a hand-drawn line, a key's side walls), and have about one more than is
+// counted: lower a limit once one draws fewer.
 const MOST = {
   appliance: [1, 3],
   // Today's speech bubbles, their paper and their line. The wheel still scrolls at 16.7 ms a frame at the median and
   // the 95th percentile (1440 × 900 at 2x), 3 frames of 592 took over 25 ms. To lower in the next version, with
   // bubbles the graphics card draws, as it draws Sketch's lines.
-  comic: [4, 4],
+  comic: [3, 2],
   // The timer's wavy disc, at 16.7 ms a frame, too; 1 frame of 446 took over 25 ms. To lower in the next version.
-  material_expressive: [4, 4],
+  material_expressive: [3, 3],
   // Its scroll bar, which is drawn by hand.
   sketch: [1, 2],
-  studio: [16, 13],
+  // 3.4 to 5.3 are counted, fewer on a slow machine.
+  studio: [8, 8],
 };
 const LOAD_MS = 90000;
 // How long a step of the wheel may take to be drawn. None is, at the page's end.
@@ -58,12 +62,18 @@ const STEP_MS = 3000;
 
 const browser = await chromium.launch({...(args.browser ? {executablePath: args.browser} : {})});
 
-// The pictures handed to the graphics card for each step of a scroll down Today and back.
-async function count(look, size) {
+// The pictures handed to the graphics card for each step of a scroll down Today and back, the page's clocks held or
+// [running].
+async function count(look, size, running = false) {
   const tab = await browser.newPage(WINDOWS[size]);
   try {
     await tab.addInitScript(() => {
-      const seen = window.scrollPictures = {pictures: 0, frames: new Set()};
+      const seen = window.scrollPictures = {pictures: 0, frames: new Set(), still: false};
+      // Dart's periodic timers are the browser's.
+      const every = window.setInterval;
+      window.setInterval = (call, ...rest) => every((...values) => {
+        if (!seen.still) call(...values);
+      }, ...rest);
       let frame = 0;
       const tick = () => {
         frame++;
@@ -105,6 +115,9 @@ async function count(look, size) {
       while (up < down && await step(-by)) up++;
       return down + up;
     };
+    await tab.evaluate(still => {
+      window.scrollPictures.still = still;
+    }, !running);
     await scroll(12, 23.4);
     await tab.evaluate(() => {
       window.scrollPictures.pictures = 0;
@@ -124,9 +137,16 @@ await Promise.all(Array.from({length: Number(args.jobs)}, async () => {
     const {look, size, most} = next;
     let line;
     try {
-      const found = await count(look, size);
+      // Now and then HyperOS's page, which isn't really drawn here, takes the wheel and draws no more until a clock
+      // ticks. A page that stops is counted again with its clocks running.
+      let how = '';
+      const found = await count(look, size).catch(() => {
+        how = ', its clocks running';
+        return count(look, size, true);
+      });
       if (found > most) failed++;
-      line = `${found > most ? 'FAIL' : 'ok  '} ${look} ${size}: ${found.toFixed(1)} pictures a step, at most ${most}`;
+      line = `${found > most ? 'FAIL' : 'ok  '} ${look} ${size}: ${found.toFixed(1)} pictures a step, at most ${most}` +
+        how;
     } catch (error) {
       failed++;
       line = `FAIL ${look} ${size}: ${error.message.split('\n')[0]}`;
