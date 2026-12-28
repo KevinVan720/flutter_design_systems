@@ -5,7 +5,6 @@ part of '../stint_hyper_design.dart';
 class _Page extends StatelessWidget {
   const _Page({
     required this.title,
-    this.titleStyle,
     this.facts,
     this.mark,
     this.back,
@@ -17,7 +16,6 @@ class _Page extends StatelessWidget {
   });
 
   final String title;
-  final TextStyle? titleStyle;
 
   /// What is said under the name.
   final String? facts;
@@ -147,7 +145,8 @@ class _Page extends StatelessWidget {
                 if (views != null) Padding(padding: margins, child: views),
                 Expanded(
                   child: scroll
-                      ? _FadesUnder(
+                      ? FadesUnder(
+                          ground: context.colors.page,
                           child: SingleChildScrollView(
                             padding: margins.copyWith(
                               top: 4,
@@ -183,13 +182,11 @@ class _Page extends StatelessWidget {
   Widget _name(BuildContext context, {required bool middle}) {
     final type = context.look.textTheme;
     // A place's name is large and light, as HyperOS has it.
-    final style =
-        titleStyle ??
-        (middle
-            ? type.title
-            : mark != null || back != null
-            ? type.headline
-            : type.largeTitle.copyWith(fontSize: 26, height: 34 / 26));
+    final style = (middle
+        ? type.title
+        : mark != null || back != null
+        ? type.headline
+        : type.largeTitle.copyWith(fontSize: 26, height: 34 / 26));
     final name = StintTitle(
       title,
       style: style,
@@ -230,41 +227,6 @@ class _Page extends StatelessWidget {
       );
     }
     return line;
-  }
-}
-
-/// What scrolls away goes out softly under what stands over it.
-class _FadesUnder extends StatelessWidget {
-  const _FadesUnder({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final page = context.colors.page;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        child,
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          height: 14,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [page, page.withValues(alpha: 0)],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
   }
 }
 
@@ -315,7 +277,9 @@ class _TalkFrame extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: _FadesUnder(child: talk)),
+              Expanded(
+                child: FadesUnder(ground: context.colors.page, child: talk),
+              ),
               Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(
                   side,

@@ -29,7 +29,6 @@ extension _Today on _WorkspaceState {
     return Builder(
       builder: (context) => _Page(
         title: w.greeting,
-        titleStyle: context.look.textTheme.headline,
         acts: acts,
         body: WhenReady(
           this,
