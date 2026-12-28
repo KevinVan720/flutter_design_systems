@@ -349,12 +349,13 @@ class _SketchKit extends StudioKit {
   @override
   bool get chatsHaveSide => true;
 
+  /// Words stand where the others of their sheet do; a sign alone keeps its room.
   @override
   Widget well(
     BuildContext context,
     Widget child, {
     required EdgeInsets padding,
-  }) => Padding(padding: padding, child: child);
+  }) => padding.left == 0 ? Padding(padding: padding, child: child) : child;
 
   @override
   Widget terms(

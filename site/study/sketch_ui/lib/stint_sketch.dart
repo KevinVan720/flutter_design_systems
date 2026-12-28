@@ -114,7 +114,7 @@ class _StintSketchState extends State<StintSketch> {
               child: StudioScope(
                 crew: model.crew,
                 host: workspace,
-                child: child!,
+                child: _Fingers(child: child!),
               ),
             ),
           ),
@@ -122,6 +122,37 @@ class _StintSketchState extends State<StintSketch> {
       );
     },
   );
+}
+
+/// On a phone a mouse that passes over a tab or a segment changes nothing there.
+class _Fingers extends StatelessWidget {
+  const _Fingers({required this.child});
+
+  final Widget child;
+
+  static final _still = WidgetStateProperty.resolveWith<Color?>(
+    (states) =>
+        states.contains(WidgetState.hovered) &&
+            !states.contains(WidgetState.pressed)
+        ? const Color(0x00000000)
+        : null,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.sketchTheme;
+    SketchStyle still(SketchStyle? style) =>
+        (style ?? const SketchStyle()).copyWith(overlayColor: _still);
+    return SketchTheme(
+      data: context.isPhone
+          ? t.copyWith(
+              tabStyle: still(t.tabStyle),
+              segmentedStyle: still(t.segmentedStyle),
+            )
+          : t,
+      child: child,
+    );
+  }
 }
 
 class _Workspace extends StatefulWidget {

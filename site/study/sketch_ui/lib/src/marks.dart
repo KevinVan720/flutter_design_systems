@@ -279,6 +279,15 @@ class _IconAct extends StatelessWidget {
   );
 }
 
+/// The corners of a field in the style worn: a line of field and key share them.
+BorderRadiusDirectional _cornersOf(BuildContext context) {
+  final t = context.sketchTheme;
+  return t.radiiFor(
+    const RawCorners.all(RawCorner.small),
+    Size(64, t.metrics.fieldHeight),
+  );
+}
+
 /// The key after a talk's field, as high as the field: [main] once there are
 /// words to send.
 class _FieldKey extends StatelessWidget {
@@ -329,6 +338,7 @@ class _FieldKey extends StatelessWidget {
                   ? c.accent
                   : c.pencil,
               stroke: t.stroke,
+              radii: _cornersOf(context),
             ),
             child: Center(child: SketchIcon(icon, size: 20, color: ink)),
           ),

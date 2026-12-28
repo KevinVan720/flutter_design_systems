@@ -228,6 +228,7 @@ class _Speaks extends StatelessWidget {
               fill: c.surface,
               edge: c.accent,
               stroke: t.stroke,
+              radii: _cornersOf(context),
             ),
             child: ConstrainedBox(
               // As high as the field it stands for.

@@ -223,6 +223,7 @@ class _SearchLine extends StatelessWidget {
           fill: t.colors.surface,
           edge: t.colors.pencil,
           stroke: t.stroke,
+          radii: _cornersOf(context),
         ),
         child: Container(
           constraints: const BoxConstraints(minHeight: 44),
