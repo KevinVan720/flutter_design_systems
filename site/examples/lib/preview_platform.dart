@@ -7,11 +7,11 @@ import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 /// The platform an example is drawn for, from its address's [query]: "width"
 /// is what the documentation page's Desktop and Phone buttons set, 390 for a
 /// phone and 1440 for a computer. An address with a width of its own can say
-/// "device", phone or desktop, instead.
+/// "device", phone, tablet or desktop, instead, as Stint's does.
 ///
 /// A reader who sits at the kind of device they ask for keeps their own.
-/// Otherwise a phone is an iPhone, or an Android one where the look comes from
-/// Android ([android]), and a computer is a Mac. An address that names neither
+/// Otherwise a phone or a tablet is Apple's, or an Android one where the look
+/// comes from Android ([android]), and a computer is a Mac. An address that names neither
 /// is the reader's own device.
 TargetPlatform previewPlatform(
   Map<String, String> query, {
@@ -20,7 +20,7 @@ TargetPlatform previewPlatform(
   final own = defaultTargetPlatform;
   final onPhone = _isPhone(own);
   return switch (query['device'] ?? query['width']) {
-    'phone' || '390' when !onPhone =>
+    'phone' || 'tablet' || '390' when !onPhone =>
       android ? TargetPlatform.android : TargetPlatform.iOS,
     'desktop' || '1440' when onPhone => TargetPlatform.macOS,
     _ => own,

@@ -14,6 +14,7 @@ import 'package:web/web.dart' as web;
 
 import 'generated/studies.dart' as studies;
 import 'modal_focus.dart';
+import 'preview_platform.dart';
 
 void runStudy(String look) {
   setUrlStrategy(null);
@@ -27,31 +28,40 @@ void runStudy(String look) {
   final host = _Host({
     ...Uri.base.queryParameters,
     ...?fragment?.queryParameters,
-  });
+  }, android: studies.android.contains(look));
   runApp(_Study(look: look, launch: launch, host: host));
 }
 
-/// What the documentation page changes beside the app's own settings: two
-/// preferences a device would pass in, and two overlays drawn over the app.
-///
-/// The platform is not among them: a release build reads it once from the
-/// browser (Flutter's override throws outside debug builds), so the app
-/// always adapts to the visitor's own.
+/// What the documentation page changes beside the app's own settings: the
+/// device it is drawn for, two preferences a device would pass in, and two
+/// overlays drawn over the app.
 ///
 /// The page sends {type: 'stint-options', params} with any of theme (day,
 /// night), scale (1 to 2), lang (en, ar, ja, de), density (standard,
-/// compact), accent (one of the edition's palettes, by id), motion (reduce,
-/// full), bold, targets and reader (1, 0); the app answers each change, its
+/// compact), accent (one of the edition's palettes, by id), device (phone,
+/// tablet, desktop: [previewPlatform]), motion (reduce, full), bold, targets
+/// and reader (1, 0); the app answers each change, its
 /// own Settings page's included, with {type: 'stint-settings', params} in
 /// the same words, with palettes: the edition's, the look's own first, each
 /// {id, name, swatch}, which the page's accent menu lists; and with page, the
 /// app's open page as its address names it, which another look opens on.
 class _Host extends ChangeNotifier {
-  _Host(Map<String, String> p)
-    : reduceMotion = _flag(p['motion'], on: 'reduce', off: 'full'),
+  _Host(Map<String, String> p, {required this.android})
+    : device = p['device'],
+      reduceMotion = _flag(p['motion'], on: 'reduce', off: 'full'),
       bold = _flag(p['bold']),
       targets = p['targets'] == '1',
       reader = p['reader'] == '1';
+
+  /// Whether the look's phone is an Android one.
+  final bool android;
+
+  /// The device the page shows the app on. Null: the reader's own.
+  String? device;
+
+  /// The platform in force for the app.
+  TargetPlatform get platform =>
+      previewPlatform({'device': ?device}, android: android);
 
   /// Null: the device's own preference.
   bool? reduceMotion, bold;
@@ -62,6 +72,10 @@ class _Host extends ChangeNotifier {
 
   void apply(Map<String, String> p) {
     var changed = false;
+    if (p['device'] case final v?) {
+      device = v;
+      changed = true;
+    }
     if (p.containsKey('motion')) {
       reduceMotion = _flag(p['motion'], on: 'reduce', off: 'full');
       changed = true;
@@ -114,8 +128,8 @@ class _Host extends ChangeNotifier {
       // against which the tap-target overlay judges them, the touch floor
       // beside it, the look's own touch floor (its height too, where the two
       // differ), and whether the app raised it.
-      'input': s.targets.inputOn().name,
-      'floor': '${s.targets.sizeOn().width.round()}',
+      'input': s.targets.inputOn(platform).name,
+      'floor': '${s.targets.sizeOn(platform).width.round()}',
       'touchFloor': '${s.targets.touch.width.round()}',
       'lookTouchFloor':
           '${(s.lookTargets ?? RawTapTargets.fallback).touch.width.round()}',
@@ -374,9 +388,9 @@ class _StudyState extends State<_Study> {
   );
 }
 
-/// The app with the host's preferences passed in as a device would (the
-/// apps never make a MediaQuery of their own, so theirs reads this one), and
-/// the overlays over it.
+/// The app on the device the page shows it on, with the host's preferences
+/// passed in as that would (the apps never make a MediaQuery of their own, so
+/// theirs reads this one), and the overlays over it.
 class _Frame extends StatelessWidget {
   const _Frame({
     required this.host,
@@ -392,23 +406,26 @@ class _Frame extends StatelessWidget {
     listenable: Listenable.merge([host, settings]),
     builder: (context, _) {
       final media = MediaQuery.of(context);
-      return MediaQuery(
-        data: media.copyWith(
-          disableAnimations: host.reduceMotion ?? media.disableAnimations,
-          boldText: host.bold ?? media.boldText,
-        ),
-        child: Stack(
-          alignment: Alignment.topLeft,
-          fit: StackFit.expand,
-          children: [
-            child,
-            if (host.targets || host.reader)
-              _Overlay(
-                targets: host.targets,
-                reader: host.reader,
-                floor: settings.targets.sizeOn().width,
-              ),
-          ],
+      return PreviewPlatform(
+        platform: host.platform,
+        child: MediaQuery(
+          data: media.copyWith(
+            disableAnimations: host.reduceMotion ?? media.disableAnimations,
+            boldText: host.bold ?? media.boldText,
+          ),
+          child: Stack(
+            alignment: Alignment.topLeft,
+            fit: StackFit.expand,
+            children: [
+              child,
+              if (host.targets || host.reader)
+                _Overlay(
+                  targets: host.targets,
+                  reader: host.reader,
+                  floor: settings.targets.sizeOn(host.platform).width,
+                ),
+            ],
+          ),
         ),
       );
     },

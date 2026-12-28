@@ -565,6 +565,10 @@ void generateRoutes([String build = 'all']) {
         if (built(id))
           "import 'package:$package/$package.dart' deferred as $id;",
       '',
+      '/// The looks whose phone is an Android one: "phone" in looks.json.',
+      'const android = {${[for (final id in studyPackages.keys)
+        if (looks[id]!['phone'] == 'android') "'$id'"].join(', ')}};',
+      '',
       'Future<Widget?> openStudy(String look, StintLaunch launch) async {',
       '  switch (look) {',
       for (final MapEntry(key: id, value: package) in studyPackages.entries)
