@@ -31,8 +31,6 @@ class _TerminalKit extends StudioKit {
   Widget beside(Widget first, Widget second, {(int, int) shares = (1, 1)}) =>
       _Beside([first, second], shares: [shares.$1, shares.$2]);
   @override
-  bool get columnsAtStart => true;
-  @override
   double get fieldsWidth => grid.cols(38);
   @override
   double get columnGap => grid.cellWidth;
@@ -924,6 +922,8 @@ class _TerminalKit extends StudioKit {
   }) => TermPopover(
     semanticLabel: label,
     title: Text(label),
+    // Its button stands at the end of the page.
+    align: RawPopoverAlign.end,
     cols: 52,
     anchorBuilder: (context, anchor) =>
         this.button(context, button, anchor.toggle),
@@ -934,6 +934,9 @@ class _TerminalKit extends StudioKit {
 
   @override
   double get talkWidth => grid.cols(96);
+
+  @override
+  bool get talkBarRunsOn => true;
 
   @override
   Widget talkFrame(
