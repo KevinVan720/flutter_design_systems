@@ -49,11 +49,7 @@ class _LedgerKit extends StudioKit {
 
   /// More air before the rule a part of a page begins with.
   @override
-  double between(double gap) => gap < 16 ? gap : gap + 14;
-
-  // Two sections of a phone's page, too.
-  @override
-  double apart(double gap) => gap < 14 ? gap : gap + 14;
+  double between(double gap) => gap < 14 ? gap : gap + 14;
   @override
   double get gutter => 2 * _Facing.fold;
   @override
@@ -756,20 +752,31 @@ class _LedgerKit extends StudioKit {
     bool? on,
     VoidCallback? onPressed,
     (String, VoidCallback)? remove,
-  }) => remove == null
-      ? LedgerChip(Text(label), selected: on ?? false, onTap: onPressed)
-      : Semantics(
-          button: true,
-          label: remove.$1,
-          onTap: remove.$2,
-          excludeSemantics: true,
-          child: LedgerChip(
-            Text(label),
-            selected: true,
-            icon: const Icon(LucideIcons.x),
-            onTap: remove.$2,
-          ),
-        );
+  }) {
+    // As large and as high as the other choices.
+    final style = _rowWords(context.ledgerTheme, 16).merge(_asHighAsAKey);
+    if (remove == null) {
+      return LedgerChip(
+        Text(label),
+        selected: on ?? false,
+        style: style,
+        onTap: onPressed,
+      );
+    }
+    return Semantics(
+      button: true,
+      label: remove.$1,
+      onTap: remove.$2,
+      excludeSemantics: true,
+      child: LedgerChip(
+        Text(label),
+        selected: true,
+        icon: const Icon(LucideIcons.x),
+        style: style,
+        onTap: remove.$2,
+      ),
+    );
+  }
 
   // What a person fills in.
 
@@ -1613,7 +1620,16 @@ class _LedgerKit extends StudioKit {
     BuildContext context, {
     required String title,
     required List<Widget> Function(BuildContext context) builder,
-  }) => LedgerSheet.show<T>(context, title: title, builder: builder);
+  }) => LedgerSheet.show<T>(
+    context,
+    title: title,
+    // Its first field stands as far under the title's line as the others under
+    // each other's.
+    builder: (context) => [
+      const SizedBox(height: LedgerSpacing.s6),
+      ...builder(context),
+    ],
+  );
 
   @override
   Future<T?> ask<T>(

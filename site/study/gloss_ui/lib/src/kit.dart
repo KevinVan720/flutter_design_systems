@@ -1624,7 +1624,11 @@ class _GlossKit extends StudioKit {
             context: context,
             builder: (context) => GlossDialog(
               title: Text(title),
-              content: Builder(builder: parts),
+              // As far under the title as one field under another.
+              content: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Builder(builder: parts),
+              ),
             ),
           );
   }

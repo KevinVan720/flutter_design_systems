@@ -11,18 +11,7 @@ part of '../stint_ledger.dart';
 /// signs.
 LedgerThemeData _sized(LedgerThemeData t) {
   final row = t.rowTitle;
-  // What is pressed says its words as a row does.
-  LedgerStyle words(double line) => LedgerStyle(
-    textStyle: WidgetStatePropertyAll(
-      TextStyle(
-        fontFamily: row.fontFamily,
-        fontFamilyFallback: row.fontFamilyFallback,
-        fontSize: row.fontSize,
-        height: line / row.fontSize!,
-        letterSpacing: 0,
-      ),
-    ),
-  );
+  LedgerStyle words(double line) => _rowWords(t, line);
   final key = LedgerStyle(
     textStyle: WidgetStatePropertyAll(TextStyle(fontSize: row.fontSize)),
   );
@@ -36,13 +25,7 @@ LedgerThemeData _sized(LedgerThemeData t) {
       inkButton: key.merge(parts.inkButton),
       textButton: key.merge(parts.textButton),
       segmentedControl: words(16).merge(parts.segmentedControl),
-      toggleGroup: words(16)
-          .merge(
-            const LedgerStyle(
-              minimumSize: WidgetStatePropertyAll(Size(0, _keyHeight)),
-            ),
-          )
-          .merge(parts.toggleGroup),
+      toggleGroup: words(16).merge(_asHighAsAKey).merge(parts.toggleGroup),
       textField: key.merge(parts.textField),
       select: key.merge(parts.select),
       tabs: words(20).merge(parts.tabs),
@@ -58,8 +41,25 @@ LedgerThemeData _sized(LedgerThemeData t) {
   );
 }
 
+/// What is pressed says its words as a row does, on a [line] so high.
+LedgerStyle _rowWords(LedgerThemeData t, double line) => LedgerStyle(
+  textStyle: WidgetStatePropertyAll(
+    TextStyle(
+      fontFamily: t.rowTitle.fontFamily,
+      fontFamilyFallback: t.rowTitle.fontFamilyFallback,
+      fontSize: t.rowTitle.fontSize,
+      height: line / t.rowTitle.fontSize!,
+      letterSpacing: 0,
+    ),
+  ),
+);
+
 /// How high every key stands, and a field with a frame.
 const _keyHeight = 40.0;
+
+const _asHighAsAKey = LedgerStyle(
+  minimumSize: WidgetStatePropertyAll(Size(0, _keyHeight)),
+);
 
 /// What the marks of a list take: the words after them begin on one line. On Today
 /// they are the faces of who asks, who is at work, and the plan's rings.
