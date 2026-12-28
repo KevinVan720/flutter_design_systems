@@ -5,6 +5,9 @@
 #   bash site/tool/stint_gate.sh edition_dir ...     the analysis and these editions' suites
 #   bash site/tool/stint_gate.sh --part PART         one part of everything, as CI runs them side by side
 #
+# --unreleased, before any of these: while a package in packages/ has a version pub.dev doesn't, every one comes from
+# packages/, as build.sh has it. CI runs it so: a release's commit is checked before it is published.
+#
 # The parts: examples:I/N (the I-th of N shares of the site examples' tests; the first has the analysis too),
 # liquid_glass:I/N (the same of Liquid Glass's tests, which take as long as all the others' together) and editions:I/N
 # (of the other suites). All shares of all parts together are everything.
@@ -24,6 +27,11 @@ set -euo pipefail
 site=$(cd "$(dirname "$0")/.." && pwd)
 cd "$site"
 
+unreleased=false
+if [[ "${1:-}" == --unreleased ]]; then
+  unreleased=true
+  shift
+fi
 analysis=true
 examples=true
 share=()
@@ -65,10 +73,27 @@ elif [[ $# -gt 0 ]]; then
   examples=false
 fi
 
-flutter pub get
 docs=$(mktemp -d)
-trap 'rm -rf "${docs:?}"' EXIT
-dart tool/generate.dart "$docs"
+wrote_overrides=false
+finish() {
+  if $wrote_overrides; then
+    rm -f "${site:?}/pubspec_overrides.yaml"
+    # The lock file as it was: git ignores it, so a fresh checkout has none.
+    if [[ -e "$docs/pubspec.lock" ]]; then mv "$docs/pubspec.lock" pubspec.lock; else rm -f "${site:?}/pubspec.lock"; fi
+  fi
+  rm -rf "${docs:?}"
+}
+trap finish EXIT
+if $unreleased; then
+  waiting=$(bash tool/unreleased.sh)
+  if [[ -n "$waiting" ]]; then
+    wrote_overrides=true
+    if [[ -e pubspec.lock ]]; then cp pubspec.lock "$docs/pubspec.lock"; fi
+    echo "== On the packages in packages/ (not on pub.dev: $waiting)"
+  fi
+fi
+flutter pub get
+dart tool/generate.dart "$docs/pages"
 
 if $analysis; then
   echo '== Strict analysis'

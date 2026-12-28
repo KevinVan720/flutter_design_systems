@@ -45,35 +45,11 @@ trap finish EXIT
 
 built_on="the released packages"
 if $unreleased; then
-  if [[ -e "$overrides" ]]; then
-    echo "build: site/pubspec_overrides.yaml is there, and --unreleased writes its own" >&2
-    exit 1
-  fi
-  waiting=""
-  for dir in "$root"/packages/*/; do
-    package=$(basename "$dir")
-    version=$(sed -nE 's/^version: *//p' "$dir/pubspec.yaml")
-    status=$(curl -sS --retry 3 -o "$stage/listing.json" -w '%{http_code}' \
-      -H 'Accept: application/vnd.pub.v2+json' "https://pub.dev/api/packages/$package")
-    case "$status" in
-      200) grep -qF "\"version\":\"$version\"" "$stage/listing.json" || waiting="$waiting, $package $version" ;;
-      404) waiting="$waiting, $package $version" ;;
-      *)
-        echo "build: pub.dev answered $status for $package" >&2
-        exit 1
-        ;;
-    esac
-  done
+  waiting=$(bash tool/unreleased.sh)
   if [[ -n "$waiting" ]]; then
-    if [[ -e pubspec.lock ]]; then cp pubspec.lock "$stage/pubspec.lock"; fi
     wrote_overrides=true
-    {
-      echo "dependency_overrides:"
-      for dir in "$root"/packages/*/; do
-        printf '  %s:\n    path: ../packages/%s\n' "$(basename "$dir")" "$(basename "$dir")"
-      done
-    } >"$overrides"
-    built_on="the packages in packages/ (not on pub.dev: ${waiting#, })"
+    if [[ -e pubspec.lock ]]; then cp pubspec.lock "$stage/pubspec.lock"; fi
+    built_on="the packages in packages/ (not on pub.dev: $waiting)"
   fi
 fi
 echo "== the site on $built_on"

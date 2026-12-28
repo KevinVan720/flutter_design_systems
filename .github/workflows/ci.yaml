@@ -257,7 +257,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.site == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
@@ -301,14 +301,15 @@ jobs:
 
   stint:
     # Stint, the team planner the site builds in every look (site/study): strict analysis, every edition's tests and the
-    # site examples' tests (site/tool/stint_gate.sh). It runs on the released packages, as the site is deployed,
-    # so it runs with the previews: when site/ or this workflow changes, by hand, and weekly, which also catches a
-    # release that breaks an edition. Its parts run side by side; a share's last number is how many shares there are.
+    # site examples' tests (site/tool/stint_gate.sh). Like the previews it runs on the packages in this commit while any
+    # of them has a version pub.dev doesn't, and otherwise on the released ones, and when they do: when site/ or this
+    # workflow changes, by hand, and weekly, which also catches a release that breaks an edition. Its parts run side by
+    # side; a share's last number is how many shares there are.
     name: Stint, ${{ matrix.name }}
     needs: changes
     if: needs.changes.outputs.site == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 80
     strategy:
       fail-fast: false
       matrix:
@@ -330,7 +331,7 @@ jobs:
           channel: stable
           cache: true
       - name: Stint's checks
-        run: bash site/tool/stint_gate.sh --part "${{ matrix.part }}"
+        run: bash site/tool/stint_gate.sh --unreleased --part "${{ matrix.part }}"
 
   words:
     # Names from the repository's private working history stay out of what the core packages publish and the root

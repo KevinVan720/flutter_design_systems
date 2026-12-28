@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Has the site take every package from packages/ while any of them has a version pub.dev doesn't: writes
+# site/pubspec_overrides.yaml and prints the packages pub.dev waits for. Once all are out it writes and prints nothing.
+#
+#   waiting=$(bash site/tool/unreleased.sh)
+#
+# So a release's commit is checked before it is published. Who calls it removes the overrides again.
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/../.." && pwd)
+overrides="$root/site/pubspec_overrides.yaml"
+if [[ -e "$overrides" ]]; then
+  echo "site/pubspec_overrides.yaml is there, and --unreleased writes its own" >&2
+  exit 1
+fi
+listing=$(mktemp)
+trap 'rm -f "${listing:?}"' EXIT
+waiting=""
+for dir in "$root"/packages/*/; do
+  package=$(basename "$dir")
+  version=$(sed -nE 's/^version: *//p' "$dir/pubspec.yaml")
+  status=$(curl -sS --retry 3 -o "$listing" -w '%{http_code}' \
+    -H 'Accept: application/vnd.pub.v2+json' "https://pub.dev/api/packages/$package")
+  case "$status" in
+    200) grep -qF "\"version\":\"$version\"" "$listing" || waiting="$waiting, $package $version" ;;
+    404) waiting="$waiting, $package $version" ;;
+    *)
+      echo "pub.dev answered $status for $package" >&2
+      exit 1
+      ;;
+  esac
+done
+[[ -n "$waiting" ]] || exit 0
+{
+  echo "dependency_overrides:"
+  for dir in "$root"/packages/*/; do
+    printf '  %s:\n    path: ../packages/%s\n' "$(basename "$dir")" "$(basename "$dir")"
+  done
+} >"$overrides"
+echo "${waiting#, }"
