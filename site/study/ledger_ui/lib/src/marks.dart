@@ -24,7 +24,14 @@ LedgerThemeData _sized(LedgerThemeData t) {
       filledButton: key.merge(parts.filledButton),
       inkButton: key.merge(parts.inkButton),
       textButton: key.merge(parts.textButton),
-      segmentedControl: words(16).merge(parts.segmentedControl),
+      // Its ring stands 2 round it.
+      segmentedControl: words(16)
+          .merge(
+            const LedgerStyle(
+              minimumSize: WidgetStatePropertyAll(Size(0, _keyHeight - 4)),
+            ),
+          )
+          .merge(parts.segmentedControl),
       toggleGroup: words(16).merge(_asHighAsAKey).merge(parts.toggleGroup),
       textField: key.merge(parts.textField),
       select: key.merge(parts.select),

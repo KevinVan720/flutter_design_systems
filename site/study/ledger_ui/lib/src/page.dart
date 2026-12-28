@@ -824,7 +824,8 @@ class _HoursHead extends StatelessWidget {
           bottom: BorderSide(color: t.hairline),
         ),
       ),
-      padding: const EdgeInsets.only(top: 13, bottom: 8),
+      // Its title stands on one line with that of the page beside it.
+      padding: const EdgeInsets.only(top: 11, bottom: 10),
       child: Row(
         children: [
           Expanded(

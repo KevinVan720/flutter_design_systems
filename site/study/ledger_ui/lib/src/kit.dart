@@ -512,11 +512,6 @@ class _LedgerKit extends StudioKit {
     bool small = false,
     bool wide = false,
   }) {
-    // Every key is one height; a small one has a quieter ring.
-    final size = small ? LedgerButtonSize.small : LedgerButtonSize.medium;
-    const quiet = LedgerStyle(
-      minimumSize: WidgetStatePropertyAll(Size(0, _keyHeight)),
-    );
     return switch (act) {
       StudioAct.main => LedgerButton.filled(
         Text(label),
@@ -528,7 +523,7 @@ class _LedgerKit extends StudioKit {
       StudioAct.quiet => LedgerButton.text(
         Text(label),
         icon: sign,
-        size: size,
+        size: small ? LedgerButtonSize.small : LedgerButtonSize.medium,
         // In a line of words it has their size.
         style: small
             ? LedgerStyle(
@@ -540,14 +535,20 @@ class _LedgerKit extends StudioKit {
         expand: wide,
         onPressed: onPressed,
       ),
-      _ => LedgerButton(
-        Text(label),
-        icon: sign,
-        size: size,
-        style: small ? quiet : null,
-        expand: wide,
-        isDestructiveAction: act == StudioAct.danger,
-        onPressed: onPressed,
+      // Every key is one height with one ring. What one may say to an agent is no
+      // key but an offer: its edge is the light one of the field it goes into.
+      _ => Builder(
+        builder: (context) => LedgerButton(
+          Text(label),
+          icon: sign,
+          size: small && (sign is _Face || _Offers.around(context))
+              ? LedgerButtonSize.small
+              : LedgerButtonSize.medium,
+          style: _asHighAsAKey,
+          expand: wide,
+          isDestructiveAction: act == StudioAct.danger,
+          onPressed: onPressed,
+        ),
       ),
     };
   }
@@ -575,6 +576,10 @@ class _LedgerKit extends StudioKit {
         ? key
         : LedgerBadge(count: badge.$1, semanticLabel: '', child: key);
   }
+
+  /// What an agent is good at, to begin a talk with.
+  @override
+  Widget run(List<Widget> buttons) => _Offers(child: super.run(buttons));
 
   /// Maya signs the entry, or says what else is to be done.
   @override
@@ -1678,6 +1683,18 @@ class _LedgerKit extends StudioKit {
     int first, {
     required ValueChanged<Attachment> onRemove,
   }) => showFilesIn(context, files, first, onRemove: onRemove);
+}
+
+/// Says that the buttons in [child] are things to say to an agent, as those with
+/// an agent's face over the field of a talk are.
+class _Offers extends InheritedWidget {
+  const _Offers({required super.child});
+
+  static bool around(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_Offers>() != null;
+
+  @override
+  bool updateShouldNotify(_Offers old) => false;
 }
 
 /// Says that [child] stands on a sheet, not on the page.
