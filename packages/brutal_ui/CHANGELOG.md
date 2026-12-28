@@ -34,6 +34,8 @@
   was made smaller, beside others that had room.
 - Under a mouse the tabs of a `BrutalTabBar`, the segments of a `BrutalSegmentedButton` and the places of a
   `BrutalNavigationBar` and a `BrutalNavigationRail` take no rule round a name. A press shows as before.
+- The names of a `BrutalSegmentedButton` and of a `BrutalTabBar` are one size. Where one was too long for its place, it
+  alone was set smaller.
 
 ## 5.5.0
 

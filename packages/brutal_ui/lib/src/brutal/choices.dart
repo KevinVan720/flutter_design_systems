@@ -1152,7 +1152,7 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
       )..layout();
       widest = math.max(
         widest,
-        painter.width + (s.icon == null ? 0 : scale.scale(20) + 8),
+        painter.width + (s.icon == null ? 0 : _iconRoom(context)),
       );
       painter.dispose();
     }
@@ -1176,6 +1176,7 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
             segments[i],
             style,
             wide ? null : cell,
+            widest,
             node,
             jump,
             layers,
@@ -1252,6 +1253,7 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
     BrutalSegment<T> s,
     TextStyle style,
     double? width,
+    double widest,
     FocusNode node,
     ValueChanged<bool> jump,
     List<BrutalStyle?> layers,
@@ -1289,10 +1291,19 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
                 // detector finds only what the face paints.
                 child: Listener(
                   behavior: HitTestBehavior.opaque,
-                  child: _segmentFace(context, theme, s, style, chosen, {
-                    ...radio.states,
-                    if (radio.downPosition != null) WidgetState.pressed,
-                  }, layers),
+                  child: _segmentFace(
+                    context,
+                    theme,
+                    s,
+                    style,
+                    widest,
+                    chosen,
+                    {
+                      ...radio.states,
+                      if (radio.downPosition != null) WidgetState.pressed,
+                    },
+                    layers,
+                  ),
                 ),
               ),
             ),
@@ -1302,11 +1313,16 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
     );
   }
 
+  // The room of a segment's glyph and the gap after it.
+  static double _iconRoom(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(20) + BrutalSpacing.small;
+
   Widget _segmentFace(
     BuildContext context,
     BrutalThemeData theme,
     BrutalSegment<T> s,
     TextStyle style,
+    double widest,
     bool chosen,
     Set<WidgetState> states,
     List<BrutalStyle?> layers,
@@ -1373,22 +1389,35 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
                     const SizedBox(width: BrutalSpacing.small),
                   ],
                   Flexible(
+                    // Where the longest has no room in its cell, all of them
+                    // are set smaller, each being as wide as that one.
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: brutalSlot(
-                        s.label,
-                        style.copyWith(color: words),
-                        (w, s) => RawCapCenter(
-                          capHeightFactor: BrutalTheme.of(context)
-                              .capHeightFactor,
-                          child: Text(
-                            w,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minWidth:
+                              widest -
+                              (s.icon == null ? 0 : _iconRoom(context)),
+                        ),
+                        child: Center(
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: brutalSlot(
+                            s.label,
+                            style.copyWith(color: words),
+                            (w, s) => RawCapCenter(
+                              capHeightFactor: BrutalTheme.of(context)
+                                  .capHeightFactor,
+                              child: Text(
+                                w,
+                                maxLines: 1,
+                                softWrap: false,
+                                style: s,
+                              ),
+                            ),
                             maxLines: 1,
-                            softWrap: false,
-                            style: s,
                           ),
                         ),
-                        maxLines: 1,
                       ),
                     ),
                   ),
