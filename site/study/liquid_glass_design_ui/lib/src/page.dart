@@ -133,35 +133,11 @@ class _PageState extends State<_Page> {
   final _scroll = ScrollController();
   final _fieldHigh = ValueNotifier<double>(0);
   double _footerHigh = 0;
-  _Told? _toTop;
 
   _Pair get _ground => widget.talk && !widget.scroll ? _Ink.talk : _Ink.ground;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _toTop?.removeListener(_up);
-    _toTop = context.workspace.toTop..addListener(_up);
-  }
-
-  // The page, or the lists on it where it doesn't scroll itself, as the stages of Tasks don't.
-  void _up() {
-    if (ModalRoute.isCurrentOf(context) == false) return;
-    void visit(Element element) {
-      if (element.widget is EditableText) return;
-      if (element case StatefulElement(state: final ScrollableState list) when list.position.axis == Axis.vertical) {
-        if (list.position.pixels > 0) unawaited(list.position.animateTo(0, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic));
-        return;
-      }
-      element.visitChildren(visit);
-    }
-
-    context.visitChildElements(visit);
-  }
-
-  @override
   void dispose() {
-    _toTop?.removeListener(_up);
     _scroll.dispose();
     _fieldHigh.dispose();
     super.dispose();
@@ -219,9 +195,12 @@ class _PageState extends State<_Page> {
         padding: EdgeInsets.only(bottom: keys),
         child: under(
           SingleChildScrollView(
+            key: context.scrollKey,
             controller: _scroll,
             padding: EdgeInsets.fromLTRB(sides.left, top, sides.right, (keys > 0 ? 0 : foot) + _footerHigh + 24),
-            child: head.isEmpty ? page.body : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...head, page.body]),
+            child: InsidePage(
+              child: head.isEmpty ? page.body : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...head, page.body]),
+            ),
           ),
         ),
       );

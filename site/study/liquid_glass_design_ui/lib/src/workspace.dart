@@ -30,9 +30,6 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   // What the tour points at on Today.
   final needsSpot = GlobalKey(), timerSpot = GlobalKey(), planSpot = GlobalKey(), commandSpot = GlobalKey();
 
-  /// Told when the chosen tab is pressed again: the page goes back to its top.
-  final toTop = _Told();
-
   /// The questions Maya put off, by their ID. A new one comes to the front again.
   final _later = <String>{};
 
@@ -199,16 +196,14 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   }
 
   @override
-  Future<void> go(Place place) async {
-    if (place == c.place && !opened) return toTop.tell();
-    await super.go(place);
+  Future<void> go(Place place, {bool anew = false}) async {
+    await super.go(place, anew: anew);
     if (c.draft == null) _from = null;
   }
 
   @override
   void dispose() {
     c.removeListener(_follow);
-    toTop.dispose();
     inspected.dispose();
     super.dispose();
   }
@@ -358,9 +353,4 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       ),
     ),
   );
-}
-
-/// Tells whoever listens, and nothing more.
-class _Told extends ChangeNotifier {
-  void tell() => notifyListeners();
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../kept_place.dart';
+
 /// What scrolls away in [child] goes out softly under what stands over it. At
 /// its start nothing has gone under, and nothing fades.
 class FadesUnder extends StatefulWidget {
@@ -21,7 +23,9 @@ class FadesUnder extends StatefulWidget {
 }
 
 class _FadesUnderState extends State<FadesUnder> {
-  final _gone = ValueNotifier(0.0);
+  late final _gone = ValueNotifier<double>(
+    (context.leftAt / widget.height).clamp(0, 1),
+  );
 
   @override
   void dispose() {

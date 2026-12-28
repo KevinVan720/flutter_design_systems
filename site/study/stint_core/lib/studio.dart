@@ -2,6 +2,8 @@
 /// ([StudioKit]) and its own frame ([StudioHost]).
 library;
 
+export 'src/kept_place.dart';
+export 'src/page_turn.dart' show OpenedPage;
 export 'src/studio/anchored.dart';
 export 'src/studio/cards.dart';
 export 'src/studio/chats.dart';

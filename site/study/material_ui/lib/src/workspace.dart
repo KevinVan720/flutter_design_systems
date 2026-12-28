@@ -563,102 +563,116 @@ class _Page extends StatelessWidget {
         final end = list
             ? math.max(margin, box.maxWidth - start - widest)
             : centred;
-        return Scaffold(
-          backgroundColor: colors.surface,
-          appBar: AppBar(
+        return UnderBar(
+          builder: (context, isUnder) => Scaffold(
             backgroundColor: colors.surface,
-            automaticallyImplyLeading: false,
-            toolbarHeight: math.max(
-              phone ? 64 : barHeight,
-              MediaQuery.textScalerOf(context).scale(phone ? 48 : 52),
-            ),
-            centerTitle: false,
-            // The page's edge is the title's own room: as spacing it would go off
-            // the title's end, too.
-            titleSpacing: back == null ? 0 : 4,
-            leadingWidth: 56 + start - margin,
-            leading: back == null
-                ? null
-                : Padding(
-                    padding: EdgeInsetsDirectional.only(start: start - margin),
-                    child: BackButton(onPressed: back),
-                  ),
-            title: Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: back == null ? start : 0,
-                end: 8,
+            appBar: AppBar(
+              backgroundColor: colors.surface,
+              // The bar itself hears only after a frame that the page is under it.
+              elevation: isUnder ? 3 : 0,
+              automaticallyImplyLeading: false,
+              toolbarHeight: math.max(
+                phone ? 64 : barHeight,
+                MediaQuery.textScalerOf(context).scale(phone ? 48 : 52),
               ),
-              child: _title(context),
-            ),
-            actionsPadding: EdgeInsetsDirectional.only(end: phone ? 4 : end),
-            actions: [
-              for (final (i, act) in acts.indexed)
-                Padding(
-                  padding: EdgeInsetsDirectional.only(
-                    start: i == 0 || phone ? 0 : 8,
-                  ),
-                  child: act,
+              centerTitle: false,
+              // The page's edge is the title's own room: as spacing it would go off
+              // the title's end, too.
+              titleSpacing: back == null ? 0 : 4,
+              leadingWidth: 56 + start - margin,
+              leading: back == null
+                  ? null
+                  : Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: start - margin,
+                      ),
+                      child: BackButton(onPressed: back),
+                    ),
+              title: Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: back == null ? start : 0,
+                  end: 8,
                 ),
-            ],
-            bottom: under == null
-                ? null
-                : PreferredSize(
-                    preferredSize: const Size.fromHeight(kTextTabBarHeight),
-                    child: Container(
-                      alignment: AlignmentDirectional.bottomStart,
-                      decoration: BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(color: colors.outlineVariant),
+                child: _title(context),
+              ),
+              actionsPadding: EdgeInsetsDirectional.only(end: phone ? 4 : end),
+              actions: [
+                for (final (i, act) in acts.indexed)
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: i == 0 || phone ? 0 : 8,
+                    ),
+                    child: act,
+                  ),
+              ],
+              bottom: under == null
+                  ? null
+                  : PreferredSize(
+                      preferredSize: const Size.fromHeight(kTextTabBarHeight),
+                      child: Container(
+                        alignment: AlignmentDirectional.bottomStart,
+                        decoration: BoxDecoration(
+                          border: Border(
+                            bottom: BorderSide(color: colors.outlineVariant),
+                          ),
+                        ),
+                        child: Padding(
+                          padding: phone
+                              ? EdgeInsets.zero
+                              : EdgeInsetsDirectional.only(
+                                  start: start - 16,
+                                  end: end - 16,
+                                ),
+                          child: under,
                         ),
                       ),
-                      child: Padding(
-                        padding: phone
-                            ? EdgeInsets.zero
-                            : EdgeInsetsDirectional.only(
-                                start: start - 16,
-                                end: end - 16,
-                              ),
-                        child: under,
-                      ),
                     ),
-                  ),
-          ),
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: scroll
-                    ? SingleChildScrollView(
-                        child: StintRoom(
+            ),
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: scroll
+                      ? SingleChildScrollView(
+                          key: context.scrollKey,
+                          child: InsidePage(
+                            child: StintRoom(
+                              padding: EdgeInsetsDirectional.fromSTEB(
+                                start,
+                                under == null ? 8 : 20,
+                                end,
+                                (phone ? 96 : 32) +
+                                    MediaQuery.paddingOf(context).bottom,
+                              ),
+                              child: body,
+                            ),
+                          ),
+                        )
+                      : Padding(
                           padding: EdgeInsetsDirectional.fromSTEB(
                             start,
-                            under == null ? 8 : 20,
+                            8,
                             end,
-                            (phone ? 96 : 32) +
-                                MediaQuery.paddingOf(context).bottom,
+                            0,
                           ),
                           child: body,
                         ),
-                      )
-                    : Padding(
-                        padding: EdgeInsetsDirectional.fromSTEB(
-                          start,
-                          8,
-                          end,
-                          0,
-                        ),
-                        child: body,
-                      ),
-              ),
-              if (footer case final footer?)
-                SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.fromSTEB(start, 12, end, 12),
-                    child: footer,
-                  ),
                 ),
-            ],
+                if (footer case final footer?)
+                  SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        start,
+                        12,
+                        end,
+                        12,
+                      ),
+                      child: footer,
+                    ),
+                  ),
+              ],
+            ),
           ),
         );
       },
