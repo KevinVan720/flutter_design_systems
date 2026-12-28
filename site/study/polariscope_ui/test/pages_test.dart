@@ -17,6 +17,7 @@ void main() => checkPages(
         'the place to drop files is a field, and its words stand inside it',
     for (final at in [
       '35.5 ("All',
+      '38 ("Tally',
       '36 ("Time',
       '39.5 ("Quill',
       '42 ("Today"), 44 ("Tally"), 46.5',
