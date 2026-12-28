@@ -7,6 +7,11 @@
   `showComicBottomSheet`, `showComicActionSheet` and `ComicBottomSheetRoute` sets the width; null keeps them at the
   foot of every window.
 
+### Fixed
+
+- `ComicSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
+  fill stopped half-way under the knob.
+
 ## 5.9.0
 
 ### Added
