@@ -249,7 +249,8 @@ jobs:
     # before the site is deployed. On the same build, no page and no preview in it logs an error
     # (site/tool/preview_errors_test.mjs), and nothing in a page's header or rows of tools wraps or is cut, from a
     # small phone's width to a large screen's (site/tool/page_layout_test.mjs). Scrolling Stint has the engine draw next
-    # to no pictures on the processor (site/tool/scroll_pictures_test.mjs). The site is built on the packages in
+    # to no pictures on the processor (site/tool/scroll_pictures_test.mjs). Previews come from a slow server too, and one
+    # whose files fail offers to try again (site/tool/slow_server_test.mjs). The site is built on the packages in
     # this commit while any of them has a version pub.dev doesn't (a release on its way), and otherwise on the released
     # ones, as it is deployed. Each part builds the site and checks every fifth look; what is no look's own, the first
     # part checks.
@@ -292,6 +293,9 @@ jobs:
       - name: A preview gives the page its focus back
         if: ${{ !cancelled() && matrix.part == 1 }}
         run: node site/tool/page_focus_test.mjs
+      - name: Previews come from a slow server, and a failed one tries again
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
+        run: node site/tool/slow_server_test.mjs
       - name: A page and a script of two builds work together
         if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
         run: node site/tool/mixed_builds_test.mjs
