@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:one_design_ui/one_design_ui.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
+import 'package:ui_core_test/text_actions.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   if (!kIsWeb) {
@@ -21,5 +22,6 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await oneLoadFonts();
   });
+  answerTextActions();
   await testMain();
 }

@@ -6,6 +6,8 @@
   stand beside the days or over them, choose both days with one press, are marked, answer the keyboard and fit a phone.
 - `key_signs.dart` with `testKeySigns`: whatever shows ⌘ and its like has a font for them in a browser, in the design
   system's own typefaces and in an app's.
+- `text_actions.dart` with `answerTextActions`, for a package's `flutter_test_config.dart`: a page with a text field is
+  let go once its test is over. Flutter kept every one to the end of the file: 4.6 GB for a file of 480 tests, now 0.8.
 
 ### Changed
 

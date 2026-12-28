@@ -130,6 +130,10 @@ sheet.
 `package:ui_core_test/tooltip.dart` tests a tooltip: `testTooltip` holds that it shows while a mouse rests on its child,
 with a message, with a rich message and round a button of the same name, and that it goes when the mouse leaves.
 
+`package:ui_core_test/text_actions.dart` keeps a test run small: call `answerTextActions()` in your package's
+`test/flutter_test_config.dart`, and a page with a text field is let go once its test is over. Without it Flutter keeps
+every such page to the end of the file, which can come to gigabytes.
+
 `package:ui_core_test/figures.dart` tests the figures a design system writes: `testFigures` draws the parts in Arabic and
 holds that their counts, percentages and page numbers are in the reader's digits, and that a number field and a one-time
 code can be typed in them.

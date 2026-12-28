@@ -4,6 +4,8 @@
 // file lacks. The checks take a tester, so their examples are functions the
 // checks' own tests run in their shapes.
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/action_sheet.dart';
@@ -17,6 +19,7 @@ import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/status_bar.dart';
 import 'package:ui_core_test/swipe_back.dart';
+import 'package:ui_core_test/text_actions.dart';
 import 'package:ui_core_test/tooltip.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -975,6 +978,12 @@ void _keySigns() {
   );
 }
 
+/// [answerTextActions]'s example, a package's flutter_test_config.dart.
+Future<void> testExecutable(FutureOr<void> Function() testMain) async {
+  answerTextActions();
+  await testMain();
+}
+
 /// The guidelines library's example.
 Future<void> _guideline(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(checkableRoleGuideline));
@@ -1022,6 +1031,7 @@ void main() {
     expect(_menuSheet, isNotNull);
     expect(_tooltip, isNotNull);
     expect(_keySigns, isNotNull);
+    expect(testExecutable, isNotNull);
     expect(_testerChecks, isNotNull);
   });
 
