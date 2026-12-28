@@ -12,6 +12,8 @@
 
 ### Fixed
 
+- On the web a page scrolls with less work: the graphics card draws the dither of a part with stepped corners. The
+  browser drew it anew for every place it scrolled to.
 - A screen reader hears a control's name once where its `PixelTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - A `PixelAvatarGroup` in an `IntrinsicWidth` or a column as wide as its content takes the width it draws. It asked for

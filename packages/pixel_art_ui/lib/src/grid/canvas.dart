@@ -188,6 +188,11 @@ class PixelCanvas {
   void dither(int x, int y, int w, int h, Color ink, int level) {
     if (level <= 0 || w <= 0 || h <= 0 || ink.a == 0) return;
     if (level >= 16) return rect(x, y, w, h, ink);
+    _dithered(ink, level, () => canvas.drawRect(_rect(x, y, w, h), _paint));
+  }
+
+  // Draws with [_paint] in ordered dither.
+  void _dithered(Color ink, int level, VoidCallback draw) {
     final u = grid.unit;
     final ox = origin.dx - (gridX & 3) * u, oy = origin.dy - (gridY & 3) * u;
     final matrix = Matrix4.identity()
@@ -202,7 +207,7 @@ class PixelCanvas {
         matrix.storage,
         filterQuality: FilterQuality.none,
       );
-    canvas.drawRect(_rect(x, y, w, h), _paint);
+    draw();
     _paint.shader = null;
   }
 
@@ -214,17 +219,15 @@ class PixelCanvas {
     int dx = 0,
     int dy = 0,
   }) {
-    if (level <= 0) return;
+    if (level <= 0 || ink.a == 0) return;
     if (level >= 16) return this.shape(shape, ink, dx: dx, dy: dy);
-    final path = Path();
-    for (final (x, y, w, h) in shape.fill().rects()) {
-      path.addRect(_rect(x + dx, y + dy, w, h));
-    }
-    canvas
-      ..save()
-      ..clipPath(path, doAntiAlias: false);
-    dither(dx, dy, shape.width, shape.height, ink, level);
-    canvas.restore();
+    // Its rectangles one by one: a clip to them all is a picture to a browser's
+    // engine, drawn anew for every place a scroll takes it to.
+    _dithered(ink, level, () {
+      for (final (x, y, w, h) in shape.fill().rects()) {
+        canvas.drawRect(_rect(x + dx, y + dy, w, h), _paint);
+      }
+    });
   }
 
   /// Draws [bitmap] at [x], [y] in [color], each bit [scale] art pixels,
