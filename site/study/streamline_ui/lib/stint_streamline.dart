@@ -1,29 +1,36 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/rendering.dart';
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:flutter/services.dart';
 import 'package:streamline_ui/streamline_ui.dart';
 import 'package:stint_core/stint_core.dart';
-import 'package:stint_streamline/design/theme.dart';
+import 'package:stint_core/studio.dart';
 import 'package:ui_core/ui_core.dart';
 
-part 'src/workspace.dart';
-part 'src/assistant.dart';
-part 'src/today.dart';
-part 'src/tasks.dart';
-part 'src/projects.dart';
-part 'src/detail.dart';
-part 'src/time_settings.dart';
-part 'src/report.dart';
+import 'design/theme.dart';
 
-/// Opens the standalone app and the documentation site's embed with
-/// Streamline's bundled face.
+part 'src/workspace.dart';
+part 'src/side.dart';
+part 'src/cab.dart';
+part 'src/page.dart';
+part 'src/kit.dart';
+part 'src/marks.dart';
+part 'src/field.dart';
+part 'src/files.dart';
+part 'src/today.dart';
+part 'src/projects.dart';
+part 'src/time.dart';
+
+/// Loads Streamline's typeface before a host app mounts its study.
 Future<Widget> openStintStreamline(StintLaunch launch) async {
   await streamlineLoadFonts();
   return StintStreamline(launch: launch);
 }
 
+/// Stint in Streamline. A host app can load this library deferred and mount this
+/// widget.
 class StintStreamline extends StatefulWidget {
   const StintStreamline({
     super.key,
@@ -56,46 +63,52 @@ class _StintStreamlineState extends State<StintStreamline> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: model.settings,
     builder: (context, _) {
-      final settings = model.settings;
-      return MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          // Stint writes its times on the 24-hour clock.
-          alwaysUse24HourFormat: true,
-          textScaler: settings.scale == null
-              ? MediaQuery.textScalerOf(context)
-              : TextScaler.linear(settings.scale!),
-        ),
-        child: StreamlineApp(
-          theme: siteTheme(settings.preset, settings.accent, Brightness.light),
-          darkTheme: siteTheme(
-            settings.preset,
-            settings.accent,
-            Brightness.dark,
-          ),
-          brightness: switch (settings.appearance) {
-            Appearance.system => null,
-            Appearance.light => Brightness.light,
-            Appearance.dark => Brightness.dark,
-          },
-          title: 'Stint',
-          debugShowCheckedModeBanner: false,
-          locale: settings.language.locale,
-          supportedLocales: StintLanguage.locales,
-          home: _Workspace(key: workspace, model: model),
-          builder: (context, child) => StintTapTargets(
-            settings: settings,
-            child: RawCommandShortcut(
-              onOpen: () => workspace.currentState?.palette(),
-              child: CallbackShortcuts(
-                bindings: {
-                  for (final meta in [false, true])
-                    SingleActivator(
-                      LogicalKeyboardKey.keyS,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        workspace.currentState?.save(),
+      final prefs = model.settings;
+      StreamlineThemeData themed(Brightness brightness) =>
+          _sized(siteTheme(prefs.preset, prefs.accent, brightness));
+      return StreamlineApp(
+        theme: themed(Brightness.light),
+        darkTheme: themed(Brightness.dark),
+        brightness: switch (prefs.appearance) {
+          Appearance.system => null,
+          Appearance.light => Brightness.light,
+          Appearance.dark => Brightness.dark,
+        },
+        title: 'Stint',
+        debugShowCheckedModeBanner: false,
+        locale: prefs.language.locale,
+        supportedLocales: StintLanguage.locales,
+        home: _Workspace(key: workspace, model: model),
+        builder: (context, child) => StintTapTargets(
+          settings: prefs,
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              // Stint writes its times on the 24-hour clock.
+              alwaysUse24HourFormat: true,
+              textScaler: prefs.scale == null
+                  ? MediaQuery.textScalerOf(context)
+                  : TextScaler.linear(prefs.scale!),
+            ),
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true]) ...{
+                  SingleActivator(
+                    LogicalKeyboardKey.keyK,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.openSearch(),
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.save(),
                 },
+              },
+              child: StudioScope(
+                crew: model.crew,
+                host: workspace,
                 child: child!,
               ),
             ),
@@ -103,6 +116,21 @@ class _StintStreamlineState extends State<StintStreamline> {
         ),
       );
     },
+  );
+}
+
+/// [look] with buttons and banks of keys as high as its search field, on every
+/// page: 46, a button's bezel being 2 of them.
+StreamlineThemeData _sized(StreamlineThemeData look) {
+  StreamlineStyle high(double height, StreamlineStyle? style) =>
+      StreamlineStyle(minimumSize: WidgetStatePropertyAll(Size(0, height)))
+          .merge(style);
+  return look.copyWith(
+    buttonStyle: high(44, look.buttonStyle),
+    primaryButtonStyle: high(44, look.primaryButtonStyle),
+    textButtonStyle: high(44, look.textButtonStyle),
+    segmentedStyle: high(46, look.segmentedStyle),
+    toggleGroupStyle: high(46, look.toggleGroupStyle),
   );
 }
 

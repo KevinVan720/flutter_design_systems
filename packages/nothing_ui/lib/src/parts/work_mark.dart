@@ -63,8 +63,13 @@ class NothingWorkMark extends StatelessWidget {
     final c = part.colors;
     final side = MediaQuery.textScalerOf(context).scale(size);
     final face = switch (state) {
-      RawWorkState.waiting ||
-      RawWorkState.paused => NothingFace(fill: c.card, radius: side / 2),
+      // On a card the disc alone would not be seen.
+      RawWorkState.waiting || RawWorkState.paused => NothingFace(
+        fill: c.card,
+        line: c.inkFaint,
+        lineWidth: 1.5,
+        radius: side / 2,
+      ),
       RawWorkState.working ||
       RawWorkState.done => NothingFace(fill: c.disc, radius: side / 2),
       RawWorkState.needsYou => NothingFace(fill: c.ink, radius: side / 2),

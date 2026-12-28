@@ -1,542 +1,222 @@
 part of '../stint_streamline.dart';
 
-const _places = [
-  StreamlineIcons.home,
-  StreamlineIcons.list,
-  StreamlineIcons.folder,
-  StreamlineIcons.clock,
-  _Glyphs.spark,
-  StreamlineIcons.settings,
-];
+/// How wide a page's content is at most, and from which window's width on the
+/// places stand at its side in words.
+const double _pageWidth = 1200, _wideWidth = 1024;
 
-/// The widest Today, Time and Settings stand.
-const double _measure = 1136;
+extension _Look on BuildContext {
+  /// The app round the page, as Streamline has it.
+  _WorkspaceState get workspace => host as _WorkspaceState;
+  StreamlineThemeData get look => StreamlineTheme.of(this);
+  StreamlineColors get colors => look.colors;
+  bool get isDark => colors.brightness == Brightness.dark;
 
-/// The widest the task list and a task's page stand.
-const double _reading = 640;
+  Color get accent => colors.accent;
 
-class _WorkspaceState extends State<_Workspace> {
-  // The list's and the open task's notices, each in its pane side by side.
-  late final notices = PaneNotices((pane) => StreamlineToaster(child: pane));
+  /// A signal at clear.
+  Color get good => isDark ? const Color(0xFF7CC79A) : const Color(0xFF256B45);
+
+  /// [words] as the look's labels are lettered.
+  String capitals(String words) => look.textTheme.capitals
+      ? look.textTheme.caps(words, Localizations.maybeLocaleOf(this))
+      : words;
+}
+
+/// The day is an express train: the timer is its speedometer, the plan its line
+/// of stops with the train at the one that runs, and a question is a signal set
+/// to stop.
+class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
+  @override
   StintController get c => widget.model;
-  StintWords get w => c.words;
-  StreamlineThemeData get theme => StreamlineTheme.of(context);
-  final search = TextEditingController();
-  final taskNavigator = GlobalKey<NavigatorState>();
-  final projectNavigator = GlobalKey<NavigatorState>();
+  @override
+  StudioKit get kit => const _StreamlineKit();
 
-  /// Projects and Team are two pages with one control over them: under this key
-  /// it goes from one to the other, so its mark moves rather than starts anew.
-  final projectTabs = GlobalKey();
-  late final projectTree = ProjectTree(c, RawTreeController<String>.new);
-  late final budget = BudgetText(c);
-  bool deciding = false;
+  final _page = GlobalKey();
 
   // What the tour points at on Today.
-  final timerSpot = GlobalKey(),
+  final needsSpot = GlobalKey(),
+      timerSpot = GlobalKey(),
       planSpot = GlobalKey(),
-      weekSpot = GlobalKey(),
       commandSpot = GlobalKey();
 
-  /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
-  /// "Ctrl+S" elsewhere.
-  String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
+  double get _width => MediaQuery.sizeOf(context).width;
 
-  /// The reader's text size: 1 at 100%, 2 at 200%.
-  double get em => MediaQuery.textScalerOf(context).scale(15) / 15;
+  /// Whether the window is a phone's: one page, the places at its foot.
+  bool get phone => _width < 600;
 
-  /// Whether the text is large enough that a line's figures go under its words.
-  bool get large => em >= 1.2;
-
-  bool get phone => MediaQuery.sizeOf(context).width < 600;
-
+  /// Whether the places stand at the window's side in words, and the projects
+  /// and the chats under them.
+  bool get wide => _width >= _wideWidth;
   @override
-  void dispose() {
-    search.dispose();
-    projectTree.dispose();
-    budget.dispose();
-    super.dispose();
-  }
+  bool get beside => wide;
 
-  Future<bool> mayLeave() async {
-    if (c.draft?.dirty != true) return true;
-    if (deciding) return false;
-    deciding = true;
-    try {
-      final choice = await showStreamlineDialog<bool>(
-        context: context,
-        builder: (ctx) => StreamlineDialog(
-          title: Text(w.dirty),
-          content: Text(w.leaveMessage),
-          actions: [
-            StreamlineButton.text(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(w.cancel),
-            ),
-            // Discard throws the edits away: a key in the danger colour.
-            StreamlineButton(
-              isDestructiveAction: true,
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(w.discard),
-            ),
-            StreamlineButton.primary(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(w.save),
-            ),
-          ],
-        ),
-      );
-      return mounted && choice != null && (!choice || c.saveTask());
-    } finally {
-      deciding = false;
-    }
-  }
-
-  Future<void> go(Place place) async {
-    if (!await mayLeave() || !mounted) return;
-    if (c.draft != null) {
-      c.openTask(null);
-      await WidgetsBinding.instance.endOfFrame;
-    }
-    if (mounted) c.navigate(place);
-  }
-
-  Future<void> takeTour() async {
-    await go(Place.today);
-    if (mounted && c.place == Place.today) c.startTour();
-  }
-
-  Future<void> open(Task task) async {
-    if (c.draft?.task.id != task.id && await mayLeave() && mounted) {
-      c.openTask(task);
-    }
-  }
-
-  void save() {
-    if (c.signedIn &&
-        !deciding &&
-        c.place == Place.tasks &&
-        c.draft?.dirty == true &&
-        c.saveTask()) {
-      releaseSaveFocus();
-      showStreamlineToast(notices.forDetail(context), Text(w.saved));
-    }
-  }
-
-  void palette() {
-    if (!c.signedIn || deciding) return;
+  /// Search, over any page.
+  void openSearch() {
+    if (!maySearch) return;
     showStreamlineCommandPalette(
       context,
-      hintText: w.findCommand,
+      hintText: w.searchOrAsk,
       commands: [
-        for (final p in Place.values)
+        for (final command in commands)
           StreamlineCommand(
-            label: w.place(p),
-            icon: StreamlineIcon(_places[p.index]),
-            onPressed: () => go(p),
-          ),
-        StreamlineCommand(
-          label: w.addEntry,
-          icon: const StreamlineIcon(StreamlineIcons.plus),
-          onPressed: addTime,
-        ),
-        StreamlineCommand(
-          label: w.takeTour,
-          icon: const StreamlineIcon(StreamlineIcons.info),
-          onPressed: takeTour,
-        ),
-        if (c.draft != null)
-          StreamlineCommand(
-            label: w.save,
-            icon: const StreamlineIcon(StreamlineIcons.save),
-            shortcut: shortcut(LogicalKeyboardKey.keyS),
-            onPressed: save,
+            label: command.label,
+            group: command.group,
+            keywords: command.keywords,
+            shortcut: command.label == w.save
+                ? stintShortcut(context, LogicalKeyboardKey.keyS)
+                : null,
+            icon: command.leading,
+            onPressed: command.run,
           ),
       ],
     );
   }
 
-  /// A key with [glyph] for its face, named by [label]; flat in a bar.
-  Widget glyphKey(
-    StreamlineIconData glyph,
-    String label,
-    VoidCallback? action, {
-    bool flat = false,
-  }) => StreamlineTooltip(
-    message: label,
-    child: StreamlineIconButton(
-      icon: StreamlineIcon(glyph),
-      semanticLabel: label,
-      flat: flat,
-      onPressed: action,
-    ),
+  @override
+  Widget? get searchAct => wide ? null : _search;
+
+  Widget get _search => _Tool(
+    StreamlineIcons.search,
+    label: w.searchOrAsk,
+    onPressed: openSearch,
   );
 
-  // A phone has no keyboard to press K on: there the key's glyph is the
-  // search glyph, as the palette searches the app's commands.
-  Widget get command => phone
-      ? glyphKey(StreamlineIcons.search, w.commands, palette, flat: true)
-      : glyphKey(
-          StreamlineIcons.command,
-          '${w.commands}  ${shortcut(LogicalKeyboardKey.keyK)}',
-          palette,
-          flat: true,
-        );
-
-  /// A place: its bar over [body].
-  Widget screen(
-    String title,
-    Widget body, {
-    Widget? leading,
-    List<Widget> actions = const [],
-  }) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      besideBar(
-        StreamlineAppBar(
-          title: Text(title),
-          leading: leading,
-          titleSpacing: margin,
-          actions: actions,
-        ),
-      ),
-      Expanded(child: SafeArea(top: false, child: body)),
-    ],
+  /// The button that begins what a place is made of: in words where there is
+  /// room.
+  Widget _begins(String label, VoidCallback act) => Builder(
+    builder: (context) => context.isPhone
+        ? _Tool(StreamlineIcons.plus, label: label, onPressed: act)
+        : kit.button(context, label, act, sign: kit.sign(StudioSign.add)),
   );
 
-  /// [bar] over a page in a wide window: its strip runs on to the window's
-  /// edges.
-  Widget besideBar(Widget bar) => WideBar(
-    strip: const StreamlineAppBar(automaticallyImplyLeading: false),
-    child: bar,
-  );
-
-  /// A page's own margins: 16 on a phone, 24 past it.
-  double get margin => phone ? 16 : 24;
-
-  /// [child] scrolled in the page's margins, from the start edge, at most
-  /// [measure] wide. It is given its width in whole pixels.
-  /// In a wide window it stands in the middle, or with [edge] at the start.
-  Widget scrolled(
-    Widget Function(double width) child, {
-    double measure = _measure,
-    bool edge = false,
-  }) => LayoutBuilder(
-    builder: (context, box) {
-      final start = edge ? margin : margin + WideWindow.beside(context);
-      final room = math
-          .max(0.0, math.min(box.maxWidth - 2 * start, measure))
-          .floorToDouble();
-      return SingleChildScrollView(
-        padding: EdgeInsetsDirectional.fromSTEB(
-          start,
-          phone ? 14 : margin,
-          0,
-          (phone ? 16 : margin) + MediaQuery.paddingOf(context).bottom,
-        ),
-        child: Align(
-          alignment: AlignmentDirectional.topStart,
-          child: SizedBox(width: room, child: child(room)),
-        ),
-      );
-    },
-  );
-
-  /// [child] at the end of the column [scrolled] sets a body of [measure]
-  /// in: a foot's key lines up with the form above it.
-  Widget atBodyEnd(Widget child, {double measure = _measure}) => LayoutBuilder(
-    builder: (context, box) {
-      final start = margin + WideWindow.beside(context);
-      final room = math
-          .max(0.0, math.min(box.maxWidth - 2 * start, measure))
-          .floorToDouble();
-      return Padding(
-        padding: EdgeInsetsDirectional.only(start: start),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: SizedBox(
-            width: room,
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: child,
-            ),
-          ),
-        ),
-      );
-    },
-  );
-
-  Widget dataBody(Widget Function() ready) => switch (c.state) {
-    DataState.ready => ready(),
-    DataState.error => StreamlineStatusView(
-      icon: const StreamlineIcon(StreamlineIcons.offline),
-      tone: StreamlineTone.danger,
-      title: Text(w.loadError),
-      message: Text(w.retryHelp),
-      actions: [
-        StreamlineButton(
-          onPressed: c.refresh,
-          child: Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
-        ),
-      ],
-    ),
-    // Each coming row a dithered block its height.
-    DataState.loading => Semantics(
-      label: w.loading,
-      liveRegion: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < 4; i++) ...[
-            if (i > 0) const SizedBox(height: 8),
-            const StreamlineSkeleton(height: 26),
-          ],
-        ],
-      ),
-    ),
+  Widget _place() => switch (c.place) {
+    Place.today => today(),
+    Place.tasks => TasksPlace(host: this),
+    Place.time => time(),
+    Place.settings => SettingsPage(told: told),
+    Place.projects => roomsPlace(this, overview: overview),
+    _ => chatsPlace(this),
   };
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: c,
-    builder: (ctx, _) {
-      if (!c.signedIn) {
-        return SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(24.0),
-              child: StreamlineStatusView(
-                icon: const StreamlineIcon(StreamlineIcons.logOut),
-                tone: StreamlineTone.success,
-                title: Text(w.signedOut),
-                actions: [
-                  StreamlineButton.primary(
-                    onPressed: () => c.signIn(true),
-                    child: Text(w.returnToStudio),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      }
-      final me = c.personName('maya');
-      // A phone's bar has room for five: Settings opens from Today there.
-      final bar =
-          StreamlineScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
-          RawNavigationMode.bar;
-      final places = bar ? Place.bar : Place.values;
+    listenable: crew,
+    builder: (context, _) {
+      if (!c.signedIn) return _signedOut();
+      const places = Place.tabs;
+      // Under one key, it keeps what is open as the window changes.
+      final body = KeyedSubtree(
+        key: _page,
+        child: Semantics(
+          container: true,
+          child: StintPane.body(centred: true, child: _place()),
+        ),
+      );
+      // Among the projects and chats at the side the open one is marked itself.
+      final within = switch (c.place) {
+        Place.projects => c.openedProject != null,
+        Place.chats => c.openedChat != null,
+        _ => false,
+      };
       return StreamlineTour(
         steps: [
           for (final (i, (spot, side)) in [
-            (timerSpot, RawPopoverSide.below),
+            (needsSpot, RawPopoverSide.below),
+            (timerSpot, RawPopoverSide.above),
             (planSpot, RawPopoverSide.above),
-            (weekSpot, RawPopoverSide.above),
             (commandSpot, RawPopoverSide.below),
           ].indexed)
             StreamlineTourStep(
               target: spot,
               side: side,
-              title: Text(w.tour[i].$1),
-              body: Text(w.tour[i].$2),
+              title: Text(w.tourSteps[i].$1),
+              body: Text(w.tourSteps[i].$2),
             ),
         ],
         step: c.tourStep,
         onStepChanged: c.showTourStep,
         child: StreamlineScaffold(
+          // A tablet's Settings has no way back of its own.
+          showNavigation:
+              wide || !opened || (!phone && c.place == Place.settings),
           destinations: [
-            for (final p in places)
+            for (final place in places)
               StreamlineDestination(
-                icon: StreamlineIcon(_places[p.index]),
-                label: w.place(p),
+                icon: switch (waitingIn(place)) {
+                  0 => StreamlineIcon(_placeIcons[place]!),
+                  final count => _Counted(
+                    _placeIcons[place]!,
+                    count: count,
+                    // At the side its name follows at once.
+                    out: wide ? 5 : 7,
+                  ),
+                },
+                label: w.nameOf(place),
+                semanticLabel: [
+                  w.nameOf(place),
+                  if (waitingIn(place) > 0) waitingWords(place),
+                ].join(w.listSeparator),
               ),
           ],
-          selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
+          selectedIndex: wide && within ? -1 : places.indexOf(c.place),
           onDestinationSelected: (i) => go(places[i]),
-          showNavigation: c.draft == null && c.openedProject == null,
-          // On the places' glyph edge: their rows' padding past the head's.
-          header: Builder(
-            builder: (ctx) {
-              final type = StreamlineTheme.of(ctx).textTheme;
-              return Padding(
-                padding: const EdgeInsetsDirectional.only(start: 12),
-                child: Text(
-                  type.capitals
-                      ? type.caps('Stint', Localizations.maybeLocaleOf(ctx))
-                      : 'Stint',
-                  maxLines: 1,
+          header: const _StintMark(),
+          action: LayoutBuilder(
+            builder: (context, box) {
+              final begin = Builder(
+                builder: (anchor) => _Tool(
+                  StreamlineIcons.plus,
+                  label: w.startNew,
+                  onPressed: () => startNew(anchor),
                 ),
+              );
+              if (box.maxWidth < 120) return begin;
+              return Row(
+                spacing: 8,
+                children: [
+                  Expanded(
+                    child: KeyedSubtree(
+                      key: wide ? commandSpot : null,
+                      child: _SearchKey(onPressed: openSearch),
+                    ),
+                  ),
+                  begin,
+                ],
               );
             },
           ),
-          // The one main action, a new time entry, from any place: over the
-          // rail a square key, in the side column a key with words.
-          action:
-              StreamlineScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
-                  RawNavigationMode.sidebar
-              ? StreamlineButton.primary(
-                  icon: const StreamlineIcon(StreamlineIcons.plus),
-                  onPressed: addTime,
-                  child: Text(w.addEntry),
-                )
-              : StreamlineTooltip(
-                  message: w.addEntry,
-                  child: StreamlineIconButton(
-                    icon: const StreamlineIcon(StreamlineIcons.plus),
-                    semanticLabel: w.addEntry,
-                    onPressed: addTime,
-                  ),
-                ),
-          // The avatar where the places' glyphs start (38, the tile sets its
-          // leading at 32) and the name where their words do (71, the tile
-          // keeps 14 before its words).
-          footer: StreamlineListTile(
-            leading: StintSideAvatar(
-              start: 6,
-              width: 19,
-              child: StreamlineAvatar(initials: _initials(me), size: 24),
-            ),
-            title: Text(me),
-            subtitle: Text(w.teamName),
-            onTap: () => go(Place.settings),
-          ),
-          body: StintPane.body(
-            child: switch (c.place) {
-              Place.today => today(),
-              Place.tasks => tasks(),
-              Place.projects => projectsPlace(),
-              Place.time => time(),
-              Place.assistant => assistant(),
-              Place.settings => settings(),
-            },
-          ),
+          footer: wide ? _Links(this) : null,
+          body: body,
         ),
       );
     },
   );
-}
 
-/// The first letters of a name's first two words.
-String _initials(String name) => name
-    .split(' ')
-    .where((part) => part.isNotEmpty)
-    .take(2)
-    .map((part) => part.characters.first.toUpperCase())
-    .join();
-
-/// One of two columns that stand side by side: Tab and a screen reader go
-/// down it before they go to the other, not from row to row across both.
-class _Column extends StatelessWidget {
-  const _Column({required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => FocusTraversalGroup(
-    // A list in it is walked whole, a key over it before or after its rows.
-    policy: StintPaneTraversalPolicy(),
-    child: Semantics(container: true, explicitChildNodes: true, child: child),
-  );
-}
-
-/// A section's heading: engraved capitals in the soft ink, on the edge of the
-/// card under it.
-class _SectionHead extends StatelessWidget {
-  const _SectionHead(this.title);
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = StreamlineTheme.of(context);
-    final words = theme.textTheme.capitals
-        ? theme.textTheme.caps(title, Localizations.maybeLocaleOf(context))
-        : title;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Semantics(
-        header: true,
-        label: title,
-        excludeSemantics: true,
-        child: Text(
-          words,
-          style: streamlineScriptStyle(theme.textTheme.overline, words),
-          maxLines: 2,
+  Widget _signedOut() => SafeArea(
+    child: Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: StreamlineStatusView(
+          tone: StreamlineTone.success,
+          icon: const StreamlineIcon(StreamlineIcons.success),
+          title: Text(w.signedOut),
+          message: Text(w.teamName),
+          actions: [
+            StreamlineButton.primary(
+              onPressed: () => c.signIn(true),
+              child: Text(w.returnToStudio),
+            ),
+          ],
         ),
       ),
-    );
-  }
-}
-
-/// Rows on one card under their heading, an engraved line between them.
-class _Group extends StatelessWidget {
-  const _Group({super.key, this.header, required this.rows});
-  final String? header;
-  final List<Widget> rows;
-
-  /// The card alone, for a pair that sets the headings itself.
-  Widget face({Key? key}) => StreamlineCard(
-    key: key,
-    padding: const EdgeInsets.all(8),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, row) in rows.indexed) ...[
-          if (i > 0) const StreamlineDivider(indent: 14, endIndent: 14),
-          row,
-        ],
-      ],
     ),
   );
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [if (header case final header?) _SectionHead(header), face()],
-  );
 }
 
-/// A row's leading mark, centred in a square of at least [size], so a
-/// section's marks share their centre line.
-class _Lead extends StatelessWidget {
-  const _Lead({super.key, this.size = 38, required this.child});
-  final double size;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: BoxConstraints(minWidth: size, minHeight: size),
-    child: Center(widthFactor: 1, heightFactor: 1, child: child),
-  );
-}
-
-/// A project's mark: a small enamel inlay in its chart series' colour, as
-/// Report's chart draws the project. Never the accent: that marks today, the
-/// chosen and the wrong.
-class _ProjectCap extends StatelessWidget {
-  const _ProjectCap({required this.project});
-  final String project;
-
-  @override
-  Widget build(BuildContext context) {
-    final ink = streamlineSeriesInk(
-      context,
-      projects.indexWhere((p) => p.id == project),
-    );
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: ink,
-        borderRadius: BorderRadius.circular(4),
-        boxShadow: const [
-          BoxShadow(color: Color(0x33000000), offset: Offset(0, 1)),
-        ],
-      ),
-      child: const SizedBox.square(dimension: 14),
-    );
-  }
-}
-
-/// [tabs] with their names whole: the look's tabs share the bar in equal
-/// parts and cut a name too long for its own, so past a point large text
-/// grows them no further ('COMENTARIOS' and its count on a phone).
-Widget _wholeTabs(StreamlineTabBar tabs) =>
-    MediaQuery.withClampedTextScaling(maxScaleFactor: 1.2, child: tabs);
+const _placeIcons = {
+  Place.today: _Glyphs.train,
+  Place.tasks: StreamlineIcons.list,
+  Place.projects: StreamlineIcons.folder,
+  Place.time: StreamlineIcons.clock,
+  Place.chats: StreamlineIcons.comment,
+};

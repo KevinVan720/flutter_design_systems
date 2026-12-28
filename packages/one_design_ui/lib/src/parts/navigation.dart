@@ -30,6 +30,7 @@ class OneDestination {
     required this.label,
     this.selectedIcon,
     this.badge,
+    this.badgeLabel,
   });
 
   /// Its icon, one in outline.
@@ -44,6 +45,14 @@ class OneDestination {
 
   /// A short count: on the icon in the bar, after the name in the list.
   final String? badge;
+
+  /// What a screen reader says for [badge]: "3 unread" for a 3. The badge
+  /// itself when null.
+  final String? badgeLabel;
+
+  // The name and the count, as a screen reader says them.
+  String get _spoken =>
+      badge == null ? label : '$label, ${badgeLabel ?? badge}';
 }
 
 /// An app's places round its pages: a floating bar on a phone, a list at the
@@ -181,7 +190,7 @@ class _OneScaffoldState extends State<OneScaffold> {
               extendBody: !wide,
               destinations: [
                 for (final d in widget.destinations)
-                  RawNavigationDestination(label: d.label, icon: d.icon),
+                  RawNavigationDestination(label: d._spoken, icon: d.icon),
               ],
               selectedIndex: widget.selectedIndex,
               onDestinationSelected: widget.onDestinationSelected,
@@ -494,9 +503,7 @@ class OneNavigationBar extends StatelessWidget {
                 onPressed: choose == null ? null : () => choose(index),
                 selected: index == selectedIndex,
                 semanticSelected: index == selectedIndex,
-                semanticLabel: destination.badge == null
-                    ? destination.label
-                    : '${destination.label}, ${destination.badge}',
+                semanticLabel: destination._spoken,
                 excludeSemantics: true,
                 mouseCursor: OnePart.cursor(layers, enabled: choose != null),
                 builder: (context, states, _) => _Place(
@@ -595,9 +602,7 @@ class OneNavigationRail extends StatelessWidget {
                         onPressed: choose == null ? null : () => choose(index),
                         selected: index == selectedIndex,
                         semanticSelected: index == selectedIndex,
-                        semanticLabel: destination.badge == null
-                            ? destination.label
-                            : '${destination.label}, ${destination.badge}',
+                        semanticLabel: destination._spoken,
                         excludeSemantics: true,
                         mouseCursor: OnePart.cursor(
                           layers,

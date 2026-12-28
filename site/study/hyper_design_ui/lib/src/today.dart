@@ -1,598 +1,529 @@
 part of '../stint_hyper_design.dart';
 
-// The sky Today stands on, by day and in the dark look.
-const _lightSky = HyperBackdrop(
-      shade: Color(0xFF2B5C98),
-      picture: _Sky('sky_light', [Color(0xFF3F74B4), Color(0xFF6B9ACB)]),
-    ),
-    _darkSky = HyperBackdrop(
-      shade: Color(0xFF16273E),
-      picture: _Sky('sky_dark', [Color(0xFF0D1828), Color(0xFF24384F)]),
+extension _Today on _WorkspaceState {
+  /// A weather page: what runs is the large figure in the sky, and what the day
+  /// holds lies on glass under it. In a wide window the plan, the week and who
+  /// is at work stand beside them.
+  Widget today() {
+    final acts = [
+      if (searchAct case final search?)
+        KeyedSubtree(key: commandSpot, child: search),
+      if (!beside) ...[
+        if (!phone)
+          Builder(
+            builder: (anchor) => _Tool(
+              HyperIcons.add,
+              label: w.startNew,
+              onPressed: () => startNew(anchor),
+            ),
+          ),
+        // The bar has no place for Settings.
+        _Tool(
+          HyperIcons.settingsOutline,
+          label: w.settings,
+          onPressed: () => go(Place.settings),
+        ),
+      ],
+    ];
+    final both = wide && !largeText(context);
+    return Builder(
+      builder: (context) => _Page(
+        title: w.greeting,
+        titleStyle: context.look.textTheme.headline,
+        acts: acts,
+        body: WhenReady(
+          this,
+          builder: (_) {
+            Widget column(List<Widget> parts) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: parts,
+            );
+            final now = KeyedSubtree(
+              key: timerSpot,
+              child: _Now(large: both),
+            );
+            final needs = NeedsYou(spot: needsSpot);
+            final plan = KeyedSubtree(key: planSpot, child: const _Plan());
+            // One is heard after the other, and gone through with Tab.
+            Widget half(int at, int flex, List<Widget> parts) => Expanded(
+              flex: flex,
+              child: Semantics(
+                container: true,
+                explicitChildNodes: true,
+                sortKey: OrdinalSortKey(at.toDouble()),
+                child: FocusTraversalGroup(child: column(parts)),
+              ),
+            );
+            return both
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 20,
+                    children: [
+                      half(1, 6, [now, needs]),
+                      half(2, 5, [plan, const _Week(), const _AtWork()]),
+                    ],
+                  )
+                : column([now, needs, plan, const _Week(), const _AtWork()]);
+          },
+        ),
+      ),
     );
+  }
+}
 
-class _Sky extends StatelessWidget {
-  const _Sky(this.name, this.colors);
-  final String name;
+/// Builds with the studio's clock, each second while Maya's timer runs.
+class _Ticks extends StatelessWidget {
+  const _Ticks({required this.builder});
 
-  // Its colours from top to bottom, there before the picture is.
-  final List<Color> colors;
+  final Widget Function(DateTime now) builder;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: colors,
-      ),
-    ),
-    child: Image.asset(
-      'assets/$name.webp',
-      package: 'stint_hyper_design',
-      fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => const SizedBox(),
+  Widget build(BuildContext context) {
+    final c = context.crew.c;
+    if (c.data.timer == null) return builder(c.repository.now());
+    return StreamBuilder<DateTime>(
+      stream: c.ticks(const Duration(seconds: 1)),
+      initialData: c.repository.now(),
+      builder: (_, now) => builder(now.data!),
+    );
+  }
+}
+
+/// What runs, right on the sky: the figure, what it stands for and the timer's
+/// two buttons.
+class _Now extends StatelessWidget {
+  const _Now({required this.large});
+
+  /// Whether it stands in half of a wide window.
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.fromLTRB(16, large ? 40 : 30, 16, large ? 26 : 18),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Elapsed(size: large ? 124 : 92),
+        const SizedBox(height: 4),
+        const _TimerTask(),
+        SizedBox(height: large ? 24 : 20),
+        _TimerKeys(wide: !large),
+      ],
     ),
   );
 }
 
-extension _Today on _WorkspaceState {
-  Widget today() => screen(
-    title: wide ? w.greeting : w.today,
-    largeTitle: w.greeting,
-    subtitle: '${w.weekday(studyToday)}${w.dot}${w.shortDate(studyToday)}',
-    actions: [
-      KeyedSubtree(key: commandSpot, child: command),
-      if (!wide)
-        HyperTooltip(
-          message: w.settings,
-          child: HyperIconButton.plain(
-            icon: const HyperIcon(HyperIcons.settingsOutline),
-            semanticLabel: w.settings,
-            onPressed: () => go(Place.settings),
+/// How long the timer has run, in the thin figures of HyperOS's clock and
+/// weather.
+class _Elapsed extends StatelessWidget {
+  const _Elapsed({this.size = 92, this.small = false});
+
+  final double size;
+
+  /// Whether it is a word among others: the island's.
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, timer = c.data.timer;
+    final active = timer != null && context.host.timer.task != null;
+    return _Ticks(
+      builder: (now) {
+        final value = w.elapsed(
+          active ? now.difference(timer.start) : Duration.zero,
+        );
+        // Its digits read left to right in every language.
+        if (small) return Text(value, textDirection: TextDirection.ltr);
+        final figure = context.look.textTheme.figure;
+        final digits = Text(
+          value,
+          textDirection: TextDirection.ltr,
+          maxLines: 1,
+          style: figure.copyWith(
+            fontSize: size,
+            height: 1.08,
+            color: active ? null : context.colors.inkMuted,
           ),
-        ),
-      if (wide)
-        HyperIconButton.plain(
-          icon: const HyperIcon(HyperIcons.add),
-          semanticLabel: w.newTask,
-          onPressed: create,
-        ),
-    ],
-    slivers: (width) => [
-      SliverToBoxAdapter(
-        // Its words are those of the sky, not of the plain pages.
-        child: Builder(
-          builder: (context) =>
-              dataBody(() => _todayBody(width, HyperTheme.of(context))),
-        ),
-      ),
-    ],
-  );
-
-  Widget _todayBody(double width, HyperThemeData theme) {
-    final timer = KeyedSubtree(key: timerSpot, child: _timerHead(theme));
-    final pair = _pair(theme.textTheme);
-    final plan = KeyedSubtree(key: planSpot, child: _plan());
-    final week = KeyedSubtree(key: weekSpot, child: _week());
-    final feed = _feed(), people = _people();
-    final blocks = _blocks(), later = _later();
-    Widget stack(List<Widget> cards) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: _gap,
-      children: cards,
-    );
-    Widget columns(List<List<Widget>> all) => Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: _gap,
-      children: [
-        for (final cards in all)
-          Expanded(
-            // Tab goes down one column, then down the next.
-            child: FocusTraversalGroup(
-              policy: ReadingOrderTraversalPolicy(
-                requestFocusCallback: FocusTraversalGroup.maybeOf(context)
-                    ?.requestFocusCallback,
-              ),
-              child: stack(cards),
-            ),
-          ),
-      ],
-    );
-    // The timer stands on the sky itself, over the cards.
-    Widget under(Widget cards) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        timer,
-        SizedBox(height: wide ? 40 : 28),
-        cards,
-      ],
-    );
-    if (width >= 940 * em) {
-      return under(
-        columns([
-          [pair, blocks, later],
-          [plan, feed],
-          [week, people],
-        ]),
-      );
-    }
-    if (width >= 620 * em) {
-      return under(
-        columns([
-          [pair, week, blocks],
-          [plan, people, later, feed],
-        ]),
-      );
-    }
-    return under(stack([pair, plan, week, people, blocks, later, feed]));
-  }
-
-  Widget _timerHead(HyperThemeData theme) {
-    final timer = c.data.timer, task = c.currentTask('maya');
-    final active = timer != null && task != null;
-    final choices = c.openTasks.where((t) => t.id != timer?.taskId).toList();
-    final colors = theme.colors, type = theme.textTheme;
-
-    Widget clock(DateTime now) {
-      final value = w.elapsed(
-        timer == null ? Duration.zero : now.difference(timer.start),
-      );
-      return Semantics(
-        identifier: 'stint-elapsed',
-        label: w.elapsedLabel(value),
-        excludeSemantics: true,
-        child: Center(
+        );
+        return Semantics(
+          container: true,
+          identifier: 'stint-elapsed',
+          label: w.elapsedLabel(value),
+          excludeSemantics: true,
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            // The digits read left to right in every language.
-            child: Directionality(
-              textDirection: TextDirection.ltr,
-              child: Text(
-                value,
-                key: const ValueKey('today-timer-digits'),
-                maxLines: 1,
-                style: type.figure.copyWith(
-                  color: active ? colors.ink : colors.inkMuted,
+            alignment: AlignmentDirectional.centerStart,
+            // On the sky it thins out downwards, as the weather's degrees do.
+            child: context.colors.isScene
+                ? ShaderMask(
+                    shaderCallback: (box) => const LinearGradient(
+                      begin: Alignment(0, -.2),
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFFFFFFF), Color(0xB3FFFFFF)],
+                    ).createShader(box),
+                    child: digits,
+                  )
+                : digits,
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// What the timer runs on and how that stands against the estimate; stopped,
+/// the task it would start.
+class _TimerTask extends StatelessWidget {
+  const _TimerTask();
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.look.textTheme, c = context.crew.c, w = c.words;
+    final (:task, choices: _, :next) = context.host.timer;
+    final active = c.data.timer != null && task != null;
+    final shown = active ? task : next;
+    final quiet = type.reading.copyWith(color: context.colors.inkMuted);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
+      children: [
+        Text(
+          shown == null ? w.noTimerTasks : w.text(shown.title),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: type.title,
+        ),
+        if (active)
+          StreamBuilder<DateTime>(
+            stream: c.ticks(const Duration(minutes: 1)),
+            initialData: c.repository.now(),
+            builder: (context, now) => switch (c.estimateAt(now.data!)) {
+              (:final spent, :final estimate)? => Text(
+                w.spentOfEstimate(spent, estimate),
+                style: quiet.copyWith(
+                  color: spent > estimate ? context.colors.warning : null,
                 ),
               ),
-            ),
-          ),
-        ),
-      );
-    }
+              null => const SizedBox.shrink(),
+            },
+          )
+        else if (shown != null)
+          Text(c.projectName(shown.project), style: quiet),
+      ],
+    );
+  }
+}
 
-    // Another task, from a menu of the open ones.
-    Widget pick({required bool main}) => HyperMenu(
-      align: RawPopoverAlign.start,
-      semanticLabel: active ? w.switchTask : w.startTimer,
-      entries: [
-        for (final item in choices.take(8))
-          HyperMenuEntry(
-            label: w.text(item.title),
-            onPressed: () => c.track(item.id),
+/// The timer's two buttons.
+class _TimerKeys extends StatelessWidget {
+  const _TimerKeys({required this.wide});
+
+  /// Whether they share the whole line.
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) {
+    final host = context.host, c = context.crew.c, w = c.words;
+    final (:task, :choices, :next) = host.timer;
+    final active = c.data.timer != null && task != null;
+
+    void pick() => showHyperCommandPalette(
+      context,
+      hintText: w.search,
+      commands: [
+        for (final task in choices)
+          HyperCommand(
+            label: w.text(task.title),
+            group: c.projectName(task.project),
+            icon: _ProjectTile(task.project, size: 24),
+            onPressed: () => active ? c.track(task.id) : host.queue(task.id),
           ),
       ],
-      builder: (context, anchor) => main
-          ? HyperButton.primary(
-              size: HyperButtonSize.medium,
-              onPressed: choices.isEmpty ? null : anchor.toggle,
-              child: Text(w.startTimer),
-            )
-          : HyperButton(
-              size: HyperButtonSize.medium,
-              onPressed: choices.isEmpty ? null : anchor.toggle,
-              child: Text(w.switchTask),
-            ),
     );
 
-    return Padding(
-      key: const ValueKey('today-timer-card'),
-      padding: EdgeInsets.only(top: wide ? 8 : 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (timer == null)
-            clock(c.repository.now())
-          else
-            StreamBuilder<DateTime>(
-              stream: c.ticks(const Duration(seconds: 1)),
-              initialData: c.repository.now(),
-              builder: (_, time) => clock(time.data!),
-            ),
-          Text(
-            active ? w.text(task.title) : w.chooseTask,
-            textAlign: TextAlign.center,
-            style: type.title,
-          ),
-          const SizedBox(height: 2),
-          Text(
-            active
-                ? '${c.projectName(task.project)}${w.dot}'
-                      '${w.since(timer.start)}'
-                : w.stoppedTimer,
-            textAlign: TextAlign.center,
-            style: type.secondary.copyWith(color: colors.ink),
-          ),
-          const SizedBox(height: 18),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 12,
-            runSpacing: 10,
-            children: active
-                ? [
-                    pick(main: false),
-                    HyperButton.primary(
-                      size: HyperButtonSize.medium,
-                      onPressed: c.stopTimer,
-                      child: Text(w.stopTimer),
-                    ),
-                  ]
-                : [pick(main: true)],
-          ),
-        ],
-      ),
+    final other = HyperButton(
+      onPressed: choices.isEmpty ? null : pick,
+      child: Text(w.switchTask),
     );
+    final main = HyperButton.primary(
+      onPressed: active
+          ? c.stopTimer
+          : next == null
+          ? null
+          : () => c.track(next.id),
+      child: Text(active ? w.stopTimer : w.startTimer),
+    );
+    return wide
+        ? StintPair(spacing: 12, runSpacing: 10, first: other, second: main)
+        : Wrap(spacing: 12, runSpacing: 10, children: [other, main]);
   }
+}
 
-  // "15h 45m of 20h" for a narrow card: a line ends between the two, never
-  // inside one of them.
-  String _ofTarget(int minutes, int target) {
-    var line = w.ofTarget(minutes, target);
-    for (final length in [minutes, target]) {
-      final words = w.duration(length);
-      line = line.replaceAll(words, words.replaceAll(' ', '\u00a0'));
-    }
-    // A line may not start with a slash after a space alone.
-    return line.replaceFirst('\u00a0/\u00a0', ' \u200b/\u2060\u00a0\u2060');
-  }
+/// The week as a weather page has its days: on each line when the work began,
+/// how long it went on and when it ended, and what it came to.
+class _Week extends StatelessWidget {
+  const _Week();
 
-  // The week and the next task, as two cards to press.
-  Widget _pair(HyperTextTheme type) {
-    final minutes = c.totalMinutes(mondayOf(studyToday));
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, host = context.host;
+    final type = context.look.textTheme, text = context.kit.text(context);
+    final week = mondayOf(studyToday), total = c.totalMinutes(week);
     final target = c.settings.weekTarget;
-    final next = c.todayTasks
-        .where((t) => !t.done && t.id != c.data.timer?.taskId)
-        .firstOrNull;
-    final week = HyperCard(
-      onTap: () => go(Place.time),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const HyperTile(
-                icon: HyperIcon(HyperIcons.clockFilled),
-                color: Color(0xFF7667F8),
-              ),
-              _Ring(minutes / target),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(w.duration(minutes), style: type.headline),
-          Text(_ofTarget(minutes, target), style: type.secondary),
-        ],
-      ),
-    );
-    final after = HyperCard(
-      onTap: next == null ? null : () => open(next),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const HyperTile(
-            icon: HyperIcon(HyperIcons.flag),
-            color: Color(0xFFFF6700),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            next == null ? w.allClear : w.text(next.title),
-            style: type.bodyStrong,
-          ),
-          Text(
-            next == null
-                ? w.upNext
-                : '${w.upNext}${w.dot}${w.duration(next.estimate)}',
-            style: type.secondary,
-          ),
-        ],
-      ),
-    );
-    // Side by side, both as high as the higher one; one over the other where
-    // half the width is too little for their words.
-    return LayoutBuilder(
-      builder: (context, box) => box.maxWidth < 320 * em
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: _gap,
-              children: [week, after],
-            )
-          : IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: _gap,
-                children: [
-                  Expanded(child: week),
-                  Expanded(child: after),
-                ],
-              ),
-            ),
-    );
-  }
-
-  Widget _rows(String title, List<Widget> rows, {String? end, Key? key}) =>
-      HyperCard(
-        key: key,
-        style: const HyperStyle(
-          padding: WidgetStatePropertyAll(EdgeInsets.zero),
-        ),
+    final hours = _HoursOf(c, week);
+    // The days to come are empty still.
+    final days = [
+      for (var i = 0; i < 7; i++)
+        if (addDays(week, i) case final day
+            when !day.isAfter(studyToday) || hours.on(day).isNotEmpty)
+          day,
+    ];
+    return HyperCard(
+      onTap: () => host.go(Place.time),
+      semanticLabel: [
+        w.ofTarget(total, target),
+        w.hoursThisWeek,
+      ].join(w.listSeparator),
+      child: ExcludeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _CardHead(title, end: end),
-            ...rows,
+            Text(w.hoursThisWeek, style: text.heading),
+            const SizedBox(height: 4),
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              children: [
+                Text(w.duration(total), style: type.headline),
+                Text(w.toTarget(total, target), style: text.quiet),
+              ],
+            ),
+            const SizedBox(height: 8),
+            for (final (i, day) in days.indexed) ...[
+              if (i > 0) const HyperDivider(),
+              _DayLine(day, hours: hours),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A day of the week's card.
+class _DayLine extends StatelessWidget {
+  const _DayLine(this.day, {required this.hours});
+
+  final DateTime day;
+  final _HoursOf hours;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = context.words, text = context.kit.text(context);
+    final type = context.look.textTheme, large = largeText(context);
+    final entries = hours.on(day), minutes = hours.minutesOn(day);
+    final now = day == studyToday;
+    final name = type.body.copyWith(
+      fontSize: 16,
+      height: 22 / 16,
+      fontWeight: now ? type.bodyStrong.fontWeight : null,
+      fontVariations: now ? type.bodyStrong.fontVariations : null,
+    );
+    String nameOf(DateTime day) => day == studyToday ? w.today : w.weekday(day);
+    double widest(Iterable<String> words, TextStyle style) =>
+        [for (final word in words) textWidth(context, word, style)]
+            .reduce(math.max)
+            .ceilToDouble();
+    Widget end(String words, TextStyle style, double width) => SizedBox(
+      width: width,
+      child: Text(words, style: style, textAlign: TextAlign.end, maxLines: 1),
+    );
+    final clock = widest([w.clock(20 * 60)], text.small);
+    final total = Text(
+      w.duration(minutes),
+      style: name.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+    );
+    final bar = _DayBar(entries, hours: hours);
+    final first =
+        12 +
+        widest([
+          for (var i = 0; i < 7; i++) nameOf(addDays(hours.week, i)),
+        ], name.copyWith(fontWeight: FontWeight.w700));
+    final last = 14 + widest([w.duration(9 * 60 + 45)], name);
+    if (large) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(nameOf(day), style: name)),
+                total,
+              ],
+            ),
+            bar,
           ],
         ),
       );
-
-  Widget _plan() {
-    final tasks = c.todayTasks;
-    return _rows(
-      key: const ValueKey('today-plan-face'),
-      w.todaysPlan,
-      end: tasks.isEmpty
-          ? null
-          : w.progress(tasks.where((t) => t.done).length, tasks.length),
-      [
-        if (tasks.isEmpty) HyperListTile(title: Text(w.noTasksToday)),
-        for (final task in tasks)
-          _taskRow(task, end: w.duration(task.estimate), plain: true),
-        HyperListTile(
-          title: Text(w.viewTasks),
-          trailing: Text(w.number(c.openTasks.length)),
-          showArrow: true,
-          onTap: () => go(Place.tasks),
-        ),
-      ],
-    );
-  }
-
-  Widget _week() {
-    final monday = mondayOf(studyToday);
-    return HyperCard(
-      key: const ValueKey('today-chart'),
-      style: const HyperStyle(padding: WidgetStatePropertyAll(EdgeInsets.zero)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _CardHead(w.hoursThisWeek, end: w.duration(c.totalMinutes(monday))),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-            child: _weekBars(monday),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// The days of the week from [monday], today's in the accent.
-  Widget _weekBars(DateTime monday) => _Bars([
-    for (final (i, minutes) in c.dailyMinutes(monday).indexed)
-      (
-        value: minutes.toDouble(),
-        now: addDays(monday, i) == studyToday,
-        name: w.weekdayShort(addDays(monday, i)),
-        letter: w.weekdayNarrow(addDays(monday, i)),
-        spoken: '${w.weekday(addDays(monday, i))}, ${w.duration(minutes)}',
-      ),
-  ]);
-
-  Widget _people() => _rows(key: const ValueKey('today-team'), w.teamActivity, [
-    for (final p in team)
-      HyperListTile(
-        leading: face(p.id),
-        title: Text(w.text(p.name)),
-        subtitle: Text(switch (c.currentTask(p.id)) {
-          final task? => w.text(task.title),
-          null => w.notTracking,
-        }),
-      ),
-  ]);
-
-  Widget _blocks() {
-    final entries = c.todayBlocks;
-    return _rows(key: const ValueKey('today-blocks'), w.timeBlocks, [
-      if (entries.isEmpty) HyperListTile(title: Text(w.noBlocks)),
-      for (final entry in entries)
-        HyperListTile(
-          title: Text(w.text(entry.note)),
-          subtitle: Text(c.projectName(entry.project)),
-          trailing: Text(w.timeRange(entry)),
-        ),
-    ]);
-  }
-
-  Widget _later() {
-    final upcoming = c.laterThisWeek;
-    return _rows(key: const ValueKey('today-later'), w.laterThisWeek, [
-      if (upcoming.isEmpty) HyperListTile(title: Text(w.allClear)),
-      for (final t in upcoming)
-        HyperListTile(
-          title: Text(w.text(t.title)),
-          subtitle: Text(c.projectName(t.project)),
-          trailing: Text(w.weekdayShort(t.due)),
-          showArrow: true,
-          onTap: () => open(t),
-        ),
-    ]);
-  }
-
-  Widget _feed() => StreamBuilder<DateTime>(
-    stream: c.ticks(const Duration(minutes: 1)),
-    initialData: c.repository.now(),
-    builder: (_, time) =>
-        _rows(key: const ValueKey('today-feed'), w.recentActivity, [
-          if (c.data.activity.isEmpty) HyperListTile(title: Text(w.noActivity)),
-          for (final event in c.data.activity.take(5))
-            HyperListTile(
-              leading: face(event.person),
-              title: Text(w.eventAction(event, c.personName(event.person))),
-              subtitle: Text(w.text(event.subject)),
-              trailing: Text(w.timeAgo(event.at, time.data!)),
-            ),
-        ]),
-  );
-}
-
-// How far the week has come, as a ring.
-class _Ring extends StatelessWidget {
-  const _Ring(this.value);
-  final double value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = HyperTheme.of(context);
-    return ExcludeSemantics(
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(end: value.clamp(0, 1)),
-        duration: rawReduceMotionOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 500),
-        curve: Curves.easeOutCubic,
-        builder: (_, value, _) => CustomPaint(
-          size: const Size.square(30),
-          painter: _RingPainter(
-            value,
-            theme.colors.fill,
-            theme.feel.accent ?? theme.colors.accent,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RingPainter extends CustomPainter {
-  const _RingPainter(this.value, this.track, this.color);
-  final double value;
-  final Color track, color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final ring = (Offset.zero & size).deflate(2);
-    final pen = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
-      ..strokeCap = StrokeCap.round;
-    canvas.drawOval(ring, pen..color = track);
-    if (value > 0) {
-      canvas.drawArc(
-        ring,
-        -math.pi / 2,
-        value * 2 * math.pi,
-        false,
-        pen..color = color,
-      );
     }
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) =>
-      value != old.value || track != old.track || color != old.color;
-}
-
-/// One of a row of bars: how long it is, whether it is the one of now, its
-/// name, a letter for it where the names would touch, and what is spoken.
-typedef _Bar = ({
-  double value,
-  bool now,
-  String name,
-  String letter,
-  String spoken,
-});
-
-// Bars over their names: grey, and the one of now in the accent.
-class _Bars extends StatelessWidget {
-  const _Bars(this.bars, {this.height = 168, this.grows = false});
-  final List<_Bar> bars;
-  final double height;
-
-  /// Whether they grow from the ground as they come.
-  final bool grows;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = HyperTheme.of(context);
-    final c = theme.colors;
-    final most = bars.fold<double>(1, (most, bar) => math.max(most, bar.value));
-    final style = theme.textTheme.caption;
     return SizedBox(
-      height: height,
+      height: 42,
       child: LayoutBuilder(
         builder: (context, box) {
-          final letters = bars.any(
-            (bar) =>
-                textWidth(context, bar.name, style) >
-                box.maxWidth / bars.length - 6,
-          );
+          // Where it is narrow the bar says alone when it was.
+          final hour = clock + 10;
+          final told =
+              entries.isNotEmpty &&
+              box.maxWidth - first - last - 2 * hour >= 56;
           return Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final bar in bars)
-                Expanded(
-                  child: Semantics(
-                    label: bar.spoken,
-                    excludeSemantics: true,
-                    child: Column(
-                      children: [
-                        Expanded(
-                          child: LayoutBuilder(
-                            builder: (context, box) => Align(
-                              alignment: Alignment.bottomCenter,
-                              child: TweenAnimationBuilder<double>(
-                                tween: Tween(
-                                  begin: grows ? 0 : null,
-                                  end: bar.value / most,
-                                ),
-                                duration: rawReduceMotionOf(context)
-                                    ? Duration.zero
-                                    : const Duration(milliseconds: 500),
-                                curve: Curves.easeOutCubic,
-                                builder: (_, share, face) => SizedBox(
-                                  width: 18,
-                                  // A day without work is a dash.
-                                  height: 6 + (box.maxHeight - 6) * share,
-                                  child: face,
-                                ),
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: bar.now
-                                        ? theme.feel.accent ?? c.accent
-                                        : c.bars,
-                                    borderRadius: BorderRadius.circular(9),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          letters ? bar.letter : bar.name,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: style.copyWith(
-                            color: bar.now
-                                ? theme.feel.accent ?? c.accent
-                                : c.inkFaint,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+              SizedBox(
+                width: math.min(first, box.maxWidth / 2),
+                child: Text(nameOf(day), maxLines: 1, style: name),
+              ),
+              if (told) ...[
+                end(w.clock(entries.first.start), text.small, clock),
+                const SizedBox(width: 10),
+              ],
+              Expanded(child: bar),
+              if (told) ...[
+                const SizedBox(width: 10),
+                end(w.clock(entries.last.end), text.small, clock),
+              ],
+              SizedBox(
+                width: math.min(last, box.maxWidth / 2),
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: total,
                 ),
+              ),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Everybody at work, people and agents in one group.
+class _AtWork extends StatelessWidget {
+  const _AtWork();
+
+  /// How long [now] has gone on.
+  static Widget since(BuildContext context, AtWork now) {
+    final crew = context.crew, w = crew.c.words;
+    return ValueListenableBuilder(
+      valueListenable: crew.seconds,
+      builder: (context, _, _) => Text(
+        w.duration(math.max(1, crew.now.difference(now.since).inMinutes)),
+        style: context.kit.text(context).small,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final crew = context.crew, c = crew.c, w = c.words, kit = context.kit;
+    return kit.list(
+      context,
+      title: w.atWorkNow,
+      rows: [
+        for (final now in crew.atWork)
+          if (c.data.tasks.where((t) => t.id == now.task).firstOrNull
+              case final task?)
+            kit.atWork(
+              context,
+              who: now.who,
+              title: w.text(task.title),
+              facts: [
+                crew.shortName(now.who),
+                c.projectName(task.project),
+                if (now.of case final of?) w.countOf(now.done!, of),
+              ].join(w.dot),
+              time: since(context, now),
+              onPressed: () => context.host.open(task),
+            ),
+      ],
+    );
+  }
+}
+
+/// The day's plan in Maya's order: a press checks a task off, its grip moves it,
+/// or a long press anywhere on it, or Alt and an arrow.
+class _Plan extends StatelessWidget {
+  const _Plan();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, tasks = c.todayTasks;
+    return _Section(
+      title: w.todaysPlan,
+      end: tasks.isEmpty
+          ? null
+          : Text(w.progress(tasks.where((t) => t.done).length, tasks.length)),
+      child: tasks.isEmpty
+          ? HyperCard(
+              child: Text(
+                w.noTasksToday,
+                style: context.kit.text(context).quiet,
+              ),
+            )
+          : HyperCard(
+              style: const HyperStyle(
+                padding: WidgetStatePropertyAll(
+                  EdgeInsets.symmetric(vertical: 4),
+                ),
+              ),
+              // Tab walks the whole list before what is under it.
+              child: FocusTraversalGroup(
+                child: HyperReorderableList<Task>(
+                  items: tasks,
+                  keyOf: (task) => task.id,
+                  labelOf: (task) => w.text(task.title),
+                  onReorder: c.movePlan,
+                  itemBuilder: (_, task) => _PlanRow(task),
+                ),
+              ),
+            ),
+    );
+  }
+}
+
+class _PlanRow extends StatelessWidget {
+  const _PlanRow(this.task);
+
+  final Task task;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, text = context.kit.text(context);
+    final running = c.data.timer?.taskId == task.id;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: SizedBox(
+        key: ValueKey('plan-${task.id}'),
+        width: double.infinity,
+        child: HyperCheckbox(
+          value: task.done,
+          onChanged: (_) => c.changeTasks([task.id], done: !task.done),
+          label: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Text(
+                w.text(task.title),
+                style: text.row.copyWith(
+                  color: task.done ? text.faint : null,
+                  decoration: task.done ? TextDecoration.lineThrough : null,
+                ),
+              ),
+              Facts([c.projectName(task.project), if (running) w.runningTimer]),
+            ],
+          ),
+        ),
       ),
     );
   }

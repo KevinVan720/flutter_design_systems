@@ -198,7 +198,6 @@ class _MaterialKit extends StudioKit {
     back: back,
     acts: [?act],
     under: views.names.length > 1 ? this.views(context, views) : null,
-    whole: !scroll,
     scroll: scroll,
     body: body,
   );
@@ -639,12 +638,16 @@ class _MaterialKit extends StudioKit {
     required String label,
     required VoidCallback onPressed,
     required Widget child,
-  }) => Semantics(
-    button: true,
-    label: label,
-    excludeSemantics: true,
-    onTap: onPressed,
-    child: InkResponse(radius: 24, onTap: onPressed, child: child),
+  }) => MergeSemantics(
+    child: Semantics(
+      button: true,
+      label: label,
+      child: InkResponse(
+        radius: 24,
+        onTap: onPressed,
+        child: ExcludeSemantics(child: child),
+      ),
+    ),
   );
 
   @override
@@ -704,11 +707,8 @@ class _MaterialKit extends StudioKit {
     bool wide = false,
     bool clears = false,
     required ValueChanged<T?> onChanged,
-  }) => Semantics(
-    container: true,
-    explicitChildNodes: true,
-    label: label,
-    child: SegmentedButton<T>(
+  }) {
+    Widget segments({required bool wide}) => SegmentedButton<T>(
       expandedInsets: wide ? EdgeInsets.zero : null,
       showSelectedIcon: false,
       emptySelectionAllowed: clears,
@@ -724,8 +724,19 @@ class _MaterialKit extends StudioKit {
       ],
       selected: {?value},
       onSelectionChanged: (chosen) => onChanged(chosen.firstOrNull),
-    ),
-  );
+    );
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: label,
+      child: wide
+          // Over the whole line, where there is a line.
+          ? LayoutBuilder(
+              builder: (context, box) => segments(wide: box.hasBoundedWidth),
+            )
+          : segments(wide: false),
+    );
+  }
 
   @override
   Widget toggle(

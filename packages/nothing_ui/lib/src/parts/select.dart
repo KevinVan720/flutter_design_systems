@@ -201,7 +201,10 @@ class NothingSelect<T extends Object> extends StatelessWidget {
         statesController: statesController,
         onPressed: onChanged == null ? null : field.toggle,
         expanded: field.isOpen,
+        // A field's name is over it; a pill brings its own.
+        semanticLabel: _pill ? semanticLabel : null,
         semanticValue: field.label,
+        excludeSemantics: _pill && semanticLabel != null,
         isError: error != null,
         mouseCursor: NothingPart.cursor(layers, enabled: onChanged != null),
         builder: (context, states, _) => _pill

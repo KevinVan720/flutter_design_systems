@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawMentionsController;
 
 import '../../stint_core.dart';
 import 'entry.dart';
@@ -73,13 +74,23 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
   /// The words Tasks is searched for.
   final search = TextEditingController();
 
+  final _begun = <String, RawMentionsController>{};
+
+  /// What Maya writes in a chat or under a task, by its ID: words she hasn't sent
+  /// are there again when she comes back.
+  RawMentionsController wordsFor(String id) =>
+      _begun[id] ??= RawMentionsController();
+
   /// The stage Tasks shows on a phone.
   Stage stage = Stage.todo;
+
+  /// The questions Today shows; a look may let Maya put one off.
+  List<Need> get needs => crew.needs;
 
   /// How much in [place] waits for Maya herself: the questions on Today, and
   /// what people wrote to her. An agent's news stands in its row.
   int waitingIn(Place place) => switch (place) {
-    Place.today => crew.needs.length,
+    Place.today => needs.length,
     Place.chats => crew.chats.fold(
       0,
       (sum, talk) => switch (talk.last?.who) {
@@ -95,9 +106,13 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
       ? w.questionCount(waitingIn(place))
       : w.unreadCount(waitingIn(place));
 
+  /// The task whose page is open, by its ID. A look that writes a new one
+  /// elsewhere, on a sheet, opens no page for it.
+  String? get openTask => c.draft?.task.id;
+
   /// Whether a page stands over its place's list.
   bool get opened => switch (c.place) {
-    Place.tasks => c.draft != null,
+    Place.tasks => openTask != null,
     Place.projects => c.openedProject != null,
     Place.chats => c.openedChat != null,
     Place.settings => true,
@@ -126,6 +141,9 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
   @override
   void dispose() {
     search.dispose();
+    for (final words in _begun.values) {
+      words.dispose();
+    }
     super.dispose();
   }
 
@@ -441,7 +459,11 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
         (null, w.cancel, StudioAct.plain),
       ],
     );
-    if (mounted && sure == true) c.signIn(false);
+    if (!mounted || sure != true) return;
+    for (final words in _begun.values) {
+      words.clear();
+    }
+    c.signIn(false);
   }
 
   Future<void> takeTour() async {

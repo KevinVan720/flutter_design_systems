@@ -1,31 +1,34 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/semantics.dart' as semantics;
 import 'package:flutter/services.dart';
 import 'package:one_design_ui/one_design_ui.dart';
 import 'package:stint_core/stint_core.dart';
-import 'package:stint_one_design/design/theme.dart';
+import 'package:stint_core/studio.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'design/theme.dart';
+
 part 'src/workspace.dart';
-part 'src/pages.dart';
+part 'src/side.dart';
+part 'src/page.dart';
+part 'src/kit.dart';
+part 'src/marks.dart';
+part 'src/field.dart';
+part 'src/files.dart';
 part 'src/today.dart';
-part 'src/tasks.dart';
-part 'src/detail.dart';
-part 'src/viewer.dart';
 part 'src/projects.dart';
 part 'src/time.dart';
-part 'src/report.dart';
-part 'src/assistant.dart';
-part 'src/settings.dart';
 
-/// Opens the standalone app and the documentation site's embed with the
-/// look's bundled face.
+/// Loads One UI's typeface before a host app mounts its study.
 Future<Widget> openStintOneDesign(StintLaunch launch) async {
   await oneLoadFonts();
   return StintOneDesign(launch: launch);
 }
 
+/// Stint in One UI. A host app can load this library deferred and mount this
+/// widget.
 class StintOneDesign extends StatefulWidget {
   const StintOneDesign({
     super.key,
@@ -58,46 +61,52 @@ class _StintOneDesignState extends State<StintOneDesign> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: model.settings,
     builder: (context, _) {
-      final settings = model.settings;
-      return MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          // Stint writes its times on the 24-hour clock.
-          alwaysUse24HourFormat: true,
-          textScaler: settings.scale == null
-              ? MediaQuery.textScalerOf(context)
-              : TextScaler.linear(settings.scale!),
-        ),
-        child: OneApp(
-          theme: siteTheme(settings.preset, settings.accent, Brightness.light),
-          darkTheme: siteTheme(
-            settings.preset,
-            settings.accent,
-            Brightness.dark,
-          ),
-          brightness: switch (settings.appearance) {
-            Appearance.system => null,
-            Appearance.light => Brightness.light,
-            Appearance.dark => Brightness.dark,
-          },
-          title: 'Stint',
-          debugShowCheckedModeBanner: false,
-          locale: settings.language.locale,
-          supportedLocales: StintLanguage.locales,
-          home: _Workspace(key: workspace, model: model),
-          builder: (context, child) => StintTapTargets(
-            settings: settings,
-            child: RawCommandShortcut(
-              onOpen: () => workspace.currentState?.palette(),
-              child: CallbackShortcuts(
-                bindings: {
-                  for (final meta in [false, true])
-                    SingleActivator(
-                      LogicalKeyboardKey.keyS,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        workspace.currentState?.save(),
+      final prefs = model.settings;
+      OneThemeData themed(Brightness brightness) =>
+          siteTheme(prefs.preset, prefs.accent, brightness);
+      return OneApp(
+        theme: themed(Brightness.light),
+        darkTheme: themed(Brightness.dark),
+        brightness: switch (prefs.appearance) {
+          Appearance.system => null,
+          Appearance.light => Brightness.light,
+          Appearance.dark => Brightness.dark,
+        },
+        title: 'Stint',
+        debugShowCheckedModeBanner: false,
+        locale: prefs.language.locale,
+        supportedLocales: StintLanguage.locales,
+        home: _Workspace(key: workspace, model: model),
+        builder: (context, child) => StintTapTargets(
+          settings: prefs,
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              // Stint writes its times on the 24-hour clock.
+              alwaysUse24HourFormat: true,
+              textScaler: prefs.scale == null
+                  ? MediaQuery.textScalerOf(context)
+                  : TextScaler.linear(prefs.scale!),
+            ),
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true]) ...{
+                  SingleActivator(
+                    LogicalKeyboardKey.keyK,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.openSearch(),
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.save(),
                 },
+              },
+              child: StudioScope(
+                crew: model.crew,
+                host: workspace,
                 child: child!,
               ),
             ),
@@ -107,9 +116,6 @@ class _StintOneDesignState extends State<StintOneDesign> {
     },
   );
 }
-
-bool _touch(BuildContext context) =>
-    RawTapTargets.of(context).inputOn() == RawInput.touch;
 
 class _Workspace extends StatefulWidget {
   const _Workspace({super.key, required this.model});

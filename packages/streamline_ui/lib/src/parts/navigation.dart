@@ -169,13 +169,21 @@ class _BarPainter extends CustomPainter {
 @immutable
 class StreamlineDestination {
   /// A place named [label], marked by [icon].
-  const StreamlineDestination({required this.icon, required this.label});
+  const StreamlineDestination({
+    required this.icon,
+    required this.label,
+    this.semanticLabel,
+  });
 
   /// Its icon, usually a [StreamlineIcon].
   final Widget icon;
 
   /// Its name.
   final String label;
+
+  /// What a screen reader calls it, where a count on its [icon] says more than
+  /// its name ('Today, 3 questions'); null: [label].
+  final String? semanticLabel;
 }
 
 /// An app's frame: its places in a bar along the foot on a phone, in a
@@ -248,7 +256,10 @@ class StreamlineScaffold extends StatelessWidget {
     showNavigation: showNavigation,
     destinations: [
       for (final d in destinations)
-        RawNavigationDestination(label: d.label, icon: d.icon),
+        RawNavigationDestination(
+          label: d.semanticLabel ?? d.label,
+          icon: d.icon,
+        ),
     ],
     selectedIndex: selectedIndex,
     onDestinationSelected: onDestinationSelected,

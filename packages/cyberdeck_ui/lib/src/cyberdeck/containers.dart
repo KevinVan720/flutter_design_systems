@@ -1310,10 +1310,17 @@ class CyberdeckCarousel extends StatelessWidget {
                   semanticLabel: words.previousPageTooltip,
                   onPressed: controls.previous,
                 ),
-                CyberdeckPageDots(
-                  count: controls.count,
-                  selectedIndex: controls.page,
-                  onChanged: controls.goToPage,
+                // Many pages in a narrow window: their dots come closer
+                // rather than run over the keys.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: CyberdeckPageDots(
+                      count: controls.count,
+                      selectedIndex: controls.page,
+                      onChanged: controls.goToPage,
+                    ),
+                  ),
                 ),
                 CyberdeckIconButton(
                   icon: cyberdeckGlyph(context, RawGlyph.chevronEnd),
@@ -2403,35 +2410,32 @@ class CyberdeckDescriptionList extends StatelessWidget {
                         horizontal: CyberdeckSpacing.regular,
                         vertical: CyberdeckSpacing.medium,
                       ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: cyberdeckText(
-                          context,
-                          entry.term,
-                          caps: true,
-                          inherit: false,
-                          style: cyberdeckLabelStyle(
-                            context,
-                            theme.textTheme.caption.copyWith(
-                              color: c.textMuted,
-                            ),
-                          ),
+                  // A value goes under its term where large text leaves it no
+                  // room beside it.
+                  child: RawBesideOrUnder(
+                    spacing: CyberdeckSpacing.medium,
+                    underSpacing: CyberdeckSpacing.tight,
+                    end: cyberdeckText(
+                      context,
+                      entry.value,
+                      style: cyberdeckTextOf(
+                        theme.textTheme.mono.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: layered.foregroundColor ?? c.text,
                         ),
+                        layered.textStyle,
                       ),
-                      const SizedBox(width: CyberdeckSpacing.medium),
-                      cyberdeckText(
+                    ),
+                    child: cyberdeckText(
+                      context,
+                      entry.term,
+                      caps: true,
+                      inherit: false,
+                      style: cyberdeckLabelStyle(
                         context,
-                        entry.value,
-                        style: cyberdeckTextOf(
-                          theme.textTheme.mono.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: layered.foregroundColor ?? c.text,
-                          ),
-                          layered.textStyle,
-                        ),
+                        theme.textTheme.caption.copyWith(color: c.textMuted),
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),

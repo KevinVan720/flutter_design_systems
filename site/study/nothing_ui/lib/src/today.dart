@@ -1,692 +1,495 @@
 part of '../stint_nothing.dart';
 
 extension _Today on _WorkspaceState {
-  Widget today() => screen(
-    w.greeting,
-    actions: [
-      // A phone's bar has no place for Settings.
-      if (_addOnPage == null)
-        NothingIconButton(
-          icon: const NothingIcon(NothingIcons.settings),
-          semanticLabel: w.settings,
+  /// What runs, in the first squares; what waits for Maya; her plan; and who is
+  /// at work. A wide window has the day's figures in the same line.
+  Widget today() => _Page(
+    // Large words leave no room for the greeting beside the buttons.
+    title: largeText(context) && context.isPhone ? w.today : w.greeting,
+    facts: [w.weekday(studyToday), w.shortDate(studyToday)].join(w.dot),
+    acts: [
+      if (searchAct case final search?)
+        KeyedSubtree(key: commandSpot, child: search),
+      if (!beside) ...[
+        Builder(
+          builder: (anchor) => _Tool(
+            NothingIcons.add,
+            label: w.startNew,
+            onPressed: () => startNew(anchor),
+          ),
+        ),
+        // The pill at the foot has no place for Settings.
+        _Tool(
+          NothingIcons.settings,
+          label: w.settings,
           onPressed: () => go(Place.settings),
         ),
-      KeyedSubtree(key: commandSpot, child: command),
-      ?_addOnPage,
-    ],
-    (width) => dataBody(() => _todayBody(width)),
-  );
-
-  // A phone has it beside its bar.
-  Widget? get _addOnPage => bar
-      ? null
-      : NothingIconButton.primary(
-          icon: const NothingIcon(NothingIcons.add),
-          semanticLabel: w.newTask,
-          onPressed: create,
-        );
-
-  Widget _todayBody(double width) {
-    final timer = KeyedSubtree(key: timerSpot, child: _timerCard(width));
-    final plan = KeyedSubtree(key: planSpot, child: _plan());
-    final people = _people();
-    final week = KeyedSubtree(key: weekSpot, child: _week());
-    final blocks = _blocks(), later = _later(), feed = _feed();
-    Widget stack(List<Widget> sections) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: _gap,
-      children: sections,
-    );
-    if (width < 620 * em) {
-      return stack([
-        timer,
-        _widgets(2),
-        plan,
-        week,
-        people,
-        blocks,
-        later,
-        feed,
-      ]);
-    }
-    return stack([
-      timer,
-      _widgets(4),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 16,
-        children: [
-          Expanded(flex: 7, child: stack([plan, week, blocks])),
-          Expanded(flex: 6, child: stack([people, later, feed])),
-        ],
-      ),
-    ]);
-  }
-
-  /// The day in figures: squares and rounds, [across] of them in a row.
-  Widget _widgets(int across) {
-    final type = theme.textTheme;
-    final monday = mondayOf(studyToday);
-    final today = c.dailyMinutes(monday)[studyToday.weekday - 1];
-    final week = c.totalMinutes(monday), target = c.settings.weekTarget;
-    final open = c.openTasks.length;
-    // Large words have no room in a square: those two are as wide as the page.
-    final full = across == 2 && large;
-    final squares = [
-      _Widget(
-        wide: full,
-        onTap: () => go(Place.time),
-        over: w.today,
-        middle: Text(
-          '${w.number(today ~/ 60)}:'
-          '${w.number(today % 60).padLeft(2, w.number(0))}',
-          textDirection: TextDirection.ltr,
-          semanticsLabel: w.duration(today),
-          style: type.figure,
-        ),
-        under: NothingProgressBar(
-          value: math.min(1, today / math.max(1, target / 5)),
-          semanticLabel: w.ofTarget(today, target ~/ 5),
-        ),
-      ),
-      _Widget(
-        wide: full,
-        onTap: () => go(Place.time),
-        over: w.week,
-        middle: Text(
-          w.duration(week),
-          style: NothingTextTheme.sized(type.display, 34),
-        ),
-        under: Text(w.toTarget(week, target), style: type.secondary),
-      ),
-      _Widget.round(
-        over: w.weekdayShort(studyToday),
-        middle: Text(
-          w.number(studyToday.day),
-          style: NothingTextTheme.sized(type.figure, 60),
-        ),
-      ),
-      _Widget.round(
-        onTap: () => go(Place.tasks),
-        over: w.openTasks,
-        middle: Text(
-          w.number(open),
-          style: NothingTextTheme.sized(type.figure, 60),
-        ),
-      ),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
-      children: [
-        if (full) ...squares.take(2),
-        for (var i = full ? 2 : 0; i < squares.length; i += across)
-          Row(
-            spacing: 12,
-            children: [
-              for (final square in squares.skip(i).take(across))
-                Expanded(child: square),
-            ],
-          ),
       ],
+    ],
+    body: WhenReady(
+      this,
+      builder: (context) => LayoutBuilder(
+        builder: (context, box) {
+          final large = largeText(context);
+          final wide = box.maxWidth >= 640 && !large;
+          const figures = [_DayFigure(), _WeekFigure()];
+          final needs = NeedsYou(spot: needsSpot);
+          final plan = KeyedSubtree(key: planSpot, child: const _Plan());
+          Widget column(List<Widget> parts) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: parts,
+          );
+          // One key: the grid stands where it is as the window changes.
+          Widget grid(int across, List<Widget> squares) =>
+              _Grid(across: large ? 1 : across, children: squares);
+          final first = KeyedSubtree(
+            key: timerSpot,
+            child: grid(wide ? 4 : 2, [
+              const _Dial(),
+              const _TimerTask(),
+              if (wide) ...figures,
+            ]),
+          );
+          return wide
+              ? column([
+                  first,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 24,
+                    children: [
+                      Expanded(child: PagePart(child: needs)),
+                      Expanded(
+                        child: PagePart(child: column([plan, const _AtWork()])),
+                      ),
+                    ],
+                  ),
+                ])
+              : column([
+                  if (large && context.isPhone)
+                    Text(w.greeting, style: context.look.textTheme.headline),
+                  first,
+                  needs,
+                  plan,
+                  grid(2, figures),
+                  const _AtWork(),
+                ]);
+        },
+      ),
+    ),
+  );
+}
+
+/// The timer's dial: a clock of its own, whose dot goes round once an hour.
+class _Dial extends StatelessWidget {
+  const _Dial();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, timer = c.data.timer;
+    final active = timer != null && context.host.timer.task != null;
+    final round = BorderRadius.circular(
+      math.min(999, context.look.corners.control),
     );
-  }
-
-  Widget _timerCard(double width) {
-    final timer = c.data.timer, task = c.currentTask('maya');
-    final active = timer != null && task != null;
-    final choices = c.openTasks.where((t) => t.id != timer?.taskId).toList();
-    final colors = theme.colors, type = theme.textTheme;
-    final wide = width >= 620 * em;
-    final size = wide
-        ? 276.0
-        : math.min(332.0, math.max(200.0, width - 2 * 24));
-
-    Widget dial(DateTime now) {
-      final past = timer == null ? Duration.zero : now.difference(timer.start);
-      final value = w.elapsed(past);
-      return NothingGauge.dial(
-        value: past.inSeconds / 60 % 60,
-        max: 60,
-        size: size,
-        semanticLabel: w.runningTimer,
-        semanticValue: w.elapsedLabel(value),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 10,
-          children: [
-            Semantics(
-              identifier: 'stint-elapsed',
-              label: w.elapsedLabel(value),
-              excludeSemantics: true,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  value,
-                  key: const ValueKey('today-timer-digits'),
-                  // The digits read left to right in every language.
-                  textDirection: TextDirection.ltr,
-                  maxLines: 1,
-                  style: NothingTextTheme.sized(
-                    type.clock,
-                    size * 0.12,
-                  ).copyWith(color: active ? null : colors.inkFaint),
-                ),
+    return Center(
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: AspectRatio(
+          aspectRatio: 1,
+          child: NothingCard(
+            style: NothingStyle(
+              padding: const WidgetStatePropertyAll(EdgeInsets.all(9)),
+              borderRadius: WidgetStatePropertyAll(round),
+            ),
+            child: LayoutBuilder(
+              builder: (context, box) => _Ticks(
+                builder: (now) {
+                  final past = active
+                      ? now.difference(timer.start)
+                      : Duration.zero;
+                  final value = w.elapsed(past);
+                  return NothingGauge.dial(
+                    value: past.inSeconds / 60 % 60,
+                    max: 60,
+                    size: box.maxWidth,
+                    child: Semantics(
+                      identifier: 'stint-elapsed',
+                      label: w.elapsedLabel(value),
+                      excludeSemantics: true,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          value,
+                          // Its digits read left to right in every language.
+                          textDirection: TextDirection.ltr,
+                          textScaler: TextScaler.noScaling,
+                          maxLines: 1,
+                          style:
+                              NothingTextTheme.sized(
+                                context.look.textTheme.clock,
+                                box.maxWidth * .13,
+                              ).copyWith(
+                                color: active ? null : context.colors.inkFaint,
+                              ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
-          ],
+          ),
         ),
-      );
-    }
+      ),
+    );
+  }
+}
 
-    // Another task, from a menu of the open ones.
-    Widget pick({required bool main}) => NothingMenu(
-      semanticLabel: active ? w.switchTask : w.startTimer,
-      entries: [
-        for (final item in choices.take(8))
-          NothingMenuEntry(
-            label: w.text(item.title),
-            onPressed: () => c.track(item.id),
+/// What the timer runs on and how that stands against the estimate. Stopped, it
+/// offers the task it would start.
+class _TimerTask extends StatelessWidget {
+  const _TimerTask();
+
+  @override
+  Widget build(BuildContext context) {
+    final host = context.host, text = context.kit.text(context);
+    final c = context.crew.c, w = c.words, running = c.data.timer;
+    final (:task, :choices, :next) = host.timer;
+    final active = running != null && task != null;
+    final shown = active ? task : next;
+
+    void pick() => showNothingCommandPalette(
+      context,
+      hintText: w.search,
+      commands: [
+        for (final task in choices)
+          NothingCommand(
+            label: w.text(task.title),
+            group: c.projectName(task.project),
+            onPressed: () => active ? c.track(task.id) : host.queue(task.id),
           ),
       ],
-      builder: (context, anchor) => main
-          ? NothingButton.primary(
-              key: const ValueKey('today-action-first'),
-              wide: true,
-              icon: const NothingIcon(NothingIcons.play),
-              onPressed: choices.isEmpty ? null : anchor.toggle,
-              child: Text(w.startTimer),
-            )
-          : NothingButton(
-              key: const ValueKey('today-action-last'),
-              wide: true,
-              onPressed: choices.isEmpty ? null : anchor.toggle,
-              child: Text(w.switchTask),
-            ),
     );
 
-    final spent = StreamBuilder<DateTime>(
-      stream: c.ticks(const Duration(minutes: 1)),
-      initialData: c.repository.now(),
-      builder: (_, time) {
-        final now = active ? c.estimateAt(time.data!) : null;
-        if (now == null) return const SizedBox.shrink();
-        return Text(
-          w.spentOfEstimate(now.spent, now.estimate),
-          textAlign: wide ? null : TextAlign.center,
-          style: type.secondary.copyWith(
-            color: now.spent > now.estimate ? colors.danger : null,
+    return _Square(
+      tight: context.isPhone,
+      head: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Over(active ? w.runningTimer : w.stoppedTimer),
+          const SizedBox(height: 6),
+          Text(
+            shown == null ? w.noTimerTasks : w.text(shown.title),
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: text.name,
           ),
+          const SizedBox(height: 2),
+          if (active)
+            StreamBuilder<DateTime>(
+              stream: c.ticks(const Duration(minutes: 1)),
+              initialData: c.repository.now(),
+              builder: (context, now) => switch (c.estimateAt(now.data!)) {
+                (:final spent, :final estimate)? => Text(
+                  w.spentOfEstimate(spent, estimate),
+                  style: text.quiet.copyWith(
+                    color: spent > estimate ? text.bad : null,
+                  ),
+                ),
+                null => const SizedBox.shrink(),
+              },
+            )
+          else if (shown != null)
+            Text(c.projectName(shown.project), style: text.quiet),
+        ],
+      ),
+      foot: _TimerKeys(
+        active: active,
+        onTurn: active
+            ? c.stopTimer
+            : next == null
+            ? null
+            : () => c.track(next.id),
+        onSwitch: choices.isEmpty ? null : pick,
+      ),
+    );
+  }
+}
+
+/// The two keys of the timer: in words where both have room, else their signs.
+class _TimerKeys extends StatelessWidget {
+  const _TimerKeys({
+    required this.active,
+    required this.onTurn,
+    required this.onSwitch,
+  });
+
+  final bool active;
+  final VoidCallback? onTurn, onSwitch;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = context.words, style = context.look.textTheme.label;
+    final turn = active ? w.stopTimer : w.startTimer;
+    final sign = NothingIcon(active ? NothingIcons.stop : NothingIcons.play);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final words =
+            textWidth(context, turn, style) +
+            textWidth(context, w.switchTask, style);
+        // What the two take beside their words: room, the sign, the gap.
+        if (words + 110 <= box.maxWidth) {
+          const slim = NothingStyle(
+            padding: WidgetStatePropertyAll(
+              EdgeInsets.symmetric(horizontal: 14),
+            ),
+          );
+          return Row(
+            spacing: 8,
+            children: [
+              NothingButton.primary(
+                icon: sign,
+                style: slim,
+                onPressed: onTurn,
+                child: Text(turn),
+              ),
+              NothingButton(
+                style: slim,
+                onPressed: onSwitch,
+                child: Text(w.switchTask),
+              ),
+            ],
+          );
+        }
+        return Row(
+          spacing: 8,
+          children: [
+            NothingTooltip(
+              message: turn,
+              child: NothingIconButton.primary(
+                icon: sign,
+                semanticLabel: turn,
+                onPressed: onTurn,
+              ),
+            ),
+            _Tool(NothingIcons.swap, label: w.switchTask, onPressed: onSwitch),
+          ],
         );
       },
     );
-    final words = Column(
-      crossAxisAlignment: wide
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.center,
-      children: [
-        Text(
-          active ? w.text(task.title) : w.noTimerTasks,
-          textAlign: wide ? null : TextAlign.center,
-          style: wide ? type.headline : type.title,
-        ),
-        if (active) ...[const SizedBox(height: 4), spent],
-        const SizedBox(height: 18),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 328),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              if (active) ...[
-                NothingButton.primary(
-                  key: const ValueKey('today-action-first'),
-                  wide: true,
-                  icon: const NothingIcon(NothingIcons.stop),
-                  onPressed: c.stopTimer,
-                  child: Text(w.stopTimer),
-                ),
-                pick(main: false),
-              ] else
-                pick(main: true),
-            ],
-          ),
-        ),
-      ],
-    );
-    final ring = timer == null
-        ? dial(c.repository.now())
-        : StreamBuilder<DateTime>(
-            stream: c.ticks(const Duration(seconds: 1)),
-            initialData: c.repository.now(),
-            builder: (_, time) => dial(time.data!),
-          );
-    return NothingCard(
-      key: const ValueKey('today-timer'),
-      style: NothingStyle(
-        padding: WidgetStatePropertyAll(
-          wide
-              ? const EdgeInsets.fromLTRB(24, 36, 24, 24)
-              : const EdgeInsets.fromLTRB(16, 18, 16, 16),
-        ),
-      ),
-      child: wide
-          ? Row(
-              spacing: 40,
-              children: [
-                ring,
-                Expanded(child: words),
-              ],
-            )
-          : Column(
-              children: [
-                if (active) ...[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    spacing: 12,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          c.projectName(task.project),
-                          style: type.caps.copyWith(fontSize: 13),
-                        ),
-                      ),
-                      Flexible(
-                        child: Text(
-                          w.since(timer.start),
-                          textAlign: TextAlign.end,
-                          style: type.caps.copyWith(fontSize: 13),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                ],
-                ring,
-                const SizedBox(height: 18),
-                words,
-              ],
-            ),
-    );
   }
-
-  Widget _plan() {
-    final tasks = c.todayTasks;
-    return _Section(
-      key: const ValueKey('today-plan-face'),
-      title: w.todaysPlan,
-      aside: tasks.isEmpty
-          ? null
-          : w.progress(tasks.where((t) => t.done).length, tasks.length),
-      rows: [
-        if (tasks.isEmpty) NothingListTile(title: Text(w.noTasksToday)),
-        for (final task in tasks) _planRow(task),
-        NothingListTile(
-          leading: const _Lead(child: NothingIcon(NothingIcons.forward)),
-          title: Text(w.viewTasks),
-          trailing: Text(w.number(c.openTasks.length)),
-          onTap: () => go(Place.tasks),
-        ),
-      ],
-    );
-  }
-
-  Widget _planRow(Task task) => MergeSemantics(
-    key: ValueKey('plan-${task.id}'),
-    child: Semantics(
-      checked: task.done,
-      child: NothingListTile(
-        leading: _Lead(
-          key: ValueKey('today-plan-lead-${task.id}'),
-          child: _RowBox(on: task.done),
-        ),
-        title: Text(
-          w.text(task.title),
-          style: task.done
-              ? TextStyle(
-                  decoration: TextDecoration.lineThrough,
-                  color: theme.colors.inkFaint,
-                )
-              : null,
-        ),
-        subtitle: Text.rich(
-          TextSpan(
-            text: c.projectName(task.project),
-            children: [
-              if (c.data.timer?.taskId == task.id)
-                TextSpan(
-                  text: '${w.dot}${w.runningTimer}',
-                  style: TextStyle(color: theme.colors.ink),
-                ),
-            ],
-          ),
-        ),
-        trailing: Text(w.duration(task.estimate)),
-        onTap: () => c.changeTasks([task.id], done: !task.done),
-      ),
-    ),
-  );
-
-  Widget _week() {
-    final monday = mondayOf(studyToday);
-    return _Section(
-      key: const ValueKey('today-chart'),
-      title: w.hoursThisWeek,
-      aside: w.duration(c.totalMinutes(monday)),
-      child: _WeekChart(words: w, daily: c.dailyMinutes(monday), week: monday),
-    );
-  }
-
-  Widget _people() => _Section(
-    key: const ValueKey('today-team'),
-    title: w.teamActivity,
-    rows: [
-      for (final p in team)
-        NothingListTile(
-          leading: NothingAvatar(
-            key: ValueKey('today-team-lead-${p.id}'),
-            initials: _initials(w.text(p.name)),
-            active: p.id == 'maya' && c.data.timer != null,
-          ),
-          title: Text(w.text(p.name)),
-          subtitle: Text(switch (c.currentTask(p.id)) {
-            final task? => w.text(task.title),
-            null => w.notTracking,
-          }),
-        ),
-    ],
-  );
-
-  Widget _blocks() {
-    final entries = c.todayBlocks;
-    return _Section(
-      key: const ValueKey('today-blocks'),
-      title: w.timeBlocks,
-      rows: [
-        if (entries.isEmpty) NothingListTile(title: Text(w.noBlocks)),
-        for (final entry in entries)
-          NothingListTile(
-            title: Text(w.text(entry.note)),
-            subtitle: Text(c.projectName(entry.project)),
-            trailing: Text(w.timeRange(entry)),
-          ),
-      ],
-    );
-  }
-
-  Widget _later() {
-    final upcoming = c.laterThisWeek;
-    return _Section(
-      key: const ValueKey('today-later'),
-      title: w.laterThisWeek,
-      rows: [
-        if (upcoming.isEmpty) NothingListTile(title: Text(w.allClear)),
-        for (final t in upcoming)
-          NothingListTile(
-            title: Text(w.text(t.title)),
-            subtitle: Text(c.projectName(t.project)),
-            trailing: Text(w.weekday(t.due)),
-            onTap: () => open(t),
-          ),
-      ],
-    );
-  }
-
-  Widget _feed() => StreamBuilder<DateTime>(
-    stream: c.ticks(const Duration(minutes: 1)),
-    initialData: c.repository.now(),
-    builder: (_, time) => _Section(
-      key: const ValueKey('today-feed'),
-      title: w.recentActivity,
-      rows: [
-        if (c.data.activity.isEmpty) NothingListTile(title: Text(w.noActivity)),
-        for (final event in c.data.activity.take(5))
-          NothingListTile(
-            title: Text(w.eventAction(event, c.personName(event.person))),
-            subtitle: Text(w.text(event.subject)),
-            trailing: Text(w.timeAgo(event.at, time.data!)),
-          ),
-      ],
-    ),
-  );
 }
 
-// What leads a row, in one width so that the titles share an edge.
-class _Lead extends StatelessWidget {
-  const _Lead({super.key, required this.child});
-  final Widget child;
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 24,
-    child: Center(widthFactor: 1, heightFactor: 1, child: child),
-  );
-}
-
-// A row's box: it shows what the row's own press sets.
-class _RowBox extends StatelessWidget {
-  const _RowBox({required this.on});
-  final bool on;
-  @override
-  Widget build(BuildContext context) => _Shown(
-    child: NothingCheckbox(value: on, onChanged: (_) {}),
-  );
-}
-
-// A control that only shows a state its row sets: no press, no focus, no room
-// of its own round it.
-class _Shown extends StatelessWidget {
-  const _Shown({required this.child});
-  final Widget child;
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: ExcludeFocus(
-      child: IgnorePointer(
-        child: RawTapTargetScope(
-          targets: const RawTapTargets(touch: Size.zero, pointer: Size.zero),
-          child: child,
-        ),
-      ),
-    ),
-  );
-}
-
-// A square of the day: a name over a figure and a line under it. A round one
-// has only the two.
-class _Widget extends StatelessWidget {
-  const _Widget({
-    required this.over,
-    required this.middle,
-    required Widget this.under,
-    this.wide = false,
-    this.onTap,
-  });
-  const _Widget.round({required this.over, required this.middle, this.onTap})
-    : under = null,
-      wide = false;
-
-  final String over;
-  final Widget middle;
-  final Widget? under;
-
-  /// As wide as the page and as high as its words, for large ones.
-  final bool wide;
-  final VoidCallback? onTap;
+/// Today's hours in dots, on their way to a day's share of the week's target.
+class _DayFigure extends StatelessWidget {
+  const _DayFigure();
 
   @override
   Widget build(BuildContext context) {
-    final theme = NothingTheme.of(context);
-    final type = theme.textTheme;
-    final name = Text(
-      upperCaseFor(over, Localizations.maybeLocaleOf(context)),
-      semanticsLabel: over,
-      maxLines: 2,
-      textAlign: under == null ? TextAlign.center : null,
-      textWidthBasis: TextWidthBasis.longestLine,
-      style: type.caps,
-    );
-    final foot = under;
-    if (foot != null && wide) {
-      return NothingCard(
-        onTap: onTap,
-        style: NothingStyle(
-          padding: const WidgetStatePropertyAll(EdgeInsets.all(20)),
-          borderRadius: WidgetStatePropertyAll(
-            BorderRadius.circular(theme.corners.dialog),
+    final c = context.crew.c, w = c.words, host = context.host;
+    final today = c.dailyMinutes(mondayOf(studyToday))[studyToday.weekday - 1];
+    final target = c.settings.weekTarget ~/ 5;
+    return _Square(
+      onPressed: () => host.go(Place.time),
+      label: [w.ofTarget(today, target), w.today].join(w.listSeparator),
+      head: _Over(w.today),
+      foot: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          LayoutBuilder(
+            builder: (context, box) => FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                '${w.number(today ~/ 60)}:'
+                '${w.number(today % 60).padLeft(2, w.number(0))}',
+                textDirection: TextDirection.ltr,
+                textScaler: TextScaler.noScaling,
+                // As large as its square.
+                style: NothingTextTheme.sized(
+                  context.look.textTheme.figure,
+                  (box.maxWidth * .42).clamp(48, 110),
+                ),
+              ),
+            ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
+          _DotLine(target == 0 ? 1 : today / target),
+          Text(
+            w.ofTarget(today, target),
+            style: context.kit.text(context).quiet,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The week's hours, a dot for each.
+class _WeekFigure extends StatelessWidget {
+  const _WeekFigure();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, host = context.host;
+    final week = mondayOf(studyToday), total = c.totalMinutes(week);
+    return _Square(
+      onPressed: () => host.go(Place.time),
+      label: [w.duration(total), w.hoursThisWeek].join(w.listSeparator),
+      head: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 6,
+        children: [
+          _Over(w.thisWeek),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              w.duration(total),
+              style: NothingTextTheme.sized(context.look.textTheme.display, 26),
+            ),
+          ),
+        ],
+      ),
+      foot: _DayDots(
+        names: [for (var i = 0; i < 7; i++) w.weekdayNarrow(addDays(week, i))],
+        said: [for (var i = 0; i < 7; i++) w.weekday(addDays(week, i))],
+        minutes: c.dailyMinutes(week),
+        today: studyToday.weekday - 1,
+      ),
+    );
+  }
+}
+
+/// Everybody at work, a square each: an agent's glyph plays on it, and how long
+/// it has been at it stands in dots.
+class _AtWork extends StatelessWidget {
+  const _AtWork();
+
+  @override
+  Widget build(BuildContext context) {
+    final crew = context.crew, c = crew.c, w = c.words, kit = context.kit;
+    final type = context.look.textTheme;
+    final all = [
+      for (final now in crew.atWork)
+        if (c.data.tasks.where((t) => t.id == now.task).firstOrNull
+            case final task?)
+          (now, task),
+    ];
+    String since(DateTime from) =>
+        w.duration(math.max(1, crew.now.difference(from).inMinutes));
+    return _Section(
+      title: w.atWorkNow,
+      child: LayoutBuilder(
+        builder: (context, box) => _Grid(
+          across: largeText(context) ? 1 : (box.maxWidth ~/ 168).clamp(2, 4),
           children: [
-            name,
-            FittedBox(fit: BoxFit.scaleDown, child: middle),
-            foot,
+            for (final (now, task) in all)
+              _Tile(
+                picture: kit.face(context, now.who, size: 44),
+                corner: ValueListenableBuilder(
+                  valueListenable: crew.seconds,
+                  builder: (context, _, _) => Text(
+                    since(now.since),
+                    style: NothingTextTheme.sized(type.figure, 20),
+                  ),
+                ),
+                title: w.text(task.title),
+                facts: [
+                  crew.shortName(now.who),
+                  if (now.of case final of?)
+                    w.countOf(now.done!, of)
+                  else
+                    c.projectName(task.project),
+                ].join(w.dot),
+                label: [
+                  c.personName(now.who),
+                  w.text(task.title),
+                  since(now.since),
+                ].join(w.listSeparator),
+                onPressed: () => context.host.open(task),
+              ),
           ],
         ),
-      );
-    }
-    return AspectRatio(
-      aspectRatio: 1,
-      child: NothingCard(
-        onTap: onTap,
-        style: NothingStyle(
-          padding: const WidgetStatePropertyAll(EdgeInsets.all(16)),
-          borderRadius: WidgetStatePropertyAll(
-            BorderRadius.circular(foot == null ? 999 : theme.corners.dialog),
-          ),
-        ),
-        child: foot == null
-            ? Center(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: 10,
-                    children: [
-                      // Inside the circle's curve.
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: math.max(
-                            130,
-                            MediaQuery.textScalerOf(context).scale(86),
-                          ),
-                        ),
-                        child: name,
-                      ),
-                      middle,
-                      const SizedBox(height: 14),
-                    ],
-                  ),
-                ),
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  name,
-                  Expanded(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: FittedBox(fit: BoxFit.scaleDown, child: middle),
-                    ),
-                  ),
-                  foot,
-                ],
-              ),
       ),
     );
   }
 }
 
-// A week in seven columns of dots, one for each hour.
-class _WeekChart extends StatelessWidget {
-  const _WeekChart({
-    required this.words,
-    required this.daily,
-    required this.week,
-  });
-  final StintWords words;
-
-  /// Its Monday.
-  final DateTime week;
-  final List<int> daily;
+/// The day's plan in Maya's order: a press checks a task off, its grip moves it,
+/// or a long press anywhere on it, or Alt and an arrow.
+class _Plan extends StatelessWidget {
+  const _Plan();
 
   @override
   Widget build(BuildContext context) {
-    final theme = NothingTheme.of(context);
-    final c = theme.colors;
-    final hours = math.max(10, (daily.fold(0, math.max) / 60).ceil());
-    return Row(
-      children: [
-        for (final (i, minutes) in daily.indexed)
-          Expanded(
-            child: Semantics(
-              label:
-                  '${words.weekday(addDays(week, i))}, ${words.duration(minutes)}',
-              excludeSemantics: true,
-              child: Column(
-                children: [
-                  CustomPaint(
-                    size: Size(8, hours * 16 - 8),
-                    painter: _Hours(
-                      minutes / 60,
-                      of: hours,
-                      on: c.ink,
-                      off: c.dotOff,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    words.weekdayNarrow(addDays(week, i)),
-                    key: ValueKey('today-day-label-$i'),
-                    maxLines: 1,
-                    softWrap: false,
-                    style: theme.textTheme.secondary.copyWith(
-                      color: addDays(week, i) == studyToday ? c.ink : null,
-                      fontWeight: addDays(week, i) == studyToday
-                          ? FontWeight.w500
-                          : null,
-                    ),
-                  ),
-                ],
+    final c = context.crew.c, w = c.words, tasks = c.todayTasks;
+    return _Section(
+      title: w.todaysPlan,
+      end: tasks.isEmpty
+          ? null
+          : Text(w.progress(tasks.where((t) => t.done).length, tasks.length)),
+      child: tasks.isEmpty
+          ? NothingCard(
+              child: Text(
+                w.noTasksToday,
+                style: context.kit.text(context).quiet,
+              ),
+            )
+          : NothingCard(
+              style: const NothingStyle(
+                padding: WidgetStatePropertyAll(
+                  EdgeInsetsDirectional.fromSTEB(6, 2, 8, 2),
+                ),
+              ),
+              // Tab walks the whole list before what is under it.
+              child: FocusTraversalGroup(
+                child: NothingReorderableList<Task>(
+                  items: tasks,
+                  keyOf: (task) => task.id,
+                  labelOf: (task) => w.text(task.title),
+                  onReorder: c.movePlan,
+                  itemBuilder: (_, task) => _PlanRow(task),
+                ),
               ),
             ),
-          ),
-      ],
     );
   }
 }
 
-// A column of dots, [value] of them full from its foot; the last is as strong
-// as its share.
-class _Hours extends CustomPainter {
-  const _Hours(
-    this.value, {
-    required this.of,
-    required this.on,
-    required this.off,
-  });
-  final double value;
-  final int of;
-  final Color on, off;
+class _PlanRow extends StatelessWidget {
+  const _PlanRow(this.task);
+
+  final Task task;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    for (var i = 0; i < of; i++) {
-      final share = value - i;
-      canvas.drawCircle(
-        Offset(size.width / 2, size.height - 4 - i * 16),
-        4,
-        Paint()
-          ..color = share <= 0.1
-              ? off
-              : share >= 0.95
-              ? on
-              : Color.lerp(off, on, share * 0.76)!,
-      );
-    }
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, text = context.kit.text(context);
+    final running = c.data.timer?.taskId == task.id;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: SizedBox(
+        key: ValueKey('plan-${task.id}'),
+        width: double.infinity,
+        child: NothingCheckbox(
+          value: task.done,
+          onChanged: (_) => c.changeTasks([task.id], done: !task.done),
+          label: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                w.text(task.title),
+                style: text.row.copyWith(
+                  color: task.done ? text.faint : null,
+                  decoration: task.done ? TextDecoration.lineThrough : null,
+                ),
+              ),
+              Facts([c.projectName(task.project), if (running) w.runningTimer]),
+            ],
+          ),
+        ),
+      ),
+    );
   }
-
-  @override
-  bool shouldRepaint(_Hours old) =>
-      old.value != value || old.of != of || old.on != on || old.off != off;
 }

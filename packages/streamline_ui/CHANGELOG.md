@@ -4,6 +4,10 @@
 
 - A screen reader hears a control's name once where its `StreamlineTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
+- A count on a place's icon can be heard: `StreamlineDestination.semanticLabel`. A screen reader heard the place's name
+  alone.
+- `StreamlineSegmentedButton`, `StreamlineToggleGroup` and `StreamlineTabBar` take their height from `minimumSize`, as a
+  button and a field do, so that all in one row can have one height.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
 - An empty `StreamlineTagInput` shows its whole hint. It was cut after a few letters.

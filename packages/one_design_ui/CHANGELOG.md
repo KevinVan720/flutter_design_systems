@@ -8,6 +8,12 @@
   fetched a font for them.
 - A menu, a popover and a command list open and close in One UI's own time: 230 ms and 140 ms. They were there sooner,
   and took as long to go as to come.
+- A screen reader hears the count on a place in an `OneScaffold`: "Today, 3". It heard the name alone.
+  `OneDestination.badgeLabel` says the count in words.
+- An `OneSegmentedButton` keeps its width as the choice changes. It grew and shrank with the chosen, bolder word.
+- A menu opens where all of its rows have room. With a little too little under it, its last row was cut.
+- `OneSlider.semanticFormatterCallback` says a slider's value in your words: "20 h". A screen reader heard its share of
+  the whole alone.
 - A `OneTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
 

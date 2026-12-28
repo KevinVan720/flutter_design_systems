@@ -238,7 +238,14 @@ class _NothingTagInputState<T extends Object>
                     padding: EdgeInsets.symmetric(vertical: touch ? 5 : 0),
                     child: tag,
                   ),
-                IntrinsicWidth(child: field),
+                // As wide as its words after the tags; alone it has the field to
+                // itself, and its hint all the room there is.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: tags.isEmpty ? double.infinity : 0,
+                  ),
+                  child: IntrinsicWidth(child: field),
+                ),
               ],
             ),
           ),
