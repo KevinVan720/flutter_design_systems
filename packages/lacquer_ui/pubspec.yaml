@@ -13,13 +13,13 @@ topics:
   - theme
   - art-deco
 screenshots:
-  - description: "Art Deco on a 1024 × 768 desktop in light mode: Folio's library on sycamore, a side column of places, the book being read framed in brass lines, red tabs."
+  - description: "Art Deco on a 1024 × 768 desktop in light mode: a clock and the running timer in a stepped brass frame, a red Stop button, and questions from agents."
     path: screenshots/desktop_light.webp
-  - description: "Art Deco on a 375 × 812 phone in light mode: the book being read framed in brass lines, red tabs and the reading list, above a bar of places."
+  - description: "Art Deco on a 375 × 812 phone in light mode: the week's hours as a skyline of brass towers, today's in red, in a stepped frame on cream."
     path: screenshots/phone_light.webp
-  - description: "Art Deco on a 1024 × 768 desktop in dark mode: the same library in black lacquer, brass lines round its cards, a brass button."
+  - description: "Art Deco on a 1024 × 768 desktop in dark mode: three projects in brass frames on black, each with a fan that fills with the hours used."
     path: screenshots/desktop_dark.webp
-  - description: "Art Deco on a 375 × 812 phone in dark mode: the framed book, the tabs and the list in black lacquer and brass, above a bar of places."
+  - description: "Art Deco on a 375 × 812 phone in dark mode: a clock and the running timer in a stepped brass frame on black, over a brass Stop button."
     path: screenshots/phone_dark.webp
 
 environment:

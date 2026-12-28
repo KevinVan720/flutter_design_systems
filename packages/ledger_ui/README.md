@@ -5,12 +5,12 @@ amounts, a serif for heads and figures, across a full set of navigation, forms, 
 light and dark mode, in Ledger's own colours or yours.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/desktop_light.webp" width="72.7%" alt="Ledger on a 1024 × 768 desktop in light mode: a side bar, the book list ruled on warm paper beside the open book's form under a serif heading.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/phone_light.webp" width="25.2%" alt="Ledger on a 375 × 812 phone in light mode: the book list in ruled rows on warm paper, above a tab bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/desktop_light.webp" width="72.7%" alt="Ledger on a 1024 × 768 desktop in light mode: a week in the sample app Stint as an open book, hours by day on one page, the entries on the other.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/phone_light.webp" width="25.2%" alt="Ledger on a 375 × 812 phone in light mode: a running timer in large serif figures on ruled paper, the hours in columns, a question in blue ink.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Ledger on a 1024 × 768 desktop in dark mode: the same ruled list and form in cream on dark paper.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/phone_dark.webp" width="25.2%" alt="Ledger on a 375 × 812 phone in dark mode: the ruled book list and the tab bar on dark paper.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Ledger on a 1024 × 768 desktop in dark mode: the day's hours in ruled columns on dark paper, the running timer, and what an agent asks in blue.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/phone_dark.webp" width="25.2%" alt="Ledger on a 375 × 812 phone in dark mode: a week's report in ruled rows, the hours of people and agents in serif figures, then who worked on what.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/) · [Try it in
