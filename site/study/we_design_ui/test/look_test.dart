@@ -21,6 +21,7 @@ void main() {
   );
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkHoursTable(studio);
 
   testWidgets('a phone has the places at its foot, until a page is opened', (
     tester,

@@ -17,7 +17,12 @@ extension _Time on _WorkspaceState {
     return LayoutBuilder(
       builder: (context, box) {
         final sheet = view == TimeView.timesheet;
-        final sided = _Workbench.fits(context, box.maxWidth);
+        // The report's table needs more than a page elsewhere does.
+        final sided = _Workbench.fits(
+          context,
+          box.maxWidth,
+          page: context.type.scale == SpectrumScale.large ? 730 : 650,
+        );
         final page = _Page(
           bar: _barOf(
             context,

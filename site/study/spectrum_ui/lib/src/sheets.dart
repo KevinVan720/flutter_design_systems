@@ -292,9 +292,9 @@ class _Workbench extends StatelessWidget {
   /// The side's room, the grey round it too.
   static const width = 376.0;
 
-  /// The room a page and its side need.
-  static bool fits(BuildContext context, double room) =>
-      room / MediaQuery.textScalerOf(context).scale(1) >= 920;
+  /// Whether a page of at least [page] has its side beside it in [room].
+  static bool fits(BuildContext context, double room, {double page = 544}) =>
+      room / MediaQuery.textScalerOf(context).scale(1) >= page + width;
 
   @override
   Widget build(BuildContext context) => Row(
