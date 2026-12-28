@@ -12,6 +12,7 @@ import 'app.dart' show PageOver;
 import 'built_in_words.dart';
 import 'card_shape.dart';
 import 'check_mark.dart';
+import 'choice.dart' show UnderLens;
 import 'concentric.dart';
 import 'faint.dart';
 import 'fields.dart' show firstLetterWay;
@@ -4664,9 +4665,11 @@ class GlassBadge extends StatelessWidget {
         s =
             (desk ? 15 / 18.33 : 1.0) *
             (grows ? clampDouble(scaler.scale(12) / 12, 1, 23.33 / 18.33) : 1);
-    final pill = words == null
-        ? _BadgeDot(scale: s, brightness: brightness)
-        : _BadgePill(words: words, scale: s, brightness: brightness);
+    final pill = UnderLens(
+      child: words == null
+          ? _BadgeDot(scale: s, brightness: brightness)
+          : _BadgePill(words: words, scale: s, brightness: brightness),
+    );
     final corner = desk && inGlassBar(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final heard = semanticLabel ?? words;

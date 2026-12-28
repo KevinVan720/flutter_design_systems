@@ -572,7 +572,10 @@ class _GlassChoiceState extends State<GlassChoice>
     if (chosen) {
       return _side([
         for (var i = 0; i < widget.count; i++)
-          widget.itemBuilder(context, i, !widget._own || i == _going),
+          _LensPlace(
+            motion: _motion,
+            child: widget.itemBuilder(context, i, !widget._own || i == _going),
+          ),
       ], measures: false);
     }
     final choose = widget.onChosen;
@@ -786,6 +789,109 @@ class LensKnown extends InheritedWidget {
 
   @override
   bool updateShouldNotify(LensKnown old) => false;
+}
+
+/// What is on a place under the lens, which shows it larger as it rises, round the middle of the place.
+class _LensPlace extends SingleChildRenderObjectWidget {
+  const _LensPlace({required this.motion, required super.child});
+
+  final LensMotion motion;
+
+  @override
+  _RenderLensPlace createRenderObject(BuildContext context) =>
+      _RenderLensPlace(motion);
+}
+
+class _RenderLensPlace extends RenderProxyBox {
+  _RenderLensPlace(this.motion);
+
+  final LensMotion motion;
+}
+
+/// Keeps [child] in its place under a lens that enlarges what is round it, as a badge does on an iPhone's tab bar: the sign and the name of a
+/// held tab grow, and the badge is as large as the bar shows it, a little smaller for the glass over it. So it stays whole, clear of the rim.
+@internal
+class UnderLens extends SingleChildRenderObjectWidget {
+  /// Keeps [child] in its place.
+  const UnderLens({super.key, required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderUnderLens();
+}
+
+class _RenderUnderLens extends RenderProxyBox {
+  // Measured on Apple's: a badge of 19 points is 17.3 under the lens, and as much nearer to its middle.
+  static const _smaller = .91;
+
+  _RenderLensPlace? _place;
+  double _shown = 1;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    var up = parent;
+    for (var i = 0; i < 40 && up != null && up is! _RenderLensPlace; i++) {
+      up = up.parent;
+    }
+    _place = up is _RenderLensPlace ? up : null;
+    _place?.motion.addListener(_look);
+    _look();
+  }
+
+  @override
+  void detach() {
+    _place?.motion.removeListener(_look);
+    _place = null;
+    super.detach();
+  }
+
+  // How large it is drawn, for the lens to show it at its own size.
+  void _look() {
+    final motion = _place?.motion, room = motion?.room;
+    final shown = room == null || room.swell == 1
+        ? 1.0
+        : (1 - (1 - _smaller) * motion!.rise) /
+              (1 + (room.swell - 1) * motion.rise);
+    if (shown == _shown) return;
+    _shown = shown;
+    markNeedsPaint();
+  }
+
+  // Round the middle of its place, as the lens enlarges it.
+  Matrix4? get _drawn {
+    final place = _place;
+    if (_shown == 1 || place == null || !place.hasSize) return null;
+    final to = Matrix4.tryInvert(getTransformTo(place));
+    if (to == null) return null;
+    final middle = MatrixUtils.transformPoint(
+      to,
+      place.size.center(Offset.zero),
+    );
+    return Matrix4.translationValues(middle.dx, middle.dy, 0)
+      ..scaleByDouble(_shown, _shown, 1, 1)
+      ..translateByDouble(-middle.dx, -middle.dy, 0, 1);
+  }
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    if (_drawn case final drawn?) transform.multiply(drawn);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final drawn = _drawn;
+    if (drawn == null) {
+      layer = null;
+      return super.paint(context, offset);
+    }
+    layer = context.pushTransform(
+      needsCompositing,
+      offset,
+      drawn,
+      super.paint,
+      oldLayer: layer as TransformLayer?,
+    );
+  }
 }
 
 /// Hairlines between the places, but for the two beside the lens wherever it is.

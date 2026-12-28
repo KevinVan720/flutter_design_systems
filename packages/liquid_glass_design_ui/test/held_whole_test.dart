@@ -291,4 +291,87 @@ void main() {
       },
     );
   }
+
+  // Apple's (a TabView with a badge of 3 on iOS 27.2, held and slid over): the sign and the name grow, the badge keeps its place on the bar
+  // and is .91 as large under the lens as beside it.
+  testWidgets(
+    'the badge of a held tab is a whole circle in its place, in every style, light and dark, both ways',
+    (t) async {
+      await ready(t);
+      for (final (name, style) in [
+        ('default', GlassStyle.standard),
+        ('ice', GlassStyle.ice),
+        ('soap bubble', GlassStyle.soapBubble),
+      ]) {
+        for (final brightness in Brightness.values) {
+          for (final way in TextDirection.values) {
+            await t.pumpWidget(
+              stage(
+                SizedBox(
+                  width: 402,
+                  child: GlassTabBar(
+                    index: 1,
+                    onChanged: (_) {},
+                    tabs: [
+                      GlassTab(
+                        label: names[0],
+                        icon: const GlassBadge.dot(
+                          place: GlassBadgePlace.icon,
+                          child: SizedBox.square(dimension: 24),
+                        ),
+                      ),
+                      ...tabs(4).skip(1),
+                    ],
+                  ),
+                ),
+                style: style,
+                brightness: brightness,
+                way: way,
+              ),
+            );
+            await t.pumpAndSettle();
+            // The box round all that is red, and how much of it is.
+            (Rect, double) red(Seen seen, Rect near) {
+              var box = Rect.zero, n = 0;
+              for (var y = near.top.floor(); y < near.bottom; y++) {
+                for (var x = near.left.floor(); x < near.right; x++) {
+                  final [r, g, b] = seen.colour(Offset(x + .5, y + .5));
+                  if (r < 170 || r - g < 60 || r - b < 60) continue;
+                  final here = Rect.fromLTWH(x + 0.0, y + 0.0, 1, 1);
+                  box = n++ == 0 ? here : box.expandToInclude(here);
+                }
+              }
+              return (box, n / (box.width * box.height));
+            }
+
+            final why = '$name, ${brightness.name}, ${way.name}';
+            // Beside the sign, over the middle of the place; the colours along a soap bubble's rim lie further off.
+            final by = way == TextDirection.ltr ? 1 : -1,
+                near = Rect.fromCenter(
+                  center: place(t, 0) + Offset(18.0 * by, -14),
+                  width: 40,
+                  height: 30,
+                );
+            final (rest, _) = red(await see(t), near);
+            expect(rest.width, inInclusiveRange(17, 20), reason: why);
+            final finger = await t.startGesture(place(t, 0));
+            final (held, full) = red(await seeLast(t, 40), near);
+            // A held bar is a little larger, and all that is on it.
+            for (final side in [held.width, held.height]) {
+              expect(side, inInclusiveRange(15, 19), reason: '$why: $held');
+            }
+            // A circle fills .785 of its box.
+            expect(full, inInclusiveRange(.68, .88), reason: '$why: $held');
+            expect(
+              held.center.dx,
+              moreOrLessEquals(rest.center.dx, epsilon: 9),
+              reason: why,
+            );
+            await finger.up();
+            await t.pumpAndSettle();
+          }
+        }
+      }
+    },
+  );
 }
