@@ -481,6 +481,7 @@ void testNamedDateRanges({
   if (field == null) return;
   for (final (window, platform) in const [
     (Size(1200, 900), TargetPlatform.macOS),
+    (Size(880, 640), TargetPlatform.macOS),
     (Size(360, 740), TargetPlatform.android),
     (Size(320, 568), TargetPlatform.iOS),
     (Size(740, 360), TargetPlatform.android),
@@ -494,6 +495,14 @@ void testNamedDateRanges({
         matching: find.byType(Scrollable),
       );
       if (row.evaluate().isNotEmpty) expectRunsOut(tester);
+      // Where two months and the names don't fit, one month gives way.
+      if (window.width == 880) {
+        expect(
+          tester.getRect(named('Yesterday')).top,
+          greaterThanOrEqualTo(tester.getRect(named('Today')).bottom),
+          reason: 'in a window this wide they stand beside the days',
+        );
+      }
       final semantics = tester.ensureSemantics();
       final backs = find.semantics.byLabel(
         RegExp('previous month', caseSensitive: false),
