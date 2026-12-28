@@ -4,6 +4,8 @@
 
 - A toast's action has the size of its words. It stood in small capitals.
 - The words in a select and in a date key begin where a text field's do. In a form they stood 4 px further in.
+- A plain `Text` you give a part (a list tile's title or subtitle, a button's label) keeps its own `maxLines`,
+  `overflow`, `softWrap` and `textAlign`. They were left out, so a line meant to be one ran on.
 - An empty `ApplianceTagInput` shows its whole hint. It was cut after a few letters.
 - `ApplianceBoard`: a column's name and count stand over the start and the end of its cards' words. They stood a few
   pixels to the side.
