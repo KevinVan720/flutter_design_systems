@@ -272,6 +272,7 @@ class MinimalPressable extends StatefulWidget {
         ),
       )
       ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'))
+      ..add(FlagProperty('hovers', value: hovers, ifFalse: 'hovers: false'))
       ..add(
         DiagnosticsProperty<AlignmentGeometry>(
           'tapAlignment',
