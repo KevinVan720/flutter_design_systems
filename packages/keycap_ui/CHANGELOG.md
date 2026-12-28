@@ -15,6 +15,8 @@
   once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action.
+- The keys of a `KeycapDatePicker` and a `KeycapTimePicker` are as high as the other controls in the compact density, a
+  desktop's. They were 2 higher.
 
 ## 5.6.0
 
