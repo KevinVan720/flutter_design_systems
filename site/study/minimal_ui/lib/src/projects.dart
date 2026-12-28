@@ -197,13 +197,7 @@ class _ProjectLine extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: MinimalSpacing.s8,
                 children: [
-                  Text(
-                    w.usedOfBudget(used, plan.budget),
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.fade,
-                    style: text.small,
-                  ),
+                  Text(w.usedOfBudget(used, plan.budget), style: text.small),
                   SizedBox(
                     height: 3,
                     child: ColoredBox(
