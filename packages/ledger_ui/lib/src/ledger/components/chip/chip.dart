@@ -33,6 +33,7 @@ class LedgerChip extends StatelessWidget {
     this.onTap,
     this.icon,
     this.count,
+    this.focusNode,
     this.style,
     super.key,
   }) : assert(count == null || count >= 0);
@@ -51,6 +52,9 @@ class LedgerChip extends StatelessWidget {
 
   /// How many things it matches, after the text.
   final int? count;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
 
   /// This chip's look, over `components.chip`. `selected` is among its states.
   ///
@@ -186,6 +190,7 @@ class LedgerChip extends StatelessWidget {
     return RawTapTargetPadding(
       minSize: rest.tapTargetSize,
       child: LedgerPressable(
+        focusNode: focusNode,
         onTap: onTap,
         semanticLabel: ledgerTextOf(label),
         value: count == null
