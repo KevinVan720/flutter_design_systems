@@ -281,7 +281,7 @@ class _StagesPage extends StatelessWidget {
         host,
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: kit.between(12),
+          spacing: kit.apart(12),
           children: [
             _Controls(host, wide: false, board: true),
             if (c.selecting) _Picked(host, c.selected),
@@ -314,7 +314,7 @@ class _BoardPage extends StatelessWidget {
         host,
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: kit.between(16),
+          spacing: kit.apart(16),
           children: [
             _Controls(host, wide: wide, board: true),
             Expanded(
@@ -322,7 +322,7 @@ class _BoardPage extends StatelessWidget {
                 padding: EdgeInsets.only(
                   bottom: math.max(
                     MediaQuery.paddingOf(context).bottom,
-                    kit.down(wide ? 24 : 8),
+                    kit.apart(wide ? 24 : 8),
                   ),
                 ),
                 child: kit.board(
@@ -390,7 +390,7 @@ class _ListPage extends StatelessWidget {
         host,
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: kit.between(16),
+          spacing: kit.apart(16),
           children: [
             _Controls(host, wide: wide, board: false),
             if (c.selecting) _Picked(host, c.selected),
@@ -532,7 +532,7 @@ class _Picked extends StatelessWidget {
         children: [
           Semantics(
             liveRegion: true,
-            child: Text(
+            child: KitText(
               w.selected(ids.length),
               style: kit.text(context).heading,
             ),
@@ -692,7 +692,7 @@ class TaskCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(w.text(task.title), style: text.row),
+        KitText(w.text(task.title), style: text.row),
         SizedBox(height: kit.down(2)),
         Facts([c.projectName(task.project)]),
         if (crew.doingOf(task.id) case final doing?)
@@ -708,7 +708,7 @@ class TaskCard extends StatelessWidget {
                   size: 16,
                 ),
                 Expanded(
-                  child: Text(
+                  child: KitText(
                     doing,
                     style: text.quiet.copyWith(color: text.faint),
                   ),
@@ -720,14 +720,16 @@ class TaskCard extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
+              child: KitText(
                 task.due == studyToday && !task.done
                     ? w.today
                     : w.shortDate(task.due),
                 style: text.small.copyWith(color: late ? text.bad : null),
               ),
             ),
-            still ? kit.face(context, task.assignee, size: 28) : GiveTo(task),
+            still
+                ? kit.face(context, task.assignee, size: 28)
+                : kit.toEdge(context, kit.faceInset, GiveTo(task)),
           ],
         ),
       ],

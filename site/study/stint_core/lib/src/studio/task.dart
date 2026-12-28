@@ -136,9 +136,7 @@ class _TaskPageState extends State<TaskPage> {
             wide: kit.hasRoomBeside(
               context,
               box.maxWidth,
-              fits:
-                  box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >=
-                  860,
+              fits: box.maxWidth / StintTextSize.of(context) >= 860,
             ),
           ),
         ),
@@ -154,7 +152,7 @@ class _TaskPageState extends State<TaskPage> {
     final unread = c.unread(task.id);
     Widget column(List<Widget> children) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: kit.between(16),
+      spacing: kit.apart(16),
       children: children,
     );
     Widget page(Widget body) => kit.page(
@@ -357,7 +355,7 @@ class _TaskPageState extends State<TaskPage> {
       spacing: kit.between(16),
       children: [
         if (c.thread(widget.id).isEmpty)
-          Text(w.noComments, style: kit.text(context).quiet)
+          KitText(w.noComments, style: kit.text(context).quiet)
         else
           _comments(context),
         _writeComment(context),
@@ -373,7 +371,7 @@ class _TaskPageState extends State<TaskPage> {
       model: c,
       task: widget.id,
       gaps: (run: kit.down(4), turn: kit.down(12), day: kit.down(20)),
-      day: (context, name) => Text(
+      day: (context, name) => KitText(
         name,
         textAlign: TextAlign.center,
         style: kit.text(context).small,
@@ -586,7 +584,7 @@ class _AgentOnIt extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    KitText(
                       asks ? w.hasAQuestion(agent.name) : w.isOnIt(agent.name),
                       style: kit.text(context).name,
                     ),

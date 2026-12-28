@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../stint_core.dart';
+import 'kit.dart';
 import 'studio.dart';
 
 /// The form of an entry in the time sheet: the day, from when to when, for which
@@ -61,7 +62,7 @@ class _EntryFormState extends State<EntryForm> {
             if (errors['start'] ?? errors['end'] case final error?)
               Semantics(
                 liveRegion: true,
-                child: Text(
+                child: KitText(
                   error,
                   style: kit
                       .text(context)
