@@ -1992,9 +1992,11 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
         fit: StackFit.expand,
         clipBehavior: Clip.none,
         children: [
-          // The tabs go within the glass as it folds; the circle's sign is whole, a badge that stands over its edge with it.
+          // The tabs go within the glass as it folds; the circle's sign is whole, a badge that stands over its edge with it. A whole bar cuts
+          // nothing: the lens on a held tab is larger than the bar.
           ClipRRect(
-            borderRadius: BorderRadius.circular(_Places.bar / 2),
+            clipper: _Within(_fold),
+            clipBehavior: whole ? Clip.none : Clip.antiAlias,
             child: FadeTransition(
               opacity: _tabsSeen,
               child: _reached(
@@ -2251,6 +2253,29 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
       child: _Place(place: place, inline: _into, child: bar.accessory!),
     );
   }
+}
+
+// What is seen of the tabs while the bar folds: what lies within its glass. A lens still on its way down as the fold begins, or not yet
+// at rest as it ends, goes in with it and isn't cut at once.
+class _Within extends CustomClipper<RRect> {
+  _Within(this._fold) : super(reclip: _fold);
+
+  final Animation<double> _fold;
+
+  // Ours: further than a held lens reaches, and gone in the first quarter.
+  static const _over = 24.0, _soon = 4;
+
+  @override
+  RRect getClip(Size size) {
+    final over = _over * (1 - math.min(_fold.value * _soon, 1));
+    return RRect.fromRectAndRadius(
+      (Offset.zero & size).inflate(over),
+      Radius.circular(size.height / 2 + over),
+    );
+  }
+
+  @override
+  bool shouldReclip(_Within old) => old._fold != _fold;
 }
 
 // How far the open field lies over the bar's row, on the keyboard, and how far it has widened there. Where the app lifts the bar itself, or
