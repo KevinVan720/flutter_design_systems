@@ -520,7 +520,8 @@ class _SheetPainter extends CustomPainter {
 
 /// A bottom sheet: an enamel panel risen from the foot of the screen, its
 /// chrome frame running on past the edge and a chrome grip seated at its
-/// top. Parts on it sit in seats. Show one with [showStreamlineBottomSheet].
+/// top. In the middle of a wide window the frame is whole and there is no grip.
+/// Parts on it sit in seats. Show one with [showStreamlineBottomSheet].
 ///
 /// {@category Overlays}
 class StreamlineSheet extends StatelessWidget {
@@ -580,8 +581,9 @@ class StreamlineSheet extends StatelessWidget {
   Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final r = m.theme.shapes.dialog;
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
     return InkPaint(
-      painter: _SheetPainter(m, r, EdgeInsets.only(bottom: r)),
+      painter: _SheetPainter(m, r, EdgeInsets.only(bottom: dialog ? 0 : r)),
       child: StreamlineSeat(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(22, 0, 22, 0),
@@ -597,7 +599,7 @@ class StreamlineSheet extends StatelessWidget {
               onClose: onClose,
               footer: footer,
               scrollController: scrollController,
-              grip: true,
+              grip: !dialog,
             ),
           ),
         ),
@@ -607,7 +609,9 @@ class StreamlineSheet extends StatelessWidget {
 }
 
 /// Shows a [StreamlineSheet] built by [builder], rising from the foot over
-/// a darkened page; drag it down, tap outside or press Escape to close it.
+/// a darkened page; drag it down, tap outside or press Escape to close it. In a
+/// window [dialogFrom] wide it stands in the middle, as a dialog; null keeps it
+/// at the foot there too.
 ///
 /// {@category Overlays}
 Future<T?> showStreamlineBottomSheet<T>({
@@ -619,12 +623,14 @@ Future<T?> showStreamlineBottomSheet<T>({
   bool barrierDismissible = true,
   List<double>? snapSizes,
   double maxWidth = 640,
+  double? dialogFrom = 600,
 }) {
   final theme = StreamlineTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
       useSafeArea: true,
+      dialogFrom: dialogFrom,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
@@ -973,8 +979,9 @@ class _SheetRow extends StatelessWidget {
   );
 }
 
-/// Shows a [StreamlineActionSheet] of [actions], risen from the foot; runs
-/// the one chosen once the sheet has shut.
+/// Shows a [StreamlineActionSheet] of [actions], risen from the foot, or in the
+/// middle of a window [dialogFrom] wide; runs the one chosen once the sheet has
+/// shut.
 ///
 /// {@category Overlays}
 Future<void> showStreamlineActionSheet({
@@ -984,6 +991,7 @@ Future<void> showStreamlineActionSheet({
   Widget? message,
   Widget? cancelLabel,
   String? semanticLabel,
+  double? dialogFrom = 600,
 }) async {
   final theme = StreamlineTheme.of(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
@@ -991,6 +999,7 @@ Future<void> showStreamlineActionSheet({
         RawBottomSheetRoute<StreamlineSheetAction>(
           // Clear of a phone's status bar.
           useSafeArea: true,
+          dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           builder: (context, details) => StreamlineTheme(

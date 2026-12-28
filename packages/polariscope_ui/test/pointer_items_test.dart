@@ -332,6 +332,11 @@ void main() {
     });
 
     testWidgets('an action sheet row', (tester) async {
+      // A phone's, at its foot: the page's button isn't under it.
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(402, 874);
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         host(
           Builder(

@@ -821,7 +821,8 @@ class _MenuColumn extends StatelessWidget {
 /// A bottom sheet's panel: the surface rising from the screen's foot, its
 /// top corners stepped, a grip to drag it by, [title] with a close key,
 /// [child] scrolling under it and [footer]'s buttons at its end, the same
-/// room on every side. [showPixelBottomSheet] puts one on the screen.
+/// room on every side. In the middle of a wide window all its corners show, and
+/// it has no grip. [showPixelBottomSheet] puts one on the screen.
 ///
 /// {@category Overlays}
 class PixelSheet extends StatelessWidget {
@@ -874,9 +875,11 @@ class PixelSheet extends StatelessWidget {
         pixelInsetsFor(direction, 8, 8, 8, 8);
     final heading = title;
     final close = onClose;
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
     return ClipRect(
       child: PixelPaint(
-        // The frame's foot runs past the screen's.
+        // The frame's foot runs past the screen's, and round a dialog it is
+        // whole.
         painter: (canvas) => canvas.window(
           colors: c,
           effects: look.relief(theme.relief),
@@ -884,7 +887,7 @@ class PixelSheet extends StatelessWidget {
           edge: look.sideColor,
           corner: PixelCorners.large,
           raised: false,
-          h: canvas.height + 6,
+          h: canvas.height + (dialog ? 0 : 6),
         ),
         child: SafeArea(
           top: false,
@@ -901,7 +904,10 @@ class PixelSheet extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const _Grip(),
+                if (dialog)
+                  SizedBox(height: room.bottom * u)
+                else
+                  const _Grip(),
                 if (heading != null || close != null)
                   _PanelHeading(title: heading, onClose: close, look: look),
               ],
@@ -1041,8 +1047,9 @@ class _PanelHeading extends StatelessWidget {
 /// rising in four frames (at once under Reduce Motion). A drag on its grip
 /// or its content moves it, and down far enough closes it; so do Escape,
 /// back, its close key and a press on the scrim unless
-/// [barrierDismissible] is false. On a wide screen it stands in the middle,
-/// [maxWidth] art pixels at most.
+/// [barrierDismissible] is false. It is [maxWidth] art pixels wide at most. In
+/// a window [dialogFrom] wide it stands in the middle, as a dialog; null keeps
+/// it at the foot there too.
 ///
 /// ```dart
 /// showPixelBottomSheet<void>(
@@ -1062,8 +1069,10 @@ Future<T?> showPixelBottomSheet<T>({
   bool barrierDismissible = true,
   List<double>? snapSizes,
   int maxWidth = 320,
+  double? dialogFrom = 600,
 }) => _pushSheet<T>(
   context,
+  dialogFrom: dialogFrom,
   barrierDismissible: barrierDismissible,
   semanticLabel: semanticLabel,
   snapSizes: snapSizes,
@@ -1083,6 +1092,7 @@ Future<T?> _pushSheet<T>(
   required bool barrierDismissible,
   required String? semanticLabel,
   required int maxWidth,
+  required double? dialogFrom,
   List<double>? snapSizes,
 }) {
   final theme = PixelTheme.of(context);
@@ -1091,6 +1101,7 @@ Future<T?> _pushSheet<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
       useSafeArea: true,
+      dialogFrom: dialogFrom,
       motion: theme.motion.travel(4),
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
@@ -1362,7 +1373,10 @@ class PixelActionSheet extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: EdgeInsets.all(grid.art(6)),
+        // Room at the window's foot; round a dialog the route leaves it.
+        padding: EdgeInsets.all(
+          RawBottomSheetRoute.isDialogOf(context) ? 0 : grid.art(6),
+        ),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: grid.art(200)),
           child: Column(
@@ -1479,8 +1493,8 @@ class _ActionRow extends StatelessWidget {
   );
 }
 
-/// Shows a [PixelActionSheet] of [actions] at the screen's foot over a
-/// dithered scrim. A command closes it before it runs; Cancel, Escape,
+/// Shows a [PixelActionSheet] of [actions] at the screen's foot, and in the
+/// middle of a window [dialogFrom] wide, over a dithered scrim. A command closes it before it runs; Cancel, Escape,
 /// back and a press on the scrim close it running nothing.
 ///
 /// ```dart
@@ -1502,8 +1516,10 @@ Future<void> showPixelActionSheet({
   Widget? message,
   Widget? cancelLabel,
   String? semanticLabel,
+  double? dialogFrom = 600,
 }) => _pushSheet<void>(
   context,
+  dialogFrom: dialogFrom,
   barrierDismissible: true,
   semanticLabel: semanticLabel,
   maxWidth: 200,

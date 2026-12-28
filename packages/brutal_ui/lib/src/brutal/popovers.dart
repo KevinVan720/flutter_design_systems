@@ -615,8 +615,8 @@ class BrutalSheetAction<T> {
   final bool isDestructiveAction;
 }
 
-/// Asks for one of [actions] from a sheet at the foot of the screen (a
-/// framed box from 600 wide): [message] over the choices, stacked on rules
+/// Asks for one of [actions] from a sheet at the foot of a phone's screen, and
+/// in the middle of a window [dialogFrom] wide: [message] over the choices, stacked on rules
 /// in one box, and a cancel button under them ([cancelLabel]; null says the
 /// reader's word, [RawWidgetsLocalizations.cancelButtonLabel]). Answers the
 /// chosen action's value, or null when cancelled.
@@ -642,8 +642,10 @@ Future<T?> showBrutalActionSheet<T>({
   String? message,
   String? cancelLabel,
   BrutalStyle? style,
+  double? dialogFrom = 600,
 }) => showBrutalSheet<T>(
   context: context,
+  dialogFrom: dialogFrom,
   builder: (context) => BrutalSheet(
     title: Text(title),
     onClose: () => Navigator.of(context).maybePop(),

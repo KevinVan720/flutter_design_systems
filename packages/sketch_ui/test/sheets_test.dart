@@ -84,16 +84,19 @@ void main() {
     expect(tester.getRect(find.byType(SketchSheet)).bottom, 844);
   });
 
-  testWidgets('a bottom sheet is the dialog on a desk', (tester) async {
+  testWidgets('a bottom sheet stands in the middle of a desk', (tester) async {
     await _shell(tester, 1440);
     await tester.tap(find.bySemanticsLabel('Move'));
     await tester.pumpAndSettle();
-    expect(find.byType(SketchSheet), findsNothing);
-    expect(find.byType(SketchDialog), findsOneWidget);
+    final window = tester.view.physicalSize / tester.view.devicePixelRatio;
+    expect(
+      tester.getCenter(find.byType(SketchSheet)),
+      offsetMoreOrLessEquals(window.center(Offset.zero), epsilon: 2),
+    );
     expect(find.text('Poetry'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Close'));
     await tester.pumpAndSettle();
-    expect(find.byType(SketchDialog), findsNothing);
+    expect(find.byType(SketchSheet), findsNothing);
   });
 
   testWidgets('a side sheet slides in at the end and closes', (tester) async {

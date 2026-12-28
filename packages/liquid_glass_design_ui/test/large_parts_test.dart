@@ -24,6 +24,8 @@ void main() {
           child: child,
         ),
       ),
+      // Nothing fills behind its knob.
+      slideFillInset: null,
       slideToConfirm: (label, onConfirm) =>
           GlassSlideToConfirm(label: label, onConfirm: onConfirm),
       holdToConfirm: (label, onConfirm) =>

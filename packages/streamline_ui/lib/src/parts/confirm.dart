@@ -162,15 +162,18 @@ class StreamlineSlideToConfirm extends StatelessWidget {
                   states: states,
                   reactive: false,
                   paint: (c, s, v) {
-                    // Under the knob, and at the end all of the slot.
-                    final knob = at + height / 2 * (1 + details.progress);
+                    // Round the knob, to its far side; it grows from the start as
+                    // the knob leaves it.
+                    final reach =
+                        at + height * math.min(1, details.progress / .08);
                     final inner = m.slot(
                       c,
                       stadium(Offset.zero & s),
                       seated,
                       lit: (details.progress * 12).clamp(0, 1),
-                      litTo: rtl ? s.width - knob : knob,
+                      litTo: rtl ? s.width - reach : reach,
                       fromEnd: rtl,
+                      litRound: true,
                       glass: glass,
                     );
                     _notches(c, m, inner);

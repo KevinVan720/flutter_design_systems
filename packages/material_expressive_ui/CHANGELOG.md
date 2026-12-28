@@ -1,3 +1,10 @@
+## 5.6.1
+
+### Fixed
+
+- The knob of `ExpressiveSlideToConfirm`, held at the end, stays clear of the round track: its corners stood on the
+  track's edge.
+
 ## 5.6.0
 
 ### Added

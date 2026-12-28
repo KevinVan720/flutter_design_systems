@@ -1,4 +1,13 @@
-## 0.3.1
+## 0.4.0
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle: on a large screen One UI's pop-ups
+  stand free of the foot. The sheet has no grip there and a button to close. On a phone they rise from the foot as
+  before. `dialogFrom` on `showOneBottomSheet` and `showOneActionSheet` sets the width; null keeps them at the foot of
+  every window.
+- A side sheet comes in at the end, as One UI's do on a tablet; it came at the start. `edge: RawSheetEdge.start` puts
+  it back.
 
 ### Fixed
 

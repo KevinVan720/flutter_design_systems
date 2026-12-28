@@ -491,6 +491,8 @@ class _ModalPanel extends StatelessWidget {
 /// fling puts it away, and a [ComicBottomSheet] inside hands its scroll over to that drag. Escape, back and a press on
 /// the screen close it, and focus returns to what opened it.
 ///
+/// In a window [dialogFrom] wide it stands in the middle, as a dialog; null keeps it at the foot there too.
+///
 /// It opens on the root navigator unless [useRootNavigator] is false. Under `ComicHost`, whose toaster knows the shell's
 /// bar, a sheet over `ComicAppShell` stands on the tab bar and covers a page's footer (ui_core's rule). An app that
 /// mounts `ComicTheme` alone has no such toaster: its sheets stand on the screen's foot, over the bar, so mount
@@ -505,11 +507,13 @@ Future<T?> showComicBottomSheet<T>(
   bool barrierDismissible = true,
   bool useRootNavigator = true,
   String? closeLabel,
+  double? dialogFrom = 600,
 }) {
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
   final carry = comicCarryTo(context, navigator);
   return navigator.push<T>(
     ComicBottomSheetRoute<T>(
+      dialogFrom: dialogFrom,
       screenColor: ComicTheme.of(context).colors.scrim,
       barrierDismissible: barrierDismissible,
       barrierLabel:
@@ -595,8 +599,9 @@ class _Pop extends StatelessWidget {
         );
 }
 
-/// A sheet that slides up over a [ComicScreenScrim].
-/// The sheet is centred and at most 640 logical pixels wide.
+/// A sheet that slides up over a [ComicScreenScrim], at most 640 logical pixels
+/// wide. In a window [dialogFrom] wide (600 unless said) it stands in the middle,
+/// as a dialog; null keeps it at the foot there too.
 class ComicBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
   /// Creates a [ComicBottomSheetRoute] whose panel [builder] builds.
   ComicBottomSheetRoute({
@@ -605,6 +610,7 @@ class ComicBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
     super.barrierDismissible,
     super.barrierLabel,
     super.settings,
+    super.dialogFrom = 600,
   }) : super(
          useSafeArea: true,
          motion: const RawMotion.spring(dampingRatio: .75, stiffness: 600),

@@ -444,8 +444,10 @@ void main() {
       await tester.pumpAndSettle();
       final panel = tester.getRect(find.byType(PixelSheet));
       expect(panel.width, lessThan(1600));
-      expect(panel.center.dx, closeTo(800, 1));
-      expect(panel.bottom, 900);
+      expect(
+        panel.center,
+        offsetMoreOrLessEquals(const Offset(800, 450), epsilon: 1),
+      );
       await tester.tapAt(Offset(panel.left / 2, 880));
       await tester.pumpAndSettle();
       expect(find.byType(PixelSheet), findsNothing);

@@ -322,10 +322,31 @@ class OneBottomRoute<T> extends RawBottomSheetRoute<T> with OneRouteFade<T> {
     required super.builder,
     super.snapSizes,
     super.useSafeArea,
+    super.dialogFrom,
     super.barrierDismissible,
     super.barrierColor,
     super.semanticLabel,
   }) : super(motion: OneMotion.sheet);
+
+  // At the foot it doesn't fade, and is built as if it did: what is typed in it
+  // stays when it goes to the middle of a window that grows.
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final built = super.buildTransitions(
+      context,
+      animation,
+      secondaryAnimation,
+      child,
+    );
+    return built is OneFading
+        ? built
+        : OneFading(opacity: kAlwaysCompleteAnimation, child: built);
+  }
 
   @override
   Widget buildPage(

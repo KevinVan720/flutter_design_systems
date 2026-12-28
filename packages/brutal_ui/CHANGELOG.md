@@ -1,9 +1,17 @@
-## 5.6.1
+## 5.7.0
+
+### Changed
+
+- In a window from 600 wide a sheet and an action sheet stand in the middle, as a dialog does. They stood at the foot,
+  far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on `showBrutalSheet`,
+  `showBrutalActionSheet` and `BrutalSheetPage` sets the width; null keeps them at the foot of every window.
 
 ### Fixed
 
 - A screen reader hears the number of a `BrutalStepper` once, with its name. It heard it twice, and in a browser a
   number typed into an emptied one was lost.
+- `BrutalSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
+  fill stopped half-way under the knob.
 
 ## 5.6.0
 

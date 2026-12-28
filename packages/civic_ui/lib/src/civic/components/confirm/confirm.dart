@@ -2,6 +2,8 @@
 /// button held until it has filled.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -185,6 +187,11 @@ class CivicSlideToConfirm extends StatelessWidget {
                   ),
                 ),
               );
+              // What is filled goes round the knob, to its far side; it grows
+              // from the start as the knob leaves it.
+              final reach = settled
+                  ? box.maxWidth
+                  : at + height * math.min(1, details.progress / .08);
               return Stack(
                 alignment: Alignment.center,
                 children: [
@@ -203,11 +210,7 @@ class CivicSlideToConfirm extends StatelessWidget {
                           textDirection: direction,
                         ),
                         child: ClipRect(
-                          // Confirmed, it takes the edge at the end too.
-                          clipper: _Upto(
-                            settled ? box.maxWidth : at + height / 2,
-                            direction,
-                          ),
+                          clipper: _Upto(reach, direction),
                           // The same words on the run, where it has come.
                           child: ColoredBox(
                             color: run.fill,

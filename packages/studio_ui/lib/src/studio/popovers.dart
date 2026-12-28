@@ -541,8 +541,8 @@ class StudioSheetAction<T> {
 
 /// Asks which of a few actions to take: a sheet up from the bottom with
 /// [title] (and [message]), the [actions] as a column of full-width keys,
-/// and a cancel key apart under them. Gives the chosen action's value, or
-/// null.
+/// and a cancel key apart under them. In a window [dialogFrom] wide it stands in
+/// the middle. Gives the chosen action's value, or null.
 ///
 /// ```dart
 /// showStudioActionSheet<String>(context: context, title: 'This take', actions: const [StudioSheetAction(label: Text('Keep'), value: 'keep'), StudioSheetAction(label: Text('Discard'), value: 'discard', isDestructiveAction: true)])
@@ -553,8 +553,10 @@ Future<T?> showStudioActionSheet<T>({
   required List<StudioSheetAction<T>> actions,
   String? message,
   String cancelLabel = 'Cancel',
+  double? dialogFrom = 600,
 }) => showStudioBottomSheet<T>(
   context: context,
+  dialogFrom: dialogFrom,
   title: title,
   builder: (context) {
     final theme = StudioTheme.of(context);

@@ -13,6 +13,7 @@ void main() {
         debugShowCheckedModeBanner: false,
         home: child,
       ),
+      slideKnobLikeTrack: true,
       slideToConfirm: (label, onConfirm) =>
           Fluent2SlideToConfirm(label: label, onConfirm: onConfirm),
       holdToConfirm: (label, onConfirm) =>

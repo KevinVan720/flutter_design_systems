@@ -1,7 +1,7 @@
 /// Brutal's overlays: [BrutalDialog] and [showBrutalDialog], a square panel
 /// on the hard shadow whose actions are cells across its foot;
-/// [showBrutalSheet], a [BrutalSheet] from the bottom edge under a heavy
-/// rule, and [BrutalSheetPage], a router's page
+/// [showBrutalSheet], a [BrutalSheet] in the middle of a wide window and from
+/// a phone's bottom edge under a heavy rule, and [BrutalSheetPage], a router's page
 /// raised as one; and [BrutalToaster] with [showBrutalToast], a text-coloured block
 /// that says what just happened.
 library;
@@ -465,12 +465,13 @@ class _ArriveState extends State<_Arrive> {
 
 /// Raises [builder]'s sheet (a [BrutalSheet]: a heavy rule over it, a header
 /// row of its title and a square close cell on a shared rule, a footer, a
-/// body of slivers) from the bottom edge. On a phone it spans the screen;
-/// wider, it stands 560 px wide, framed. It runs on ui_core's
-/// [RawBottomSheetRoute]: it rises on a spring, a drag moves it with the
-/// finger, and let go low enough or flung down it closes. Tapping the scrim
-/// closes it when [barrierDismissible]; Escape and Back always do. It rises
-/// clear of the keyboard, and the focus goes back to what raised it.
+/// body of slivers). On a phone it spans the screen and rises from the bottom
+/// edge on a spring: a drag moves it with the finger, and let go low enough or
+/// flung down it closes. In a window [dialogFrom] wide it stands framed in the
+/// middle, 560 px wide, as a dialog; null keeps it at the foot there too. It
+/// runs on ui_core's [RawBottomSheetRoute]: tapping the scrim closes it when
+/// [barrierDismissible]; Escape and Back always do. It stands clear of the
+/// keyboard, and the focus goes back to what raised it.
 ///
 /// ```dart
 /// showBrutalSheet<void>(context: context, builder: (context) => BrutalSheet(title: Text('Filter'), onClose: () => Navigator.pop(context), footer: [BrutalButton.filled(onPressed: apply, child: const Text('Show 12'))], child: const Text('Tonight')))
@@ -479,6 +480,7 @@ Future<T?> showBrutalSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool barrierDismissible = true,
+  double? dialogFrom = 600,
 }) {
   final theme = BrutalTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
@@ -488,6 +490,7 @@ Future<T?> showBrutalSheet<T>({
       theme: theme,
       barrierLabel: words.modalBarrierDismissLabel,
       barrierDismissible: barrierDismissible,
+      dialogFrom: dialogFrom,
       builder: (context) => Align(
         alignment: Alignment.bottomCenter,
         heightFactor: 1,
@@ -504,11 +507,13 @@ RawBottomSheetRoute<T> _sheetRoute<T>({
   required BrutalThemeData theme,
   required String barrierLabel,
   required WidgetBuilder builder,
+  required double? dialogFrom,
   bool barrierDismissible = true,
   RouteSettings? settings,
 }) => RawBottomSheetRoute<T>(
   // Clear of a phone's status bar.
   useSafeArea: true,
+  dialogFrom: dialogFrom,
   motion: RawMotion.spring(
     dampingRatio: theme.motion.overlaySpring.dampingRatio,
     stiffness: theme.motion.overlaySpring.stiffness,
@@ -541,9 +546,9 @@ class _SheetScroll extends InheritedWidget {
 }
 
 /// The router's page for a sheet raised over the shell: from a phone's
-/// foot, its width under a heavy rule; from 600 px a framed panel 560 px
-/// wide on the hard shadow, laid out as on a phone. It stands 90% of the
-/// screen tall, or as tall as its content when [drawer]; [fullScreen]
+/// foot, its width under a heavy rule; in the middle of a window [dialogFrom]
+/// wide a framed panel 560 px wide on the hard shadow, laid out as on a phone.
+/// It stands 90% of the screen tall, or as tall as its content when [drawer]; [fullScreen]
 /// raises a whole page instead. Its screen reads the route as a sheet
 /// ([RawRoutePresentation.sheet]), so the bar's way out is a close. Tapping
 /// the scrim, Escape or a drag down closes it (ui_core's
@@ -559,6 +564,7 @@ class BrutalSheetPage<T> extends Page<T> {
     required this.child,
     this.drawer = false,
     this.fullScreen = false,
+    this.dialogFrom = 600,
     super.key,
     super.name,
     super.arguments,
@@ -574,6 +580,10 @@ class BrutalSheetPage<T> extends Page<T> {
 
   /// Whether it is raised as a whole page rather than a sheet.
   final bool fullScreen;
+
+  /// The window's width from which it stands in the middle as a dialog; null: it
+  /// stands at the foot of every window.
+  final double? dialogFrom;
 
   @override
   Route<T> createRoute(BuildContext context) {
@@ -611,6 +621,7 @@ class BrutalSheetPage<T> extends Page<T> {
     return _sheetRoute<T>(
       theme: theme,
       settings: this,
+      dialogFrom: dialogFrom,
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
       builder: (context) => scoped(
@@ -666,12 +677,18 @@ class _SheetFrame extends StatelessWidget {
       child: child,
     );
     final sized = ConstrainedBox(
+      // The page goes from one face to the other as the window changes.
+      key: GlobalObjectKey(context),
       constraints: BoxConstraints(maxWidth: width, maxHeight: tall),
       child: SizedBox(height: drawer ? null : tall, child: screen),
     );
     return Padding(
       padding: EdgeInsets.only(
-        bottom: media.viewInsets.bottom + (framed ? BrutalSpacing.large : 0),
+        bottom:
+            media.viewInsets.bottom +
+            (framed && !RawBottomSheetRoute.isDialogOf(context)
+                ? BrutalSpacing.large
+                : 0),
       ),
       child: framed
           ? BrutalSurface(decoration: face, child: sized)
@@ -776,6 +793,11 @@ class BrutalSheet extends StatelessWidget {
     final padding =
         layered.padding(direction) ?? const EdgeInsets.all(BrutalSpacing.large);
     final controller = this.controller ?? _SheetScroll.maybeOf(context);
+    // Framed at the window's foot it keeps clear of it.
+    final afoot =
+        framed &&
+        controller != null &&
+        !RawBottomSheetRoute.isDialogOf(context);
     final body = DefaultTextStyle.merge(
       style: theme.textTheme.body.copyWith(color: face.foreground),
       child: slivers == null
@@ -862,6 +884,8 @@ class BrutalSheet extends StatelessWidget {
             ],
           );
     final panel = LayoutBuilder(
+      // What is in it goes from one face to the other as the window changes.
+      key: GlobalObjectKey(context),
       builder: (context, constraints) => RawScrollingBody(
         // Given a height, the body takes what the head and foot leave.
         expand: constraints.minHeight > 0,
@@ -912,7 +936,7 @@ class BrutalSheet extends StatelessWidget {
           ),
         ),
         child: Padding(
-          padding: EdgeInsets.only(bottom: framed ? BrutalSpacing.large : 0),
+          padding: EdgeInsets.only(bottom: afoot ? BrutalSpacing.large : 0),
           child: framed
               ? BrutalSurface(decoration: face, child: panel)
               // The heavy rule is its top edge, so a height it is given

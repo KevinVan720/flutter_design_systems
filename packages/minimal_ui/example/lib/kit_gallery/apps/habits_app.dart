@@ -104,11 +104,8 @@ void _newHabit(BuildContext context, KitHabits habits) {
       onAction: undo,
     ),
   );
-  final width = MediaQuery.sizeOf(context).width;
   Navigator.of(context, rootNavigator: true).push(
-    MinimalBottomSheet.centresAt(width)
-        ? MinimalBottomSheet.centredRoute<void>(context: context, builder: page)
-        : MinimalBottomSheet.pageRoute<void>(context: context, builder: page),
+    MinimalBottomSheet.pageRoute<void>(context: context, builder: page),
   );
 }
 

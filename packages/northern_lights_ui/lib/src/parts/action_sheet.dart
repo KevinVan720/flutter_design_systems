@@ -92,7 +92,8 @@ class AuroraActionSheet extends StatelessWidget {
       top: false,
       minimum: AuroraSheetPlace.isOnBar(context)
           ? const EdgeInsets.symmetric(horizontal: 14)
-          : const EdgeInsets.all(12),
+          // Round a dialog the route leaves the room.
+          : EdgeInsets.all(RawBottomSheetRoute.isDialogOf(context) ? 0 : 12),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: Column(
@@ -238,8 +239,9 @@ class _Row extends StatelessWidget {
   );
 }
 
-/// Shows an [AuroraActionSheet] of [actions] at the window's foot. The one
-/// chosen is done once the sheet has closed.
+/// Shows an [AuroraActionSheet] of [actions] at the window's foot, and in the
+/// middle of one [dialogFrom] wide. The one chosen is done once the sheet has
+/// closed.
 ///
 /// ```dart
 /// showAuroraActionSheet(
@@ -264,6 +266,7 @@ Future<void> showAuroraActionSheet({
   Widget? message,
   Widget? cancelLabel,
   String? semanticLabel,
+  double? dialogFrom = 600,
   AuroraStyle? style,
 }) async {
   final theme = AuroraTheme.of(context);
@@ -272,6 +275,7 @@ Future<void> showAuroraActionSheet({
         RawBottomSheetRoute<AuroraSheetAction>(
           // Clear of a phone's status bar.
           useSafeArea: true,
+          dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           builder: (context, details) => AuroraTheme(

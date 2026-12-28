@@ -299,11 +299,13 @@ Future<T?> showClayDialog<T>({
 }
 
 /// Shows a Clay sheet: a slab of clay floating up from the foot of the screen
-/// (edge to edge on a phone, its top corners at the extra-large step; a
-/// floating card from 600 px), a grip pressed into its top, its [title] and a
-/// close ball, [builder]'s content under them and [footerBuilder]'s keys at its
-/// foot. A drag down or a tap beside it closes it; Escape and Android's back do
-/// too.
+/// (edge to edge on a phone, its top corners at the extra-large step), a grip
+/// pressed into its top, its [title] and a close ball, [builder]'s content under
+/// them and [footerBuilder]'s keys at its foot. A drag down or a tap beside it
+/// closes it; Escape and Android's back do too.
+///
+/// In a window [dialogFrom] wide it stands in the middle, as a dialog, with no
+/// grip; null keeps it at the foot there too, as a floating card.
 ///
 /// [style] is this sheet's own, over [ClayThemeData.sheetStyle]: `fill` the
 /// slab.
@@ -319,11 +321,13 @@ Future<T?> showClayBottomSheet<T>({
   String? title,
   WidgetBuilder? footerBuilder,
   ClayStyle? style,
+  double? dialogFrom = 600,
 }) {
   final theme = ClayTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     _SheetRoute<T>(
+      dialogFrom: dialogFrom,
       spring: ClayTheme.of(context).motion.panelSpring,
       barrierLabel: words.modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim),
@@ -354,6 +358,7 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> {
     required super.barrierBuilder,
     super.semanticLabel,
     super.snapSizes,
+    required super.dialogFrom,
     required ({double dampingRatio, double stiffness}) spring,
   }) : super(
          motion: RawMotion.spring(
@@ -386,23 +391,28 @@ class _TapBeside extends StatelessWidget {
   final double above;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    excludeFromSemantics: true,
-    onTap: close,
-    child: Align(
-      alignment: Alignment.bottomCenter,
-      child: Padding(
-        padding: EdgeInsets.only(top: above),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTap: () {},
-          child: child,
+  Widget build(BuildContext context) {
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: close,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        // The route sets a dialog in the middle by its own height.
+        heightFactor: dialog ? 1 : null,
+        child: Padding(
+          padding: EdgeInsets.only(top: dialog ? 0 : above),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: () {},
+            child: child,
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _Sheet extends StatelessWidget {
@@ -427,6 +437,7 @@ class _Sheet extends StatelessWidget {
     final layered = RawStyleOf([style, theme.sheetStyle], const {});
     final size = MediaQuery.sizeOf(context);
     final pad = MediaQuery.paddingOf(context);
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
     final framed = size.width >= 600;
     final side = framed
         ? ClaySpacing.large
@@ -440,22 +451,25 @@ class _Sheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // The grip: a short groove pressed into the slab's top.
-          Padding(
-            padding: const EdgeInsets.only(
-              top: ClaySpacing.small + 2,
-              bottom: ClaySpacing.tight,
-            ),
-            child: Center(
-              child: SizedBox(
-                width: 44,
-                height: 6,
-                child: ClaySurface(
-                  decoration: ClaySurfaceDecoration.well(c, radius: 3),
+          if (dialog)
+            const SizedBox(height: ClaySpacing.small)
+          else
+            // The grip: a short groove pressed into the slab's top.
+            Padding(
+              padding: const EdgeInsets.only(
+                top: ClaySpacing.small + 2,
+                bottom: ClaySpacing.tight,
+              ),
+              child: Center(
+                child: SizedBox(
+                  width: 44,
+                  height: 6,
+                  child: ClaySurface(
+                    decoration: ClaySurfaceDecoration.well(c, radius: 3),
+                  ),
                 ),
               ),
             ),
-          ),
           SizedBox(
             height: 56,
             child: Row(
@@ -527,12 +541,10 @@ class _Sheet extends StatelessWidget {
         color: layered.backgroundColor,
         radius: radius,
       ),
-      child: framed
-          ? panel
-          : Padding(
-              padding: EdgeInsets.only(bottom: radius),
-              child: panel,
-            ),
+      child: Padding(
+        padding: EdgeInsets.only(bottom: framed ? 0 : radius),
+        child: panel,
+      ),
     );
     return ConstrainedBox(
       constraints: BoxConstraints(
@@ -540,20 +552,24 @@ class _Sheet extends StatelessWidget {
         maxHeight: size.height * 0.88,
       ),
       child: Padding(
-        padding: EdgeInsets.only(
-          bottom: framed ? ClaySpacing.large : 0,
-          left: framed ? ClaySpacing.large : 0,
-          right: framed ? ClaySpacing.large : 0,
+        // Framed at the window's foot it keeps clear of its edges; round a
+        // dialog the route leaves the room.
+        padding: framed && !dialog
+            ? const EdgeInsets.fromLTRB(
+                ClaySpacing.large,
+                0,
+                ClaySpacing.large,
+                ClaySpacing.large,
+              )
+            : EdgeInsets.zero,
+        child: ClipRect(
+          clipper: const _ClipBelow(),
+          clipBehavior: framed ? Clip.none : Clip.hardEdge,
+          child: Transform.translate(
+            offset: Offset(0, framed ? 0 : radius),
+            child: sheet,
+          ),
         ),
-        child: framed
-            ? sheet
-            : ClipRect(
-                clipper: const _ClipBelow(),
-                child: Transform.translate(
-                  offset: Offset(0, radius),
-                  child: sheet,
-                ),
-              ),
       ),
     );
   }
@@ -561,9 +577,10 @@ class _Sheet extends StatelessWidget {
 
 /// The router's page for a route raised as a sheet: its screen on a slab
 /// of clay floated up from the foot of the screen, a grip pressed into its
-/// top, edge to edge on a phone and a floating card, 560 wide, from 600. It
-/// stands at most 88% of the screen tall, or as tall as its content when
-/// [drawer]; [fullScreen] raises a whole page instead. Its screen reads the
+/// top, edge to edge on a phone; in the middle of a window [dialogFrom] wide a
+/// floating card, 560 wide, with no grip. It stands at most 88% of the screen
+/// tall, or as tall as its content when [drawer]; [fullScreen] raises a whole
+/// page instead. Its screen reads the
 /// route as a sheet ([RawRoutePresentation.sheet]), so the bar's way out is a
 /// close. A tap beside it, a drag down, Escape or Back closes it. A
 /// go_router route's `pageBuilder` returns it with the route's
@@ -578,6 +595,7 @@ class ClaySheetPage<T> extends Page<T> {
     required this.child,
     this.drawer = false,
     this.fullScreen = false,
+    this.dialogFrom = 600,
     super.key,
     super.name,
     super.arguments,
@@ -593,6 +611,10 @@ class ClaySheetPage<T> extends Page<T> {
 
   /// Whether it is raised as a whole page rather than a sheet.
   final bool fullScreen;
+
+  /// The window's width from which it stands in the middle as a dialog; null: it
+  /// stands at the foot of every window.
+  final double? dialogFrom;
 
   @override
   Route<T> createRoute(BuildContext context) {
@@ -638,6 +660,7 @@ class ClaySheetPage<T> extends Page<T> {
           .modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim),
       snapSizes: drawer ? null : const [0.88],
+      dialogFrom: dialogFrom,
       builder: (context, details) => scoped(
         _TapBeside(
           close: details.close,
@@ -666,7 +689,8 @@ class _PageSheet extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final size = MediaQuery.sizeOf(context);
-    final framed = size.width >= ClayMetrics.railBreakpoint;
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
+    final framed = dialog || size.width >= ClayMetrics.railBreakpoint;
     final radius = theme.shapeScheme.corners.extraLarge;
     final panel = Column(
       mainAxisSize: drawer ? MainAxisSize.min : MainAxisSize.max,
@@ -675,21 +699,22 @@ class _PageSheet extends StatelessWidget {
         // The grip: a short groove pressed into the slab's top. The whole
         // slab drags (the route's); the screen's bar closes it for keys and
         // screen readers.
-        Padding(
-          padding: const EdgeInsets.only(
-            top: ClaySpacing.small,
-            bottom: ClaySpacing.tight,
-          ),
-          child: Center(
-            child: SizedBox(
-              width: 44,
-              height: 6,
-              child: ClaySurface(
-                decoration: ClaySurfaceDecoration.well(c, radius: 3),
+        if (!dialog)
+          Padding(
+            padding: const EdgeInsets.only(
+              top: ClaySpacing.small,
+              bottom: ClaySpacing.tight,
+            ),
+            child: Center(
+              child: SizedBox(
+                width: 44,
+                height: 6,
+                child: ClaySurface(
+                  decoration: ClaySurfaceDecoration.well(c, radius: 3),
+                ),
               ),
             ),
           ),
-        ),
         if (drawer) Flexible(child: child) else Expanded(child: child),
       ],
     );
@@ -701,12 +726,10 @@ class _PageSheet extends StatelessWidget {
         color: RawStyleOf([theme.sheetStyle], const {}).backgroundColor,
         radius: radius,
       ),
-      child: framed
-          ? panel
-          : Padding(
-              padding: EdgeInsets.only(bottom: radius),
-              child: panel,
-            ),
+      child: Padding(
+        padding: EdgeInsets.only(bottom: framed ? 0 : radius),
+        child: panel,
+      ),
     );
     return ConstrainedBox(
       constraints: BoxConstraints(
@@ -714,20 +737,24 @@ class _PageSheet extends StatelessWidget {
         maxHeight: size.height * 0.88,
       ),
       child: Padding(
-        padding: EdgeInsets.only(
-          bottom: framed ? ClaySpacing.large : 0,
-          left: framed ? ClaySpacing.large : 0,
-          right: framed ? ClaySpacing.large : 0,
+        // Framed at the window's foot it keeps clear of its edges; round a
+        // dialog the route leaves the room.
+        padding: framed && !dialog
+            ? const EdgeInsets.fromLTRB(
+                ClaySpacing.large,
+                0,
+                ClaySpacing.large,
+                ClaySpacing.large,
+              )
+            : EdgeInsets.zero,
+        child: ClipRect(
+          clipper: const _ClipBelow(),
+          clipBehavior: framed ? Clip.none : Clip.hardEdge,
+          child: Transform.translate(
+            offset: Offset(0, framed ? 0 : radius),
+            child: sheet,
+          ),
         ),
-        child: framed
-            ? sheet
-            : ClipRect(
-                clipper: const _ClipBelow(),
-                child: Transform.translate(
-                  offset: Offset(0, radius),
-                  child: sheet,
-                ),
-              ),
       ),
     );
   }
@@ -939,9 +966,9 @@ class ClaySheetAction<T> {
 }
 
 /// Shows a Clay action sheet: a slab floating up from the foot of the
-/// screen with its [title], [message] and a key per action, and a second
-/// slab under it holding Cancel. Gives back the chosen action's value, or
-/// null.
+/// screen, or in the middle of a window [dialogFrom] wide, with its [title],
+/// [message] and a key per action, and a second slab under it holding Cancel.
+/// Gives back the chosen action's value, or null.
 ///
 /// ```dart
 /// showClayActionSheet<String>(context: context, title: 'Drink water', actions: const [ClaySheetAction(label: Text('Pause'), value: 'pause'), ClaySheetAction(label: Text('Delete'), value: 'delete', isDestructiveAction: true)])
@@ -952,11 +979,13 @@ Future<T?> showClayActionSheet<T>({
   String? title,
   String? message,
   String? cancelLabel,
+  double? dialogFrom = 600,
 }) {
   final theme = ClayTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     _SheetRoute<T>(
+      dialogFrom: dialogFrom,
       spring: ClayTheme.of(context).motion.panelSpring,
       barrierLabel: words.modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim),
@@ -1012,12 +1041,15 @@ class _ActionSheet<T> extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            ClaySpacing.small,
-            0,
-            ClaySpacing.small,
-            ClaySpacing.small + pad.bottom,
-          ),
+          // Room at the window's foot; round a dialog the route leaves it.
+          padding: RawBottomSheetRoute.isDialogOf(context)
+              ? EdgeInsets.zero
+              : EdgeInsets.fromLTRB(
+                  ClaySpacing.small,
+                  0,
+                  ClaySpacing.small,
+                  ClaySpacing.small + pad.bottom,
+                ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

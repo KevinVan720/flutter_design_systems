@@ -24,8 +24,11 @@ Color _scrim(CivicThemeData t) => t.isDark
 /// page's surface on a hairline and the soft shadow, its top corners rounded
 /// as a card's, a grabber over its [title] and a Close button at the
 /// title's end, the content under them scrolling, [actions] at its foot
-/// over a hairline. From 600 wide it stands on the reading measure,
-/// centred. ui_core's [RawBottomSheetRoute], Civic's painting.
+/// over a hairline. ui_core's [RawBottomSheetRoute], Civic's painting.
+///
+/// In a window [dialogFrom] wide it stands in the middle on the reading measure,
+/// as a dialog, all its corners rounded and no grabber; null keeps it at the
+/// foot there too.
 ///
 /// It rises on Civic's panel spring (under Reduce Motion it fades) and
 /// rides above the on-screen keyboard. A drag on the grabber or the title
@@ -67,10 +70,12 @@ Future<T?> showCivicBottomSheet<T>({
   bool useRootNavigator = true,
   String? semanticLabel,
   CivicStyle? style,
+  double? dialogFrom = 600,
 }) {
   final t = CivicTheme.of(context);
   return Navigator.of(context, rootNavigator: useRootNavigator).push(
     RawBottomSheetRoute<T>(
+      dialogFrom: dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: civicSpringOf(context.civicTheme.motion.panel)
             .dampingRatio,
@@ -219,7 +224,8 @@ class CivicActionSheetAction<T> {
 }
 
 /// Raises a bottom sheet of worded [actions] for one thing (an
-/// application, a document), with a [title] and a [message] over them and
+/// application, a document), in the middle of a window [dialogFrom] wide, with a
+/// [title] and a [message] over them and
 /// Cancel apart at the foot ([cancelLabel]; the localized Cancel by
 /// default); completes with the value chosen, or null on Cancel, Escape,
 /// Android's back or the scrim. The actions are rows: a pointer greys one,
@@ -250,8 +256,10 @@ Future<T?> showCivicActionSheet<T>({
   String? cancelLabel,
   bool useRootNavigator = true,
   CivicStyle? style,
+  double? dialogFrom = 600,
 }) => showCivicBottomSheet<T>(
   context: context,
+  dialogFrom: dialogFrom,
   title: title,
   showClose: false,
   useRootNavigator: useRootNavigator,
@@ -477,15 +485,20 @@ class _BottomPanel extends StatelessWidget {
     final so = RawStyleOf([style, t.sheetStyle], const {});
     final margin = _margin(context);
     final bottom = MediaQuery.paddingOf(context).bottom;
-    // Its top corners a card's; its foot stands on the screen's edge.
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
+    // Its top corners a card's; its foot stands on the screen's edge, and a
+    // dialog's is round as its top.
+    final foot = dialog ? RawCorner.medium : RawCorner.none;
     final shape = civicShapeOf(
       t,
       so,
-      const RawCorners.only(
+      RawCorners.only(
         topStart: RawCorner.medium,
         topEnd: RawCorner.medium,
+        bottomStart: foot,
+        bottomEnd: foot,
       ),
-      bottom: false,
+      bottom: dialog,
     );
     final face = so.backgroundColor ?? t.background;
     final sheet = DecoratedBox(
@@ -500,13 +513,14 @@ class _BottomPanel extends StatelessWidget {
         shape: shape,
         child: RawScrollingBody(
           controller: scrollController,
-          expand: fills,
+          // A dialog is as tall as what it holds.
+          expand: fills && !dialog,
           minChildHeight: civicFieldRoom(context),
           top: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (grabber)
+              if (grabber && !dialog)
                 const Center(child: _Grabber())
               else
                 const SizedBox(height: CivicSpacing.s16),
@@ -539,6 +553,8 @@ class _BottomPanel extends StatelessWidget {
     );
     return Align(
       alignment: Alignment.bottomCenter,
+      // As tall as the sheet: a press over it is a press on the scrim.
+      heightFactor: 1,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: context.civicTheme.measure),
         child: sheet,

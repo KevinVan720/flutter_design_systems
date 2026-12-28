@@ -1,3 +1,16 @@
+## 5.7.0
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
+  They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
+  `showMinimalBottomSheet`, `showMinimalActionSheet`, `MinimalBottomSheet.pageRoute` and `MinimalSheetPage` sets the
+  width; null keeps them at the foot of every window.
+
+### Deprecated
+
+- `MinimalBottomSheet.centresAt` and `MinimalBottomSheet.centredRoute`: `pageRoute` stands in the middle by itself.
+
 ## 5.6.0
 
 ### Added

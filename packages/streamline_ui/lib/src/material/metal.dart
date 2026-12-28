@@ -1195,7 +1195,8 @@ class Metal {
   /// or in its own bezel. A lamp under the slot shows through its glass
   /// from the start edge to the x [litTo] ([fromEnd]: from the end edge,
   /// right to left), or from the x [litFrom] to [litTo] for a range, [lit]
-  /// bright, through [glass] (the accent's when null).
+  /// bright, through [glass] (the accent's when null). [litRound] ends it in the
+  /// slot's own round, about a knob.
   RRect slot(
     Canvas c,
     RRect r,
@@ -1204,12 +1205,16 @@ class Metal {
     double? litFrom,
     double? litTo,
     bool fromEnd = false,
+    bool litRound = false,
     Color? glass,
   }) {
     final inner = seated ? seat(c, r) : bezel(c, r, 2.4, shadow: 0.5);
     c.rrect(inner, Ink(colors.slot));
     if (lit > 0) {
-      final to = (litTo ?? (fromEnd ? inner.left : inner.right)).clamp(
+      final end = litTo ?? (fromEnd ? inner.left : inner.right);
+      // The knob stands as far from the slot's ends as from its sides.
+      final rim = litRound ? inner.left - r.left : 0;
+      final to = (fromEnd ? end + rim : end - rim).clamp(
         inner.left,
         inner.right,
       );
@@ -1219,16 +1224,17 @@ class Metal {
           : fromEnd
           ? Rect.fromLTRB(to, inner.top, inner.right, inner.bottom)
           : Rect.fromLTRB(inner.left, inner.top, to, inner.bottom);
-      c.rect(
-        g,
-        // The accent lit through glass: at least 3:1 on the empty slot.
-        vgrad(g, [
-          withA(lighten(glass ?? colors.litAccent, 0.12), lit),
-          withA(glass ?? colors.litAccent, lit),
-          withA(darken(glass ?? colors.litAccent, 0.05), lit),
-        ]),
-        within: inner,
-      );
+      // The accent lit through glass: at least 3:1 on the empty slot.
+      final light = vgrad(g, [
+        withA(lighten(glass ?? colors.litAccent, 0.12), lit),
+        withA(glass ?? colors.litAccent, lit),
+        withA(darken(glass ?? colors.litAccent, 0.05), lit),
+      ]);
+      if (litRound) {
+        c.rrect(stadium(g), light, within: inner);
+      } else {
+        c.rect(g, light, within: inner);
+      }
     }
     innerShadowAll(c, inner, 2.2, const Color(0x99000000), dy: 1.4);
     return inner;

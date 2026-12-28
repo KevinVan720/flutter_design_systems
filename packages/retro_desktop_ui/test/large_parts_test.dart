@@ -13,6 +13,7 @@ void main() {
         debugShowCheckedModeBanner: false,
         home: child,
       ),
+      slideFillInset: 3,
       slideToConfirm: (label, onConfirm) =>
           RetroDesktopSlideToConfirm(label: label, onConfirm: onConfirm),
       holdToConfirm: (label, onConfirm) =>

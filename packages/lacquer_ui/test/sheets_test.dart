@@ -123,20 +123,23 @@ void main() {
     expect(sheet.top, lessThan(save.top));
   });
 
-  testWidgets('a bottom sheet is the dialog on a desk', (tester) async {
+  testWidgets('a bottom sheet stands in the middle of a desk', (tester) async {
     await _shell(tester, 1440);
     await tester.tap(find.bySemanticsLabel('Move'));
     await tester.pumpAndSettle();
-    expect(find.byType(LacquerSheet), findsNothing);
-    expect(find.byType(LacquerDialog), findsOneWidget);
+    final window = tester.view.physicalSize / tester.view.devicePixelRatio;
+    expect(
+      tester.getCenter(find.byType(LacquerSheet)),
+      offsetMoreOrLessEquals(window.center(Offset.zero), epsilon: 2),
+    );
     expect(find.text('Poetry'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Close'));
     await tester.pumpAndSettle();
-    expect(find.byType(LacquerDialog), findsNothing);
+    expect(find.byType(LacquerSheet), findsNothing);
   });
 
   testWidgets(
-    'on a desk a bottom sheet opened from a narrow pane is the dialog',
+    'on a desk a bottom sheet opened from a narrow pane stands in the middle',
     (tester) async {
       // A page in a desk's pane sees the pane's width; the sheet stands over
       // the whole window, which decides.
@@ -150,7 +153,7 @@ void main() {
           builder: (context, child) => LacquerHost(child: child!),
           home: Builder(
             builder: (context) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(size: const Size(700, 900)),
+              data: MediaQuery.of(context).copyWith(size: const Size(500, 900)),
               child: Builder(
                 builder: (context) => Center(
                   child: LacquerButton(
@@ -170,8 +173,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Move'));
       await tester.pumpAndSettle();
-      expect(find.byType(LacquerDialog), findsOneWidget);
-      expect(find.byType(LacquerSheet), findsNothing);
+      expect(
+        tester.getCenter(find.byType(LacquerSheet)),
+        offsetMoreOrLessEquals(const Offset(720, 450), epsilon: 1),
+      );
     },
   );
 

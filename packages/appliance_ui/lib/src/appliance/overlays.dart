@@ -181,8 +181,8 @@ class _Lid extends StatelessWidget {
   final Color? fill;
   final bool top;
 
-  // The part's style: its corners shape the lid (a sheet's top ones alone,
-  // its foot square on the screen's edge), and its shade follows them.
+  // The part's style: its corners shape the lid (a sheet's top ones alone where
+  // its foot is square on the screen's edge), and its shade follows them.
   final RawStyleOf? look;
 
   @override
@@ -369,7 +369,8 @@ class _AtTheFoot extends StatelessWidget {
 /// A sheet: a lid of smooth plastic risen from the screen's foot, a
 /// moulded grip at its top, its [title] and a close key, its [child], and
 /// [footer] keys at its foot. On a phone it spans the screen; wider, it
-/// stands 560 px wide at the foot's middle.
+/// stands 560 px wide in the middle of the window, all its corners round and
+/// no grip on it.
 ///
 /// Reads [style]'s `fill`, `padding` and `textStyle` (the title), then
 /// [ApplianceThemeData.dialogStyle]'s.
@@ -423,6 +424,7 @@ class ApplianceSheet extends StatelessWidget {
     ], const {});
     final media = MediaQuery.of(context);
     final words = RawWidgetsLocalizations.of(context);
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
     return ConstrainedBox(
       constraints: layered.boxOf(
         BoxConstraints(maxWidth: maxWidth, maxHeight: media.size.height * 0.9),
@@ -431,7 +433,7 @@ class ApplianceSheet extends StatelessWidget {
       child: Semantics(
         explicitChildNodes: true,
         child: _Lid(
-          top: false,
+          top: dialog,
           fill: layered.backgroundColor,
           look: layered,
           child: Padding(
@@ -446,11 +448,14 @@ class ApplianceSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // Room for the grip.
-                      const SizedBox(height: ApplianceSpacing.small + 6),
+                      if (!dialog)
+                        const SizedBox(height: ApplianceSpacing.small + 6),
                       Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
+                        padding: EdgeInsetsDirectional.fromSTEB(
                           ApplianceSpacing.large,
-                          ApplianceSpacing.small,
+                          dialog
+                              ? ApplianceSpacing.regular
+                              : ApplianceSpacing.small,
                           ApplianceSpacing.regular,
                           0,
                         ),
@@ -591,6 +596,9 @@ class ApplianceSheet extends StatelessWidget {
 /// rises clear of the keyboard. A screen reader calls it [semanticLabel]
 /// (null: the text for a bottom sheet).
 ///
+/// In a window [dialogFrom] wide it stands in the middle, as a dialog; null
+/// keeps it at the foot there too.
+///
 /// ```dart
 /// showApplianceSheet<void>(context: context, builder: (context) => ApplianceSheet(title: const Text('Filter'), onClose: () => Navigator.pop(context), child: const Text('In stock only')))
 /// ```
@@ -599,12 +607,14 @@ Future<T?> showApplianceSheet<T>({
   required WidgetBuilder builder,
   bool barrierDismissible = true,
   String? semanticLabel,
+  double? dialogFrom = 600,
 }) {
   final theme = ApplianceTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
       useSafeArea: true,
+      dialogFrom: dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
             .dampingRatio,
@@ -640,8 +650,10 @@ Future<T?> showApplianceBottomSheet<T>({
   Widget? title,
   List<Widget> footer = const [],
   bool barrierDismissible = true,
+  double? dialogFrom = 600,
 }) => showApplianceSheet<T>(
   context: context,
+  dialogFrom: dialogFrom,
   barrierDismissible: barrierDismissible,
   semanticLabel: applianceTextOf(title),
   builder: (context) => ApplianceSheet(
@@ -1222,7 +1234,7 @@ class ApplianceActionSheet extends StatelessWidget {
       child: Semantics(
         explicitChildNodes: true,
         child: _Lid(
-          top: false,
+          top: RawBottomSheetRoute.isDialogOf(context),
           look: look,
           child: RawScrollingBody(
             controller: _SheetScroll.of(context),
@@ -1317,8 +1329,8 @@ class ApplianceActionSheet extends StatelessWidget {
   }
 }
 
-/// Raises an [ApplianceActionSheet] of [actions] from the screen's foot;
-/// a choice closes it and then runs.
+/// Raises an [ApplianceActionSheet] of [actions] from the screen's foot, or in
+/// the middle of a window [dialogFrom] wide; a choice closes it and then runs.
 ///
 /// ```dart
 /// showApplianceActionSheet(context: context, title: const Text('Order 1042'), actions: [ApplianceSheetAction(const Text('Cancel the order'), isDestructiveAction: true, onPressed: () {})])
@@ -1329,8 +1341,10 @@ Future<void> showApplianceActionSheet({
   Widget? title,
   Widget? message,
   String? cancelLabel,
+  double? dialogFrom = 600,
 }) => showApplianceSheet<void>(
   context: context,
+  dialogFrom: dialogFrom,
   semanticLabel: applianceTextOf(title),
   builder: (context) => ApplianceActionSheet(
     title: title,
@@ -1364,10 +1378,10 @@ enum ApplianceSheetSize {
 }
 
 /// The router's page for a sheet, raised on the root navigator over the
-/// app's frame: a lid rising from the screen's foot, 560 px wide at its
-/// middle on a wider screen, as tall as its [size] says: nine tenths of the
-/// screen by default, a drawer a little over half, full screen all of it. The page inside is told it stands as
-/// a sheet, so its bar's way out is a close key
+/// app's frame: a lid rising from the screen's foot, 560 px wide in the middle
+/// of a wider window, as tall as its [size] says: nine tenths of the screen by
+/// default, a drawer a little over half, full screen all of it. The page inside
+/// is told it stands as a sheet, so its bar's way out is a close key
 /// ([ApplianceAppBar.autoLeading]).
 ///
 /// ```dart
@@ -1378,6 +1392,7 @@ class ApplianceSheetPage<T> extends Page<T> {
   const ApplianceSheetPage({
     required this.child,
     this.size = ApplianceSheetSize.standard,
+    this.dialogFrom = 600,
     super.key,
     super.name,
   });
@@ -1388,12 +1403,17 @@ class ApplianceSheetPage<T> extends Page<T> {
   /// How tall it stands.
   final ApplianceSheetSize size;
 
+  /// The window's width from which it stands in the middle as a dialog; null: it
+  /// stands at the foot of every window. A full-screen one always does.
+  final double? dialogFrom;
+
   @override
   Route<T> createRoute(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     return RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
       useSafeArea: true,
+      dialogFrom: size == ApplianceSheetSize.fullScreen ? null : dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
             .dampingRatio,
@@ -1428,6 +1448,8 @@ class ApplianceSheetPage<T> extends Page<T> {
                 child: ClipRRect(
                   borderRadius: size == ApplianceSheetSize.fullScreen
                       ? BorderRadius.zero
+                      : details.isDialog
+                      ? BorderRadius.circular(theme.radiusLid)
                       : BorderRadius.vertical(
                           top: Radius.circular(theme.radiusLid),
                         ),

@@ -1,3 +1,17 @@
+## 5.10.0
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
+  They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
+  `showComicBottomSheet`, `showComicActionSheet` and `ComicBottomSheetRoute` sets the width; null keeps them at the
+  foot of every window.
+
+### Fixed
+
+- `ComicSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
+  fill stopped half-way under the knob.
+
 ## 5.9.0
 
 ### Added

@@ -85,7 +85,10 @@ class OneActionSheet extends StatelessWidget {
     final room = part.padding(const EdgeInsets.symmetric(horizontal: 24));
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.fromLTRB(10, 0, 10, 22),
+      // Round a dialog the route leaves the room.
+      minimum: RawBottomSheetRoute.isDialogOf(context)
+          ? EdgeInsets.zero
+          : const EdgeInsets.fromLTRB(10, 0, 10, 22),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: OneGround(
@@ -181,8 +184,9 @@ class OneActionSheet extends StatelessWidget {
   }
 }
 
-/// Shows an [OneActionSheet] of [actions] at the window's foot. The one
-/// chosen is done once the sheet has closed.
+/// Shows an [OneActionSheet] of [actions] at a phone's foot, and in the middle of
+/// a window [dialogFrom] wide (null: at the foot there too). The one chosen is
+/// done once the sheet has closed.
 ///
 /// ```dart
 /// showOneActionSheet(
@@ -207,6 +211,7 @@ Future<void> showOneActionSheet({
   Widget? message,
   Widget? cancelLabel,
   String? semanticLabel,
+  double? dialogFrom = 600,
   OneStyle? style,
 }) async {
   final theme = OneTheme.of(context);
@@ -214,6 +219,7 @@ Future<void> showOneActionSheet({
       .push<OneSheetAction>(
         OneBottomRoute<OneSheetAction>(
           useSafeArea: true,
+          dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           builder: (context, details) => OneTheme(

@@ -1,4 +1,11 @@
-## 5.7.1
+## 5.8.0
+
+### Changed
+
+- In a window from 600 wide an action sheet stands in the middle. It stood at the foot, 140 beside the middle. On a
+  phone it rises from the foot as before. `dialogFrom` on `showFluent2ActionSheet` sets the width; null keeps it at
+  the foot of every window.
+- What is typed in a bottom sheet stays when the window's width changes past 600.
 
 ### Fixed
 

@@ -184,7 +184,11 @@ class ComicSlideToConfirm extends StatelessWidget {
                     ),
                   ),
                 );
-                final to = settled ? box.maxWidth : at + height / 2;
+                // What is filled goes round the knob, to its far side; it grows
+                // from the start as the knob leaves it.
+                final reach = settled
+                    ? box.maxWidth
+                    : at + height * math.min(1, details.progress / .08);
                 return Stack(
                   alignment: Alignment.center,
                   children: [
@@ -199,12 +203,12 @@ class ComicSlideToConfirm extends StatelessWidget {
                             textDirection: direction,
                           ),
                           child: ClipRect(
-                            clipper: _Upto(to, direction),
+                            clipper: _Upto(reach, direction),
                             child: CustomPaint(
                               painter: _SpeedLines(
                                 behind,
                                 onBehind,
-                                to: to,
+                                knob: at + height / 2,
                                 strength: settled
                                     ? 0
                                     : math.min(1, details.progress * 4),
@@ -704,19 +708,19 @@ double _widthOf(BuildContext context, String words, TextStyle style) {
 }
 
 // What is behind the knob: a flat colour, and the lines a fast thing draws after
-// it, above and below the words, each to a point.
+// it, above and below the words, each from the knob's back to a point.
 class _SpeedLines extends CustomPainter {
   const _SpeedLines(
     this.fill,
     this.ink, {
-    required this.to,
+    required this.knob,
     required this.strength,
     required this.direction,
   });
 
   final Color fill;
   final Color ink;
-  final double to;
+  final double knob;
   final double strength;
   final TextDirection direction;
 
@@ -736,7 +740,10 @@ class _SpeedLines extends CustomPainter {
     double x(double at) => rtl ? size.width - at : at;
     final paint = Paint()..color = ink;
     for (final (down, long, thick) in _lines) {
-      final y = size.height * down, from = math.max(0.0, to - long * strength);
+      final y = size.height * down, off = y - size.height / 2;
+      const round = _disc / 2;
+      final to = knob - math.sqrt(math.max(0, round * round - off * off));
+      final from = math.max(0.0, to - long * strength);
       canvas.drawPath(
         Path()
           ..moveTo(x(from), y)
@@ -752,7 +759,7 @@ class _SpeedLines extends CustomPainter {
   bool shouldRepaint(_SpeedLines old) =>
       old.fill != fill ||
       old.ink != ink ||
-      old.to != to ||
+      old.knob != knob ||
       old.strength != strength ||
       old.direction != direction;
 }

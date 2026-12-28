@@ -133,8 +133,8 @@ Widget _body(
 double _sides(Widget? title) => title == null ? 10 : 24;
 
 /// A sheet at the window's foot, a card clear of its edges: a grip, a title,
-/// what the app puts on it and its buttons, which are words. [showOneBottomSheet]
-/// shows one.
+/// what the app puts on it and its buttons, which are words. In the middle of a
+/// wide window it has no grip. [showOneBottomSheet] shows one.
 ///
 /// What it holds lines up with the title. Without a title, or with rows and
 /// cards that have a face of their own, it stands 10 from the sides; a
@@ -197,7 +197,10 @@ class OneSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Grip(layers: layers),
+              if (RawBottomSheetRoute.isDialogOf(context))
+                const SizedBox(height: 16)
+              else
+                _Grip(layers: layers),
               Flexible(
                 child: _body(
                   context,
@@ -230,6 +233,11 @@ class OneSheet extends StatelessWidget {
 /// Shows what [builder] builds on a [OneSheet] that rises from the
 /// window's foot. A drag moves it between [snapSizes], and down to close it.
 ///
+/// On a large screen a pop-up of One UI's stands free of the foot: in a window
+/// [dialogFrom] wide it is in the middle, as a dialog; null keeps it at the foot
+/// there too. There it has no grip, so it has a button to close beside the title,
+/// unless [showCloseButton] says otherwise.
+///
 /// Its future ends with what `Navigator.pop` is given, or null.
 ///
 /// ```dart
@@ -249,9 +257,10 @@ Future<T?> showOneBottomSheet<T>({
   String? semanticLabel,
   Widget? trailing,
   bool barrierDismissible = true,
-  bool showCloseButton = false,
+  bool? showCloseButton,
   List<double>? snapSizes,
   double maxWidth = 560,
+  double? dialogFrom = 600,
   OneStyle? style,
 }) {
   final theme = OneTheme.of(context);
@@ -259,6 +268,7 @@ Future<T?> showOneBottomSheet<T>({
     OneBottomRoute<T>(
       snapSizes: snapSizes,
       useSafeArea: true,
+      dialogFrom: dialogFrom,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
@@ -271,17 +281,22 @@ Future<T?> showOneBottomSheet<T>({
             constraints: BoxConstraints(maxWidth: maxWidth),
             child: SafeArea(
               top: false,
-              // A low window has no room to spare.
-              minimum: EdgeInsets.fromLTRB(
-                10,
-                0,
-                10,
-                MediaQuery.sizeOf(context).height < 480 ? 10 : 22,
-              ),
+              // A low window has no room to spare; round a dialog the route
+              // leaves it.
+              minimum: details.isDialog
+                  ? EdgeInsets.zero
+                  : EdgeInsets.fromLTRB(
+                      10,
+                      0,
+                      10,
+                      MediaQuery.sizeOf(context).height < 480 ? 10 : 22,
+                    ),
               child: OneSheet(
                 title: title,
                 actions: actions,
-                onClose: showCloseButton ? details.close : null,
+                onClose: showCloseButton ?? details.isDialog
+                    ? details.close
+                    : null,
                 trailing: trailing,
                 scrollController: details.scrollController,
                 style: style,
@@ -295,8 +310,9 @@ Future<T?> showOneBottomSheet<T>({
   );
 }
 
-/// A sheet as tall as the window at one of its sides, for an app's places on a
-/// phone or details beside a page. [showOneSideSheet] shows one.
+/// A sheet as tall as the window at one of its sides: at the end for details
+/// beside a page, at the start for an app's places on a phone. [showOneSideSheet]
+/// shows one.
 ///
 /// What it holds lines up with the title. Without a title, as for an app's
 /// places, it stands 10 from the sides, and [OneStyle.padding] sets it.
@@ -309,7 +325,7 @@ class OneSideSheet extends StatelessWidget {
     this.title,
     this.actions = const [],
     this.onClose,
-    this.edge = RawSheetEdge.start,
+    this.edge = RawSheetEdge.end,
     this.style,
     required this.child,
   });
@@ -398,7 +414,7 @@ Future<T?> showOneSideSheet<T>({
   Widget? title,
   List<Widget> actions = const [],
   String? semanticLabel,
-  RawSheetEdge edge = RawSheetEdge.start,
+  RawSheetEdge edge = RawSheetEdge.end,
   double width = 321,
   Color? barrierColor,
   bool barrierDismissible = true,

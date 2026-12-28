@@ -1,3 +1,11 @@
+## 0.4.0
+
+### Changed
+
+- In a window from 600 wide an action sheet stands in the middle, as HyperOS's dialogs do on a large screen. On a
+  phone it rises from the foot as before. `dialogFrom` on `showHyperActionSheet` sets the width; null keeps it at the
+  foot of every window.
+
 ## 0.3.0
 
 - `namedRanges` on `HyperCalendar.range` and `HyperDateRangePicker`: ranges to choose by their names, "Last 7 days" or
