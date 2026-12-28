@@ -866,16 +866,19 @@ class _LargeBar extends StatelessWidget {
                     style: context
                         .type(13, FontWeight.w600)
                         .copyWith(color: context.quiet),
-                    child: Row(
-                      children: [
-                        // With large text a day stands alone.
-                        if (date == null || !largeText(context))
-                          Flexible(child: Text(facts)),
-                        if (date case final date?)
-                          largeText(context)
-                              ? Flexible(child: Text(date))
-                              : Text('${context.words.dot}$date'),
-                      ],
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        // With large text and on a small phone a day stands
+                        // alone.
+                        final all = [facts, ?date].join(context.words.dot);
+                        final alone =
+                            largeText(context) ||
+                            widthOfAll(context, [
+                                  TextSpan(text: all),
+                                ], DefaultTextStyle.of(context).style) >
+                                box.maxWidth;
+                        return Text(alone ? date ?? facts : all);
+                      },
                     ),
                   ),
                 Semantics(
