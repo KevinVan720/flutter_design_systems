@@ -230,8 +230,22 @@ class _Panel extends StatelessWidget {
   }
 }
 
+/// What a talk is about, for the page of the talk under it.
+class _Beside extends InheritedWidget {
+  const _Beside({required this.side, required super.child});
+
+  final Widget? side;
+
+  static Widget? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Beside>()?.side;
+
+  @override
+  bool updateShouldNotify(_Beside old) => side != old.side;
+}
+
 /// The page of a talk: a card with whose it is, its views and the one that is
-/// open. On a phone the bar and the page itself.
+/// open, and what it is about on a card of its own beside it. On a phone the bar
+/// and the page itself.
 class _TalkPage extends StatelessWidget {
   const _TalkPage({
     required this.mark,
@@ -241,7 +255,6 @@ class _TalkPage extends StatelessWidget {
     required this.act,
     required this.back,
     required this.scroll,
-    this.side,
     required this.body,
   });
 
@@ -251,22 +264,7 @@ class _TalkPage extends StatelessWidget {
   final Widget? views, act;
   final VoidCallback? back;
   final bool scroll;
-
-  /// What it is about, on a card of its own beside it.
-  final Widget? side;
   final Widget body;
-
-  _TalkPage beside(Widget? side) => _TalkPage(
-    mark: mark,
-    title: title,
-    facts: facts,
-    views: views,
-    act: act,
-    back: back,
-    scroll: scroll,
-    side: side,
-    body: body,
-  );
 
   /// The talk in its card, on a wider window.
   Widget card(BuildContext context) {
@@ -369,7 +367,7 @@ class _TalkPage extends StatelessWidget {
               spacing: 24,
               children: [
                 Expanded(child: PagePart(child: card(context))),
-                if (side case final side?)
+                if (_Beside.of(context) case final side?)
                   SizedBox(
                     width: 320,
                     child: PagePart(

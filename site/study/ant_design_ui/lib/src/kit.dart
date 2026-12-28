@@ -55,10 +55,6 @@ class _AntKit extends StudioKit {
   @override
   double get fieldsWidth => 376;
 
-  /// A form begins where the page's name does.
-  @override
-  bool get columnsAtStart => true;
-
   @override
   double get columnGap => 16;
 
@@ -212,12 +208,17 @@ class _AntKit extends StudioKit {
     required Widget Function(Widget body, Widget side) together,
     required Widget body,
     required Widget? side,
-  }) => switch (page(body)) {
-    PageEdges(child: final _TalkPage talk) => PageEdges(
-      child: talk.beside(side),
-    ),
-    final alone when side == null => alone,
-    _ => page(together(body, side)),
+  }) {
+    final alone = page(body);
+    if (_isTalk(alone)) return _Beside(side: side, child: alone);
+    return side == null ? alone : page(together(body, side));
+  }
+
+  static bool _isTalk(Widget? page) => switch (page) {
+    _TalkPage() => true,
+    PageEdges(:final child) => _isTalk(child),
+    TalkRoom(:final child) => _isTalk(child),
+    _ => false,
   };
 
   @override
@@ -1782,11 +1783,13 @@ class _AntKit extends StudioKit {
       );
       return chosen;
     }
+    final atEnd = standsAtEnd(anchor);
     await openAt(
       anchor,
       label: label,
       menu: (context, builder) => AntDropdown(
         semanticLabel: label,
+        alignEnd: atEnd,
         items: [
           for (final choice in choices)
             AntDropdownItem(

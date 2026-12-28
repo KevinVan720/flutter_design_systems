@@ -1,7 +1,7 @@
-import 'package:stint_ant_design/fonts.dart';
 import 'package:stint_ant_design/stint_ant_design.dart';
 
 import '../../stint_core/test/support/pages.dart';
+import 'fonts.dart';
 
 void main() {
   const shadow =
@@ -9,12 +9,15 @@ void main() {
   checkPages(
     app: (launch, repository) =>
         StintAntDesign(launch: launch, repository: repository),
-    loadFonts: loadAntDesignSiteFonts,
+    loadFonts: loadTestFonts,
     sizesUnless: const {
       '" is 34 high beside "': shadow,
       '" of 34': shadow,
       '") and 34 ("': shadow,
-      'marks have their middle at 1024 (':
+      'AntDropdown is ':
+          'the first row of an open menu has the focus and a line round it, the '
+          'others have no ground; each is 32',
+      ' ("Print attendance sheets")':
           "an empty box's thin line is read as a sign, its middle is the ticked"
           " box's",
     },
