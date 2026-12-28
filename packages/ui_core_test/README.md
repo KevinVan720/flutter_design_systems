@@ -133,6 +133,9 @@ with a message, with a rich message and round a button of the same name, and tha
 `package:ui_core_test/toast.dart` tests a toast: `testToast` holds that it is as wide as its words and its action need,
 with no hole between the two, and that long words wrap at the greatest width.
 
+`package:ui_core_test/hint.dart` tests a text field's hint: `testHint` holds that one too long for an empty field stays
+inside it, on one line and on several and in fields that grow, in text of 100 % and 200 %.
+
 `package:ui_core_test/figures.dart` tests the figures a design system writes: `testFigures` draws the parts in Arabic and
 holds that their counts, percentages and page numbers are in the reader's digits, and that a number field and a one-time
 code can be typed in them.
