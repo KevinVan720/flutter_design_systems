@@ -82,7 +82,10 @@ void checkFacesAtEnds(StudioTester studio) {
         ..roomViews['guide'] = RoomView.tasks
         ..openRoom('guide');
       await settle(tester);
-      final face = tester.getRect(find.byType(GiveTo).first);
+      final slot = tester.getRect(find.byType(GiveTo).first);
+      // What hears the press may run past what is drawn.
+      final past = tester.element(find.byType(GiveTo).first).kit.faceInset;
+      final face = slot.topLeft & Size(slot.width - past, slot.height);
       final edge = placeOf(control(starting(w.newTask)).evaluate().last).right;
       final start = tester
           .getRect(find.textContaining(w.openTaskCount(0).substring(2)).first)

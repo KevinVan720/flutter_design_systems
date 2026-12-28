@@ -826,8 +826,15 @@ class _CarbonKit extends StudioKit {
     // Only a phone's button is as wide as its page.
     final whole = wide && context.isPhone, words = Text(label);
     // Carbon keeps 64 free after the words of a key that has room; two that
-    // share a line have less.
-    final style = whole || icon != null ? null : _close;
+    // share a line have less. On a phone what one may ask stands in a row that is
+    // pulled sideways, each on one line.
+    final style = whole || icon != null
+        ? small && context.isPhone
+              ? const CarbonStyle(
+                  maximumSize: WidgetStatePropertyAll(Size.infinite),
+                )
+              : null
+        : _close;
     // What begins something is the first action of its page.
     final begins =
         act == StudioAct.plain &&

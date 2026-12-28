@@ -78,6 +78,13 @@ class _ProjectTableState extends State<_ProjectTable> {
     return LayoutBuilder(
       builder: (context, box) {
         final wide = _Cells.fit(context, box.maxWidth - 32);
+        // As much for the hours in every row as the longest take, for the bars to
+        // end on one line.
+        final hours = plans.fold(152.0, (most, plan) {
+          final used = w.usedOfBudget(c.minutesOn(plan.project), plan.budget);
+          final width = textWidth(context, used, context.type.bodyCompact01);
+          return math.max(most, width.ceilToDouble());
+        });
         Widget group(String title, Iterable<ProjectPlan> plans) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -89,6 +96,7 @@ class _ProjectTableState extends State<_ProjectTable> {
                   plan,
                   isOpen: plan.project == widget.open,
                   wide: wide,
+                  hours: hours,
                 ),
             ]),
           ],
@@ -125,10 +133,18 @@ class _ProjectTableState extends State<_ProjectTable> {
 /// A project: a row of the table, or its name over the rest where there is no
 /// room for columns.
 class _ProjectRow extends StatelessWidget {
-  const _ProjectRow(this.plan, {required this.isOpen, required this.wide});
+  const _ProjectRow(
+    this.plan, {
+    required this.isOpen,
+    required this.wide,
+    required this.hours,
+  });
 
   final ProjectPlan plan;
   final bool isOpen, wide;
+
+  /// How wide its hours stand at the end of the table.
+  final double hours;
 
   static const shares = [5, 3, 2, 6];
 
@@ -154,7 +170,7 @@ class _ProjectRow extends StatelessWidget {
           ExcludeSemantics(child: kit.badge(needs, w.waitingForYou(needs))),
       ],
     );
-    final hours = w.usedOfBudget(used, plan.budget);
+    final spent = w.usedOfBudget(used, plan.budget);
     final bar = ExcludeSemantics(
       child: CarbonProgressBar(
         small: true,
@@ -168,7 +184,7 @@ class _ProjectRow extends StatelessWidget {
       label: [
         c.projectName(id),
         w.stageName(plan.stage),
-        hours,
+        spent,
         if (needs > 0) w.waitingForYou(needs),
       ].join(w.listSeparator),
       onTap: open,
@@ -206,11 +222,12 @@ class _ProjectRow extends StatelessWidget {
                     children: [
                       Expanded(child: bar),
                       SizedBox(
-                        width: 152,
+                        width: hours,
                         child: Text(
-                          hours,
+                          spent,
                           maxLines: 1,
                           textAlign: TextAlign.end,
+                          style: context.type.bodyCompact01,
                         ),
                       ),
                     ],
@@ -232,7 +249,7 @@ class _ProjectRow extends StatelessWidget {
                     [
                       if (!plan.delivered) w.stageName(plan.stage),
                       w.shortDate(plan.end),
-                      hours,
+                      spent,
                     ].join(w.dot),
                   ),
                   if (!plan.delivered) bar,
