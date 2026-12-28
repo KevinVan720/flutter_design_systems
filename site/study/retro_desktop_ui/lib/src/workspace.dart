@@ -291,6 +291,10 @@ class _Destination extends StatelessWidget {
           StintTitle(
             context.words.nameOf(place),
             alignment: Alignment.center,
+            // Enlarged, each has room by its length ([_Strip]).
+            among: MediaQuery.textScalerOf(context).scale(1) <= 1.4
+                ? [for (final place in Place.tabs) context.words.nameOf(place)]
+                : const [],
             style: t.textTheme.caption.copyWith(color: ink),
           ),
         ],
