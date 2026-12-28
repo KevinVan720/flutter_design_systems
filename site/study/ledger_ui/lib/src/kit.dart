@@ -188,7 +188,6 @@ class _LedgerKit extends StudioKit {
     back: back,
     acts: acts,
     scroll: scroll,
-    form: body is _TalkFrame,
     footer: footer,
     body: body,
   );
@@ -1055,12 +1054,18 @@ class _LedgerKit extends StudioKit {
   }) => LedgerPopover(
     semanticLabel: label,
     width: 460,
+    // Its key stands at the end of the page.
+    alignEnd: true,
     anchor: (context, anchor) =>
         this.button(context, button, anchor.toggle, sign: this.sign(sign)),
     child: Builder(builder: builder),
   );
 
   // A talk.
+
+  /// The page sets its column itself: what runs over the whole of it stays so.
+  @override
+  bool get talkBarRunsOn => true;
 
   @override
   double get talkWidth => 720;
@@ -1602,11 +1607,13 @@ class _LedgerKit extends StudioKit {
   }) async {
     final danger = anchor.ledgerTheme.danger;
     T? chosen;
+    final atEnd = standsAtEnd(anchor);
     await openAt(
       anchor,
       label: label,
       menu: (context, builder) => _MenuOver<int>(
         label: label,
+        alignEnd: atEnd,
         value: switch (choices.indexWhere((choice) => choice.chosen)) {
           -1 => null,
           final i => i,

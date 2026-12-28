@@ -11,7 +11,6 @@ class _Page extends StatelessWidget {
     this.acts = const [],
     this.views,
     this.scroll = true,
-    this.form = false,
     this.footer,
     required this.body,
   });
@@ -27,8 +26,6 @@ class _Page extends StatelessWidget {
   final Widget? views;
   final bool scroll;
 
-  /// Whether it is a form alone: the page is as wide as that, its head too.
-  final bool form;
   final Widget? footer;
   final Widget body;
 
@@ -49,9 +46,11 @@ class _Page extends StatelessWidget {
     final phone = context.isPhone;
     return LayoutBuilder(
       builder: (context, box) {
+        // A chat with nothing beside it is one column, its head too.
+        final alone = PageColumn.widthOf(context) != null;
         final side = math.max(
           sideOf(context),
-          ((box.maxWidth - (form ? context.kit.talkWidth : measure)) / 2)
+          ((box.maxWidth - (alone ? context.kit.talkWidth : measure)) / 2)
               .floorToDouble(),
         );
         final margins = EdgeInsets.symmetric(horizontal: side);
@@ -65,7 +64,12 @@ class _Page extends StatelessWidget {
                   top: phone ? 12 : 18,
                   bottom: phone ? 0 : 4,
                 ),
-                child: this.views,
+                // The switch between the views stays the one it is where one of them scrolls
+                // with its head and the other under it, so that its mark goes from name to name.
+                child: KeyedSubtree(
+                  key: GlobalObjectKey(context),
+                  child: this.views!,
+                ),
               );
         return ColoredBox(
           color: context.lacquerTheme.colors.background,
@@ -104,7 +108,8 @@ class _Page extends StatelessWidget {
                           ),
                         )
                       : StintRoom(
-                          padding: margins.copyWith(top: phone ? 12 : 16),
+                          // What stands over it keeps its place as a list takes the board's.
+                          padding: margins.copyWith(top: phone ? 12 : 20),
                           child: body,
                         ),
                 ),

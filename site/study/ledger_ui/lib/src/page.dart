@@ -11,7 +11,6 @@ class _Page extends StatelessWidget {
     this.acts = const [],
     this.views,
     this.scroll = true,
-    this.form = false,
     this.folded = false,
     this.turns = false,
     this.talk = false,
@@ -29,9 +28,6 @@ class _Page extends StatelessWidget {
   /// The views of the page, under its head.
   final Widget? views;
   final bool scroll;
-
-  /// Whether it is a form alone: the page is as wide as that, its head too.
-  final bool form;
 
   /// Whether its body is two pages that face each other: its views then keep to
   /// the first.
@@ -60,14 +56,21 @@ class _Page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The switch between the views stays the one it is where one of them scrolls
+    // with its head and the other under it, so that its mark goes from name to name.
+    final views = this.views == null
+        ? null
+        : KeyedSubtree(key: GlobalObjectKey(context), child: this.views!);
     final facing = _Folds.of(context);
-    if (facing != null) return _spread(context, facing);
+    if (facing != null) return _spread(context, facing, views);
     final phone = context.isPhone;
     return LayoutBuilder(
       builder: (context, box) {
+        // A chat with nothing beside it is one column, its head too.
+        final alone = PageColumn.widthOf(context) != null;
         final side = math.max(
           sideOf(context),
-          ((box.maxWidth - (form ? context.kit.talkWidth : measure)) / 2)
+          ((box.maxWidth - (alone ? context.kit.talkWidth : measure)) / 2)
               .floorToDouble(),
         );
         final margins = EdgeInsets.symmetric(horizontal: side);
@@ -157,104 +160,105 @@ class _Page extends StatelessWidget {
   /// The page and what belongs to it, on two pages that face each other: each has
   /// its own head and scrolls by itself. What can be done with the page stands at
   /// the end of the second, but in a talk, which it is about.
-  Widget _spread(BuildContext context, Widget side) => LayoutBuilder(
-    builder: (context, box) {
-      const top = 36.0;
-      final margin = math.max(
-        sideOf(context),
-        ((box.maxWidth - measure) / 2).floorToDouble(),
-      );
-      final foot = 48 + MediaQuery.paddingOf(context).bottom;
-      final head = Padding(
-        padding: EdgeInsets.only(top: top, bottom: views == null ? 24 : 8),
-        child: _Head(
-          title: title,
-          facts: facts,
-          back: back,
-          acts: talk ? acts : const [],
-        ),
-      );
-      final body = PagePart(child: this.body);
-      return _Paper(
-        side: margin,
-        child: _Facing(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: scroll
-                ? [
-                    Expanded(
-                      child: _Scrolls(
-                        foot: foot,
-                        start: margin,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [head, body],
-                        ),
-                      ),
-                    ),
-                  ]
-                : [
-                    Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: margin,
-                        end: _Facing.fold,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          head,
-                          if (views case final views?) ...[
-                            views,
-                            const SizedBox(height: 20),
-                          ],
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: margin,
-                          end: _Facing.fold,
-                        ),
-                        child: body,
-                      ),
-                    ),
-                  ],
-          ),
-          FocusTraversalGroup(
-            policy: StintPaneTraversalPolicy(
-              requestFocusCallback: FocusTraversalGroup.maybeOf(context)
-                  ?.requestFocusCallback,
+  Widget _spread(BuildContext context, Widget side, Widget? views) =>
+      LayoutBuilder(
+        builder: (context, box) {
+          const top = 36.0;
+          final margin = math.max(
+            sideOf(context),
+            ((box.maxWidth - measure) / 2).floorToDouble(),
+          );
+          final foot = 48 + MediaQuery.paddingOf(context).bottom;
+          final head = Padding(
+            padding: EdgeInsets.only(top: top, bottom: views == null ? 24 : 8),
+            child: _Head(
+              title: title,
+              facts: facts,
+              back: back,
+              acts: talk ? acts : const [],
             ),
-            child: _OverFoot(
-              footer: footer,
-              end: margin,
-              child: _Scrolls(
-                foot: footer == null ? foot : 24,
-                end: margin,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: top),
-                    if (!talk && acts.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 24),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: _Acts(acts),
+          );
+          final body = PagePart(child: this.body);
+          return _Paper(
+            side: margin,
+            child: _Facing(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: scroll
+                    ? [
+                        Expanded(
+                          child: _Scrolls(
+                            foot: foot,
+                            start: margin,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [head, body],
+                            ),
+                          ),
                         ),
-                      ),
-                    side,
-                  ],
+                      ]
+                    : [
+                        Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            start: margin,
+                            end: _Facing.fold,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              head,
+                              if (views case final views?) ...[
+                                views,
+                                const SizedBox(height: 20),
+                              ],
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              start: margin,
+                              end: _Facing.fold,
+                            ),
+                            child: body,
+                          ),
+                        ),
+                      ],
+              ),
+              FocusTraversalGroup(
+                policy: StintPaneTraversalPolicy(
+                  requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                      ?.requestFocusCallback,
+                ),
+                child: _OverFoot(
+                  footer: footer,
+                  end: margin,
+                  child: _Scrolls(
+                    foot: footer == null ? foot : 24,
+                    end: margin,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: top),
+                        if (!talk && acts.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 24),
+                            child: Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: _Acts(acts),
+                            ),
+                          ),
+                        side,
+                      ],
+                    ),
+                  ),
                 ),
               ),
+              whole: true,
             ),
-          ),
-          whole: true,
-        ),
+          );
+        },
       );
-    },
-  );
 }
 
 /// [child] over the [footer] of a page, which stays at its foot.

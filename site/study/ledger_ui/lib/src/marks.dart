@@ -923,6 +923,7 @@ class _Pick<T> extends StatelessWidget {
 class _MenuOver<T> extends StatelessWidget {
   const _MenuOver({
     required this.label,
+    this.alignEnd = true,
     this.value,
     required this.items,
     required this.onChosen,
@@ -935,11 +936,18 @@ class _MenuOver<T> extends StatelessWidget {
   final ValueChanged<T> onChosen;
   final RawOverlayAnchorBuilder anchorBuilder;
 
+  /// Whether it ends where its key does, as a key at the end of a line needs.
+  final bool alignEnd;
+
   @override
   Widget build(BuildContext context) => RawPopover(
     semanticLabel: label,
     arrowKeyNavigation: true,
-    placement: const RawPopoverPlacement(gap: 6, matchAnchorWidth: false),
+    placement: RawPopoverPlacement(
+      align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
+      gap: 6,
+      matchAnchorWidth: false,
+    ),
     motion: RawMotion.spring(
       dampingRatio: 1,
       stiffness: LedgerMotion.isReduced(context) ? 1e6 : 1400,

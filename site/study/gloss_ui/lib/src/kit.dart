@@ -168,7 +168,6 @@ class _GlossKit extends StudioKit {
     back: back,
     acts: acts,
     scroll: scroll,
-    form: body is _TalkFrame,
     footer: footer,
     body: body,
   );
@@ -1088,12 +1087,18 @@ class _GlossKit extends StudioKit {
   }) => GlossPopover(
     semanticLabel: label,
     width: 460,
+    // Its key stands at the end of the page.
+    alignEnd: true,
     builder: (context, toggle, open) =>
         this.button(context, button, toggle, sign: this.sign(sign)),
     content: (context, close) => builder(context),
   );
 
   // A talk.
+
+  /// The page sets its column itself: what runs over the whole of it stays so.
+  @override
+  bool get talkBarRunsOn => true;
 
   @override
   double get talkWidth => 760;
@@ -1580,11 +1585,13 @@ class _GlossKit extends StudioKit {
     required List<StudioChoice<T>> choices,
   }) async {
     T? chosen;
+    final atEnd = standsAtEnd(anchor);
     await openAt(
       anchor,
       label: label,
       menu: (context, builder) => _MenuOver<int>(
         label: label,
+        alignEnd: atEnd,
         value: switch (choices.indexWhere((choice) => choice.chosen)) {
           -1 => null,
           final i => i,
@@ -1707,6 +1714,7 @@ class _ClockLine extends StatelessWidget {
           GlossPopover(
             semanticLabel: label,
             width: 280,
+            alignEnd: true,
             builder: (context, toggle, open) => GlossButton(
               style: _GlossKit.small,
               onPressed: toggle,

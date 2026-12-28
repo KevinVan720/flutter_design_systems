@@ -176,7 +176,6 @@ class _DeviceKit extends StudioKit {
     back: back,
     acts: acts,
     scroll: scroll,
-    form: body is _TalkFrame,
     footer: footer,
     body: body,
   );
@@ -1108,12 +1107,18 @@ class _DeviceKit extends StudioKit {
   }) => AppliancePopover(
     semanticLabel: label,
     width: 460,
+    // Its key stands at the end of the page.
+    alignEnd: true,
     builder: (context, anchor) =>
         this.button(context, button, anchor.toggle, sign: this.sign(sign)),
     content: (context, close) => builder(context),
   );
 
   // A talk.
+
+  /// The page sets its column itself: what runs over the whole of it stays so.
+  @override
+  bool get talkBarRunsOn => true;
 
   @override
   double get talkWidth => 760;
@@ -1618,11 +1623,13 @@ class _DeviceKit extends StudioKit {
     required List<StudioChoice<T>> choices,
   }) async {
     T? chosen;
+    final atEnd = standsAtEnd(anchor);
     await openAt(
       anchor,
       label: label,
       menu: (context, builder) => _MenuOver<int>(
         label: label,
+        alignEnd: atEnd,
         value: switch (choices.indexWhere((choice) => choice.chosen)) {
           -1 => null,
           final i => i,
@@ -1738,6 +1745,7 @@ class _ClockLine extends StatelessWidget {
         AppliancePopover(
           semanticLabel: label,
           width: 280,
+          alignEnd: true,
           builder: (context, anchor) => ApplianceButton(
             style: _DeviceKit.small,
             onPressed: anchor.toggle,

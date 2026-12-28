@@ -31,7 +31,7 @@ void main() => checkPages(
     '("Close") and':
         "a notice's Close is a sign without a key round it: what is "
         'measured is the notice',
-    '"The new names stay" stands -19':
+    '"The new names stay" stands -1':
         'the notice stands in the middle with its Close, which is no word',
     '70.5 ("2 waiting for you")':
         'the bead on the corner of a folder is measured with the folder',

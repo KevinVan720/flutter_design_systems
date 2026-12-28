@@ -11,7 +11,6 @@ class _Page extends StatelessWidget {
     this.acts = const [],
     this.views,
     this.scroll = true,
-    this.form = false,
     this.footer,
     required this.body,
   });
@@ -27,8 +26,6 @@ class _Page extends StatelessWidget {
   final Widget? views;
   final bool scroll;
 
-  /// Whether it is a form alone: the page is as wide as that, its head too.
-  final bool form;
   final Widget? footer;
   final Widget body;
 
@@ -42,11 +39,18 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phone = context.isPhone;
+    // The switch between the views stays the one it is where one of them scrolls
+    // with its head and the other under it, so that its mark goes from name to name.
+    final views = this.views == null
+        ? null
+        : KeyedSubtree(key: GlobalObjectKey(context), child: this.views!);
     return LayoutBuilder(
       builder: (context, box) {
+        // A chat with nothing beside it is one column, its head too.
+        final alone = PageColumn.widthOf(context) != null;
         final side = math.max(
           sideOf(context),
-          ((box.maxWidth - (form ? context.kit.talkWidth : measure)) / 2)
+          ((box.maxWidth - (alone ? context.kit.talkWidth : measure)) / 2)
               .floorToDouble(),
         );
         final margins = EdgeInsets.symmetric(horizontal: side);
