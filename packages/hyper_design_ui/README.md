@@ -28,7 +28,7 @@ Stint, a sample app, in light and dark mode:
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
-<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=assistant"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/assistant_light.webp" width="96" alt="Assistant, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/chats_light.webp" width="96" alt="Assistant, light mode"></a>
 </p>
 <p>
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
@@ -36,7 +36,7 @@ Stint, a sample app, in light and dark mode:
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
-<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=assistant"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/assistant_dark.webp" width="96" alt="Assistant, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/stint/chats_dark.webp" width="96" alt="Assistant, dark mode"></a>
 </p>
 
 An independent Flutter look after HyperOS 4, not affiliated with or endorsed by Xiaomi. It has none of Xiaomi's artwork,

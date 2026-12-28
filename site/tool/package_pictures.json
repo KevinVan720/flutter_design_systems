@@ -1,38 +1,20 @@
 {
-  "ledger": {
+  "ant": {
     "desktop_light": {
-      "page": "time",
-      "says": "Ledger on a 1024 × 768 desktop in light mode: a week in the sample app Stint as an open book, hours by day on one page, the entries on the other."
+      "page": "tasks",
+      "says": "Ant Design on a 1024 × 768 desktop in light mode: a board of tasks in four grey columns of white cards, beside a deep blue side menu."
     },
     "phone_light": {
-      "page": "today",
-      "says": "Ledger on a 375 × 812 phone in light mode: a running timer in large serif figures on ruled paper, the hours in columns, a question in blue ink."
+      "page": "time",
+      "says": "Ant Design on a 375 × 812 phone in light mode: the week's total on a round gauge, and the hours of each day as blue bars."
     },
     "desktop_dark": {
       "page": "today",
-      "says": "Ledger on a 1024 × 768 desktop in dark mode: the day's hours in ruled columns on dark paper, the running timer, and what an agent asks in blue."
+      "says": "Ant Design on a 1024 × 768 desktop in dark mode: questions from agents on dark cards, with one blue button each, beside the side menu."
     },
     "phone_dark": {
-      "page": "report",
-      "says": "Ledger on a 375 × 812 phone in dark mode: a week's report in ruled rows, the hours of people and agents in serif figures, then who worked on what."
-    }
-  },
-  "studio": {
-    "desktop_light": {
-      "page": "time",
-      "says": "Studio on a 1024 × 768 desktop in light mode: a week's hours as blocks on an amber window set in brushed silver, a meter for the weekly target under it."
-    },
-    "phone_light": {
-      "page": "today",
-      "says": "Studio on a 375 × 812 phone in light mode: the running timer on an amber display, over keys to stop and switch, and a bank of keys for the places."
-    },
-    "desktop_dark": {
-      "page": "today",
-      "says": "Studio on a 1024 × 768 desktop in dark mode: questions from agents on graphite metal, an amber lamp in each answer, the running timer on a display."
-    },
-    "phone_dark": {
-      "page": "project&id=guide",
-      "says": "Studio on a 375 × 812 phone in dark mode: a project's talk on graphite metal, with three pictures to choose from and a lit Send now key."
+      "page": "projects",
+      "says": "Ant Design on a 375 × 812 phone in dark mode: projects on cards with a tag for the stage, bars for their hours, people and agents."
     }
   },
   "appliance": {
@@ -53,22 +35,214 @@
       "says": "Appliance on a 375 × 812 phone in dark mode: the running timer on a dark display, an orange Stop key, and a row of keys for the five places."
     }
   },
-  "lacquer": {
+  "backlit": {
     "desktop_light": {
       "page": "today",
-      "says": "Art Deco on a 1024 × 768 desktop in light mode: a clock and the running timer in a stepped brass frame, a red Stop button, and questions from agents."
+      "says": "Backlit on a 1024 × 768 desktop in light mode: the running task on a panel with a lamp behind it, questions from agents and the day's plan."
     },
     "phone_light": {
       "page": "time",
-      "says": "Art Deco on a 375 × 812 phone in light mode: the week's hours as a skyline of brass towers, today's in red, in a stepped frame on cream."
+      "says": "Backlit on a 375 × 812 phone in light mode: the week's hours as openings in the wall, filled with amber light."
     },
     "desktop_dark": {
       "page": "projects",
-      "says": "Art Deco on a 1024 × 768 desktop in dark mode: three projects in brass frames on black, each with a fan that fills with the hours used."
+      "says": "Backlit on a 1024 × 768 desktop in dark mode: three projects on panels, with light behind the one that waits for an answer."
     },
     "phone_dark": {
       "page": "today",
-      "says": "Art Deco on a 375 × 812 phone in dark mode: a clock and the running timer in a stepped brass frame on black, over a brass Stop button."
+      "says": "Backlit on a 375 × 812 phone in dark mode: the running task lit from behind, over questions from agents."
+    },
+    "stint/today_light": {
+      "page": "today",
+      "says": "Today, light mode"
+    },
+    "stint/tasks_light": {
+      "page": "tasks",
+      "says": "Tasks, light mode"
+    },
+    "stint/detail_light": {
+      "page": "detail",
+      "says": "A task, light mode"
+    },
+    "stint/projects_light": {
+      "page": "projects",
+      "says": "Projects, light mode"
+    },
+    "stint/time_light": {
+      "page": "time",
+      "says": "Time, light mode"
+    },
+    "stint/settings_light": {
+      "page": "settings",
+      "says": "Settings, light mode"
+    },
+    "stint/today_dark": {
+      "page": "today",
+      "says": "Today, dark mode"
+    },
+    "stint/tasks_dark": {
+      "page": "tasks",
+      "says": "Tasks, dark mode"
+    },
+    "stint/detail_dark": {
+      "page": "detail",
+      "says": "A task, dark mode"
+    },
+    "stint/projects_dark": {
+      "page": "projects",
+      "says": "Projects, dark mode"
+    },
+    "stint/time_dark": {
+      "page": "time",
+      "says": "Time, dark mode"
+    },
+    "stint/settings_dark": {
+      "page": "settings",
+      "says": "Settings, dark mode"
+    }
+  },
+  "brutal": {
+    "desktop_light": {
+      "page": "today",
+      "says": "Brutalism on a 1024 × 768 desktop in light mode: questions from agents on a block of lime, the running timer on black, buttons with hard shadows."
+    },
+    "phone_light": {
+      "page": "time",
+      "says": "Brutalism on a 375 × 812 phone in light mode: the week's hours in large figures, and square bars with today's filled black."
+    },
+    "desktop_dark": {
+      "page": "projects",
+      "says": "Brutalism on a 1024 × 768 desktop in dark mode: three projects in ruled boxes, the one that waits for an answer on a block of colour."
+    },
+    "phone_dark": {
+      "page": "today",
+      "says": "Brutalism on a 375 × 812 phone in dark mode: the running timer in large figures, over questions from agents on a block of colour."
+    }
+  },
+  "carbon": {
+    "desktop_light": {
+      "page": "today",
+      "says": "IBM Carbon on a 1024 × 768 desktop in light mode: what agents ask in rows on a faint blue light, each with an AI mark and square blue buttons."
+    },
+    "phone_light": {
+      "page": "time",
+      "says": "IBM Carbon on a 375 × 812 phone in light mode: the week's total in large thin figures, and each day as a line with its blocks of work."
+    },
+    "desktop_dark": {
+      "page": "projects",
+      "says": "IBM Carbon on a 1024 × 768 desktop in dark mode: projects in a table with coloured tags for their stage and bars for the hours used."
+    },
+    "phone_dark": {
+      "page": "today",
+      "says": "IBM Carbon on a 375 × 812 phone in dark mode: questions from agents with wide blue buttons, under a header with the running timer."
+    }
+  },
+  "civic": {
+    "desktop_light": {
+      "page": "today",
+      "says": "Civic on a 1024 × 768 desktop in light mode: one question at a time from an agent, the next two as links under it, and the running timer."
+    },
+    "phone_light": {
+      "page": "projects",
+      "says": "Civic on a 375 × 812 phone in light mode: projects with their facts in two columns, and a yellow tag for two questions that wait."
+    },
+    "desktop_dark": {
+      "page": "time",
+      "says": "Civic on a 1024 × 768 desktop in dark mode: the week's hours as bars with their figures, over the entries of each day."
+    },
+    "phone_dark": {
+      "page": "today",
+      "says": "Civic on a 375 × 812 phone in dark mode: one question at a time in large type, with its two answers as buttons."
+    }
+  },
+  "clay": {
+    "desktop_light": {
+      "page": "projects",
+      "says": "Claymorphism on a 1024 × 768 desktop in light mode: projects on soft blue, green and yellow clay cards with bars for their hours."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "Claymorphism on a 375 × 812 phone in light mode: the running timer on a coral clay card, questions from agents on white ones."
+    },
+    "desktop_dark": {
+      "page": "today",
+      "says": "Claymorphism on a 1024 × 768 desktop in dark mode: the running timer on a coral clay card, over questions from agents."
+    },
+    "phone_dark": {
+      "page": "time",
+      "says": "Claymorphism on a 375 × 812 phone in dark mode: the week's hours as clay bars in pressed-in channels, over the entries of each day."
+    }
+  },
+  "comic": {
+    "desktop_light": {
+      "page": "today",
+      "says": "Comic on a 1024 × 768 desktop in light mode: the timer in yellow letters on blue dots, and questions from agents in speech balloons."
+    },
+    "phone_light": {
+      "page": "projects",
+      "says": "Comic on a 375 × 812 phone in light mode: projects as covers in dotted colours, each with a starburst."
+    },
+    "desktop_dark": {
+      "page": "time",
+      "says": "Comic on a 1024 × 768 desktop in dark mode: the week's hours as bars of blue dots, today's in yellow, in inked panels."
+    },
+    "phone_dark": {
+      "page": "today",
+      "says": "Comic on a 375 × 812 phone in dark mode: the timer in yellow letters on blue dots, the task in a speech balloon."
+    }
+  },
+  "cyberdeck": {
+    "desktop_light": {
+      "page": "time",
+      "says": "Cyberpunk on a 1024 × 768 desktop in light mode: the days of a week as lines with blocks of work, in boxes with cut corners, what is chosen in yellow."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "Cyberpunk on a 375 × 812 phone in light mode: the running timer, and wires from people and agents to the projects they work on."
+    },
+    "desktop_dark": {
+      "page": "today",
+      "says": "Cyberpunk on a 1024 × 768 desktop in dark mode: the running timer, wires from people and agents to their projects, and a box of questions."
+    },
+    "phone_dark": {
+      "page": "projects",
+      "says": "Cyberpunk on a 375 × 812 phone in dark mode: projects with meters for their hours, under yellow tabs with cut corners."
+    }
+  },
+  "fluent2": {
+    "desktop_light": {
+      "page": "today",
+      "says": "Fluent on a 1024 × 768 desktop in light mode: questions from agents with blue buttons, the running timer beside them, and a bar of commands above."
+    },
+    "phone_light": {
+      "page": "time",
+      "says": "Fluent on a 375 × 812 phone in light mode: the week's hours as blue bars, then the entries of each day with the icons of their projects."
+    },
+    "desktop_dark": {
+      "page": "chat&id=tally",
+      "says": "Fluent on a 1024 × 768 desktop in dark mode: a list of chats beside an open one, where an agent asks which projects two entries belong to."
+    },
+    "phone_dark": {
+      "page": "today",
+      "says": "Fluent on a 375 × 812 phone in dark mode: the running timer over a blue Stop button, and questions from agents on cards."
+    }
+  },
+  "frosted": {
+    "desktop_light": {
+      "page": "project&id=guide",
+      "says": "Frosted Glass on a 1024 × 768 desktop in light mode: a project's talk with three pictures on panes of glass, over a canvas of rose, gold and violet."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "Frosted Glass on a 375 × 812 phone in light mode: questions from agents on a pane of glass, a solid black button for each answer."
+    },
+    "desktop_dark": {
+      "page": "time",
+      "says": "Frosted Glass on a 1024 × 768 desktop in dark mode: the week's hours on a round gauge and as bars, on panes of glass over a dark canvas."
+    },
+    "phone_dark": {
+      "page": "report",
+      "says": "Frosted Glass on a 375 × 812 phone in dark mode: the hours of people and agents on panes of glass, and who worked on what."
     }
   },
   "gloss": {
@@ -87,6 +261,439 @@
     "phone_dark": {
       "page": "time",
       "says": "Gloss on a 375 × 812 phone in dark mode: the week's hours as glass tubes filled with green, over the entries of each day."
+    }
+  },
+  "hologram": {
+    "desktop_light": {
+      "page": "today",
+      "says": "Hologram on a 1024 × 768 desktop in light mode: the running timer on a pane of blue light with a thin lit edge, over questions from agents."
+    },
+    "phone_light": {
+      "page": "time",
+      "says": "Hologram on a 375 × 812 phone in light mode: the week's hours as columns of light, today's the brightest."
+    },
+    "desktop_dark": {
+      "page": "projects",
+      "says": "Hologram on a 1024 × 768 desktop in dark mode: three projects as panes of light, filled up to the hours used, the one over its budget in red."
+    },
+    "phone_dark": {
+      "page": "today",
+      "says": "Hologram on a 375 × 812 phone in dark mode: the running timer on a pane of light in the dark, over questions from agents."
+    }
+  },
+  "hyper": {
+    "tablet_light": {
+      "page": "today",
+      "says": "The HyperOS look in light mode on a 1024 × 768 tablet: the running timer in thin figures on a blue sky, the day's plan and the week's hours on clear cards."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "The HyperOS look in light mode on a 375 × 812 phone: the running timer on a blue sky, over clear cards and a floating bar."
+    },
+    "tablet_dark": {
+      "page": "project&id=guide",
+      "says": "The HyperOS look in dark mode on a 1024 × 768 tablet: a project's talk on black, with its stages and hours on dark cards at the side."
+    },
+    "phone_dark": {
+      "page": "project&id=guide",
+      "press": [
+        "Running timer"
+      ],
+      "says": "The HyperOS look in dark mode on a 375 × 812 phone: the timer's pill, opened over a project's talk into a black card with Stop."
+    },
+    "settings_light": {
+      "page": "settings",
+      "says": "Settings in light mode: white groups on pale grey, with one blue for what is on."
+    },
+    "menu_light": {
+      "page": "chat&id=tally",
+      "press": [
+        "More"
+      ],
+      "says": "A menu in light mode, open in the place of the button it grew out of."
+    },
+    "settings_dark": {
+      "page": "settings",
+      "says": "Settings in dark mode: dark grey groups on black."
+    },
+    "menu_dark": {
+      "page": "chat&id=tally",
+      "press": [
+        "More"
+      ],
+      "says": "A menu in dark mode, open in the place of the button it grew out of."
+    },
+    "stint/today_light": {
+      "page": "today",
+      "says": "Today, light mode"
+    },
+    "stint/tasks_light": {
+      "page": "tasks",
+      "says": "Tasks, light mode"
+    },
+    "stint/detail_light": {
+      "page": "detail",
+      "says": "A task, light mode"
+    },
+    "stint/projects_light": {
+      "page": "projects",
+      "says": "Projects, light mode"
+    },
+    "stint/time_light": {
+      "page": "time",
+      "says": "Time, light mode"
+    },
+    "stint/chats_light": {
+      "page": "chats",
+      "says": "Chats, light mode"
+    },
+    "stint/today_dark": {
+      "page": "today",
+      "says": "Today, dark mode"
+    },
+    "stint/tasks_dark": {
+      "page": "tasks",
+      "says": "Tasks, dark mode"
+    },
+    "stint/detail_dark": {
+      "page": "detail",
+      "says": "A task, dark mode"
+    },
+    "stint/projects_dark": {
+      "page": "projects",
+      "says": "Projects, dark mode"
+    },
+    "stint/time_dark": {
+      "page": "time",
+      "says": "Time, dark mode"
+    },
+    "stint/chats_dark": {
+      "page": "chats",
+      "says": "Chats, dark mode"
+    }
+  },
+  "keycap": {
+    "desktop_light": {
+      "page": "time",
+      "says": "Keycap on a 1024 × 768 desktop in light mode: the week's hours as stacks of keycaps, today's in blue, beside the entries of each day."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "Keycap on a 375 × 812 phone in light mode: the running timer in a well, a wide Stop key lit in blue, and questions from agents."
+    },
+    "desktop_dark": {
+      "page": "today",
+      "says": "Keycap on a 1024 × 768 desktop in dark mode: questions from agents on raised plates, the running timer in a well, and a key for each answer."
+    },
+    "phone_dark": {
+      "page": "projects",
+      "says": "Keycap on a 375 × 812 phone in dark mode: projects on raised plates with bars for their hours, under two keys for Projects and Team."
+    }
+  },
+  "lacquer": {
+    "desktop_light": {
+      "page": "today",
+      "says": "Art Deco on a 1024 × 768 desktop in light mode: a clock and the running timer in a stepped brass frame, a red Stop button, and questions from agents."
+    },
+    "phone_light": {
+      "page": "time",
+      "says": "Art Deco on a 375 × 812 phone in light mode: the week's hours as a skyline of brass towers, today's in red, in a stepped frame on cream."
+    },
+    "desktop_dark": {
+      "page": "projects",
+      "says": "Art Deco on a 1024 × 768 desktop in dark mode: three projects in brass frames on black, each with a fan that fills with the hours used."
+    },
+    "phone_dark": {
+      "page": "today",
+      "says": "Art Deco on a 375 × 812 phone in dark mode: a clock and the running timer in a stepped brass frame on black, over a brass Stop button."
+    }
+  },
+  "ledger": {
+    "desktop_light": {
+      "page": "time",
+      "says": "Ledger on a 1024 × 768 desktop in light mode: a week in the sample app Stint as an open book, hours by day on one page, the entries on the other."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "Ledger on a 375 × 812 phone in light mode: a running timer in large serif figures on ruled paper, the hours in columns, a question in blue ink."
+    },
+    "desktop_dark": {
+      "page": "today",
+      "says": "Ledger on a 1024 × 768 desktop in dark mode: the day's hours in ruled columns on dark paper, the running timer, and what an agent asks in blue."
+    },
+    "phone_dark": {
+      "page": "report",
+      "says": "Ledger on a 375 × 812 phone in dark mode: a week's report in ruled rows, the hours of people and agents in serif figures, then who worked on what."
+    }
+  },
+  "liquid_glass": {
+    "desktop_light": {
+      "page": "project&id=guide",
+      "says": "Liquid Glass on a 1024 × 768 desktop in light mode: a project's talk with three pictures under glass tabs, beside a glass sidebar."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "Liquid Glass on a 375 × 812 phone in light mode: questions from agents on white cards, the running timer and the places on bars of glass over them."
+    },
+    "desktop_dark": {
+      "page": "time",
+      "says": "Liquid Glass on a 1024 × 768 desktop in dark mode: the week's hours as blue bars, the running timer on a bar of glass, beside a glass sidebar."
+    },
+    "phone_dark": {
+      "page": "tasks",
+      "says": "Liquid Glass on a 375 × 812 phone in dark mode: tasks that show through the glass of the running timer and the bar of places."
+    }
+  },
+  "material_expressive": {
+    "desktop_light": {
+      "page": "today",
+      "says": "Material 3 Expressive on a 1024 × 768 desktop in light mode: the running timer in a scalloped pink shape beside questions from agents."
+    },
+    "phone_light": {
+      "page": "time",
+      "says": "Material 3 Expressive on a 375 × 812 phone in light mode: a wavy line for the weekly target over the week's hours as rounded bars."
+    },
+    "desktop_dark": {
+      "page": "projects",
+      "says": "Material 3 Expressive on a 1024 × 768 desktop in dark mode: projects on rounded cards with their hours, people and agents."
+    },
+    "phone_dark": {
+      "page": "today",
+      "says": "Material 3 Expressive on a 375 × 812 phone in dark mode: the running timer in a large scalloped shape over Switch task and Stop."
+    }
+  },
+  "minimal": {
+    "desktop_light": {
+      "page": "project&id=guide",
+      "says": "Minimal on a 1024 × 768 desktop in light mode: a project's talk with three pictures to choose a cover from, and a card that asks before it sends."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "Minimal on a 375 × 812 phone in light mode: the running timer between hairlines, and questions from agents with one blue button each."
+    },
+    "desktop_dark": {
+      "page": "report",
+      "says": "Minimal on a 1024 × 768 desktop in dark mode: a week's report as a plain table, who worked on what, the hours in even columns."
+    },
+    "phone_dark": {
+      "page": "time",
+      "says": "Minimal on a 375 × 812 phone in dark mode: the week's hours as thin bars, over the entries of each day."
+    }
+  },
+  "neumorphism": {
+    "desktop_light": {
+      "page": "today",
+      "says": "Neumorphism on a 1024 × 768 desktop in light mode: the running timer on a round dial with a blue arc, questions from agents on pressed-in panels."
+    },
+    "phone_light": {
+      "page": "time",
+      "says": "Neumorphism on a 375 × 812 phone in light mode: the week's total on a round dial, and the days as bars in pressed-in channels."
+    },
+    "desktop_dark": {
+      "page": "projects",
+      "says": "Neumorphism on a 1024 × 768 desktop in dark mode: projects on raised panels, each with a round dial for the hours used."
+    },
+    "phone_dark": {
+      "page": "today",
+      "says": "Neumorphism on a 375 × 812 phone in dark mode: the running timer on a round dial, over questions from agents."
+    }
+  },
+  "northern_lights": {
+    "desktop_light": {
+      "page": "tasks",
+      "says": "Northern Lights on a 1024 × 768 desktop in light mode: a board of tasks where only what is being worked on has coloured light at its lower edge."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "Northern Lights on a 375 × 812 phone in light mode: the running timer on a white card, coloured light rising from its lower edge."
+    },
+    "desktop_dark": {
+      "page": "today",
+      "says": "Northern Lights on a 1024 × 768 desktop in dark mode: a dark grey page where only the running timer is lit, in colours along its lower edge."
+    },
+    "phone_dark": {
+      "page": "projects",
+      "says": "Northern Lights on a 375 × 812 phone in dark mode: projects on dark cards, coloured light rising under those that are being worked on."
+    }
+  },
+  "nothing": {
+    "desktop_light": {
+      "page": "time",
+      "says": "The Nothing OS look on a 1024 × 768 desktop in light mode: the week's hours as columns of dots, and a row of dots for the weekly target."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "The Nothing OS look on a 375 × 812 phone in light mode: the running timer as a dial of fine strokes with a yellow hand, over questions from agents."
+    },
+    "desktop_dark": {
+      "page": "today",
+      "says": "The Nothing OS look on a 1024 × 768 desktop in dark mode: a dial with a yellow hand, the day's hours in figures made of dots, and the day's plan."
+    },
+    "phone_dark": {
+      "page": "projects",
+      "says": "The Nothing OS look on a 375 × 812 phone in dark mode: projects on tiles, each with a row of dots for the hours used."
+    }
+  },
+  "one_ui": {
+    "desktop_light": {
+      "page": "project&id=guide",
+      "says": "The One UI look on a 1024 × 768 desktop in light mode: projects with their hours on the left, the talk of the open one on the right, on pale grey."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "The One UI look on a 375 × 812 phone in light mode: the running timer in the upper third, the buttons within reach of the thumb."
+    },
+    "desktop_dark": {
+      "page": "today",
+      "says": "The One UI look on a 1024 × 768 desktop in dark mode: the running timer, the week's hours as bars, and questions from agents on dark cards."
+    },
+    "phone_dark": {
+      "page": "time",
+      "says": "The One UI look on a 375 × 812 phone in dark mode: the week's total alone in the upper third, the days as bars under it, and a floating bar."
+    }
+  },
+  "pixel_art": {
+    "desktop_light": {
+      "page": "today",
+      "says": "Pixel on a 1024 × 768 desktop in light mode: questions from agents with pixel faces, the three agents and the running timer on a strip below."
+    },
+    "phone_light": {
+      "page": "projects",
+      "says": "Pixel on a 375 × 812 phone in light mode: projects with bars of small blocks for their hours, and the faces of people and agents."
+    },
+    "desktop_dark": {
+      "page": "time",
+      "says": "Pixel on a 1024 × 768 desktop in dark mode: the week's hours as bars, today's in yellow, over a strip with three agents and the timer."
+    },
+    "phone_dark": {
+      "page": "today",
+      "says": "Pixel on a 375 × 812 phone in dark mode: questions from agents with pixel faces, over a strip with the running timer."
+    }
+  },
+  "polariscope": {
+    "desktop_light": {
+      "page": "tasks",
+      "says": "Polariscope on a 1024 × 768 desktop in light mode: a board of tasks, those in work on clear plastic with bands of pale rainbow colour."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "Polariscope on a 375 × 812 phone in light mode: the running timer on a plate of clear plastic that holds pale rainbow bands."
+    },
+    "desktop_dark": {
+      "page": "projects",
+      "says": "Polariscope on a 1024 × 768 desktop in dark mode: projects on clear plates that glow in bands of colour on black."
+    },
+    "phone_dark": {
+      "page": "today",
+      "says": "Polariscope on a 375 × 812 phone in dark mode: the running timer on a plate that glows in bands of colour on black."
+    }
+  },
+  "retro_desktop": {
+    "desktop_light": {
+      "page": "chat&id=tally",
+      "says": "Retro Desktop on a 1024 × 768 desktop in light mode: a chat with an agent in its own window over the Today window, under a menu bar with the timer."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "Retro Desktop on a 375 × 812 phone in light mode: the running timer in pixel figures, and questions from agents in boxes with double borders."
+    },
+    "desktop_dark": {
+      "page": "today",
+      "says": "Retro Desktop on a 1024 × 768 desktop in dark mode: a menu bar, a window of places, and the Today window with the timer in pixel figures."
+    },
+    "phone_dark": {
+      "page": "projects",
+      "says": "Retro Desktop on a 375 × 812 phone in dark mode: projects as folders with bars for the hours used."
+    }
+  },
+  "sketch": {
+    "desktop_light": {
+      "page": "today",
+      "says": "Sketch on a 1024 × 768 desktop in light mode: a ring-bound notebook open at the day, a hand-drawn clock, and questions in dashed boxes."
+    },
+    "phone_light": {
+      "page": "projects",
+      "says": "Sketch on a 375 × 812 phone in light mode: projects in pencil boxes, with hatched bars for the hours used."
+    },
+    "desktop_dark": {
+      "page": "time",
+      "says": "Sketch on a 1024 × 768 desktop in dark mode: the week's hours as hatched pencil bars, today's in blue, in a ring-bound notebook."
+    },
+    "phone_dark": {
+      "page": "today",
+      "says": "Sketch on a 375 × 812 phone in dark mode: a page of a notepad with a hand-drawn clock for the timer and questions in dashed boxes."
+    }
+  },
+  "spectrum": {
+    "desktop_light": {
+      "page": "project&id=guide",
+      "says": "The Spectrum look on a 1024 × 768 desktop in light mode: a project's talk on a white sheet over a grey workspace, faint coloured light in the message field."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "The Spectrum look on a 375 × 812 phone in light mode: the running timer on a grey card with a black Stop button, and questions from agents."
+    },
+    "desktop_dark": {
+      "page": "time",
+      "says": "The Spectrum look on a 1024 × 768 desktop in dark mode: the week's hours as bars on a near-black sheet, today's in blue."
+    },
+    "phone_dark": {
+      "page": "chat&id=tally",
+      "says": "The Spectrum look on a 375 × 812 phone in dark mode: a chat with an agent, with coloured light in the message field at the foot."
+    }
+  },
+  "streamline": {
+    "desktop_light": {
+      "page": "today",
+      "says": "Streamline on a 1024 × 768 desktop in light mode: the running timer on a chrome-rimmed dial, the day's plan as stops on a line, a red Stop button."
+    },
+    "phone_light": {
+      "page": "time",
+      "says": "Streamline on a 375 × 812 phone in light mode: chrome keys for Timesheet and Report, the week's hours in red, and each day as a line."
+    },
+    "desktop_dark": {
+      "page": "time",
+      "says": "Streamline on a 1024 × 768 desktop in dark mode: the days of a week as lines with blocks of work on navy enamel, under chrome keys."
+    },
+    "phone_dark": {
+      "page": "today",
+      "says": "Streamline on a 375 × 812 phone in dark mode: the running timer on a chrome-rimmed dial, over an orange Stop button."
+    }
+  },
+  "studio": {
+    "desktop_light": {
+      "page": "time",
+      "says": "Studio on a 1024 × 768 desktop in light mode: a week's hours as blocks on an amber window set in brushed silver, a meter for the weekly target under it."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "Studio on a 375 × 812 phone in light mode: the running timer on an amber display, over keys to stop and switch, and a bank of keys for the places."
+    },
+    "desktop_dark": {
+      "page": "today",
+      "says": "Studio on a 1024 × 768 desktop in dark mode: questions from agents on graphite metal, an amber lamp in each answer, the running timer on a display."
+    },
+    "phone_dark": {
+      "page": "project&id=guide",
+      "says": "Studio on a 375 × 812 phone in dark mode: a project's talk on graphite metal, with three pictures to choose from and a lit Send now key."
+    }
+  },
+  "terminal": {
+    "desktop_light": {
+      "page": "today",
+      "says": "Terminal on a 1024 × 768 desktop in light mode: the running timer, questions from agents and a status line, in panes drawn with box lines."
+    },
+    "phone_light": {
+      "page": "time",
+      "says": "Terminal on a 375 × 812 phone in light mode: the week's hours as bars, dots for what is left, and the entries of each day in a pane."
+    },
+    "desktop_dark": {
+      "page": "project&id=guide",
+      "says": "Terminal on a 1024 × 768 desktop in dark mode: a project's talk with times and names in columns, three pictures, and a box that asks before it sends."
+    },
+    "phone_dark": {
+      "page": "tasks",
+      "says": "Terminal on a 375 × 812 phone in dark mode: tasks in panes by week, each with a coloured mark for its project, over a bar of places."
     }
   }
 }
