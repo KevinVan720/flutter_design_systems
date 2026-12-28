@@ -7,8 +7,9 @@
 
 ### Fixed
 
-- Under a mouse a tab of `LedgerTabs` shows its words in full ink, without a wash round them: on the first and the last
-  tab the wash reached past the words at one side only.
+- Under a mouse a tab of `LedgerTabs` and a choice of a `LedgerSegmentedControl` show their words in full ink, and
+  nothing is laid under them; a place in a `LedgerNavBar` stays as it is. The wash reached past the words of the first
+  and the last tab at one side only.
 - A toast is as wide as its words and its action need, up to 380, and stands in the middle of the page's foot. It was
   always 380 wide, at the end, and on a tablet as wide as the page. On a phone it still is.
 - The hint of a `LedgerTextField` and a `LedgerTextArea`, and the lines ruled in the second, follow the `textStyle` you

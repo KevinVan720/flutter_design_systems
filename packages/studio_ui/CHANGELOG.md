@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- Under a mouse a tab of `StudioTabBar` shows its words brighter, without a line under them. A `StudioSegmentedButton`,
+  a `StudioNavigationBar` and a `StudioNavigationRail` stay as they are.
 - The names and amounts under a `StudioMeter.parts` begin and end with its bar. They stood 8 px further in.
 - A column's name on a `StudioBoard` stands over the words of its cards. It stood 4 px before them.
 - What stands at a `StudioSectionHeader`'s end stands at the end of the line. After a short title it stood in the

@@ -672,7 +672,8 @@ class _PocketFace extends StatelessWidget {
       bottom: chosen || pressed ? null : c.well.withValues(alpha: 0),
       lip: chosen || pressed ? null : c.lip.withValues(alpha: 0),
       foreground: words,
-      focus: glossGlazeOf(c, states),
+      // A mouse lays no light round a place's sign.
+      focus: glossGlazeOf(c, states.difference(const {WidgetState.hovered})),
       // An app's corners for the pocket, else its capsule.
       corners: glossCornersOf(
         theme,

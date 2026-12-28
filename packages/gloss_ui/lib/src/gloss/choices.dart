@@ -1953,8 +1953,8 @@ class _SegmentState<T> extends State<_Segment<T>> {
     final pressed = states.contains(WidgetState.pressed);
     return RawTapTargetPadding(
       child: GlossGlazeHighlight(
+        // A mouse lays no glaze under a name.
         focused: focused,
-        hovered: states.contains(WidgetState.hovered),
         pressed: states.contains(WidgetState.pressed),
         inside: true,
         corners: widget.corners,

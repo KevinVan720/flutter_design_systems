@@ -2014,7 +2014,13 @@ class LacquerSegmentedButton<T> extends StatelessWidget {
             });
             final plate = lacquerSelectionPlate(
               plateTheme,
-              v,
+              // It stands where tabs do: a mouse lays nothing under a name.
+              LacquerStateValues(
+                hover: 0,
+                press: v.press,
+                focus: v.focus,
+                select: v.select,
+              ),
               off: states.contains(WidgetState.disabled),
               shape: const RoundedRectangleBorder(),
               bordered: false,
