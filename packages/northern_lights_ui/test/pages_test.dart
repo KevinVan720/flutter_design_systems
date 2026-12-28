@@ -1,4 +1,5 @@
 // How pages come and go, in an AuroraApp, under a router and in another app.
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/cupertino.dart' show CupertinoApp;
 import 'package:flutter/material.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
