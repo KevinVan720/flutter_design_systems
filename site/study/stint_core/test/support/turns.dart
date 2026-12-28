@@ -11,15 +11,34 @@ import 'words_on.dart';
 // A figure on the page goes on by itself.
 String _said(String words) => words.replaceAll(RegExp(r'\d'), '#');
 
-// Every word on the page, with the list it scrolls in.
-List<(String, RenderObject?)> _words(WidgetTester tester, {bool all = false}) =>
-    [
-      for (final MapEntry(key: said, value: things) in wordsOn(
-        tester,
-        all: all,
-      ).entries)
-        for (final (_, _, list) in things) (_said(said), list),
-    ];
+/// Every word on the page, with the list it scrolls in.
+typedef PageWords = List<(String, RenderObject?)>;
+
+PageWords pageWords(WidgetTester tester, {bool all = false}) => [
+  for (final MapEntry(key: said, value: things) in wordsOn(
+    tester,
+    all: all,
+  ).entries)
+    for (final (_, _, list) in things) (_said(said), list),
+];
+
+/// The words in [frames] that are neither of the page [before] nor of the one
+/// [after]. A list that grows with its page has more rows ready: those are its
+/// own.
+Set<String> wordsBetween(
+  PageWords before,
+  List<PageWords> frames,
+  PageWords after,
+) {
+  final own = {
+    for (final (said, list) in [...before, ...after]) ...[said, ?list],
+  };
+  return {
+    for (final frame in frames)
+      for (final (said, list) in frame)
+        if (!own.contains(said) && !own.contains(list)) said,
+  };
+}
 
 /// From one page to the next there is no third: a task, a chat or a project opened
 /// from any page, closed again, and a place chosen while one is open. In every
@@ -50,24 +69,16 @@ void checkTurns(StudioTester studio, {Map<String, String> unless = const {}}) {
             .elementAt(i);
 
         Future<void> go(String way, void Function() press) async {
-          final before = _words(tester, all: true);
+          final before = pageWords(tester, all: true);
           press();
-          final frames = <List<(String, RenderObject?)>>[];
+          final frames = <PageWords>[];
           for (var frame = 0; frame < 45; frame++) {
             await tester.pump(const Duration(milliseconds: 16));
-            frames.add(_words(tester));
+            frames.add(pageWords(tester));
           }
           await settle(tester);
-          final after = _words(tester, all: true);
-          // A list that grows with its page has more rows ready.
-          final own = {
-            for (final (said, list) in [...before, ...after]) ...[said, ?list],
-          };
-          final between = {
-            for (final frame in frames)
-              for (final (said, list) in frame)
-                if (!own.contains(said) && !own.contains(list)) said,
-          };
+          final after = pageWords(tester, all: true);
+          final between = wordsBetween(before, frames, after);
           void found(String fault) {
             final whole = '$way: $fault';
             if (!unless.keys.any(whole.contains)) faults.add(whole);

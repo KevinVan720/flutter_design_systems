@@ -106,7 +106,9 @@ List<(Rect, String?)> _things(WidgetTester tester, Element part) {
   for (final node in heard(tester)) {
     final data = node.getSemanticsData();
     if (!data.hasAction(SemanticsAction.tap) &&
-        !data.flagsCollection.isTextField) {
+            !data.flagsCollection.isTextField ||
+        // Scrolled out, it lies under the head.
+        data.flagsCollection.isHidden) {
       continue;
     }
     final place = placeOf(node);
