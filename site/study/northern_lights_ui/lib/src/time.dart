@@ -88,10 +88,12 @@ class _WeekLine extends StatelessWidget {
           label: w.previousWeek,
           onPressed: () => c.shiftWeek(-1),
         ),
-        _Key(
-          AuroraIcons.chevronEnd,
-          label: w.nextWeek,
-          onPressed: () => c.shiftWeek(1),
+        _AtEnd(
+          child: _Key(
+            AuroraIcons.chevronEnd,
+            label: w.nextWeek,
+            onPressed: () => c.shiftWeek(1),
+          ),
         ),
       ],
     );
@@ -169,52 +171,56 @@ class _EntryDays extends StatelessWidget {
     if (entries.isEmpty) {
       return kit.empty(context, title: w.noEntries, sign: StudioSign.time);
     }
-    return AuroraAccordion<DateTime>(
-      framed: false,
-      expanded: c.openDays(week, all: !context.isPhone),
-      onExpansionChanged: (days) => c.unfoldDays(week, days),
-      children: [
-        for (final day in c.daysWorked(week))
-          AuroraDisclosure(
-            value: day,
-            title: Text(w.dayHeading(day)),
-            trailing: Text(
-              w.duration(daily[day.weekday - 1]),
-              style: text.quiet,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 20,
-              children: [
-                for (final entry in entries.where((e) => e.date == day))
-                  MergeSemantics(
-                    child: Row(
-                      spacing: 12,
-                      children: [
-                        kit.projectMark(context, entry.project, small: true),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(w.text(entry.note), style: text.row),
-                              Facts([
-                                c.projectName(entry.project),
-                                w.timeRange(entry),
-                              ]),
-                            ],
+    return StintRow(
+      // Its names begin and end where the page's do.
+      reach: const EdgeInsets.symmetric(horizontal: 10),
+      row: AuroraAccordion<DateTime>(
+        framed: false,
+        expanded: c.openDays(week, all: !context.isPhone),
+        onExpansionChanged: (days) => c.unfoldDays(week, days),
+        children: [
+          for (final day in c.daysWorked(week))
+            AuroraDisclosure(
+              value: day,
+              title: Text(w.dayHeading(day)),
+              trailing: Text(
+                w.duration(daily[day.weekday - 1]),
+                style: text.quiet,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 20,
+                children: [
+                  for (final entry in entries.where((e) => e.date == day))
+                    MergeSemantics(
+                      child: Row(
+                        spacing: 12,
+                        children: [
+                          kit.projectMark(context, entry.project, small: true),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(w.text(entry.note), style: text.row),
+                                Facts([
+                                  c.projectName(entry.project),
+                                  w.timeRange(entry),
+                                ]),
+                              ],
+                            ),
                           ),
-                        ),
-                        Text(
-                          w.duration(entry.end - entry.start),
-                          style: text.small,
-                        ),
-                      ],
+                          Text(
+                            w.duration(entry.end - entry.start),
+                            style: text.small,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
