@@ -8,7 +8,8 @@ void main() => checkPages(
       StintWeDesign(launch: launch, repository: repository),
   loadFonts: loadTestFonts,
   sizesUnless: const {
-    'row: "Switch task" is 25 high':
+    // How high the letters are drawn differs by a pixel between systems.
+    'row: "Switch task" is':
         'the running task itself is the way to another: two lines of words, '
         'with no ground of their own',
     'WeIconButton with a sign is 24 ("More")':
