@@ -18,6 +18,11 @@ void main() => checkPages(
     '"Add files"': 'the button in the place for files is a small one',
     '0h" is': 'an empty day is a line and its name, which is read',
     '("Tally")': 'the notice lies over that row',
+    'marks have their middle at 32.5':
+        'one box, whose line runs past its corners',
+    'marks have their middle at 134.5':
+        'one box, whose line runs past its corners',
+    '("Texts")': 'a file stands a step in from its folder',
     'stay" stands -19': 'the key that shuts it stands at its end',
   },
 );
