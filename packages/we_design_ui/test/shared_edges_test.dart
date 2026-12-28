@@ -374,4 +374,61 @@ void main() {
     };
     expect(starts, hasLength(1));
   });
+
+  testWidgets('a name with a word too long for the column stands over', (
+    tester,
+  ) async {
+    await _show(
+      tester,
+      const WeListGroup(
+        children: [
+          WeTextField(labelText: 'Attachments', hintText: 'a'),
+          WeTextField(labelText: 'Verantwortlichkeit', hintText: 'b'),
+        ],
+      ),
+    );
+    Rect of(String words) => tester.getRect(find.text(words));
+    expect(of('a').left, greaterThan(of('Attachments').left));
+    expect(of('b').left, moreOrLessEquals(of('Verantwortlichkeit').left));
+    expect(of('b').top, greaterThanOrEqualTo(of('Verantwortlichkeit').bottom));
+    expect(of('Verantwortlichkeit').height, lessThan(30));
+  });
+
+  for (final expanded in [false, true]) {
+    testWidgets('segments keep their places, ${expanded ? 'whole' : 'small'}', (
+      tester,
+    ) async {
+      var value = 0;
+      await _show(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) => Align(
+            alignment: Alignment.topLeft,
+            child: WeSegmentedButton<int>(
+              expanded: expanded,
+              segments: const [
+                WeSegment(value: 0, label: 'Projects'),
+                WeSegment(value: 1, label: 'Team'),
+                WeSegment(value: 2, label: 'Timesheets'),
+              ],
+              value: value,
+              onChanged: (next) => setState(() => value = next),
+            ),
+          ),
+        ),
+      );
+      List<Offset> centres() => [
+        for (final label in ['Projects', 'Team', 'Timesheets'])
+          tester.getCenter(find.text(label)),
+        tester.getBottomRight(find.byType(WeSegmentedButton<int>)),
+      ];
+      final before = centres();
+      await tester.tap(find.text('Timesheets'));
+      await tester.pumpAndSettle();
+      final after = centres();
+      for (final (i, place) in before.indexed) {
+        expect(after[i].dx, moreOrLessEquals(place.dx, epsilon: 0.01));
+      }
+    });
+  }
 }

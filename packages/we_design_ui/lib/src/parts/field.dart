@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -199,14 +200,14 @@ class _FieldName extends InheritedWidget {
 }
 
 /// Whether the name of the field round [context] stands over what is in it: with
-/// [over], where the words are large, and where it needs more than two lines.
-/// Not exported.
+/// [over], where the words are large, and where it needs more than two lines or
+/// has a word longer than the column. Not exported.
 bool weNameIsOver(BuildContext context, {bool over = false}) {
   final field = context.dependOnInheritedWidgetOfExactType<_FieldName>();
   return field?.name != null &&
       (over ||
           MediaQuery.textScalerOf(context).scale(17) > 21 ||
-          _lines(context, field!.text) > 2);
+          !_fitsBeside(context, field!.text));
 }
 
 /// [child] with the name of its field before it, in a column as wide as every
@@ -276,7 +277,13 @@ Widget weNamed(
                 // A name on two lines keeps its room in the cell.
                 child: Padding(
                   padding: EdgeInsets.symmetric(vertical: beside ?? top),
-                  child: words,
+                  // Up to the first word of [child].
+                  child: OverflowBox(
+                    maxWidth: weNameWidth,
+                    alignment: AlignmentDirectional.centerStart,
+                    fit: OverflowBoxFit.deferToChild,
+                    child: words,
+                  ),
                 ),
               ),
             ),
@@ -288,15 +295,17 @@ Widget weNamed(
 /// How wide the column of the fields' names is. Not exported.
 const double weNameWidth = 105;
 
-// How many lines [name] takes in that column.
-int _lines(BuildContext context, String name) {
-  if (name.length < 24) return 1;
+// Whether [name] stands in that column on two lines at most, its words whole.
+bool _fitsBeside(BuildContext context, String name) {
+  if (name.length < 10) return true;
   final painter = TextPainter(
     text: TextSpan(text: name, style: WeTheme.of(context).textTheme.body),
     textDirection: Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),
   )..layout(maxWidth: weNameWidth);
-  final lines = painter.computeLineMetrics().length;
+  final fits =
+      painter.minIntrinsicWidth <= weNameWidth &&
+      painter.computeLineMetrics().length <= 2;
   painter.dispose();
-  return lines;
+  return fits;
 }

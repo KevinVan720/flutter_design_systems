@@ -130,7 +130,8 @@ class _RenderNamed extends RenderBox
     final over = _value.getMaxIntrinsicWidth(double.infinity) > beside;
     final name = lay(
       _name,
-      BoxConstraints(maxWidth: math.max((over ? whole : _column) - _lead, 0)),
+      // Beside [value] it ends where the first word of that begins.
+      BoxConstraints(maxWidth: over ? math.max(whole - _lead, 0) : _column),
     );
     final value = lay(
       _value,
