@@ -277,15 +277,17 @@ TextScaler _placeNameScaler(BuildContext context) =>
     MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
 
 // A place in a bar or a rail: its glyph (a loop drawn round it when it is
-// the current place) over its name.
+// the current place) over its name. In a phone's bar a pointer over it changes
+// nothing.
 Widget _stackedPlace(
   BuildContext context,
   SketchDestination d,
   Set<WidgetState> states,
   bool current,
-  double height, [
-  List<RawStyle?> layers = const [],
-]) {
+  double height,
+  List<RawStyle?> layers, {
+  bool hovers = true,
+}) {
   final theme = SketchTheme.of(context);
   final c = theme.colors;
   final given = {...states, if (current) WidgetState.selected};
@@ -315,7 +317,12 @@ Widget _stackedPlace(
                 stroke: pen?.width ?? 1.6,
                 overlay:
                     layered.overlayColor?.resolve(given) ??
-                    _placeWash(c, states),
+                    _placeWash(
+                      c,
+                      hovers
+                          ? states
+                          : states.difference({WidgetState.hovered}),
+                    ),
               ),
               corners: const RawCorners.all(RawCorner.full),
               size: const Size(52, 32),
@@ -547,6 +554,7 @@ class SketchNavigationBar extends StatelessWidget {
               current,
               itemHeight,
               layers,
+              hovers: false,
             ),
           ),
           sketchCursor(layers),
@@ -1082,6 +1090,7 @@ class SketchScaffold extends StatelessWidget {
             current,
             SketchNavigationBar.itemHeight,
             layers,
+            hovers: false,
           ),
         ),
         RawNavigationMode.rail || RawNavigationMode.top => SizedBox(

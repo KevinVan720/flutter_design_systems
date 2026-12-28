@@ -1,5 +1,10 @@
 ## 5.5.1
 
+### Changed
+
+- A `SketchSegmentedButton` and a `SketchNavigationBar` look the same under a mouse as without one, as they do on a phone.
+  A press and the keyboard's focus show as before.
+
 ### Fixed
 
 - A screen reader hears a control's name once where its `SketchTooltip` says the same. On the web it heard it twice.

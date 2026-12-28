@@ -597,18 +597,15 @@ Widget _segmentFace(
       : on
       ? c.text
       : c.textMuted;
-  // A chosen cell keeps its tint, and its face under a pointer: washed, it
-  // would read as switched off right after the press that chose it.
+  // A chosen cell keeps its tint.
   final chosen = on
       ? (layered.backgroundColor ??
             (off ? c.disabledFill : SketchColors.mix(c.accent, 0.14, c.sunk)))
       : null;
   final wash =
       layered.overlayColor?.resolve(states) ??
-      sketchChoiceOverlay(
-        c,
-        on ? states.difference({WidgetState.hovered}) : states,
-      );
+      // A pointer over it changes nothing, as on a phone; a press does.
+      sketchChoiceOverlay(c, states.difference({WidgetState.hovered}));
   final tint = chosen == null
       ? wash
       : wash == null
