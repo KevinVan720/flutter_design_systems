@@ -103,14 +103,14 @@ Future<T?> _raise<T>(
   required String title,
   required WidgetBuilder builder,
 }) {
-  return showBrutalSheet<T>(
-    context: context,
-    builder: (sheet) => BrutalSheet(
-      title: Text(title),
-      onClose: () => Navigator.maybePop(sheet),
-      child: _InCell(true, child: Builder(builder: builder)),
-    ),
+  Widget sheet(BuildContext context) => BrutalSheet(
+    title: Text(title),
+    onClose: () => Navigator.maybePop(context),
+    child: _InCell(true, child: Builder(builder: builder)),
   );
+  return context.isPhone
+      ? showBrutalSheet<T>(context: context, builder: sheet)
+      : showBrutalDialog<T>(context: context, builder: sheet);
 }
 
 /// A task's files, one at a time: a swipe, the arrow keys or the keys

@@ -83,7 +83,8 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       final id? => RoomPage(id, key: ValueKey(id)),
       null => overview(),
     },
-    Place.time => time(),
+    // It is built like Today, and a page of its own.
+    Place.time => KeyedSubtree(key: const ValueKey(Place.time), child: time()),
     _ => SettingsPage(told: told),
   };
 

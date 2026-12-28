@@ -130,8 +130,9 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         return today();
       case Place.tasks:
         return TasksPlace(host: this);
+      // It is built like Today, and a page of its own.
       case Place.time:
-        return time();
+        return KeyedSubtree(key: const ValueKey(Place.time), child: time());
       case Place.settings:
         return SettingsPage(told: told);
       case Place.projects:

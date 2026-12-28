@@ -92,7 +92,8 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   Widget _place() => switch (c.place) {
     Place.today => today(),
     Place.tasks => TasksPlace(host: this),
-    Place.time => time(),
+    // It is built like Today, and a page of its own.
+    Place.time => KeyedSubtree(key: const ValueKey(Place.time), child: time()),
     Place.settings => SettingsPage(told: told),
     Place.projects => roomsPlace(this, overview: overview),
     _ => chatsPlace(this),

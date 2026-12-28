@@ -125,7 +125,11 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
           Place.today => today(),
           Place.tasks => TasksPlace(host: this),
           Place.projects => projectsPlace(),
-          Place.time => time(),
+          // It is built like Today, and a page of its own.
+          Place.time => KeyedSubtree(
+            key: const ValueKey(Place.time),
+            child: time(),
+          ),
           Place.chats => chatsPlace(this),
           Place.settings => SettingsPage(told: told),
         },

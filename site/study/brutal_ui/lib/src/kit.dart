@@ -1186,10 +1186,20 @@ class _BrutalKit extends StudioKit {
   );
 
   @override
-  Widget fields(BuildContext context, List<Widget> fields) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: BrutalSpacing.regular,
-    children: fields,
+  Widget fields(BuildContext context, List<Widget> fields) => LayoutBuilder(
+    // Its times are wheels: two stand beside each other where there is room.
+    builder: (context, box) =>
+        box.maxWidth < 440 || fields.any((field) => field is! BrutalFormField)
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: BrutalSpacing.regular,
+            children: fields,
+          )
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: BrutalSpacing.regular,
+            children: [for (final field in fields) Expanded(child: field)],
+          ),
   );
 
   @override
