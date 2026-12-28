@@ -111,7 +111,20 @@ void checkFieldEdges(
           tester.getRect(field),
           column,
         );
-        // Where nothing is drawn at its end, the key beside it ends its line.
+        // Where nothing is drawn at its ends, its own place begins its line, and
+        // the key beside it ends it.
+        final starts = !soft
+            ? left
+            : [
+                left,
+                for (final node in heard(tester))
+                  if (node.getSemanticsData().flagsCollection.isTextField)
+                    if (placeOf(node) case final own
+                        when own
+                            .inflate(1)
+                            .contains(tester.getRect(field).center))
+                      own.left,
+              ].reduce(math.min);
         final ends = !soft
             ? right
             : [
@@ -124,7 +137,7 @@ void checkFieldEdges(
                               12)
                     key.right,
               ].reduce(math.max);
-        final (before, after) = (left - column.left, column.right - ends);
+        final (before, after) = (starts - column.left, column.right - ends);
         if ((before - by).abs() > 1 || (after - by).abs() > 1) {
           faults.add(
             '$page at ${width.round()}: $before in at its start and $after at '
