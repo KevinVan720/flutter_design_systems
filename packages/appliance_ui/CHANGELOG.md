@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- A toast is as wide as its words, and its action has their size. It took all the width it might have, with the action in
+  small capitals.
 - An empty `ApplianceTagInput` shows its whole hint. It was cut after a few letters.
 - `ApplianceBoard`: the grip at a card's foot is a quiet groove in the card's own material, dark only under a pointer or
   while the card is held. In light mode the empty place of a carried card is a shallow well in the board's material. Both

@@ -600,9 +600,7 @@ class _ApplianceTagInputState<T extends Object>
                           // Alone in its window, the entry has all of it: its
                           // hint says what to write there.
                           constraints: tags.isEmpty
-                              ? const BoxConstraints(
-                                  minWidth: double.infinity,
-                                )
+                              ? const BoxConstraints(minWidth: double.infinity)
                               : const BoxConstraints(
                                   minWidth: 96,
                                   maxWidth: 240,
