@@ -15,6 +15,7 @@
   end where their button does. They always began with it, and ran on past the page's edge.
 - Under a mouse a tab of an `AuroraTabBar` and a place of an `AuroraNavigationBar` or an `AuroraNavigationRail` shows its
   name in full ink, and no piece comes under it. A segment of an `AuroraSegmentedButton` answers a press.
+- `AuroraTable` stays as wide as its place while its words fit. With little room to spare, its last column was cut.
 
 ## 0.2.0
 

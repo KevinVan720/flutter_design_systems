@@ -17,6 +17,7 @@
   end where their button does. They always began with it, and ran on past the page's edge.
 - Under a mouse a tab of a `BacklitTabBar`, a segment of a `BacklitSegmentedButton` and a place of a
   `BacklitNavigationBar` or a `BacklitNavigationRail` shows its name in full ink, and no panel comes under it.
+- `BacklitTable` stays as wide as its place while its words fit. With little room to spare, its last column was cut.
 
 ## 0.2.0
 

@@ -22,6 +22,7 @@
 - `HyperPopover.align`: a panel ends where its button does. At the end of a page it ran past the page.
 - On a phone a place of a `HyperScaffold` stands still while a page opens over it or goes (`showNavigation`). It slid in
   behind that page.
+- `HyperTable` stays as wide as its place while its words fit. With little room to spare, its last column was cut.
 
 ## 0.2.0
 
