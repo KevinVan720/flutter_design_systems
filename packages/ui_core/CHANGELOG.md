@@ -1,5 +1,13 @@
 ## 3.19.0
 
+### Added
+
+- `dialogFrom` on `RawBottomSheetRoute` and `RawBottomSheetPage`: in a window at least that wide, such as 600, the sheet
+  stands in the middle as a dialog. It fades in there, no drag moves it and its `RawBottomSheetDragHandle` draws
+  nothing. In a narrower window it rises from the foot as before, and it goes from one to the other, with what is typed
+  in it, as the window changes. Null, the default, keeps it at the foot of every window.
+  `RawBottomSheetDetails.isDialog` and `RawBottomSheetRoute.isDialogOf` tell the panel, which draws all its corners then.
+
 ### Fixed
 
 - On the web with a screen reader on, the text field of a `RawCommandPalette` keeps what is typed when a clear button
