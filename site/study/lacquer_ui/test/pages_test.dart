@@ -34,6 +34,6 @@ void main() => checkPages(
     'cards end at 685':
         'the files stand on the page itself, in two columns: what '
         'is measured is a mark of the other one',
-    '32 ("Remove Leo': 'a tag in a field',
+    '32 ("Remove ': 'a tag in a field',
   },
 );
