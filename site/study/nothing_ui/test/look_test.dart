@@ -4,6 +4,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_nothing/design/theme.dart';
 import 'package:stint_nothing/stint_nothing.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Nothing's own on the pages: a home screen whose squares lie on one
@@ -15,6 +16,8 @@ void main() {
         StintNothing(launch: launch, repository: repository),
     loadFonts: nothingLoadFonts,
   );
+
+  checkEnds(studio);
 
   // The glyphs in sight, by whether they play.
   Iterable<bool> glyphs(WidgetTester tester) => [

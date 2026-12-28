@@ -100,7 +100,11 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const _SideList(),
+                      // A notice stands in the middle of the page beside it.
+                      const RawToasterKeepClear(
+                        edge: RawKeepClearEdge.start,
+                        child: _SideList(),
+                      ),
                       Expanded(child: body),
                     ],
                   ),
@@ -128,6 +132,13 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         ),
       );
     },
+  );
+
+  /// What begins something new, at the end of a page's bar: its sign on a phone.
+  Widget _begins(String label, VoidCallback act) => Builder(
+    builder: (context) => context.isPhone
+        ? _Tool(NothingIcons.add, label: label, onPressed: act)
+        : kit.button(context, label, act, sign: kit.sign(StudioSign.add)),
   );
 
   Widget _signedOut() => ColoredBox(

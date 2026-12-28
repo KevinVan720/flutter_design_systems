@@ -74,7 +74,7 @@ class _SideListState extends State<_SideList> {
               ),
             ),
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 8, 10),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 8, 0),
               child: _SearchPill(key: host.commandSpot),
             ),
             Expanded(
@@ -82,7 +82,13 @@ class _SideListState extends State<_SideList> {
                 onNotification: _measured,
                 child: _FadesUnder(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 8, 16),
+                    // Its first row stands clear of what fades.
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      16,
+                      12,
+                      8,
+                      16,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 2,

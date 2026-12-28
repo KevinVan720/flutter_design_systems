@@ -88,7 +88,14 @@ class _NothingKit extends StudioKit {
 
   @override
   Widget signMark(BuildContext context, StudioSign sign, {String? who}) =>
-      NothingIcon(_icons[sign]!, size: 24);
+      // As wide as a face, so that what is asked begins where the question does.
+      SizedBox(
+        width: 36,
+        child: Center(
+          heightFactor: 1,
+          child: NothingIcon(_icons[sign]!, size: 24),
+        ),
+      );
 
   @override
   Widget face(BuildContext context, String who, {double size = 36}) =>
@@ -100,8 +107,21 @@ class _NothingKit extends StudioKit {
     String project, {
     bool small = false,
   }) => small
-      ? NothingIcon(_projectIcon(context, project), size: 22)
+      ? SizedBox(
+          width: faceOverMarks,
+          child: Center(
+            heightFactor: 1,
+            child: NothingIcon(_projectIcon(context, project), size: 22),
+          ),
+        )
       : _Disc(_projectIcon(context, project), size: 40);
+
+  @override
+  double get faceOverMarks => 28;
+
+  /// The room beside a sign in its key: at a line's end the sign ends there.
+  @override
+  double get signInset => 10;
 
   @override
   Color? nameColor(BuildContext context, String who) => null;
@@ -521,9 +541,12 @@ class _NothingKit extends StudioKit {
     bool wide = false,
   }) {
     final icon = sign == null ? null : ExcludeSemantics(child: sign);
+    // In a line of words it is one of them.
+    if (small && act == StudioAct.quiet && sign == null) {
+      return _Word(label, onPressed: onPressed);
+    }
     final style = small
         ? const NothingStyle(
-            minimumSize: WidgetStatePropertyAll(Size(0, 36)),
             padding: WidgetStatePropertyAll(
               EdgeInsets.symmetric(horizontal: 14),
             ),
@@ -662,10 +685,19 @@ class _NothingKit extends StudioKit {
     required ValueChanged<T> onChanged,
   }) => NothingSelect<int>.pill(
     semanticLabel: label,
-    // Lower than the rows it stands in.
-    style: const NothingStyle(
-      minimumSize: WidgetStatePropertyAll(Size(0, 36)),
-      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
+    // A word of its row, as large as the name before it.
+    style: NothingStyle(
+      minimumSize: const WidgetStatePropertyAll(Size(0, _height)),
+      padding: const WidgetStatePropertyAll(
+        EdgeInsetsDirectional.only(start: 12),
+      ),
+      backgroundColor: WidgetStatePropertyAll(
+        context.colors.ink.withValues(alpha: 0),
+      ),
+      foregroundColor: WidgetStatePropertyAll(context.colors.inkMuted),
+      textStyle: WidgetStatePropertyAll(
+        TextStyle(fontSize: context.look.textTheme.body.fontSize),
+      ),
     ),
     value: options.indexWhere((option) => option.$1 == value),
     items: [
@@ -692,6 +724,12 @@ class _NothingKit extends StudioKit {
     return clears
         ? NothingToggleGroup<T>(
             semanticLabel: label,
+            // As large as the words before it.
+            style: NothingStyle(
+              textStyle: WidgetStatePropertyAll(
+                TextStyle(fontSize: context.look.textTheme.reading.fontSize),
+              ),
+            ),
             options: segments,
             multiSelectionEnabled: false,
             selected: {?value},
@@ -961,6 +999,9 @@ class _NothingKit extends StudioKit {
     required ValueChanged<String> onChanged,
   }) => NothingSearchField(
     hintText: hint,
+    style: const NothingStyle(
+      minimumSize: WidgetStatePropertyAll(Size(0, _height)),
+    ),
     controller: controller,
     onChanged: onChanged,
   );

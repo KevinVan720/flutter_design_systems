@@ -4,10 +4,7 @@ extension _Time on _WorkspaceState {
   /// The week: what it comes to in dots, and the entries it comes from.
   Widget time() => _Page(
     title: w.time,
-    acts: [
-      ?searchAct,
-      _Tool(NothingIcons.add, label: w.addEntry, onPressed: addTime),
-    ],
+    acts: [?searchAct, _begins(w.addEntry, addTime)],
     under: kit.views(
       context,
       StudioViews(

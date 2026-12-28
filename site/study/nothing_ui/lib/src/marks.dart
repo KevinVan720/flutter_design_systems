@@ -179,7 +179,58 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      NothingCard(child: _On(_Ground.card, child: child));
+      // Its room hears a press beside a sign that ends on the edge.
+      NothingCard(
+        style: const NothingStyle(
+          padding: WidgetStatePropertyAll(EdgeInsets.zero),
+        ),
+        child: StintRoom(
+          padding: const EdgeInsets.all(16),
+          child: _On(_Ground.card, child: child),
+        ),
+      );
+}
+
+/// What a line of words offers: a word of it, as Undo after what was done.
+class _Word extends StatelessWidget {
+  const _Word(this.label, {required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = context.colors.ink;
+    return RawButton(
+      onPressed: onPressed,
+      semanticLabel: label,
+      excludeSemantics: true,
+      builder: (context, states, _) => NothingSurface(
+        face: NothingFace(
+          fill: ink.withValues(alpha: 0),
+          radius: 6,
+          focus: states.contains(WidgetState.focused) ? 1 : 0,
+        ),
+        child: Text(
+          label,
+          style: context.kit
+              .text(context)
+              .quiet
+              .copyWith(
+                color: ink,
+                fontWeight: FontWeight.w500,
+                fontVariations: const [FontVariation.weight(500)],
+                decoration: TextDecoration.underline,
+                decorationColor:
+                    states.contains(WidgetState.hovered) ||
+                        states.contains(WidgetState.pressed)
+                    ? ink
+                    : ink.withValues(alpha: .4),
+              ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Rows a hair apart, each on its own piece.
