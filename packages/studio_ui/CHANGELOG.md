@@ -8,6 +8,8 @@
 
 ### Fixed
 
+- The names and amounts under a `StudioMeter.parts` begin and end with its bar. They stood 8 px further in.
+- A column's name on a `StudioBoard` stands over the words of its cards. It stood 4 px before them.
 - What stands at a `StudioSectionHeader`'s end stands at the end of the line. After a short title it stood in the
   middle of a wide one.
 - An empty `StudioTagInput` shows its whole hint. It was cut after a few letters.
