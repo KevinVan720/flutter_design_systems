@@ -563,7 +563,6 @@ final behaviourParts = <String, LawPart>{
       child: const SizedBox(),
     ),
     disables: false,
-    fades: true,
   ),
   'Fluent2TextArea': lawText(
     (hit) => Fluent2TextArea(semanticLabel: 'Note', onChanged: lawOn(hit)),

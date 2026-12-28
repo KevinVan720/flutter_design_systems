@@ -141,12 +141,7 @@ void main() {
             onPressed: () => removed++,
           ),
         ],
-        // As wide as the page: past half a row's width a swipe runs the action.
-        child: const SizedBox(
-          width: double.infinity,
-          height: 56,
-          child: Text('Orlando'),
-        ),
+        child: const SizedBox(width: 360, height: 56, child: Text('Orlando')),
       ),
     );
     await tester.drag(find.text('Orlando'), const Offset(-120, 0));
