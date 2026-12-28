@@ -14,6 +14,8 @@ import '../theme/style.dart';
 import 'common.dart';
 import 'field.dart';
 
+export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
+
 /// One item of a menu: a [PolariscopeMenuBar]'s, a [PolariscopeMenu]'s or a
 /// [PolariscopeContextMenu]'s.
 ///
@@ -273,6 +275,7 @@ class PolariscopeMenu extends StatelessWidget {
     required this.entries,
     required this.builder,
     this.semanticLabel,
+    this.align = RawPopoverAlign.start,
     this.style,
   });
 
@@ -284,6 +287,9 @@ class PolariscopeMenu extends StatelessWidget {
 
   /// What a screen reader calls the menu.
   final String? semanticLabel;
+
+  /// How it lines up with what opens it: with its start, its middle or its end.
+  final RawPopoverAlign align;
 
   /// Its style over [PolariscopeThemeData.menuStyle]: as
   /// [PolariscopeMenuSurface.style].
@@ -300,7 +306,8 @@ class PolariscopeMenu extends StatelessWidget {
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
       role: SemanticsRole.menu,
-      placement: const RawPopoverPlacement(
+      placement: RawPopoverPlacement(
+        align: align,
         gap: 6,
         margin: 12,
         matchAnchorWidth: false,
