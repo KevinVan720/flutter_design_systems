@@ -45,21 +45,30 @@ Rect _placed(RenderBox box) =>
 Rect _round(Iterable<Rect> places) =>
     places.reduce((a, b) => a.expandToInclude(b));
 
-// The words and the signs of a [part], and the keys one can press in it, without
-// what lies over it, a menu, a dialog, a notice, and without the panes in it.
+// The words and the signs of a [part], the picture of who a talk is with, and the
+// keys one can press in it, without what lies over it, a menu, a dialog, a notice,
+// and without the panes in it.
 List<(Rect, String?)> _things(WidgetTester tester, Element part) {
   final room = _placed(part.renderObject! as RenderBox);
   final things = <(Rect, String?)>[];
-  final sides = {
-    for (final pane in find.byType(StintPane).evaluate())
-      if (pane != part) pane.renderObject,
-  };
+  // The panes in it, and none it lies in.
+  final sides = <RenderObject?>{};
+  void inIt(Element element) {
+    if (element.widget is StintPane) sides.add(element.renderObject);
+    element.visitChildren(inIt);
+  }
+
+  part.visitChildren(inIt);
   void visit(Element element, Rect shown) {
     final name = '${element.widget.runtimeType}';
     if (name.contains('Toast') && !name.contains('Toaster') ||
         name.contains('SnackBar') ||
         element.widget is StintPane) {
       return;
+    }
+    if (element.widget is TalkFace) {
+      final place = _placed(element.renderObject! as RenderBox);
+      if (shown.contains(place.center)) things.add((place, null));
     }
     if (element is RenderObjectElement) {
       switch (element.renderObject) {
@@ -110,6 +119,15 @@ List<(Rect, String?)> _things(WidgetTester tester, Element part) {
   return things;
 }
 
+// What is wrong with where a [page] stands in a wide [room], where that is far from
+// the middle.
+String? _aside(Rect room, Rect page) {
+  final before = page.left - room.left, after = room.right - page.right;
+  if (room.width <= 1300 || (after - before).abs() <= 400) return null;
+  return 'stands ${before.round()} from the start and ${after.round()} from the '
+      'end of its room';
+}
+
 /// What is wrong with how the head of the page and what stands under it share a
 /// column, in each part of the page.
 Iterable<String> columnFaults(WidgetTester tester) sync* {
@@ -122,6 +140,8 @@ Iterable<String> columnFaults(WidgetTester tester) sync* {
         if (words != null) (place, words),
     ];
     if (said.isEmpty) continue;
+    // A page under a dialog is the one before it: nothing in it can be pressed.
+    if (!things.any((thing) => thing.$2 == null)) continue;
     final (title, words) = said.reduce((a, b) {
       final over = a.$1.top - b.$1.top;
       return over.abs() < 4
@@ -188,6 +208,11 @@ Iterable<String> columnFaults(WidgetTester tester) sync* {
         yield 'column: the talk under $name stands from ${at(whole.left)} to '
             '${at(whole.right)}, the head from ${at(head.left)} to '
             '${at(head.right)} of ${room.width.round()}';
+        continue;
+      }
+      final page = head.expandToInclude(whole);
+      if (_aside(room, page) case final fault?) {
+        yield 'column: the page of $name $fault';
       }
       continue;
     }
@@ -216,10 +241,8 @@ Iterable<String> columnFaults(WidgetTester tester) sync* {
       continue;
     }
     final whole = head.expandToInclude(content);
-    final before = whole.left - room.left, after = room.right - whole.right;
-    if (room.width > 1300 && (after - before).abs() > 400) {
-      yield 'column: the page of $name stands ${before.round()} from the start '
-          'and ${after.round()} from the end of its room';
+    if (_aside(room, whole) case final fault?) {
+      yield 'column: the page of $name $fault';
     }
   }
 }

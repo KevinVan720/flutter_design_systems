@@ -12,8 +12,8 @@ import 'talk.dart';
 
 /// The talks that belong to no project: with an agent, a teammate or a few.
 Widget chatsPlace(StudioHost host) => PlaceThatOpens(
+  key: const ValueKey(Place.chats),
   host: host,
-  navigator: host.chatNavigator,
   opened: () => host.c.openedChat,
   close: () => host.c.openChat(null),
   // Beside the look's own list, which has the chats, the place starts a new
@@ -205,9 +205,8 @@ class _ChatPageState extends State<ChatPage> {
         ),
       ),
     );
-    Widget view({bool beside = false}) =>
-        TalkView(talk, key: ObjectKey(talk), whole: beside);
-    if (!kit.chatsHaveSide) return page(about ? aboutIt : view());
+    final view = TalkView(talk, key: ObjectKey(talk));
+    if (!kit.chatsHaveSide) return page(about ? aboutIt : view);
     return LayoutBuilder(
       builder: (context, box) {
         final beside = kit.hasRoomBeside(
@@ -219,7 +218,7 @@ class _ChatPageState extends State<ChatPage> {
           context,
           page: (body) => page(body, beside: beside),
           together: (talk, about) => kit.beside(talk, about),
-          body: about && !beside ? aboutIt : view(beside: beside),
+          body: about && !beside ? aboutIt : view,
           side: beside ? aboutIt : null,
         );
       },
