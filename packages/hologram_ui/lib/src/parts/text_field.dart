@@ -534,7 +534,9 @@ class _HologramTextFieldState extends State<HologramTextField> {
               },
             ),
       child: widget.labelText == null && name != null
-          ? Semantics(container: true, label: name, child: raw)
+          // On the field's own node: with one between, the text would move to
+          // another as a button comes beside it with the first letter.
+          ? Semantics(label: name, child: raw)
           : raw,
     );
   }

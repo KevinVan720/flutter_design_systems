@@ -1,3 +1,10 @@
+## 5.5.1
+
+### Fixed
+
+- On the web with a screen reader on, a `HologramSearchField` keeps what is typed. Each letter was lost as the clear
+  button came. The same goes for a `HologramTextField` with a `semanticLabel` and a `trailing` that comes and goes.
+
 ## 5.5.0
 
 ### Added
