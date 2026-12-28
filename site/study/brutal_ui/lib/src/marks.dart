@@ -614,19 +614,22 @@ class _Page extends StatelessWidget {
                   ? body
                   : LayoutBuilder(
                       builder: (context, room) => SingleChildScrollView(
+                        key: context.scrollKey,
                         keyboardDismissBehavior:
                             ScrollViewKeyboardDismissBehavior.onDrag,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: room.maxHeight,
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                              bottom:
-                                  BrutalSpacing.huge +
-                                  (footer == null ? pad.bottom : 0),
+                        child: InsidePage(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: room.maxHeight,
                             ),
-                            child: body,
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                bottom:
+                                    BrutalSpacing.huge +
+                                    (footer == null ? pad.bottom : 0),
+                              ),
+                              child: body,
+                            ),
                           ),
                         ),
                       ),

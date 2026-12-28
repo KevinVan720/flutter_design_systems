@@ -665,9 +665,6 @@ class _Page extends StatefulWidget {
 }
 
 class _PageState extends State<_Page> {
-  /// Whether the page has gone under its bar.
-  bool under = false;
-
   /// Two pages may stand beside each other: each scrolls by its own.
   final scroller = ScrollController();
 
@@ -700,82 +697,87 @@ class _PageState extends State<_Page> {
             ? math.max(margin, box.maxWidth - start - widest)
             : centred;
         final edges = EdgeInsetsDirectional.only(start: start, end: end);
-        return ColoredBox(
-          color: context.ios(stintCupertinoGround),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: under
-                      ? context.ios(CupertinoColors.systemBackground)
-                      : null,
-                  border: Border(
-                    bottom: BorderSide(
-                      width: 0,
-                      color: under
-                          ? context.ios(CupertinoColors.separator)
-                          : const Color(0x00000000),
+        return UnderBar(
+          builder: (context, under) => ColoredBox(
+            color: context.ios(stintCupertinoGround),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: under
+                        ? context.ios(CupertinoColors.systemBackground)
+                        : null,
+                    border: Border(
+                      bottom: BorderSide(
+                        width: 0,
+                        color: under
+                            ? context.ios(CupertinoColors.separator)
+                            : const Color(0x00000000),
+                      ),
+                    ),
+                  ),
+                  child: SafeArea(
+                    bottom: false,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (large)
+                          Padding(
+                            padding: edges,
+                            child: _LargeBar(
+                              title: widget.title,
+                              facts: widget.facts,
+                              date: widget.date,
+                              mark: widget.mark,
+                              acts: widget.acts,
+                            ),
+                          )
+                        else
+                          _SmallBar(
+                            title: widget.title,
+                            facts: widget.facts,
+                            back: widget.back!,
+                            acts: widget.acts,
+                          ),
+                        if (widget.under case final views?)
+                          Padding(
+                            padding: edges.add(
+                              const EdgeInsets.only(bottom: 10),
+                            ),
+                            child: views,
+                          ),
+                      ],
                     ),
                   ),
                 ),
-                child: SafeArea(
-                  bottom: false,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (large)
-                        Padding(
-                          padding: edges,
-                          child: _LargeBar(
-                            title: widget.title,
-                            facts: widget.facts,
-                            date: widget.date,
-                            mark: widget.mark,
-                            acts: widget.acts,
-                          ),
-                        )
-                      else
-                        _SmallBar(
-                          title: widget.title,
-                          facts: widget.facts,
-                          back: widget.back!,
-                          acts: widget.acts,
-                        ),
-                      if (widget.under case final views?)
-                        Padding(
-                          padding: edges.add(const EdgeInsets.only(bottom: 10)),
-                          child: views,
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              Expanded(
-                child: MediaQuery.removePadding(
-                  context: context,
-                  removeTop: true,
-                  child: NotificationListener<ScrollNotification>(
-                    onNotification: _scrolled,
+                Expanded(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
                     child: widget.scroll
                         ? CupertinoScrollbar(
                             controller: scroller,
                             child: SingleChildScrollView(
+                              key: context.scrollKey,
                               controller: scroller,
-                              child: StintRoom(
-                                padding: edges.add(
-                                  EdgeInsets.only(
-                                    top: 8,
-                                    bottom:
-                                        32 +
-                                        math.max(
-                                          MediaQuery.paddingOf(context).bottom,
-                                          MediaQuery.viewInsetsOf(context)
-                                              .bottom,
-                                        ),
+                              child: InsidePage(
+                                child: StintRoom(
+                                  padding: edges.add(
+                                    EdgeInsets.only(
+                                      top: 8,
+                                      bottom:
+                                          32 +
+                                          math.max(
+                                            MediaQuery.paddingOf(context)
+                                                .bottom,
+                                            MediaQuery.viewInsetsOf(context)
+                                                .bottom,
+                                          ),
+                                    ),
                                   ),
+                                  child: widget.body,
                                 ),
-                                child: widget.body,
                               ),
                             ),
                           )
@@ -790,35 +792,27 @@ class _PageState extends State<_Page> {
                           ),
                   ),
                 ),
-              ),
-              if (widget.footer case final footer?)
-                Padding(
-                  padding: edges.add(
-                    EdgeInsets.only(
-                      top: 12,
-                      bottom:
-                          12 +
-                          math.max(
-                            MediaQuery.paddingOf(context).bottom,
-                            MediaQuery.viewInsetsOf(context).bottom,
-                          ),
+                if (widget.footer case final footer?)
+                  Padding(
+                    padding: edges.add(
+                      EdgeInsets.only(
+                        top: 12,
+                        bottom:
+                            12 +
+                            math.max(
+                              MediaQuery.paddingOf(context).bottom,
+                              MediaQuery.viewInsetsOf(context).bottom,
+                            ),
+                      ),
                     ),
+                    child: footer,
                   ),
-                  child: footer,
-                ),
-            ],
+              ],
+            ),
           ),
         );
       },
     );
-  }
-
-  bool _scrolled(ScrollNotification scroll) {
-    if (scroll.metrics.axis == Axis.vertical && scroll.depth <= 1) {
-      final gone = scroll.metrics.extentBefore > 0;
-      if (gone != under) setState(() => under = gone);
-    }
-    return false;
   }
 
   /// Where the list of tasks begins: in the middle of the window, and closer to

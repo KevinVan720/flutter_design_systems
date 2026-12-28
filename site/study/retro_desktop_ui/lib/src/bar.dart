@@ -111,7 +111,7 @@ class _BarTimer extends StatelessWidget {
         final value = w.elapsed(now.data!.difference(running.start));
         return _BarKey(
           label: '${w.text(task.title)}${w.listSeparator}$value',
-          onPressed: () => host.go(Place.today),
+          onPressed: () => host.showTimer(),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: 6,

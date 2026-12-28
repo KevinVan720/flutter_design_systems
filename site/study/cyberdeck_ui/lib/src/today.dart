@@ -355,7 +355,7 @@ class _Week extends StatelessWidget {
     return _Section(
       title: w.hoursThisWeek,
       child: CyberdeckCard(
-        onTap: () => host.go(Place.time),
+        onTap: () => host.showThisWeek(),
         semanticLabel: [
           w.ofTarget(total, target),
           w.hoursThisWeek,

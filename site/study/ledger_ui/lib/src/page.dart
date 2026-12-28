@@ -102,7 +102,7 @@ class _Page extends StatelessWidget {
         ];
         return _Paper(
           side: side,
-          child: _Passed(
+          child: UnderBar(
             builder: (context, passed) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -120,20 +120,23 @@ class _Page extends StatelessWidget {
                 Expanded(
                   child: scroll
                       ? SingleChildScrollView(
+                          key: context.scrollKey,
                           keyboardDismissBehavior:
                               ScrollViewKeyboardDismissBehavior.onDrag,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (!phone) ...over,
-                              StintRoom(
-                                padding: margins.copyWith(
-                                  top: phone ? 20 : 0,
-                                  bottom: 48 + foot,
+                          child: InsidePage(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (!phone) ...over,
+                                StintRoom(
+                                  padding: margins.copyWith(
+                                    top: phone ? 20 : 0,
+                                    bottom: 48 + foot,
+                                  ),
+                                  child: body,
                                 ),
-                                child: body,
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         )
                       : Padding(
@@ -291,36 +294,6 @@ class _OverFoot extends StatelessWidget {
             ),
           ],
         );
-}
-
-/// Tells [builder] whether the page has been scrolled past its first line, which
-/// then runs under what stands over it.
-class _Passed extends StatefulWidget {
-  const _Passed({required this.builder});
-
-  final Widget Function(BuildContext context, bool passed) builder;
-
-  @override
-  State<_Passed> createState() => _PassedState();
-}
-
-class _PassedState extends State<_Passed> {
-  bool passed = false;
-
-  bool _hear(ScrollMetrics metrics) {
-    if (metrics.axis == Axis.vertical) {
-      final now = metrics.extentBefore > 0;
-      if (now != passed) setState(() => passed = now);
-    }
-    return false;
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      NotificationListener<ScrollUpdateNotification>(
-        onNotification: (scroll) => _hear(scroll.metrics),
-        child: widget.builder(context, passed),
-      );
 }
 
 /// One of two pages, which scrolls by itself from its outer edge to the fold.

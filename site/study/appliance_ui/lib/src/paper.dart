@@ -72,7 +72,8 @@ class _Slip extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(_inset, 7, _inset, 0),
           child: ClipRect(
             clipper: const _BelowSlot(),
-            child: MediaQuery.disableAnimationsOf(context)
+            // On a page that comes back scrolled it hangs there as it did.
+            child: MediaQuery.disableAnimationsOf(context) || context.leftAt > 0
                 ? paper
                 // It comes out of the slot as the page opens.
                 : TweenAnimationBuilder<double>(

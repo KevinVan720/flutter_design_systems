@@ -544,13 +544,16 @@ class _Page extends StatelessWidget {
               foot: context.isPhone,
               child: scroll
                   ? SingleChildScrollView(
-                      child: held(
-                        StintRoom(
-                          padding: side.copyWith(
-                            top: 22,
-                            bottom: 56 + media.padding.bottom,
+                      key: context.scrollKey,
+                      child: InsidePage(
+                        child: held(
+                          StintRoom(
+                            padding: side.copyWith(
+                              top: 22,
+                              bottom: 56 + media.padding.bottom,
+                            ),
+                            child: body,
                           ),
-                          child: body,
                         ),
                       ),
                     )

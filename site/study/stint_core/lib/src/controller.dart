@@ -1159,6 +1159,13 @@ class StintController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Shows the hours of the week that [day] is in.
+  void showWeek(DateTime day) {
+    week = mondayOf(day);
+    timeView = TimeView.timesheet;
+    notifyListeners();
+  }
+
   bool addEntry(EntryDraft d) {
     if (!d.validate(words)) return false;
     final note = d.note.trim();

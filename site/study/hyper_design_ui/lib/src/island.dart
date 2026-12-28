@@ -311,7 +311,7 @@ class _TimerCard extends StatelessWidget {
             size: HyperButtonSize.medium,
             onPressed: () {
               close();
-              host.go(Place.today);
+              host.showTimer();
             },
             child: Text(w.today),
           ),

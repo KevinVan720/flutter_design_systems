@@ -391,7 +391,7 @@ class _Running extends StatelessWidget {
     if (timer == null || task == null) return const SizedBox.shrink();
     final type = context.look.textTheme, text = w.text(task.title);
     return NothingCard(
-      onTap: () => host.go(Place.today),
+      onTap: () => host.showTimer(),
       semanticLabel: [w.runningTimer, text].join(w.listSeparator),
       style: const NothingStyle(
         padding: WidgetStatePropertyAll(EdgeInsets.all(12)),

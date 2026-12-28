@@ -122,7 +122,10 @@ class _DeskState extends State<_Desk> {
               least: const Size(620, 320),
               onMoved: (at) => setState(() => pageAt = at),
               onFront: _toPage,
-              child: StintPane.body(child: host._pageOf(page.$1, page.$2)),
+              child: StintPane.body(
+                place: page.$1,
+                child: host._pageOf(page.$1, page.$2),
+              ),
             ),
             // A talk stays over the page, whichever is worked in.
             if (talk case final id?)

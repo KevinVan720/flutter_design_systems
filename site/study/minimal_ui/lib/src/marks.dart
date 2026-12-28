@@ -473,28 +473,36 @@ class _Page extends StatelessWidget {
     // A chat on its own is as wide as its talk, its bar's words too.
     final column = PageColumn.widthOf(context);
     return WidePage(
-      builder: (context, beside, width) => MinimalScaffold(
-        topBar: topBar,
-        scroll: scroll,
-        maxWidth: whole
-            // Never null: the bar would be laid out in another way, and its
-            // tabs be made anew.
-            ? column ?? width
-            : math.min(column ?? measure, width),
-        padding: MinimalInsets.gutter.copyWith(
-          top: above,
-          bottom: MinimalSpacing.s32,
+      builder: (context, beside, width) => KeyedSubtree(
+        key: context.scrollKey,
+        child: MinimalScaffold(
+          topBar: switch (topBar) {
+            final bar? => InsidePage(child: bar),
+            null => null,
+          },
+          scroll: scroll,
+          maxWidth: whole
+              // Never null: the bar would be laid out in another way, and its
+              // tabs be made anew.
+              ? column ?? width
+              : math.min(column ?? measure, width),
+          padding: MinimalInsets.gutter.copyWith(
+            top: above,
+            bottom: MinimalSpacing.s32,
+          ),
+          footer: footer,
+          body: InsidePage(
+            child: scroll
+                ? body
+                : _PageRoom(
+                    width: width + beside.horizontal,
+                    child: Padding(
+                      padding: MinimalInsets.gutter.copyWith(top: above),
+                      child: body,
+                    ),
+                  ),
+          ),
         ),
-        footer: footer,
-        body: scroll
-            ? body
-            : _PageRoom(
-                width: width + beside.horizontal,
-                child: Padding(
-                  padding: MinimalInsets.gutter.copyWith(top: above),
-                  child: body,
-                ),
-              ),
       ),
     );
   }

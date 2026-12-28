@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'models.dart' show Place;
 import 'page_turn.dart';
 
 /// Where a list and its detail show their notices. Side by side, each pane
@@ -84,6 +85,7 @@ class StintPane extends StatelessWidget {
     super.key,
     this.policy,
     this.centred = false,
+    this.place,
     required this.child,
   }) : kind = StintPaneKind.body,
        side = null;
@@ -91,12 +93,14 @@ class StintPane extends StatelessWidget {
   /// A list beside its detail.
   const StintPane.list({super.key, this.side, required this.child})
     : kind = StintPaneKind.list,
+      place = null,
       centred = false,
       policy = null;
 
   /// The open item beside its list.
   const StintPane.detail({super.key, required this.child})
     : kind = StintPaneKind.detail,
+      place = null,
       centred = false,
       side = null,
       policy = null;
@@ -104,6 +108,7 @@ class StintPane extends StatelessWidget {
   /// What belongs to a page, in a pane that keeps to the window's end.
   const StintPane.side({super.key, required this.child})
     : kind = StintPaneKind.side,
+      place = null,
       centred = false,
       side = null,
       policy = null;
@@ -119,6 +124,9 @@ class StintPane extends StatelessWidget {
   /// what the window leaves beside them ([WideWindow.beside]) is then none of
   /// theirs.
   final bool centred;
+
+  /// The place of a page that isn't the one the app is at ([PageTurn.place]).
+  final Place? place;
 
   /// What stays free at each side of a list whose width changes; by its width
   /// when null.
@@ -143,7 +151,7 @@ class StintPane extends StatelessWidget {
     child: switch (kind) {
       StintPaneKind.body => WideWindow._(
         side: centred ? 0 : WideWindow.sideOf(context),
-        child: PageTurn(child: child),
+        child: PageTurn(place: place, child: child),
       ),
       // A list on its own, as a table is, is the page.
       StintPaneKind.list => LayoutBuilder(

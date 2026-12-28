@@ -293,7 +293,7 @@ class _DayFigure extends StatelessWidget {
     final today = c.dailyMinutes(mondayOf(studyToday))[studyToday.weekday - 1];
     final target = c.settings.weekTarget ~/ 5;
     return _Square(
-      onPressed: () => host.go(Place.time),
+      onPressed: () => host.showThisWeek(),
       label: [w.ofTarget(today, target), w.today].join(w.listSeparator),
       head: _Over(w.today),
       foot: Column(
@@ -337,7 +337,7 @@ class _WeekFigure extends StatelessWidget {
     final c = context.crew.c, w = c.words, host = context.host;
     final week = mondayOf(studyToday), total = c.totalMinutes(week);
     return _Square(
-      onPressed: () => host.go(Place.time),
+      onPressed: () => host.showThisWeek(),
       label: [w.duration(total), w.hoursThisWeek].join(w.listSeparator),
       head: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

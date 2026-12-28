@@ -14,7 +14,11 @@ import 'studio/studio.dart' show StudioHost, StudioScope;
 /// the two, a board or a list, is never seen: see [OpensOver].
 class PageTurn extends StatefulWidget {
   /// [child] is the page.
-  const PageTurn({super.key, required this.child});
+  const PageTurn({super.key, this.place, required this.child});
+
+  /// The place the page belongs to, where that isn't the one the app is at: in a
+  /// window behind the front one.
+  final Place? place;
 
   /// The page.
   final Widget child;
@@ -120,7 +124,7 @@ class _PageTurnState extends State<PageTurn> {
   Widget? _pageUnder(_OpensOverState over, Widget place) {
     final before = _before;
     if (before == null || !Widget.canUpdate(_page, place)) return null;
-    final now = _placeIn(context);
+    final now = widget.place ?? _placeIn(context);
     if (now != null && _keys[_name(before)]?.currentState?._place == now) {
       return null;
     }
@@ -175,7 +179,7 @@ class _KeptState extends State<_Kept> {
     final turn = PageTurn._of(context)!;
     final next = turn._goesBack ? turn._under! : turn._page;
     if (_place == null || Widget.canUpdate(next, widget.page)) {
-      _place = _placeIn(context);
+      _place = turn.widget.place ?? _placeIn(context);
     }
     return PlaceOfPage(
       _place,

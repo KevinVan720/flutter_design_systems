@@ -669,7 +669,7 @@ class _Running extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 186),
           child: _Told(
             label: [w.runningTimer, w.text(task.title)].join(w.listSeparator),
-            onTap: () => host.go(Place.today),
+            onTap: () => host.showTimer(),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               child: Row(
@@ -999,9 +999,6 @@ class _Page extends StatefulWidget {
 }
 
 class _PageState extends State<_Page> {
-  /// Whether the page has gone under its head.
-  bool under = false;
-
   /// Two pages may stand beside each other: each scrolls by its own.
   final scroller = ScrollController();
 
@@ -1055,47 +1052,49 @@ class _PageState extends State<_Page> {
     final edges = EdgeInsetsDirectional.only(start: start, end: end);
     final media = MediaQuery.of(context);
     final foot = math.max(media.padding.bottom, media.viewInsets.bottom);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: under || (!phone && widget.views != null)
-                    ? context.colors.neutralStroke2
-                    : const Color(0x00000000),
+    return UnderBar(
+      builder: (context, under) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: under || (!phone && widget.views != null)
+                      ? context.colors.neutralStroke2
+                      : const Color(0x00000000),
+                ),
+              ),
+            ),
+            child: SafeArea(
+              bottom: false,
+              left: false,
+              right: false,
+              child: _Head(
+                widget,
+                edges: edges,
+                width: box.maxWidth - start - end,
               ),
             ),
           ),
-          child: SafeArea(
-            bottom: false,
-            left: false,
-            right: false,
-            child: _Head(
-              widget,
-              edges: edges,
-              width: box.maxWidth - start - end,
-            ),
-          ),
-        ),
-        Expanded(
-          child: MediaQuery.removePadding(
-            context: context,
-            removeTop: true,
-            child: NotificationListener<ScrollNotification>(
-              onNotification: _scrolled,
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
               child: widget.scroll
                   ? SingleChildScrollView(
+                      key: context.scrollKey,
                       controller: scroller,
-                      child: StintRoom(
-                        padding: edges.add(
-                          EdgeInsets.only(
-                            top: widget.views == null ? 8 : 16,
-                            bottom: 32 + foot,
+                      child: InsidePage(
+                        child: StintRoom(
+                          padding: edges.add(
+                            EdgeInsets.only(
+                              top: widget.views == null ? 8 : 16,
+                              bottom: 32 + foot,
+                            ),
                           ),
+                          child: widget.body,
                         ),
-                        child: widget.body,
                       ),
                     )
                   : Padding(
@@ -1109,22 +1108,14 @@ class _PageState extends State<_Page> {
                     ),
             ),
           ),
-        ),
-        if (widget.footer case final footer?)
-          Padding(
-            padding: edges.add(EdgeInsets.only(top: 12, bottom: 12 + foot)),
-            child: footer,
-          ),
-      ],
+          if (widget.footer case final footer?)
+            Padding(
+              padding: edges.add(EdgeInsets.only(top: 12, bottom: 12 + foot)),
+              child: footer,
+            ),
+        ],
+      ),
     );
-  }
-
-  bool _scrolled(ScrollNotification scroll) {
-    if (scroll.metrics.axis == Axis.vertical && scroll.depth <= 1) {
-      final gone = scroll.metrics.extentBefore > 0;
-      if (gone != under) setState(() => under = gone);
-    }
-    return false;
   }
 
   /// Where the list of tasks begins: in the middle of its room, and closer to

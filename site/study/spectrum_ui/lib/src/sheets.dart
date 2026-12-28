@@ -128,14 +128,18 @@ class _Page extends StatelessWidget {
                               child: body,
                             )
                           : SingleChildScrollView(
+                              key: context.scrollKey,
                               padding: margins.copyWith(
                                 top: head != null && stays ? 20 : over,
                                 bottom: 32 + foot,
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                spacing: phone ? 20 : 24,
-                                children: [if (!stays) ?head, body],
+                              child: InsidePage(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  spacing: phone ? 20 : 24,
+                                  children: [if (!stays) ?head, body],
+                                ),
                               ),
                             ),
                     ),
