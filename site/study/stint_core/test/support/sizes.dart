@@ -227,11 +227,10 @@ class DrawnPage {
           placeOf(node),
     ];
     // Whether the edge at [x], [y] is of something beside the row [box].
-    bool others(Rect box, double x, double y) =>
-        [...pressed, for (final said in words) said.box].any(
-          (other) =>
-              !other.overlaps(box) && other.contains(Offset(x, y)),
-        );
+    bool others(Rect box, double x, double y) => [
+      ...pressed,
+      for (final said in words) said.box,
+    ].any((other) => !other.overlaps(box) && other.contains(Offset(x, y)));
     for (final node in heard(tester)) {
       final data = node.getSemanticsData(), box = placeOf(node);
       final field = data.flagsCollection.isTextField;

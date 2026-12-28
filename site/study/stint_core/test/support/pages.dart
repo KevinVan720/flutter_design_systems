@@ -14,6 +14,7 @@ import 'field_edges.dart';
 import 'rows.dart';
 import 'screen.dart';
 import 'sizes.dart';
+import 'switches.dart';
 
 /// Walks the pages by themselves: the timer and the plan, the timesheet and
 /// the report, a task with its files and comments, the filters, a project's
@@ -47,6 +48,9 @@ void checkPages({
   Pattern? fold,
   Map<String, String> columnsUnless = const {},
 
+  /// What moves over a switch on purpose in a look, and why ([checkSwitches]).
+  Map<String, String> switchesUnless = const {},
+
   /// A look's own table of sizes at a width ([checkSizes]).
   Map<String, (double size, Set<int> weights)> Function(double width)? roles,
 }) {
@@ -61,6 +65,7 @@ void checkPages({
   checkFieldEdges(plain, soft: soft, inset: fieldInset);
   checkSizes(plain, soft: soft, unless: sizesUnless, roles: roles);
   checkColumns(studio, unless: columnsUnless, fold: fold);
+  checkSwitches(studio, unless: switchesUnless);
 
   // What the studio holds now, as the app reads it.
   T read<T>(StintRepository kept, T Function(StintController c) of) {
