@@ -272,7 +272,13 @@ class _Plan extends StatelessWidget {
                       checked: task.done,
                       act: reorder.handle(
                         Padding(
-                          padding: const EdgeInsets.all(10),
+                          // As far from the card's edge as all in it.
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            6,
+                            10,
+                            14,
+                            10,
+                          ),
                           child: Icon(
                             CupertinoIcons.line_horizontal_3,
                             size: 22,

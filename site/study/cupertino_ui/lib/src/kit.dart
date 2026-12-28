@@ -735,7 +735,14 @@ class _CupertinoKit extends StudioKit {
             ],
           ),
         ),
-        CupertinoSwitch(value: value, onChanged: onChanged),
+        // It has 4 round its track, and ends where the line does.
+        Transform.translate(
+          offset: Offset(
+            Directionality.of(context) == TextDirection.rtl ? -4 : 4,
+            0,
+          ),
+          child: CupertinoSwitch(value: value, onChanged: onChanged),
+        ),
       ],
     ),
   );
