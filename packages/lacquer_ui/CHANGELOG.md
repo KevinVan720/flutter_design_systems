@@ -1,3 +1,10 @@
+## 5.8.1
+
+### Fixed
+
+- A screen reader hears the number of a `LacquerNumberField` once, on the field that has its name. It heard it twice, and the
+  field to type in had no name.
+
 ## 5.8.0
 
 ### Added
