@@ -111,8 +111,8 @@ void main() {
             ? ApplianceColors.dark
             : ApplianceColors.light;
         final words =
-            tester.widget<Text>(find.text('UNDO')).style?.color ??
-            DefaultTextStyle.of(tester.element(find.text('UNDO'))).style.color!;
+            tester.widget<Text>(find.text('Undo')).style?.color ??
+            DefaultTextStyle.of(tester.element(find.text('Undo'))).style.color!;
         expect(
           words,
           b == Brightness.dark ? c.signalTop : c.signalText,

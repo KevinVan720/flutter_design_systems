@@ -2019,7 +2019,13 @@ class LacquerSegmentedButton<T> extends StatelessWidget {
             });
             final plate = lacquerSelectionPlate(
               plateTheme,
-              v,
+              // It stands where tabs do: a mouse lays nothing under a name.
+              LacquerStateValues(
+                hover: 0,
+                press: v.press,
+                focus: v.focus,
+                select: v.select,
+              ),
               off: states.contains(WidgetState.disabled),
               shape: const RoundedRectangleBorder(),
               bordered: false,
@@ -2229,9 +2235,13 @@ class _RenderSegmentRuns extends RenderBox
   double computeMinIntrinsicWidth(double height) =>
       _kids.fold(0.0, (m, k) => math.max(m, k.getMinIntrinsicWidth(height)));
 
+  // Rounded up as [_runs] rounds each: a fraction less, and the last segment
+  // would go to a run of its own.
   @override
-  double computeMaxIntrinsicWidth(double height) =>
-      _kids.fold(0.0, (s, k) => s + k.getMaxIntrinsicWidth(height));
+  double computeMaxIntrinsicWidth(double height) => _kids.fold(
+    0.0,
+    (s, k) => s + k.getMaxIntrinsicWidth(height).ceilToDouble(),
+  );
 
   @override
   double computeMinIntrinsicHeight(double width) => _runs(width).height;
@@ -2536,14 +2546,18 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
               child: ConstrainedBox(
                 constraints: lacquerConstraints(layered, minHeight: 48),
                 child: CustomPaint(
-                  // Under the pointer a faint polish where the plaque
-                  // would stand, a press shading it (on the plaque, the
-                  // lacquer lifts and shades as a main key's does).
+                  // A press shades the place where the plaque stands, or would.
+                  // Under a mouse the words alone answer.
                   painter: _TabPolish(
                     off
                         ? const Color(0x00000000)
                         : lacquerPlateOverlay(
-                            v,
+                            LacquerStateValues(
+                              hover: 0,
+                              press: v.press,
+                              focus: v.focus,
+                              select: v.select,
+                            ),
                             Color.lerp(c.text, c.onLacquer, covered)!,
                             metal: c.metal,
                             sheen: theme.ornament.polish,
@@ -2615,9 +2629,8 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
   }
 }
 
-// A tab's polish under the pointer and its shade under a press, where the
-// chosen tab's plaque stands (7 inside the tab's top, its foot on the rule
-// [stroke] wide).
+// A tab's shade under a press, where the chosen tab's plaque stands (7 inside the
+// tab's top, its foot on the rule [stroke] wide).
 class _TabPolish extends CustomPainter {
   const _TabPolish(this.color, this.radius, this.stroke);
 

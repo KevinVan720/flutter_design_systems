@@ -300,9 +300,9 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
                   child: Padding(
                     padding:
                         layered.padding(Directionality.of(context)) ??
-                        const EdgeInsetsDirectional.only(
-                          start: ApplianceSpacing.regular,
-                          end: ApplianceSpacing.medium,
+                        // Its words start where a text field's do.
+                        const EdgeInsets.symmetric(
+                          horizontal: ApplianceSpacing.medium,
                         ),
                     child: Row(
                       children: [

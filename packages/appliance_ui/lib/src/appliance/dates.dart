@@ -763,16 +763,12 @@ class _PickerKeyState extends State<_PickerKey> {
               child: AnimatedApplianceSurface(
                 decoration: f,
                 child: Padding(
-                  // A well's words start where a text field's do.
+                  // Its words start where a text field's do.
                   padding:
                       layered.padding(Directionality.of(context)) ??
-                      EdgeInsetsDirectional.only(
-                        start: widget.well
-                            ? ApplianceSpacing.medium
-                            : ApplianceSpacing.regular,
-                        end: ApplianceSpacing.medium,
-                        top: ApplianceSpacing.tight,
-                        bottom: ApplianceSpacing.tight,
+                      const EdgeInsetsDirectional.symmetric(
+                        horizontal: ApplianceSpacing.medium,
+                        vertical: ApplianceSpacing.tight,
                       ),
                   child: Row(
                     children: [

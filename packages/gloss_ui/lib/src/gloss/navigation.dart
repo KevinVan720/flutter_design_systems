@@ -672,7 +672,8 @@ class _PocketFace extends StatelessWidget {
       bottom: chosen || pressed ? null : c.well.withValues(alpha: 0),
       lip: chosen || pressed ? null : c.lip.withValues(alpha: 0),
       foreground: words,
-      focus: glossGlazeOf(c, states),
+      // A mouse lays no light round a place's sign.
+      focus: glossGlazeOf(c, states.difference(const {WidgetState.hovered})),
       // An app's corners for the pocket, else its capsule.
       corners: glossCornersOf(
         theme,
@@ -2011,12 +2012,15 @@ class _GlossTabBarState extends State<GlossTabBar>
       {...details.states, if (chosen) WidgetState.selected},
     );
     final weight = chosen ? FontWeight.w700 : FontWeight.w600;
+    final pointed =
+        details.states.contains(WidgetState.hovered) &&
+        !details.states.contains(WidgetState.disabled);
     return RawTapTargetPadding(
       child: SizedBox(
         height: height,
         child: GlossGlazeHighlight(
+          // Under a mouse the words alone answer.
           focused: details.states.contains(WidgetState.focused),
-          hovered: details.states.contains(WidgetState.hovered),
           pressed: details.states.contains(WidgetState.pressed),
           inside: true,
           corners: glossCornersOf(
@@ -2044,7 +2048,7 @@ class _GlossTabBarState extends State<GlossTabBar>
                         .copyWith(
                           color:
                               layered.foregroundColor ??
-                              (chosen ? c.text : c.textSecondary),
+                              (chosen || pointed ? c.text : c.textSecondary),
                           fontWeight: weight,
                           fontVariations: glossWeightAxis(weight),
                         )

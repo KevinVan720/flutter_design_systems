@@ -1,20 +1,24 @@
+import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:stint_core/stint_core.dart';
-import 'package:studio_ui/studio_parts.dart';
+import 'package:stint_core/studio.dart';
+import 'package:studio_ui/studio_parts.dart' hide StudioCommand, StudioHost;
+import 'package:studio_ui/studio_ui.dart' as rack show StudioCommand;
 
 import 'design/theme.dart';
 
 part 'src/workspace.dart';
-part 'src/assistant.dart';
+part 'src/transport.dart';
+part 'src/side.dart';
+part 'src/page.dart';
+part 'src/kit.dart';
+part 'src/marks.dart';
+part 'src/files.dart';
 part 'src/today.dart';
-part 'src/tasks.dart';
 part 'src/projects.dart';
-part 'src/detail.dart';
-part 'src/time_settings.dart';
-part 'src/report.dart';
+part 'src/time.dart';
 
 final _stationFonts = Future.wait([
   studioLoadFonts(),
@@ -31,7 +35,8 @@ Future<Widget> openStintStudio(StintLaunch launch) async {
   return StintStudio(launch: launch);
 }
 
-/// A team planner arranged as windows on a Studio console.
+/// Stint in Studio: a recording session. The running task is on the transport,
+/// every task is a track, and everybody at work has a meter that moves.
 class StintStudio extends StatefulWidget {
   /// Opens the workspace with the given launch options and optional repository.
   const StintStudio({
@@ -56,7 +61,6 @@ class _StintStudioState extends State<StintStudio> {
     launch: widget.launch,
     palettes: _palettes,
   )..refresh();
-  bool comfortable = false;
   final workspace = GlobalKey<_WorkspaceState>();
 
   @override
@@ -70,23 +74,13 @@ class _StintStudioState extends State<StintStudio> {
     listenable: model.settings,
     builder: (context, _) {
       final settings = model.settings;
-      Widget page(BuildContext _) => _Workspace(
-        key: workspace,
-        model: model,
-        chooseDensity: (value) {
-          settings.update(() {
-            comfortable = value == StudioDensity.comfortable;
-            settings.compact = value == StudioDensity.compact;
-          });
-        },
-      );
       StudioThemeData themed(Brightness brightness) {
         final theme = siteTheme(settings.preset, settings.accent, brightness);
-        if (settings.compact) {
-          return theme.copyWith(density: RawDensity.compact);
-        }
-        if (comfortable) return theme.copyWith(density: RawDensity.comfortable);
-        return theme;
+        return _sized(
+          settings.compact
+              ? theme.copyWith(density: RawDensity.compact)
+              : theme,
+        );
       }
 
       return StudioApp(
@@ -102,9 +96,7 @@ class _StintStudioState extends State<StintStudio> {
         locale: settings.language.locale,
         supportedLocales: StintLanguage.locales,
         localizationsDelegates: const [_StudioWordsDelegate()],
-
-        onGenerateInitialRoutes: (_) => [_root(page)],
-        onGenerateRoute: (_) => _root(page),
+        home: _Workspace(key: workspace, model: model),
         builder: (ctx, child) => StintTapTargets(
           settings: settings,
           child: MediaQuery(
@@ -115,18 +107,26 @@ class _StintStudioState extends State<StintStudio> {
                   ? MediaQuery.textScalerOf(ctx)
                   : TextScaler.linear(settings.scale!),
             ),
-            child: RawCommandShortcut(
-              onOpen: () => workspace.currentState?.palette(),
-              child: CallbackShortcuts(
-                bindings: {
-                  for (final meta in [false, true])
-                    SingleActivator(
-                      LogicalKeyboardKey.keyS,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        workspace.currentState?.save(),
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true]) ...{
+                  SingleActivator(
+                    LogicalKeyboardKey.keyK,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.openSearch(),
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.save(),
                 },
+              },
+              child: StudioScope(
+                crew: model.crew,
+                host: workspace,
                 child: child!,
               ),
             ),
@@ -137,20 +137,11 @@ class _StintStudioState extends State<StintStudio> {
   );
 }
 
-Route<void> _root(WidgetBuilder builder) => PageRouteBuilder<void>(
-  transitionDuration: Duration.zero,
-  reverseTransitionDuration: Duration.zero,
-  pageBuilder: (ctx, _, _) => builder(ctx),
-);
-
 class _Workspace extends StatefulWidget {
-  const _Workspace({
-    super.key,
-    required this.model,
-    required this.chooseDensity,
-  });
+  const _Workspace({super.key, required this.model});
+
   final StintController model;
-  final ValueChanged<StudioDensity> chooseDensity;
+
   @override
   State<_Workspace> createState() => _WorkspaceState();
 }

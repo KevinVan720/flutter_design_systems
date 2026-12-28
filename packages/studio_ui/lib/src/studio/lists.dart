@@ -65,38 +65,39 @@ class StudioSectionHeader extends StatelessWidget {
         child: ConstrainedBox(
           constraints: layered.within(const BoxConstraints(minHeight: 24)),
           // The legend takes the width its words need, up to the line less a
-          // groove's least; longer (larger text on a phone), it wraps. Beside
-          // an action, it shares the line with the groove.
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final legend = StudioLegend(
-                text,
-                color: layered.foregroundColor,
-                maxLines: null,
-              );
-              return Row(
-                children: [
-                  if (trailing == null)
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: math.max(
-                          0,
-                          box.maxWidth - StudioSpacing.medium - _leastGroove,
+          // groove's least; longer (larger text on a phone), it wraps. The
+          // groove runs on to the line's end, or to the action that stands
+          // there.
+          child: Row(
+            children: [
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, box) => Row(
+                    children: [
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: math.max(
+                            0,
+                            box.maxWidth - StudioSpacing.medium - _leastGroove,
+                          ),
+                        ),
+                        child: StudioLegend(
+                          text,
+                          color: layered.foregroundColor,
+                          maxLines: null,
                         ),
                       ),
-                      child: legend,
-                    )
-                  else
-                    Flexible(child: legend),
-                  const SizedBox(width: StudioSpacing.medium),
-                  const Expanded(child: StudioGroove()),
-                  if (trailing != null) ...[
-                    const SizedBox(width: StudioSpacing.small),
-                    trailing!,
-                  ],
-                ],
-              );
-            },
+                      const SizedBox(width: StudioSpacing.medium),
+                      const Expanded(child: StudioGroove()),
+                    ],
+                  ),
+                ),
+              ),
+              if (trailing != null) ...[
+                const SizedBox(width: StudioSpacing.small),
+                trailing!,
+              ],
+            ],
           ),
         ),
       ),

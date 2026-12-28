@@ -14,9 +14,11 @@ import 'package:ui_core/ui_core.dart';
 
 import 'corners.dart';
 import 'border.dart';
+import 'ornaments.dart' show LacquerDecoBorder;
 import 'paint.dart';
 import 'plate.dart';
 import 'states.dart';
+import 'steps.dart';
 import 'theme.dart';
 import 'ground.dart';
 import 'merge.dart';
@@ -1056,18 +1058,24 @@ class _CardPainter extends CustomPainter {
     final c = colors;
     final frame = Offset.zero & size;
     final face = outline.getOuterPath(frame, textDirection: direction);
-    canvas.drawPath(face, Paint()..color = fill);
     // The glint across its top.
-    canvas.drawPath(
-      face,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [c.sheen, c.sheen.withValues(alpha: 0)],
-          stops: const [0, 0.46],
-        ).createShader(frame),
-    );
+    Paint glint(Color from, Color to) => Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [from, to],
+        stops: const [0, 0.46],
+      ).createShader(frame);
+    if (_steps(frame) case final steps? when fill.a == 1) {
+      final lit = glint(Color.alphaBlend(c.sheen, fill), fill);
+      for (final step in steps) {
+        canvas.drawRect(step, lit);
+      }
+    } else {
+      canvas
+        ..drawPath(face, Paint()..color = fill)
+        ..drawPath(face, glint(c.sheen, c.sheen.withValues(alpha: 0)));
+    }
     if (lift.a > 0) canvas.drawPath(face, Paint()..color = lift);
     lacquerPaintOutlineFrame(
       canvas,
@@ -1095,6 +1103,19 @@ class _CardPainter extends CustomPainter {
       stroke: 1.5,
     );
   }
+
+  // The rectangles its stepped face is made of; null for another outline.
+  List<Rect>? _steps(Rect frame) => switch (outline) {
+    final LacquerDecoBorder deco => lacquerFillRects(
+      lacquerCutCorners(
+        frame,
+        deco.cutsFor(frame, textDirection: direction),
+        step: deco.step,
+        foot: deco.foot,
+      ),
+    ),
+    _ => null,
+  };
 
   @override
   bool shouldRepaint(_CardPainter old) =>

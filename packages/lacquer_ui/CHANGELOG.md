@@ -6,6 +6,8 @@
   days" or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is
   marked. They stand beside the calendar, and on a phone in a row over it.
 - `LacquerChip.focusNode`.
+- `LacquerPopover.alignEnd`: a popover whose key stands at the end of a page ends where the key does. It ran on past the
+  page's edge.
 
 ### Fixed
 
@@ -21,6 +23,17 @@
   once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action.
+- The frame of a `LacquerToggleGroup` shows at its top and foot too. Its toggles lay over it.
+- A long `LacquerTextField` hint ends in an ellipsis inside its box. In a field that grows with its text it ran on
+  below.
+- Under a mouse a tab of `LacquerTabBar` shows its words in full ink, and nothing is laid under them. A
+  `LacquerSegmentedButton` stays as it is.
+- On the web without WebAssembly a page with cards scrolls as smoothly as one without. For each step of a scroll the
+  browser drew every card's stepped outline again on the processor, about 25 pictures; now it draws none.
+- Fields, selects, date and time pickers, number fields and tag fields are as high as `metrics.controlHeight`, as its
+  documentation says: 44, like a button beside them. They were 48, whatever you set.
+- `LacquerSegmentedButton` keeps its segments on one line in a row. Where their words measured a fraction of a pixel, it
+  put them under each other.
 
 ## 5.7.0
 

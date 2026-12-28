@@ -582,6 +582,7 @@ class GlossPopover extends StatelessWidget {
     this.side = RawPopoverSide.below,
     this.width = 280,
     this.semanticLabel,
+    this.alignEnd = false,
     this.style,
   });
 
@@ -601,6 +602,10 @@ class GlossPopover extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  /// Whether it lines up with the key's end rather than its start: for a key at
+  /// the end of a page.
+  final bool alignEnd;
+
   /// Its own style, over [GlossThemeData.popoverStyle].
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -617,6 +622,7 @@ class GlossPopover extends StatelessWidget {
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
       side: side,
+      align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
       gap: GlossSpacing.small,
       margin: GlossSpacing.small,
       matchAnchorWidth: false,
@@ -639,7 +645,8 @@ class GlossPopover extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<RawPopoverSide>('side', side))
-      ..add(DoubleProperty('width', width));
+      ..add(DoubleProperty('width', width))
+      ..add(FlagProperty('alignEnd', value: alignEnd, ifTrue: 'align end'));
   }
 }
 

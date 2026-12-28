@@ -1671,7 +1671,7 @@ class GlossSegmentedButton<T> extends StatelessWidget {
     final painter = TextPainter(textDirection: TextDirection.ltr);
     var widest = 0.0;
     for (final s in segments) {
-      painter.text = TextSpan(text: s.spokenLabel, style: label);
+      painter.text = TextSpan(text: glossLabelText(s.label), style: label);
       painter.layout();
       widest = math.max(widest, painter.width + (s.icon == null ? 0 : 24));
     }
@@ -1953,8 +1953,8 @@ class _SegmentState<T> extends State<_Segment<T>> {
     final pressed = states.contains(WidgetState.pressed);
     return RawTapTargetPadding(
       child: GlossGlazeHighlight(
+        // A mouse lays no glaze under a name.
         focused: focused,
-        hovered: states.contains(WidgetState.hovered),
         pressed: states.contains(WidgetState.pressed),
         inside: true,
         corners: widget.corners,

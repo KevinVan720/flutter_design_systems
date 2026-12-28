@@ -577,10 +577,11 @@ class _PickerWell extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final look = RawStyleOf([style, theme.selectStyle], const {});
-    // A well's height: 48, taller as its words grow, or the style's size.
+    // A well's height: a control's, taller as its words grow, or the style's
+    // size.
     final box = lacquerConstraints(
       look,
-      minHeight: lacquerGrownHeight(context, 48),
+      minHeight: lacquerGrownHeight(context, theme.metrics.controlHeight),
     );
     final height = box.minHeight;
     return RawButton(
@@ -1360,10 +1361,11 @@ _segmentWell(
 }) {
   final theme = LacquerTheme.of(context);
   final c = theme.colors;
-  // The field's height: 48, taller as its words grow, or the style's size.
+  // The field's height: a control's, taller as its words grow, or the style's
+  // size.
   final height = lacquerConstraints(
     RawStyleOf([style, theme.textFieldStyle], const {}),
-    minHeight: lacquerGrownHeight(context, 48),
+    minHeight: lacquerGrownHeight(context, theme.metrics.controlHeight),
   ).minHeight;
   final plaque = height - 12;
   return (

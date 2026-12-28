@@ -12,6 +12,7 @@ import 'package:ui_core_test/action_sheet.dart';
 import 'package:ui_core_test/avatar_group.dart';
 import 'package:ui_core_test/figures.dart';
 import 'package:ui_core_test/guidelines.dart';
+import 'package:ui_core_test/hint.dart';
 import 'package:ui_core_test/key_signs.dart';
 import 'package:ui_core_test/large_parts.dart';
 import 'package:ui_core_test/named_date_ranges.dart';
@@ -979,6 +980,44 @@ void _toast() {
   );
 }
 
+/// A text field of the design system.
+class PlannerTextField extends StatelessWidget {
+  /// A field with [hintText] while it is empty.
+  const PlannerTextField({
+    super.key,
+    this.hintText,
+    this.minLines,
+    this.maxLines = 1,
+  });
+
+  /// What an empty field shows.
+  final String? hintText;
+
+  /// The least and the most lines it shows.
+  final int? minLines, maxLines;
+
+  @override
+  Widget build(BuildContext context) => RawTextField(
+    hintText: hintText,
+    minLines: minLines,
+    maxLines: maxLines,
+    builder: (context, field) =>
+        RawTextFieldHint(field: field, hint: Text(field.hintText!)),
+  );
+}
+
+/// The hint library's example.
+void _hint() {
+  testHint(
+    app: (home) => PlannerApp(home: home),
+    field: (hint, minLines, maxLines) => PlannerTextField(
+      hintText: hint,
+      minLines: minLines,
+      maxLines: maxLines,
+    ),
+  );
+}
+
 /// The tooltip library's example.
 void _tooltip() {
   testTooltip(
@@ -1054,6 +1093,7 @@ void main() {
     expect(_actionSheet, isNotNull);
     expect(_menuSheet, isNotNull);
     expect(_toast, isNotNull);
+    expect(_hint, isNotNull);
     expect(_tooltip, isNotNull);
     expect(_keySigns, isNotNull);
     expect(testExecutable, isNotNull);

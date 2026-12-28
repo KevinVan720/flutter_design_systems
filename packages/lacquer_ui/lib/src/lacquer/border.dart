@@ -14,12 +14,32 @@ import 'package:ui_core/ui_core.dart';
 import 'ornaments.dart';
 import 'theme.dart';
 import 'paint.dart';
+import 'steps.dart';
 
 part 'border_inlay.dart';
 
-// A pattern laid out: each run of marks in one paint, merged into one path,
-// in the order they are drawn.
-typedef _Laid = List<(Paint, Path)>;
+// A pattern laid out: each run of marks in one paint, those near each other
+// merged into one path and those that are plain rectangles as they are, in the
+// order they are drawn.
+typedef _Laid = List<_Marks>;
+
+class _Marks {
+  _Marks.path(this.paint, Path this.path) : rects = const [];
+  _Marks.rects(this.paint, this.rects) : path = null;
+
+  final Paint paint;
+  final Path? path;
+  final List<Rect> rects;
+
+  // Whether [other] lies so near that one picture of both is not much larger than
+  // one of each: marks at the ends of a card stay apart.
+  bool near(Path other) {
+    final a = path!.getBounds(), b = other.getBounds();
+    final both = a.expandToInclude(b);
+    double area(Rect r) => r.width * r.height;
+    return area(both) <= 2 * (area(a) + area(b)) + 4096;
+  }
+}
 
 // The few canvas calls a pattern makes, recorded as paths in place of
 // drawing: the paths need no disposing, so a cache of them holds nothing a
@@ -49,11 +69,47 @@ class _Ops {
       ..strokeCap = paint.strokeCap
       ..shader = paint.shader;
     final placed = local.transform(_m.storage);
-    if (laid.isNotEmpty && _same(laid.last.$1, spec)) {
-      laid.last.$2.addPath(placed, Offset.zero);
+    if (laid.lastOrNull case final last?
+        when last.path != null &&
+            _same(last.paint, spec) &&
+            last.near(placed)) {
+      last.path!.addPath(placed, Offset.zero);
     } else {
-      laid.add((spec, Path()..addPath(placed, Offset.zero)));
+      laid.add(_Marks.path(spec, Path()..addPath(placed, Offset.zero)));
     }
+  }
+
+  // Rectangles that may lie over each other: [color] is opaque.
+  void _addRects(Iterable<Rect> rects, Color color) {
+    final placed = [for (final r in rects) MatrixUtils.transformRect(_m, r)];
+    final spec = Paint()..color = color;
+    if (laid.lastOrNull case final last?
+        when last.path == null && _same(last.paint, spec)) {
+      last.rects.addAll(placed);
+    } else {
+      laid.add(_Marks.rects(spec, placed));
+    }
+  }
+
+  // A line [width] wide along [corners].
+  void drawCut(
+    List<Offset> corners,
+    Color color,
+    double width, {
+    required bool closed,
+  }) {
+    final rects = color.a < 1
+        ? null
+        : lacquerLineRects(corners, width, closed: closed);
+    if (rects != null) return _addRects(rects, color);
+    _add(
+      Path()..addPolygon(corners, closed),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.miter
+        ..strokeWidth = width
+        ..color = color,
+    );
   }
 
   static bool _same(Paint a, Paint b) =>
@@ -94,7 +150,12 @@ class _Ops {
 
   void drawPath(Path path, Paint paint) => _add(path, paint);
 
-  void drawRect(Rect rect, Paint paint) => _add(Path()..addRect(rect), paint);
+  void drawRect(Rect rect, Paint paint) =>
+      paint.style == PaintingStyle.fill &&
+          paint.shader == null &&
+          paint.color.a == 1
+      ? _addRects([rect], paint.color)
+      : _add(Path()..addRect(rect), paint);
 
   void drawRRect(RRect rrect, Paint paint) =>
       _add(Path()..addRRect(rrect), paint);
@@ -141,8 +202,11 @@ void _place(Canvas canvas, Offset at, _Laid laid) {
   canvas
     ..save()
     ..translate(at.dx, at.dy);
-  for (final (paint, path) in laid) {
-    canvas.drawPath(path, paint);
+  for (final marks in laid) {
+    if (marks.path case final path?) canvas.drawPath(path, marks.paint);
+    for (final rect in marks.rects) {
+      canvas.drawRect(rect, marks.paint);
+    }
   }
   canvas.restore();
 }
@@ -421,23 +485,42 @@ class _Cut {
   // sides. A curve's radius is the outline's less the inset (never below
   // 0); a step keeps its size; a chamfer moves in by the inset.
   Path path(Rect r, double inset, {required bool foot, required bool open}) {
-    final at = r.deflate(inset);
-    final box = foot ? at : Rect.fromLTRB(at.left, at.top, at.right, r.bottom);
-    if (shape case final s?) {
-      return s is OutlinedBorder
-          ? s
-                .copyWith(side: BorderSide(width: inset))
-                .getInnerPath(r, textDirection: direction)
-          : s.getOuterPath(box, textDirection: direction);
+    if (corners(r, inset, foot: foot, open: open) case final corners?) {
+      return Path()..addPolygon(corners, foot || !open);
     }
-    if (_legacy) return lacquerDecoPath(box, cut, foot: foot, open: open);
-    return lacquerCutPath(
+    final s = shape!;
+    return s is OutlinedBorder
+        ? s
+              .copyWith(side: BorderSide(width: inset))
+              .getInnerPath(r, textDirection: direction)
+        : s.getOuterPath(_box(r, inset, foot: foot), textDirection: direction);
+  }
+
+  // The corners of [path], from one to the next; null for another [shape].
+  List<Offset>? corners(
+    Rect r,
+    double inset, {
+    required bool foot,
+    required bool open,
+  }) {
+    if (shape != null) return null;
+    final box = _box(r, inset, foot: foot);
+    return lacquerCutCorners(
       box,
-      _inward(cuts ?? BorderRadius.circular(cut), inset),
+      _legacy
+          ? BorderRadius.circular(
+              math.max(0.0, math.min(cut, box.shortestSide / 2)),
+            )
+          : _inward(cuts ?? BorderRadius.circular(cut), inset),
       step: step,
       foot: foot,
       open: open,
     );
+  }
+
+  static Rect _box(Rect r, double inset, {required bool foot}) {
+    final at = r.deflate(inset);
+    return foot ? at : Rect.fromLTRB(at.left, at.top, at.right, r.bottom);
   }
 
   // [cuts] for an outline [inset] in: a chamfer's line moved in by [inset]
@@ -492,6 +575,10 @@ void _strings(
   for (final (inset, width) in insetsAndWidths) {
     final at = r.deflate(inset);
     if (at.width <= most || at.height <= most) continue;
+    if (cut.corners(r, inset, foot: foot, open: !foot) case final corners?) {
+      canvas.drawCut(corners, color, width, closed: foot);
+      continue;
+    }
     canvas.drawPath(
       cut.path(r, inset, foot: foot, open: !foot),
       paint..strokeWidth = width,
@@ -695,7 +782,7 @@ void _run(
       // Square teeth hung from the upper string, two wide, two apart.
       for (var x = cx + 9; x + 2 <= to; x += 4) {
         canvas.drawRect(
-          Rect.fromLTRB(x, top, x + 2, top + (bottom - top) * 0.62),
+          Rect.fromLTRB(x, top - 0.5, x + 2, top + (bottom - top) * 0.62),
           brass,
         );
       }
@@ -807,7 +894,10 @@ void _stone(
       canvas.drawCircle(Offset(x, mid), h * 0.4, solid);
     case 'dentil':
       // A brass tablet the height of the band.
-      canvas.drawRect(Rect.fromLTRB(x - 4, top, x + 4, bottom), solid);
+      canvas.drawRect(
+        Rect.fromLTRB(x - 4, top - 0.5, x + 4, bottom + 0.5),
+        solid,
+      );
     case 'sunburst':
       // A sun half risen from the lower string, its rays reaching to the
       // upper one and out along the band.
@@ -997,7 +1087,8 @@ void _drawFrame(
         ..transform(m);
       for (var k = 0; k < n; k++) {
         final x = (start + 5 * k).roundToDouble();
-        canvas.drawRect(Rect.fromLTRB(x, outer, x + stroke, gap), cuts);
+        // From the middle of the outer string: they are one piece.
+        canvas.drawRect(Rect.fromLTRB(x, outer / 2, x + stroke, gap), cuts);
       }
       canvas.restore();
     }
@@ -1169,7 +1260,7 @@ void _drawBand(
       );
     for (final dx in [-5.0, 0.0, 5.0]) {
       canvas.drawRect(
-        Rect.fromLTRB(cx + dx, b.top + 2.5, cx + dx + 1, b.bottom - 2),
+        Rect.fromLTRB(cx + dx, b.top + 2, cx + dx + 1, b.bottom - 1.5),
         line,
       );
     }

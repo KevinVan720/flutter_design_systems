@@ -97,6 +97,7 @@ class StudioPopover extends StatelessWidget {
     required this.content,
     this.width = 320,
     this.semanticLabel,
+    this.alignEnd = false,
     this.style,
   });
 
@@ -113,6 +114,10 @@ class StudioPopover extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  /// Whether it lines up with the key's end rather than its start: for a key at
+  /// the end of a page.
+  final bool alignEnd;
+
   /// Its style, over [StudioComponentThemes.popover].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
@@ -127,7 +132,8 @@ class StudioPopover extends StatelessWidget {
       stiffness: StudioTheme.of(context).motion.overlay.stiffness,
     ),
     semanticLabel: semanticLabel,
-    placement: const RawPopoverPlacement(
+    placement: RawPopoverPlacement(
+      align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
       gap: StudioSpacing.small,
       margin: StudioSpacing.small,
       matchAnchorWidth: false,
@@ -143,7 +149,9 @@ class StudioPopover extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DoubleProperty('width', width));
+    properties
+      ..add(DoubleProperty('width', width))
+      ..add(FlagProperty('alignEnd', value: alignEnd, ifTrue: 'align end'));
   }
 }
 

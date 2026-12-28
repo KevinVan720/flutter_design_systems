@@ -10,6 +10,8 @@
   long one wraps its words at the greatest width.
 - `text_actions.dart` with `answerTextActions`, for a package's `flutter_test_config.dart`: a page with a text field is
   let go once its test is over. Flutter kept every one to the end of the file: 4.6 GB for a file of 480 tests, now 0.8.
+- `hint.dart` with `testHint`: a hint too long for an empty text field stays inside it, in fields that grow with their
+  text too.
 
 ### Changed
 

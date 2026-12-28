@@ -901,10 +901,11 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
         .where((i) => i.value == widget.value)
         .firstOrNull;
     final look = RawStyleOf([widget.style, theme.selectStyle], const {});
-    // The well's height: 48, taller as its words grow, or the style's size.
+    // The well's height: a control's, taller as its words grow, or the style's
+    // size.
     final height = lacquerConstraints(
       look,
-      minHeight: lacquerGrownHeight(context, 48),
+      minHeight: lacquerGrownHeight(context, theme.metrics.controlHeight),
     ).minHeight;
     // Its own error, or the error of a field round it.
     final wrong =

@@ -137,6 +137,9 @@ with no hole between the two, and that long words wrap at the greatest width.
 `test/flutter_test_config.dart`, and a page with a text field is let go once its test is over. Without it Flutter keeps
 every such page to the end of the file, which can come to gigabytes.
 
+`package:ui_core_test/hint.dart` tests a text field's hint: `testHint` holds that one too long for an empty field stays
+inside it, on one line and on several and in fields that grow, in text of 100 % and 200 %.
+
 `package:ui_core_test/figures.dart` tests the figures a design system writes: `testFigures` draws the parts in Arabic and
 holds that their counts, percentages and page numbers are in the reader's digits, and that a number field and a one-time
 code can be typed in them.

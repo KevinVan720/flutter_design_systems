@@ -1,950 +1,481 @@
 part of '../stint_studio.dart';
 
 extension _Today on _WorkspaceState {
-  /// The separator inside a meta line: a middle dot, or in Arabic the Arabic
-  /// comma, because a middle dot beside Arabic-Indic figures reads as a zero.
-  String get _sep => w.arabic ? '، ' : ' · ';
-
-  /// The separator inside a list or timer meta line. At 200% text such a
-  /// line wraps anyway, so its two parts take a line each rather than one
-  /// breaking at the separator, as the time blocks' times already do.
-  String get _metaSep =>
-      MediaQuery.textScalerOf(context).scale(1) >= 1.5 ? '\n' : _sep;
-
-  Widget today() => station(
-    w.today,
-    data(
-      () => LayoutBuilder(
-        builder: (ctx, bounds) {
-          final wide =
-              bounds.maxWidth >= 580 * MediaQuery.textScalerOf(ctx).scale(1);
-          final avatarSize =
-              32.0 * MediaQuery.textScalerOf(ctx).scale(1).clamp(1, 1.25);
-          final today = c.todayTasks;
-          // The plan in Maya's order, on a glass of its own over the row to every
-          // task: a row moves by its grip, a long press anywhere on it, or Alt
-          // and an arrow. Tab walks the whole list before what follows.
-          final plan = _ConsoleGroup(
-            key: const ValueKey('today-plan-face'),
-            lead: today.isEmpty
-                ? null
-                : FocusTraversalGroup(
-                    key: const ValueKey('today-plan'),
-                    child: StudioReorderableList<Task>(
-                      items: today,
-                      labelOf: (task) => w.text(task.title),
-                      onReorder: c.movePlan,
-                      itemBuilder: (_, task) => _planKey(task),
-                    ),
-                  ),
-            header: w.todaysPlan,
-            dividerIndent: 48,
-            children: [
-              if (today.isEmpty)
-                KeyedSubtree(
-                  key: const ValueKey('today-plan'),
-                  child: StudioListTile(title: Text(w.noTasksToday)),
-                ),
-              StudioListTile(
-                key: const ValueKey('today-view-tasks'),
-                leading: const Icon(
-                  LucideIcons.listChecks,
-                  key: ValueKey('today-plan-lead-all'),
-                  size: 24,
-                ),
-                title: Text(w.viewTasks),
-                subtitle: stintText(
-                  today.isEmpty
-                      ? null
-                      : w.progress(
-                          today.where((t) => t.done).length,
-                          today.length,
-                        ),
-                ),
-                onTap: () => go(Place.tasks),
-              ),
-            ],
-          );
-          final entries = c.todayBlocks;
-          final blocks = _ConsoleGroup(
-            key: const ValueKey('today-blocks'),
-            header: w.timeBlocks,
-            dividerIndent: 48,
-            children: [
-              if (entries.isEmpty) StudioListTile(title: Text(w.noBlocks)),
-              for (final (i, entry) in entries.indexed)
-                _logLine(
-                  mark: 'today-blocks-lead-$i',
-                  first: i == 0,
-                  last: i == entries.length - 1,
-                  stamp: w.timeRange(entry),
-                  title: w.text(entry.note),
-                  note: c.projectName(entry.project),
-                ),
-              StudioListTile(
-                leading: const Icon(
-                  LucideIcons.clock3,
-                  key: ValueKey('today-blocks-lead-all'),
-                  size: 24,
-                ),
-                title: Text(w.seeTime),
-                onTap: () => go(Place.time),
-              ),
-            ],
-          );
-          final upcoming = c.laterThisWeek;
-          final later = _ConsoleGroup(
-            key: const ValueKey('today-later'),
-            header: w.laterThisWeek,
-            dividerIndent: 48,
-            children: [
-              if (upcoming.isEmpty) StudioListTile(title: Text(w.allClear)),
-              for (final task in upcoming)
-                StudioListTile(
-                  leading: Icon(
-                    LucideIcons.calendarClock,
-                    key: ValueKey('today-later-lead-${task.id}'),
-                    size: 24,
-                  ),
-                  title: Text(w.text(task.title)),
-                  subtitle: Text(
-                    '${w.weekday(task.due)}$_metaSep${c.projectName(task.project)}',
-                  ),
-                  onTap: () => open(task),
-                ),
-            ],
-          );
-          final people = _ConsoleGroup(
-            key: const ValueKey('today-team'),
-            header: w.teamActivity,
-            dividerIndent: 48,
-            children: [
-              for (final p in team)
-                StudioListTile(
-                  leading: ExcludeSemantics(
-                    child: SizedBox.square(
-                      dimension: 24,
-                      child: OverflowBox(
-                        minWidth: avatarSize,
-                        maxWidth: avatarSize,
-                        minHeight: avatarSize,
-                        maxHeight: avatarSize,
-                        child: StudioAvatar(
-                          key: ValueKey('today-team-lead-${p.id}'),
-                          name: w.text(p.name),
-                          size: avatarSize,
-                        ),
-                      ),
-                    ),
-                  ),
-                  title: Text(w.text(p.name)),
-                  subtitle: Text(switch (c.currentTask(p.id)) {
-                    final task? => w.text(task.title),
-                    null => w.notTracking,
-                  }),
-                ),
-            ],
-          );
-          // The team's last moves down a timeline, newest first.
-          final feed = StreamBuilder<DateTime>(
-            stream: c.ticks(const Duration(minutes: 1)),
-            initialData: c.repository.now(),
-            builder: (_, time) => _ConsoleGroup(
-              key: const ValueKey('today-feed-group'),
-              header: w.recentActivity,
-              dividerIndent: 48,
-              children: [
-                if (c.data.activity.isEmpty)
-                  StudioListTile(title: Text(w.noActivity))
-                else
-                  Padding(
-                    padding: const EdgeInsets.all(StudioMetrics.recessInset),
-                    child: StudioTimeline(
-                      key: const ValueKey('today-feed'),
-                      entries: [
-                        for (final event in c.data.activity)
-                          StudioTimelineEntry(
-                            title: Text(
-                              w.eventAction(event, c.personName(event.person)),
-                            ),
-                            time: Text(w.timeAgo(event.at, time.data!)),
-                            detail: Text(w.text(event.subject)),
-                          ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          );
-          Widget bank(List<Widget> children) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: StudioSpacing.regular,
-            children: children,
-          );
-          final transport = KeyedSubtree(key: timerSpot, child: _transport());
-          final meters = KeyedSubtree(key: weekSpot, child: _levelBank());
-          final contents = bank([
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: StudioSpacing.tight,
-              children: [
-                StudioLegend(
-                  Text(
-                    '${w.weekday(studyToday)}$_sep${w.shortDate(studyToday)}',
-                  ),
-                  color: rack.colors.legendMuted,
-                ),
-                Semantics(
-                  header: true,
-                  child: Text(
-                    w.greeting,
-                    style: rack.textTheme.headline.copyWith(
-                      color: rack.colors.legend,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (wide) ...[
-              Table(
-                defaultVerticalAlignment:
-                    TableCellVerticalAlignment.intrinsicHeight,
-                columnWidths: const {1: FixedColumnWidth(20)},
-                children: [
-                  TableRow(
-                    children: [transport, const SizedBox.shrink(), meters],
-                  ),
-                ],
-              ),
-              _pairedDisplays(plan, people, level: today.isNotEmpty),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 20,
-                children: [
-                  Expanded(child: bank([blocks, later])),
-                  Expanded(child: feed),
-                ],
-              ),
-            ] else ...[
-              transport,
-              meters,
-              FocusTraversalGroup(
-                child: KeyedSubtree(key: planSpot, child: plan),
-              ),
-              blocks,
-              people,
-              feed,
-              later,
-            ],
-          ]);
-          return contents;
-        },
-      ),
-    ),
-    actions: [
-      // A phone's bar has no place for Settings.
-      if (onPhone)
-        StudioIconButton(
-          icon: const Icon(LucideIcons.slidersHorizontal),
-          tooltip: w.settings,
-          onPressed: () => go(Place.settings),
-        ),
-      KeyedSubtree(key: commandSpot, child: command),
-    ],
-  );
-
-  Widget _logLine({
-    required String mark,
-    required bool first,
-    required bool last,
-    required String stamp,
-    required String title,
-    required String note,
-  }) {
-    final colors = rack.colors, type = rack.textTheme;
-    const inset = StudioSpacing.regular - StudioMetrics.recessInset;
-    return Semantics(
-      container: true,
-      label: '$stamp, $title, $note',
-      excludeSemantics: true,
-      child: Stack(
-        children: [
-          PositionedDirectional(
-            start: inset + 11,
-            top: first ? 20 : 0,
-            bottom: last ? null : 0,
-            height: last ? (first ? 0 : 20) : null,
-            width: 2,
-            child: ColoredBox(color: colors.displayLine),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: inset,
-              vertical: 10,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: StudioSpacing.medium,
-              children: [
-                SizedBox(
-                  width: 24,
-                  height: 20,
-                  child: Center(
-                    child: StudioLamp(key: ValueKey(mark), on: false, size: 9),
-                  ),
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 2,
-                    children: [
-                      Text(
-                        stamp,
-                        style: type.caption.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                      Text(
-                        title,
-                        style: type.label.copyWith(color: colors.onDisplay),
-                      ),
-                      Text(note, style: type.secondary),
-                    ],
-                  ),
-                ),
-              ],
+  /// The session at a glance: what waits for Maya, her tracks for today, and
+  /// everybody who is at work. A phone, which has no transport over its pages,
+  /// has it here.
+  Widget today() {
+    final phone = context.isPhone;
+    return _Page(
+      title: w.greeting,
+      facts: [
+        if (!phone) w.today,
+        w.weekday(studyToday),
+        w.shortDate(studyToday),
+      ].join(w.dot),
+      acts: [
+        if (searchAct case final search?)
+          KeyedSubtree(key: commandSpot, child: search),
+        // A phone's bar has no place for New and for Settings.
+        if (phone) ...[
+          Builder(
+            builder: (anchor) => kit.signButton(
+              context,
+              StudioSign.add,
+              w.startNew,
+              () => startNew(anchor),
             ),
           ),
+          kit.signButton(
+            context,
+            StudioSign.settings,
+            w.settings,
+            () => go(Place.settings),
+          ),
         ],
-      ),
-    );
-  }
-
-  /// The plan and the team side by side, their glass one height while
-  /// [level] (the plan has rows): an empty plan's two rows would otherwise
-  /// part into a tall, empty pane beside the team.
-  Widget _pairedDisplays(
-    _ConsoleGroup first,
-    _ConsoleGroup second, {
-    bool level = true,
-  }) {
-    Widget glass(_ConsoleGroup group) => StudioDisplay(
-      key: group.key,
-      padding: const EdgeInsets.all(StudioMetrics.recessInset),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (index, row) in group.children.indexed) ...[
-            if (index > 0)
-              Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: group.dividerIndent,
-                  end: StudioSpacing.small,
-                ),
-                child: ColoredBox(
-                  color: rack.colors.displayLine,
-                  child: const SizedBox(height: 1),
-                ),
-              ),
-            row,
-          ],
-        ],
-      ),
-    );
-    Widget face(_ConsoleGroup group) => switch (group.lead) {
-      null => glass(group),
-      final lead => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        spacing: StudioSpacing.small,
-        children: [lead, glass(group)],
-      ),
-    };
-    // Two one-row tables, not one table of two rows: each row still shares
-    // one height across both columns, but in a second table row Flutter's
-    // table semantics placed the list rows a header's height below where
-    // they paint, so a tap through the semantics tree reached the row above.
-    Widget row(Widget a, Widget b, {bool level = true}) => Table(
-      defaultVerticalAlignment: level
-          ? TableCellVerticalAlignment.intrinsicHeight
-          : TableCellVerticalAlignment.top,
-      columnWidths: const {1: FixedColumnWidth(20)},
-      children: [
-        TableRow(children: [a, const SizedBox.shrink(), b]),
       ],
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        row(_ConsoleHeader(first.header), _ConsoleHeader(second.header)),
-        // The plan's list, on a glass of its own, stands over its other
-        // rows; set beside a taller glass, they keep to the foot. The glasses
-        // lay out before they level: the list is a scroll view, which can't
-        // say how tall it would be.
-        if (level)
-          StintColumns(
-            minWidth: 0,
-            spacing: 20,
-            children: [
-              FocusTraversalGroup(
-                child: KeyedSubtree(key: planSpot, child: face(first)),
-              ),
-              glass(second),
-            ],
-          )
-        else
-          row(
-            FocusTraversalGroup(
-              child: KeyedSubtree(key: planSpot, child: face(first)),
-            ),
-            glass(second),
-            level: false,
-          ),
-      ],
-    );
-  }
-
-  Future<String?> _showTaskChooser(WidgetBuilder builder) {
-    final equipment = rack;
-    return Navigator.of(context, rootNavigator: true).push<String>(
-      RawModalDialogRoute<String>(
-        motion: RawMotion.spring(
-          dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
-          stiffness: StudioTheme.of(context).motion.overlay.stiffness,
-        ),
-        barrierColor: equipment.colors.scrim,
-        builder: (dialog, route) => StudioTheme(
-          data: equipment,
-          child: Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.viewInsetsOf(dialog).bottom,
-            ),
-            child: MediaQuery.removeViewInsets(
-              context: dialog,
-              removeBottom: true,
-              child: SafeArea(
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(StudioSpacing.large),
-                    child: ScaleTransition(
-                      scale: route.animation.drive(
-                        Tween<double>(begin: .96, end: 1),
+      body: WhenReady(
+        this,
+        builder: (context) => LayoutBuilder(
+          builder: (context, box) {
+            final facing =
+                box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 820;
+            // A phone's tour points at the first question: all of them together
+            // are higher than the screen.
+            final needs = _OnMetal(
+              child: phone
+                  ? NeedsYou(spot: needsSpot)
+                  : KeyedSubtree(key: needsSpot, child: const NeedsYou()),
+            );
+            final plan = KeyedSubtree(key: planSpot, child: const _Tracks());
+            Widget column(List<Widget> children) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: StudioSpacing.regular,
+              children: children,
+            );
+            return facing
+                ? kit.beside(
+                    needs,
+                    column([plan, const _AtWork()]),
+                    shares: (5, 7),
+                  )
+                : column([
+                    if (phone)
+                      KeyedSubtree(
+                        key: timerSpot,
+                        child: const _Transport(tall: true),
                       ),
-                      child: Builder(builder: builder),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+                    needs,
+                    plan,
+                    const _AtWork(),
+                  ]);
+          },
         ),
       ),
-    );
-  }
-
-  Widget _transport() {
-    final timer = c.data.timer, task = c.currentTask('maya');
-    final active = timer != null && task != null;
-    final choices = c.openTasks.where((t) => t.id != timer?.taskId).toList();
-    final colors = rack.colors, type = rack.textTheme;
-    final latest = c.data.activity.firstOrNull;
-    final scale = MediaQuery.textScalerOf(context).scale(1);
-    Future<void> pick() async {
-      final title = active ? w.switchTask : w.startTimer;
-      final rowHeight = 44.0 * scale.clamp(1, 1.6);
-      final id = await _showTaskChooser(
-        (dialog) => StudioDialog(
-          title: Text(title),
-          actions: [
-            StudioButton(
-              Text(w.cancel),
-              onPressed: () => Navigator.pop(dialog),
-            ),
-          ],
-          content: RawCommandPalette(
-            semanticLabel: title,
-            maxHeight: rowHeight * (scale > 1.4 ? 3 : 5),
-            commands: [
-              for (final item in choices)
-                RawCommand(
-                  label: w.text(item.title),
-                  data: item.id,
-                  keywords: [c.projectName(item.project)],
-                ),
-            ],
-            onSelected: (item) => Navigator.pop(dialog, item.data as String),
-            fieldBuilder: (_, field) => StudioTextField(
-              controller: field.controller,
-              focusNode: field.focusNode,
-              hintText: w.search,
-              semanticLabel: w.search,
-              prefixIcon: const Icon(LucideIcons.search),
-              onEditingComplete: field.submit,
-            ),
-            emptyBuilder: (_) => Padding(
-              padding: const EdgeInsets.all(12),
-              child: Text(w.noMatches),
-            ),
-            itemBuilder: (_, item, states) => StudioMenuRow(
-              label: Text(item.label),
-              states: states,
-              height: rowHeight,
-              showLamp: true,
-              chosen: states.contains(WidgetState.focused),
-            ),
-            layoutBuilder: (_, field, results) => Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
-              children: [
-                field,
-                Flexible(
-                  child: StudioDisplay(
-                    padding: const EdgeInsets.all(4),
-                    child: results,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-      if (mounted && id != null) c.track(id);
-    }
-
-    Widget clock(DateTime now) {
-      final label = w.elapsed(
-        timer == null ? Duration.zero : now.difference(timer.start),
-      );
-      return RepaintBoundary(
-        child: Semantics(
-          identifier: 'stint-elapsed',
-          label: w.elapsedLabel(label),
-          excludeSemantics: true,
-          child: FittedBox(
-            alignment: AlignmentDirectional.centerStart,
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              key: const ValueKey('today-timer-digits'),
-              textDirection: TextDirection.ltr,
-              style: type.readout.copyWith(
-                color: active ? colors.readoutLit : colors.onDisplayMuted,
-                fontSize: 46,
-                height: 1.1,
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    final display = StudioDisplay(
-      key: const ValueKey('today-timer-well'),
-      readout: active,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        spacing: 8,
-        children: [
-          Row(
-            spacing: 8,
-            children: [
-              StudioLamp(
-                key: const ValueKey('today-timer-lamp'),
-                on: active,
-                size: 8 * scale.clamp(1, 1.5),
-              ),
-              Flexible(
-                child: StudioLegend(
-                  Text(active ? w.runningTimer : w.stoppedTimer),
-                  key: const ValueKey('today-timer-label'),
-                  color: active ? colors.onReadout : colors.onDisplay,
-                ),
-              ),
-            ],
-          ),
-          timer == null
-              ? clock(c.repository.now())
-              : StreamBuilder<DateTime>(
-                  stream: c.ticks(const Duration(seconds: 1)),
-                  initialData: c.repository.now(),
-                  builder: (_, tick) => clock(tick.data!),
-                ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 2,
-            children: [
-              TweenAnimationBuilder<Color?>(
-                key: ValueKey(task?.id),
-                tween: ColorTween(
-                  begin: colors.onReadoutMuted,
-                  end: active ? colors.onReadout : colors.onDisplay,
-                ),
-                duration: rawReduceMotionOf(context)
-                    ? Duration.zero
-                    : const Duration(milliseconds: 150),
-                curve: Curves.easeOut,
-                builder: (_, ink, _) => Text(
-                  active ? w.text(task.title) : w.chooseTask,
-                  key: const ValueKey('today-timer-title'),
-                  style: type.title.copyWith(color: ink),
-                ),
-              ),
-              if (active)
-                Text(
-                  '${c.projectName(task.project)}$_metaSep${w.since(timer.start)}',
-                  style: type.secondary.copyWith(color: colors.onReadoutMuted),
-                )
-              else if (latest != null &&
-                  latest.kind == ActivityKind.logged &&
-                  latest.person == 'maya')
-                Text(
-                  w.eventAction(latest, c.personName(latest.person)),
-                  style: type.secondary.copyWith(color: colors.onDisplayMuted),
-                )
-              else if (choices.isEmpty)
-                Text(
-                  w.noTimerTasks,
-                  style: type.secondary.copyWith(color: colors.onReadoutMuted),
-                ),
-              if (active)
-                StreamBuilder<DateTime>(
-                  stream: c.ticks(const Duration(minutes: 1)),
-                  initialData: c.repository.now(),
-                  builder: (_, time) => switch (c.estimateAt(time.data!)) {
-                    final spent? => Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 6,
-                        children: [
-                          StudioProgressBar(
-                            value: (spent.spent / spent.estimate).clamp(
-                              0.0,
-                              1.0,
-                            ),
-                            semanticLabel: w.againstEstimate,
-                          ),
-                          Text(
-                            w.spentOfEstimate(spent.spent, spent.estimate),
-                            style: type.secondary.copyWith(
-                              color: colors.onReadoutMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    null => const SizedBox.shrink(),
-                  },
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-    final controls = LayoutBuilder(
-      builder: (ctx, box) {
-        final primary = StudioButton(
-          Text(active ? w.stopTimer : w.startTimer),
-          key: const ValueKey('today-action-first'),
-          icon: Icon(
-            active ? LucideIcons.square : LucideIcons.play,
-            size: 14 * scale.clamp(1, 1.4),
-          ),
-          onPressed: active
-              ? c.stopTimer
-              : choices.isEmpty
-              ? null
-              : pick,
-        );
-        final change = StudioButton(
-          Text(w.switchTask),
-          key: const ValueKey('today-action-last'),
-          onPressed: active && choices.isNotEmpty ? pick : null,
-        );
-        final keys = box.maxWidth < 242 * scale
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 6,
-                children: [primary, change],
-              )
-            : Row(
-                spacing: 8,
-                children: [
-                  Expanded(child: primary),
-                  Expanded(child: change),
-                ],
-              );
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: [
-            Flexible(
-              fit: box.hasBoundedHeight ? FlexFit.tight : FlexFit.loose,
-              child: display,
-            ),
-            keys,
-          ],
-        );
-      },
-    );
-    return KeyedSubtree(
-      key: const ValueKey('today-timer-card'),
-      child: StudioPanel(padding: const EdgeInsets.all(12), child: controls),
-    );
-  }
-
-  Widget _levelBank() {
-    final colors = rack.colors,
-        type = rack.textTheme,
-        week = mondayOf(studyToday);
-    final minutes = c.totalMinutes(week), daily = c.dailyMinutes(week);
-    Widget counter(String key, String name, String value, String spoken) =>
-        StudioDisplay(
-          key: ValueKey('today-stat-$key'),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          child: Semantics(
-            label: '$name, $spoken',
-            excludeSemantics: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              spacing: 3,
-              children: [
-                Text(
-                  StudioLegend.hasCapitals(name) ? name.toUpperCase() : name,
-                  style: type.legend.copyWith(
-                    color: colors.onDisplayMuted,
-                    letterSpacing: w.arabic ? 0 : .9,
-                  ),
-                ),
-                FittedBox(
-                  alignment: AlignmentDirectional.centerStart,
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    value,
-                    style: type.readout.copyWith(color: colors.onDisplay),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-    final counters = LayoutBuilder(
-      builder: (ctx, box) {
-        final scale = MediaQuery.textScalerOf(ctx).scale(1);
-        final width = box.maxWidth / scale;
-        final count = w.number(c.openTasks.length), hours = w.duration(minutes);
-        final chart = _WeekMeters(
-          words: w,
-          bars: [
-            for (final (i, minutes) in daily.indexed)
-              (
-                label: (w) => w.weekdayShort(addDays(week, i)),
-                short: (w) => w.weekdayNarrow(addDays(week, i)),
-                spoken: (w) => w.dayAndTime(addDays(week, i), minutes),
-                value: minutes / 60,
-                now: addDays(week, i) == studyToday,
-              ),
-          ],
-          shortLabels: width < 230,
-        );
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: [
-            Table(
-              defaultVerticalAlignment:
-                  TableCellVerticalAlignment.intrinsicHeight,
-              columnWidths: const {1: FixedColumnWidth(8)},
-              children: [
-                TableRow(
-                  children: [
-                    counter('tasks', w.openTasks, count, count),
-                    const SizedBox.shrink(),
-                    counter('hours', w.hoursThisWeek, hours, hours),
-                  ],
-                ),
-              ],
-            ),
-            if (box.hasBoundedHeight)
-              Expanded(child: chart)
-            else
-              SizedBox(height: 106 * scale.clamp(1, 1.5), child: chart),
-          ],
-        );
-      },
-    );
-    return StudioPanel(padding: const EdgeInsets.all(12), child: counters);
-  }
-
-  Widget _planKey(Task task) {
-    final colors = rack.colors;
-    final tracking = c.data.timer?.taskId == task.id;
-    return RawButton(
-      key: ValueKey('plan-${task.id}'),
-      checked: task.done,
-      role: RawButtonRole.checkbox,
-      excludeSemantics: true,
-      semanticLabel: [
-        w.text(task.title),
-        c.projectName(task.project),
-        if (tracking) w.runningTimer,
-      ].join(', '),
-      onPressed: () => c.changeTasks([task.id], done: !task.done),
-      builder: (_, states, _) {
-        final down = task.done || states.contains(WidgetState.pressed);
-        final face = colors.keyDecoration
-            .copyWith(
-              radius: StudioTheme.of(context).radiusSmall,
-              travel: down ? 1 : 0,
-            )
-            .backlitIf(colors, task.done);
-        final light = states.contains(WidgetState.focused);
-        return StudioListTile(
-          title: Text(w.text(task.title)),
-          subtitle: Text(
-            tracking
-                ? '${c.projectName(task.project)}$_metaSep${w.runningTimer}'
-                : c.projectName(task.project),
-          ),
-          style: task.done
-              ? StudioStyle(
-                  textStyle: WidgetStatePropertyAll(
-                    TextStyle(
-                      decoration: TextDecoration.lineThrough,
-                      color: colors.onDisplayMuted,
-                    ),
-                  ),
-                )
-              : tracking
-              ? StudioStyle(
-                  foregroundColor: WidgetStatePropertyAll(colors.litLegend),
-                  textStyle: const WidgetStatePropertyAll(
-                    TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                )
-              : null,
-          leading: SizedBox.square(
-            dimension: 24,
-            key: ValueKey('today-plan-lead-${task.id}'),
-            child: AnimatedStudioSurface(
-              decoration: light
-                  ? face.copyWith(
-                      focus: colors.focusRing,
-                      edge: colors.focusRing.withValues(alpha: 0),
-                    )
-                  : face,
-              child: task.done
-                  ? Icon(LucideIcons.check, size: 17, color: colors.litLegend)
-                  : null,
-            ),
-          ),
-        );
-      },
     );
   }
 }
 
-class _WeekMeters extends StatelessWidget {
-  const _WeekMeters({
-    required this.words,
-    required this.bars,
-    required this.shortLabels,
-  });
-  final StintWords words;
-  final List<AssistantBar> bars;
-  final bool shortLabels;
+/// Today's tasks as tracks, in Maya's order: each as long as it was reckoned at,
+/// with what is recorded on it. A press checks a task off; its grip moves it, or
+/// a long press anywhere on it, or Alt and an arrow.
+class _Tracks extends StatelessWidget {
+  const _Tracks();
 
   @override
   Widget build(BuildContext context) {
-    final rack = StudioTheme.of(context);
-    final scale = weekScale([for (final bar in bars) (bar.value * 60).round()]);
-    return StudioDisplay(
-      key: const ValueKey('today-chart'),
-      readout: true,
-      // The scale's legend starts on the stat readouts' 10 px text edge.
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      // The scale's rule is the meters' full-scale line: it runs along the
-      // foot of its legend and the tubes stand up to it.
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            spacing: 6,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                words.duration(scale),
-                style: rack.textTheme.caption.copyWith(
-                  color: rack.colors.onReadout,
+    final kit = context.kit, c = context.crew.c, w = c.words;
+    final tasks = c.todayTasks;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        StudioSectionHeader(
+          Text(w.todaysPlan),
+          trailing: tasks.isEmpty
+              ? null
+              : Text(
+                  w.progress(tasks.where((t) => t.done).length, tasks.length),
+                  style: kit.text(context).small,
                 ),
-              ),
-              Expanded(
-                child: ColoredBox(
-                  color: rack.colors.onReadoutMuted.withValues(alpha: .3),
-                  child: const SizedBox(height: 1),
-                ),
-              ),
-            ],
-          ),
-          Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, bar) in bars.indexed)
-                  Expanded(
-                    child: Semantics(
-                      label: bar.spoken(words),
-                      excludeSemantics: true,
-                      child: Column(
-                        spacing: 4,
-                        children: [
-                          Expanded(
-                            child: Align(
-                              alignment: Alignment.bottomCenter,
-                              child: bar.value == 0
-                                  ? SizedBox(
-                                      key: ValueKey('today-day-slot-$i'),
-                                      width: 16,
-                                      height: 2,
-                                      child: ColoredBox(
-                                        color: rack.colors.onReadoutMuted
-                                            .withValues(alpha: .7),
-                                      ),
-                                    )
-                                  : StudioMeter(
-                                      key: ValueKey('today-day-slot-$i'),
-                                      level: bar.value * 60 / scale,
-                                      axis: Axis.vertical,
-                                      thickness: 16,
-                                      segments: 12,
-                                      clip: 1,
-                                    ),
-                            ),
-                          ),
-                          Text(
-                            shortLabels ? bar.short(words) : bar.label(words),
-                            key: ValueKey('today-day-label-$i'),
-                            style: rack.textTheme.caption.copyWith(
-                              color: rack.colors.onReadout,
-                            ),
-                            maxLines: 1,
-                          ),
-                        ],
-                      ),
+        ),
+        if (tasks.isEmpty)
+          _Glass(
+            vertical: 16,
+            child: Text(w.noTasksToday, style: kit.text(context).body),
+          )
+        else
+          StreamBuilder<DateTime>(
+            stream: c.ticks(const Duration(minutes: 1)),
+            initialData: c.repository.now(),
+            builder: (context, now) {
+              final recorded = {
+                for (final task in tasks)
+                  task.id: c.trackedOn(task.id, now.data!),
+              };
+              final most = tasks.fold(
+                30,
+                (most, task) =>
+                    math.max(most, math.max(task.estimate, recorded[task.id]!)),
+              );
+              // Tab walks the whole list before what is under it.
+              return FocusTraversalGroup(
+                child: _Glass(
+                  child: RawReorderableList<Task>(
+                    items: tasks,
+                    shrinkWrap: true,
+                    labelOf: (task) => w.text(task.title),
+                    onReorder: c.movePlan,
+                    proxyDecorator: (track, _, lift) =>
+                        _LiftedTrack(lift: lift, child: track),
+                    itemBuilder: (_, task, place) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (place.index > 0) const _Rule(),
+                        _TaskTrack(
+                          task,
+                          recorded: recorded[task.id]!,
+                          most: most,
+                          grip: _Grip(place),
+                        ),
+                      ],
                     ),
                   ),
+                ),
+              );
+            },
+          ),
+      ],
+    );
+  }
+}
+
+class _TaskTrack extends StatelessWidget {
+  const _TaskTrack(
+    this.task, {
+    required this.recorded,
+    required this.most,
+    required this.grip,
+  });
+
+  final Task task;
+  final int recorded, most;
+
+  /// What it is carried by, at its end.
+  final Widget grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.studioTheme, c = context.crew.c, w = c.words;
+    final text = context.kit.text(context);
+    final running = c.data.timer?.taskId == task.id;
+    final title = w.text(task.title), project = c.projectName(task.project);
+    final clip = _Clip(
+      task: task,
+      recorded: recorded,
+      most: most,
+      running: running,
+      height: context.isPhone ? 18 : 28,
+    );
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 1,
+      children: [
+        Text(
+          title,
+          style: text.row.copyWith(
+            color: task.done
+                ? t.colors.onDisplayMuted
+                : running
+                ? t.colors.litLegend
+                : t.colors.onDisplay,
+            decoration: task.done ? TextDecoration.lineThrough : null,
+          ),
+        ),
+        Text(
+          [project, if (running) w.runningTimer].join(w.dot),
+          style: text.quiet,
+        ),
+      ],
+    );
+    return StintRow(
+      reach: const EdgeInsets.symmetric(horizontal: _Track.reach),
+      control: grip,
+      row: RawButton(
+        key: ValueKey('plan-${task.id}'),
+        onPressed: () => c.changeTasks([task.id], done: !task.done),
+        role: RawButtonRole.checkbox,
+        checked: task.done,
+        excludeSemantics: true,
+        semanticLabel: [
+          title,
+          project,
+          if (running) w.runningTimer,
+          w.duration(task.estimate),
+        ].join(w.listSeparator),
+        builder: (context, states, _) => AnimatedStudioSurface(
+          states: states,
+          decoration: _slot(t, states),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: _Track.reach,
+              vertical: 10,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final wide =
+                          box.maxWidth /
+                              MediaQuery.textScalerOf(context).scale(1) >=
+                          420;
+                      return Row(
+                        spacing: StudioSpacing.medium,
+                        children: [
+                          SizedBox(
+                            width: _markWidth,
+                            child: Center(
+                              child: _CheckKey(done: task.done, states: states),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 6,
+                            child: wide
+                                ? words
+                                : Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    spacing: 6,
+                                    children: [words, clip],
+                                  ),
+                          ),
+                          if (wide) Expanded(flex: 5, child: clip),
+                          SizedBox(
+                            width: widestOf(
+                              context,
+                              [
+                                for (final task in c.todayTasks)
+                                  w.duration(task.estimate),
+                              ],
+                              text.small,
+                              least: 34,
+                            ),
+                            child: Text(
+                              w.duration(task.estimate),
+                              textAlign: TextAlign.end,
+                              style: text.small,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+                const StintRowSpace(),
               ],
             ),
           ),
-        ],
+        ),
       ),
+    );
+  }
+}
+
+/// What a track is carried by: a knurled grip, its edge lit with the keyboard's
+/// focus.
+class _Grip extends StatelessWidget {
+  const _Grip(this.place);
+
+  final RawReorderItemDetails place;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.studioTheme;
+    return place.buildHandle(
+      (context, states, lines) => SizedBox(
+        width: 36,
+        height: 44,
+        child: AnimatedStudioSurface(
+          states: states,
+          decoration: _slot(t, states, radius: t.radiusSmall),
+          child: lines!,
+        ),
+      ),
+      child: Icon(
+        LucideIcons.gripHorizontal,
+        size: 18,
+        color: t.colors.onDisplayMuted,
+      ),
+    );
+  }
+}
+
+/// A track in the hand: a pane of its own, over the others.
+class _LiftedTrack extends StatelessWidget {
+  const _LiftedTrack({required this.lift, required this.child});
+
+  final Animation<double> lift;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.studioTheme;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: -_Track.reach,
+          right: -_Track.reach,
+          top: 0,
+          bottom: 0,
+          child: FadeTransition(
+            opacity: lift,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(t.radiusKey),
+                boxShadow: [
+                  BoxShadow(
+                    color: t.colors.shadow.withValues(alpha: .35),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: StudioSurface(
+                decoration: t.colors.displayDecoration.copyWith(
+                  radius: t.radiusKey,
+                ),
+              ),
+            ),
+          ),
+        ),
+        child,
+      ],
+    );
+  }
+}
+
+/// The key that checks a task off, lit when it is done.
+class _CheckKey extends StatelessWidget {
+  const _CheckKey({required this.done, required this.states});
+
+  final bool done;
+  final Set<WidgetState> states;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.studioTheme;
+    return SizedBox.square(
+      dimension: 24,
+      child: AnimatedStudioSurface(
+        decoration: _keyFace(
+          t,
+          states,
+          lit: done,
+        ).copyWith(radius: t.radiusSmall),
+        child: done
+            ? Icon(LucideIcons.check, size: 16, color: t.colors.litLegend)
+            : null,
+      ),
+    );
+  }
+}
+
+/// Everybody at work, people and agents on one desk, each with four bars that
+/// move; a press opens what they are at.
+class _AtWork extends StatelessWidget {
+  const _AtWork();
+
+  @override
+  Widget build(BuildContext context) {
+    final kit = context.kit, crew = context.crew, c = crew.c, w = c.words;
+    final text = kit.text(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        StudioSectionHeader(Text(w.atWorkNow)),
+        _Glass(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final wide =
+                  box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >=
+                  460;
+              return kit.rows<AtWork>(
+                crew.atWork,
+                keyOf: (now) => now.who,
+                builder: (context, now) {
+                  final task = c.data.tasks
+                      .where((t) => t.id == now.task)
+                      .firstOrNull;
+                  // Deleted, it has no row to leave with.
+                  if (task == null) return const SizedBox.shrink();
+                  // Counted work has its share in a long bar: an agent's items,
+                  // and Maya's timer over its estimate.
+                  final share = switch (now) {
+                    AtWork(:final done?, :final of?) => (done, of),
+                    AtWork(who: 'maya') => switch (c.estimateAt(crew.now)) {
+                      final spent? => (spent.spent, spent.estimate),
+                      null => null,
+                    },
+                    _ => null,
+                  };
+                  final bar = share == null
+                      ? null
+                      : _Share(share.$1, share.$2, thickness: wide ? 10 : 8);
+                  final active = _Bars(who: now.who, size: 18);
+                  final since = ValueListenableBuilder(
+                    valueListenable: crew.seconds,
+                    builder: (context, _, _) => Text(
+                      w.duration(
+                        math.max(1, crew.now.difference(now.since).inMinutes),
+                      ),
+                      textAlign: TextAlign.end,
+                      style: text.small,
+                    ),
+                  );
+                  return _Track(
+                    leading: kit.face(context, now.who, size: _markWidth),
+                    words: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 1,
+                      children: [
+                        Text(w.text(task.title), style: text.row),
+                        Text(
+                          [
+                            crew.shortName(now.who),
+                            c.projectName(task.project),
+                            if (now.of case final of?) w.countOf(now.done!, of),
+                          ].join(w.dot),
+                          style: text.quiet,
+                        ),
+                        if (!wide && bar != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: bar,
+                          ),
+                      ],
+                    ),
+                    trailing: Row(
+                      spacing: StudioSpacing.medium,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (wide && bar != null)
+                          SizedBox(width: 132, child: bar),
+                        active,
+                        SizedBox(
+                          width: MediaQuery.textScalerOf(context).scale(52),
+                          child: since,
+                        ),
+                      ],
+                    ),
+                    onPressed: () => context.host.open(task),
+                  );
+                },
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

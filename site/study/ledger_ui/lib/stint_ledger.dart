@@ -1,40 +1,42 @@
-import 'design/theme.dart';
-
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:flutter/rendering.dart';
+import 'package:flutter/foundation.dart' show SynchronousFuture, listEquals;
 import 'package:flutter/services.dart';
 import 'package:ledger_ui/ledger_parts.dart'
     show
+        LedgerPaperPainter,
         LedgerPressable,
         LedgerPressRole,
         LedgerShellDestination,
         LedgerShellDestinations,
-        LedgerSideInset,
-        LedgerBarSlot,
-        LedgerBarSlotScope;
+        LedgerSideInset;
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart';
 import 'package:ui_core/ui_core.dart';
 
-part 'src/book.dart';
+import 'design/theme.dart';
+
+part 'src/workspace.dart';
+part 'src/side.dart';
+part 'src/page.dart';
+part 'src/kit.dart';
+part 'src/marks.dart';
+part 'src/files.dart';
 part 'src/today.dart';
 part 'src/projects.dart';
-part 'src/register.dart';
-part 'src/record.dart';
-part 'src/time_preferences.dart';
-part 'src/report.dart';
-part 'src/assistant.dart';
+part 'src/time.dart';
 part 'src/localizations.dart';
 
-/// Opens the studio register with Ledger's bundled typefaces.
+/// Loads Ledger's bundled typefaces before a host app mounts its study.
 Future<Widget> openStintLedger(StintLaunch launch) async {
   await ledgerLoadFonts();
   return StintLedger(launch: launch);
 }
 
+/// Stint in Ledger. A host app can load this library deferred and mount this
+/// widget.
 class StintLedger extends StatefulWidget {
   const StintLedger({
     super.key,
@@ -43,74 +45,62 @@ class StintLedger extends StatefulWidget {
   });
   final StintLaunch launch;
   final StintRepository? repository;
+
   @override
-  State<StintLedger> createState() => _LedgerAppState();
+  State<StintLedger> createState() => _AppState();
 }
 
-class _LedgerAppState extends State<StintLedger> {
-  late final c = StintController(
+class _AppState extends State<StintLedger> {
+  late final model = StintController(
     widget.repository ?? widget.launch.createRepository(),
     launch: widget.launch,
     palettes: _palettes,
     stylePalettes: _stylePalettes,
   )..refresh();
-  final book = GlobalKey<_BookState>();
-  bool comfortable = false;
+  final workspace = GlobalKey<_WorkspaceState>();
+
   @override
   void dispose() {
-    c.dispose();
+    model.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: c.settings,
-    builder: (ctx, _) {
-      final p = c.settings;
-      final density = p.compact
-          ? LedgerDensity.compact
-          : comfortable
-          ? LedgerDensity.comfortable
-          : LedgerDensity.standard;
+    listenable: model.settings,
+    builder: (context, _) {
+      final prefs = model.settings;
       LedgerThemeData themed(Brightness brightness) {
-        final theme = siteTheme(p.preset, p.accent, brightness);
-        if (p.compact) return theme.copyWith(density: RawDensity.compact);
-        if (comfortable) return theme.copyWith(density: RawDensity.comfortable);
-        return theme;
+        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
+        return _sized(
+          prefs.compact ? theme.copyWith(density: RawDensity.compact) : theme,
+        );
       }
 
       return LedgerApp(
         currency: 'USD',
         theme: themed(Brightness.light),
         darkTheme: themed(Brightness.dark),
-        brightness: switch (p.appearance) {
+        brightness: switch (prefs.appearance) {
           Appearance.system => null,
           Appearance.light => Brightness.light,
           Appearance.dark => Brightness.dark,
         },
         title: 'Stint',
         debugShowCheckedModeBanner: false,
-        locale: p.language.locale,
+        locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
         localizationsDelegates: const [_StintControlsDelegate()],
-        home: _Book(
-          key: book,
-          controller: c,
-          density: density,
-          onDensity: (d) => p.update(() {
-            p.compact = d == LedgerDensity.compact;
-            comfortable = d == LedgerDensity.comfortable;
-          }),
-        ),
+        home: _Workspace(key: workspace, model: model),
         builder: (ctx, child) => StintTapTargets(
-          settings: p,
+          settings: prefs,
           child: MediaQuery(
             data: MediaQuery.of(ctx).copyWith(
               // Stint writes its times on the 24-hour clock.
               alwaysUse24HourFormat: true,
-              textScaler: p.scale == null
+              textScaler: prefs.scale == null
                   ? MediaQuery.textScalerOf(ctx)
-                  : TextScaler.linear(p.scale!),
+                  : TextScaler.linear(prefs.scale!),
             ),
             child: CallbackShortcuts(
               bindings: {
@@ -120,22 +110,33 @@ class _LedgerAppState extends State<StintLedger> {
                     meta: meta,
                     control: !meta,
                   ): () =>
-                      book.currentState?.palette(),
+                      workspace.currentState?.openSearch(),
                   SingleActivator(
                     LogicalKeyboardKey.keyS,
                     meta: meta,
                     control: !meta,
                   ): () =>
-                      book.currentState?.save(),
+                      workspace.currentState?.save(),
                 },
               },
-              child: child!,
+              child: StudioScope(
+                crew: model.crew,
+                host: workspace,
+                child: child!,
+              ),
             ),
           ),
         ),
       );
     },
   );
+}
+
+class _Workspace extends StatefulWidget {
+  const _Workspace({super.key, required this.model});
+  final StintController model;
+  @override
+  State<_Workspace> createState() => _WorkspaceState();
 }
 
 List<StintPalette> _offered(List<RawNamedPalette> palettes) => [

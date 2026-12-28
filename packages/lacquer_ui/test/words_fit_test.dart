@@ -503,7 +503,7 @@ void main() {
 
           // Its outline at the foot, as at the head.
           expect(
-            ink(card.bottom.floor() - 3),
+            ink(card.bottom.ceil() - 3),
             moreOrLessEquals(ink(card.top.ceil()).toDouble(), epsilon: 32),
             reason: at,
           );

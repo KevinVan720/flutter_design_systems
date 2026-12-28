@@ -35,6 +35,7 @@ class LedgerPopover extends StatelessWidget {
     required this.semanticLabel,
     this.title,
     this.width = 320,
+    this.alignEnd = false,
     this.style,
     super.key,
   }) : assert(width > 0);
@@ -54,6 +55,10 @@ class LedgerPopover extends StatelessWidget {
   /// The most it is wide.
   final double width;
 
+  /// Whether it lines up with the control's end rather than its start: for a control at
+  /// the end of a page.
+  final bool alignEnd;
+
   /// Its look, over `components.popover`.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
@@ -68,6 +73,7 @@ class LedgerPopover extends StatelessWidget {
       ..add(ledgerSlotProperty('title', title, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(DoubleProperty('width', width))
+      ..add(FlagProperty('alignEnd', value: alignEnd, ifTrue: 'align end'))
       ..add(ObjectFlagProperty<Object>.has('anchor', anchor));
     properties.add(
       DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
@@ -85,7 +91,8 @@ class LedgerPopover extends StatelessWidget {
         stiffness: reduced ? 1e6 : 1400,
       ),
       semanticLabel: semanticLabel,
-      placement: const RawPopoverPlacement(
+      placement: RawPopoverPlacement(
+        align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
         gap: LedgerSpacing.s6,
         matchAnchorWidth: false,
       ),

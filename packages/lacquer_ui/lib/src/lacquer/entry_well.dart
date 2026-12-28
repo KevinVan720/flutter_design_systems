@@ -123,7 +123,6 @@ class LacquerEntryText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = LacquerTheme.of(context).colors;
-    final oneLine = maxLines == 1;
     final frame = LacquerTextFieldFrame.of(context, focusNode);
     return RawTextField(
       controller: controller,
@@ -164,8 +163,9 @@ class LacquerEntryText extends StatelessWidget {
               ? null
               : lacquerText(
                   hint ?? Text(hintText!),
-                  maxLines: oneLine ? 1 : maxLines,
-                  overflow: maxLines == null ? null : TextOverflow.ellipsis,
+                  // The lines an empty field shows: more would run out of its box.
+                  maxLines: minLines ?? maxLines ?? 1,
+                  overflow: TextOverflow.ellipsis,
                   textAlign: textAlign,
                   style: style.copyWith(
                     color: enabled ? c.textMuted : c.textDisabled,
@@ -365,10 +365,11 @@ class _LacquerEntryWellState extends State<LacquerEntryWell> {
           color: layered.foregroundColor ?? (enabled ? c.text : c.textDisabled),
         );
     final oneLine = widget.maxLines == 1;
-    // The well's height: 48, taller as its words grow, or the style's size.
+    // The well's height: a control's, taller as its words grow, or the style's
+    // size.
     final height = lacquerConstraints(
       layered,
-      minHeight: lacquerGrownHeight(context, 48),
+      minHeight: lacquerGrownHeight(context, theme.metrics.controlHeight),
     ).minHeight;
     final named = LacquerEntryText(
       controller: widget.controller,

@@ -1,5 +1,6 @@
-// The chosen part of a choice keeps its face under the pointer; the others
-// answer it.
+// The chosen part of a choice keeps its face under the pointer. Another one's
+// name takes full ink, with nothing laid under it (names_under_mouse_test.dart):
+// the control stands where tabs do.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';

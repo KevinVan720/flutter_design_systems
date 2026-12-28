@@ -254,6 +254,7 @@ class _LedgerMultiSelectState<T extends Object>
                     ),
             ),
             child: Wrap(
+              runAlignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: LedgerSpacing.s6,
               runSpacing: math.max(0, LedgerSpacing.s6 - (row - pill)),
