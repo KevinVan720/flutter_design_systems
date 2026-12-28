@@ -1785,6 +1785,10 @@ class SketchFileUpload extends StatelessWidget {
                   stroke: (side?.width ?? theme.stroke) * (lit ? 1.5 : 1),
                   roughness: theme.effects.line,
                   fill: paper,
+                  radii: theme.radiiFor(
+                    const RawCorners.all(RawCorner.medium),
+                    const Size(320, 120),
+                  ),
                 ),
                 child: Padding(
                   padding: sketchPadding(
