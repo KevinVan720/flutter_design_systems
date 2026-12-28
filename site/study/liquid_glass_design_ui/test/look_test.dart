@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:ui_core/ui_core.dart' show RawBoard;
 
 import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
@@ -167,6 +168,30 @@ void main() {
       await tester.tapAt(lang == 'ar' ? key.centerLeft + const Offset(2, 0) : key.centerRight - const Offset(2, 0));
       await settle(tester);
       expect(find.byType(EditableText), findsWidgets);
+    });
+  }
+
+  // The bar goes from edge to edge, as a Mac's does; what stands under it is in the middle of the page, where the timer is.
+  for (final width in [1440.0, 1920.0, 2560.0]) {
+    testWidgets('what stands on a page has its middle under the timer at ${width.round()}', (tester) async {
+      for (final page in [
+        ...['today', 'tasks', 'tasks&layout=list', 'detail', 'projects', 'team', 'time', 'report', 'settings'],
+        ...['project&id=guide', 'chat&id=quill', 'chat&id=noor', 'chat&id=new'],
+      ]) {
+        await studio.open(tester, 'page=$page', width: width, height: 1100);
+        final timer = tester.getRect(find.ancestor(of: find.bySemanticsLabel(RegExp('^${w.runningTimer}')).first, matching: find.byType(Glass)).first);
+        final cards = find.byWidgetPredicate((part) => part is GlassCard || part is GlassListSection || part is GlassTable || part is GlassComposer || part is RawBoard);
+        final sides = find.byWidgetPredicate((part) => part is StintPane && part.kind == StintPaneKind.side);
+        final inspected = find.descendant(of: sides, matching: cards).evaluate().toSet();
+        final all = [
+          for (final part in cards.evaluate())
+            if (!inspected.contains(part))
+              if (tester.getRect(find.byElementPredicate((e) => e == part)) case final box when box.top > timer.bottom) box,
+        ];
+        expect(all, isNotEmpty, reason: page);
+        final whole = all.reduce((a, b) => a.expandToInclude(b));
+        expect(whole.center.dx, moreOrLessEquals(timer.center.dx, epsilon: 4), reason: '$page: $whole, the timer $timer');
+      }
     });
   }
 

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart' show GlassSettings;
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_liquid_glass_design/stint_liquid_glass_design.dart';
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
@@ -11,6 +12,10 @@ Widget stint(StintLaunch launch, StintRepository repository) => RawPlatformScope
   platform: TargetPlatform.macOS,
   child: StintLiquidGlassDesign(launch: launch, repository: repository),
 );
+
+/// The same with plain panes, for checks that never look at a picture: glass takes one of the page for every frame, and on a processor that is
+/// two thirds of their time. What stands where and what is heard is as with glass; `pages_test.dart` draws every page with it.
+Widget stintPlain(StintLaunch launch, StintRepository repository) => GlassSettings(glass: false, child: stint(launch, repository));
 
 bool _loaded = false;
 

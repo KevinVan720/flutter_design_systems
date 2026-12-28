@@ -40,7 +40,8 @@ class _Room extends InheritedNotifier<ValueNotifier<double>> {
   /// How high the field of a talk stands from the screen's foot, which tells it as it changes.
   ValueNotifier<double> get fieldHigh => notifier!;
 
-  static _Room of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_Room>()!;
+  static _Room of(BuildContext context) => maybeOf(context)!;
+  static _Room? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_Room>();
 
   @override
   bool updateShouldNotify(_Room oldWidget) => super.updateShouldNotify(oldWidget) || top != oldWidget.top || foot != oldWidget.foot;

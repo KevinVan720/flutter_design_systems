@@ -563,14 +563,21 @@ class _GlassKit extends StudioKit {
   @override
   double get talkWidth => 760;
 
+  /// As in a window of a Mac: its toolbar goes from edge to edge, and the talk stands in the middle under it.
+  @override
+  bool get talkBarRunsOn => true;
+
   @override
   Widget talkFrame(BuildContext context, {required bool beside, required Widget talk, required Widget field}) => _TalkFrame(talk: talk, field: field);
 
   @override
   EdgeInsets talkPadding(BuildContext context, {required bool beside}) {
-    final room = _Room.of(context);
-    // The talk keeps to the middle by itself.
-    return GlassListSection.marginOf(context).copyWith(top: room.top, bottom: room.fieldHigh.value + 12);
+    // Over the page, where one asks for its width, nothing floats.
+    final room = _Room.maybeOf(context);
+    if (room == null) return GlassListSection.marginOf(context);
+    // It begins and ends with the field, beside an inspector too.
+    final sides = _sides(context), safe = MediaQuery.paddingOf(context);
+    return EdgeInsets.fromLTRB(math.max(0, sides.left - safe.left), room.top, math.max(0, sides.right - safe.right), room.fieldHigh.value + 12);
   }
 
   @override

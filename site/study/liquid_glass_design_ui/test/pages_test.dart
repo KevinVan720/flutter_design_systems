@@ -7,6 +7,12 @@ void main() => checkPages(
   loadFonts: loadFaces,
   fieldInset: const {402: (12, 'Messages\' own stands 28 from an iPhone\'s sides, its cards and its talk 16')},
   roles: (width) => width < 1024 ? _touch : _mac,
+  // `look_test.dart` holds what stands under the bar to the middle of its page.
+  columnsUnless: const {
+    'begins at 16, what stands under it': 'a Mac\'s toolbar belongs to the window and goes from edge to edge; the page stands in the middle under it',
+    'the talk under "': 'the same',
+    'the filters': 'a popover points with its tail at the middle of its key',
+  },
   sizesUnless: const {
     '("Send") and 41 ("Cancel")': 'Messages\' own: the key beside the field is as high as the field, the send key lies in it',
     '28 ("Make the introduction shorter")': 'what is offered floats over the talk, as high as the field under it; a card has a card\'s small buttons',
