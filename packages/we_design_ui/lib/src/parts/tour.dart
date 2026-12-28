@@ -9,6 +9,7 @@ import 'button.dart';
 import 'common.dart';
 import 'opening.dart' show weOpeningMotion;
 import 'popover.dart' show WeFloating;
+import 'tooltip.dart' show WeSide;
 
 /// One stop of a [WeTour]: a part of the page and words about it.
 ///
@@ -21,7 +22,7 @@ class WeTourStep {
     required this.title,
     this.body,
     this.semanticLabel,
-    this.side = RawPopoverSide.below,
+    this.side = WeSide.below,
     this.targetInteractive = false,
   });
 
@@ -38,7 +39,7 @@ class WeTourStep {
   final String? semanticLabel;
 
   /// The side of the part the card stands on, where there is room.
-  final RawPopoverSide side;
+  final WeSide side;
 
   /// Whether the part can be used during the stop.
   final bool targetInteractive;
