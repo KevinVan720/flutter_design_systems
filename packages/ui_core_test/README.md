@@ -106,7 +106,7 @@ Reduce Motion.
 
 `package:ui_core_test/large_parts.dart` does the same for confirming by a slide or a hold, mentions, the image viewer,
 the board, suggested text, a table's rows that open and a meter with several colours: call `testLargeParts` with the
-app and the parts there are.
+app and the parts there are. Where nothing fills behind a slide's knob, say so with `slideFillInset: null`.
 
 `package:ui_core_test/avatar_group.dart` tests a row of overlapping avatars: `testAvatarGroup` holds that no avatar
 covers a letter of its neighbour, whatever the letters, the size, the text size and the direction.

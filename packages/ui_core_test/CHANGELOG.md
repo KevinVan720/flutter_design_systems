@@ -7,6 +7,13 @@
   text field in it keeps its words, its cursor and the keyboard as the window's width changes. It needs ui_core 3.19.0.
   `testActionSheetPlace` holds the place of a sheet of actions.
 
+### Changed
+
+- `testLargeParts` holds what a slide to confirm fills: it goes to the knob's far side at every point of the way and
+  is the whole track at the end, while it works and once it is done, in both directions. `slideFillInset` is for a
+  fill that stands in from the track's edge, and null where nothing is filled; `slideKnobLikeTrack` for a knob with
+  the track's own colour in it.
+
 ## 2.9.0
 
 ### Added

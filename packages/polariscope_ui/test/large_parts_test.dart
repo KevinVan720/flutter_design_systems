@@ -21,6 +21,8 @@ void main() {
         debugShowCheckedModeBanner: false,
         home: child,
       ),
+      // Nothing fills behind its knob.
+      slideFillInset: null,
       slideToConfirm: (label, onConfirm) =>
           PolariscopeSlideToConfirm(label: label, onConfirm: onConfirm),
       holdToConfirm: (label, onConfirm) =>

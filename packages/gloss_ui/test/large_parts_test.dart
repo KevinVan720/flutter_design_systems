@@ -13,6 +13,8 @@ void main() {
         debugShowCheckedModeBanner: false,
         home: child,
       ),
+      slideFillInset: 3,
+      slideKnobLikeTrack: true,
       slideToConfirm: (label, onConfirm) =>
           GlossSlideToConfirm(label: label, onConfirm: onConfirm),
       holdToConfirm: (label, onConfirm) =>
