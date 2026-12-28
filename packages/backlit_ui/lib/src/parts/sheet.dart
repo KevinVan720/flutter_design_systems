@@ -72,12 +72,14 @@ class BacklitSheetPlace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A dialog stands on nothing.
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
     final view = View.of(context);
     final keyboard = view.viewInsets.bottom / view.devicePixelRatio;
     final height = MediaQuery.sizeOf(context).height;
     return LayoutBuilder(
       builder: (context, room) => _SheetPlace(
-        onBar: height - room.maxHeight > keyboard + 1,
+        onBar: !dialog && height - room.maxHeight > keyboard + 1,
         child: child,
       ),
     );
@@ -177,7 +179,8 @@ Widget _body(
 /// the buttons under that. [showBacklitBottomSheet] shows one.
 ///
 /// Over a phone's navigation bar it is a panel of its own, with the bar's
-/// margins and all its corners round.
+/// margins and all its corners round. So it is in the middle of a wide window,
+/// where it has no grip.
 ///
 /// Its grip has a lamp behind it while it is held.
 ///
@@ -220,11 +223,18 @@ class BacklitSheet extends StatelessWidget {
     final part = BacklitPart(context, layers, const {});
     final padding = part.padding(const EdgeInsets.fromLTRB(26, 0, 26, 26));
     final onBar = BacklitSheetPlace.isOnBar(context);
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
     final sheet = BacklitFloat(
       part: part,
       animation: null,
       dimmed: part.colors.scrim,
-      overhang: EdgeInsets.only(bottom: onBar ? BacklitSheetPlace.overlap : 34),
+      overhang: EdgeInsets.only(
+        bottom: dialog
+            ? 0
+            : onBar
+            ? BacklitSheetPlace.overlap
+            : 34,
+      ),
       face: _face(part),
       child: SafeArea(
         top: false,
@@ -238,7 +248,7 @@ class BacklitSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Grip(layers: layers),
+            if (dialog) const SizedBox(height: 22) else _Grip(layers: layers),
             Flexible(
               child: _body(
                 context,
@@ -255,12 +265,10 @@ class BacklitSheet extends StatelessWidget {
         ),
       ),
     );
-    return onBar
-        ? Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: sheet,
-          )
-        : sheet;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: onBar ? 14 : 0),
+      child: sheet,
+    );
   }
 
   @override
@@ -275,7 +283,9 @@ class BacklitSheet extends StatelessWidget {
 }
 
 /// Shows what [builder] builds on a [BacklitSheet] that rises from the
-/// window's foot. A drag moves it between [snapSizes], and down to close it.
+/// window's foot. A drag moves it between [snapSizes], and down to close it. In
+/// a window [dialogFrom] wide it stands in the middle, as a dialog; null keeps
+/// it at the foot there too.
 ///
 /// Its future ends with what `Navigator.pop` is given, or null.
 ///
@@ -298,6 +308,7 @@ Future<T?> showBacklitBottomSheet<T>({
   bool showCloseButton = true,
   List<double>? snapSizes,
   double maxWidth = 640,
+  double? dialogFrom = 600,
   BacklitStyle? style,
 }) {
   final theme = BacklitTheme.of(context);
@@ -305,6 +316,7 @@ Future<T?> showBacklitBottomSheet<T>({
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
       useSafeArea: true,
+      dialogFrom: dialogFrom,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
