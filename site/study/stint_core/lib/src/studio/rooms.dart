@@ -83,7 +83,8 @@ class _RoomPageState extends State<RoomPage> {
                 () => this.view = context.host.roomViews[id] = views[i],
               ),
               badges: {
-                if (needs > 0 && view != RoomView.tasks && !context.isPhone)
+                // It stays as its view opens: what stands after it would move.
+                if (needs > 0 && !context.isPhone)
                   1: (needs, w.waitingForYou(needs)),
               },
             ),
@@ -120,6 +121,7 @@ class _RoomPageState extends State<RoomPage> {
               room,
               key: ValueKey(room.id),
               beside: beside,
+              whole: true,
             ),
             RoomView.tasks => _RoomTasks(id),
             RoomView.files => _RoomFiles(id),
