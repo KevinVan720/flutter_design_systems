@@ -669,7 +669,12 @@ void checkPages({
     final before = row(), wide = end();
     await press(tester, starting(title));
     expect(words(tester), contains(w.taskDetail));
-    expect(row(), before, reason: 'the row that was pressed stays');
+    // A look may latch a chosen row into its plate by a hair.
+    expect(
+      (row() - before).distance,
+      lessThan(1),
+      reason: 'the row that was pressed stays',
+    );
     expect(end(), lessThan(wide - 400));
     await press(tester, w.close);
     expect(end(), wide);

@@ -244,6 +244,7 @@ class DrawnPage {
             // So is a row of a menu, whose ground says where one is.
             choice:
                 data.flagsCollection.isSelected != Tristate.none ||
+                data.flagsCollection.isInMutuallyExclusiveGroup ||
                 const {
                   SemanticsRole.menuItem,
                   SemanticsRole.menuItemCheckbox,
