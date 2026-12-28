@@ -14,6 +14,7 @@ import 'package:web/web.dart' as web;
 
 import 'generated/studies.dart' as studies;
 import 'modal_focus.dart';
+import 'phone.dart';
 import 'preview_platform.dart';
 
 void runStudy(String look) {
@@ -25,11 +26,51 @@ void runStudy(String look) {
   answerModalFocus();
   final launch = StintLaunch.fromUri(Uri.base);
   final fragment = Uri.tryParse(Uri.base.fragment);
-  final host = _Host({
-    ...Uri.base.queryParameters,
-    ...?fragment?.queryParameters,
-  }, android: studies.android.contains(look));
-  runApp(_Study(look: look, launch: launch, host: host));
+  final asked = {...Uri.base.queryParameters, ...?fragment?.queryParameters};
+  final phone = StudyPhone(asked, const _PhonePage());
+  runWidget(
+    View(
+      view: phone.view,
+      child: _Study(
+        look: look,
+        launch: launch,
+        host: _Host(asked, android: studies.android.contains(look)),
+        phone: phone,
+      ),
+    ),
+  );
+}
+
+/// The page round the app, which draws the phone (site/tool/phone.js). It is
+/// told in the same frame, by an event of its own window, and not by a message,
+/// which would reach it a frame later: the keyboard and the app over it move as
+/// one.
+class _PhonePage implements PhonePage {
+  const _PhonePage();
+
+  void _tell(Map<String, Object?> news) => web.window.parent?.dispatchEvent(
+    web.CustomEvent('stint-phone', web.CustomEventInit(detail: news.jsify())),
+  );
+
+  @override
+  void bars(Brightness? ink) => _tell({'bars': ink?.name});
+
+  @override
+  void island(bool grown) => _tell({'island': grown});
+
+  @override
+  void field(PhoneField? field) => _tell({
+    'field': field == null
+        ? null
+        : {
+            'keys': field.keys,
+            'action': field.action,
+            'capital': field.capital,
+          },
+  });
+
+  @override
+  void rise(double height) => _tell({'rise': height});
 }
 
 /// What the documentation page changes beside the app's own settings: the
@@ -37,7 +78,7 @@ void runStudy(String look) {
 /// overlays drawn over the app.
 ///
 /// The page sends {type: 'stint-options', params} with any of theme (day,
-/// night), scale (1 to 2), lang (en, ar, ja, de), density (standard,
+/// night), scale (1 to 2), lang (en, ar, zh, es), density (standard,
 /// compact), accent (one of the edition's palettes, by id), device (phone,
 /// tablet, desktop: [previewPlatform]), motion (reduce, full), bold, targets
 /// and reader (1, 0); the app answers each change, its
@@ -45,6 +86,10 @@ void runStudy(String look) {
 /// the same words, with palettes: the edition's, the look's own first, each
 /// {id, name, swatch}, which the page's accent menu lists; and with page, the
 /// app's open page as its address names it, which another look opens on.
+///
+/// phone and keyboard (1, 0) go to the [StudyPhone], and {type: 'stint-key',
+/// key} is a key pressed on the phone's keyboard, or {type: 'stint-key', held}
+/// whether the keys have the browser's focus.
 class _Host extends ChangeNotifier {
   _Host(Map<String, String> p, {required this.android})
     : device = p['device'],
@@ -153,10 +198,16 @@ class _Host extends ChangeNotifier {
 }
 
 class _Study extends StatefulWidget {
-  const _Study({required this.look, required this.launch, required this.host});
+  const _Study({
+    required this.look,
+    required this.launch,
+    required this.host,
+    required this.phone,
+  });
   final String look;
   final StintLaunch launch;
   final _Host host;
+  final StudyPhone phone;
 
   @override
   State<_Study> createState() => _StudyState();
@@ -272,7 +323,13 @@ class _StudyState extends State<_Study> {
   void _receive(web.MessageEvent event) {
     if (event.origin != web.window.location.origin) return;
     final data = event.data.dartify();
-    if (data is! Map || data['type'] != 'stint-options') return;
+    if (data is! Map) return;
+    if (data['type'] == 'stint-key') {
+      if (data['key'] case final String key) widget.phone.type(key);
+      if (data['held'] case final bool held) widget.phone.held = held;
+      return;
+    }
+    if (data['type'] != 'stint-options') return;
     final params = data['params'];
     if (params is! Map) return;
     final p = <String, String>{
@@ -312,6 +369,7 @@ class _StudyState extends State<_Study> {
       });
     }
     widget.host.apply(p);
+    widget.phone.apply(p);
     // The tap-target toggle is the app asking for larger targets.
     _settings.largerTargets = widget.host.targets;
     // A change the app already had still answers, so the page's buttons
@@ -344,7 +402,11 @@ class _StudyState extends State<_Study> {
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.done) _announceFrame();
       if (snapshot.data case final app?) {
-        return _Frame(host: widget.host, settings: _settings, child: app);
+        return _Frame(
+          host: widget.host,
+          settings: _settings,
+          child: PhoneFrame(phone: widget.phone, child: app),
+        );
       }
       if (snapshot.connectionState == ConnectionState.waiting) {
         return const Directionality(
@@ -413,18 +475,21 @@ class _Frame extends StatelessWidget {
             disableAnimations: host.reduceMotion ?? media.disableAnimations,
             boldText: host.bold ?? media.boldText,
           ),
-          child: Stack(
-            alignment: Alignment.topLeft,
-            fit: StackFit.expand,
-            children: [
-              child,
-              if (host.targets || host.reader)
-                _Overlay(
-                  targets: host.targets,
-                  reader: host.reader,
-                  floor: settings.targets.sizeOn(host.platform).width,
-                ),
-            ],
+          child: ScrollConfiguration(
+            behavior: const ScrollBehavior().copyWith(platform: host.platform),
+            child: Stack(
+              alignment: Alignment.topLeft,
+              fit: StackFit.expand,
+              children: [
+                child,
+                if (host.targets || host.reader)
+                  _Overlay(
+                    targets: host.targets,
+                    reader: host.reader,
+                    floor: settings.targets.sizeOn(host.platform).width,
+                  ),
+              ],
+            ),
           ),
         ),
       );

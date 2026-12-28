@@ -369,9 +369,10 @@ class _HandTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.desk, c = t.colors, band = t.titleBar.highlighted;
+    final ground = band ? c.highlight : c.platinum;
     final bar = Container(
       decoration: BoxDecoration(
-        color: band ? c.highlight : c.platinum,
+        color: ground,
         border: Border(bottom: BorderSide(color: c.outline)),
       ),
       child: SafeArea(
@@ -428,7 +429,7 @@ class _HandTitle extends StatelessWidget {
         ),
       ),
     );
-    return bar;
+    return StintUnderSigns(ground: ground, child: bar);
   }
 }
 

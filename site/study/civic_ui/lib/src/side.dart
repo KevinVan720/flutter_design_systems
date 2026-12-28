@@ -10,9 +10,7 @@ class _Masthead extends StatelessWidget {
     final desk = context.desk, w = context.words;
     final t = context.civicTheme;
     return ColoredBox(
-      color:
-          t.topBarStyle?.backgroundColor?.resolve(const {}) ??
-          CivicTopBar.bandOf(t),
+      color: _bandOf(context),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

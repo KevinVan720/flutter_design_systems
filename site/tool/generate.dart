@@ -912,7 +912,7 @@ void renderComponent(String slug, String root, String relativeFile) {
           : component.title,
       description: plainText(words.lead),
       content: fragment,
-      script: 'site.js',
+      files: ['site.js'],
     );
     componentText(slug, words, id, own: own);
   }

@@ -797,32 +797,35 @@ class _Page extends StatelessWidget {
     final text = context.kit.text(context);
     final onBand = _onBandOf(context);
     final name = StintTitle(title, style: text.name.copyWith(color: onBand));
-    return CivicTopBar(
-      leading: back == null
-          ? null
-          : CivicTopBar.backButton(context, onPressed: back!),
-      title: Semantics(
-        header: true,
-        child: facts == null || largeText(context)
-            ? name
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  name,
-                  Text(
-                    facts!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.quiet.copyWith(
-                      height: 1.2,
-                      color: onBand.withValues(alpha: .85),
+    return StintUnderSigns(
+      ground: _bandOf(context),
+      child: CivicTopBar(
+        leading: back == null
+            ? null
+            : CivicTopBar.backButton(context, onPressed: back!),
+        title: Semantics(
+          header: true,
+          child: facts == null || largeText(context)
+              ? name
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    name,
+                    Text(
+                      facts!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.quiet.copyWith(
+                        height: 1.2,
+                        color: onBand.withValues(alpha: .85),
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+        ),
+        actions: [for (final act in acts) _OnBand(child: act)],
       ),
-      actions: [for (final act in acts) _OnBand(child: act)],
     );
   }
 
@@ -872,6 +875,13 @@ class _Page extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The colour of the band over a page.
+Color _bandOf(BuildContext context) {
+  final t = context.civicTheme;
+  return t.topBarStyle?.backgroundColor?.resolve(const {}) ??
+      CivicTopBar.bandOf(t);
 }
 
 /// The ink of the words on the band.

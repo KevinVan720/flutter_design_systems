@@ -129,22 +129,25 @@ class _Page extends StatelessWidget {
   /// A phone's: the console's dark header with the page's name.
   Widget _bar(BuildContext context) => _Dark(
     child: Builder(
-      builder: (context) => CarbonAppBar(
-        onBack: back,
-        title: Row(
-          spacing: 12,
-          children: [
-            if (mark case final mark?)
-              MediaQuery.withNoTextScaling(
-                child: SizedBox.square(
-                  dimension: 24,
-                  child: FittedBox(child: mark),
+      builder: (context) => StintUnderSigns(
+        ground: context.colors.background,
+        child: CarbonAppBar(
+          onBack: back,
+          title: Row(
+            spacing: 12,
+            children: [
+              if (mark case final mark?)
+                MediaQuery.withNoTextScaling(
+                  child: SizedBox.square(
+                    dimension: 24,
+                    child: FittedBox(child: mark),
+                  ),
                 ),
-              ),
-            Expanded(child: _nameAndState(context)),
-          ],
+              Expanded(child: _nameAndState(context)),
+            ],
+          ),
+          actions: acts,
         ),
-        actions: acts,
       ),
     ),
   );

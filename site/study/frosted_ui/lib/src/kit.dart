@@ -953,8 +953,13 @@ class _FrostedKit extends StudioKit {
     );
   }
 
-  static Widget _underField(BuildContext context) =>
-      SizedBox(height: FrostedBreakpoints.isWide(context) ? 20 : 8);
+  // Over a phone's home bar.
+  static Widget _underField(BuildContext context) => SizedBox(
+    height: math.max(
+      FrostedBreakpoints.isWide(context) ? 20 : 8,
+      MediaQuery.paddingOf(context).bottom,
+    ),
+  );
 
   @override
   EdgeInsets talkPadding(BuildContext context, {required bool beside}) =>

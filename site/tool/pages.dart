@@ -123,7 +123,7 @@ void pageFile(
   required String title,
   required String description,
   required String content,
-  String? script,
+  List<String> files = const [],
   String? fixedLook,
   String base = '',
 }) {
@@ -151,9 +151,12 @@ void pageFile(
       'favicon': versioned('assets/favicon.svg'),
       'styles': versioned('site.css'),
       'navigation': versioned('navigation.js'),
-      'scripts': script == null
-          ? ''
-          : '<script defer src="$root${versioned(script)}"></script>',
+      'files': [
+        for (final file in files)
+          file.endsWith('.css')
+              ? '<link rel="stylesheet" href="$root${versioned(file)}">'
+              : '<script defer src="$root${versioned(file)}"></script>',
+      ].join('\n  '),
       'content': content,
     }),
   );
@@ -238,7 +241,7 @@ void renderDirectories() {
     slug: 'home',
     title: 'Documentation',
     description: intro,
-    script: 'home.js',
+    files: ['home.js'],
     content:
         '''
       <div class="page-head"><h1>Flutter Design Systems</h1>${pageText('./', textPath('index'))}
@@ -289,7 +292,7 @@ void renderDirectories() {
       root: '../../',
       slug: 'looks/$id',
       fixedLook: id,
-      script: reference == null ? 'gallery.js' : null,
+      files: [if (reference == null) 'gallery.js'],
       title: e.value['name'],
       description:
           'Explore Flutter components and examples in ${e.value['name']}.',
@@ -488,7 +491,7 @@ void renderStint() {
     slug: 'stint',
     title: 'Stint',
     description: intro,
-    script: 'stint.js',
+    files: ['phone.css', 'phone.js', 'keyboard.js', 'stint.js'],
     content:
         '''
       <div class="stint-app">
@@ -557,7 +560,7 @@ String studyPanel(String first) {
         ['1440', 'Desktop', 'monitor'],
         ['820', 'Tablet', 'tablet'],
         ['390', 'Phone', 'phone'],
-      ])}'
+      ], '<div class="toggles" id="phone-keyboard" hidden>${toggle('keyboard', 'Keyboard')}</div>')}'
       '${choice('theme', 'Theme', [
         ['day', 'Light'],
         ['night', 'Dark'],

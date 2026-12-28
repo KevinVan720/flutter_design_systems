@@ -181,7 +181,7 @@ void renderPresets() {
     slug: 'presets',
     title: 'Presets',
     description: intro,
-    script: 'presets.js',
+    files: ['presets.js'],
     content:
         '''
       <div class="page-head"><h1>Presets</h1>${pageText('../', textPath('presets'))}
@@ -253,7 +253,7 @@ void _presetPage(Preset preset, List<Preset> others) {
     slug: preset.path,
     title: '${preset.name}, a preset of ${preset.lookName}',
     description: preset.line,
-    script: 'presets.js',
+    files: ['presets.js'],
     content:
         '''
       <div class="breadcrumb"><a href="../../">Presets</a> <span aria-hidden="true">/</span> <a href="${root}looks/${preset.look}/">${escape(preset.lookName)}</a></div>

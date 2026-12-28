@@ -20,6 +20,7 @@
 // - The Presets page has six pictures on a line from 1200 px up and two on a phone, each the whole of a phone's screen;
 //   its filter, its search (a kit's name too) and its Dark switch change what it shows, and the address keeps them.
 //   Copy code on a preset's page copies that preset's file, and its preview is drawn whole in the page.
+// - The phone on the Stint page, its keyboard and its island (phone_test.mjs).
 // - The home page shows Stint in the look that is picked, and its sample, like a look's page's, has no line
 //   too long for it.
 //
@@ -34,6 +35,7 @@
 import fs from 'node:fs';
 import {parseArgs} from 'node:util';
 import {chromium} from 'playwright-core';
+import {checkPhone} from './phone_test.mjs';
 
 const {values: args} = parseArgs({
   options: {
@@ -477,6 +479,10 @@ async function presetPage(tab) {
   await tab.click('.preset-code [data-copy-preset]');
   if (await tab.evaluate(() => window.copiedText) !== code) problems.push('Copy code does not copy ' + file);
   return problems;
+}
+
+if (!args.pages || args.pages.split(',').includes('phone')) {
+  await checkPhone(browser, base, (part, problems) => check('phone', part, problems));
 }
 
 // One window, dragged narrow and wide again.

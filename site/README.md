@@ -93,6 +93,11 @@ Phone (`width=390`) and Desktop (`width=1440`) also choose the platform an examp
 reader sits at: an iPhone, or an Android phone for a look with `"phone": "android"` in `looks.json`, and a Mac. A reader
 who is on a phone or at a computer already keeps their own (`examples/lib/preview_platform.dart`).
 
+In a window from 1200 px up the Stint page draws a phone round the app under Phone, with a keyboard that comes up for a
+text field. The page draws both (`tool/phone.js`, `tool/keyboard.js`). The app has the phone's safe areas, takes the mouse
+for a finger and says how far the keyboard is up (`examples/lib/phone.dart`). `StintIsland` in `stint_core` tells an edition
+where the phone's island stands; HyperOS's shows there what runs.
+
 Open `/docs/looks/minimal/` to browse one design system, `/docs/presets/?q=minimal` for its styles and
 `/docs/presets/minimal/bento/` for one of them. Open `/docs/stint/?look=minimal` for the framed team planner or
 `/docs/examples/?stint=minimal&page=tasks` for its full-window Tasks screen (Liquid Glass's is in
