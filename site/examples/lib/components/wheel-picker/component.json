@@ -15,6 +15,10 @@
     "one_ui": {
       "previewHeight": 350,
       "phonePreviewHeight": 350
+    },
+    "weui": {
+      "previewHeight": 370,
+      "phonePreviewHeight": 370
     }
   },
   "examples": {

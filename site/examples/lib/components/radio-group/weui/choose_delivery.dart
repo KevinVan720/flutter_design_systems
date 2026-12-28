@@ -15,7 +15,6 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
     constraints: const BoxConstraints(maxWidth: 360),
     child: Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         WeRadioGroup<String>(
           legendText: 'Delivery method',

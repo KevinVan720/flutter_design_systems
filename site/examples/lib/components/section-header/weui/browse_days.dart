@@ -16,7 +16,7 @@ class _BrowseDaysState extends State<BrowseDays> {
     child: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           WeSectionHeader(title: Text(tomorrow ? 'Tomorrow' : 'Today')),
           const SizedBox(height: 8),
@@ -29,9 +29,11 @@ class _BrowseDaysState extends State<BrowseDays> {
             ],
           ),
           const SizedBox(height: 12),
-          WeButton(
-            onPressed: () => setState(() => tomorrow = !tomorrow),
-            child: Text(tomorrow ? 'Show today' : 'Show tomorrow'),
+          Center(
+            child: WeButton(
+              onPressed: () => setState(() => tomorrow = !tomorrow),
+              child: Text(tomorrow ? 'Show today' : 'Show tomorrow'),
+            ),
           ),
         ],
       ),

@@ -17,7 +17,6 @@ class _ChooseAlertsState extends State<ChooseAlerts> {
     child: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           WeCheckboxGroup<String>(
             legendText: 'Send me alerts about',

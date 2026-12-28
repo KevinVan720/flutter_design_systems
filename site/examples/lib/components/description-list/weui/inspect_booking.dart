@@ -16,7 +16,6 @@ class _InspectBookingState extends State<InspectBooking> {
     child: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           WeCard(
             child: WeDescriptionList(

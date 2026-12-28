@@ -22,7 +22,6 @@ class _OrderStopsState extends State<OrderStops> {
     constraints: const BoxConstraints(maxWidth: 440),
     child: Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         WeListGroup(
           children: [
