@@ -71,7 +71,12 @@ class _Page extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (phone) ?bar,
-                if (phone) ?under,
+                if (phone)
+                  if (under case final under?)
+                    Padding(
+                      padding: margins.copyWith(top: 4, bottom: bare ? 12 : 0),
+                      child: under,
+                    ),
                 if (!scroll && head != null)
                   Padding(padding: margins.copyWith(top: 16), child: head),
                 Expanded(

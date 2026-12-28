@@ -61,6 +61,58 @@ void main() {
     expect(add.bottom, greaterThan(700));
   });
 
+  testWidgets("a phone's views are one switch across the page", (tester) async {
+    for (final (page, view) in [
+      ('tasks', w.taskStage(Stage.values.first)),
+      ('time', w.timeView(TimeView.timesheet)),
+      ('chat&id=noor', w.chat),
+      ('project&id=guide', w.talk),
+    ]) {
+      await studio.open(tester, 'page=$page');
+      final views = find.ancestor(
+        of: find.text(view),
+        matching: find.byWidgetPredicate((w) => w is WeSegmentedButton),
+      );
+      final at = tester.getRect(views.first);
+      expect((at.left.round(), at.right.round()), (16, 386), reason: page);
+    }
+  });
+
+  testWidgets('who is at work and what is asked begin on one line', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=today', width: 1440, height: 2400);
+    double left(String words) => tester.getRect(find.text(words).first).left;
+    expect(
+      left('Frame the entryway prints'),
+      closeTo(left('Two entries without a project'), .5),
+    );
+  });
+
+  testWidgets("time over the estimate is red, and a plan's tick and grip stand "
+      'on one line', (tester) async {
+    await studio.open(tester, 'page=today', width: 1440);
+    final bar = tester.widget<WeProgressBar>(find.byType(WeProgressBar).first);
+    expect(
+      bar.style?.backgroundColor?.resolve({}),
+      WeThemeData.light().colors.danger,
+    );
+    final ticks = find.byType(WeCheckbox).evaluate();
+    expect(ticks, isNotEmpty);
+    final start = tester.getRect(find.byType(WeProgressBar).first).left;
+    for (final tick in ticks) {
+      final at = tester.getRect(find.byWidget(tick.widget));
+      // The checkbox is drawn 24 wide in its middle.
+      expect(at.center.dx - 12, closeTo(start, .5));
+      final grips = [
+        for (final icon in tester.widgetList<WeIcon>(find.byType(WeIcon)))
+          if (icon.icon == WeIcons.dragHandle)
+            tester.getRect(find.byWidget(icon)).center.dy,
+      ];
+      expect(grips.any((y) => (y - at.center.dy).abs() < 1), isTrue);
+    }
+  });
+
   testWidgets('the list stays beside what was opened from it', (tester) async {
     for (final width in [834.0, 1440.0]) {
       for (final (page, other) in [
