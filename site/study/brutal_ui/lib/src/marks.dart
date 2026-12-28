@@ -571,7 +571,10 @@ class _Page extends StatelessWidget {
     final pad = MediaQuery.paddingOf(context);
     return LayoutBuilder(
       builder: (context, box) {
-        final wide = box.maxWidth > _widest;
+        // A chat's sheet is as wide as its talk.
+        final wide =
+            box.maxWidth > _widest ||
+            box.maxWidth == PageColumn.widthOf(context);
         final width = math.min(_widest, box.maxWidth);
         Widget foot(Widget foot) => RawToasterKeepClear(
           child: Column(
