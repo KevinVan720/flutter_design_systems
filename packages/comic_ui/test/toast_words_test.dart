@@ -1,7 +1,6 @@
 // A toast is as wide as its words and its action need, and a short one stands on
 // one line.
 import 'package:comic_ui/comic_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/toast.dart';
 
@@ -33,6 +32,15 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
+      // Its lettering is in capitals.
+      double sizeOf(Finder words) => tester
+          .widget<RichText>(
+            find.descendant(of: words, matching: find.byType(RichText)).last,
+          )
+          .text
+          .style!
+          .fontSize!;
+      expect(sizeOf(find.text('UNDO')), sizeOf(find.text('Kept')));
       expect(
         tester.getCenter(find.text('Kept')).dy,
         closeTo(tester.getCenter(find.byType(ComicButton)).dy, 4),

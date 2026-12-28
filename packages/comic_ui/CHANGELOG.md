@@ -17,6 +17,7 @@
   once.
 - A snack bar is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action.
+- The action of a snack bar is as large as its message. It was lettered larger than the words beside it.
 
 ## 5.8.0
 

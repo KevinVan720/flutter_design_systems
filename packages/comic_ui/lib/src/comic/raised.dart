@@ -2046,7 +2046,13 @@ class ComicSnackBar extends StatelessWidget {
       comicPartShape(t, surface, RawCorner.medium),
       rim.width + end,
     );
-    final actionStyle = ComicStyle(shape: WidgetStatePropertyAll(shape));
+    final actionStyle = ComicStyle(
+      shape: WidgetStatePropertyAll(shape),
+      // In one line with the words, it is as large as they are.
+      textStyle: WidgetStatePropertyAll(
+        TextStyle(fontSize: t.type.body.fontSize),
+      ),
+    );
     final actions = <Widget>[
       // The action is the act, as a Material SnackBarAction takes the accent; the dismiss stays a plain key.
       if (onAction != null && actionLabel != null)
