@@ -263,6 +263,7 @@ class _SideRow extends StatelessWidget {
     return RawButton(
       onPressed: onPressed,
       selected: open,
+      semanticSelected: open,
       semanticLabel: [
         spoken ?? label,
         if (count > 0) ?counted,
