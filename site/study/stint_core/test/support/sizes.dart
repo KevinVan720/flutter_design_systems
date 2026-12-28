@@ -652,7 +652,12 @@ Iterable<String> _heights(DrawnPage page) sync* {
   final faced = [
     for (final key in page.keys)
       if (key.height case final height? when !key.choice && !key.grows)
-        (key, height),
+        // A round button over the page may lie on it.
+        if (!page.keys.any(
+          (over) =>
+              over.floats && !key.floats && over.box.contains(key.box.center),
+        ))
+          (key, height),
   ];
   for (final (i, (a, high)) in faced.indexed) {
     for (final (b, other) in faced.skip(i + 1)) {
