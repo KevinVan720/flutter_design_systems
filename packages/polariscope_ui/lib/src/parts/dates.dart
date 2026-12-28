@@ -630,21 +630,22 @@ class _PickerField extends StatelessWidget {
 
 /// The plate a picker opens on, under its field. Where neither side of
 /// the field holds it, it keeps to the room there and scrolls.
-Widget _pickerPlate(RawPopoverInfo info, Widget child) => AppContent(
-  child: PolariscopeMenuSurface(
-    animation: info.animation,
-    child: ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: info.maxSize.width,
-        maxHeight: info.maxSize.height,
+Widget _pickerPlate(RawPopoverInfo info, Widget child, {double inset = 12}) =>
+    AppContent(
+      child: PolariscopeMenuSurface(
+        animation: info.animation,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: info.maxSize.width,
+            maxHeight: info.maxSize.height,
+          ),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(inset),
+            child: child,
+          ),
+        ),
       ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(12),
-        child: child,
-      ),
-    ),
-  ),
-);
+    );
 
 // A calendar keeps its own width (seven days, or two months of them) and
 // its whole height, taking the other side of its field when it must.
@@ -900,7 +901,9 @@ class PolariscopeDateRangePicker extends StatelessWidget {
                     2 * 7 * 44 +
                         24 +
                         24 +
-                        (namedRanges.isEmpty ? 0 : PolariscopeNamedRanges.room)
+                        (namedRanges.isEmpty
+                            ? 0
+                            : 4 + PolariscopeNamedRanges.room)
                 ? 2
                 : 1,
             namedRanges: namedRanges,
@@ -910,6 +913,10 @@ class PolariscopeDateRangePicker extends StatelessWidget {
               change?.call(r);
             },
           ),
+          // As far in as the plate's corners are round, a name keeps its own.
+          inset: namedRanges.isEmpty
+              ? 12
+              : math.max(12, PolariscopeTheme.of(context).shapes.control),
         ),
       ),
     );
