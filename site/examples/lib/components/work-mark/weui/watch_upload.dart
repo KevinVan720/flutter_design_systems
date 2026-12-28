@@ -10,13 +10,13 @@ class WatchUpload extends StatefulWidget {
 
 class _WatchUploadState extends State<WatchUpload> {
   Timer? upload;
-  WeWorkState chapter = WeWorkState.failed;
+  WeTaskState chapter = WeTaskState.failed;
 
   void tryAgain() {
-    setState(() => chapter = WeWorkState.working);
+    setState(() => chapter = WeTaskState.working);
     upload = Timer(
       const Duration(seconds: 2),
-      () => setState(() => chapter = WeWorkState.done),
+      () => setState(() => chapter = WeTaskState.done),
     );
   }
 
@@ -35,22 +35,22 @@ class _WatchUploadState extends State<WatchUpload> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const WeListTile(
-            leading: WeWorkMark(state: WeWorkState.done),
+            leading: WeTaskMark(state: WeTaskState.done),
             title: Text('cover.jpg'),
           ),
           WeListTile(
-            leading: WeWorkMark(state: chapter),
+            leading: WeTaskMark(state: chapter),
             title: const Text('chapter.pdf'),
           ),
           const WeListTile(
-            leading: WeWorkMark(state: WeWorkState.waiting),
+            leading: WeTaskMark(state: WeTaskState.waiting),
             title: Text('index.pdf'),
           ),
           // Lines up with the rows.
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 14, top: 12),
             child: WeButton(
-              onPressed: chapter == WeWorkState.failed ? tryAgain : null,
+              onPressed: chapter == WeTaskState.failed ? tryAgain : null,
               child: const Text('Try again'),
             ),
           ),

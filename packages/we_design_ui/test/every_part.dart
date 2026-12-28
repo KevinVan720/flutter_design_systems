@@ -434,7 +434,7 @@ final Map<String, Widget Function()> everyPart = {
     spacing: 12,
     runSpacing: 12,
     children: [
-      WeWorkMark(state: WeWorkState.working),
+      WeTaskMark(state: WeTaskState.working),
       WeSpinner(),
       SizedBox(
         width: 120,

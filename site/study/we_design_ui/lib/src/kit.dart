@@ -158,7 +158,7 @@ class _WeKit extends StudioKit {
 
   @override
   Widget state(RawWorkState state, {double? size, String? label}) =>
-      WeWorkMark(state: state, size: size ?? 20, semanticLabel: label);
+      WeTaskMark(state: state, size: size ?? 20, semanticLabel: label);
 
   @override
   Widget badge(int count, String label) => Builder(
@@ -1331,8 +1331,8 @@ class _WeKit extends StudioKit {
     DateTime? time,
     RawChatStatus? status,
   }) {
-    final bubble = WeChatBubble(
-      side: own ? WeChatSide.outgoing : WeChatSide.incoming,
+    final bubble = WeBubble(
+      side: own ? WeBubbleSide.outgoing : WeBubbleSide.incoming,
       text: text,
       position: position,
       sender: sender,
