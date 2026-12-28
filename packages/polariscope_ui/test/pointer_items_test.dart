@@ -537,24 +537,6 @@ void main() {
       expect(_fills(tester).difference(rest), isEmpty);
     });
 
-    testWidgets('a segmented track takes the pointer where it is', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        host(
-          PolariscopeSegmentedButton<int>(
-            options: const [
-              PolariscopeToggleOption(value: 0, label: 'Day'),
-              PolariscopeToggleOption(value: 1, label: 'Week'),
-            ],
-            value: 0,
-            onChanged: (_) {},
-          ),
-        ),
-      );
-      await _hoverAndPress(tester, find.text('Week'), 'segment', own: false);
-    });
-
     testWidgets('a key takes the press where it is pressed', (tester) async {
       await tester.pumpWidget(
         host(

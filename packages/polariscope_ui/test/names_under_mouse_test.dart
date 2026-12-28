@@ -4,6 +4,7 @@
 import 'dart:typed_data';
 
 import 'package:polariscope_ui/polariscope_ui.dart';
+import 'package:polariscope_ui/src/material/surface.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
@@ -85,6 +86,13 @@ void main() {
           return bytes!.buffer.asUint32List();
         }))!;
 
+        // The light in the plastic, which this renderer does not draw.
+        bool lit() => tester
+            .renderObjectList<RenderPolariscopeSurface>(
+              find.byType(PolariscopeSurface),
+            )
+            .any((s) => s.stress?.loads.isNotEmpty ?? false);
+
         final rest = await drawn();
         final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
         await mouse.addPointer(location: Offset.zero);
@@ -106,16 +114,19 @@ void main() {
           beside = beside?.expandToInclude(pixel) ?? pixel;
         }
         expect(beside, isNull, reason: 'drawn beside the name at $name');
+        expect(lit(), isFalse, reason: 'light under the name');
 
         await mouse.moveTo(tester.getCenter(find.text('Projects')));
         await tester.pumpAndSettle();
         expect(listEquals(await drawn(), rest), isTrue, reason: 'the chosen');
+        expect(lit(), isFalse, reason: 'light under the chosen');
 
         await mouse.moveTo(tester.getCenter(find.text('Team')));
         await mouse.down(tester.getCenter(find.text('Team')));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
         expect(listEquals(await drawn(), under), isFalse, reason: 'a press');
+        expect(lit(), isTrue, reason: 'light under a press');
         await mouse.up();
         await tester.pumpAndSettle();
       }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));

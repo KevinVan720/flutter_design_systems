@@ -164,6 +164,7 @@ class _SegmentedState<T> extends State<PolariscopeSegmentedButton<T>> {
             height: h,
             child: Moulding(
               kind: PolariscopeSegmentedButton,
+              hoverLoads: false,
               mould: Mould(
                 ground: ground,
                 radius: radius,
@@ -402,6 +403,7 @@ class _TabBarState extends State<PolariscopeTabBar>
         height: heightOf(context, look, 44),
         child: Moulding(
           kind: PolariscopeTabBar,
+          hoverLoads: false,
           mould: Mould(ground: groundOf(context), radius: radius),
           focused: keyboard,
           child: RawTabBar(
@@ -606,6 +608,7 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
               height: h,
               child: Moulding(
                 kind: PolariscopeNavigationBar,
+                hoverLoads: false,
                 mould: Mould(ground: c.plate, radius: radius, plate: true),
                 focused: keyboard && _focused != null,
                 focusBox: _focused == null ? null : at(_focused!),

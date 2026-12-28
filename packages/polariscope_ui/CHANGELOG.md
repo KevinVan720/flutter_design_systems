@@ -23,6 +23,8 @@
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action. Its action is as large as its words, too.
 - `PolariscopeTextField.minLines`: a field for several lines with 1 begins as one line and grows. It was as high as three.
+- Under a mouse a `PolariscopeTabBar`, a `PolariscopeSegmentedButton`, a `PolariscopeNavigationBar` and a narrow
+  `PolariscopeNavigationRail` stay as they are: no light runs into the plastic under a name. A press shows as before.
 
 ## 5.4.0
 
