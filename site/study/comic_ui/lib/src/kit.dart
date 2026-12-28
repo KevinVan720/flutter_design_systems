@@ -1044,13 +1044,16 @@ class _ComicKit extends StudioKit {
     BuildContext context, {
     required Widget form,
     required Widget field,
-  }) => _TalkFrame(
-    talk: SingleChildScrollView(
-      padding: _Inset.of(context)
-          .copyWith(top: ComicSpace.wide, bottom: ComicSpace.wide),
-      child: form,
+  }) => Builder(
+    // In its page, which knows its own room at the sides.
+    builder: (context) => _TalkFrame(
+      talk: SingleChildScrollView(
+        padding: _Inset.of(context)
+            .copyWith(top: ComicSpace.wide, bottom: ComicSpace.wide),
+        child: form,
+      ),
+      field: field,
     ),
-    field: field,
   );
 
   @override
