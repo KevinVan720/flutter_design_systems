@@ -383,8 +383,8 @@ class _PixelTabBarState extends State<PixelTabBar> {
 }
 
 /// Tabs side by side, an art pixel apart. Given a least width they share it
-/// in whole art pixels: evenly, but a tab wider than its even share keeps its
-/// own width and the others share what it leaves.
+/// in whole art pixels: evenly, or where a tab is wider than its even share,
+/// each its own width and an even part of what is left.
 class _TabRow extends MultiChildRenderObjectWidget {
   const _TabRow({required this.grid, required super.children});
 
@@ -441,22 +441,15 @@ class _RenderTabRow extends RenderBox
       for (final tab in getChildrenAsList())
         _grid.ceil(tab.getMaxIntrinsicWidth(double.infinity)),
     ];
-    final open = [for (var i = 0; i < cells.length; i++) i];
-    var left = _grid.floor(least);
-    while (open.isNotEmpty) {
-      final count = open.length;
-      final wide = open.where((i) => cells[i] * count > left).toSet();
-      if (wide.isEmpty) {
-        for (final (k, i) in open.indexed) {
-          cells[i] =
-              (left * (k + 1) / count).round() - (left * k / count).round();
-        }
-        break;
+    final count = cells.length, room = _grid.floor(least);
+    final even = cells.every((cell) => cell * count <= room);
+    final left = even ? room : room - cells.fold(0, (sum, cell) => sum + cell);
+    if (left > 0) {
+      for (var k = 0; k < count; k++) {
+        final part =
+            (left * (k + 1) / count).round() - (left * k / count).round();
+        cells[k] = even ? part : cells[k] + part;
       }
-      for (final i in wide) {
-        left -= cells[i];
-      }
-      open.removeWhere(wide.contains);
     }
     return [for (final c in cells) _grid.art(c)];
   }
