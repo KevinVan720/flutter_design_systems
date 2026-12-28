@@ -101,7 +101,11 @@ class _Cell extends StatelessWidget {
     this.layers = const [],
     this.chosen = false,
     this.semanticLabel,
+    this.pointer = true,
   });
+
+  /// Whether a rule comes round it under a pointer.
+  final bool pointer;
 
   final VoidCallback? onPressed;
   final bool chosen;
@@ -127,6 +131,7 @@ class _Cell extends StatelessWidget {
       states: states,
       chosen: chosen,
       layers: layers,
+      pointer: pointer,
       builder: builder,
     ),
   );
@@ -141,7 +146,11 @@ class _CellFace extends StatelessWidget {
     required this.chosen,
     required this.layers,
     required this.builder,
+    required this.pointer,
   });
+
+  /// Whether a rule comes round it under a pointer: not in a bar or a rail.
+  final bool pointer;
 
   final Set<WidgetState> states;
   final bool chosen;
@@ -196,6 +205,7 @@ class _CellFace extends StatelessWidget {
             lit ? (layered.backgroundColor ?? c.foreground) : c.surface,
           ),
           ink: words,
+          pointer: pointer,
         ),
         child: builder(context, words, lit, layered),
       ),
@@ -595,6 +605,7 @@ class BrutalNavigationBar extends StatelessWidget {
       for (final (i, d) in destinations.indexed)
         _Cell(
           key: d.key,
+          pointer: false,
           onPressed: () => onDestinationSelected(i),
           chosen: i == selectedIndex,
           semanticLabel: brutalTextOf(d.label),
@@ -772,6 +783,7 @@ class BrutalNavigationRail extends StatelessWidget {
       for (final (i, d) in destinations.indexed)
         _Cell(
           key: d.key,
+          pointer: false,
           onPressed: () => onDestinationSelected(i),
           chosen: i == selectedIndex,
           semanticLabel: brutalTextOf(d.label),
@@ -1268,6 +1280,10 @@ class BrutalScaffold extends StatelessWidget {
           key: d.key,
           child: _CellFace(
             states: details.states,
+            pointer: switch (details.mode) {
+              RawNavigationMode.sidebar => true,
+              _ => false,
+            },
             chosen: details.states.contains(WidgetState.selected),
             layers: _layers(BrutalTheme.of(context), details.mode),
             builder: (context, words, _, layered) => switch (details.mode) {
@@ -1610,6 +1626,7 @@ class _BrutalTabBarState extends State<BrutalTabBar>
               details.selection > 0 ? c.foreground : c.surface,
             ),
             ink: words,
+            pointer: false,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

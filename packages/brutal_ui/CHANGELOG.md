@@ -5,6 +5,8 @@
 - `BrutalIconButton`, and a `BrutalFloatingButton` without a label, show their `tooltip` over the button while a mouse
   rests on it or the keyboard is on it. Until now only a screen reader heard it. A `BrutalTooltip` you put round the
   button shows in its place.
+- `BrutalPopover.alignEnd`, as a `BrutalMenu` has it: at the end of a page a popover can end where its button does. It
+  always began with it, and ran on past the page's edge.
 
 ### Fixed
 
@@ -24,8 +26,8 @@
   action.
 - With large text the names of a `BrutalNavigationBar` and of a `BrutalNavigationRail` stay one size. The widest alone
   was made smaller, beside others that had room.
-- `BrutalPopover.alignEnd`, as a `BrutalMenu` has it: at the end of a page a popover can end where its button does. It
-  always began with it, and ran on past the page's edge.
+- Under a mouse the tabs of a `BrutalTabBar`, the segments of a `BrutalSegmentedButton` and the places of a
+  `BrutalNavigationBar` and a `BrutalNavigationRail` take no rule round a name. A press shows as before.
 
 ## 5.5.0
 

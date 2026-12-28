@@ -3,8 +3,9 @@
 /// A part on a hard shadow slides half way into it, and the press takes it
 /// home. A flat part's rule goes heavy: a box in its own rule (a field, a
 /// chip, a checkbox) takes a second rule's width round it, and a cell of a
-/// ruled group (a segment, a row, a day) takes a rule round it inside its
-/// edges, the mark a menu's row takes. Nothing is tinted: Brutal has two
+/// ruled group (a row, a day) takes a rule round it inside its edges, the mark
+/// a menu's row takes. Names beside each other that one chooses between (tabs,
+/// segments, the places of a bar or a rail) take nothing. Nothing is tinted: Brutal has two
 /// inks, and a held part turns them over.
 library;
 
@@ -35,14 +36,15 @@ double brutalTravel(Set<WidgetState> states) =>
 
 /// What marks a flat cell in [states]: the keyboard's bar inside its lower
 /// edge in [focus], or, under a pointer, a rule round it inside its edges in
-/// [ink]. Nothing at rest.
+/// [ink], unless [pointer] is false. Nothing at rest.
 CustomPainter? brutalCellMark(
   Set<WidgetState> states, {
   required Color focus,
   required Color ink,
+  bool pointer = true,
 }) => states.contains(WidgetState.focused)
     ? BrutalInsetFocusPainter(focus)
-    : brutalPointed(states)
+    : pointer && brutalPointed(states)
     ? BrutalKeyedRowPainter(ink)
     : null;
 
