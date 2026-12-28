@@ -5,6 +5,7 @@
 - `sheet.dart` with `testSheetPlace`: a sheet rises from the foot of a narrow window and stands in the middle of a wide
   one. Escape and a press beside it close it and the focus goes back, a long one scrolls on a phone on its side, and a
   text field in it keeps its words, its cursor and the keyboard as the window's width changes. It needs ui_core 3.19.0.
+  `testActionSheetPlace` holds the place of a sheet of actions.
 
 ## 2.9.0
 

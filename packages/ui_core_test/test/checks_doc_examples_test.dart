@@ -848,6 +848,20 @@ void _sheetPlace() {
   );
 }
 
+/// testActionSheetPlace's example.
+void _actionSheetPlace() {
+  testActionSheetPlace(
+    app: (home) => PlannerApp(home: home),
+    open: (context, rows) => showPlannerActionSheet(
+      context: context,
+      title: const Text('Move to'),
+      actions: [
+        for (final row in rows) PlannerSheetAction(row, onPressed: () {}),
+      ],
+    ),
+  );
+}
+
 /// testSheetKeyboard's example.
 void _sheetKeyboard() {
   testSheetKeyboard(
@@ -1122,6 +1136,7 @@ void main() {
     expect(_figures, isNotNull);
     expect(_pageKeyboard, isNotNull);
     expect(_sheetPlace, isNotNull);
+    expect(_actionSheetPlace, isNotNull);
     expect(_sheetKeyboard, isNotNull);
     expect(_swipeBack, isNotNull);
     expect(_actionSheet, isNotNull);

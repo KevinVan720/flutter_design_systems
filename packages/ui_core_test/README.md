@@ -122,6 +122,7 @@ status bar, at rest and over the keyboard.
 `package:ui_core_test/sheet.dart` tests where a sheet stands: `testSheetPlace` holds that it rises from the foot of a
 narrow window and stands in the middle of a wide one, that Escape and a press beside it close it and the focus goes
 back, and that a text field in it keeps its words, its cursor and the keyboard as the window's width changes.
+`testActionSheetPlace` holds the place of a sheet of actions.
 
 `package:ui_core_test/swipe_back.dart` tests a design system's page route: `testSwipeBack` holds that an iPhone's swipe
 from the screen's start edge takes a page back, from either side, and that a page that may not be left stays.

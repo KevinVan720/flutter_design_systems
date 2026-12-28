@@ -19,14 +19,18 @@
 ///       PlannerField(controller: controller, focusNode: focusNode),
 /// );
 /// ```
+///
+/// `testActionSheetPlace` holds the same of a sheet of actions.
 library;
 
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawButton;
 
 /// Tests where the design system's sheet stands, by what it draws, and that it
 /// follows the window.
@@ -58,76 +62,23 @@ void testSheetPlace({
     WidgetTester tester,
     Size window, {
     WidgetBuilder? body,
-    void Function(BuildContext, WidgetBuilder)? by,
     FocusNode? opener,
-  }) async {
-    tester.view
-      ..devicePixelRatio = 1
-      ..physicalSize = window;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      RepaintBoundary(
-        key: _window,
-        child: KeyedSubtree(
-          key: UniqueKey(),
-          child: app(
-            Focus(
-              focusNode: opener,
-              child: const ColoredBox(
-                key: _page,
-                color: Color(0xFFFFFFFF),
-                child: SizedBox.expand(),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    if (opener != null) {
-      opener.requestFocus();
-      await tester.pump();
-    }
-    (by ?? open)(tester.element(find.byKey(_page)), body ?? note);
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-  }
+  }) => _show(
+    tester,
+    app: app,
+    open: (context) => open(context, body ?? note),
+    window: window,
+    opener: opener,
+  );
 
-  void inMiddle(Rect sheet, Size window) {
-    expect(
-      sheet.center,
-      offsetMoreOrLessEquals(window.center(Offset.zero), epsilon: 5),
-      reason: 'It stands at $sheet in a window of $window.',
-    );
-    expect(sheet.left, greaterThanOrEqualTo(12), reason: '$window');
-    expect(sheet.top, greaterThanOrEqualTo(12), reason: '$window');
-  }
-
-  void atFoot(Rect sheet, Size window) {
-    expect(
-      sheet.bottom,
-      greaterThan(window.height - 48),
-      reason: 'It stands at $sheet in a window of $window.',
-    );
-    expect(sheet.top, greaterThan(window.height * .3), reason: '$window');
-  }
-
-  testWidgets('$name stands in the middle of a wide window, at the foot of a '
-      'narrow one', (tester) async {
-    for (final window in _wide) {
-      await show(tester, window);
-      inMiddle(await _drawn(tester), window);
-    }
-    for (final window in _narrow) {
-      await show(tester, window);
-      atFoot(await _drawn(tester), window);
-    }
-    if (openAtFoot != null) {
-      const window = Size(1440, 900);
-      await show(tester, window, by: openAtFoot);
-      atFoot(await _drawn(tester), window);
-    }
-  });
+  _testPlace(
+    name,
+    app: app,
+    open: (context) => open(context, note),
+    openAtFoot: openAtFoot == null
+        ? null
+        : (context) => openAtFoot(context, note),
+  );
 
   testWidgets(
     '$name goes with Escape and with a press beside it, and the focus '
@@ -169,8 +120,8 @@ void testSheetPlace({
     const window = Size(1024, 800);
     await show(tester, window);
     final rest = await _drawn(tester);
-    inMiddle(rest, window);
-    await show(tester, window, by: (_, _) {});
+    _inMiddle(rest, window);
+    await _show(tester, app: app, open: (_) {}, window: window);
     open(tester.element(find.byKey(_page)), note);
     await tester.pump();
     for (var i = 0; i < 12; i++) {
@@ -254,59 +205,207 @@ void testSheetPlace({
     const window = Size(1024, 874);
     tester.view.physicalSize = window;
     await tester.pumpAndSettle();
-    inMiddle(await _drawn(tester), window);
+    _inMiddle(await _drawn(tester), window);
     await finger.up();
     await tester.pumpAndSettle();
     expect(find.text(_note), findsOneWidget);
-    inMiddle(await _drawn(tester), window);
+    _inMiddle(await _drawn(tester), window);
   });
 }
 
-// Round what is lighter than the page behind the barrier, in the window's top
-// corner: the sheet without its shadow.
-Future<Rect> _drawn(WidgetTester tester, {bool orNull = false}) async {
-  final window = tester.renderObject<RenderRepaintBoundary>(
-    find.byKey(_window),
-  );
-  final (pixels, width, height) = (await tester.runAsync(() async {
-    final image = await window.toImage();
-    final bytes = (await image.toByteData(
-      format: ui.ImageByteFormat.rawStraightRgba,
-    ))!;
-    final size = (image.width, image.height);
-    image.dispose();
-    return (bytes, size.$1, size.$2);
-  }))!;
-  int light(int x, int y) {
-    final at = (y * width + x) * 4;
-    return pixels.getUint8(at) +
-        pixels.getUint8(at + 1) +
-        pixels.getUint8(at + 2);
-  }
+/// Tests that the design system's sheet of actions stands where its sheet does:
+/// from 600 wide in the middle of the window, under that at its foot.
+///
+/// [app] makes the design system's app with a home. [open] opens its action
+/// sheet from a context in that home, as an app does that says nothing of its
+/// place, with a title and an action for each of the rows. [openAtFoot] opens
+/// the same with `dialogFrom: null`.
+///
+/// ```dart
+/// testActionSheetPlace(
+///   app: (home) => PlannerApp(home: home),
+///   open: (context, rows) => showPlannerActionSheet(
+///     context: context,
+///     title: const Text('Move to'),
+///     actions: [
+///       for (final row in rows) PlannerSheetAction(row, onPressed: () {}),
+///     ],
+///   ),
+/// );
+/// ```
+void testActionSheetPlace({
+  required Widget Function(Widget home) app,
+  required void Function(BuildContext context, List<String> rows) open,
+  void Function(BuildContext context, List<String> rows)? openAtFoot,
+}) => _testPlace(
+  'an action sheet',
+  app: app,
+  open: (context) => open(context, _rows),
+  openAtFoot: openAtFoot == null
+      ? null
+      : (context) => openAtFoot(context, _rows),
+);
 
-  final page = light(1, 1);
-  Rect? sheet;
-  for (var y = 0; y < height; y++) {
-    int? from, to;
-    var many = 0;
-    for (var x = 0; x < width; x++) {
-      if (light(x, y) - page < 24) continue;
-      from ??= x;
-      to = x;
-      many++;
-    }
-    // A mark or a glint is no sheet.
-    if (many < 40) continue;
-    final row = Rect.fromLTRB(from! + 0, y + 0, to! + 1, y + 1);
-    sheet = sheet?.expandToInclude(row) ?? row;
+void _testPlace(
+  String name, {
+  required Widget Function(Widget home) app,
+  required void Function(BuildContext context) open,
+  required void Function(BuildContext context)? openAtFoot,
+}) => testWidgets('$name stands in the middle of a wide window, at the foot of '
+    'a narrow one', (tester) async {
+  for (final window in _wide) {
+    await _show(tester, app: app, open: open, window: window);
+    _inMiddle(await _drawn(tester), window);
   }
-  if (sheet == null && !orNull) fail('No sheet is drawn.');
-  return sheet ?? Rect.zero;
+  for (final window in _narrow) {
+    await _show(tester, app: app, open: open, window: window);
+    _atFoot(await _drawn(tester), window);
+  }
+  if (openAtFoot != null) {
+    const window = Size(1440, 900);
+    await _show(tester, app: app, open: openAtFoot, window: window);
+    _atFoot(await _drawn(tester), window);
+  }
+});
+
+Future<void> _show(
+  WidgetTester tester, {
+  required Widget Function(Widget home) app,
+  required void Function(BuildContext context) open,
+  required Size window,
+  FocusNode? opener,
+}) async {
+  tester.view
+    ..devicePixelRatio = 1
+    ..physicalSize = window;
+  addTearDown(tester.view.reset);
+  _pageColor = ValueNotifier(const Color(0xFFFFFFFF));
+  addTearDown(_pageColor.dispose);
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: _window,
+      child: KeyedSubtree(
+        key: UniqueKey(),
+        child: app(
+          Focus(
+            focusNode: opener,
+            child: ValueListenableBuilder(
+              valueListenable: _pageColor,
+              builder: (context, color, _) => ColoredBox(
+                key: _page,
+                color: color,
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  if (opener != null) {
+    opener.requestFocus();
+    await tester.pump();
+  }
+  open(tester.element(find.byKey(_page)));
+  await tester.pumpAndSettle();
+  expect(tester.takeException(), isNull);
 }
 
+void _inMiddle(Rect sheet, Size window) {
+  expect(
+    sheet.center,
+    offsetMoreOrLessEquals(window.center(Offset.zero), epsilon: 5),
+    reason: 'It stands at $sheet in a window of $window.',
+  );
+  expect(sheet.left, greaterThanOrEqualTo(12), reason: '$window');
+  expect(sheet.top, greaterThanOrEqualTo(12), reason: '$window');
+}
+
+void _atFoot(Rect sheet, Size window) {
+  expect(
+    sheet.bottom,
+    greaterThan(window.height - 48),
+    reason: 'It stands at $sheet in a window of $window.',
+  );
+  expect(sheet.top, greaterThan(window.height * .3), reason: '$window');
+}
+
+// The sheet without its shadow and its glow: what hides the page. The page is
+// drawn white and black; behind the barrier it changes, and under the sheet it
+// doesn't, or far less where the sheet is glass.
+Future<Rect> _drawn(WidgetTester tester, {bool orNull = false}) async {
+  final (white, width, height) = await _picture(tester);
+  _pageColor.value = const Color(0xFF000000);
+  await tester.pump();
+  final (black, _, _) = await _picture(tester);
+  _pageColor.value = const Color(0xFFFFFFFF);
+  await tester.pump();
+  int change(int x, int y) {
+    final at = (y * width + x) * 4;
+    var sum = 0;
+    for (var i = 0; i < 3; i++) {
+      sum += (white.getUint8(at + i) - black.getUint8(at + i)).abs();
+    }
+    return sum;
+  }
+
+  // A barrier may be drawn in dots: its share is the most in the corner.
+  var barrier = 0;
+  for (var y = 0; y < _least; y++) {
+    for (var x = 0; x < _least; x++) {
+      barrier = math.max(barrier, change(x, y));
+    }
+  }
+  // How far a square of hidden pixels goes up and to the left from each one.
+  var over = List.filled(width + 1, 0);
+  Rect? sheet;
+  for (var y = 0; y < height; y++) {
+    final row = List.filled(width + 1, 0);
+    for (var x = 0; x < width; x++) {
+      if (change(x, y) * 2 > barrier) continue;
+      final int side = 1 + math.min(over[x], math.min(over[x + 1], row[x]));
+      row[x + 1] = side;
+      if (side < _least) continue;
+      final square =
+          Offset(x + 1.0 - _least, y + 1.0 - _least) &
+          const Size.square(_least + 0.0);
+      sheet = sheet?.expandToInclude(square) ?? square;
+    }
+    over = row;
+  }
+  if (sheet == null) {
+    if (!orNull) fail('No sheet is drawn.');
+    return Rect.zero;
+  }
+  // A key of glass beside the panel, such as Cancel, belongs to the sheet.
+  for (final key in find.byType(RawButton).evaluate()) {
+    final box = key.renderObject! as RenderBox;
+    sheet = sheet!.expandToInclude(box.localToGlobal(Offset.zero) & box.size);
+  }
+  return sheet!;
+}
+
+Future<(ByteData, int, int)> _picture(WidgetTester tester) async =>
+    (await tester.runAsync(() async {
+      final image = await tester
+          .renderObject<RenderRepaintBoundary>(find.byKey(_window))
+          .toImage();
+      final bytes = (await image.toByteData(
+        format: ui.ImageByteFormat.rawStraightRgba,
+      ))!;
+      final size = (image.width, image.height);
+      image.dispose();
+      return (bytes, size.$1, size.$2);
+    }))!;
+
+// A mark, a dot of the barrier or a glint is smaller than this, and no sheet.
+const _least = 24;
+late ValueNotifier<Color> _pageColor;
 const _window = ValueKey<String>('ui_core_test window');
 const _page = ValueKey<String>('ui_core_test page');
 const _note = 'Leave the parcel at the side door.';
+const _rows = ['Rename', 'Duplicate', 'Archive'];
 const _phone = Size(402, 874);
 const _narrow = [_phone, Size(599, 900)];
 const _wide = [
