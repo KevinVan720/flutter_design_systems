@@ -1040,6 +1040,9 @@ abstract class StudioKit {
   /// How wide a talk's column is.
   double get talkWidth => 800;
 
+  /// How wide the list of the chats may be where it has a page of its own.
+  double get chatsWidth => 760;
+
   /// Whether the bar of a chat runs over the whole page. A chat with nothing
   /// beside its talk is one column, as wide as the talk, from the name of the chat
   /// to the field. A page whose bar runs on keeps its room, and holds the bar's

@@ -138,3 +138,48 @@ void checkOneSize(StudioTester studio) {
     );
   }
 }
+
+/// The panels of the projects stand beside each other: the faces are beside the
+/// due date in all of them, or under it in all.
+void checkPanels(StudioTester studio) {
+  for (final width in [834.0, 960.0, 1024.0, 1100.0, 1200.0, 1280.0, 1440.0]) {
+    for (final language in StintLanguage.values) {
+      testWidgets('the panels of the projects are set the same way at '
+          '${width.round()} in ${language.name}', (tester) async {
+        await studio.open(
+          tester,
+          'page=projects&lang=${language.name}',
+          width: width,
+        );
+        final w = StintWords(language);
+        final faces = [
+          for (final face in drawn(w.mayaInitials).evaluate())
+            tester.getRect(find.byElementPredicate((e) => e == face)),
+        ];
+        final ways = <String>{};
+        for (final due
+            in find
+                .byWidgetPredicate(
+                  (widget) =>
+                      widget is RichText &&
+                      widget.text.toPlainText().startsWith('${w.due} '),
+                )
+                .evaluate()) {
+          final place = tester.getRect(
+            find.byElementPredicate((e) => e == due),
+          );
+          // The face of the same panel: the nearest one.
+          final face = faces.reduce(
+            (a, b) =>
+                (a.center - place.center).distance <
+                    (b.center - place.center).distance
+                ? a
+                : b,
+          );
+          ways.add(face.center.dy < place.bottom ? 'beside' : 'under');
+        }
+        expect(ways, hasLength(1));
+      });
+    }
+  }
+}

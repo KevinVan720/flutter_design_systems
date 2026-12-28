@@ -170,15 +170,16 @@ class StepLine extends StatelessWidget {
 
 /// A column in the middle of the page, no wider than is easy to read.
 class Measured extends StatelessWidget {
-  const Measured({super.key, required this.child});
+  const Measured({super.key, this.width = 760, required this.child});
 
+  final double width;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.topCenter,
     child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 760),
+      constraints: BoxConstraints(maxWidth: width),
       child: child,
     ),
   );
@@ -302,3 +303,23 @@ class StintEvenly extends StatelessWidget {
     );
   }
 }
+
+/// Whether in each of several cards beside each other, [room] wide inside, the
+/// words have room for what ends their line, [spacing] between the two. Were each
+/// card to decide for itself, one would have it under its words and the next one
+/// beside them.
+bool besideInAll(
+  BuildContext context, {
+  required double room,
+  required double spacing,
+  required Iterable<({List<(String, TextStyle)> words, double end})> cards,
+}) => cards.every(
+  (card) =>
+      [
+            for (final (words, style) in card.words)
+              widthOfAll(context, [TextSpan(text: words)], style),
+          ].fold(0.0, math.max) +
+          spacing +
+          card.end <
+      room,
+);

@@ -46,6 +46,7 @@ class ChatList extends StatelessWidget {
           kit.signButton(context, StudioSign.write, w.newChat, host.newChat),
       ],
       body: Measured(
+        width: kit.chatsWidth,
         child: chats.isEmpty
             ? kit.empty(
                 context,
