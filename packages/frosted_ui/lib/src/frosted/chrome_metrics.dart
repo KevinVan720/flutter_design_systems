@@ -631,11 +631,11 @@ abstract final class FrostedChromeMetrics {
   /// screen's safe inset.
   static const double toastOverBar = 12;
 
-  /// A toast on the desktop from the window's right and foot.
+  /// A toast on the desktop over the window's foot.
   static const double toastWideEdge = 32;
 
-  /// A toast's width on the desktop.
-  static const double toastWideWidth = 380;
+  /// A toast's greatest width: a shorter one is as wide as its words.
+  static const double toastWideWidth = 440;
 
   /// How far a toast rises as it comes in.
   static const double toastRise = 16;

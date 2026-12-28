@@ -39,10 +39,12 @@ class FrostedToastLook {
 /// navigator: ui_core's [RawToaster] (the queue, the timer that pauses
 /// under a pointer or focus, the swipe and Escape that dismiss, F6 to reach
 /// it, the live region), one toast at a time, each painted as a
-/// [FrostedSnackBar] rising from below. On a phone it spans the row 16 in,
-/// 12 over what stands at the foot (the tab bar, a route's footer, kept
-/// clear by ui_core's [RawToasterKeepClear]) or over the screen's safe
-/// inset; at desktop width it stands 380 wide at the bottom end, 32 in.
+/// [FrostedSnackBar] rising from below. It is as wide as its words need, up to
+/// 440, in the middle of the page (beside a side bar that keeps clear of it,
+/// in the middle of the rest). On a phone it stands 12 over what is at the
+/// foot (the tab bar, a route's footer, kept clear by ui_core's
+/// [RawToasterKeepClear]) or over the screen's safe inset; at desktop width
+/// 32 over the window's foot.
 class FrostedToaster extends StatelessWidget {
   /// A layer of toasts over [child].
   const FrostedToaster({required this.child, super.key});
@@ -55,25 +57,21 @@ class FrostedToaster extends StatelessWidget {
     final wide = FrostedBreakpoints.isWide(context);
     return RawToaster(
       maxVisible: 1,
-      alignment: wide
-          ? AlignmentDirectional.bottomEnd
-          : AlignmentDirectional.bottomCenter,
-      padding: wide
-          ? const EdgeInsetsDirectional.only(
-              end: FrostedChromeMetrics.toastWideEdge,
-              bottom: FrostedChromeMetrics.toastWideEdge,
-            )
-          : const EdgeInsets.fromLTRB(
-              FrostedChromeMetrics.toastSide,
-              0,
-              FrostedChromeMetrics.toastSide,
-              FrostedChromeMetrics.toastOverBar,
-            ),
-      constraints: wide
-          ? const BoxConstraints.tightFor(
-              width: FrostedChromeMetrics.toastWideWidth,
-            )
-          : const BoxConstraints(),
+      alignment: AlignmentDirectional.bottomCenter,
+      padding: EdgeInsets.fromLTRB(
+        FrostedChromeMetrics.toastSide,
+        0,
+        FrostedChromeMetrics.toastSide,
+        wide
+            ? FrostedChromeMetrics.toastWideEdge
+            : FrostedChromeMetrics.toastOverBar,
+      ),
+      constraints: const BoxConstraints(
+        maxWidth: FrostedChromeMetrics.toastWideWidth,
+      ),
+      // As wide as its own words, not as the widest there is room for.
+      stackBuilder: (context, toasts) =>
+          Column(mainAxisSize: MainAxisSize.min, children: toasts),
       regionLabel: FrostedLocalizations.of(context).notifications,
       toastBuilder: _paint,
       child: child,

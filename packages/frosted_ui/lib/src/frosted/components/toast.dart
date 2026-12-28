@@ -174,140 +174,138 @@ class FrostedSnackBar extends StatelessWidget {
         ? t.toneTextColor(tone).withValues(alpha: 0.2)
         : t.toneTextColor(tone);
     final head = title;
-    // On the desktop a snack bar is the look's 380 wide wherever it stands,
-    // at the line's start: placed in a page it ran the page's whole width.
-    final wide = FrostedBreakpoints.isWide(context);
-    final Widget bar = DefaultTextStyle(
+    return DefaultTextStyle(
       // What an app puts here reads Frosted's typeface.
       style: frostedMaterialBodyStyle(context.frostedTheme),
-      child: ConstrainedBox(
-        constraints: s.constraintsOr(FrostedChromeMetrics.toastHeight),
-        child: FrostedGlass(
-          material: FrostedMaterial.paint,
-          radius: BorderRadius.circular(corner),
-          shape: cut,
-          color: fill,
-          gradients: fill == null ? [t.toast.slab] : const <Gradient>[],
-          edge: side?.color ?? s.edge,
-          edges: EdgeInsets.all(side?.width ?? FrostedStrokes.regular),
-          sheen: t.toast.sheen,
-          shadows: s.lift(t.shadows.toast),
-          padding:
-              (s.padding ??
-                      const EdgeInsetsDirectional.fromSTEB(
-                        FrostedChromeMetrics.toastInsetStart,
-                        FrostedChromeMetrics.toastInset,
-                        FrostedChromeMetrics.toastInset,
-                        FrostedChromeMetrics.toastInset,
-                      ))
-                  .resolve(Directionality.of(context)),
-          child: Row(
-            spacing: FrostedChromeMetrics.toastGap,
-            children: [
-              SizedBox.square(
-                dimension: mark,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: markFill,
-                  ),
-                  child: Center(
-                    child: IconTheme.merge(
-                      data: IconThemeData(
-                        size: s.iconSize ?? FrostedChromeMetrics.toastMarkGlyph,
-                        // Success wears its own tint and ink; another tone's
-                        // disc is opaque, and the success ink on it read
-                        // 1.3:1 in dark mode (law 8).
-                        color: success
-                            ? t.toast.onMark
-                            : tinted
-                            ? t.toneTextColor(tone)
-                            : frostedForegroundOn(t, markFill),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        widthFactor: 1,
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: FrostedChromeMetrics.toastWideWidth,
+          ),
+          child: ConstrainedBox(
+            constraints: s.constraintsOr(FrostedChromeMetrics.toastHeight),
+            child: FrostedGlass(
+              material: FrostedMaterial.paint,
+              radius: BorderRadius.circular(corner),
+              shape: cut,
+              color: fill,
+              gradients: fill == null ? [t.toast.slab] : const <Gradient>[],
+              edge: side?.color ?? s.edge,
+              edges: EdgeInsets.all(side?.width ?? FrostedStrokes.regular),
+              sheen: t.toast.sheen,
+              shadows: s.lift(t.shadows.toast),
+              padding:
+                  (s.padding ??
+                          const EdgeInsetsDirectional.fromSTEB(
+                            FrostedChromeMetrics.toastInsetStart,
+                            FrostedChromeMetrics.toastInset,
+                            FrostedChromeMetrics.toastInset,
+                            FrostedChromeMetrics.toastInset,
+                          ))
+                      .resolve(Directionality.of(context)),
+              child: Row(
+                // Its words' own width: no room between them and the action.
+                mainAxisSize: MainAxisSize.min,
+                spacing: FrostedChromeMetrics.toastGap,
+                children: [
+                  SizedBox.square(
+                    dimension: mark,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: markFill,
                       ),
-                      child: glyph,
+                      child: Center(
+                        child: IconTheme.merge(
+                          data: IconThemeData(
+                            size:
+                                s.iconSize ??
+                                FrostedChromeMetrics.toastMarkGlyph,
+                            // Success wears its own tint and ink; another tone's
+                            // disc is opaque, and the success ink on it read
+                            // 1.3:1 in dark mode (law 8).
+                            color: success
+                                ? t.toast.onMark
+                                : tinted
+                                ? t.toneTextColor(tone)
+                                : frostedForegroundOn(t, markFill),
+                          ),
+                          child: glyph,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-              Expanded(
-                child: head == null
-                    ? frostedText(
-                        context,
-                        message,
-                        t.textTheme.link
-                            .line(18)
-                            .c(t.toast.text)
-                            .merge(s.textStyle),
-                      )
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: FrostedSpacing.s2,
-                        children: [
-                          frostedText(
-                            context,
-                            head,
-                            t.textTheme.link
-                                .line(18)
-                                .semibold
-                                .c(t.toast.text)
-                                .merge(s.textStyle),
-                          ),
-                          frostedText(
+                  Flexible(
+                    child: head == null
+                        ? frostedText(
                             context,
                             message,
                             t.textTheme.link
                                 .line(18)
-                                .c(t.toast.text.withValues(alpha: .8))
+                                .c(t.toast.text)
                                 .merge(s.textStyle),
+                          )
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: FrostedSpacing.s2,
+                            children: [
+                              frostedText(
+                                context,
+                                head,
+                                t.textTheme.link
+                                    .line(18)
+                                    .semibold
+                                    .c(t.toast.text)
+                                    .merge(s.textStyle),
+                              ),
+                              frostedText(
+                                context,
+                                message,
+                                t.textTheme.link
+                                    .line(18)
+                                    .c(t.toast.text.withValues(alpha: .8))
+                                    .merge(s.textStyle),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-              ),
-              if (actionLabel != null)
-                // Its own button, beside the words rather than merged into
-                // the toast's node.
-                Semantics(
-                  container: true,
-                  child: FrostedPressable(
-                    onPressed: onAction,
-                    semanticLabel: frostedPlainText(actionLabel),
-                    radius: act / 2,
-                    child: Container(
-                      height: act,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: FrostedChromeMetrics.toastActInset,
-                      ),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: t.toast.action,
-                        borderRadius: BorderRadius.circular(act / 2),
-                      ),
-                      child: frostedText(
-                        context,
-                        actionLabel!,
-                        t.textTheme.labelLarge.c(t.toast.text),
-                        maxLines: 1,
+                  ),
+                  if (actionLabel != null)
+                    // Its own button, beside the words rather than merged into
+                    // the toast's node.
+                    Semantics(
+                      container: true,
+                      child: FrostedPressable(
+                        onPressed: onAction,
+                        semanticLabel: frostedPlainText(actionLabel),
+                        radius: act / 2,
+                        child: Container(
+                          height: act,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: FrostedChromeMetrics.toastActInset,
+                          ),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: t.toast.action,
+                            borderRadius: BorderRadius.circular(act / 2),
+                          ),
+                          child: frostedText(
+                            context,
+                            actionLabel!,
+                            t.textTheme.labelLarge.c(t.toast.text),
+                            maxLines: 1,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-            ],
+                ],
+              ),
+            ),
           ),
         ),
-      ),
-    );
-    if (!wide) return bar;
-    // 380, or the room when there is less.
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      widthFactor: 1,
-      heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: FrostedChromeMetrics.toastWideWidth,
-        ),
-        child: SizedBox(width: double.infinity, child: bar),
       ),
     );
   }
