@@ -293,9 +293,9 @@ void main() {
   }
 
   // Apple's (a TabView with a badge of 3 on iOS 27.2, held and slid over): the sign and the name grow, the badge keeps its place on the bar
-  // and is .91 as large under the lens as beside it.
+  // and is .91 as large under the lens as beside it. Where the rim passes over it, Apple's is bent; ours stays whole.
   testWidgets(
-    'the badge of a held tab is a whole circle in its place, in every style, light and dark, both ways',
+    'the badge of a held tab is a whole circle in its place, also while the glass passes over it, in every style, light and dark, both ways',
     (t) async {
       await ready(t);
       for (final (name, style) in [
@@ -367,6 +367,16 @@ void main() {
               moreOrLessEquals(rest.center.dx, epsilon: 9),
               reason: why,
             );
+            // The rim of the glass passes over it: it stays the same whole circle.
+            for (final x in [.3, .45, .6, .75, .9]) {
+              await finger.moveTo(Offset.lerp(place(t, 0), place(t, 1), x)!);
+              final (passed, full) = red(await seeLast(t, 14), near);
+              final which = '$why at $x: $passed, $full';
+              for (final side in [passed.width, passed.height]) {
+                expect(side, inInclusiveRange(15, 20), reason: which);
+              }
+              expect(full, inInclusiveRange(.68, .88), reason: which);
+            }
             await finger.up();
             await t.pumpAndSettle();
           }

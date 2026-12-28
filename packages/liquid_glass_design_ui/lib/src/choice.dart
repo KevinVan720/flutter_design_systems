@@ -390,6 +390,13 @@ class _GlassChoiceState extends State<GlassChoice>
   static const _click = Duration(milliseconds: 250);
   final _ring = ValueNotifier<int?>(null); // the keyboard is there
   final _widths = _Widths();
+  final _badges = _Badges();
+
+  // Only tabs on a bar have badges.
+  Widget _lensRow({required bool under, required Widget child}) =>
+      widget._tabbed && !widget._own
+      ? _LensRow(badges: under ? null : _badges, child: child)
+      : child;
 
   @override
   void initState() {
@@ -572,10 +579,7 @@ class _GlassChoiceState extends State<GlassChoice>
     if (chosen) {
       return _side([
         for (var i = 0; i < widget.count; i++)
-          _LensPlace(
-            motion: _motion,
-            child: widget.itemBuilder(context, i, !widget._own || i == _going),
-          ),
+          widget.itemBuilder(context, i, !widget._own || i == _going),
       ], measures: false);
     }
     final choose = widget.onChosen;
@@ -722,7 +726,10 @@ class _GlassChoiceState extends State<GlassChoice>
               ),
             _Cut(
               motion: _motion,
-              child: _row(chosen: false, still: still),
+              child: _lensRow(
+                under: false,
+                child: _row(chosen: false, still: still),
+              ),
             ),
             Positioned.fill(
               // A pointer finds the places below it.
@@ -744,11 +751,15 @@ class _GlassChoiceState extends State<GlassChoice>
                       keep: pageStyle(context).feel != GlassFeel.standard,
                       child: child,
                     ),
-                    child: RepaintBoundary(child: _row(chosen: true)),
+                    child: RepaintBoundary(
+                      child: _lensRow(under: true, child: _row(chosen: true)),
+                    ),
                   ),
                 ),
               ),
             ),
+            if (widget._tabbed && !widget._own)
+              Positioned.fill(child: _BadgesOver(_badges, _motion)),
             if (widget._tabbed)
               Positioned.fill(
                 child: IgnorePointer(
@@ -791,106 +802,185 @@ class LensKnown extends InheritedWidget {
   bool updateShouldNotify(LensKnown old) => false;
 }
 
-/// What is on a place under the lens, which shows it larger as it rises, round the middle of the place.
-class _LensPlace extends SingleChildRenderObjectWidget {
-  const _LensPlace({required this.motion, required super.child});
+/// Which of the two rows of a [GlassChoice] of tabs this is: the one beside the lens has [badges], the one under it none.
+class _LensRow extends InheritedWidget {
+  const _LensRow({required this.badges, required super.child});
 
-  final LensMotion motion;
+  final _Badges? badges;
 
   @override
-  _RenderLensPlace createRenderObject(BuildContext context) =>
-      _RenderLensPlace(motion);
+  bool updateShouldNotify(_LensRow old) => badges != old.badges;
 }
 
-class _RenderLensPlace extends RenderProxyBox {
-  _RenderLensPlace(this.motion);
-
-  final LensMotion motion;
-}
-
-/// Keeps [child] in its place under a lens that enlarges what is round it, as a badge does on an iPhone's tab bar: the sign and the name of a
-/// held tab grow, and the badge is as large as the bar shows it, a little smaller for the glass over it. So it stays whole, clear of the rim.
+/// Lays [child], a badge on a tab, over the lens. The sign and the name of a held tab grow under the glass and bend at its rim; the badge
+/// keeps its place on the bar and stays whole, also while the rim passes over it. Elsewhere it is [child] alone.
 @internal
-class UnderLens extends SingleChildRenderObjectWidget {
-  /// Keeps [child] in its place.
-  const UnderLens({super.key, required super.child});
+class OverLens extends StatelessWidget {
+  /// Lays [child] over the lens.
+  const OverLens({super.key, required this.child});
+
+  /// The badge.
+  final Widget child;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderUnderLens();
+  Widget build(BuildContext context) {
+    final row = context.dependOnInheritedWidgetOfExactType<_LensRow>();
+    if (row == null) return child;
+    final badges = row.badges;
+    return badges == null
+        ? const SizedBox.shrink()
+        : _Lifted(badges: badges, child: child);
+  }
 }
 
-class _RenderUnderLens extends RenderProxyBox {
-  // Measured on Apple's: a badge of 19 points is 17.3 under the lens, and as much nearer to its middle.
-  static const _smaller = .91;
+// The badges of a bar, and what paints them.
+class _Badges {
+  final lifted = <_RenderLifted>{};
+  _RenderBadges? over;
+}
 
-  _RenderLensPlace? _place;
-  double _shown = 1;
+// Takes the room of a badge in its row, and leaves painting it to what lies over the lens.
+class _Lifted extends SingleChildRenderObjectWidget {
+  const _Lifted({required this.badges, required super.child});
+
+  final _Badges badges;
+
+  @override
+  _RenderLifted createRenderObject(BuildContext context) =>
+      _RenderLifted(badges);
+}
+
+class _RenderLifted extends RenderProxyBox {
+  _RenderLifted(this._badges);
+
+  final _Badges _badges;
+  final _layer = LayerHandle<TransformLayer>();
+  Matrix4? _at;
 
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    var up = parent;
-    for (var i = 0; i < 40 && up != null && up is! _RenderLensPlace; i++) {
-      up = up.parent;
-    }
-    _place = up is _RenderLensPlace ? up : null;
-    _place?.motion.addListener(_look);
-    _look();
+    _badges.lifted.add(this);
+    _badges.over?.markNeedsPaint();
   }
 
   @override
   void detach() {
-    _place?.motion.removeListener(_look);
-    _place = null;
+    _badges.lifted.remove(this);
+    _badges.over?.markNeedsPaint();
     super.detach();
   }
 
-  // How large it is drawn, for the lens to show it at its own size.
-  void _look() {
-    final motion = _place?.motion, room = motion?.room;
-    final shown = room == null || room.swell == 1
-        ? 1.0
-        : (1 - (1 - _smaller) * motion!.rise) /
-              (1 + (room.swell - 1) * motion.rise);
-    if (shown == _shown) return;
-    _shown = shown;
-    markNeedsPaint();
+  @override
+  void markNeedsPaint() {
+    super.markNeedsPaint();
+    _badges.over?.markNeedsPaint();
   }
 
-  // Round the middle of its place, as the lens enlarges it.
-  Matrix4? get _drawn {
-    final place = _place;
-    if (_shown == 1 || place == null || !place.hasSize) return null;
-    final to = Matrix4.tryInvert(getTransformTo(place));
-    if (to == null) return null;
-    final middle = MatrixUtils.transformPoint(
-      to,
-      place.size.center(Offset.zero),
+  // Its row was painted anew. Where it has moved in it, it is painted there in the next frame.
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final over = _badges.over;
+    if (over == null || _at == null || getTransformTo(over) == _at) return;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (over.attached) over.markNeedsPaint();
+    });
+  }
+
+  void _paintOver(PaintingContext context, Offset offset, Matrix4 lens) {
+    final at = _at = getTransformTo(_badges.over);
+    _layer.layer = context.pushTransform(
+      needsCompositing,
+      offset,
+      lens.multiplied(at),
+      super.paint,
+      oldLayer: _layer.layer,
     );
-    return Matrix4.translationValues(middle.dx, middle.dy, 0)
-      ..scaleByDouble(_shown, _shown, 1, 1)
-      ..translateByDouble(-middle.dx, -middle.dy, 0, 1);
   }
 
   @override
-  void applyPaintTransform(RenderBox child, Matrix4 transform) {
-    if (_drawn case final drawn?) transform.multiply(drawn);
+  void dispose() {
+    _layer.layer = null;
+    super.dispose();
+  }
+}
+
+// Paints the badges of a bar over its lens.
+class _BadgesOver extends LeafRenderObjectWidget {
+  const _BadgesOver(this.badges, this.motion);
+
+  final _Badges badges;
+  final LensMotion motion;
+
+  @override
+  _RenderBadges createRenderObject(BuildContext context) =>
+      _RenderBadges(badges, motion);
+}
+
+class _RenderBadges extends RenderBox {
+  _RenderBadges(this._badges, this._motion);
+
+  // Measured on Apple's: a badge of 19 points is 17.3 under the lens, and as much nearer to its middle.
+  static const _smaller = .91;
+
+  final _Badges _badges;
+  final LensMotion _motion;
+
+  @override
+  bool get sizedByParent => true;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  bool hitTestSelf(Offset position) => false;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _badges.over = this;
+    _motion.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    _motion.removeListener(markNeedsPaint);
+    if (_badges.over == this) _badges.over = null;
+    super.detach();
   }
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    final drawn = _drawn;
-    if (drawn == null) {
-      layer = null;
-      return super.paint(context, offset);
+    for (final badge in _badges.lifted) {
+      if (!badge.attached || !badge.hasSize) continue;
+      badge._paintOver(context, offset, _under(badge));
     }
-    layer = context.pushTransform(
-      needsCompositing,
-      offset,
-      drawn,
-      super.paint,
-      oldLayer: layer as TransformLayer?,
-    );
+  }
+
+  // How the lens shows [badge]: smaller by as much of it as lies under the glass, towards the lens's middle.
+  Matrix4 _under(RenderBox badge) {
+    if (_motion.room == null || _motion.rise == 0) return Matrix4.identity();
+    final lens = _motion.outline.outerRect,
+        at = MatrixUtils.transformRect(
+          badge.getTransformTo(this),
+          Offset.zero & badge.size,
+        ),
+            // How far it is in from the rim of a capsule: its ends are half circles round the ends of a line.
+            half =
+            lens.shortestSide / 2,
+        off = at.center - lens.center,
+        deep =
+            half -
+            Offset(
+              math.max(off.dx.abs() - math.max(lens.width / 2 - half, 0), 0),
+              math.max(off.dy.abs() - math.max(lens.height / 2 - half, 0), 0),
+            ).distance,
+        share = clampDouble(deep / (at.shortestSide / 2), 0, 1),
+        k = 1 - (1 - _smaller) * _motion.rise * share * share * (3 - 2 * share),
+        middle = lens.center;
+    return Matrix4.translationValues(middle.dx, middle.dy, 0)
+      ..scaleByDouble(k, k, 1, 1)
+      ..translateByDouble(-middle.dx, -middle.dy, 0, 1);
   }
 }
 
