@@ -1,4 +1,9 @@
-## 5.6.1
+## 5.7.0
+
+### Added
+
+- `KeycapMenu.align` and `KeycapPopover.align`: at the end of a page they can
+  end where their button does. They always began with it, and ran on past the page's edge.
 
 ### Fixed
 
@@ -18,8 +23,6 @@
 - The keys of a `KeycapDatePicker` and a `KeycapTimePicker` are as high as the other controls in the compact density, a
   desktop's. They were 2 higher.
 - On the web a page of cards, wells and keys scrolls without a picture drawn for each of them in every frame.
-- `KeycapMenu.align` and `KeycapPopover.align`: at the end of a page they can
-  end where their button does. They always began with it, and ran on past the page's edge.
 - The keys of a `KeycapTabBar` keep their places as another is held down. Its heavier legend made it wider.
 
 ## 5.6.0
