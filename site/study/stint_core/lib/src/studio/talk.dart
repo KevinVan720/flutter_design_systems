@@ -105,6 +105,7 @@ class _TalkViewState extends State<TalkView> {
               child: Padding(
                 padding: EdgeInsets.only(left: room.left, right: room.right),
                 child: TalkColumn(
+                  beside: widget.beside,
                   // A short talk stands at the foot, over the field.
                   alignment: Alignment.bottomCenter,
                   child: Column(
@@ -142,6 +143,7 @@ class _TalkViewState extends State<TalkView> {
         ),
       ),
       field: TalkColumn(
+        beside: widget.beside,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -205,20 +207,27 @@ class TalkColumn extends StatelessWidget {
     super.key,
     required this.child,
     this.alignment = Alignment.topCenter,
+    this.beside = false,
   });
 
   final Widget child;
   final Alignment alignment;
 
+  /// Whether something stands beside it: then it begins where the page's head
+  /// does and is as wide as its half, not in the middle of it.
+  final bool beside;
+
   @override
   Widget build(BuildContext context) => Align(
     alignment: AlignmentDirectional(
-      context.kit.columnsAtStart ? -1 : 0,
+      beside || context.kit.columnsAtStart ? -1 : 0,
       alignment.y,
     ),
     heightFactor: alignment == Alignment.topCenter ? 1 : null,
     child: ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: context.kit.talkWidth),
+      constraints: BoxConstraints(
+        maxWidth: math.max(context.kit.talkWidth, beside ? 880 : 0),
+      ),
       child: child,
     ),
   );

@@ -661,7 +661,11 @@ abstract class StudioKit {
 
   /// Where what stands under a question begins: after the mark of who asks it
   /// and the room behind that, as the question does.
-  double underMark(BuildContext context) => along(48);
+  double underMark(BuildContext context) => along(36 + markGap);
+
+  /// The room between a mark and its words in a question: as much as the look's
+  /// own rows have, so that the words of a page stand on one line.
+  double get markGap => 12;
 
   /// What stands in a question that waits: [who] asks it, the [question] itself,
   /// its [facts], the way [open] to its talk, and under them its [body] with the
@@ -678,7 +682,7 @@ abstract class StudioKit {
     children: [
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: along(12),
+        spacing: along(markGap),
         children: [
           face(context, who),
           Expanded(
