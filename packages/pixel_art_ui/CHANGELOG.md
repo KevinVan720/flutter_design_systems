@@ -1,3 +1,10 @@
+## 5.6.1
+
+### Fixed
+
+- On the web with a screen reader on, a `PixelSearchField` keeps what is typed. Each letter was lost as the clear button
+  came. The same goes for a `PixelTextField` with a `semanticLabel` and a `trailing` that comes and goes.
+
 ## 5.6.0
 
 ### Added
