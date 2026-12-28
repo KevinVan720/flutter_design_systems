@@ -698,31 +698,31 @@ class _MaterialKit extends StudioKit {
           ),
       ],
       child: ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(8, 10, 0, 10),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.type.bodyLarge,
+        // The arrow is narrower than its sign, and ends where the line does.
+        child: Transform.translate(
+          offset: Offset(
+            Directionality.of(context) == TextDirection.rtl ? -7 : 7,
+            0,
+          ),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(8, 10, 0, 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.type.bodyLarge,
+                  ),
                 ),
-              ),
-              // Its arrow is narrow, and ends where the line does.
-              Transform.translate(
-                offset: Offset(
-                  Directionality.of(context) == TextDirection.rtl ? -7 : 7,
-                  0,
-                ),
-                child: Icon(
+                Icon(
                   Icons.arrow_drop_down,
                   color: context.colors.onSurfaceVariant,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -778,12 +778,16 @@ class _MaterialKit extends StudioKit {
     required ValueChanged<bool> onChanged,
   }) => Material(
     type: MaterialType.transparency,
-    child: SwitchListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(label),
-      subtitle: note == null ? null : Text(note),
-      value: value,
-      onChanged: onChanged,
+    // It ends where the line does, without room of its own.
+    child: SwitchTheme(
+      data: const SwitchThemeData(padding: EdgeInsets.zero),
+      child: SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(label),
+        subtitle: note == null ? null : Text(note),
+        value: value,
+        onChanged: onChanged,
+      ),
     ),
   );
 
