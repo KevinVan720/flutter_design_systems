@@ -239,7 +239,7 @@ class _TaskPageState extends State<TaskPage> {
                     wide: true,
                   ),
                 if (commenting)
-                  kit.comments(context, _comments(context))
+                  _comments(context)
                 else
                   ..._work(context, d, facts: _about(context, d)),
               ]),

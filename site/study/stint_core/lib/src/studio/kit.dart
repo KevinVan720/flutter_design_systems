@@ -265,10 +265,6 @@ abstract class StudioKit {
   /// and under a board. A look whose parts share an edge gives none.
   double apart(double gap) => between(gap);
 
-  /// A task's [comments], where they are a page's own view and not a section's.
-  /// A look whose pages keep no margin gives them theirs.
-  Widget comments(BuildContext context, Widget comments) => comments;
-
   /// The room between two things side by side.
   double along(double gap) => gap;
 
