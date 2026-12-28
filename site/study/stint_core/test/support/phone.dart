@@ -255,9 +255,7 @@ void checkPhone({
       expect(
         drawn(tester).where(
           (words) =>
-              // Some looks set a button in capitals.
-              words.$1.toLowerCase().contains(name.toLowerCase()) &&
-              words.$2.bottom < place.top - 20,
+              words.$1.contains(name) && words.$2.bottom < place.top - 20,
         ),
         isNotEmpty,
         reason: 'Pressed at $at, "$name" is asked.',
