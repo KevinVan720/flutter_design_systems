@@ -589,7 +589,7 @@ class _GlassKit extends StudioKit {
     if (room == null) return GlassListSection.marginOf(context);
     // It begins and ends with the field, beside an inspector too.
     final sides = _sides(context), safe = MediaQuery.paddingOf(context);
-    return EdgeInsets.fromLTRB(math.max(0, sides.left - safe.left), room.top, math.max(0, sides.right - safe.right), room.fieldHigh.value + 12);
+    return EdgeInsets.fromLTRB(math.max(0, sides.left - safe.left), room.top, math.max(0, sides.right - safe.right), room.fieldHigh + 12);
   }
 
   @override
@@ -606,7 +606,7 @@ class _GlassKit extends StudioKit {
     builder: (context) => GlassFollowEnd(
       controller: controller,
       newCount: newCount,
-      margin: EdgeInsets.only(bottom: _Room.of(context).fieldHigh.value + 12),
+      margin: EdgeInsets.only(bottom: _Room.of(context).fieldHigh + 12),
       onFollowingChanged: onFollowing,
       child: child,
     ),

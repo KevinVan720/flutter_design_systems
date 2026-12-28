@@ -11,14 +11,8 @@ class _TalkFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final room = _Room.of(context), sides = _sides(context), media = MediaQuery.of(context), keys = media.viewInsets.bottom;
+    final room = _Room.of(context), sides = _sides(context), media = MediaQuery.of(context);
     final photograph = context.findAncestorWidgetOfExactType<_Page>()?.overPhotograph(context) ?? false;
-    // Messages' stands 16 over the keyboard and 28 over the foot of the screen.
-    final double foot = keys > 0
-        ? keys + 16
-        : media.padding.bottom > 0
-        ? 28
-        : 16;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -26,19 +20,19 @@ class _TalkFrame extends StatelessWidget {
         Padding(
           padding: EdgeInsets.only(left: media.padding.left, right: media.padding.right),
           child: MediaQuery(
-            data: media.copyWith(padding: EdgeInsets.only(top: room.top, bottom: room.fieldHigh.value)),
+            data: media.copyWith(padding: EdgeInsets.only(top: room.top, bottom: room.fieldHigh)),
             child: talk,
           ),
         ),
         // The edge is the page's own colour, which would hide a photograph.
-        if (!photograph) Positioned(left: 0, right: 0, bottom: 0, height: room.fieldHigh.value + 16, child: _Veil(_groundOf(context), foot: true)),
+        if (!photograph) Positioned(left: 0, right: 0, bottom: 0, height: room.fieldHigh + 16, child: _Veil(_groundOf(context), foot: true)),
         Positioned(
           left: sides.left,
           right: sides.right,
-          bottom: foot,
+          bottom: room.under,
           child: _Measured(
             onSize: (size) {
-              if (context.mounted) room.fieldHigh.value = size.height + foot;
+              if (context.mounted) room.field.value = size.height;
             },
             child: _Floats(child: field),
           ),
@@ -58,7 +52,7 @@ class _OverField extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = _Room.of(context), sides = _sides(context);
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(sides.left, room.top, sides.right, room.fieldHigh.value + 16),
+      padding: EdgeInsets.fromLTRB(sides.left, room.top, sides.right, room.fieldHigh + 16),
       child: form,
     );
   }
