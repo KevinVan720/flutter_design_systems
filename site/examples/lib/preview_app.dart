@@ -11,6 +11,7 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:web/web.dart' as web;
 
+import 'in_turn.dart';
 import 'modal_focus.dart';
 import 'preview_look.dart';
 import 'preview_platform.dart';
@@ -100,7 +101,7 @@ class _PreviewState extends State<Preview> {
       _lookId = look;
       final load = widget.lookLoaders[look];
       _library = look != null && load != null
-          ? _libraries.putIfAbsent(look, load)
+          ? _libraries.putIfAbsent(look, () => inTurn(load))
           : null;
     }
   }
