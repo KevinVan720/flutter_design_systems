@@ -380,6 +380,7 @@ class SketchPopover extends StatelessWidget {
     required this.builder,
     required this.content,
     this.side = RawPopoverSide.below,
+    this.alignEnd = false,
     this.width,
     this.semanticLabel,
     this.style,
@@ -394,6 +395,10 @@ class SketchPopover extends StatelessWidget {
 
   /// Which side of the key it floats on.
   final RawPopoverSide side;
+
+  /// Whether it lines up with the key's end rather than its start, as for a key
+  /// at the end of a page.
+  final bool alignEnd;
 
   /// Its width; null: the style's [RawStyle.fixedSize] width, else 280.
   final double? width;
@@ -430,6 +435,7 @@ class SketchPopover extends StatelessWidget {
       semanticLabel: semanticLabel,
       placement: RawPopoverPlacement(
         side: side,
+        align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
         gap: SketchSpacing.tight + 2,
         margin: SketchSpacing.small,
         matchAnchorWidth: false,
@@ -455,6 +461,7 @@ class SketchPopover extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<RawPopoverSide>('side', side))
+      ..add(FlagProperty('alignEnd', value: alignEnd, ifTrue: 'end'))
       ..add(DoubleProperty('width', width));
   }
 }

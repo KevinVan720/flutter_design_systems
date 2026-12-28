@@ -604,7 +604,7 @@ Widget _segmentFace(
       : null;
   final wash =
       layered.overlayColor?.resolve(states) ??
-      // A pointer over it changes nothing, as on a phone; a press does.
+      // A mouse lays nothing under a name; a press does.
       sketchChoiceOverlay(c, states.difference({WidgetState.hovered}));
   final tint = chosen == null
       ? wash
@@ -1515,7 +1515,7 @@ class _SketchTabBarState<T> extends State<SketchTabBar<T>>
             layered.foregroundColor ??
             (off
                 ? c.disabledText
-                : on
+                : on || states.contains(WidgetState.hovered)
                 ? c.text
                 : c.textMuted);
         // The tab's face is its cell over the rule, which only the chosen
@@ -1546,7 +1546,11 @@ class _SketchTabBarState<T> extends State<SketchTabBar<T>>
             child: SketchHandHighlight(
               color:
                   layered.overlayColor?.resolve(states) ??
-                  sketchChoiceOverlay(c, states),
+                  // Under a mouse the name takes full ink, and no wash.
+                  sketchChoiceOverlay(
+                    c,
+                    states.difference({WidgetState.hovered}),
+                  ),
               seed: sketchSeed('tabwash${s.label}'),
               child: Padding(
                 padding: sketchPadding(

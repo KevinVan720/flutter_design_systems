@@ -1,9 +1,14 @@
 ## 5.5.1
 
+### Added
+
+- `SketchPopover.alignEnd`: what a key at the end of a page opens may end where the key does, as a `SketchMenu` may. It
+  ran past the page's edge.
+
 ### Changed
 
-- A `SketchSegmentedButton` and a `SketchNavigationBar` look the same under a mouse as without one, as they do on a phone.
-  A press and the keyboard's focus show as before.
+- Under a mouse a tab of a `SketchTabBar` shows its name in full ink, and nothing is laid under it. A
+  `SketchSegmentedButton`, a `SketchNavigationBar` and a `SketchNavigationRail` stay as they are.
 
 ### Fixed
 
