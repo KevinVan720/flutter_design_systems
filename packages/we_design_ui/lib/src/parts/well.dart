@@ -223,13 +223,14 @@ class _WeWellState extends State<WeWell> {
       if (!widget.enabled) WidgetState.disabled,
     };
     final part = WePart(context, widget.layers, states);
+    final room = _room(part);
     final Widget box = ConstrainedBox(
       constraints: BoxConstraints(
         minWidth: part.look.minimumSize?.width ?? 0,
         minHeight: part.look.minimumSize?.height ?? part.rowHeight,
       ),
       child: Padding(
-        padding: _room(part),
+        padding: room,
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           heightFactor: 1,
@@ -238,6 +239,7 @@ class _WeWellState extends State<WeWell> {
                   context,
                   over: widget.nameOver,
                   top: 8,
+                  beside: math.max(0, weSide - room.top),
                   lead: widget.lead,
                   whole: widget.whole,
                   tuck: 4,

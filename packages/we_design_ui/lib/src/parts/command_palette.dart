@@ -228,7 +228,17 @@ class _WeCommandPaletteState extends State<WeCommandPalette> {
   }) => WeMenuRow(
     label: _matched(part, command.label, enabled: command.enabled),
     states: states,
-    leading: command.leading ?? (icons ? const SizedBox(width: 24) : null),
+    // The words begin on one line, whatever stands before them.
+    leading: icons
+        ? ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 24),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: command.leading,
+            ),
+          )
+        : null,
     trailing: command.shortcut == null || !keys
         ? null
         : Text(

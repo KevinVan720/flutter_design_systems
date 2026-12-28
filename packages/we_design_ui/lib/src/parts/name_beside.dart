@@ -15,6 +15,7 @@ class WeNameBeside
     required this.column,
     required this.lead,
     required this.top,
+    required this.beside,
     required this.tuck,
     required this.name,
     required this.value,
@@ -28,6 +29,9 @@ class WeNameBeside
 
   /// The room over [name] when it is over [value].
   final double top;
+
+  /// The room over and under [name] when it is beside [value].
+  final double beside;
 
   /// How far [value] then comes up into its own room.
   final double tuck;
@@ -50,7 +54,8 @@ class WeNameBeside
   @override
   SlottedContainerRenderObjectMixin<Enum, RenderBox> createRenderObject(
     BuildContext context,
-  ) => _RenderNamed(column, lead, top, tuck, Directionality.of(context));
+  ) =>
+      _RenderNamed(column, lead, top, beside, tuck, Directionality.of(context));
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
@@ -58,6 +63,7 @@ class WeNameBeside
         column,
         lead,
         top,
+        beside,
         tuck,
         Directionality.of(context),
       );
@@ -69,23 +75,26 @@ class _RenderNamed extends RenderBox
     this._column,
     this._lead,
     this._top,
+    this._beside,
     this._tuck,
     this._direction,
   );
 
-  double _column, _lead, _top, _tuck;
+  double _column, _lead, _top, _beside, _tuck;
   TextDirection _direction;
 
   void set(
     double column,
     double lead,
     double top,
+    double beside,
     double tuck,
     TextDirection direction,
   ) {
     if (column == _column &&
         lead == _lead &&
         top == _top &&
+        beside == _beside &&
         tuck == _tuck &&
         direction == _direction) {
       return;
@@ -93,6 +102,7 @@ class _RenderNamed extends RenderBox
     _column = column;
     _lead = lead;
     _top = top;
+    _beside = beside;
     _tuck = tuck;
     _direction = direction;
     markNeedsLayout();
@@ -128,7 +138,9 @@ class _RenderNamed extends RenderBox
     );
     final down = _top + name.height - _tuck;
     final height = constraints.constrainHeight(
-      over ? down + value.height : math.max(name.height, value.height),
+      over
+          ? down + value.height
+          : math.max(name.height + 2 * _beside, value.height),
     );
     if (place != null) {
       double x(double start, double width) =>

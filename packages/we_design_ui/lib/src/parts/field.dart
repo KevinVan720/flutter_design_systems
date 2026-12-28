@@ -213,12 +213,14 @@ bool weNameIsOver(BuildContext context, {bool over = false}) {
 /// other field's, or over it, [top] under the edge. [child] begins [lead] before
 /// its words. With [whole] it stays on one line: where it has no room beside the
 /// name it goes under it, [tuck] into its own room over the words. A [child] of
-/// several rows, the first [firstRow] high, has the name beside that one. Not
-/// exported.
+/// several rows, the first [firstRow] high, has the name beside that one. A name
+/// on two lines beside it has the room [beside] over and under it, [top] when
+/// that is null. Not exported.
 Widget weNamed(
   BuildContext context, {
   bool over = false,
   double top = weSide,
+  double? beside,
   double lead = 0,
   bool whole = false,
   double tuck = 0,
@@ -251,6 +253,7 @@ Widget weNamed(
           column: weNameWidth,
           lead: lead,
           top: top,
+          beside: beside ?? top,
           tuck: tuck,
           name: words,
           value: child,
@@ -270,7 +273,11 @@ Widget weNamed(
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 heightFactor: 1,
-                child: words,
+                // A name on two lines keeps its room in the cell.
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: beside ?? top),
+                  child: words,
+                ),
               ),
             ),
             Expanded(child: child),

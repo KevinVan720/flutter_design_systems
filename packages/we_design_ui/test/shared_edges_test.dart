@@ -314,4 +314,64 @@ void main() {
     expect(block('12').right, lessThanOrEqualTo(block('13').left + 0.01));
     expect(block('14').left, greaterThanOrEqualTo(_side - 0.01));
   });
+
+  testWidgets('a name on two lines keeps its room in the cell', (tester) async {
+    await _show(
+      tester,
+      WeListGroup(
+        children: [
+          for (final name in ['Time', 'Reminder time today']) ...[
+            WeTextField(labelText: name),
+            WeTimeField(
+              labelText: '$name,',
+              value: const WeTimeOfDay(hour: 9, minute: 30),
+              onChanged: (_) {},
+            ),
+          ],
+        ],
+      ),
+    );
+    for (final (kind, name) in [
+      (WeTextField, 'Reminder time today'),
+      (WeTimeField, 'Reminder time today,'),
+    ]) {
+      final cell = tester.getRect(
+        find.ancestor(of: find.text(name), matching: find.byType(kind)),
+      );
+      final words = tester.getRect(find.text(name));
+      expect(words.height, greaterThan(40), reason: name);
+      expect(words.top - cell.top, moreOrLessEquals(_side, epsilon: 1));
+      expect(cell.bottom - words.bottom, moreOrLessEquals(_side, epsilon: 1));
+    }
+    final short = find.ancestor(
+      of: find.text('Time'),
+      matching: find.byType(WeTextField),
+    );
+    expect(tester.getSize(short).height, moreOrLessEquals(56, epsilon: 1));
+  });
+
+  testWidgets('the words of commands begin on one line', (tester) async {
+    await _show(
+      tester,
+      SizedBox(
+        height: 500,
+        child: WeCommandPalette(
+          commands: [
+            for (final (label, wide) in [('One', 18.0), ('Two', 24.0)])
+              WeCommand(
+                label: label,
+                icon: SizedBox.square(dimension: wide),
+                onPressed: () {},
+              ),
+            WeCommand(label: 'Three', onPressed: () {}),
+          ],
+        ),
+      ),
+    );
+    final starts = {
+      for (final label in ['One', 'Two', 'Three'])
+        tester.getTopLeft(find.text(label)).dx,
+    };
+    expect(starts, hasLength(1));
+  });
 }
