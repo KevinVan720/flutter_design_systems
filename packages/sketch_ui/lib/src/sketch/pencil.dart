@@ -24,7 +24,8 @@ import 'package:ui_core/ui_core.dart';
 
 import 'effects.dart';
 
-import 'package:flutter/foundation.dart' show internal, listEquals;
+import 'package:flutter/foundation.dart'
+    show internal, kIsWeb, listEquals, visibleForTesting;
 
 import 'pen.dart';
 import 'shadow.dart';
@@ -929,6 +930,13 @@ abstract final class SketchPencil {
     return out;
   }
 
+  /// Whether [ink] and [paper] lay triangles rather than draw a path: on the
+  /// web. Elsewhere a path costs a scroll nothing, and is sharp however much an
+  /// app enlarges it.
+  @internal
+  @visibleForTesting
+  static bool lays = kIsWeb;
+
   /// Draws [line], one of the pencil's own, with [pen]; with [dash] in dashes so
   /// long and so far apart. [crosses] is false where none of its strokes meets
   /// itself or another.
@@ -957,7 +965,7 @@ abstract final class SketchPencil {
         pen.color.a < 1 &&
         crosses &&
         (strokes?.length != 4 || pen.color.a < .75);
-    if (strokes == null || shows || pen.shader != null) {
+    if (!lays || strokes == null || shows || pen.shader != null) {
       canvas.drawPath(
         dash == null ? line : SketchPen.dashPath(line, [dash.$1, dash.$2]),
         pen,
@@ -1007,7 +1015,7 @@ abstract final class SketchPencil {
   /// [color], as [ink] draws a line.
   @internal
   static void paper(Canvas canvas, Path edge, Color color) {
-    final round = _edgeOf[edge], soft = _Mesh.pixel;
+    final round = lays ? _edgeOf[edge] : null, soft = _Mesh.pixel;
     var mesh = round == null ? null : _laidOf[round];
     if (round != null && (mesh == null || !mesh.isOf(color, soft, 0))) {
       mesh = _Mesh(color, soft, 0);
