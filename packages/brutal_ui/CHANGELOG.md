@@ -1,3 +1,11 @@
+## 5.7.0
+
+### Changed
+
+- In a window from 600 wide a sheet and an action sheet stand in the middle, as a dialog does. They stood at the foot,
+  far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on `showBrutalSheet`,
+  `showBrutalActionSheet` and `BrutalSheetPage` sets the width; null keeps them at the foot of every window.
+
 ## 5.6.0
 
 ### Added
