@@ -13,6 +13,15 @@ topics:
   - ui
   - theme
   - components
+screenshots:
+  - description: "Today on a light phone: white cards on pale grey, each question with its two answers at its foot, and the running timer over a bar of five places."
+    path: screenshots/phone_light.webp
+  - description: "A project's talk on a light desktop: white bubbles on pale grey, with a rail of places and the list of projects at its side."
+    path: screenshots/desktop_light.webp
+  - description: "The same talk on a dark phone, a question with its answers in a card, and the field for a message at the foot."
+    path: screenshots/phone_dark.webp
+  - description: "The board of tasks on a dark desktop: four columns of near-black cards and one green button."
+    path: screenshots/desktop_dark.webp
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
