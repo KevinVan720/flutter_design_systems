@@ -1,5 +1,10 @@
 ## 5.6.1
 
+### Added
+
+- `LedgerPopover.alignEnd`: a popover whose control stands at the end of a page ends where the control does. It ran on past the
+  page's edge.
+
 ### Fixed
 
 - A toast is as wide as its words and its action need, up to 380, and stands in the middle of the page's foot. It was

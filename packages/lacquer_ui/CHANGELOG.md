@@ -1,5 +1,10 @@
 ## 5.7.1
 
+### Added
+
+- `LacquerPopover.alignEnd`: a popover whose key stands at the end of a page ends where the key does. It ran on past the
+  page's edge.
+
 ### Fixed
 
 - On the web without WebAssembly a page with cards scrolls as smoothly as one without. For each step of a scroll the

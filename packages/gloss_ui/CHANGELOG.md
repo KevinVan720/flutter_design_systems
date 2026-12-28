@@ -2,6 +2,8 @@
 
 ### Added
 
+- `GlossPopover.alignEnd`: a popover whose key stands at the end of a page ends where the key does. It ran on past the
+  page's edge.
 - A `GlossIconButton` shows its `tooltip` over the bead while a mouse rests on it or the keyboard is on it. Until now
   only a screen reader heard it. A `GlossTooltip` you put round the bead shows in its place.
 

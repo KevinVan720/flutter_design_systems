@@ -2,6 +2,8 @@
 
 ### Added
 
+- `StudioPopover.alignEnd`: a popover whose key stands at the end of a page ends where the key does. It ran on past the
+  page's edge.
 - `StudioIconButton`, `StudioTransportKey` and a round `StudioFloatingKey` show their `tooltip` over the key while a
   mouse rests on it or the keyboard is on it. Until now only a screen reader heard it. A `StudioTooltip` you put round
   the key shows in its place.

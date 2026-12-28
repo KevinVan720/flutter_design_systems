@@ -1,5 +1,10 @@
 ## 5.7.1
 
+### Added
+
+- `AppliancePopover.alignEnd`: a popover whose key stands at the end of a page ends where the key does. It ran on past the
+  page's edge.
+
 ### Fixed
 
 - On the web without WebAssembly fields, displays and other wells cost no more than a plain box while something on the page
