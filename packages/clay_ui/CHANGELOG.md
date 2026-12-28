@@ -1,3 +1,10 @@
+## 5.7.1
+
+### Fixed
+
+- A screen reader hears the number of a `ClayNumberField` once, on the field that has its name. It heard it twice, and the
+  field to type in had no name.
+
 ## 5.7.0
 
 ### Added
