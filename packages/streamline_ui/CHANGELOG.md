@@ -8,6 +8,8 @@
   alone.
 - `StreamlineSegmentedButton`, `StreamlineToggleGroup` and `StreamlineTabBar` take their height from `minimumSize`, as a
   button and a field do, so that all in one row can have one height.
+- A field that grows from one line (`minLines: 1`) is as high as a field of one line until it does, with its words, its
+  icon and its key on that line. It stood 68 high beside a key, its words above the key's middle.
 - A toast is as wide as its words need, up to 440. It was 440 wide however few they were.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
