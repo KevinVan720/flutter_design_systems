@@ -164,8 +164,9 @@ class LacquerEntryText extends StatelessWidget {
               ? null
               : lacquerText(
                   hint ?? Text(hintText!),
-                  maxLines: oneLine ? 1 : maxLines,
-                  overflow: maxLines == null ? null : TextOverflow.ellipsis,
+                  // The lines an empty field shows: more would run out of its box.
+                  maxLines: minLines ?? maxLines ?? 1,
+                  overflow: TextOverflow.ellipsis,
                   textAlign: textAlign,
                   style: style.copyWith(
                     color: enabled ? c.textMuted : c.textDisabled,

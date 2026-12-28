@@ -374,6 +374,8 @@ class _GlossTextFieldState extends State<GlossTextField> {
               (widget.enabled ? c.text : c.textDisabled),
         );
     final oneLine = widget.maxLines == 1;
+    // The lines an empty field shows: a hint of more would run out of its box.
+    final shown = widget.minLines ?? widget.maxLines ?? 1;
     // The well every Gloss field is typed in: lit jade from inside when
     // focused, the ruby gel under its glaze while its error shows (as the
     // search, password and other fields take it).
@@ -441,15 +443,16 @@ class _GlossTextFieldState extends State<GlossTextField> {
               : widget.hint != null
               ? glossContent(
                   widget.hint!,
+                  maxLines: shown,
+                  overflow: TextOverflow.ellipsis,
                   style: words.copyWith(color: c.textSecondary),
                 )
               : widget.hintText == null
               ? null
               : Text(
                   widget.hintText!,
-                  // A field of several lines wraps its hint as it wraps words.
-                  maxLines: widget.maxLines == 1 ? 1 : null,
-                  overflow: widget.maxLines == 1 ? TextOverflow.ellipsis : null,
+                  maxLines: shown,
+                  overflow: TextOverflow.ellipsis,
                   style: words.copyWith(color: c.textSecondary),
                 ),
           child: Semantics(
