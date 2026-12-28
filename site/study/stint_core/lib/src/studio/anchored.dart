@@ -1,6 +1,23 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+/// Whether [anchor] stands in the end half of the window, where a menu ends with
+/// its button. In the start half, as in a bar at the side, it begins with it.
+bool standsAtEnd(BuildContext anchor) {
+  final navigator = Navigator.of(anchor, rootNavigator: true);
+  final box = anchor.findRenderObject()! as RenderBox;
+  final window = navigator.context.findRenderObject()! as RenderBox;
+  final middle = box.localToGlobal(
+    box.size.center(Offset.zero),
+    ancestor: window,
+  );
+  final atRight = middle.dx > window.size.width / 2;
+  return switch (Directionality.of(anchor)) {
+    TextDirection.ltr => atRight,
+    TextDirection.rtl => !atRight,
+  };
+}
+
 /// Opens a menu at [anchor], in a look whose menu opens from a button of its
 /// own. [menu] builds it round an anchor that lies unseen over [anchor] and
 /// opens by itself. The future ends when the menu has closed.
