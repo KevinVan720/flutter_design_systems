@@ -69,6 +69,8 @@ build_examples() {
   local out="$stage/docs/$1"
   shift
   (cd examples && flutter build web --release --no-pub --no-web-resources-cdn --output="$out" "$@")
+  # Flutter's own note of this build, another after each: with it, the same app would get a folder of another name.
+  rm -f "$out/.last_build_id"
   dart tool/prepare_fonts.dart "$out/assets"
 }
 # Puts what docs/<build> loads into a folder named after its content. A browser keeps the files of an earlier build for a
