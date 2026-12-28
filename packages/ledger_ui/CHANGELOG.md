@@ -28,6 +28,8 @@
   under the label.
 - A toast's action has the size of its words (`LedgerThemeData.toastAction`: 15, semibold). It stood in small typewriter
   capitals.
+- `LedgerStepProgress` names the step at hand alone where a word of a name has no room under its mark. A long word broke
+  in two.
 
 ## 5.6.0
 
