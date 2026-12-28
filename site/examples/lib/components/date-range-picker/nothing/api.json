@@ -11,6 +11,7 @@
     "errorText": "An error message under the field. The edge turns red.",
     "currentDate": "The day marked as today. Null uses the device's date.",
     "focusNode": "The focus node of the field.",
-    "selectableDayPredicate": "Whether a day can be chosen. The others are faint."
+    "selectableDayPredicate": "Whether a day can be chosen. The others are faint.",
+    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
   }
 }

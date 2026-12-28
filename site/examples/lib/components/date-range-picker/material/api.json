@@ -8,5 +8,8 @@
     "currentDate": "The day marked as today.",
     "initialEntryMode": "Opens on the calendar or on typed dates.",
     "helpText": "The picker's heading."
+  },
+  "without": {
+    "named-ranges": "Material’s date range picker has no ranges to choose by name."
   }
 }
