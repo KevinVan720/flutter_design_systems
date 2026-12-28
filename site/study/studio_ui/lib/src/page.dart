@@ -33,6 +33,7 @@ class _Page extends StatelessWidget {
     this.acts = const [],
     this.views,
     this.scroll = true,
+    this.form = false,
     this.footer,
     required this.body,
   });
@@ -47,6 +48,9 @@ class _Page extends StatelessWidget {
   /// The views of the page, under its head.
   final Widget? views;
   final bool scroll;
+
+  /// Whether it is a form alone: the page is as wide as that, its head too.
+  final bool form;
   final Widget? footer;
   final Widget body;
 
@@ -64,7 +68,8 @@ class _Page extends StatelessWidget {
       builder: (context, box) {
         final side = math.max(
           sideOf(context),
-          ((box.maxWidth - measure) / 2).floorToDouble(),
+          ((box.maxWidth - (form ? context.kit.talkWidth : measure)) / 2)
+              .floorToDouble(),
         );
         final margins = EdgeInsets.symmetric(horizontal: side);
         final foot = footer == null

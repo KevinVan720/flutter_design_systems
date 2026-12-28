@@ -107,6 +107,9 @@ class _GlossKit extends StudioKit {
       _Face(who, size: size);
 
   @override
+  double underMark(BuildContext context) => _icon + _gap;
+
+  @override
   double get faceOverMarks => _markWidth;
 
   @override
@@ -165,6 +168,7 @@ class _GlossKit extends StudioKit {
     back: back,
     acts: acts,
     scroll: scroll,
+    form: body is _TalkFrame,
     footer: footer,
     body: body,
   );
@@ -442,7 +446,7 @@ class _GlossKit extends StudioKit {
         const SizedBox(height: 14),
         Padding(
           padding: EdgeInsetsDirectional.only(
-            start: context.isPhone ? 0 : _icon + _gap,
+            start: context.isPhone ? 0 : underMark(context),
             end: _SignAct.over,
           ),
           child: body,

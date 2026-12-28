@@ -110,6 +110,9 @@ class _DeskKit extends StudioKit {
       _Face(who, size: size);
 
   @override
+  double underMark(BuildContext context) => _mark + _gap;
+
+  @override
   double get faceOverMarks => _markWidth;
 
   @override
@@ -171,6 +174,7 @@ class _DeskKit extends StudioKit {
     back: back,
     acts: acts,
     scroll: scroll,
+    form: body is _TalkFrame,
     footer: footer,
     body: body,
   );

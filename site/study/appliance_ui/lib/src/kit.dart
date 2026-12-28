@@ -176,6 +176,7 @@ class _DeviceKit extends StudioKit {
     back: back,
     acts: acts,
     scroll: scroll,
+    form: body is _TalkFrame,
     footer: footer,
     body: body,
   );
