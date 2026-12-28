@@ -4,8 +4,8 @@ import 'package:ui_core/ui_core.dart';
 import 'choices.dart';
 import 'cut.dart';
 import 'label.dart';
-import 'overlays.dart';
 import 'theme.dart';
+import 'touched.dart';
 
 /// A calendar with ranges to choose by their names, "Last 7 days": in a list
 /// beside its months, or in a row over them where there is no room for it. Not
@@ -86,64 +86,73 @@ class CyberdeckNamedRanges extends StatelessWidget {
     },
   );
 
-  // As a row of a select's list, on the calendar's own surface.
+  // A cut block, as the days beside it are.
   static Widget _row(BuildContext context, RawNamedDateRangeDetails range) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
+    final border = cyberdeckBorder(theme, RawCorner.extraSmall);
     final mark = cyberdeckMarkOf(theme, range.selected);
+    final filled = range.selected && mark == null;
+    final rest = cyberdeckMarkedFill(theme, mark != null, c.surface);
     return RawButton(
       focusNode: range.focusNode,
       onPressed: range.onPressed,
       selected: range.selected,
       semanticSelected: range.selected,
       builder: (context, states, _) {
-        final style = RawStyleOf([theme.menuStyle], states);
-        final (:fill, :ink, :active) = cyberdeckMenuRowColors(theme, style, {
-          ...states,
-          if (range.selected && mark == null) WidgetState.hovered,
-        }, loss: false);
-        return ConstrainedBox(
-          constraints: cyberdeckConstraints(style, minHeight: 40),
-          child: ColoredBox(
-            color: active
-                ? fill
-                : mark == null
-                ? c.surface.withValues(alpha: 0)
-                : cyberdeckMarkedFill(theme, true, c.surface),
-            child: CustomPaint(
-              foregroundPainter: active ? null : mark,
-              child: Padding(
-                padding:
-                    style.padding(Directionality.of(context)) ??
-                    const EdgeInsets.symmetric(
-                      horizontal: CyberdeckSpacing.medium,
-                      vertical: CyberdeckSpacing.small,
-                    ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: cyberdeckText(
-                        context,
-                        Text(range.label),
-                        style: cyberdeckTextOf(
-                          theme.textTheme.body.copyWith(
+        final fill = filled ? c.fill : cyberdeckTouchedFill(c, states, rest);
+        final touched = !filled && cyberdeckTouched(states);
+        return CyberdeckPips(
+          shown: states.contains(WidgetState.focused),
+          color: c.focus,
+          border: border,
+          spec: const CyberdeckPipSpec.cut(4),
+          child: CyberdeckSurface(
+            fill: fill,
+            edge: filled
+                ? c.fillEdge
+                : touched
+                ? c.line
+                : rest,
+            width: theme.stroke * (filled ? 1.5 : 1),
+            foreground: range.onPressed == null
+                ? c.textFaint
+                : filled
+                ? c.onFill
+                : c.text,
+            border: border,
+            builder: (context, ink) => CustomPaint(
+              foregroundPainter: mark,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 40),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: CyberdeckSpacing.medium,
+                    vertical: CyberdeckSpacing.small,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: cyberdeckText(
+                          context,
+                          Text(range.label),
+                          style: theme.textTheme.body.copyWith(
                             color: ink,
                             fontWeight: range.selected
                                 ? FontWeight.w700
                                 : FontWeight.w400,
                           ),
-                          style.textStyle,
                         ),
                       ),
-                    ),
-                    if (range.selected)
-                      cyberdeckGlyph(
-                        context,
-                        RawGlyph.check,
-                        size: style.iconSize ?? 16,
-                        color: ink,
-                      ),
-                  ],
+                      if (range.selected)
+                        cyberdeckGlyph(
+                          context,
+                          RawGlyph.check,
+                          size: 16,
+                          color: ink,
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
