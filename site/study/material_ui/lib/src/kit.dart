@@ -1092,7 +1092,9 @@ class _MaterialKit extends StudioKit {
       duration: Durations.short4,
       curve: Easing.standardDecelerate,
     ),
+    // Its button stands at the end of the page.
     placement: RawPopoverPlacement(
+      align: RawPopoverAlign.end,
       matchAnchorWidth: false,
       gap: 8,
       margin: 16,
@@ -1126,6 +1128,9 @@ class _MaterialKit extends StudioKit {
 
   @override
   double get talkWidth => 760;
+
+  @override
+  bool get talkBarRunsOn => true;
 
   @override
   Widget talkFrame(

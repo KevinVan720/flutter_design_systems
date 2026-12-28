@@ -214,20 +214,23 @@ class _SignAct extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final icon = Icon(_signs[sign]);
-    return Semantics(
-      label: hint == null ? null : label,
-      child: IconButton(
-        tooltip: hint ?? label,
-        visualDensity: small ? VisualDensity.compact : null,
-        iconSize: small ? 20 : null,
-        onPressed: onPressed,
-        icon: switch (badge) {
-          (final count, final said) when count > 0 => Badge(
-            label: Text(context.words.number(count), semanticsLabel: said),
-            child: icon,
-          ),
-          _ => icon,
-        },
+    // Heard as one thing: its whole name and what a press does.
+    return MergeSemantics(
+      child: Semantics(
+        label: hint == null ? null : label,
+        child: IconButton(
+          tooltip: hint ?? label,
+          visualDensity: small ? VisualDensity.compact : null,
+          iconSize: small ? 20 : null,
+          onPressed: onPressed,
+          icon: switch (badge) {
+            (final count, final said) when count > 0 => Badge(
+              label: Text(context.words.number(count), semanticsLabel: said),
+              child: icon,
+            ),
+            _ => icon,
+          },
+        ),
       ),
     );
   }
