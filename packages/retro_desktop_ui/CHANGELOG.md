@@ -1,3 +1,11 @@
+## 5.8.1
+
+### Fixed
+
+- A field keeps the focus, and a phone its keyboard, when the theme changes between a plain desk and a patterned one.
+- On the web with a screen reader on, a search field in a `RawCommandPalette` keeps what is typed. The first letter was
+  lost.
+
 ## 5.8.0
 
 ### Added

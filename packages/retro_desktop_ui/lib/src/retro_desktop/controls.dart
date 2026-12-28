@@ -875,7 +875,9 @@ class _TextFieldState extends State<RetroDesktopTextField> {
         }
         // The field is a node of its own wherever it stands, as every control is: a box round it that is a node
         // (an alert, a group an app labels) keeps its words, and the field keeps its own name.
-        input = Semantics(container: true, child: input);
+        // It takes in all that is under it, so that it stays this node in a palette too, whose own node gives way to it,
+        // as a clear button comes beside it.
+        input = MergeSemantics(child: input);
         Widget? message;
         if (errorWords != null || helperWords != null) {
           final drawn = retroDesktopFieldNote(
