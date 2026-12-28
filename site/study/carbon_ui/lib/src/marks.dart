@@ -311,7 +311,8 @@ class _Counted extends StatelessWidget {
       children: [
         child,
         PositionedDirectional(
-          top: -4,
+          // Large text leaves it no room over the sign.
+          top: largeText(context) ? 0 : -4,
           start: 12,
           child: IgnorePointer(
             child: ExcludeSemantics(

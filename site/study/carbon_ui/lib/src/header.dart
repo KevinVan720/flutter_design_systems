@@ -32,13 +32,16 @@ class _Dark extends StatelessWidget {
 /// Carbon's header over the whole window: the side navigation's key, the name,
 /// the search, what runs, New, and Maya.
 class _Header extends StatelessWidget {
-  const _Header();
+  const _Header({required this.folded});
+
+  /// Whether the side navigation is folded away.
+  final bool folded;
 
   @override
   Widget build(BuildContext context) {
     final host = context.workspace, c = context.crew.c, w = c.words;
     final said = RawWidgetsLocalizations.of(context);
-    final wide = host.wide, folded = host.folded;
+    final wide = host.wide;
     // The timer is large on Today.
     final runs =
         c.place != Place.today && c.data.timer != null && !largeText(context);

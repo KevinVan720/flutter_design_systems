@@ -14,24 +14,101 @@ Future<T?> _raise<T>(
     : showCarbonDialog<T>(
         context: context,
         barrierDismissible: true,
-        builder: (context) => CarbonDialog(
-          style: const CarbonStyle(
-            maximumSize: WidgetStatePropertyAll(Size(480, double.infinity)),
-          ),
-          title: Row(
-            spacing: 8,
-            children: [
-              Expanded(child: Text(title)),
-              _Tool(
-                CarbonIcons.close,
-                label: context.words.close,
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
-          content: _On(_Ground.card, child: builder(context)),
-        ),
+        builder: (context) => _Dialog(title, child: Builder(builder: builder)),
       );
+
+/// A dialog of Carbon's: what a form in it ends with is the dialog's own foot,
+/// which stays while the form scrolls.
+class _Dialog extends StatefulWidget {
+  const _Dialog(this.title, {required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  State<_Dialog> createState() => _DialogState();
+}
+
+class _DialogState extends State<_Dialog> {
+  final _foot = ValueNotifier<List<Widget>>(const []);
+
+  @override
+  void dispose() {
+    _foot.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: _foot,
+    builder: (context, foot, child) => CarbonDialog(
+      style: const CarbonStyle(
+        maximumSize: WidgetStatePropertyAll(Size(480, double.infinity)),
+      ),
+      title: Text(widget.title),
+      actions: foot,
+      content: child,
+    ),
+    child: _DialogFoot(_foot, child: _On(_Ground.card, child: widget.child)),
+  );
+}
+
+/// Where the ways out of a form stand that is in a dialog.
+class _DialogFoot extends InheritedWidget {
+  const _DialogFoot(this.foot, {required super.child});
+
+  final ValueNotifier<List<Widget>> foot;
+
+  static ValueNotifier<List<Widget>>? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_DialogFoot>()?.foot;
+
+  @override
+  bool updateShouldNotify(_DialogFoot old) => foot != old.foot;
+}
+
+/// The two ways out of a form: in a dialog its foot, elsewhere the form's last
+/// line.
+class _Ways extends StatelessWidget {
+  const _Ways(this.other, this.main);
+
+  final (String, VoidCallback) other, main;
+
+  @override
+  Widget build(BuildContext context) {
+    final foot = _DialogFoot.of(context), wide = context.isPhone;
+    // Two share a phone's line.
+    final style = wide ? _CarbonKit._close : null;
+    final no = CarbonButton(
+      expand: wide,
+      style: style,
+      onPressed: other.$2,
+      child: Text(other.$1),
+    );
+    final yes = CarbonButton.primary(
+      expand: wide,
+      style: style,
+      onPressed: main.$2,
+      child: Text(main.$1),
+    );
+    if (foot != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) foot.value = [no, yes];
+      });
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: wide
+          ? StintPair(spacing: 1, first: no, second: yes)
+          : Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 1,
+              runSpacing: 1,
+              children: [no, yes],
+            ),
+    );
+  }
+}
 
 /// A project's files in their folders; a press shows one beside them.
 class _FileTree extends StatefulWidget {

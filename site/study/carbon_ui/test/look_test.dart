@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_carbon/design/theme.dart';
 import 'package:stint_carbon/stint_carbon.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
@@ -127,6 +128,55 @@ void main() {
     }
     expect(start(tester, w.stopTimer), greaterThan(0));
     expect(tester.getRect(find.text(w.stopTimer)).bottom, lessThan(874));
+  });
+
+  testWidgets(
+    'a dialog has one way to close it and its form\'s end for a foot',
+    (tester) async {
+      await studio.open(tester, 'page=time', width: 1440);
+      await tester.tap(find.bySemanticsLabel(w.addEntry).first);
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      final dialog = tester.getRect(find.byType(CarbonDialog));
+      Finder key(String name) => find.descendant(
+        of: find.byType(CarbonDialog),
+        matching: find.bySemanticsLabel(name),
+      );
+      expect(key(w.close), findsOneWidget);
+      final no = tester.getRect(key(w.cancel)),
+          yes = tester.getRect(key(w.addEntry).last);
+      expect(no.left, moreOrLessEquals(dialog.left, epsilon: 2));
+      expect(yes.right, moreOrLessEquals(dialog.right, epsilon: 2));
+      expect(yes.bottom, moreOrLessEquals(dialog.bottom, epsilon: 2));
+      expect(no.width, moreOrLessEquals(yes.width, epsilon: 2));
+      // Without a note it says what is missing, and with one it is in the week.
+      await tester.tap(key(w.addEntry).last);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(CarbonDialog), findsOneWidget);
+      await tester.enterText(
+        find.byType(EditableText).last,
+        'Called the printer',
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(key(w.addEntry).last);
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(find.byType(CarbonDialog), findsNothing);
+      expect(find.text('Called the printer'), findsOneWidget);
+    },
+  );
+
+  testWidgets('the key of the side navigation says what it does next', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=today', width: 1440);
+    final said = RawWidgetsLocalizations.of(tester.element(find.text('Stint')));
+    await tester.tap(find.bySemanticsLabel(said.hideSidebarTooltip).first);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.bySemanticsLabel(said.hideSidebarTooltip), findsNothing);
+    expect(find.bySemanticsLabel(said.showSidebarTooltip), findsWidgets);
   });
 
   for (final style in siteStyles.keys) {

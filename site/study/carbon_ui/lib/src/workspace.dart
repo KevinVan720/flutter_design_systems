@@ -150,7 +150,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const _Header(),
+                  _Header(folded: folded),
                   Expanded(
                     child: MediaQuery.removePadding(
                       context: context,

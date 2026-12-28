@@ -954,29 +954,7 @@ class _CarbonKit extends StudioKit {
     BuildContext context, {
     required (String, VoidCallback) other,
     required (String, VoidCallback) main,
-  }) {
-    final no = CarbonButton(
-      expand: context.isPhone,
-      onPressed: other.$2,
-      child: Text(other.$1),
-    );
-    final yes = CarbonButton.primary(
-      expand: context.isPhone,
-      onPressed: main.$2,
-      child: Text(main.$1),
-    );
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: context.isPhone
-          ? StintPair(spacing: 1, first: no, second: yes)
-          : Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 1,
-              runSpacing: 1,
-              children: [no, yes],
-            ),
-    );
-  }
+  }) => _Ways(other, main);
 
   @override
   Widget unfolds(
