@@ -1145,6 +1145,7 @@ class HologramTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: theme.motion.materialize,
       barrierBuilder: (context, hole, radius) =>
           _TourScrim(hole: hole, radius: radius, theme: theme, look: look),
       cardBuilder: (context, details) => HologramTheme(
@@ -1193,6 +1194,8 @@ class _TourCard extends StatelessWidget {
         color: look.sideColor,
         effects: look.effects,
         radius: theme.panelRadius,
+        build: details.animation,
+        buildDown: details.side != RawPopoverSide.above,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
           child: Column(

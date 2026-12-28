@@ -519,4 +519,201 @@ void main() {
     expect(_ran, ['zoom']);
     expect(opener.hasFocus, isTrue);
   });
+
+  group('with other commands from the app,', () {
+    Widget palette(List<String> labels) => harness(
+      RawCommandPalette(
+        commands: [
+          for (final label in labels)
+            RawCommand(label: label, onPressed: () => _ran.add(label)),
+        ],
+        fieldBuilder: (context, field) => plainField(
+          controller: field.controller,
+          focusNode: field.focusNode,
+        ),
+        itemBuilder: (context, command, states) {
+          _items[command.label] = states;
+          return SizedBox(height: 44, child: Text(command.label));
+        },
+      ),
+    );
+
+    testWidgets('the highlight stays on its command, or near it', (
+      tester,
+    ) async {
+      _ran.clear();
+      await tester.pumpWidget(palette(['A', 'B', 'C', 'D']));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpWidget(palette(['New', 'A', 'B', 'C']));
+      await tester.pumpAndSettle();
+      expect(_lit('C'), isTrue);
+      await tester.pumpWidget(palette(['A', 'B']));
+      await tester.pumpAndSettle();
+      expect(_lit('B'), isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(_ran, ['B']);
+      await tester.pumpWidget(palette([]));
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpWidget(palette(['E']));
+      await tester.pumpAndSettle();
+      expect(_lit('E'), isTrue);
+    });
+
+    testWidgets('while an input method is at a word, the arrows and Enter are '
+        'its own', (tester) async {
+      _ran.clear();
+      await tester.pumpWidget(palette(['にほん', 'にもつ']));
+      await tester.pumpAndSettle();
+      Future<void> write(String text, {bool done = false}) async {
+        tester.testTextInput.updateEditingValue(
+          TextEditingValue(
+            text: text,
+            selection: TextSelection.collapsed(offset: text.length),
+            composing: done
+                ? TextRange.empty
+                : TextRange(start: 0, end: text.length),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await write('に');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(_ran, isEmpty);
+      expect(_lit('にほん'), isTrue);
+      await write('に', done: true);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(_ran, ['にほん']);
+    });
+  });
+
+  group('RawCommandShortcut', () {
+    Future<void> press(WidgetTester tester, {int repeats = 0}) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyK);
+      for (var i = 0; i < repeats; i++) {
+        await tester.sendKeyRepeatEvent(LogicalKeyboardKey.keyK);
+      }
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('hears its keys before anything on the page has the focus, '
+        'once however long they are held', (tester) async {
+      var opened = 0;
+      await tester.pumpWidget(
+        harness(
+          RawCommandShortcut(onOpen: () => opened++, child: const Text('page')),
+        ),
+      );
+      await press(tester, repeats: 3);
+      expect(opened, 1);
+    });
+
+    testWidgets('leaves them to what has the focus beside it, and to a page '
+        'over its own', (tester) async {
+      var opened = 0;
+      final beside = FocusNode();
+      addTearDown(beside.dispose);
+      await tester.pumpWidget(
+        harness(
+          Column(
+            children: [
+              RawCommandShortcut(
+                onOpen: () => opened++,
+                child: const Text('page'),
+              ),
+              Focus(focusNode: beside, child: const Text('beside')),
+            ],
+          ),
+        ),
+      );
+      beside.requestFocus();
+      await tester.pump();
+      await press(tester);
+      expect(opened, 0);
+      beside.unfocus();
+      await tester.pump();
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      unawaited(
+        navigator.push(
+          PageRouteBuilder<void>(
+            pageBuilder: (context, _, _) => const Text('over it'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await press(tester);
+      expect(opened, 0);
+      navigator.pop();
+      await tester.pumpAndSettle();
+      await press(tester);
+      expect(opened, 1);
+    });
+
+    testWidgets('round the app, a second press opens no second palette', (
+      tester,
+    ) async {
+      final app = GlobalKey();
+      await tester.pumpWidget(
+        harness(
+          Text('page', key: app),
+          wrap: (context, navigator) => RawCommandShortcut(
+            onOpen: () => unawaited(
+              showRawCommandPalette(
+                context: app.currentContext!,
+                palette: (run) => _palette(onSelected: run),
+              ),
+            ),
+            child: navigator!,
+          ),
+        ),
+      );
+      await press(tester);
+      expect(find.byType(RawCommandPalette), findsOneWidget);
+      await press(tester);
+      expect(find.byType(RawCommandPalette), findsOneWidget);
+    });
+  });
+
+  testWidgets('Enter held since it opened the palette runs nothing', (
+    tester,
+  ) async {
+    _ran.clear();
+    final opener = FocusNode();
+    addTearDown(opener.dispose);
+    await tester.pumpWidget(
+      harness(
+        Builder(
+          builder: (context) => RawButton(
+            focusNode: opener,
+            onPressed: () => unawaited(
+              showRawCommandPalette(
+                context: context,
+                palette: (run) => _palette(onSelected: run),
+              ),
+            ),
+            builder: (context, states, _) => const Text('Search'),
+          ),
+        ),
+      ),
+    );
+    opener.requestFocus();
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.byType(RawCommandPalette), findsOneWidget);
+    expect(_ran, isEmpty);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(_ran, ['new']);
+  });
 }

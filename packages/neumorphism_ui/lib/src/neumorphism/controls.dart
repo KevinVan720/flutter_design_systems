@@ -1322,6 +1322,12 @@ EdgeInsets _buttonSides(NeumorphicButtonSize size) => EdgeInsets.symmetric(
   },
 );
 
+/// The room above and below a button's words, which counts towards its height: 4, and more as the text grows, since
+/// twice-size words with 4 fill the face edge to edge.
+double _lineInset(BuildContext context) =>
+    4 +
+    6 * (MediaQuery.textScalerOf(context).scale(16) / 16 - 1).clamp(0.0, 1.5);
+
 /// The action's size for a round cap [size] across: small up to 40, large from 52, medium between.
 NeumorphicButtonSize _capSize(double size) => size >= 52
     ? NeumorphicButtonSize.large
@@ -1351,8 +1357,14 @@ class _ActMeasures {
     return _ActMeasures._(
       height: neumorphicGrownHeight(context, own),
       diameter: math.max(own, look.minimumSize?.width ?? 0),
-      sides: padding ?? t.density.padding(_buttonSides(size)),
+      sides:
+          padding ??
+          // The space at its sides: what the density adds above and below is in the height.
+          t.density.padding(_buttonSides(size)).copyWith(top: 0, bottom: 0),
       padded: padding != null,
+      line: t.density
+          .padding(EdgeInsets.symmetric(vertical: _lineInset(context)))
+          .top,
       glyph: neumorphicGlyphBeside(context, look.iconSize ?? 20),
       capGlyph: look.iconSize ?? 22,
       words:
@@ -1368,6 +1380,7 @@ class _ActMeasures {
     required this.diameter,
     required this.sides,
     required this.padded,
+    required this.line,
     required this.glyph,
     required this.capGlyph,
     required this.words,
@@ -1385,6 +1398,9 @@ class _ActMeasures {
   /// Whether the look sets the surface's padding, which then is all the space round the glyph and text.
   final bool padded;
 
+  /// The room above and below the text, at the theme's density and the reader's text size.
+  final double line;
+
   /// The key's glyph beside its text, grown with large text.
   final double glyph;
 
@@ -1394,11 +1410,11 @@ class _ActMeasures {
   /// The text's style, before their text colour.
   final TextStyle words;
 
-  /// The space above and below the text inside the surface's least height, clear of a pill's [cut]: 4, or none when
+  /// The space above and below the text inside the surface's least height, clear of a pill's [cut]: [line], or none when
   /// the look sets the surface's padding.
   EdgeInsets lineRoom(EdgeInsets cut) => padded
       ? EdgeInsets.zero
-      : neumorphicClearOfCut(const EdgeInsets.symmetric(vertical: 4), cut);
+      : neumorphicClearOfCut(EdgeInsets.symmetric(vertical: line), cut);
 }
 
 /// While busy, a key with a glyph turns the ring in the glyph's place and keeps its text: held in with its text
@@ -1815,13 +1831,10 @@ class _LineButton extends StatelessWidget {
     final shape = size == NeumorphicButtonSize.small && !wide
         ? t.shapes.capsule
         : null;
-    // Large text keeps a margin of face above and below its words: at 4 px, twice-size words filled the face edge to
-    // edge.
-    final grown = (MediaQuery.textScalerOf(context).scale(16) / 16 - 1).clamp(
-      0.0,
-      1.5,
+    final inset = EdgeInsets.symmetric(
+      horizontal: 16,
+      vertical: _lineInset(context),
     );
-    final inset = EdgeInsets.symmetric(horizontal: 16, vertical: 4 + 6 * grown);
     // A destructive act's words and warning glyph are in the danger ink, on the same plain face: the material marks it
     // with no pigment and no ring.
     final ink = danger ? t.colors.danger : t.colors.text;
@@ -1829,6 +1842,9 @@ class _LineButton extends StatelessWidget {
       builder: (context, box) {
         final limit = box.hasBoundedWidth
             ? box.maxWidth
+            // The act out of use is as wide as the act.
+            : act != null
+            ? double.infinity
             : (t.desk ? 280.0 : 168.0);
         final look = neumorphicStyleOf(
           [style, themeStyle],
@@ -1856,9 +1872,11 @@ class _LineButton extends StatelessWidget {
                     8
               : 0,
         );
-        // A pill's cut-in counts towards the face's height, not on top of it.
+        // A pill's cut-in counts towards the face's height, not on top of it: the look's own pill's too.
         final cut =
-            role?.dimensions.resolve(Directionality.of(context)) ??
+            (look.shape ?? role)?.dimensions.resolve(
+              Directionality.of(context),
+            ) ??
             EdgeInsets.zero;
         // The room above and below the words counts towards the face's least height. The act's side room stands
         // outside it, as on the act's own face.
@@ -1867,7 +1885,14 @@ class _LineButton extends StatelessWidget {
             neumorphicClearOfCut(t.density.padding(inset), cut);
         final facePadding = act == null ? lineRoom : act.sides + lineRoom;
         final button = ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: limit, minHeight: height),
+          constraints: BoxConstraints(
+            maxWidth: limit,
+            // A look that fixes the height has it, a large button's too.
+            minHeight: math.min(
+              height,
+              (look.fixedSize ?? look.maximumSize)?.height ?? height,
+            ),
+          ),
           // Out of use the whole face goes quiet: a shallow relief, its words in the quiet ink.
           child: NeumorphicOutOfUse(
             off: onPressed == null && !busy,
@@ -2033,30 +2058,36 @@ class _QuietButton extends StatelessWidget {
           final ink =
               look.foregroundColor ??
               (danger ? t.colors.danger : t.colors.pigmentText);
-          final outline = look.shape ?? shape;
+          // A pill's cut-in counts towards the height, not on top of it, as on the buttons with a face.
+          final cut =
+              (look.shape ?? shape)?.dimensions.resolve(
+                Directionality.of(context),
+              ) ??
+              EdgeInsets.zero;
           return ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: math.max(
                 neumorphicGrownHeight(
-                      context,
-                      t.density.height(_buttonHeight(size)),
-                    ) +
-                    (outline?.dimensions
-                            .resolve(Directionality.of(context))
-                            .vertical ??
-                        0),
+                  context,
+                  t.density.height(_buttonHeight(size)),
+                ),
                 look.minimumSize?.height ?? 0,
               ),
               minWidth: look.minimumSize?.width ?? 0,
             ),
             child: Padding(
               padding:
+                  cut +
                   (look.padding(Directionality.of(context)) ??
-                      t.density.padding(
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                      )) +
-                  (outline?.dimensions.resolve(Directionality.of(context)) ??
-                      EdgeInsets.zero),
+                      neumorphicClearOfCut(
+                        t.density.padding(
+                          EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: _lineInset(context),
+                          ),
+                        ),
+                        cut,
+                      )),
               child: _busyContent(
                 NeumorphicOutOfUse(
                   off: onPressed == null && !busy,
@@ -2471,8 +2502,8 @@ class NeumorphicLink extends StatelessWidget {
             : null,
         semanticLabel: neumorphicStringOf(child),
         focusNode: focusNode,
-        child: LayoutBuilder(
-          builder: (context, box) {
+        child: Builder(
+          builder: (context) {
             final states = NeumorphicStatesScope.of(context);
             final look = neumorphicStyleOf([style, themeStyle], states);
             // A link is live: its words in the pigment's ink (law 5), its underline quiet until pressed.
@@ -2494,16 +2525,7 @@ class NeumorphicLink extends StatelessWidget {
             final border = neumorphicCut(
               context,
               look,
-              neumorphicInlineRoleShape(
-                    context,
-                    shape: null,
-                    text: neumorphicStringOf(child) ?? '',
-                    textStyle: words,
-                    width: box.maxWidth,
-                    padding: padding,
-                    beside: leading == null ? 0 : (look.iconSize ?? 18) + 6,
-                  ) ??
-                  NeumorphicRoundedBorder(radius: t.shapes.control),
+              NeumorphicRoundedBorder(radius: t.shapes.control),
             );
             final hasFace =
                 look.backgroundColor != null ||

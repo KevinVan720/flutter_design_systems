@@ -6,6 +6,13 @@
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- An empty `ApplianceTagInput` shows its whole hint. It was cut after a few letters.
+- The words of `ApplianceSlideToConfirm` and `ApplianceHoldToConfirm` stand exactly where a button's do. They were a
+  fraction of a pixel off.
+- A `ApplianceTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone,
+  at once.
+- A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
+  action.
 
 ## 5.7.0
 

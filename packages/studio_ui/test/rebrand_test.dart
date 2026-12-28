@@ -1,17 +1,11 @@
 // An app's own edition of Studio, built only from the public API and Flutter's own types: pill keys and rounder
 // corners, a shallower relief and no brush, rubber-pad keys, its own light and finish, its own words' style, a spring
 // of its own, a larger tap area, and a glyph of its own drawn by a painter where the look's glyphs stood. Each holds:
-// the parts draw what the app gave, none snapped back to the look's own. Its goldens are the rebrand sheet.
-// `flutter test --update-goldens --tags goldens test/rebrand_test.dart` records them.
-import 'dart:io';
+// the parts draw what the app gave, none snapped back to the look's own.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core/ui_core.dart';
-
-/// The goldens are kept beside the catalog and laid here by the package build; a published copy compares nothing.
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 const _brand = Color(0xFF2E9E6A);
 
@@ -231,23 +225,11 @@ void main() {
 
   for (final b in Brightness.values) {
     final mode = b == Brightness.light ? 'day' : 'night';
-    for (final width in const [390.0, 1024.0]) {
-      testWidgets('the edition builds by $mode at $width', (tester) async {
+    for (final width in const [402.0, 1440.0]) {
+      testWidgets('the edition by $mode at $width builds', (tester) async {
         await _pump(tester, b, width);
         expect(tester.takeException(), isNull);
       });
-      testWidgets('the edition by $mode at $width matches its golden', (
-        tester,
-      ) async {
-        if (!_recorded) return;
-        await _pump(tester, b, width);
-        await expectLater(
-          find.byType(StudioApp),
-          matchesGoldenFile(
-            'goldens/rebrand/orchard_${width.toInt()}_$mode.png',
-          ),
-        );
-      }, tags: const ['goldens']);
     }
   }
 

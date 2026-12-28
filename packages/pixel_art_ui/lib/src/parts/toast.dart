@@ -80,67 +80,61 @@ class _Toast extends StatelessWidget {
       child: Semantics(
         liveRegion: true,
         container: true,
-        // The toaster gives every toast its most: the window is as wide as what it
-        // says, in the middle of that.
-        child: Center(
-          heightFactor: 1,
-          child: PixelFocusMark(
-            shown: details.focused,
-            child: PixelPaint(
-              painter: (canvas) => canvas.window(
-                colors: c,
-                effects: look.relief(theme.relief),
-                ramp: look.ramp(c.surface),
-                edge: look.sideColor,
-                double: true,
+        child: PixelFocusMark(
+          shown: details.focused,
+          child: PixelPaint(
+            painter: (canvas) => canvas.window(
+              colors: c,
+              effects: look.relief(theme.relief),
+              ramp: look.ramp(c.surface),
+              edge: look.sideColor,
+              double: true,
+            ),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                grid.art(room.left),
+                grid.art(room.top),
+                grid.art(room.right),
+                grid.art(room.bottom + drop),
               ),
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  grid.art(room.left),
-                  grid.art(room.top),
-                  grid.art(room.right),
-                  grid.art(room.bottom + drop),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    PixelIcon(PixelIcons.info, color: look.glyph(c.fill.shade)),
-                    const PixelGapX(4),
-                    Flexible(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (title != null)
-                            pixelLabel(
-                              title,
-                              style: theme.textTheme.title,
-                              color: look.words(c.text),
-                            ),
+              child: Row(
+                children: [
+                  PixelIcon(PixelIcons.info, color: look.glyph(c.fill.shade)),
+                  const PixelGapX(4),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (title != null)
                           pixelLabel(
-                            t.messageWidget ?? Text(t.message),
-                            style: theme.textTheme.body,
-                            color: look.words(
-                              title == null ? c.text : c.textMuted,
-                            ),
-                            maxLines: 3,
+                            title,
+                            style: theme.textTheme.title,
+                            color: look.words(c.text),
                           ),
-                        ],
-                      ),
+                        pixelLabel(
+                          t.messageWidget ?? Text(t.message),
+                          style: theme.textTheme.body,
+                          color: look.words(
+                            title == null ? c.text : c.textMuted,
+                          ),
+                          maxLines: 3,
+                        ),
+                      ],
                     ),
-                    if (action != null && run != null) ...[
-                      const PixelGapX(4),
-                      PixelButton.text(onPressed: run, child: action),
-                    ],
-                    const PixelGapX(2),
-                    PixelIconButton(
-                      icon: const PixelIcon(PixelIcons.close),
-                      semanticLabel: words.closeButtonLabel,
-                      flat: true,
-                      onPressed: details.dismiss,
-                    ),
+                  ),
+                  if (action != null && run != null) ...[
+                    const PixelGapX(4),
+                    PixelButton.text(onPressed: run, child: action),
                   ],
-                ),
+                  const PixelGapX(2),
+                  PixelIconButton(
+                    icon: const PixelIcon(PixelIcons.close),
+                    semanticLabel: words.closeButtonLabel,
+                    flat: true,
+                    onPressed: details.dismiss,
+                  ),
+                ],
               ),
             ),
           ),

@@ -1769,10 +1769,13 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
                     children: [
                       ...tags,
                       ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minWidth: 120,
-                          maxWidth: 240,
-                        ),
+                        // The hint of an empty field has the whole line.
+                        constraints: tags.isEmpty
+                            ? const BoxConstraints(minWidth: double.infinity)
+                            : const BoxConstraints(
+                                minWidth: 120,
+                                maxWidth: 240,
+                              ),
                         child: IntrinsicWidth(child: field),
                       ),
                     ],

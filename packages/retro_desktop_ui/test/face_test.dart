@@ -55,7 +55,7 @@ void main() {
         t.textTheme.big.copyWith(fontWeight: weight),
       );
       expect(asked, plain);
-    }, tags: const ['goldens']);
+    });
   }
 
   testWidgets('the system face asked for italic stays itself', (tester) async {
@@ -65,7 +65,7 @@ void main() {
       t.textTheme.big.copyWith(fontStyle: FontStyle.italic),
     );
     expect(asked, plain);
-  }, tags: const ['goldens']);
+  });
 
   testWidgets('every style in the system face is the one weight', (
     tester,
@@ -90,7 +90,7 @@ void main() {
       t.textTheme.body.copyWith(fontWeight: FontWeight.w700),
     );
     expect(bold, isNot(plain));
-  }, tags: const ['goldens']);
+  });
 
   testWidgets('the reading face stays legible at phone sizes', (tester) async {
     final phone = t.atWidth(390).textTheme;

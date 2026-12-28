@@ -2120,7 +2120,7 @@ class ComicSnackBar extends StatelessWidget {
   }
 
   // The actions in one run, at the end of the room they are given.
-  static Widget _actionRun(List<Widget> actions) => Wrap(
+  static Widget _actionRun(List<Widget> actions) => RawWrap(
     alignment: WrapAlignment.end,
     // Centred across the run: the dismiss keeps a full finger's target around a face that density makes shorter; on
     // the run's top its face would stand 2 px under the action's at the comfortable and compact densities, as

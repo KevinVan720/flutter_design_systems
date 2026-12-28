@@ -1,8 +1,8 @@
-// The frame options' proofs, golden-free: the inlay bands lie at their
-// pitch inside their band, the corner mounts stand at every corner alike and
-// mirror right to left, the split rail breaks the inner string at each
-// side's middle, and each drops where it has no place (a card in a list, a
-// card inside another, a surface too small, the quiet presets).
+// The frame options' proofs: the inlay bands lie at their pitch inside their
+// band, the corner mounts stand at every corner alike and mirror right to left,
+// the split rail breaks the inner string at each side's middle, and each drops
+// where it has no place (a card in a list, a card inside another, a surface too
+// small, the quiet presets).
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -727,5 +729,37 @@ void main() {
         }
       }
     }
+  });
+
+  testWidgets('a back that closes something in it leaves the focus in it', (
+    tester,
+  ) async {
+    final opener = FocusNode(), inside = FocusNode();
+    addTearDown(opener.dispose);
+    addTearDown(inside.dispose);
+    Widget button(FocusNode node) => RawButton(
+      focusNode: node,
+      onPressed: () {},
+      builder: (context, states, _) => const Text('button'),
+    );
+    await tester.pumpWidget(harness(button(opener)));
+    opener.requestFocus();
+    await tester.pump();
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    final route = RawModalDialogRoute<void>(
+      builder: (context, dialog) => button(inside),
+    );
+    unawaited(navigator.push(route));
+    await tester.pumpAndSettle();
+    inside.requestFocus();
+    await tester.pump();
+    route.addLocalHistoryEntry(LocalHistoryEntry());
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(route.isCurrent, isTrue);
+    expect(inside.hasPrimaryFocus, isTrue);
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(opener.hasPrimaryFocus, isTrue);
   });
 }

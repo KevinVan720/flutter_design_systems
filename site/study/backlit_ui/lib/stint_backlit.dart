@@ -1,31 +1,32 @@
-import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:backlit_ui/backlit_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:stint_core/stint_core.dart';
-import 'package:stint_backlit/design/theme.dart';
+import 'package:stint_core/studio.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'design/theme.dart';
+
 part 'src/workspace.dart';
-part 'src/assistant.dart';
+part 'src/side.dart';
+part 'src/kit.dart';
+part 'src/pieces.dart';
+part 'src/marks.dart';
+part 'src/signs.dart';
+part 'src/files.dart';
 part 'src/today.dart';
-part 'src/tasks.dart';
 part 'src/projects.dart';
 part 'src/time.dart';
-part 'src/report.dart';
-part 'src/detail.dart';
-part 'src/viewer.dart';
-part 'src/settings.dart';
 
-/// Opens the standalone app and the documentation site's embed with the
-/// look's bundled face.
+/// Loads Backlit's typeface before a host app mounts its study.
 Future<Widget> openStintBacklit(StintLaunch launch) async {
   await backlitLoadFonts();
   return StintBacklit(launch: launch);
 }
 
+/// Stint in Backlit. A host app can load this library deferred and mount
+/// this widget.
 class StintBacklit extends StatefulWidget {
   const StintBacklit({
     super.key,
@@ -37,10 +38,10 @@ class StintBacklit extends StatefulWidget {
   final StintRepository? repository;
 
   @override
-  State<StintBacklit> createState() => _StintBacklitState();
+  State<StintBacklit> createState() => _AppState();
 }
 
-class _StintBacklitState extends State<StintBacklit> {
+class _AppState extends State<StintBacklit> {
   late final model = StintController(
     widget.repository ?? widget.launch.createRepository(),
     launch: widget.launch,
@@ -58,46 +59,51 @@ class _StintBacklitState extends State<StintBacklit> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: model.settings,
     builder: (context, _) {
-      final settings = model.settings;
-      return MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          // Stint writes its times on the 24-hour clock.
-          alwaysUse24HourFormat: true,
-          textScaler: settings.scale == null
-              ? MediaQuery.textScalerOf(context)
-              : TextScaler.linear(settings.scale!),
-        ),
-        child: BacklitApp(
-          theme: siteTheme(settings.preset, settings.accent, Brightness.light),
-          darkTheme: siteTheme(
-            settings.preset,
-            settings.accent,
-            Brightness.dark,
-          ),
-          brightness: switch (settings.appearance) {
-            Appearance.system => null,
-            Appearance.light => Brightness.light,
-            Appearance.dark => Brightness.dark,
-          },
-          title: 'Stint',
-          debugShowCheckedModeBanner: false,
-          locale: settings.language.locale,
-          supportedLocales: StintLanguage.locales,
-          home: _Workspace(key: workspace, model: model),
-          builder: (context, child) => StintTapTargets(
-            settings: settings,
-            child: RawCommandShortcut(
-              onOpen: () => workspace.currentState?.palette(),
-              child: CallbackShortcuts(
-                bindings: {
-                  for (final meta in [false, true])
-                    SingleActivator(
-                      LogicalKeyboardKey.keyS,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        workspace.currentState?.save(),
+      final prefs = model.settings;
+      final home = _Workspace(key: workspace, model: model);
+      return BacklitApp(
+        theme: siteTheme(prefs.preset, prefs.accent, Brightness.light),
+        darkTheme: siteTheme(prefs.preset, prefs.accent, Brightness.dark),
+        brightness: switch (prefs.appearance) {
+          Appearance.system => null,
+          Appearance.light => Brightness.light,
+          Appearance.dark => Brightness.dark,
+        },
+        debugShowCheckedModeBanner: false,
+        title: 'Stint',
+        locale: prefs.language.locale,
+        supportedLocales: StintLanguage.locales,
+        home: home,
+        builder: (context, child) => StintTapTargets(
+          settings: prefs,
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              // Stint writes its times on the 24-hour clock.
+              alwaysUse24HourFormat: true,
+              textScaler: prefs.scale == null
+                  ? MediaQuery.textScalerOf(context)
+                  : TextScaler.linear(prefs.scale!),
+            ),
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true]) ...{
+                  SingleActivator(
+                    LogicalKeyboardKey.keyK,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.openSearch(),
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.save(),
                 },
+              },
+              child: StudioScope(
+                crew: model.crew,
+                host: workspace,
                 child: child!,
               ),
             ),
@@ -107,23 +113,6 @@ class _StintBacklitState extends State<StintBacklit> {
     },
   );
 }
-
-bool _touch(BuildContext context) =>
-    RawTapTargets.of(context).inputOn() == RawInput.touch;
-
-// How tall a button and a field are.
-double _besideHeight(BuildContext context) {
-  final body = BacklitTheme.of(context).textTheme.body;
-  final line = body.fontSize! * body.height!;
-  return (_touch(context) ? 46 : 42) +
-      MediaQuery.textScalerOf(context).scale(line) -
-      line;
-}
-
-// A button in one row with a field is as tall as the field.
-BacklitStyle _besideField(BuildContext context) => BacklitStyle(
-  minimumSize: WidgetStatePropertyAll(Size(44, _besideHeight(context))),
-);
 
 class _Workspace extends StatefulWidget {
   const _Workspace({super.key, required this.model});

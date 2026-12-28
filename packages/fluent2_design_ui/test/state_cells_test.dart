@@ -488,60 +488,53 @@ Future<(Size, Uint8List)> _cell(
 
 void main() {
   for (final brightness in Brightness.values) {
-    testWidgets(
-      'every pressed, disabled and error face keeps idle\'s size '
-      'and shows the state (${brightness.name})',
-      (tester) async {
-        tester.view.devicePixelRatio = 1;
-        tester.view.physicalSize = const Size(600, 500);
-        addTearDown(tester.view.reset);
-        final faults = <String>[];
-        for (final part in _parts) {
-          final name = part.name;
-          final (idleSize, idle) = await _cell(
+    testWidgets('every pressed, disabled and error face keeps idle\'s size '
+        'and shows the state (${brightness.name})', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(600, 500);
+      addTearDown(tester.view.reset);
+      final faults = <String>[];
+      for (final part in _parts) {
+        final name = part.name;
+        final (idleSize, idle) = await _cell(
+          tester,
+          '$name idle',
+          brightness,
+          part.build(true, false),
+        );
+        Future<void> face(
+          String state,
+          Widget widget, {
+          bool press = false,
+        }) async {
+          final (size, pixels) = await _cell(
             tester,
-            '$name idle',
+            '$name $state',
             brightness,
-            part.build(true, false),
+            widget,
+            press: press,
           );
-          Future<void> face(
-            String state,
-            Widget widget, {
-            bool press = false,
-          }) async {
-            final (size, pixels) = await _cell(
-              tester,
-              '$name $state',
-              brightness,
-              widget,
-              press: press,
-            );
-            final grows = state == 'error';
-            if (grows
-                ? size.width != idleSize.width || size.height < idleSize.height
-                : size != idleSize) {
-              faults.add('$name $state is $size, idle $idleSize');
-            }
-            if (listEquals(pixels, idle)) faults.add('$name $state looks idle');
+          final grows = state == 'error';
+          if (grows
+              ? size.width != idleSize.width || size.height < idleSize.height
+              : size != idleSize) {
+            faults.add('$name $state is $size, idle $idleSize');
           }
-
-          if (part.press) {
-            await face('pressed', part.build(true, false), press: true);
-          }
-          if (part.disable) {
-            await face('disabled', part.build(false, false));
-          }
-          if (part.error) {
-            await face('error', part.build(true, true));
-          }
+          if (listEquals(pixels, idle)) faults.add('$name $state looks idle');
         }
-        expect(faults, isEmpty);
-        // Compares drawn pixels (the rasterizer's, as a golden's): run where
-        // the goldens run.
-      },
-      timeout: const Timeout(Duration(minutes: 8)),
-      tags: const ['goldens'],
-    );
+
+        if (part.press) {
+          await face('pressed', part.build(true, false), press: true);
+        }
+        if (part.disable) {
+          await face('disabled', part.build(false, false));
+        }
+        if (part.error) {
+          await face('error', part.build(true, true));
+        }
+      }
+      expect(faults, isEmpty);
+    }, timeout: const Timeout(Duration(minutes: 8)));
   }
 
   test('a part without a face says why', () {

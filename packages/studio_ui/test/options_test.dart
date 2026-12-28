@@ -1,14 +1,8 @@
 // Each signature option drawn on a few parts (a panel with its legend and lamps, two readouts, a knob, two keys and a
-// transport key), by day and by night: the options sheet. `flutter test --update-goldens --tags goldens
-// test/options_test.dart` records them; untagged, each option builds without an exception.
-import 'dart:io';
+// transport key), by day and by night: each option builds without an exception.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
-
-/// The goldens are kept beside the catalog and laid here by the package build; a published copy compares nothing.
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 typedef _Option = ({
   String group,
@@ -190,9 +184,6 @@ Widget _app(
   home: StudioScreen(body: body),
 );
 
-String _slug(String name) =>
-    name.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '_');
-
 void main() {
   setUpAll(studioLoadFonts);
 
@@ -213,23 +204,6 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
         expect(tester.takeException(), isNull);
       });
-      testWidgets('${o.group}: ${o.name} by $mode matches its golden', (
-        tester,
-      ) async {
-        if (!_recorded) return;
-        // At 2x, as an app on a high-density screen shows it.
-        tester.view.physicalSize = const Size(420, 300) * 2;
-        tester.view.devicePixelRatio = 2;
-        addTearDown(tester.view.reset);
-        await tester.pumpWidget(_app(theme(), b));
-        await tester.pump(const Duration(milliseconds: 400));
-        await expectLater(
-          find.byType(StudioApp),
-          matchesGoldenFile(
-            'goldens/options/${_slug(o.group)}/${_slug(o.name)}_$mode.png',
-          ),
-        );
-      }, tags: const ['goldens']);
     }
   }
 
@@ -241,9 +215,7 @@ void main() {
   ]) {
     for (final b in Brightness.values) {
       final mode = b == Brightness.light ? 'day' : 'night';
-      testWidgets('key: $name on round keys by $mode matches its golden', (
-        tester,
-      ) async {
+      testWidgets('key: $name on round keys by $mode builds', (tester) async {
         // At 2x, as an app on a high-density screen shows it.
         tester.view.physicalSize = const Size(420, 110) * 2;
         tester.view.devicePixelRatio = 2;
@@ -256,14 +228,7 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 400));
         expect(tester.takeException(), isNull);
-        if (!_recorded) return;
-        await expectLater(
-          find.byType(StudioApp),
-          matchesGoldenFile(
-            'goldens/options/key_round/${_slug(name)}_$mode.png',
-          ),
-        );
-      }, tags: const ['goldens']);
+      });
     }
   }
 

@@ -455,7 +455,9 @@ class _RailState extends State<PolariscopeNavigationRail> {
           onPressed: choose == null ? null : () => choose(i),
           selected: i == widget.selectedIndex,
           semanticSelected: i == widget.selectedIndex,
-          semanticLabel: widget.destinations[i].label,
+          semanticLabel:
+              widget.destinations[i].semanticLabel ??
+              widget.destinations[i].label,
           excludeSemantics: true,
           builder: (context, states, _) {
             _focus(i, focusedIn(states));
@@ -774,7 +776,10 @@ class _ScaffoldState extends State<PolariscopeScaffold> {
   Widget build(BuildContext context) {
     final places = [
       for (final d in widget.destinations)
-        RawNavigationDestination(label: d.label, icon: d.icon),
+        RawNavigationDestination(
+          label: d.semanticLabel ?? d.label,
+          icon: d.icon,
+        ),
     ];
     final pages = widget.branches;
     if (pages != null) {

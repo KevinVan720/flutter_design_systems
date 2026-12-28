@@ -11,6 +11,10 @@
 - An `ExpressiveTable` leaves out no cell that is a widget: a screen reader hears it under its column's name, a button in
   it can be reached, and on a narrow page all of them show. There only the first one did.
 - A screen reader hears a row of a narrow `ExpressiveTable` once. It heard it twice.
+- The words of `ExpressiveSlideToConfirm` and `ExpressiveHoldToConfirm` stand on the middle, as every button's do. They
+  stood a little above it.
+- A `ExpressiveTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone,
+  at once.
 
 ## 5.5.0
 

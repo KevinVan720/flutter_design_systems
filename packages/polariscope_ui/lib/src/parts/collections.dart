@@ -1027,10 +1027,8 @@ class PolariscopeCarousel extends StatelessWidget {
       layoutBuilder: (context, viewport, controls) => LayoutBuilder(
         builder: (context, box) {
           // The keys and dots below, as tall as their targets.
-          final controlsTall = math.max(
-            36.0,
-            RawTapTargets.of(context).sizeOn().height,
-          );
+          final target = RawTapTargets.of(context).sizeOn();
+          final controlsTall = math.max(36.0, target.height);
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1057,10 +1055,24 @@ class PolariscopeCarousel extends StatelessWidget {
                       icon: PolariscopeIcons.chevronStart,
                     ),
                     const Gap(12),
-                    PolariscopePageDots(
-                      pageCount: controls.count,
-                      page: controls.page,
-                      onPageChanged: controls.goToPage,
+                    // Where not every dot has room for a finger beside the two
+                    // keys, they only show the page.
+                    Flexible(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: PolariscopePageDots(
+                          pageCount: controls.count,
+                          page: controls.page,
+                          onPageChanged:
+                              controls.count * math.max(18.0, target.width) +
+                                      26 <=
+                                  box.maxWidth -
+                                      2 * math.max(36.0, target.width) -
+                                      24
+                              ? controls.goToPage
+                              : null,
+                        ),
+                      ),
                     ),
                     const Gap(12),
                     PolariscopeIconButtonSmall(

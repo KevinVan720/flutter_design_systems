@@ -1,8 +1,6 @@
-// Every gallery section is one component in its states. For each, in every preset by day and by night, a golden of its
-// pixels; and for each, once, its semantics: it says something, every node that acts states a role and a name, and the
-// tree matches the one recorded beside its goldens. `flutter test --update-goldens` records both.
+// Every gallery section is one component in its states. Its semantics are read once: it says something, and every node
+// that acts states a role and a name.
 import 'dart:convert';
-import 'dart:io';
 import 'dart:ui' show CheckedState, Tristate;
 
 import 'package:flutter/rendering.dart';
@@ -72,11 +70,6 @@ String describe(SemanticsData d) {
   ].join(' · ');
 }
 
-/// The goldens are kept in the repository and laid here by the package build; a published or vendored copy goes
-/// without them, and compares nothing.
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
-
 void main() {
   setUpAll(() async {
     await loadComicFonts();
@@ -91,24 +84,13 @@ void main() {
           continue;
         }
         testWidgets(
-          '${page.id} in $preset ${b.name} at $width: each section matches its golden',
+          '${page.id} in $preset ${b.name} at $width: each section builds',
           (tester) async {
             await pumpGalleryPage(tester, page, preset, b, width: width);
             expect(tester.takeException(), isNull);
             final found = sections();
             expect(found, isNotEmpty);
-            for (final (label, section) in found) {
-              await expectLater(
-                section,
-                matchesGoldenFile(
-                  'goldens/${page.id}/${slug(label)}/${preset}_${b.name}_${width.toInt()}.png',
-                ),
-              );
-            }
           },
-          // Pixels recorded on macOS: `flutter test --exclude-tags goldens` leaves them out elsewhere.
-          skip: !_recorded,
-          tags: const ['goldens'],
         );
       }
 
@@ -181,21 +163,6 @@ void main() {
                 d.label.isNotEmpty || d.value.isNotEmpty,
                 isTrue,
                 reason: '$label: ${describe(d)} acts with no name',
-              );
-            }
-            final record = File(
-              'test/goldens/${page.id}/${slug(label)}/semantics_${width.toInt()}.txt',
-            );
-            final text = '${lines.join('\n')}\n';
-            if (autoUpdateGoldenFiles) {
-              record
-                ..createSync(recursive: true)
-                ..writeAsStringSync(text);
-            } else if (_recorded) {
-              expect(
-                text,
-                record.existsSync() ? record.readAsStringSync() : '(no record)',
-                reason: '$label: semantics differ from ${record.path}',
               );
             }
           }

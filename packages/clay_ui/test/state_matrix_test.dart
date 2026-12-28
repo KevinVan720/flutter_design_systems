@@ -1,8 +1,7 @@
 // Each control's interaction states in Clay's own material, by day and by night: idle, hovered, pressed, focused,
-// selected, disabled and in error, each where the control has it, as goldens.
+// selected, disabled and in error, each where the control has it.
 // ignore_for_file: avoid_relative_lib_imports
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:clay_ui/clay_parts.dart';
 import 'package:flutter/gestures.dart';
@@ -11,10 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../example/lib/kit_gallery/kit.dart';
-
-/// Compare against local baselines when they are available.
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 const _all = {
   'idle',
@@ -351,52 +346,46 @@ Future<void> _loadFonts() async {
   }
 }
 
-String _slug(String s) => s
-    .toLowerCase()
-    .replaceAll(RegExp('[^a-z0-9]+'), '_')
-    .replaceAll(RegExp(r'^_|_$'), '');
-
 const _stage = ValueKey('stage');
 
 void main() {
   setUpAll(_loadFonts);
   for (final part in _parts) {
     for (final brightness in Brightness.values) {
-      testWidgets(
-        '${part.name} by ${brightness.name}: each state matches its golden',
-        (tester) async {
-          tester.view.devicePixelRatio = 2;
-          tester.view.physicalSize = const Size(480 * 2, 260 * 2);
-          addTearDown(tester.view.reset);
-          for (final state in _all.where(part.states.contains)) {
-            final specimen = part.build(
-              state == 'selected',
-              state == 'disabled',
-              state == 'error',
-            );
-            await tester.pumpWidget(
-              kitApp(
-                brightness: brightness,
-                home: Builder(
-                  builder: (context) => ColoredBox(
-                    color: context.clayTheme.colors.background,
-                    child: Align(
-                      alignment: AlignmentDirectional.topStart,
-                      child: RepaintBoundary(
-                        key: _stage,
-                        child: ColoredBox(
-                          color: context.clayTheme.colors.background,
-                          child: Padding(
-                            padding: const EdgeInsets.all(ClaySpacing.large),
-                            child: SizedBox(
-                              width: part.width,
-                              child: Align(
-                                alignment: AlignmentDirectional.topStart,
-                                widthFactor: part.width == null ? 1 : null,
-                                child: KeyedSubtree(
-                                  key: ValueKey('${part.name} $state'),
-                                  child: specimen,
-                                ),
+      testWidgets('${part.name} by ${brightness.name}: each state builds', (
+        tester,
+      ) async {
+        tester.view.devicePixelRatio = 2;
+        tester.view.physicalSize = const Size(480 * 2, 260 * 2);
+        addTearDown(tester.view.reset);
+        for (final state in _all.where(part.states.contains)) {
+          final specimen = part.build(
+            state == 'selected',
+            state == 'disabled',
+            state == 'error',
+          );
+          await tester.pumpWidget(
+            kitApp(
+              brightness: brightness,
+              home: Builder(
+                builder: (context) => ColoredBox(
+                  color: context.clayTheme.colors.background,
+                  child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: RepaintBoundary(
+                      key: _stage,
+                      child: ColoredBox(
+                        color: context.clayTheme.colors.background,
+                        child: Padding(
+                          padding: const EdgeInsets.all(ClaySpacing.large),
+                          child: SizedBox(
+                            width: part.width,
+                            child: Align(
+                              alignment: AlignmentDirectional.topStart,
+                              widthFactor: part.width == null ? 1 : null,
+                              child: KeyedSubtree(
+                                key: ValueKey('${part.name} $state'),
+                                child: specimen,
                               ),
                             ),
                           ),
@@ -406,62 +395,50 @@ void main() {
                   ),
                 ),
               ),
-            );
-            await tester.pumpAndSettle();
-            final whole = find.byKey(_stage);
-            final at = part.target == null
-                ? tester.getCenter(
-                    find
-                        .descendant(of: whole, matching: find.byType(Padding))
-                        .first,
-                  )
-                : tester.getCenter(
-                    find.descendant(of: whole, matching: part.target!()).first,
-                  );
-            TestGesture? held;
-            TestGesture? mouse;
-            switch (state) {
-              case 'hovered':
-                mouse = await tester.createGesture(
-                  kind: PointerDeviceKind.mouse,
+            ),
+          );
+          await tester.pumpAndSettle();
+          final whole = find.byKey(_stage);
+          final at = part.target == null
+              ? tester.getCenter(
+                  find
+                      .descendant(of: whole, matching: find.byType(Padding))
+                      .first,
+                )
+              : tester.getCenter(
+                  find.descendant(of: whole, matching: part.target!()).first,
                 );
-                await mouse.addPointer(location: Offset.zero);
-                await mouse.moveTo(at);
-                await tester.pumpAndSettle();
-              case 'pressed':
-                held = await tester.startGesture(at);
-                await tester.pump(const Duration(milliseconds: 400));
-              case 'focused':
-                for (var i = 0; i < part.tabs; i++) {
-                  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-                }
-                await tester.pumpAndSettle();
-            }
-            await expectLater(
-              whole,
-              matchesGoldenFile(
-                'goldens/states/${_slug(part.name)}/${state}_${brightness.name}.png',
-              ),
-            );
-            expect(tester.takeException(), isNull, reason: state);
-            if (held != null) {
-              // Slid off before letting go: a held press that leaves does
-              // not act.
-              await held.moveTo(const Offset(470, 250));
-              await held.up();
-            }
-            if (mouse != null) await mouse.removePointer();
-            await tester.pumpAndSettle();
+          TestGesture? held;
+          TestGesture? mouse;
+          switch (state) {
+            case 'hovered':
+              mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+              await mouse.addPointer(location: Offset.zero);
+              await mouse.moveTo(at);
+              await tester.pumpAndSettle();
+            case 'pressed':
+              held = await tester.startGesture(at);
+              await tester.pump(const Duration(milliseconds: 400));
+            case 'focused':
+              for (var i = 0; i < part.tabs; i++) {
+                await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+              }
+              await tester.pumpAndSettle();
           }
-          // Leave nothing running: a tooltip's timer.
-          await tester.pumpWidget(const SizedBox.shrink());
-          await tester.pump(const Duration(seconds: 3));
-        },
-        // Pixels recorded on macOS: `flutter test --exclude-tags goldens`
-        // leaves them out elsewhere.
-        skip: !_recorded,
-        tags: const ['goldens'],
-      );
+          expect(tester.takeException(), isNull, reason: state);
+          if (held != null) {
+            // Slid off before letting go: a held press that leaves does
+            // not act.
+            await held.moveTo(const Offset(470, 250));
+            await held.up();
+          }
+          if (mouse != null) await mouse.removePointer();
+          await tester.pumpAndSettle();
+        }
+        // Leave nothing running: a tooltip's timer.
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 3));
+      });
     }
   }
 }

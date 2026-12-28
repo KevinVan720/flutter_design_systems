@@ -2,11 +2,21 @@
 
 ### Fixed
 
+- A `PolariscopeCarousel` too narrow for a dot a slide no longer overflows: its dots then only show the page.
+- `PolariscopeDisclosure`: a `trailing` too long to stand beside the title goes under it. In a narrow row or with large text
+  it ran over the edge.
+- `PolariscopeDestination.semanticLabel`: what a screen reader says for a place whose icon has a badge.
+  The badge was not heard.
 - A screen reader hears a control's name once where its `PolariscopeTooltip` says the same. On the web it heard it
   twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- An empty `PolariscopeTagInput` shows its whole hint. It was cut after a few letters.
+- A `PolariscopeTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and
+  gone, at once.
+- A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
+  action.
 
 ## 5.4.0
 

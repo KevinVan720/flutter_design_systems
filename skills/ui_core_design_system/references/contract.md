@@ -437,8 +437,12 @@ route, holds the toasts: the queue (`maxVisible`), their time, the swipe away,
 the keys (F6, Escape) and what a screen reader hears. The design paints one
 toast in `toastBuilder` from `RawToastDetails` (`toast`, `animation`,
 `remaining`, `dismiss`, and `runAction`, null when the toast has no
-action). The presence animation may pass 1 on its spring: clamp it before
-an `Opacity`.
+action). A toast is as wide as its words and its action need, up to
+`constraints`' greatest width; a design whose toasts are a bar across the
+phone, or all of one width, says so with
+`BoxConstraints(minWidth: double.infinity)` or `BoxConstraints.tightFor`.
+The presence animation may pass 1 on its spring: clamp it before an
+`Opacity`.
 
 ```dart
 // The presence spring may pass 1; an opacity stays within 0 and 1.
@@ -455,7 +459,9 @@ it, follow it as it comes and goes, and stand where they did once it goes.
 A part standing on a kept part (its bottom on that one's top, the two
 overlapping across) joins the band, so a foot over a status line over a
 tab bar keeps the toasts above all three. A part floating with a gap,
-standing beside, or reaching both edges (a rail) keeps nothing clear. `RawAdaptiveShell` keeps its bar clear already. A part takes the
+standing beside, or reaching both edges (a rail) keeps nothing clear. A
+list beside its page takes `edge: RawKeepClearEdge.start`: the toasts then
+stand in the middle of the page, not of the window. `RawAdaptiveShell` keeps its bar clear already. A part takes the
 screen's safe inset itself; never pad the toaster by its height, which
 stays when the part goes.
 

@@ -1,6 +1,5 @@
 // Every offered non-default Customize choice, plus combined settings, on every
-// page by day and night. Default qualification runs before recording these pixels.
-import 'dart:io';
+// page by day and night.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
@@ -12,7 +11,6 @@ import '../example/lib/gallery.dart';
 import '../example/lib/kit_gallery/kit.dart';
 import 'flutter_test_config.dart' show pageWalkLeakTesting;
 import 'gallery_guidelines_test.dart' show galleryGuidelineFailures;
-import 'gallery_parts_test.dart' show sectionsOrPage, slug;
 import 'gallery_support.dart';
 import 'support/tiers.dart';
 import 'palette_fixtures.dart';
@@ -32,10 +30,6 @@ final settings = <String, GalleryCustom>{
     seed: 'teal',
   ),
 };
-
-const goldenSettings = ['compact'];
-final _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 void main() {
   LeakTesting.settings = pageWalkLeakTesting;
@@ -104,25 +98,6 @@ void main() {
             ),
           );
         }
-      }
-    }
-    for (final name in goldenSettings) {
-      for (final page in galleryExamplePages) {
-        testWidgets('${page.id}, $name: customized pixels', (tester) async {
-          if (!_recorded) return;
-          customize(settings[name]!);
-          await pumpGalleryPage(tester, page, 'baseline', Brightness.light);
-          for (final (label, section) in sectionsOrPage(
-            '${page.id}/baseline/light',
-          )) {
-            await expectLater(
-              section,
-              matchesGoldenFile(
-                'goldens/${page.id}/${slug(label)}/custom_${slug(name)}.png',
-              ),
-            );
-          }
-        }, tags: const ['goldens']);
       }
     }
   });

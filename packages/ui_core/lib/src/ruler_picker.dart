@@ -9,12 +9,14 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'chart_scale.dart' show RawLinearScale, RawScaleTick;
 import 'form_field.dart' show RawInputDecorator;
 import 'gauge.dart' show RawGauge;
 import 'haptics.dart';
+import 'internal/drags.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'value_handle.dart';
@@ -110,7 +112,34 @@ String _defaultFormat(double v, RawWidgetsLocalizations l) =>
 
 double _snap(double v, double min, double max, double step) {
   final steps = ((v - min) / step).round();
-  return (min + steps * step).clamp(min, max);
+  return min + steps.clamp(0, _lastStep(min, max, step)) * step;
+}
+
+// How many whole steps fit between [min] and [max]: the last value, as a
+// browser's range input has it (90 in steps of 30 up to 100).
+int _lastStep(double min, double max, double step) =>
+    ((max - min) / step + 1e-6).floor();
+
+// A key's or a screen reader's move from [value] to [to], on the last step on
+// the way.
+double _stepTowards(
+  double to,
+  double value,
+  double min,
+  double max,
+  double step,
+) {
+  if (to == value) return value;
+  final steps = (to - min) / step;
+  return to > value
+      ? math.max(
+          value,
+          _snap(min + (steps + 1e-6).floor() * step, min, max, step),
+        )
+      : math.min(
+          value,
+          _snap(min + (steps - 1e-6).ceil() * step, min, max, step),
+        );
 }
 
 /// A value picked on a scale of ticks that scrolls under a fixed indicator:
@@ -341,7 +370,8 @@ class _RawRulerPickerState extends State<RawRulerPicker>
       widget.step *
       widget.spacing;
 
-  double get _limit => _positionOf(widget.max);
+  double get _limit =>
+      _lastStep(widget.min, widget.max, widget.step) * widget.spacing;
 
   double _valueAt(double position) => _snap(
     widget.min + position / widget.spacing * widget.step,
@@ -359,11 +389,32 @@ class _RawRulerPickerState extends State<RawRulerPicker>
   @override
   void didUpdateWidget(RawRulerPicker oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_moving) return;
+    if (_moving && !_enabled) {
+      // Nothing moves it any more, a finger still on it neither.
+      _wheelSettle?.cancel();
+      _position.stop();
+      _moving = _dragging = false;
+    }
+    final scale = widget.spacing / widget.step;
+    final last = oldWidget.spacing / oldWidget.step;
+    if (_moving) {
+      if (scale != last) _position.value *= scale / last;
+      return;
+    }
+    if (scale != last || widget.min != oldWidget.min) {
+      // Another scale: the same value stands under the indicator.
+      _sent = widget.value;
+      _position.value = _positionOf(widget.value);
+      return;
+    }
+    _glide();
+  }
+
+  // To the app's value: a key's, or its own.
+  void _glide() {
     final target = _positionOf(widget.value);
     if ((target - _position.value).abs() < 1e-6) return;
     _sent = widget.value;
-    // A key's (or the app's) value: glide there.
     unawaited(_position.springTo(target, _spring, velocity: 0));
   }
 
@@ -409,10 +460,26 @@ class _RawRulerPickerState extends State<RawRulerPicker>
     final from = _position.value;
     final coast = FrictionSimulation(0.135, from, velocity).finalX;
     final target = _positionOf(_valueAt(coast.clamp(0.0, _limit)));
-    await _position.springTo(target, _spring, velocity: velocity);
-    if (!mounted) return;
+    const end = 10.0;
+    if ((target - from) * velocity > 0 &&
+        velocity.abs() > 5 * end &&
+        !RawMotionPolicy.of(context).reduceMotion) {
+      // Slower all the way until it stands on the step, as Flutter's wheel.
+      await _position.animateWith(
+        FrictionSimulation.through(from, target, velocity, velocity.sign * end),
+      );
+      if (!mounted) return;
+      _position.value = target;
+    } else {
+      await _position.springTo(target, _spring, velocity: velocity);
+      if (!mounted) return;
+    }
     _moving = false;
     widget.onChangeEnd?.call(_sent);
+    // Where the app did not take the value, back to its own.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_moving) _glide();
+    });
   }
 
   void _onDragStart(DragStartDetails _) {
@@ -432,15 +499,35 @@ class _RawRulerPickerState extends State<RawRulerPicker>
     unawaited(_settle(_sign * _along(details.velocity.pixelsPerSecond)));
   }
 
+  // Whether a wheel over it has a page to scroll.
+  bool get _pageScrolls {
+    final page = Scrollable.maybeOf(context, axis: Axis.vertical)?.position;
+    return page != null &&
+        page.hasContentDimensions &&
+        page.maxScrollExtent > page.minScrollExtent;
+  }
+
   void _onWheel(PointerSignalEvent event) {
     if (!_enabled || event is! PointerScrollEvent) return;
-    GestureBinding.instance.pointerSignalResolver.register(event, (event) {
-      final delta = (event as PointerScrollEvent).scrollDelta;
-      // A wheel's turn down (or a trackpad's swipe towards the reading
-      // start) raises the value, as it scrolls a list on.
-      final pixels = widget.axis == Axis.horizontal && delta.dx != 0
-          ? -_sign * delta.dx
-          : (widget.axis == Axis.vertical ? -delta.dy : delta.dy);
+    final delta = event.scrollDelta;
+    // A wheel's turn down (or a trackpad's swipe towards the reading start)
+    // raises the value, as it scrolls a list on.
+    final double pixels;
+    if (widget.axis == Axis.vertical) {
+      pixels = -delta.dy;
+    } else if (delta.dx.abs() > delta.dy.abs()) {
+      pixels = -_sign * delta.dx;
+    } else if (HardwareKeyboard.instance.isShiftPressed || !_pageScrolls) {
+      pixels = delta.dy;
+    } else {
+      // The page's, as over Flutter's horizontal lists.
+      return;
+    }
+    // At its end the turn is the page's too.
+    if ((_position.value + pixels).clamp(0.0, _limit) == _position.value) {
+      return;
+    }
+    GestureBinding.instance.pointerSignalResolver.register(event, (_) {
       _start();
       _moveBy(pixels);
       _wheelSettle?.cancel();
@@ -466,7 +553,7 @@ class _RawRulerPickerState extends State<RawRulerPicker>
         ((position - half - slot) / widget.spacing).floor(),
       );
       final last = math.min(
-        ((widget.max - widget.min) / widget.step).round(),
+        _lastStep(widget.min, widget.max, widget.step),
         ((position + half + slot) / widget.spacing).ceil(),
       );
       return Stack(
@@ -476,6 +563,8 @@ class _RawRulerPickerState extends State<RawRulerPicker>
             if ((i * widget.spacing - position, widget.min + i * widget.step)
                 case (final distance, final v))
               Positioned(
+                // A tick is itself wherever the scale stands.
+                key: ValueKey<int>(i),
                 left: horizontal
                     ? half + (rtl ? -distance : distance) - slot / 2
                     : 0,
@@ -523,7 +612,6 @@ class _RawRulerPickerState extends State<RawRulerPicker>
         child: ExcludeSemantics(child: child),
       ),
     );
-    final divisions = ((widget.max - widget.min) / widget.step).round();
     // The picker plays its own steps (a fling's and the wheel's too), so the
     // handle's are silenced; below it the app's table is back.
     final haptics = RawHaptics.of(context);
@@ -534,7 +622,14 @@ class _RawRulerPickerState extends State<RawRulerPicker>
         onChanged: widget.onChanged,
         min: widget.min,
         max: widget.max,
-        divisions: divisions,
+        step: widget.step,
+        clampValue: (to) => _stepTowards(
+          to,
+          widget.value.clamp(widget.min, widget.max),
+          widget.min,
+          widget.max,
+          widget.step,
+        ),
         pageStep: widget.step * widget.majorEvery,
         axis: widget.axis,
         dragging: _dragging,
@@ -829,7 +924,12 @@ class RawDialPicker extends StatefulWidget {
 
 class _RawDialPickerState extends State<RawDialPicker> {
   bool _dragging = false;
+  // A tap was given up: over, unless a drag goes on from it.
+  bool _tapGone = false;
   late double _sent = widget.value;
+  // How far round from the arc's start the pointer is, the way the arc runs:
+  // less than nothing before the start, more than the arc past its end.
+  double? _along;
 
   bool get _enabled => widget.onChanged != null;
 
@@ -845,23 +945,27 @@ class _RawDialPickerState extends State<RawDialPicker> {
   // The value the pointer at [local] points at, in a box of [size].
   double _valueAt(Offset local, Size size) {
     final (start, sweep) = _arc();
-    final angle = math.atan2(
-      local.dy - size.height / 2,
-      local.dx - size.width / 2,
-    );
-    // How far round from the start, the way the arc runs, 0 to a turn.
+    final spoke = local - size.center(Offset.zero);
     const turn = 2 * math.pi;
-    final along = ((angle - start) * sweep.sign) % turn;
+    final at = ((spoke.direction - start) * sweep.sign) % turn;
     final reach = sweep.abs();
-    final double fraction;
-    if (along <= reach) {
-      fraction = along / reach;
-    } else {
+    final last = _along;
+    double along;
+    if (last == null ||
+        reach >= turn ||
+        spoke.distance < size.shortestSide / 8) {
       // Past the arc: the nearer end.
-      fraction = (along - reach) < (turn - along) ? 1 : 0;
+      along = at <= reach || at - reach < turn - at ? at : at - turn;
+    } else {
+      // On from where it was. An end holds it until it turns back: through the
+      // gap it does not get to the other one.
+      along = last + (at - last + math.pi) % turn - math.pi;
+      if (along > turn + reach) along -= turn;
+      if (along < -turn) along += turn;
     }
+    _along = along;
     return _snap(
-      widget.min + fraction * (widget.max - widget.min),
+      widget.min + (along / reach).clamp(0, 1) * (widget.max - widget.min),
       widget.min,
       widget.max,
       widget.step,
@@ -877,16 +981,66 @@ class _RawDialPickerState extends State<RawDialPicker> {
     widget.onChanged?.call(v);
   }
 
+  // A press, or a drag that starts without one or goes on from it.
+  void _hold(Offset local) {
+    _tapGone = false;
+    if (!_dragging) {
+      _along = null;
+      widget.onChangeStart?.call(widget.value.clamp(widget.min, widget.max));
+      setState(() => _dragging = true);
+    }
+    _point(local);
+  }
+
   void _letGo() {
+    _tapGone = false;
     if (!_dragging) return;
     setState(() => _dragging = false);
     widget.onChangeEnd?.call(_sent);
   }
 
+  void _tapCancelled() {
+    _tapGone = true;
+    scheduleMicrotask(() {
+      if (mounted && _tapGone) _letGo();
+    });
+  }
+
   @override
   void didUpdateWidget(RawDialPicker oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Nobody holds what is disabled, a finger still on it neither.
+    if (!_enabled) _dragging = false;
     if (!_dragging) _sent = widget.value;
+  }
+
+  // A press points where it is, as on a slider. A drag round the ring is the
+  // dial's; any other is the page's, where it scrolls.
+  Map<Type, GestureRecognizerFactory> _gestures(BuildContext context) {
+    final settings = MediaQuery.maybeGestureSettingsOf(context);
+    return {
+      TapGestureRecognizer:
+          GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+            () => TapGestureRecognizer(debugOwner: this),
+            (tap) => tap
+              ..onTapDown = ((details) => _hold(details.localPosition))
+              ..onTapUp = ((_) => _letGo())
+              ..onTapCancel = _tapCancelled
+              ..gestureSettings = settings,
+          ),
+      RingPanRecognizer:
+          GestureRecognizerFactoryWithHandlers<RingPanRecognizer>(
+            () => RingPanRecognizer(debugOwner: this),
+            (drag) => drag
+              ..onDown = ((_) => drag.size =
+                  (this.context.findRenderObject()! as RenderBox).size)
+              ..onStart = ((details) => _hold(details.localPosition))
+              ..onUpdate = ((details) => _point(details.localPosition))
+              ..onEnd = ((_) => _letGo())
+              ..onCancel = _letGo
+              ..gestureSettings = settings,
+          ),
+    };
   }
 
   @override
@@ -919,7 +1073,9 @@ class _RawDialPickerState extends State<RawDialPicker> {
         onChanged: widget.onChanged,
         min: widget.min,
         max: widget.max,
-        divisions: ((widget.max - widget.min) / widget.step).round(),
+        step: widget.step,
+        clampValue: (to) =>
+            _stepTowards(to, value, widget.min, widget.max, widget.step),
         pageStep: widget.pageStep,
         dragging: _dragging,
         onChangeStart: widget.onChangeStart,
@@ -931,21 +1087,10 @@ class _RawDialPickerState extends State<RawDialPicker> {
         minimumSize: Size.zero,
         builder: (context, states) => RawHapticsScope(
           haptics: haptics,
-          child: GestureDetector(
+          child: RawGestureDetector(
             behavior: HitTestBehavior.opaque,
             excludeFromSemantics: true,
-            onPanDown: _enabled
-                ? (details) {
-                    widget.onChangeStart?.call(value);
-                    setState(() => _dragging = true);
-                    _point(details.localPosition);
-                  }
-                : null,
-            onPanUpdate: _enabled
-                ? (details) => _point(details.localPosition)
-                : null,
-            onPanEnd: _enabled ? (_) => _letGo() : null,
-            onPanCancel: _enabled ? _letGo : null,
+            gestures: _enabled ? _gestures(context) : const {},
             child: ExcludeSemantics(
               child: widget.builder(
                 context,

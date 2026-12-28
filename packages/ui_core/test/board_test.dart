@@ -44,49 +44,57 @@ void main() {
     double cardHeight = 40,
     bool reader = false,
     Size? step,
+    bool shown = true,
   }) => harness(
     textDirection: direction,
     reduceMotion: still,
-    Align(
-      alignment: Alignment.topLeft,
-      child: SizedBox.fromSize(
-        size: size,
-        child: StatefulBuilder(
-          builder: (context, setState) => RawBoard<String>(
-            columnWidth: 200,
-            columnSpacing: 10,
-            itemSpacing: 10,
-            moveStep: step,
-            columns: [
-              for (final MapEntry(:key, :value) in lists.entries)
-                RawBoardColumn(id: key, label: key, items: [...value]),
-            ],
-            labelOf: (item) => item,
-            canMove: canMove,
-            onActivate: onActivate,
-            onMove: moves_
-                ? (move) {
-                    moves.add(move);
-                    if (makes) setState(() => make(move));
-                  }
-                : null,
-            slotBuilder: (context) => const SizedBox(key: ValueKey('slot')),
-            columnBuilder: (context, column, cards) {
-              columns[column.column.id] = column;
-              return Column(
-                children: [
-                  SizedBox(height: 20, child: Text('[${column.column.label}]')),
-                  Expanded(child: cards),
-                ],
-              );
-            },
-            itemBuilder: (context, item, details) {
-              built.add(item);
-              if (!details.isDragged || details.lift.value == 0) {
-                cards[item] = details;
-              }
-              return SizedBox(height: cardHeight, child: Text(item));
-            },
+    Visibility(
+      visible: shown,
+      maintainState: true,
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox.fromSize(
+          size: size,
+          child: StatefulBuilder(
+            builder: (context, setState) => RawBoard<String>(
+              columnWidth: 200,
+              columnSpacing: 10,
+              itemSpacing: 10,
+              moveStep: step,
+              columns: [
+                for (final MapEntry(:key, :value) in lists.entries)
+                  RawBoardColumn(id: key, label: key, items: [...value]),
+              ],
+              labelOf: (item) => item,
+              canMove: canMove,
+              onActivate: onActivate,
+              onMove: moves_
+                  ? (move) {
+                      moves.add(move);
+                      if (makes) setState(() => make(move));
+                    }
+                  : null,
+              slotBuilder: (context) => const SizedBox(key: ValueKey('slot')),
+              columnBuilder: (context, column, cards) {
+                columns[column.column.id] = column;
+                return Column(
+                  children: [
+                    SizedBox(
+                      height: 20,
+                      child: Text('[${column.column.label}]'),
+                    ),
+                    Expanded(child: cards),
+                  ],
+                );
+              },
+              itemBuilder: (context, item, details) {
+                built.add(item);
+                if (!details.isDragged || details.lift.value == 0) {
+                  cards[item] = details;
+                }
+                return SizedBox(height: cardHeight, child: Text(item));
+              },
+            ),
           ),
         ),
       ),
@@ -845,5 +853,28 @@ void main() {
     expect(lists['done'], ['b']);
     expect(said, ['done, 1 of 1']);
     semantics.dispose();
+  });
+
+  testWidgets('hidden while a card is held or lands, it leaves none over the '
+      'app', (tester) async {
+    for (final lands in [false, true]) {
+      await tester.pumpWidget(board());
+      final gesture = await drag(tester, 'a', const Offset(220, 30));
+      if (lands) {
+        await gesture.up();
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      // The one in hand is a copy over the app.
+      final cards = find.text('a', skipOffstage: false);
+      expect(cards, findsNWidgets(2));
+      await tester.pumpWidget(board(shown: false));
+      await tester.pumpAndSettle();
+      expect(cards, findsOne, reason: 'lands: $lands');
+      if (!lands) await gesture.up();
+      await tester.pumpWidget(board());
+      await tester.pumpAndSettle();
+      expect(find.text('a'), findsOne);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 }

@@ -10,6 +10,8 @@
   fetched a font for them.
 - In dark mode an empty radio, and in the chisel appearance an empty `RetroDesktopCheckbox`, has a clear edge. On a page
   it could hardly be told from what it stood on.
+- The heads and the rows of a `RetroDesktopDataTable` without boxes are 40 high under a finger, as those with boxes
+  are. They were 36 and 38.
 
 ## 5.7.0
 

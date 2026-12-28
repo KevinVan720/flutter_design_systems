@@ -1150,7 +1150,9 @@ class _Toast extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (t.actionLabel != null && details.runAction != null)
+                        if (t.actionLabel != null &&
+                            details.runAction != null) ...[
+                          const SizedBox(width: SketchSpacing.small),
                           SketchButton.text(
                             onPressed: details.runAction!,
                             style: RawStyle(
@@ -1158,6 +1160,7 @@ class _Toast extends StatelessWidget {
                             ),
                             child: Text(t.actionLabel!),
                           ),
+                        ],
                         SketchIconButton(
                           icon: sketchGlyph(
                             context,

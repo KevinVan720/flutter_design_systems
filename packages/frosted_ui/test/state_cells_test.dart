@@ -773,7 +773,6 @@ void main() {
         expect(faults, isEmpty, reason: faults.join('\n'));
       },
       timeout: const Timeout(Duration(minutes: 8)),
-      tags: const ['goldens'],
     );
   }
 
@@ -817,6 +816,5 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.macOS),
     timeout: const Timeout(Duration(minutes: 8)),
-    tags: const ['goldens'],
   );
 }

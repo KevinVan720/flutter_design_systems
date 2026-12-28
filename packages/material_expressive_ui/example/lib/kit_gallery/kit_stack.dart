@@ -45,9 +45,9 @@ class KitStack extends StatefulWidget {
 }
 
 class _KitStackState extends State<KitStack> with WidgetsBindingObserver {
-  // A live page opens on its root alone: in the example app a tab that
-  // opened under a raised sheet hid the page it named behind a scrim. The
-  // static sheets (goldens, screenshots) keep every initial page raised.
+  // A live page opens on its root alone: in the example app a tab that opened
+  // under a raised sheet hid the page it named behind a scrim. The static
+  // sheets (screenshots) keep every initial page raised.
   late List<String> _locations =
       context.getInheritedWidgetOfExactType<KitLiveViewport>() != null
       ? <String>[widget.initial.first]

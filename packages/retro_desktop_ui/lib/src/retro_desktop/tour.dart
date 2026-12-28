@@ -129,6 +129,8 @@ class RetroDesktopTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      // There at once, and gone, as a menu is.
+      motion: RawMotion.none,
       barrierBuilder: (context, hole, radius) => RawTourBarrier(
         hole: hole,
         radius: radius,

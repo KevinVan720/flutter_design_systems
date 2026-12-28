@@ -2,12 +2,18 @@
 
 ### Fixed
 
+- A tab whose `TextSpan.semanticsLabel` says more than its words (“Tasks 2”, heard “Tasks, 2 wait for you”) no longer
+  widens every tab of a `ClayTabBar`, and stands on the other tabs' line.
 - A screen reader hears a control's name once where its `ClayTooltip` says the same. On the web it heard it twice.
 - A `ClayTooltip` round a `ClayIconButton` shows. The button's own name came up in its place.
 - Escape closes a menu at once while the mouse is on its button. The button's tooltip, unseen, took the first Escape.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- A `ClayTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
+  once.
+- A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
+  action.
 
 ## 5.6.0
 

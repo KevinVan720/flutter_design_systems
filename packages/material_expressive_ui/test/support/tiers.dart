@@ -1,6 +1,6 @@
 /// The everyday suite samples pages, widths, presets, settings and languages.
-/// Run it with `flutter test --exclude-tags goldens,sweep`. The remaining
-/// combinations run with `flutter test --tags sweep`.
+/// Run it with `flutter test --exclude-tags sweep`. The remaining combinations
+/// run with `flutter test --tags sweep`.
 library;
 
 /// The tag for cases covered by the exhaustive suite.

@@ -155,7 +155,7 @@ void main() {
             // ignore: avoid_print — the measured edges go to the test log, passes included.
             print('EDGE $preset ${b.name} $on: ${measured.join(', ')}');
             expect(weak, isEmpty);
-          }, tags: ['goldens']);
+          });
         }
       }
     }

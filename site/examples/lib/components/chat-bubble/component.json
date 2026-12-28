@@ -4,7 +4,16 @@
   "title": "Chat bubble",
   "previewHeight": 490,
   "phonePreviewHeight": 510,
+  "examplePreviewHeights": {
+    "compare-answers": { "previewHeight": 300, "phonePreviewHeight": 340 },
+    "civic/compare-answers": { "previewHeight": 360, "phonePreviewHeight": 380 },
+    "clay/compare-answers": { "previewHeight": 330, "phonePreviewHeight": 360 },
+    "comic/compare-answers": { "previewHeight": 375, "phonePreviewHeight": 400 },
+    "sketch/compare-answers": { "previewHeight": 320 },
+    "terminal/compare-answers": { "previewHeight": 360, "phonePreviewHeight": 390 }
+  },
   "examples": {
-    "read-conversation": "Read a conversation"
+    "read-conversation": "Read a conversation",
+    "compare-answers": "Compare answers"
   }
 }

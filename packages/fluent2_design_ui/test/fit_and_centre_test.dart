@@ -332,9 +332,7 @@ void main() {
       }
     });
     expect(faults, isEmpty, reason: faults.join('\n'));
-    // Read from drawn pixels (the rasterizer's, as a golden's), as (b) and
-    // (c) are: run where the goldens run.
-  }, tags: const ['goldens']);
+  });
 
   // (b) ----------------------------------------------------------------------
 
@@ -428,7 +426,7 @@ void main() {
         }
       });
       expect(faults, isEmpty, reason: faults.join('\n'));
-    }, tags: const ['goldens']);
+    });
   }
 
   // (c) ----------------------------------------------------------------------
@@ -547,6 +545,6 @@ void main() {
         }
       });
       expect(faults, isEmpty, reason: faults.join('\n'));
-    }, tags: const ['goldens']);
+    });
   }
 }
