@@ -1,4 +1,11 @@
-## 5.8.1
+## 5.9.0
+
+### Added
+
+- `namedRanges` on `NeumorphicDateRangePicker` and `showNeumorphicDateRangePicker`: ranges to choose by their names,
+  "Last 7 days" or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days
+  chosen is marked. They stand beside the calendar, and on a phone in a row over it.
+- `currentDate` on `showNeumorphicDateRangePicker`.
 
 ### Fixed
 
