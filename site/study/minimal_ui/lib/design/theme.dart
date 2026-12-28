@@ -1,4 +1,5 @@
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:stint_core/stint_core.dart' show shownDensity;
 
 import 'palettes.dart' as colors;
 import 'presets/minimal_presets.dart' as recipes;
@@ -46,6 +47,25 @@ MinimalThemeData siteTheme(
       ? recipes.minimalPresetPalette(palette!, brightness)
       : colors.minimalPaletteTheme(palette!, brightness);
   return p == null ? base : p.style(base);
+}
+
+/// [siteTheme] with the density of the platform in force ([shownDensity]).
+MinimalThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) {
+  final theme = siteTheme(style, palette, brightness);
+  return theme.copyWith(
+    density: shownDensity(
+      context,
+      theme.density,
+      compact: MinimalDensity.compact,
+      standard: MinimalDensity.standard,
+      fixed: style == 'console',
+    ),
+  );
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

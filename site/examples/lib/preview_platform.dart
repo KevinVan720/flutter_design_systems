@@ -36,23 +36,6 @@ bool _isPhone(TargetPlatform platform) => switch (platform) {
   TargetPlatform.linux => false,
 };
 
-/// The density of a look's theme on the platform in force. Such a theme takes
-/// its density, [own], from the reader's device, [compact] on a computer and
-/// [standard] on a phone, unless its style sets one. [fixed] says that the
-/// style does where that can't be seen: it sets one of these two.
-T previewDensity<T>(
-  BuildContext context,
-  T own, {
-  required T compact,
-  required T standard,
-  bool fixed = false,
-}) {
-  T on(TargetPlatform platform) => _isPhone(platform) ? standard : compact;
-  return fixed || own != on(defaultTargetPlatform)
-      ? own
-      : on(RawPlatformScope.of(context));
-}
-
 /// Puts [platform] in force for the app below, whatever device the reader
 /// sits at: its theme, its pages and what opens over them. A change keeps the
 /// app's state.

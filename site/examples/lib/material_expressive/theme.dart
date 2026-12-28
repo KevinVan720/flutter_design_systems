@@ -1,8 +1,6 @@
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:stint_core/stint_core.dart' show shownDensity;
 import 'package:stint_material_expressive/design/theme.dart';
-
-import '../preview_platform.dart';
-
 export 'package:material_expressive_ui/material_expressive_ui.dart'
     show expressiveLoadFonts;
 
@@ -18,7 +16,7 @@ Widget wrapLook(
     builder: (context) {
       final own = siteTheme(preset, palette, brightness);
       final theme = own.copyWith(
-        density: previewDensity(
+        density: shownDensity(
           context,
           own.density,
           compact: ExpressiveDensity.compact,

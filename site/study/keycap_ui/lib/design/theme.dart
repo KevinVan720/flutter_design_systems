@@ -1,4 +1,5 @@
 import 'package:keycap_ui/keycap_ui.dart';
+import 'package:stint_core/stint_core.dart' show shownDensity;
 import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart' as colors;
@@ -26,6 +27,24 @@ KeycapThemeData siteTheme(
       .firstWhere((entry) => entry.id == palette)
       .theme(brightness);
   return p == null ? base : p.style(base.colors, brightness);
+}
+
+/// [siteTheme] with the density of the platform in force ([shownDensity]).
+KeycapThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) {
+  final theme = siteTheme(style, palette, brightness);
+  return theme.copyWith(
+    density: shownDensity(
+      context,
+      theme.density,
+      compact: KeycapDensity.compact,
+      standard: KeycapDensity.standard,
+    ),
+  );
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

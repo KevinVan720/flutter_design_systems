@@ -1,4 +1,5 @@
 import 'package:carbon_ui/carbon_ui.dart';
+import 'package:stint_core/stint_core.dart' show shownDensity;
 import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart' as colors;
@@ -33,6 +34,24 @@ CarbonThemeData siteTheme(
   final accent = colors.carbonAccents.where((a) => a.id == palette);
   return CarbonThemeData(
     colors: accent.isEmpty ? base : accent.first.colors(base),
+  );
+}
+
+/// [siteTheme] with the density of the platform in force ([shownDensity]).
+CarbonThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) {
+  final theme = siteTheme(style, palette, brightness);
+  return theme.copyWith(
+    density: shownDensity(
+      context,
+      theme.density,
+      compact: CarbonDensity.compact,
+      standard: CarbonDensity.standard,
+    ),
   );
 }
 

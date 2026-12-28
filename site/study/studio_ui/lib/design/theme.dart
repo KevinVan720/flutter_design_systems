@@ -1,3 +1,4 @@
+import 'package:stint_core/stint_core.dart' show shownDensity;
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -36,6 +37,25 @@ StudioThemeData siteTheme(
     _ => StudioThemeData.anodised(brightness),
   };
   return p == null ? base : p.style(base);
+}
+
+/// [siteTheme] with the density of the platform in force ([shownDensity]).
+StudioThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) {
+  final theme = siteTheme(style, palette, brightness);
+  return theme.copyWith(
+    density: shownDensity(
+      context,
+      theme.density,
+      compact: StudioDensity.compact,
+      standard: StudioDensity.standard,
+      fixed: style == 'broadcast-desk',
+    ),
+  );
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

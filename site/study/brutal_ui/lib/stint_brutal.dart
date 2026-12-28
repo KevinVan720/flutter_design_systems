@@ -63,7 +63,12 @@ class _AppState extends State<StintBrutal> {
       final prefs = model.settings;
       Widget home(BuildContext _) => _Workspace(key: workspace, model: model);
       BrutalThemeData themed(Brightness brightness) {
-        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
+        final theme = siteThemeOn(
+          context,
+          prefs.preset,
+          prefs.accent,
+          brightness,
+        );
         return prefs.compact
             ? theme.copyWith(density: BrutalDensity.compact)
             : theme;

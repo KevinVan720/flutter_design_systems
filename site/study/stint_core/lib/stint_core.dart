@@ -27,6 +27,7 @@ export 'src/repository.dart';
 export 'src/row.dart';
 export 'src/set_out.dart';
 export 'src/shortcuts.dart';
+export 'src/shown_density.dart';
 export 'src/side_avatar.dart';
 export 'src/side_name.dart';
 export 'src/steps.dart';

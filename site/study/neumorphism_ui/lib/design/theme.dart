@@ -1,4 +1,5 @@
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:stint_core/stint_core.dart' show shownDensity;
 
 import 'palettes.dart' as colors;
 import 'presets/neumorphic_presets.dart' as recipes;
@@ -25,6 +26,25 @@ NeumorphicThemeData siteTheme(
   }
   final base = colors.neumorphicPaletteTheme(palette!, brightness);
   return p == null ? base : p.style(base.colors);
+}
+
+/// [siteTheme] with the density of the platform in force ([shownDensity]).
+NeumorphicThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) {
+  final theme = siteTheme(style, palette, brightness);
+  return theme.copyWith(
+    density: shownDensity(
+      context,
+      theme.density,
+      compact: NeumorphicDensity.compact,
+      standard: NeumorphicDensity.standard,
+      fixed: style == 'console',
+    ),
+  );
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

@@ -1,8 +1,5 @@
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:stint_neumorphism/design/theme.dart';
-
-import '../preview_platform.dart';
-
 export 'package:neumorphism_ui/neumorphism_ui.dart' show neumorphicLoadFonts;
 
 Widget wrapLook(
@@ -15,16 +12,7 @@ Widget wrapLook(
 ) {
   return Builder(
     builder: (context) {
-      final own = siteTheme(preset, palette, brightness);
-      final theme = own.copyWith(
-        density: previewDensity(
-          context,
-          own.density,
-          compact: NeumorphicDensity.compact,
-          standard: NeumorphicDensity.standard,
-          fixed: preset == 'console',
-        ),
-      );
+      final theme = siteThemeOn(context, preset, palette, brightness);
       return NeumorphicApp(
         theme: theme,
         darkTheme: theme,

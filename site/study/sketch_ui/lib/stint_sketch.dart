@@ -65,7 +65,12 @@ class _StintSketchState extends State<StintSketch> {
     builder: (context, _) {
       final settings = model.settings;
       SketchThemeData themed(Brightness brightness) {
-        final theme = siteTheme(settings.preset, settings.accent, brightness);
+        final theme = siteThemeOn(
+          context,
+          settings.preset,
+          settings.accent,
+          brightness,
+        );
         return settings.compact
             ? theme.copyWith(density: RawDensity.compact)
             : theme;

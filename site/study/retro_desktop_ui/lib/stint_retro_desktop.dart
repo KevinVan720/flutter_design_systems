@@ -72,7 +72,12 @@ class _AppState extends State<StintRetroDesktop> {
         builder: (_) => _Workspace(key: workspace, model: model),
       );
       RetroDesktopThemeData themed(Brightness brightness) {
-        final look = siteTheme(prefs.preset, prefs.accent, brightness);
+        final look = siteThemeOn(
+          context,
+          prefs.preset,
+          prefs.accent,
+          brightness,
+        );
         // A field is as wide as its window.
         final theme = look.copyWith(
           textFieldTheme: RawStyle.layered([

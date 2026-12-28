@@ -1,8 +1,5 @@
 import 'package:carbon_ui/carbon_ui.dart';
 import 'package:stint_carbon/design/theme.dart';
-
-import '../preview_platform.dart';
-
 export 'package:carbon_ui/carbon_ui.dart' show carbonLoadFonts;
 
 Widget wrapLook(
@@ -15,15 +12,7 @@ Widget wrapLook(
 ) {
   return Builder(
     builder: (context) {
-      final own = siteTheme(preset, palette, brightness);
-      final theme = own.copyWith(
-        density: previewDensity(
-          context,
-          own.density,
-          compact: CarbonDensity.compact,
-          standard: CarbonDensity.standard,
-        ),
-      );
+      final theme = siteThemeOn(context, preset, palette, brightness);
       return CarbonApp(
         theme: theme,
         darkTheme: theme,

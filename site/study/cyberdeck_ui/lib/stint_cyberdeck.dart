@@ -76,7 +76,7 @@ class _StintCyberdeckState extends State<StintCyberdeck> {
     builder: (context, _) {
       final prefs = model.settings;
       CyberdeckThemeData themed(Brightness brightness) =>
-          siteTheme(prefs.preset, prefs.accent, brightness);
+          siteThemeOn(context, prefs.preset, prefs.accent, brightness);
       return CyberdeckApp(
         theme: themed(Brightness.light),
         darkTheme: themed(Brightness.dark),

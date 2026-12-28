@@ -1,8 +1,5 @@
 import 'package:sketch_ui/sketch_ui.dart';
 import 'package:stint_sketch/design/theme.dart';
-
-import '../preview_platform.dart';
-
 export 'package:sketch_ui/sketch_ui.dart' show sketchLoadFonts;
 
 Widget wrapLook(
@@ -15,15 +12,7 @@ Widget wrapLook(
 ) {
   return Builder(
     builder: (context) {
-      final own = siteTheme(preset, palette, brightness);
-      final theme = own.copyWith(
-        density: previewDensity(
-          context,
-          own.density,
-          compact: SketchDensity.compact,
-          standard: SketchDensity.standard,
-        ),
-      );
+      final theme = siteThemeOn(context, preset, palette, brightness);
       return SketchApp(
         theme: theme,
         darkTheme: theme,

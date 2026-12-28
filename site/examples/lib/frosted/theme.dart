@@ -1,8 +1,6 @@
 import 'package:frosted_ui/frosted_ui.dart';
+import 'package:stint_core/stint_core.dart' show shownDensity;
 import 'package:stint_frosted/design/theme.dart';
-
-import '../preview_platform.dart';
-
 export 'package:frosted_ui/frosted_ui.dart' show frostedLoadFonts;
 
 Widget wrapLook(
@@ -17,7 +15,7 @@ Widget wrapLook(
     builder: (context) {
       final own = siteTheme(preset, palette, brightness);
       final theme = own.copyWith(
-        density: previewDensity(
+        density: shownDensity(
           context,
           own.density,
           compact: FrostedDensity.compact,

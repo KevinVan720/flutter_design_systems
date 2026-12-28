@@ -62,7 +62,7 @@ class _AppState extends State<StintCarbon> {
     builder: (context, _) {
       final prefs = model.settings;
       CarbonThemeData themed(Brightness brightness) =>
-          siteTheme(prefs.preset, prefs.accent, brightness);
+          siteThemeOn(context, prefs.preset, prefs.accent, brightness);
       return CarbonApp(
         theme: themed(Brightness.light),
         darkTheme: themed(Brightness.dark),

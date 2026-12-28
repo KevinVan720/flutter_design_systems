@@ -64,7 +64,12 @@ class _AppState extends State<StintGloss> {
       final prefs = model.settings;
       Widget home() => _Workspace(key: workspace, model: model);
       GlossThemeData themed(Brightness brightness) {
-        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
+        final theme = siteThemeOn(
+          context,
+          prefs.preset,
+          prefs.accent,
+          brightness,
+        );
         return _sized(
           prefs.compact ? theme.copyWith(density: RawDensity.compact) : theme,
         );

@@ -1,4 +1,5 @@
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:stint_core/stint_core.dart' show shownDensity;
 
 import 'palettes.dart' as colors;
 import 'presets/porcelain.dart' as recipes;
@@ -26,6 +27,24 @@ GlossThemeData siteTheme(
       .firstWhere((entry) => entry.id == palette)
       .theme(brightness);
   return p == null ? base : p(brightness).copyWith(colors: base.colors);
+}
+
+/// [siteTheme] with the density of the platform in force ([shownDensity]).
+GlossThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) {
+  final theme = siteTheme(style, palette, brightness);
+  return theme.copyWith(
+    density: shownDensity(
+      context,
+      theme.density,
+      compact: GlossDensity.compact,
+      standard: GlossDensity.standard,
+    ),
+  );
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

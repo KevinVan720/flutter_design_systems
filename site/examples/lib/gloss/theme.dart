@@ -15,15 +15,7 @@ Widget wrapLook(
 ) {
   return Builder(
     builder: (context) {
-      final own = siteTheme(preset, palette, brightness);
-      final theme = own.copyWith(
-        density: previewDensity(
-          context,
-          own.density,
-          compact: GlossDensity.compact,
-          standard: GlossDensity.standard,
-        ),
-      );
+      final theme = siteThemeOn(context, preset, palette, brightness);
       return GlossApp(
         theme: theme,
         darkTheme: theme,

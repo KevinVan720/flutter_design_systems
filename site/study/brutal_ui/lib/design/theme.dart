@@ -1,4 +1,5 @@
 import 'package:brutal_ui/brutal_ui.dart';
+import 'package:stint_core/stint_core.dart' show shownDensity;
 import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart' as colors;
@@ -56,6 +57,25 @@ BrutalThemeData siteTheme(
       .firstWhere((entry) => entry.id == palette)
       .theme(brightness);
   return p == null ? base : p.style(base.colors);
+}
+
+/// [siteTheme] with the density of the platform in force ([shownDensity]).
+BrutalThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) {
+  final theme = siteTheme(style, palette, brightness);
+  return theme.copyWith(
+    density: shownDensity(
+      context,
+      theme.density,
+      compact: BrutalDensity.compact,
+      standard: BrutalDensity.standard,
+      fixed: style == 'ledger',
+    ),
+  );
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

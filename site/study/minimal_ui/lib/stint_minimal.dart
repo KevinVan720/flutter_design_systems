@@ -63,7 +63,12 @@ class _AppState extends State<StintMinimal> {
       final prefs = model.settings;
       Widget home() => _Workspace(key: workspace, model: model);
       MinimalThemeData themed(Brightness brightness) {
-        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
+        final theme = siteThemeOn(
+          context,
+          prefs.preset,
+          prefs.accent,
+          brightness,
+        );
         if (prefs.compact) {
           return theme.copyWith(density: MinimalDensity.compact);
         }

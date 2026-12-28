@@ -1,8 +1,6 @@
 import 'package:ledger_ui/ledger_ui.dart';
+import 'package:stint_core/stint_core.dart' show shownDensity;
 import 'package:stint_ledger/design/theme.dart';
-
-import '../preview_platform.dart';
-
 export 'package:ledger_ui/ledger_ui.dart' show ledgerLoadFonts;
 
 Widget wrapLook(
@@ -21,7 +19,7 @@ Widget wrapLook(
           (preset ?? 'default') == 'default' &&
           (palette ?? 'preset') == 'preset';
       final theme = own.copyWith(
-        density: previewDensity(
+        density: shownDensity(
           context,
           own.density,
           compact: LedgerDensity.compact,

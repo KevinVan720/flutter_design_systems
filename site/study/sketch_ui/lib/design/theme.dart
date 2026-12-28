@@ -1,4 +1,5 @@
 import 'package:sketch_ui/sketch_ui.dart';
+import 'package:stint_core/stint_core.dart' show shownDensity;
 import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart' as colors;
@@ -55,6 +56,24 @@ SketchThemeData siteTheme(
             .firstWhere((entry) => entry.named.id == palette)
             .dayTheme;
   return p == null ? base : p.style(base.colors);
+}
+
+/// [siteTheme] with the density of the platform in force ([shownDensity]).
+SketchThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) {
+  final theme = siteTheme(style, palette, brightness);
+  return theme.copyWith(
+    density: shownDensity(
+      context,
+      theme.density,
+      compact: SketchDensity.compact,
+      standard: SketchDensity.standard,
+    ),
+  );
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the
