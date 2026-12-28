@@ -161,7 +161,10 @@ class _NetHead extends StatelessWidget {
           ),
         ),
         ExcludeSemantics(
-          child: Text(w.number(crew.atWork.length), style: type.caption),
+          child: Text(
+            w.number(crew.atWork.length),
+            style: context.kit.text(context).small,
+          ),
         ),
       ],
     );

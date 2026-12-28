@@ -202,7 +202,17 @@ class _Section extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      CyberdeckSectionHeader(title: Text(title), trailing: end),
+      CyberdeckSectionHeader(
+        title: Text(title),
+        // As large at the end of every list.
+        trailing: switch (end) {
+          final end? => DefaultTextStyle.merge(
+            style: context.kit.text(context).small,
+            child: end,
+          ),
+          _ => null,
+        },
+      ),
       child,
     ],
   );

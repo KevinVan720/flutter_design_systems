@@ -647,10 +647,7 @@ class _SettingRow extends StatelessWidget {
           ? Border(bottom: BorderSide(color: context.colors.rule))
           : null,
     ),
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
-      child: line,
-    ),
+    child: line,
   );
 }
 

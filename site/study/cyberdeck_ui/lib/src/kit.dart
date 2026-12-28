@@ -315,7 +315,13 @@ class _CyberKit extends StudioKit {
           for (final line in lines)
             switch (line) {
               Builder() || CyberdeckListTile() => line,
-              SettingLine() => _SettingRow(line),
+              SettingLine(:final name, :final control) => _SettingRow(
+                CyberdeckListTile(
+                  title: Text(name),
+                  trailing: control,
+                  showRule: false,
+                ),
+              ),
               _ => _Line(child: line),
             },
         ]),
@@ -804,7 +810,11 @@ class _CyberKit extends StudioKit {
             ? const EdgeInsets.symmetric(vertical: 4)
             : null,
       );
-      return ground == null ? CyberdeckDataFrame(children: [row]) : row;
+      return switch (ground) {
+        null => CyberdeckDataFrame(children: [row]),
+        _Ground.group => _SettingRow(row),
+        _ => row,
+      };
     },
   );
 
