@@ -1,3 +1,10 @@
+## 5.10.1
+
+### Fixed
+
+- A screen reader hears the number of a `FrostedNumberField` once, on the field that has its name. It heard it twice.
+  One with a `unit` says the number with it, as before.
+
 ## 5.10.0
 
 ### Added
