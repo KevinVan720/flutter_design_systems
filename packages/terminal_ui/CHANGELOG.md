@@ -1,7 +1,17 @@
-## 5.7.1
+## 5.8.0
+
+### Added
+
+- `namedRanges` on `TermCalendar` and `TermDateRangePicker`: ranges to choose by their names, "Last 7 days" or "This
+  month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is marked. They
+  stand beside the calendar, and on a phone in a row over it.
+- `TermChip.focusNode`.
 
 ### Fixed
 
+- The band behind a range of days is one piece in each week. On many phones a fine seam showed between two days.
+- Months side by side share one pair of arrows, back over the first and on over the last. Each had its own, the second
+  always dead.
 - A screen reader hears a control's name once where its `TermTooltip` says the same. On the web it heard it twice.
 
 ## 5.7.0
