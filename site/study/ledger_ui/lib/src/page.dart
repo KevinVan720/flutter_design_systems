@@ -459,7 +459,9 @@ class _Acts extends StatelessWidget {
       spacing: LedgerSpacing.s8,
       children: acts,
     );
-    if (acts.isEmpty || acts.last is LedgerButton) return row;
+    // A sign has its slot round it.
+    final sign = acts.lastOrNull is _IconAct || acts.lastOrNull is LedgerBadge;
+    if (!sign) return row;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Transform.translate(offset: Offset(rtl ? -10 : 10, 0), child: row);
   }
