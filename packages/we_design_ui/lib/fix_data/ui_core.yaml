@@ -84,7 +84,7 @@ transforms:
   - title: "Rename RawStyle's colour slots"
     date: 2026-12-05
     element:
-      uris: ['we_design_ui.dart', 'src/theme/style.dart']
+      uris: ['src/theme/style.dart', 'we_design_ui.dart']
       constructor: ''
       inClass: 'RawStyle'
     changes:
@@ -103,7 +103,7 @@ transforms:
   - title: "Rename RawStyle's colour slots"
     date: 2026-12-05
     element:
-      uris: ['we_design_ui.dart', 'src/theme/style.dart']
+      uris: ['src/theme/style.dart', 'we_design_ui.dart']
       constructor: ''
       inClass: 'WeStyle'
     changes:
@@ -122,7 +122,7 @@ transforms:
   - title: "Rename RawStyle.from's colours"
     date: 2026-12-05
     element:
-      uris: ['we_design_ui.dart', 'src/theme/style.dart']
+      uris: ['src/theme/style.dart', 'we_design_ui.dart']
       constructor: 'from'
       inClass: 'RawStyle'
     changes:
@@ -144,7 +144,7 @@ transforms:
   - title: "Rename RawStyle.from's colours"
     date: 2026-12-05
     element:
-      uris: ['we_design_ui.dart', 'src/theme/style.dart']
+      uris: ['src/theme/style.dart', 'we_design_ui.dart']
       constructor: 'from'
       inClass: 'WeStyle'
     changes:
@@ -166,7 +166,7 @@ transforms:
   - title: "Rename RawStyle.copyWith's colour slots"
     date: 2026-12-05
     element:
-      uris: ['we_design_ui.dart', 'src/theme/style.dart']
+      uris: ['src/theme/style.dart', 'we_design_ui.dart']
       method: 'copyWith'
       inClass: 'RawStyle'
     changes:
@@ -185,7 +185,7 @@ transforms:
   - title: "Rename RawStyle.copyWith's colour slots"
     date: 2026-12-05
     element:
-      uris: ['we_design_ui.dart', 'src/theme/style.dart']
+      uris: ['src/theme/style.dart', 'we_design_ui.dart']
       method: 'copyWith'
       inClass: 'WeStyle'
     changes:
@@ -204,7 +204,7 @@ transforms:
   - title: "Rename to 'backgroundColor'"
     date: 2026-12-05
     element:
-      uris: ['we_design_ui.dart', 'src/theme/style.dart']
+      uris: ['src/theme/style.dart', 'we_design_ui.dart']
       getter: 'fill'
       inClass: 'RawStyle'
     changes:
@@ -213,7 +213,7 @@ transforms:
   - title: "Rename to 'backgroundColor'"
     date: 2026-12-05
     element:
-      uris: ['we_design_ui.dart', 'src/theme/style.dart']
+      uris: ['src/theme/style.dart', 'we_design_ui.dart']
       getter: 'fill'
       inClass: 'WeStyle'
     changes:
@@ -231,7 +231,7 @@ transforms:
   - title: "Rename to 'foregroundColor'"
     date: 2026-12-05
     element:
-      uris: ['we_design_ui.dart', 'src/theme/style.dart']
+      uris: ['src/theme/style.dart', 'we_design_ui.dart']
       getter: 'foreground'
       inClass: 'RawStyle'
     changes:
@@ -240,7 +240,7 @@ transforms:
   - title: "Rename to 'foregroundColor'"
     date: 2026-12-05
     element:
-      uris: ['we_design_ui.dart', 'src/theme/style.dart']
+      uris: ['src/theme/style.dart', 'we_design_ui.dart']
       getter: 'foreground'
       inClass: 'WeStyle'
     changes:
@@ -258,7 +258,7 @@ transforms:
   - title: "Rename to 'sideColor'"
     date: 2026-12-05
     element:
-      uris: ['we_design_ui.dart', 'src/theme/style.dart']
+      uris: ['src/theme/style.dart', 'we_design_ui.dart']
       getter: 'edge'
       inClass: 'RawStyle'
     changes:
@@ -267,7 +267,7 @@ transforms:
   - title: "Rename to 'sideColor'"
     date: 2026-12-05
     element:
-      uris: ['we_design_ui.dart', 'src/theme/style.dart']
+      uris: ['src/theme/style.dart', 'we_design_ui.dart']
       getter: 'edge'
       inClass: 'WeStyle'
     changes:
@@ -285,7 +285,7 @@ transforms:
   - title: "Rename to 'overlayColor'"
     date: 2026-12-05
     element:
-      uris: ['we_design_ui.dart', 'src/theme/style.dart']
+      uris: ['src/theme/style.dart', 'we_design_ui.dart']
       getter: 'overlay'
       inClass: 'RawStyle'
     changes:
@@ -294,7 +294,7 @@ transforms:
   - title: "Rename to 'overlayColor'"
     date: 2026-12-05
     element:
-      uris: ['we_design_ui.dart', 'src/theme/style.dart']
+      uris: ['src/theme/style.dart', 'we_design_ui.dart']
       getter: 'overlay'
       inClass: 'WeStyle'
     changes:
