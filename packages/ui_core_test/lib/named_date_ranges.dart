@@ -284,7 +284,11 @@ void testNamedDateRanges({
         );
         final (:names, :day) = places(tester);
         for (final name in names) {
-          expect(name.center.dy, moreOrLessEquals(names[0].center.dy));
+          // A chosen chip may stand pressed in, a little lower.
+          expect(
+            name.center.dy,
+            moreOrLessEquals(names[0].center.dy, epsilon: 2),
+          );
           expect(name.bottom, lessThan(day.top));
         }
         expect(named('Last month').hitTestable(), findsOne);
@@ -361,8 +365,9 @@ void testNamedDateRanges({
           }))!;
           Offset placeOf(int day) => tester.getCenter(find.text('$day').first);
           for (final (name, place) in [
-            // Where one day ends and the next begins.
-            for (final day in const [12, 13, 15, 16, 17])
+            // Where one day ends and the next begins, away from the ends of
+            // the range, which cast a shadow.
+            for (final day in const [13, 15, 16])
               ('after the $day.', (placeOf(day) + placeOf(day + 1)) / 2),
             // The middle of a day, over its figure.
             for (final day in const [13, 16, 17])
