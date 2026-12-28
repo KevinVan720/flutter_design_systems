@@ -1,6 +1,5 @@
-// Two months side by side each turn from their outer side only: the weeks
-// under them stand level whether a month shows a key or none, and a screen
-// reader meets no key that isn't shown.
+// Two months side by side turn from their outer keys: the weeks under them
+// stand level, and a key that leads nowhere stays, heard as disabled.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hologram_ui/hologram_ui.dart';
 
@@ -37,14 +36,15 @@ void main() {
       final days = find.text('Mo');
       expect(days, findsNWidgets(2));
       expect(tester.getTopLeft(days.first).dy, tester.getTopLeft(days.last).dy);
-      expect(
-        find.bySemanticsLabel('Previous month'),
-        month == DateTime(2026, 9) ? findsNothing : findsOneWidget,
-      );
-      expect(
-        find.bySemanticsLabel('Next month'),
-        month == DateTime(2027) ? findsNothing : findsOneWidget,
-      );
+      for (final (key, leads) in [
+        ('Previous month', month != DateTime(2026, 9)),
+        ('Next month', month != DateTime(2027)),
+      ]) {
+        expect(
+          tester.getSemantics(find.bySemanticsLabel(key)),
+          isSemantics(isButton: true, hasEnabledState: true, isEnabled: leads),
+        );
+      }
       handle.dispose();
     });
   }
