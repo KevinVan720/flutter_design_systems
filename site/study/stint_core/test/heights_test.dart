@@ -20,7 +20,105 @@ List<String> _faults(List<DrawnKey> keys) => [
   ...heightFaults(DrawnPage(const [], keys, const [], const [])),
 ];
 
+/// A choice in a place 40 high, its words in one line; [ring] is how high the
+/// ring round it is drawn.
+class RowField extends StatelessWidget {
+  const RowField(this.label, {this.ring, super.key});
+
+  final String label;
+  final double? ring;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    onTap: () {},
+    label: label,
+    excludeSemantics: true,
+    child: SizedBox(
+      height: 40,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (ring case final height?)
+            Positioned(
+              left: 0,
+              right: 0,
+              height: height,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(width: 2, color: const Color(0xFF0000FF)),
+                ),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 16,
+                height: 20 / 16,
+                color: Color(0xFF000000),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+Future<List<String>> _drawnFaults(
+  WidgetTester tester,
+  List<Widget> rows,
+) async {
+  // A pixel of the picture is one of the page.
+  tester.view
+    ..devicePixelRatio = 1
+    ..physicalSize = const Size(400, 300);
+  addTearDown(tester.view.reset);
+  final heard = tester.ensureSemantics();
+  await tester.pumpWidget(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: ColoredBox(
+        color: const Color(0xFFFFFFFF),
+        child: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: rows),
+        ),
+      ),
+    ),
+  );
+  final faults = [...heightFaults(await DrawnPage.of(tester))];
+  heard.dispose();
+  return faults;
+}
+
 void main() {
+  testWidgets('a ring that ends where the next row begins is no face of that '
+      'row', (tester) async {
+    // From the ring's edge to the end of the next row's letters is 24 or 25
+    // pixels, as the system draws them.
+    expect(
+      await _drawnFaults(tester, const [
+        RowField('Open studio', ring: 40),
+        RowField('Fieldwork'),
+      ]),
+      isEmpty,
+    );
+  });
+
+  testWidgets('two faces of two heights are told as drawn', (tester) async {
+    expect(
+      await _drawnFaults(tester, const [
+        RowField('Open studio', ring: 40),
+        SizedBox(height: 8),
+        RowField('Fieldwork', ring: 32),
+      ]),
+      ['kind: RowField is 32 ("Fieldwork") and 40 ("Open studio") high'],
+    );
+  });
+
   test('a pale edge that the picture shows one pixel farther is no height of '
       'its own', () {
     expect(

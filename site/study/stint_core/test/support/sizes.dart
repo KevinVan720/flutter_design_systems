@@ -272,7 +272,8 @@ class DrawnPage {
       if (key || box.height <= 64 && searches) {
         final own = names.firstOrNull;
         var face = picture.faceOf(box, sign: own == null && !searches);
-        // Its own letters are no face, and neither is its sign.
+        // Its own letters are no face, and neither is its sign. A face ends under
+        // the words, too: an edge over them alone is that of the row before.
         if (face case final drawn?) {
           final alone = own == null
               ? drawn.$2 - drawn.$1 <= 22 ||
@@ -282,7 +283,7 @@ class DrawnPage {
                           drawn.$1 >= sign.top - 1 &&
                           drawn.$2 <= sign.bottom + 1,
                     )
-              : drawn.$1 > own.box.top - 2;
+              : drawn.$1 > own.box.top - 2 || drawn.$2 < own.box.bottom + 2;
           if (alone || covered) face = null;
           if (soft && face != null) face = (box.top, box.bottom);
         }
