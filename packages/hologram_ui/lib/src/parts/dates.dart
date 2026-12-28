@@ -12,8 +12,11 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'light_paint.dart';
+import 'named_ranges.dart';
 import 'menu.dart' show HologramPanel;
 import 'text_field.dart' show HologramField;
+
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 /// A time of day: an hour, a minute, a second.
 ///
@@ -99,6 +102,7 @@ class HologramCalendar extends StatefulWidget {
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
+       namedRanges = const [],
        onRangeChanged = null,
        months = 1,
        _range = false;
@@ -113,6 +117,7 @@ class HologramCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.months = 1,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   }) : selectedDate = null,
@@ -146,6 +151,11 @@ class HologramCalendar extends StatefulWidget {
   /// How many months show side by side.
   final int months;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Whether it takes focus when it first appears.
   final bool autofocus;
 
@@ -167,6 +177,11 @@ class HologramCalendar extends StatefulWidget {
       ..add(DiagnosticsProperty<DateTime>('selectedDate', selectedDate))
       ..add(
         DiagnosticsProperty<HologramDateRange>('selectedRange', selectedRange),
+      )
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
       )
       ..add(FlagProperty('range', value: _range, ifTrue: 'range'));
   }
@@ -231,14 +246,27 @@ class _HologramCalendarState extends State<HologramCalendar> {
   }
 
   @override
-  Widget build(BuildContext context) => _CalendarView(
-    controller: _controller,
-    range: widget._range,
-    months: widget.months,
-    autofocus: widget.autofocus,
-    onChanged: _changed,
-    style: widget.style,
-  );
+  Widget build(BuildContext context) {
+    final months = widget.months;
+    final calendar = _CalendarView(
+      controller: _controller,
+      range: widget._range,
+      months: months,
+      autofocus: widget.autofocus,
+      onChanged: _changed,
+      style: widget.style,
+    );
+    return widget.namedRanges.isEmpty
+        ? calendar
+        : HologramNamedRanges(
+            controller: _controller,
+            ranges: widget.namedRanges,
+            months: months,
+            width: months * 7 * _cell(context) + (months - 1) * _monthGap,
+            onChanged: (range) => _changed(range.end!),
+            calendar: calendar,
+          );
+  }
 }
 
 // The calendar's face over [controller]: a [HologramCalendar]'s and a
@@ -275,7 +303,10 @@ class _CalendarView extends StatelessWidget {
     final layers = [style, theme.calendarStyle];
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: months * cell * 7 + (months - 1) * _monthGap,
+        // On a phone as wide as the page.
+        maxWidth: MediaQuery.sizeOf(context).width < 480
+            ? double.infinity
+            : months * cell * 7 + (months - 1) * _monthGap,
       ),
       child: RawCalendarDatePicker(
         controller: controller,
@@ -442,7 +473,20 @@ class _Day extends StatelessWidget {
     // into one band.
     final night = theme.isDark;
     Widget band() => HologramLightPaint(
-      painter: (canvas, rect, pen) {
+      painter: (canvas, day, pen) {
+        // Its sides on whole pixels, so that a week's band is one piece.
+        canvas
+          ..save()
+          ..clipRect(
+            Rect.fromLTRB(day.left, day.top - 1, day.right, day.bottom + 1),
+            doAntiAlias: false,
+          );
+        final rect = Rect.fromLTRB(
+          day.left - 1,
+          day.top,
+          day.right + 1,
+          day.bottom,
+        );
         pen.plane(
           canvas,
           Path()..addRect(rect),
@@ -463,6 +507,7 @@ class _Day extends StatelessWidget {
             cap: StrokeCap.butt,
           );
         }
+        canvas.restore();
       },
     );
     Widget piece({required bool start}) => PositionedDirectional(
@@ -511,14 +556,19 @@ class _Day extends StatelessWidget {
 // Where a picker's window opens: under its field, at its start, or over the
 // field when only that side holds the whole window. Where neither does, it
 // takes the roomier side and its calendar scrolls.
-RawPopoverPlacement _placement(BuildContext context, {int months = 1}) =>
-    RawPopoverPlacement(
-      gap: 6,
-      margin: 8,
-      fit: RawPopoverFit.whole,
-      matchAnchorWidth: false,
-      maxWidth: months * 7 * _cell(context) + (months - 1) * _monthGap + 32,
-    );
+// [beside] is the room of what stands beside the months.
+RawPopoverPlacement _placement(
+  BuildContext context, {
+  int months = 1,
+  double beside = 0,
+}) => RawPopoverPlacement(
+  gap: 6,
+  margin: 8,
+  fit: RawPopoverFit.whole,
+  matchAnchorWidth: false,
+  maxWidth:
+      months * 7 * _cell(context) + (months - 1) * _monthGap + 32 + beside,
+);
 
 // A picker window's content: [body] (the calendar, and the time) scrolling
 // where the window is held short, and [keys] (Clear, or Cancel and OK) under
@@ -863,6 +913,7 @@ class HologramDateRangePicker extends StatefulWidget {
     this.errorText,
     this.required = false,
     this.currentDate,
+    this.namedRanges = const [],
     this.clearable = false,
     this.focusNode,
     this.style,
@@ -900,6 +951,11 @@ class HologramDateRangePicker extends StatefulWidget {
   /// Today; null: the clock's.
   final DateTime? currentDate;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Whether a Clear key stands under the calendar while a span is chosen.
   final bool clearable;
 
@@ -920,7 +976,13 @@ class HologramDateRangePicker extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<HologramDateRange>('value', value));
+    properties
+      ..add(DiagnosticsProperty<HologramDateRange>('value', value))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      );
   }
 }
 
@@ -940,10 +1002,11 @@ class _HologramDateRangePickerState extends State<HologramDateRangePicker> {
     final words = RawWidgetsLocalizations.of(context);
     final change = widget.onChanged;
     final span = widget.value;
+    final beside = widget.namedRanges.isEmpty ? 0.0 : HologramNamedRanges.room;
     // Two months side by side when the view holds them and their window.
     final wide =
         MediaQuery.sizeOf(context).width >=
-        2 * 7 * _cell(context) + _monthGap + 48;
+        2 * 7 * _cell(context) + _monthGap + 48 + beside;
     final months = wide ? 2 : 1;
     return HologramField(
       labelText: widget.labelText,
@@ -955,7 +1018,7 @@ class _HologramDateRangePickerState extends State<HologramDateRangePicker> {
       child: RawPopover(
         motion: theme.motion.materialize,
         semanticLabel: widget.labelText,
-        placement: _placement(context, months: months),
+        placement: _placement(context, months: months, beside: beside),
         anchorBuilder: (context, anchor) => _PickerWell(
           focusNode: _focus,
           onPressed: change == null ? null : anchor.toggle,
@@ -988,6 +1051,7 @@ class _HologramDateRangePickerState extends State<HologramDateRangePicker> {
               selectedRange: span,
               currentDate: widget.currentDate,
               months: months,
+              namedRanges: widget.namedRanges,
               autofocus: true,
               style: widget.calendarStyle,
               onRangeChanged: (range) {
