@@ -705,18 +705,16 @@ class _TermTextFieldState extends State<TermTextField> {
                 child: line,
               );
             }
-            if (widget.prefixText == null &&
-                widget.suffixText == null &&
-                widget.suffix == null) {
-              return field;
-            }
-            // With add-ons the frame is one control: a tap on an add-on puts
-            // the caret in the words, and the frame is focused while anything
-            // in it is.
+            // The frame is one control: a tap on an add-on puts the caret in
+            // the words, and the frame is focused while anything in it is. It
+            // is one without add-ons too: a clear button that comes with the
+            // first letter then leaves the words where they stand.
             return RawInputGroup(
               focusNode: _focus,
               enabled: enabled,
               isError: hasError,
+              // The field's own, over the whole frame.
+              mouseCursor: MouseCursor.defer,
               builder: (context, states, child) => child,
               child: field,
             );

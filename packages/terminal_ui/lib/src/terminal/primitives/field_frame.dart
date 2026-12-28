@@ -361,16 +361,12 @@ class _TermFieldFrameState extends State<TermFieldFrame> {
             ),
           ),
         );
-        // An app's size or target: what a tap reaches keeps the floor.
-        final reach =
-            ownStyle != null &&
-                (termSizes(ownStyle) || ownStyle.tapTargetSize != null)
-            ? TermTapTarget(
-                alignment: AlignmentDirectional.topStart,
-                size: ownStyle.tapTargetSize,
-                child: frame,
-              )
-            : frame;
+        final reach = _reaching(
+          context,
+          ownStyle,
+          AlignmentDirectional.topStart,
+          frame,
+        );
         // From the start, under a parent that sets the width too; a note
         // longer than the frame's foot under it. One shape with the note or
         // without, as with the note in the foot: the input in it stays where
@@ -398,6 +394,59 @@ class _TermFieldFrameState extends State<TermFieldFrame> {
       },
     );
   }
+}
+
+// [face] in its tap target. An app's size or target ([own]): what a tap reaches
+// keeps the floor. Without one the target is the face itself, still round it: a
+// change of style then leaves the field on its node, with a screen reader's text
+// on the web.
+Widget _reaching(
+  BuildContext context,
+  RawStyleOf? own,
+  AlignmentGeometry alignment,
+  Widget face,
+) {
+  var least = Size.zero;
+  if (own != null && (termSizes(own) || own.tapTargetSize != null)) {
+    final floor = termMinTapTargetSize(context);
+    final asked = own.tapTargetSize ?? floor;
+    least = Size(
+      math.max(floor.width, asked.width),
+      math.max(floor.height, asked.height),
+    );
+  }
+  return _FieldTarget(minSize: least, alignment: alignment, child: face);
+}
+
+// A tap target that makes no node: the field has its own, and a button at its
+// end one beside it.
+class _FieldTarget extends RawTapTargetPadding {
+  const _FieldTarget({
+    required Size super.minSize,
+    required super.alignment,
+    required super.child,
+  });
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderFieldTarget(
+    minSize!,
+    alignment: alignment,
+    textDirection: Directionality.maybeOf(context),
+    devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+  );
+}
+
+class _RenderFieldTarget extends RenderTapTargetPadding {
+  _RenderFieldTarget(
+    super.minSize, {
+    super.alignment,
+    super.textDirection,
+    super.devicePixelRatio,
+  });
+
+  // Without super's, which merges all in the target into one node.
+  @override
+  void describeSemanticsConfiguration(SemanticsConfiguration config) {}
 }
 
 // The input's place in the frame, kept as a label or a note comes and goes
@@ -721,16 +770,12 @@ class TermFieldLine extends StatelessWidget {
           ),
         );
         final faced = control?.call(brackets) ?? brackets(active, edge);
-        // An app's size or target: what a tap reaches keeps the floor.
-        final box =
-            ownStyle != null &&
-                (termSizes(ownStyle) || ownStyle.tapTargetSize != null)
-            ? TermTapTarget(
-                alignment: AlignmentDirectional.centerStart,
-                size: ownStyle.tapTargetSize,
-                child: faced,
-              )
-            : faced;
+        final box = _reaching(
+          context,
+          ownStyle,
+          AlignmentDirectional.centerStart,
+          faced,
+        );
 
         final hasError = parts.hasError || this.error != null && parts.isError;
         final noteStyle = hasError

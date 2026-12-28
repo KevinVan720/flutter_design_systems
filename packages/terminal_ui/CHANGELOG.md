@@ -1,3 +1,11 @@
+## 5.8.1
+
+### Fixed
+
+- On the web with a screen reader on, a `TermTextField` whose `suffix` comes and goes, such as a clear button, keeps
+  what is typed. Each letter was lost.
+- With a screen reader on, a field that has the focus keeps its text there too when the theme changes its style.
+
 ## 5.8.0
 
 ### Added
