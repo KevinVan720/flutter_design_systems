@@ -1,3 +1,10 @@
+## 5.7.1
+
+### Fixed
+
+- A `ClayScreen` that comes back as far down as it was left, on the page of a tab for example, fades under its bar from
+  the first frame. The fade came one frame late.
+
 ## 5.7.0
 
 ### Added
