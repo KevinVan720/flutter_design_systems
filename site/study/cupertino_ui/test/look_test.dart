@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_cupertino/stint_cupertino.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 import 'fonts.dart';
 
@@ -17,6 +18,7 @@ void main() {
         StintCupertino(launch: launch, repository: repository),
     loadFonts: loadSystemFont,
   );
+  checkEnds(studio);
 
   Finder large(String title) => find
       .byWidgetPredicate(

@@ -149,7 +149,7 @@ class _Upload extends StatelessWidget {
                   ),
                   Text(
                     hint,
-                    style: context.type(14).copyWith(color: context.quiet),
+                    style: context.type(15).copyWith(color: context.quiet),
                   ),
                 ],
               ),
