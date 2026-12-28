@@ -15,6 +15,7 @@ import '../parts/side_inset.dart';
 import '../parts/styled.dart';
 import '../theme.dart';
 import 'glass.dart';
+import 'icon-button/round_button.dart' show FrostedIconButtonSize;
 import 'sheet.dart';
 import 'top_bar.dart';
 
@@ -152,6 +153,10 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
   /// included); null until laid out.
   double? _bar;
 
+  /// The bar keeps its state, a switch in it its glide, where the page begins
+  /// to scroll or stops, or gets a footer.
+  final _barKey = GlobalKey();
+
   void _measuredBar(double height) {
     if (height != _bar) setState(() => _bar = height);
   }
@@ -208,7 +213,15 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
     final t = context.frostedTheme;
     final mq = MediaQuery.of(context);
     final register = RawRoutePresentation.of(context);
-    final bar = _resolveBar(context);
+    final resolved = _resolveBar(context);
+    final bar = resolved == null
+        ? null
+        : KeyedSubtree(key: _barKey, child: resolved);
+    // A bar with a key in it is as high as the key.
+    final keyed =
+        register != RawRoutePresentation.root ||
+        resolved is FrostedAppBar &&
+            (resolved.actions.isNotEmpty || resolved.leading != null);
     if (register == RawRoutePresentation.sheet &&
         FrostedSheetShell.around(context)) {
       return _onCard(context, bar);
@@ -270,7 +283,10 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
         ? (_bar ??
               top +
                   FrostedChromeMetrics.barInset * 2 +
-                  FrostedChromeMetrics.barControl +
+                  math.max(
+                    FrostedChromeMetrics.barControl,
+                    keyed ? FrostedIconButtonSize.regular.of(context) : 0,
+                  ) +
                   FrostedStrokes.regular)
         : top;
     // `.main`'s gap between the bar and the first tile: under the pinned

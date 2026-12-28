@@ -394,17 +394,14 @@ class _FrostedTabBarState extends State<FrostedTabBar>
       ],
       // The face is 40 tall; the tab stands in a row a target tall (the
       // floor, 40, or an app's higher one), so its tap reaches the box a
-      // screen reader outlines rather than being cut at the face's 40. In a
-      // shared row it keeps the width it takes chosen, so choosing one neither
-      // cuts its name nor moves the others.
+      // screen reader outlines rather than being cut at the face's 40. It
+      // keeps the width it takes chosen, so choosing one neither cuts its name
+      // nor moves the others.
       tabBuilder: (context, tab, details) => ConstrainedBox(
         key: _keys[details.index],
-        constraints:
-            BoxConstraints.tightFor(
-              height: math.max(height, FrostedBreakpoints.hitTargetOf(context)),
-            ).copyWith(
-              minWidth: widget.expand ? chosenWidth(names[details.index]) : 0,
-            ),
+        constraints: BoxConstraints.tightFor(
+          height: math.max(height, FrostedBreakpoints.hitTargetOf(context)),
+        ).copyWith(minWidth: chosenWidth(names[details.index])),
         child: Center(
           widthFactor: 1,
           child: frostedRingFor(

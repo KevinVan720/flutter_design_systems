@@ -13,6 +13,9 @@
 - `FrostedToggleGroup.style.textStyle` sets its words, as its documentation says. It was passed over.
 - `FrostedSearchField` is as high as `FrostedThemeData.controlHeights` or its style says, as `FrostedSearchLink` is. It
   stayed at 44.
+- A `FrostedTabBar` stands still as another tab is chosen. The chosen word is bolder, and the tabs after it moved.
+- The bar of a `FrostedScaffold` keeps its state as `scroll` changes, and a page with a key in its bar stands in its
+  place from the first frame. It came 4 too high.
 - On the web without WebAssembly a scroll no longer draws the gap round a `FrostedBadge`, a bell's dot or faces in a
   row again in each frame.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
