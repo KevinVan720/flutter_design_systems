@@ -132,6 +132,7 @@ class _ProjectorKit extends StudioKit {
   }) => _Page(
     bar: _Bar(title: title, back: back, acts: acts),
     scroll: scroll,
+    bleeds: body is _TalkFrame,
     footer: footer,
     body: body,
   );
@@ -996,6 +997,7 @@ class _ProjectorKit extends StudioKit {
   }) => HologramPopover(
     semanticLabel: label,
     width: 460,
+    align: RawPopoverAlign.end,
     // Beside an open task the list has little room: the search needs it more.
     builder: (context, anchor) =>
         StintPane.of(context) == StintPaneKind.list &&
@@ -1498,6 +1500,7 @@ class _ProjectorKit extends StudioKit {
       label: label,
       menu: (context, builder) => HologramMenu(
         semanticLabel: label,
+        align: RawPopoverAlign.end,
         builder: builder,
         entries: [
           for (final choice in choices)
