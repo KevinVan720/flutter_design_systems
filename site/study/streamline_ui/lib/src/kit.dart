@@ -594,6 +594,10 @@ class _StreamlineKit extends StudioKit {
 
   /// The sign that opens the talk stands on the middle of the question's two
   /// lines, and what is asked begins where the question does.
+  /// Its faces are 36 wide, and 10 from the words.
+  @override
+  double underMark(BuildContext context) => 46;
+
   @override
   Widget asks(
     BuildContext context, {
@@ -644,7 +648,7 @@ class _StreamlineKit extends StudioKit {
       ),
       Padding(
         padding: EdgeInsetsDirectional.only(
-          start: context.isPhone ? 0 : 46,
+          start: context.isPhone ? 0 : underMark(context),
           top: 11,
         ),
         child: body,

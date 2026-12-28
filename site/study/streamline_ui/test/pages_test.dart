@@ -22,10 +22,7 @@ void main() => checkPages(
     'high beside "Close"': _bare,
     '"UNDO" is 12.5 beside':
         'engraved capitals, set a step smaller to look as large as the words',
-    'StreamlineTextField with a sign':
-        'the key that opens a list stands within its field',
     '("Attachments")': 'the place to drop files is no row of their list',
-    '"step-free-route.jpg"': 'a picture is read by what is in it',
     '"15h 45m of 20h, Hours this week"':
         'its card is pressed as a whole, and its shade read as its edge',
   },
