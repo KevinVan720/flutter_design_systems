@@ -183,13 +183,16 @@ class _Tabs extends StatelessWidget {
           child: _Pressed(
             states,
             child: BacklitSurface(
-              states: states,
+              // Under a mouse only the name lights.
+              states: states.difference(const {WidgetState.hovered}),
               effects: theme.effects,
               face: BacklitFace(
                 fill: i == open ? c.raised : c.panel,
                 radius: 17,
                 touch: 0,
-                opacity: here ? 1 : 0,
+                opacity: i == open || states.contains(WidgetState.focused)
+                    ? 1
+                    : 0,
                 line: states.contains(WidgetState.focused) ? 1 : 0,
                 edge: i == open && theme.effects.light == 0 ? c.ink : null,
               ),
