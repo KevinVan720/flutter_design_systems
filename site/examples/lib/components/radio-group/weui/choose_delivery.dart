@@ -12,7 +12,7 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 360),
+    constraints: const BoxConstraints(maxWidth: 440),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
