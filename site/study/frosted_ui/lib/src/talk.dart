@@ -40,7 +40,18 @@ class _TalkHead extends StatelessWidget {
             style: context.type.titleLarge,
           ),
         ),
-        Facts(facts, maxLines: 1),
+        LayoutBuilder(
+          builder: (context, box) {
+            final line = facts
+                .where((f) => f.isNotEmpty)
+                .join(context.words.dot);
+            final style = context.kit.text(context).quiet;
+            // On a narrow phone the last alone, how things stand now. The others are
+            // under About.
+            final fits = textWidth(context, line, style) <= box.maxWidth;
+            return Facts(fits ? facts : [facts.last], maxLines: 1);
+          },
+        ),
       ],
     );
     return Padding(
