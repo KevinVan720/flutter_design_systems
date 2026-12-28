@@ -262,8 +262,7 @@ void checkCrew({
       tester,
     ) async {
       await studio.open(tester, 'page=today', width: width, height: 1000);
-      await press(tester, w.startNew);
-      await press(tester, w.aChat);
+      await begin(tester, w, w.newChat, w.aChat);
       await press(tester, w.text(tally.good.first.$2));
       await letWork(tester);
       expect(words(tester), contains(w.thisWeekSoFar));
@@ -281,8 +280,7 @@ void checkCrew({
         height: 1200,
       );
       final before = kept.snapshot.tasks.length;
-      await press(tester, w.startNew);
-      await press(tester, w.aProject);
+      await begin(tester, w, w.newProject, w.aProject);
       if (sleeps) {
         // Without a name it can't be made; with one it says what is missing.
         expect(asleep(tester, w.createProject), isTrue);
