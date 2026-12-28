@@ -71,10 +71,12 @@ Rect talkColumn(WidgetTester tester) {
 
 /// The field begins and ends where what is said over it does: in a chat, in a
 /// project's room and under a task. [inset] holds the widths at which a look's
-/// stands further in, by how much, and why.
+/// stands further in, by how much, and why. A light round the field may shine
+/// past its edges as far as [glow], with the reason.
 void checkFieldEdges(
   StudioTester studio, {
   Map<int, (double by, String why)> inset = const {},
+  (double by, String why) glow = const (0, ''),
 }) {
   const w = StintWords();
   testWidgets('a field is as wide as what is said over it', (tester) async {
@@ -103,7 +105,10 @@ void checkFieldEdges(
           tester.getRect(field),
           column,
         );
-        final (before, after) = (left - column.left, column.right - right);
+        // Half a pixel can't be painted, and a light is no edge.
+        double edge(double at) => at < 0 && at >= -glow.$1 ? 0 : at;
+        final before = edge(left - column.left.round());
+        final after = edge(column.right.round() - right);
         if ((before - by).abs() > 1 || (after - by).abs() > 1) {
           faults.add(
             '$page at ${width.round()}: $before in at its start and $after at '
