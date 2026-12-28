@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
 import 'dates.dart';
+import 'columns.dart';
 import 'field_edges.dart';
 import 'rows.dart';
 import 'screen.dart';
@@ -30,12 +31,21 @@ void checkPages({
   /// how much, and why ([checkFieldEdges]).
   Map<int, (double by, String why)> fieldInset = const {},
 
+  /// Whether the look's keys are shaded without an edge, as clay is: they are
+  /// measured by their place, not in the picture.
+  bool soft = false,
+
   /// What a look sizes or places otherwise on purpose, and why ([checkSizes]).
   Map<String, String> sizesUnless = const {},
 
   /// The app as its sizes and edges are measured, where that is not [app]: a look
   /// whose ground has a grain draws it smooth, for edges are found in the picture.
   Widget Function(StintLaunch launch, StintRepository repository)? measured,
+
+  /// The key that folds the side list of a window, and what a look's columns do
+  /// otherwise on purpose, and why ([checkColumns]).
+  Pattern? fold,
+  Map<String, String> columnsUnless = const {},
 
   /// A look's own table of sizes at a width ([checkSizes]).
   Map<String, (double size, Set<int> weights)> Function(double width)? roles,
@@ -48,8 +58,9 @@ void checkPages({
   final plain = measured == null
       ? studio
       : StudioTester(measured, loadFonts: loadFonts);
-  checkFieldEdges(plain, inset: fieldInset);
-  checkSizes(plain, unless: sizesUnless, roles: roles);
+  checkFieldEdges(plain, soft: soft, inset: fieldInset);
+  checkSizes(plain, soft: soft, unless: sizesUnless, roles: roles);
+  checkColumns(studio, unless: columnsUnless, fold: fold);
 
   // What the studio holds now, as the app reads it.
   T read<T>(StintRepository kept, T Function(StintController c) of) {

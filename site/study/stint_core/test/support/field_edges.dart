@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/rendering.dart';
@@ -71,15 +72,19 @@ Rect talkColumn(WidgetTester tester) {
 
 /// The field begins and ends where what is said over it does: in a chat, in a
 /// project's room and under a task. [inset] holds the widths at which a look's
-/// stands further in, by how much, and why.
+/// stands further in, by how much, and why. [soft] is for a look whose
+/// keys are shaded without an edge.
 void checkFieldEdges(
   StudioTester studio, {
+  bool soft = false,
   Map<int, (double by, String why)> inset = const {},
 }) {
   const w = StintWords();
-  testWidgets('a field is as wide as what is said over it', (tester) async {
-    final faults = <String>[];
-    for (final width in [402.0, 834.0, 1440.0, 1920.0]) {
+  for (final width in [402.0, 834.0, 1440.0, 1920.0]) {
+    testWidgets('a field is as wide as what is said over it at '
+        '${width.round()}', (tester) async {
+      final faults = <String>[];
+      await mouseOn(tester, width);
       final (by, why) = inset[width.round()] ?? (0.0, '');
       for (final page in ['chat&id=quill', 'project&id=guide', 'comments']) {
         final task = page == 'comments';
@@ -103,7 +108,20 @@ void checkFieldEdges(
           tester.getRect(field),
           column,
         );
-        final (before, after) = (left - column.left, column.right - right);
+        // Where nothing is drawn at its end, the key beside it ends its line.
+        final ends = !soft
+            ? right
+            : [
+                right,
+                for (final node in heard(tester))
+                  if (placeOf(node) case final key
+                      when key.width < 80 &&
+                          (key.center.dy - tester.getRect(field).center.dy)
+                                  .abs() <
+                              12)
+                    key.right,
+              ].reduce(math.max);
+        final (before, after) = (left - column.left, column.right - ends);
         if ((before - by).abs() > 1 || (after - by).abs() > 1) {
           faults.add(
             '$page at ${width.round()}: $before in at its start and $after at '
@@ -111,7 +129,7 @@ void checkFieldEdges(
           );
         }
       }
-    }
-    expect(faults, isEmpty, reason: faults.join('\n'));
-  });
+      expect(faults, isEmpty, reason: faults.join('\n'));
+    }, variant: deviceAt(width));
+  }
 }

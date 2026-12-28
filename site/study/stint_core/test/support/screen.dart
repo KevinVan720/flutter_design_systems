@@ -1,5 +1,6 @@
 import 'dart:ui' show Tristate;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,6 +48,20 @@ class StudioTester {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = Size(width, height);
   }
+}
+
+/// What a window [width] wide is used on: a phone and a tablet by finger, a wider
+/// one is a computer's, with a mouse ([mouseOn]).
+TestVariant<Object?> deviceAt(double width) => width < 1000
+    ? const DefaultTestVariant()
+    : TargetPlatformVariant.only(TargetPlatform.macOS);
+
+/// Gives a window [width] wide the mouse of a computer, at rest in the corner.
+Future<void> mouseOn(WidgetTester tester, double width) async {
+  if (width < 1000) return;
+  final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+  await mouse.addPointer(location: Offset.zero);
+  addTearDown(mouse.removePointer);
 }
 
 /// Lets a page come to rest. An agent's mark turns for as long as it works,
