@@ -300,7 +300,45 @@ class _Card extends StatelessWidget {
     if (StintPane.of(context) == StintPaneKind.side) return Padding(padding: inset, child: child);
     return Padding(
       padding: EdgeInsets.symmetric(vertical: room),
-      child: GlassCard(shadow: false, padding: inset, child: child),
+      child: GlassCard(
+        shadow: false,
+        padding: GlassSizes.isDesktopOf(context) ? inset : EdgeInsets.zero,
+        child: GlassSizes.isDesktopOf(context) ? child : _Reached(padding: inset, child: child),
+      ),
     );
+  }
+}
+
+/// [child] with the card's [padding] round it, where a finger that lands just beside the end of a line still meets what stands there: a sign that ends on
+/// the card's edge is as easy to press as one with room round it.
+class _Reached extends SingleChildRenderObjectWidget {
+  const _Reached({required this.padding, required super.child});
+
+  final EdgeInsets padding;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderReached(padding: padding, textDirection: Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderReached renderObject) => renderObject
+    ..padding = padding
+    ..textDirection = Directionality.of(context);
+}
+
+class _RenderReached extends RenderPadding {
+  _RenderReached({required super.padding, required super.textDirection});
+
+  static const _reach = 12.0;
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    if (super.hitTestChildren(result, position: position)) return true;
+    final child = this.child;
+    if (child == null) return false;
+    final box = (child.parentData! as BoxParentData).offset & child.size;
+    final beyond = textDirection == TextDirection.rtl ? box.left - position.dx : position.dx - box.right;
+    if (beyond < 0 || beyond > _reach) return false;
+    final onEdge = Offset(textDirection == TextDirection.rtl ? box.left : box.right - 1, position.dy);
+    return super.hitTestChildren(result, position: onEdge);
   }
 }

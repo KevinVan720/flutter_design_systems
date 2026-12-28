@@ -155,6 +155,18 @@ void main() {
     expect(words(tester), contains(w.allProjects));
   });
 
+  for (final (width, height, lang) in [(402.0, 874.0, 'en'), (402.0, 874.0, 'ar'), (834.0, 1194.0, 'en')]) {
+    testWidgets('the talk sign at a question\'s end hears a finger past the edge it ends on, at ${width.round()} in $lang', (tester) async {
+      await studio.open(tester, 'page=today&lang=$lang', width: width, height: height);
+      final w = StintWords(StintLanguage.values.byName(lang));
+      final key = tester.getRect(find.bySemanticsLabel(RegExp('^${w.openTheTalkIn('')}')).first);
+      expect(words(tester), contains(w.needsYou));
+      await tester.tapAt(lang == 'ar' ? key.centerLeft + const Offset(2, 0) : key.centerRight - const Offset(2, 0));
+      await settle(tester);
+      expect(words(tester), isNot(contains(w.needsYou)));
+    });
+  }
+
   // The timer stands in the bar between the page's name and its keys.
   for (final (width, page) in [
     for (final width in [1024.0, 1100.0, 1210.0, 1440.0, 1920.0])
