@@ -570,6 +570,10 @@ abstract class StudioKit {
     ],
   );
 
+  /// Where what stands under a question begins: after the mark of who asks it
+  /// and the room behind that, as the question does.
+  double underMark(BuildContext context) => along(48);
+
   /// What stands in a question that waits: [who] asks it, the [question] itself,
   /// its [facts], the way [open] to its talk, and under them its [body] with the
   /// answers. For a look whose teammates speak in their own way.
@@ -603,7 +607,7 @@ abstract class StudioKit {
       ),
       Padding(
         padding: EdgeInsetsDirectional.only(
-          start: context.isPhone ? 0 : along(48),
+          start: context.isPhone ? 0 : underMark(context),
           top: down(14),
         ),
         child: body,
@@ -971,6 +975,10 @@ abstract class StudioKit {
     required VoidCallback onPlay,
     required ValueChanged<Duration> onSeek,
   });
+
+  /// What was written about a task, where it stands alone on its page under the
+  /// page's views.
+  Widget threadAlone(BuildContext context, Widget thread) => thread;
 
   /// A message in its bubble: the reader's own in a talk, and a comment.
   Widget bubble(

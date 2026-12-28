@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui' show Tristate;
+import 'dart:ui' show SemanticsRole, Tristate;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -50,6 +50,8 @@ class DrawnKey {
     this.face,
     this.words, {
     required this.choice,
+    required this.grows,
+    required this.floats,
   });
 
   final String label;
@@ -66,6 +68,12 @@ class DrawnKey {
   /// Whether it is one of several to choose from, a tab or a segment: what is
   /// drawn round it says which is chosen.
   final bool choice;
+
+  /// Whether it is a field that grows with what is written in it.
+  final bool grows;
+
+  /// Whether it is on something that floats over what scrolls.
+  final bool floats;
 
   double? get height => face == null ? null : face!.$2 - face!.$1;
 }
@@ -182,16 +190,16 @@ class DrawnPage {
       if (box.isEmpty || !window.overlaps(box)) continue;
       final under = _under(tester, box.center);
       if (under.isEmpty) continue;
-      // A notice may lie over it.
-      if (words.any(
+      // Wider words over it are a notice's.
+      final covered = words.any(
         (said) =>
             said.box.contains(box.center) && said.box.width > box.width + 2,
-      )) {
-        continue;
-      }
+      );
       final inside = [
         for (final said in words)
-          if (box.inflate(1).contains(said.box.center)) said,
+          if (box.inflate(1).contains(said.box.center) &&
+              said.box.width <= box.width + 2)
+            said,
       ];
       final label = (data.label.isEmpty ? data.tooltip : data.label)
           .split('\n')
@@ -222,7 +230,7 @@ class DrawnPage {
                           drawn.$2 <= sign.bottom + 1,
                     )
               : drawn.$1 > own.box.top - 2;
-          if (alone) face = null;
+          if (alone || covered) face = null;
         }
         keys.add(
           DrawnKey(
@@ -233,7 +241,16 @@ class DrawnPage {
             box,
             face,
             own,
-            choice: data.flagsCollection.isSelected != Tristate.none,
+            // So is a row of a menu, whose ground says where one is.
+            choice:
+                data.flagsCollection.isSelected != Tristate.none ||
+                const {
+                  SemanticsRole.menuItem,
+                  SemanticsRole.menuItemCheckbox,
+                  SemanticsRole.menuItemRadio,
+                }.contains(data.role),
+            grows: data.flagsCollection.isMultiline,
+            floats: !_scrolls(node),
           ),
         );
       } else if (!field &&
@@ -303,7 +320,7 @@ final _figure = RegExp(r'^[\d\s.,:/+%hm–-]+$');
 // What a look's parts to press are called.
 final _parts = RegExp(
   r'(Button|Chip|Field|SegmentedControl|Switch|Checkbox|Picker|Select|'
-  r'Dropdown|Link|Toggle|Stepper|Composer|Slider|Radio|Tag|Tabs?|Group)$',
+  r'Dropdown|Link|Toggle|Stepper|Composer|Slider|Radio|Tag|Tabs?)$',
 );
 
 String _nameOf(Widget widget) => '${widget.runtimeType}'.split('<').first;
@@ -343,6 +360,14 @@ Element? _layerOf(Element element) {
 
 Rect _placed(RenderBox box) =>
     MatrixUtils.transformRect(box.getTransformTo(null), Offset.zero & box.size);
+
+// Whether [node] is in something that scrolls.
+bool _scrolls(SemanticsNode node) {
+  for (SemanticsNode? up = node.parent; up != null; up = up.parent) {
+    if (up.getSemanticsData().scrollPosition != null) return true;
+  }
+  return false;
+}
 
 // What is drawn at [place], the uppermost first.
 List<Element> _under(WidgetTester tester, Offset place) => [
@@ -472,16 +497,23 @@ List<(String name, String query, List<Pattern> presses)> statesOf(
 ///   a page;
 /// - the lists of one column share their edges, their marks a line and their
 ///   words another;
-/// - a notice is no wider than its words need, and stands in the middle of the
-///   page.
+/// - a notice is no wider than its words need, stands in the middle of the
+///   page, and lies over no key.
 ///
 /// [unless] holds what a look does otherwise on purpose: a piece of the line
 /// that says it, and the reason.
 ///
+/// With [roles], a look's own table of sizes at a width, every word on a page
+/// has the size and the weight of one of them.
+///
 /// With `--dart-define=SHEET=<folder>` it writes down what it read there, a
 /// file for each width: every word with its size, weight and line and the parts
 /// it is in, every key with its height, and every row with its edges.
-void checkSizes(StudioTester studio, {Map<String, String> unless = const {}}) {
+void checkSizes(
+  StudioTester studio, {
+  Map<String, String> unless = const {},
+  Map<String, (double size, Set<int> weights)> Function(double width)? roles,
+}) {
   const w = StintWords();
   const sheet = String.fromEnvironment('SHEET');
   final used = <String>{};
@@ -532,6 +564,7 @@ void checkSizes(StudioTester studio, {Map<String, String> unless = const {}}) {
             ..._heights(page),
             ..._edges(page),
             ..._notice(tester, page, w),
+            if (roles != null) ..._strays(page, roles(width)),
           ]) {
             final why = unless.keys.where(fault.contains);
             used.addAll(why);
@@ -571,6 +604,25 @@ bool _onOneLine(Rect a, Rect b) => (a.center.dy - b.center.dy).abs() <= 3;
 double _between(Rect a, Rect b) =>
     a.left > b.left ? a.left - b.right : b.left - a.right;
 
+// Words that have no role of the look's.
+Iterable<String> _strays(
+  DrawnPage page,
+  Map<String, (double size, Set<int> weights)> roles,
+) sync* {
+  final said = <String>{};
+  for (final word in page.words) {
+    if (_initials.hasMatch(word.words) ||
+        roles.values.any(
+          (role) =>
+              (role.$1 - word.size).abs() < .1 && role.$2.contains(word.weight),
+        )) {
+      continue;
+    }
+    final size = '${_n(word.size)} in weight ${word.weight}';
+    if (said.add(size)) yield 'role: none has $size, as "${word.words}" does';
+  }
+}
+
 // A key in a line of words.
 Iterable<String> _lines(DrawnPage page) sync* {
   for (final key in page.keys) {
@@ -599,7 +651,8 @@ Iterable<String> _lines(DrawnPage page) sync* {
 Iterable<String> _heights(DrawnPage page) sync* {
   final faced = [
     for (final key in page.keys)
-      if (key.height case final height? when !key.choice) (key, height),
+      if (key.height case final height? when !key.choice && !key.grows)
+        (key, height),
   ];
   for (final (i, (a, high)) in faced.indexed) {
     for (final (b, other) in faced.skip(i + 1)) {
@@ -743,6 +796,13 @@ Iterable<String> _notice(
         : panes.first.center.dx;
     final from = said.box.left < act.box.left ? said.box.left : act.box.left;
     final to = said.box.right > act.box.right ? said.box.right : act.box.right;
+    // What floats at the page's foot stays free.
+    final place = Rect.fromLTRB(from, act.box.top - 6, to, act.box.bottom + 6);
+    for (final key in page.keys) {
+      if (key.floats && key.label != act.words && key.box.overlaps(place)) {
+        yield 'notice: "${said.words}" lies over "${key.label}"';
+      }
+    }
     final off = (from + to) / 2 - middle;
     if (off.abs() > 12) {
       yield 'notice: "${said.words}" stands ${_n(off)} beside the middle of '
