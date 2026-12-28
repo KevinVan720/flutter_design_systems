@@ -139,20 +139,43 @@ class _ProjectTable extends StatelessWidget {
           children: [for (final who in plan.members) _Face(who, size: 22)],
         ),
       ),
-      Row(
-        spacing: 10,
-        children: [
-          ExcludeSemantics(
-            child: CustomPaint(
-              size: const Size(64, 4),
-              painter: _Share(plan.budget == 0 ? 0 : used / plan.budget, _Ink.fill.at(context), (over ? _Ink.red : hue).at(context), Directionality.of(context)),
-            ),
-          ),
-          Flexible(child: Text(w.usedOfBudget(used, plan.budget), overflow: TextOverflow.ellipsis)),
-        ],
+      _Used(
+        plan,
+        painter: _Share(plan.budget == 0 ? 0 : used / plan.budget, _Ink.fill.at(context), (over ? _Ink.red : hue).at(context), Directionality.of(context)),
       ),
     ];
   }
+}
+
+/// A project's hours against its budget, a bar before them. Where the column is narrow the figures stay whole: how far over it is goes, which the red
+/// bar says too, and the bars are shorter, in every row alike.
+class _Used extends StatelessWidget {
+  const _Used(this.plan, {required this.painter});
+
+  final ProjectPlan plan;
+  final CustomPainter painter;
+
+  static const _bar = 64.0, _least = 20.0, _gap = 10.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final c = context.crew.c, w = c.words;
+      String all(ProjectPlan plan) => w.usedOfBudget(c.minutesOn(plan.project), plan.budget);
+      String short(ProjectPlan plan) => w.hoursOfBudget(c.minutesOn(plan.project), plan.budget);
+      // The widest row decides.
+      double roomBy(String Function(ProjectPlan plan) words) =>
+          box.maxWidth - _gap - 1 - [for (final plan in c.data.plans.values) textWidth(context, words(plan), const TextStyle())].fold(0.0, math.max);
+      final whole = roomBy(all) >= _bar, bar = whole ? _bar : math.min(_bar, roomBy(short));
+      return Row(
+        spacing: _gap,
+        children: [
+          if (bar >= _least) ExcludeSemantics(child: CustomPaint(size: Size(bar, 4), painter: painter)),
+          Flexible(child: Text(whole ? all(plan) : short(plan), semanticsLabel: all(plan), overflow: TextOverflow.ellipsis)),
+        ],
+      );
+    },
+  );
 }
 
 /// The team of a Mac's window: what each does, is at, and has done this week. A press writes to them.

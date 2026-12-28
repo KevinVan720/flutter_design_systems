@@ -1,4 +1,5 @@
 // What is this look's own: its sheets, its bar, and where things are heard and pressed.
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -204,6 +205,43 @@ void main() {
       expect(words(tester), before, reason: page);
     }
   });
+
+  testWidgets("on a Mac a project's tasks, their titles and their count begin on one line, and the faces end where the numbers do", (tester) async {
+    await studio.open(tester, 'page=today', width: 1440);
+    tester.widget<StudioScope>(find.byType(StudioScope).first).host.currentState!
+      ..roomViews['guide'] = RoomView.tasks
+      ..openRoom('guide');
+    await settle(tester);
+    final title = find.text(w.taskStage(Stage.needsYou)).last, side = tester.getRect(title);
+    final number = find.byElementPredicate(
+      (e) => e.renderObject is RenderParagraph && (e.renderObject! as RenderParagraph).text.toPlainText() == '2' && (tester.getRect(find.byElementPredicate((o) => o == e)).center.dy - side.center.dy).abs() < 4,
+    );
+    expect(tester.getRect(find.textContaining(w.openTaskCount(0).substring(2)).first).left, moreOrLessEquals(side.left, epsilon: 1));
+    expect(tester.getRect(find.byType(GiveTo).first).right, moreOrLessEquals(tester.getRect(number.last).right, epsilon: 1));
+  }, variant: deviceAt(1440));
+
+  testWidgets('on a narrow phone a chat says how things stand, whole', (tester) async {
+    for (final width in [360.0, 402.0]) {
+      await studio.open(tester, 'page=chat&id=pin&lang=es', width: width);
+      const w = StintWords(StintLanguage.es);
+      final c = tester.widget<StudioScope>(find.byType(StudioScope).first).host.currentState!;
+      final state = find.textContaining(w.agentState(c.crew.stateOf('pin')));
+      final RenderParagraph text = tester.renderObject(find.descendant(of: state, matching: find.byType(RichText)).first);
+      expect(text.didExceedMaxLines || text.size.width + .5 < text.getMaxIntrinsicWidth(double.infinity), isFalse, reason: '$width');
+    }
+  });
+
+  testWidgets("a project's hours and its budget stand whole in a narrow window", (tester) async {
+    for (final lang in ['en', 'es', 'ar', 'zh']) {
+      await studio.open(tester, 'page=projects&lang=$lang', width: 1024, height: 768);
+      final c = tester.widget<StudioScope>(find.byType(StudioScope).first).host.currentState!.c;
+      for (final plan in c.data.plans.values) {
+        final figures = find.text(c.words.hoursOfBudget(c.minutesOn(plan.project), plan.budget));
+        final RenderParagraph text = tester.renderObject(find.descendant(of: figures, matching: find.byType(RichText)));
+        expect(text.didExceedMaxLines || text.size.width + .5 < text.getMaxIntrinsicWidth(double.infinity), isFalse, reason: '$lang, ${plan.project}');
+      }
+    }
+  }, variant: deviceAt(1024));
 
   // The bar goes from edge to edge, as a Mac's does; what stands under it is in the middle of the page, where the timer is.
   for (final width in [1440.0, 1920.0, 2560.0]) {

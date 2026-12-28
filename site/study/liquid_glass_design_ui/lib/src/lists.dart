@@ -51,7 +51,8 @@ class _Row extends StatelessWidget implements _Bleeds {
           : faced
           ? act
           : Padding(
-              padding: EdgeInsetsDirectional.only(end: GlassSizes.isDesktopOf(context) ? 4 : 10),
+              // On a Mac a face is as wide as what one can press, where a sign has 8 round it.
+              padding: EdgeInsetsDirectional.only(end: !GlassSizes.isDesktopOf(context) ? 10 : act is GiveTo ? _inset(context).right : 4),
               child: selected && !context.isPhone ? _OnAccent(child: act!) : act,
             ),
       row: GlassListRow(
