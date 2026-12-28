@@ -51,11 +51,35 @@ StintPaneKind? _paneOf(Element element) {
   return width > 720 ? StintPaneKind.body : kind;
 }
 
-/// The bars that a look sets over its pages along the whole window, as a Mac's
-/// toolbar is: what is on one keeps to the window's edges or its middle.
+/// Pages whose words keep their place from view to view, and with it not the
+/// middle. In Fluent a project's name stands over its talk where it does over
+/// its tasks and files, which have no pane beside them.
+const steady = {
+  'fluent2': {'a project'},
+};
+
+/// Pages that say a thing in another form where they are wider. Spectrum's
+/// report counts the tasks that took longer beside their title only on a narrow
+/// page, and has a list for its table where the words have no room: here in
+/// Arabic at 1440, as no typeface is there for it and a letter is as wide as it
+/// is high.
+const formed = {
+  'spectrum': {'the report'},
+};
+
+/// Pages whose side is a window of its own, which stands over the page's end
+/// and, where there is room, beside the page.
+const windows = {
+  'retro_desktop': {'the assistant'},
+};
+
+/// The bars that Liquid Glass sets over its pages along the whole window, as a
+/// Mac's toolbar is: what is on one keeps to the window's edges or its middle.
+/// Other looks have parts of these names, too.
 const windowBars = {'GlassNavigationBar', '_Pill'};
 
-bool _onWindowBar(Element element) {
+bool _onWindowBar(Element element, String look) {
+  if (look != 'liquid_glass') return false;
   var found = false;
   element.visitAncestorElements((above) {
     found = windowBars.contains('${above.widget.runtimeType}');
@@ -66,7 +90,7 @@ bool _onWindowBar(Element element) {
 
 /// Where each text of a page stands, by its words and its turn among the same
 /// words, and which part of the page it is in.
-Map<String, (Rect, StintPaneKind?)> _texts(WidgetTester tester) {
+Map<String, (Rect, StintPaneKind?)> _texts(WidgetTester tester, String look) {
   final found = <String, (Rect, StintPaneKind?)>{};
   final seen = <String, int>{};
   for (final element in find.byType(RichText).evaluate()) {
@@ -103,7 +127,7 @@ Map<String, (Rect, StintPaneKind?)> _texts(WidgetTester tester) {
     final turn = seen[text] = (seen[text] ?? 0) + 1;
     found['"$text"${turn > 1 ? ' ($turn)' : ''}'] = (
       place,
-      _onWindowBar(element) ? null : _paneOf(element),
+      _onWindowBar(element, look) ? null : _paneOf(element),
     );
   }
   return found;
@@ -144,7 +168,7 @@ void main() {
               for (var i = 0; i < 4; i++) {
                 await tester.pump(const Duration(milliseconds: 400));
               }
-              return _texts(tester);
+              return _texts(tester, look);
             }
 
             final rtl = language == StintLanguage.ar;
@@ -167,7 +191,9 @@ void main() {
                   in before.entries) {
                 final now = after[text]?.$1;
                 if (now == null) {
-                  wrong.add('$text is gone');
+                  if (!(formed[look]?.contains(name) ?? false)) {
+                    wrong.add('$text is gone');
+                  }
                   continue;
                 }
                 // A wider board may bring one card more into view, and with it
@@ -193,7 +219,8 @@ void main() {
                     }
                   // What belongs to a page keeps to the window's end.
                   case StintPaneKind.side:
-                    if (!near(more)) {
+                    if (!near(more) &&
+                        !(windows[look]?.contains(name) ?? false)) {
                       wrong.add('$text left the end by ${(by - more).round()}');
                     }
                   case StintPaneKind.body || StintPaneKind.detail:
@@ -238,7 +265,9 @@ void main() {
                             360)
                         .abs()
                   : (page.center.dx - room.center.dx).abs();
+              final keepsPlace = steady[look]?.contains(name) ?? false;
               for (final MapEntry(key: text, value: by) in off.entries) {
+                if (keepsPlace) break;
                 // The bar over a page of forms ends where they do.
                 if (by.abs() > 60 &&
                     (middle > 60 ||

@@ -25,10 +25,11 @@ final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
 const noReport = {'material', 'cupertino'};
 
 /// A look's tab bar or segmented control, by its widget's name. Cyberpunk's,
-/// Hyper's, Nothing's, One UI's, Streamline's and WeUI's are called buttons,
-/// Retro Desktop's its keys joined in one frame.
+/// Expressive's, Hyper's, Nothing's, One UI's, Streamline's and WeUI's are
+/// called buttons, and so is Fluent's on a phone; Retro Desktop's its keys
+/// joined in one frame.
 final _control = RegExp(
-  r'^_?\w*(TabBar|Tabs|TabList|SegmentedControl|(Cyberdeck|Hyper|Nothing|One|RetroDesktop|Streamline|We)SegmentedButton)(<.*>)?$',
+  r'^_?\w*(TabBar|Tabs|TabList|SegmentedControl|(Cyberdeck|Expressive|Fluent2|Hyper|Nothing|One|RetroDesktop|Streamline|We)SegmentedButton)(<.*>)?$',
 );
 
 /// The words drawn under [e], in small letters: some looks set capitals.
