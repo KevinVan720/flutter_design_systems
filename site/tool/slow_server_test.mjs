@@ -1,16 +1,16 @@
 // Checks that a page's previews come from a slow server, too.
 //
-// Every preview is an app in a frame of its own and loads its look in some 500 pieces of code. Chrome allows a page so
-// many open requests, about 1300, and refuses the rest: a page of three previews that all ask at once has more, and a
-// preview that misses a piece says that it could not be loaded. So the previews of a page load their look in turn
-// (site/examples/lib/in_turn.dart).
+// Every preview is an app in a frame of its own and loads its look's code in some ten files: the large parts the
+// compiler made, and the small ones joined (site/tool/join_parts.dart). The previews of a page load their look in turn
+// (site/examples/lib/in_turn.dart), so that each file comes once and the preview in sight is first.
 //
 // The page with the most previews is opened
-// - from a server that takes DELAY_MS for a piece: at no time more pieces than MOST are asked for, none is refused, the
+// - from a server that takes DELAY_MS for a file: at no time more files than MOST are asked for, none is refused, the
 //   preview in sight is first, and every one shows its example;
-// - with a piece of the first preview that never comes: the others show their examples all the same, and so does the
-//   same page in another tab, which doesn't wait for this one;
-// - with a piece that fails: every preview says so, and shows its example after Retry.
+// - with the first preview's file of joined parts never coming: the others show their examples all the same, and so does
+//   the same page in another tab, which doesn't wait for this one;
+// - with every file failing, and with only the joined parts failing: every preview says so, and shows its example after
+//   Retry.
 //
 // Usage, from the repository root, after `bash site/tool/build.sh` (page_layout_test.mjs says how to install the browser):
 //
@@ -29,8 +29,8 @@ const {values: args} = parseArgs({
 });
 const base = args.base.endsWith('/') ? args.base : args.base + '/';
 const DELAY_MS = 400;
-// More than one look's pieces, less than two looks'.
-const MOST = 800;
+// More than one look's files, less than two looks'.
+const MOST = 16;
 const SHOWN_MS = 90000;
 // What a preview may wait for one that hangs (in_turn.dart: 10 s each), and its own start.
 const PAST_A_HANG_MS = 40000;
@@ -45,7 +45,10 @@ const page = fs.readdirSync(components).sort((a, b) => previews(b) - previews(a)
 const browser = await chromium.launch({...(args.browser ? {executablePath: args.browser} : {})});
 const faults = [];
 
-// The page in a new tab of [context], its pieces answered by [answer].
+// The look's small parts, joined.
+const isJoined = url => url.includes(`_${args.look}.part.js`);
+
+// The page in a new tab of [context], its files of code answered by [answer].
 async function open(context, answer) {
   const tab = await context.newPage();
   await tab.route(/\.part\.js/, answer);
@@ -79,21 +82,21 @@ const slow = ms => new Promise(resolve => setTimeout(resolve, ms));
   });
   const since = Date.now();
   const at = await Promise.all(Array.from({length: it.count}, (_, i) => shown(it, i, SHOWN_MS, since)));
-  if (most > MOST) faults.push(`${most} pieces are asked for at once, at most ${MOST}`);
+  if (most > MOST) faults.push(`${most} files are asked for at once, at most ${MOST}`);
   if (refused) faults.push(`${refused} requests are refused`);
   at.forEach((ms, i) => {
     if (ms === null) faults.push(`a slow server: preview ${i + 1} doesn't show its example`);
     else if (ms < at[0]) faults.push(`a slow server: preview ${i + 1} comes before the one in sight`);
   });
-  console.log(`a slow server: ${it.count} previews of ${page}, ${args.look}, ${most} pieces at once at most, shown after ${at.join(', ')} ms`);
+  console.log(`a slow server: ${it.count} previews of ${page}, ${args.look}, ${most} files at once at most, shown after ${at.join(', ')} ms`);
   await c.close();
 }
 {
   const c = await context();
   let first = true;
   const it = await open(c, async route => {
-    // One never comes.
-    if (first) first = false;
+    // It never comes.
+    if (first && isJoined(route.request().url())) first = false;
     else await route.continue();
   });
   const other = await open(c, route => route.continue());
@@ -101,33 +104,34 @@ const slow = ms => new Promise(resolve => setTimeout(resolve, ms));
     shown(other, 0, 8000),
     ...Array.from({length: it.count - 1}, (_, i) => shown(it, i + 1, PAST_A_HANG_MS)),
   ]);
-  if (there === null) faults.push('a piece that never comes: another tab waits for it');
+  if (first) faults.push('no file of joined parts is asked for');
+  if (there === null) faults.push('joined parts that never come: another tab waits for them');
   rest.forEach((ms, i) => {
-    if (ms === null) faults.push(`a piece that never comes: preview ${i + 2} waits for it`);
+    if (ms === null) faults.push(`joined parts that never come: preview ${i + 2} waits for them`);
   });
-  console.log(`a piece that never comes: the other previews shown after ${rest.join(', ')} ms, another tab's after ${there} ms`);
+  console.log(`joined parts that never come: the other previews shown after ${rest.join(', ')} ms, another tab's after ${there} ms`);
   await c.close();
 }
-{
+for (const [what, fails] of [['every file fails', () => true], ['the joined parts fail', isJoined]]) {
   const c = await context();
   let broken = true;
   const it = await open(c, async route => {
-    if (broken) await route.abort();
+    if (broken && fails(route.request().url())) await route.abort();
     else await route.continue();
   });
   for (let i = 0; i < it.count; i++) {
     const retry = it.frame(i).getByText('Retry');
     if (!await retry.waitFor({state: 'attached', timeout: SHOWN_MS}).then(() => true, () => false)) {
-      faults.push(`a piece that fails: preview ${i + 1} doesn't offer Retry`);
+      faults.push(`${what}: preview ${i + 1} doesn't offer Retry`);
     }
   }
   broken = false;
   for (let i = 0; i < it.count; i++) {
     // As a screen reader presses it.
     await it.frame(i).getByText('Retry').evaluate(button => button.click()).catch(() => {});
-    if (await shown(it, i, SHOWN_MS) === null) faults.push(`a piece that fails: preview ${i + 1} is still without its example after Retry`);
+    if (await shown(it, i, SHOWN_MS) === null) faults.push(`${what}: preview ${i + 1} is still without its example after Retry`);
   }
-  console.log(`a piece that fails: ${it.count} previews tried again`);
+  console.log(`${what}: ${it.count} previews tried again`);
   await c.close();
 }
 await browser.close();

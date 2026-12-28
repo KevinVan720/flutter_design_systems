@@ -1,5 +1,6 @@
-// Checks that no documentation page, and no preview in it, logs an uncaught error or an error on the console: every
-// look and every component page, as a reader opens it, with each of its previews started in its frame.
+// Checks that no documentation page, and no preview in it, logs an uncaught error or an error on the console: Stint in
+// every look, and every look and every component page, as a reader opens it, with each of its previews started in its
+// frame.
 //
 // Each page is opened in a 1440 × 900 window. Its previews load lazily, so each one is scrolled into view and waited
 // for until its app has started (its flutter-view is in the frame), then given a while to settle: the errors this
@@ -7,7 +8,8 @@
 // frame in it count. A page fails with any uncaught error (an exception no code caught) or any console error.
 //
 // It also fails when a preview has the browser build more than MOST_PROGRAMS shader programs as it starts: a first visit
-// waits for each, with the page held, up to a tenth of a second at a time.
+// waits for each, with the page held, up to a tenth of a second at a time. And it fails when a page needs more than
+// MOST_FILES files from the site, its previews' included: GitHub Pages turns a reader away who asks for too many.
 //
 // Usage, from the repository root, after `bash site/tool/build.sh`:
 //
@@ -17,8 +19,8 @@
 //   node site/tool/preview_errors_test.mjs [--base URL] [--looks a,b] [--pages p,q] [--jobs 4] [--out report.json]
 //                                          [--browser path/to/chrome]
 //
-// It exits with 1 when a page logs an error or a preview builds too many programs, and prints each as look and page,
-// with what was logged.
+// The page called stint is Stint. It exits with 1 when a page logs an error, needs too many files or has a preview that
+// builds too many programs, and prints each as look and page, with what was logged.
 import fs from 'node:fs';
 import {parseArgs} from 'node:util';
 import {chromium} from 'playwright-core';
@@ -48,6 +50,8 @@ const LOAD_MS = 60000;
 // How long a started preview is watched: its first frames, and the focus it asks for as it starts.
 const SETTLE_MS = 2500;
 const MOST_PROGRAMS = 60;
+const MOST_FILES = 60;
+const STINT = 'stint';
 
 const browser = await chromium.launch({...(args.browser ? {executablePath: args.browser} : {})});
 
@@ -63,6 +67,11 @@ function hasPage(look, page) {
 async function check(look, page) {
   const tab = await browser.newPage({viewport: {width: 1440, height: 900}});
   const logged = [];
+  const files = new Set();
+  tab.on('request', request => {
+    const {origin, pathname} = new URL(request.url());
+    if (origin === new URL(base).origin) files.add(pathname);
+  });
   await tab.addInitScript(() => {
     window.programsBuilt = 0;
     const link = WebGL2RenderingContext.prototype.linkProgram;
@@ -78,20 +87,25 @@ async function check(look, page) {
     if (message.type() === 'error') logged.push(`console error: ${message.text()}`);
   });
   try {
-    await tab.goto(`${base}${page}/${look}/`);
-    await tab.waitForSelector('.example iframe', {state: 'attached', timeout: LOAD_MS});
-    const count = await tab.locator('.example iframe').count();
+    const [address, apps] = page === STINT
+      ? [`stint/?look=${look}`, '#study iframe']
+      : [`${page}/${look}/`, '.example iframe'];
+    await tab.goto(base + address);
+    await tab.waitForSelector(apps, {state: 'attached', timeout: LOAD_MS});
+    const count = await tab.locator(apps).count();
     for (let i = 0; i < count; i++) {
-      const frame = tab.locator('.example iframe').nth(i);
+      const frame = tab.locator(apps).nth(i);
       await frame.scrollIntoViewIfNeeded();
       await frame.contentFrame().locator('flutter-view').waitFor({state: 'attached', timeout: LOAD_MS});
     }
     await tab.waitForTimeout(SETTLE_MS);
     for (let i = 0; i < count; i++) {
-      const built = await tab.locator('.example iframe').nth(i).contentFrame().locator('html')
+      const built = await tab.locator(apps).nth(i).contentFrame().locator('html')
         .evaluate(() => window.programsBuilt);
       if (built > MOST_PROGRAMS) logged.push(`preview ${i + 1} built ${built} shader programs as it started`);
     }
+    if (files.size > MOST_FILES) logged.push(`needs ${files.size} files, at most ${MOST_FILES}`);
+    most = Math.max(most, files.size);
   } catch (error) {
     logged.push(`did not start: ${error.message.split('\n')[0]}`);
   } finally {
@@ -100,8 +114,11 @@ async function check(look, page) {
   return logged;
 }
 
-const work = looks.flatMap(look => pages.filter(page => hasPage(look, page)).map(page => ({look, page})));
+const stint = !args.pages || args.pages.split(',').includes(STINT) ? [STINT] : [];
+const work = looks.flatMap(look => [...pages.filter(page => hasPage(look, page)), ...stint].map(page => ({look, page})));
 const failures = [];
+// The most files a page needed.
+let most = 0;
 let next = 0;
 let done = 0;
 await Promise.all(Array.from({length: Math.max(1, Number(args.jobs))}, async () => {
@@ -121,5 +138,5 @@ await browser.close();
 if (args.out) fs.writeFileSync(args.out, JSON.stringify({pages: work.length, failures}, null, 2));
 console.log(failures.length
   ? `${failures.length} of ${work.length} pages logged an error`
-  : `${work.length} pages, no errors`);
+  : `${work.length} pages, no errors, ${most} files at most`);
 process.exitCode = failures.length ? 1 : 0;

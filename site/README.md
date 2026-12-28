@@ -17,8 +17,10 @@ python3 site/tool/serve.py
 Then open `http://127.0.0.1:8000/docs/`. The build resolves the site's packages, generates the pages and the example
 routes, and compiles the Flutter web app into `build/site/`. A look marked `wasm` in `looks.json` (Liquid Glass, whose
 glass needs WebAssembly) is compiled a second time, alone and with WebAssembly, into `docs/examples-wasm/`, and its
-pages open that build. Its files lie in a folder named after their content, so that a browser never mixes two builds. `serve.py` serves `build/site/` the way a static host does, missing pages included; `--port`
-picks another port.
+pages open that build. Its files lie in a folder named after their content, so that a browser never mixes two builds.
+The compiler splits the looks' code into some 1800 small parts; `tool/join_parts.dart` joins them, so that a preview
+asks the server for about ten files of code. `serve.py` serves `build/site/` the way a static host does, missing pages
+included; `--port` picks another port.
 
 The looks' versions are the ones in `examples/pubspec.yaml` and `study/*/pubspec.yaml`. To see a change to a package
 before it is released, point the site at it in a `site/pubspec_overrides.yaml` of your own (git ignores it), for

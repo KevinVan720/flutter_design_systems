@@ -89,6 +89,8 @@ name_after_content() {
   mv "$stage/index.html" "$out/index.html"
 }
 build_examples examples --no-wasm-dry-run
+# A preview asks for some ten files of code then, not for some 450.
+dart tool/join_parts.dart "$stage/docs/examples"
 name_after_content examples
 # The looks that need WebAssembly ("wasm" in looks.json), in a build of their own.
 only_wasm_routes=true

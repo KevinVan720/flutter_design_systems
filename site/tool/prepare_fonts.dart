@@ -1,9 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-/// Each deferred look calls its package's public font loader. Letting Flutter
-/// also preload its full workspace manifest downloads every look's fonts on
-/// the first visit. Keep the shared icon fonts and CanvasKit's default face.
+/// Each deferred look calls its package's public font loader, and each Stint
+/// its own. Letting Flutter also preload its full workspace manifest downloads
+/// every look's fonts on the first visit. Keep the shared icon fonts and
+/// CanvasKit's default face.
 void main(List<String> args) {
   final assets = Directory(args.single);
   const font = 'packages/material_expressive_ui/assets/fonts/RobotoFlex.ttf';
@@ -18,6 +19,7 @@ void main(List<String> args) {
   ) as Map<String, dynamic>;
   final prefixes = [
     for (final look in looks.values) "packages/${look['package']}/",
+    'packages/stint_',
   ];
   manifest.writeAsStringSync(
     jsonEncode([

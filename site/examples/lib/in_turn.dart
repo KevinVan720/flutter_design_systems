@@ -13,11 +13,10 @@ const _outOfSight = Duration(milliseconds: 300);
 /// Loads a look once the previews that asked before on the same page have
 /// theirs, or couldn't get it, or have kept the others waiting for [_longest].
 ///
-/// Every preview is an app in a frame of its own, and a look comes in some 500
-/// pieces of code. Three previews that ask at once have more requests open than
-/// Chrome allows a page: from a slow server it refused the rest, and a preview
-/// stayed empty. In turn, the first loads the pieces and the others find them in
-/// the browser's store.
+/// Every preview is an app in a frame of its own. Three previews that ask at
+/// once each ask the server for all of the look, and the one in sight waits for
+/// files the others wanted. In turn, the first loads them and the others find
+/// them in the browser's store.
 Future<T> inTurn<T extends Object>(Future<T> Function() load) async {
   final navigator = web.window.navigator;
   // Not in an older browser, nor on a page that isn't served over https.
