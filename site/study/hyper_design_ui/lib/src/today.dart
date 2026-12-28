@@ -26,45 +26,86 @@ extension _Today on _WorkspaceState {
       ],
     ];
     final both = wide && !largeText(context);
-    return Builder(
-      builder: (context) => _Page(
-        title: w.greeting,
-        acts: acts,
-        body: WhenReady(
-          this,
-          builder: (_) {
-            Widget column(List<Widget> parts) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 12,
-              children: parts,
-            );
-            final now = KeyedSubtree(
-              key: timerSpot,
-              child: _Now(large: both),
-            );
-            final needs = NeedsYou(spot: needsSpot);
-            final plan = KeyedSubtree(key: planSpot, child: const _Plan());
-            // One is heard after the other, and gone through with Tab.
-            Widget half(int at, int flex, List<Widget> parts) => Expanded(
-              flex: flex,
-              child: Semantics(
-                container: true,
-                explicitChildNodes: true,
-                sortKey: OrdinalSortKey(at.toDouble()),
-                child: FocusTraversalGroup(child: column(parts)),
-              ),
-            );
-            return both
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 20,
-                    children: [
-                      half(1, 6, [now, needs]),
-                      half(2, 5, [plan, const _Week(), const _AtWork()]),
-                    ],
-                  )
-                : column([now, needs, plan, const _Week(), const _AtWork()]);
-          },
+    return _InTheSky(
+      child: Builder(
+        builder: (context) => _Page(
+          title: w.greeting,
+          acts: acts,
+          body: WhenReady(
+            this,
+            builder: (_) {
+              Widget column(List<Widget> parts) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: parts,
+              );
+              final now = KeyedSubtree(
+                key: timerSpot,
+                child: _Now(large: both),
+              );
+              final needs = NeedsYou(spot: needsSpot);
+              final plan = KeyedSubtree(key: planSpot, child: const _Plan());
+              // One is heard after the other, and gone through with Tab.
+              Widget half(int at, int flex, List<Widget> parts) => Expanded(
+                flex: flex,
+                child: Semantics(
+                  container: true,
+                  explicitChildNodes: true,
+                  sortKey: OrdinalSortKey(at.toDouble()),
+                  child: FocusTraversalGroup(child: column(parts)),
+                ),
+              );
+              return both
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 20,
+                      children: [
+                        half(1, 6, [now, needs]),
+                        half(2, 5, [plan, const _Week(), const _AtWork()]),
+                      ],
+                    )
+                  : column([now, needs, plan, const _Week(), const _AtWork()]);
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Today, whose sky the app has behind everything. As another page comes in over
+/// it, the app has that page's look already, and Today goes on standing as it did,
+/// in a sky of its own.
+class _InTheSky extends StatefulWidget {
+  const _InTheSky({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_InTheSky> createState() => _InTheSkyState();
+}
+
+class _InTheSkyState extends State<_InTheSky> {
+  // The page keeps where it was scrolled to.
+  final _page = GlobalKey();
+  MediaQueryData? _room;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, look = HyperTheme.of(context);
+    final room = MediaQuery.of(context);
+    final page = KeyedSubtree(key: _page, child: widget.child);
+    if (c.place == Place.today) {
+      _room = room;
+      return page;
+    }
+    return HyperTheme(
+      data: _onSky(look),
+      child: MediaQuery(
+        data: _room ?? room,
+        child: HyperScene(
+          backdrop: _skyOf(look, c.settings.accent),
+          child: page,
         ),
       ),
     );
