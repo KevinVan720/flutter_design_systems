@@ -1,3 +1,11 @@
+## 0.2.0
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet are a modal in the middle: Adobe keeps a tray for small
+  screens. On a phone they rise from the foot as before. `dialogFrom` on `showSpectrumBottomSheet` and
+  `showSpectrumActionSheet` sets the width; null keeps them at the foot of every window.
+
 ## 0.1.0
 
 The first release of the Adobe Spectrum look: grey frames round white panels, black headings, pills that decide and boxes
