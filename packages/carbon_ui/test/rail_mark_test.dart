@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   for (final direction in TextDirection.values) {
-    testWidgets('the current place of a rail, ${direction.name}', (tester) async {
+    testWidgets('the current place of a rail, ${direction.name}', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         CarbonApp(
           debugShowCheckedModeBanner: false,
@@ -59,9 +61,7 @@ void main() {
         );
       }
 
-      final place = tester
-          .getRect(find.text('Tasks'))
-          .shift(-box.topLeft);
+      final place = tester.getRect(find.text('Tasks')).shift(-box.topLeft);
       final y = place.center.dy;
       final ground = direction == TextDirection.ltr
           ? place.left - 4

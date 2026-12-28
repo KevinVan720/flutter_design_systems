@@ -697,17 +697,16 @@ class CarbonNavigationRail extends StatelessWidget {
           destinations,
           selectedIndex,
           onDestinationSelected,
-          (context, d, states, current) =>
-              _stackedPlace(
-                context,
-                d,
-                states,
-                current,
-                itemHeight,
-                layers,
-                null,
-                true,
-              ),
+          (context, d, states, current) => _stackedPlace(
+            context,
+            d,
+            states,
+            current,
+            itemHeight,
+            layers,
+            null,
+            true,
+          ),
           carbonCursor(layers),
         );
     // Carbon's side nav: on the background.
