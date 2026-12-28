@@ -13,6 +13,14 @@ class _ProjectorKit extends StudioKit {
   double get bare => 0;
   @override
   double get columnGap => 24;
+  // A mark and the words after it stand as far apart in every list.
+  @override
+  double along(double gap) => gap == 10 ? 12 : gap;
+  // In the report a teammate's face is as wide as a project's mark under it.
+  @override
+  double get faceOverMarks => 32;
+  @override
+  double get signInset => _Key.inset;
 
   // Words and marks.
 
@@ -124,6 +132,7 @@ class _ProjectorKit extends StudioKit {
   }) => _Page(
     bar: _Bar(title: title, back: back, acts: acts),
     scroll: scroll,
+    bleeds: body is _TalkFrame,
     footer: footer,
     body: body,
   );
@@ -183,18 +192,31 @@ class _ProjectorKit extends StudioKit {
                       8 <=
                   box.maxWidth;
           final all = wide || context.isPhone;
+          final names = fits ? counted : views.names;
+          final tabs = _Tabs(
+            wide: all,
+            label: views.label,
+            open: views.open,
+            onChanged: views.onChanged,
+            names: names,
+            badges: views.badges,
+          );
           return Align(
             alignment: AlignmentDirectional.centerStart,
             widthFactor: all ? null : 1,
             heightFactor: 1,
-            child: _Tabs(
-              wide: all,
-              label: views.label,
-              open: views.open,
-              onChanged: views.onChanged,
-              names: fits ? counted : views.names,
-              badges: views.badges,
-            ),
+            child: all
+                ? StintEvenly(
+                    names: names,
+                    style: context.holo.textTheme.label,
+                    room: (box.maxWidth - 6) / names.length - 8,
+                    beside: {
+                      for (final MapEntry(:key, :value) in views.badges.entries)
+                        if (value.$1 > 0) key: 28,
+                    },
+                    child: tabs,
+                  )
+                : tabs,
           );
         },
       );
@@ -282,12 +304,14 @@ class _ProjectorKit extends StudioKit {
                 child: PagePart(
                   child: SingleChildScrollView(
                     clipBehavior: Clip.none,
-                    padding: EdgeInsetsDirectional.only(
-                      top: 16,
-                      end: _Page.marginOf(context),
-                      bottom: 32,
+                    child: StintRoom(
+                      padding: EdgeInsetsDirectional.only(
+                        top: 16,
+                        end: _Page.marginOf(context),
+                        bottom: 32,
+                      ),
+                      child: side,
                     ),
-                    child: side,
                   ),
                 ),
               ),
@@ -428,6 +452,14 @@ class _ProjectorKit extends StudioKit {
 
   // What a person presses.
 
+  /// The style of a button or a choice in a line of words [like] these: it is
+  /// as large as they are.
+  static RawStyle _inLine(TextStyle like) => RawStyle(
+    textStyle: WidgetStatePropertyAll(
+      TextStyle(fontSize: like.fontSize, height: like.height),
+    ),
+  );
+
   @override
   Widget button(
     BuildContext context,
@@ -454,6 +486,7 @@ class _ProjectorKit extends StudioKit {
         child: words,
       ),
       StudioAct.quiet => HologramButton.text(
+        style: small ? _inLine(text(context).quiet) : null,
         icon: icon,
         onPressed: onPressed,
         child: words,
@@ -491,6 +524,8 @@ class _ProjectorKit extends StudioKit {
         semanticLabel: label,
         child: button,
       ),
+      // It ends the line of the search.
+      _ when sign == StudioSign.filters => _AtEnd(child: button),
       _ => button,
     };
   }
@@ -582,6 +617,7 @@ class _ProjectorKit extends StudioKit {
         onTap: anchor.toggle,
         excludeSemantics: true,
         child: HologramButton(
+          style: _inLine(text(context).row),
           onPressed: anchor.toggle,
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -614,6 +650,7 @@ class _ProjectorKit extends StudioKit {
     ];
     return clears
         ? HologramToggleGroup<T>(
+            style: _inLine(text(context).reading),
             semanticLabel: label,
             multiSelectionEnabled: false,
             selected: {?value},
@@ -960,6 +997,7 @@ class _ProjectorKit extends StudioKit {
   }) => HologramPopover(
     semanticLabel: label,
     width: 460,
+    align: RawPopoverAlign.end,
     // Beside an open task the list has little room: the search needs it more.
     builder: (context, anchor) =>
         StintPane.of(context) == StintPaneKind.list &&
@@ -1462,6 +1500,7 @@ class _ProjectorKit extends StudioKit {
       label: label,
       menu: (context, builder) => HologramMenu(
         semanticLabel: label,
+        align: RawPopoverAlign.end,
         builder: builder,
         entries: [
           for (final choice in choices)

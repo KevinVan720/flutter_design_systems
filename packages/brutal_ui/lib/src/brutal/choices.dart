@@ -1352,6 +1352,7 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
               states,
               focus: theme.focusColorOn(lit ? c.foreground : c.surface),
               ink: words,
+              pointer: false,
             ),
             child: Padding(
               padding:

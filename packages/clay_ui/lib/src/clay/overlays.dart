@@ -1182,6 +1182,9 @@ class _Toast extends StatelessWidget {
     final t = details.toast;
     final words = RawWidgetsLocalizations.of(context);
     final layered = RawStyleOf([style, theme.toastStyle], const {});
+    final said = theme.textTheme.body
+        .copyWith(fontSize: 15, height: 20 / 15, color: c.text)
+        .merge(layered.textStyle);
     final face = clayStyledDecoration(
       ClaySurfaceDecoration.floating(
         c,
@@ -1229,23 +1232,21 @@ class _Toast extends StatelessWidget {
                                 color: c.text,
                               ),
                             ),
-                          Text(
-                            t.message,
-                            style: theme.textTheme.body
-                                .copyWith(
-                                  fontSize: 15,
-                                  height: 20 / 15,
-                                  color: c.text,
-                                )
-                                .merge(layered.textStyle),
-                          ),
+                          Text(t.message, style: said),
                         ],
                       ),
                     ),
                   ),
                   if (t.actionLabel != null && details.runAction != null) ...[
                     const SizedBox(width: ClaySpacing.regular),
+                    // On one line with the words, and as large as they are.
                     ClayButton.text(
+                      style: ClayStyle.from(
+                        textStyle: TextStyle(
+                          fontSize: said.fontSize,
+                          height: said.height,
+                        ),
+                      ),
                       onPressed: details.runAction,
                       child: Text(t.actionLabel!),
                     ),

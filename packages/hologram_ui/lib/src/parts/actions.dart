@@ -385,6 +385,7 @@ class _Part extends StatelessWidget {
     this.icon,
     this.iconOnly = false,
     this.chosen = false,
+    this.still = false,
   });
 
   final Set<WidgetState> states;
@@ -393,6 +394,9 @@ class _Part extends StatelessWidget {
   final Widget? icon;
   final bool iconOnly;
   final bool chosen;
+
+  /// Whether only its words answer a mouse, as where one picks between names.
+  final bool still;
 
   @override
   Widget build(BuildContext context) {
@@ -417,7 +421,7 @@ class _Part extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: HologramSurface(
         kind: HologramSurfaceKind.segment,
-        states: lit,
+        states: still ? lit.difference(const {WidgetState.hovered}) : lit,
         color: look.sideColor,
         effects: look.effects,
         radius: theme.controlRadius - 3,
@@ -752,6 +756,7 @@ class HologramSegmentedButton<T> extends StatelessWidget {
             for (final state in states)
               if (!chosen || state != WidgetState.hovered) state,
           },
+          still: true,
           layers: layers,
           label: option.label,
           icon: option.icon,

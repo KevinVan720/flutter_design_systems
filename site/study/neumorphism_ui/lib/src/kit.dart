@@ -14,6 +14,14 @@ class _SheetKit extends StudioKit {
   double get bare => 0;
   @override
   double get columnGap => 24;
+  // A mark and the words after it stand as far apart in every list.
+  @override
+  double along(double gap) => gap == 10 ? 12 : gap;
+  // In the report a teammate's face is as wide as a project's mark under it.
+  @override
+  double get faceOverMarks => 32;
+  @override
+  double get signInset => _Key.inset;
 
   // Words and marks.
 
@@ -124,6 +132,7 @@ class _SheetKit extends StudioKit {
   }) => _Page(
     bar: _Bar(title: title, back: back, acts: acts),
     scroll: scroll,
+    bleeds: body is _TalkFrame,
     footer: footer,
     body: body,
   );
@@ -277,12 +286,14 @@ class _SheetKit extends StudioKit {
                 child: PagePart(
                   child: SingleChildScrollView(
                     clipBehavior: Clip.none,
-                    padding: EdgeInsetsDirectional.only(
-                      top: 16,
-                      end: _Page.marginOf(context),
-                      bottom: 32,
+                    child: StintRoom(
+                      padding: EdgeInsetsDirectional.only(
+                        top: 16,
+                        end: _Page.marginOf(context),
+                        bottom: 32,
+                      ),
+                      child: side,
                     ),
-                    child: side,
                   ),
                 ),
               ),
@@ -427,6 +438,14 @@ class _SheetKit extends StudioKit {
 
   // What a person presses.
 
+  /// The style of a button or a choice in a line of words [like] these: it is
+  /// as large as they are.
+  static NeumorphicStyle _inLine(TextStyle like) => NeumorphicStyle(
+    textStyle: WidgetStatePropertyAll(
+      TextStyle(fontSize: like.fontSize, height: like.height),
+    ),
+  );
+
   @override
   Widget button(
     BuildContext context,
@@ -440,12 +459,9 @@ class _SheetKit extends StudioKit {
     // The words say it.
     final icon = sign == null ? null : ExcludeSemantics(child: sign);
     final words = Text(label);
-    final style = small
-        ? const NeumorphicStyle(
-            textStyle: WidgetStatePropertyAll(
-              TextStyle(fontSize: 15, height: 20 / 15),
-            ),
-          )
+    // A link among words is as large as they are.
+    final style = small && act == StudioAct.quiet
+        ? _inLine(text(context).quiet)
         : null;
     const middle = AlignmentDirectional.center;
     final button = switch (act) {
@@ -556,12 +572,16 @@ class _SheetKit extends StudioKit {
     required Widget child,
   }) => Semantics(
     container: true,
-    child: NeumorphicTap(
-      round: true,
-      semanticLabel: label,
-      onPressed: onPressed,
-      surfaceOutset: const EdgeInsets.all(4),
-      child: child,
+    // The picture itself ends the row, not room round it.
+    child: RawTapTargetScope(
+      targets: const RawTapTargets(touch: Size.zero, pointer: Size.zero),
+      child: NeumorphicTap(
+        round: true,
+        semanticLabel: label,
+        onPressed: onPressed,
+        surfaceOutset: const EdgeInsets.all(4),
+        child: child,
+      ),
     ),
   );
 
@@ -599,11 +619,6 @@ class _SheetKit extends StudioKit {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 320),
             child: NeumorphicButton(
-              style: const NeumorphicStyle(
-                textStyle: WidgetStatePropertyAll(
-                  TextStyle(fontSize: 15, height: 20 / 15),
-                ),
-              ),
               onPressed: open,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -642,17 +657,28 @@ class _SheetKit extends StudioKit {
     ];
     return clears
         ? NeumorphicToggleGroup<T>(
+            style: _inLine(text(context).reading),
             semanticLabel: label,
             multiple: false,
             selected: {?value},
             onChanged: (chosen) => onChanged(chosen.firstOrNull),
             items: segments,
           )
-        : NeumorphicSegmentedButton<T>(
-            semanticLabel: label,
-            segments: segments,
-            value: value,
-            onChanged: onChanged,
+        : LayoutBuilder(
+            builder: (context, box) => NeumorphicSegmentedButton<T>(
+              // Among fields it ends where they do.
+              style: wide && box.hasBoundedWidth
+                  ? NeumorphicStyle(
+                      fixedSize: WidgetStatePropertyAll(
+                        Size.fromWidth(box.maxWidth / segments.length),
+                      ),
+                    )
+                  : null,
+              semanticLabel: label,
+              segments: segments,
+              value: value,
+              onChanged: onChanged,
+            ),
           );
   }
 
@@ -1384,17 +1410,22 @@ class _SheetKit extends StudioKit {
     required String label,
     required VoidCallback onDelete,
     required Widget child,
-  }) => NeumorphicSwipeActions(
-    key: key,
-    endActions: [
-      RawSwipeAction(
-        label: label,
-        leading: sign(StudioSign.delete),
-        isDestructiveAction: true,
-        onPressed: onDelete,
-      ),
-    ],
-    child: child,
+  }) => StintRow(
+    // It keeps room for a shade at both sides; its row begins where the page
+    // does.
+    reach: const EdgeInsets.symmetric(horizontal: 8),
+    row: NeumorphicSwipeActions(
+      key: key,
+      endActions: [
+        RawSwipeAction(
+          label: label,
+          leading: sign(StudioSign.delete),
+          isDestructiveAction: true,
+          onPressed: onDelete,
+        ),
+      ],
+      child: child,
+    ),
   );
 
   // What moves.
@@ -1448,6 +1479,7 @@ class _SheetKit extends StudioKit {
     final chosen = await showNeumorphicMenu<int>(
       anchor,
       anchor: at & box.size,
+      align: RawPopoverAlign.end,
       label: label,
       items: [
         for (final (i, choice) in choices.indexed)

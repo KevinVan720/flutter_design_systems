@@ -666,6 +666,14 @@ class _Seat {
   int get hashCode => Object.hash(floor, shade, lip, edge, depth);
 }
 
+// Fills what the canvas is clipped to with [color], but for [hole]. As one outline with a hole in it the web's engine
+// would draw a picture as large as the card for it, in every frame; a round box within a plain one costs none.
+void _fillAround(Canvas canvas, RRect hole, Color color) => canvas.drawDRRect(
+  RRect.fromRectAndRadius(hole.outerRect.inflate(24), Radius.zero),
+  hole,
+  Paint()..color = color,
+);
+
 class _CapPainter extends CustomPainter {
   _CapPainter(this.face, this.walls, this.direction, {this.seat});
 
@@ -727,28 +735,25 @@ class _CapPainter extends CustomPainter {
       } else {
         canvas.clipPath(outline(cut));
       }
-      final band = Path()..fillType = PathFillType.evenOdd;
-      final lip = Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRect(cut.outerRect.inflate(12));
+      final back = cut.shift(Offset(0, seat.depth));
+      final front = cut.shift(Offset(0, -_lipOf(seat.depth)));
       if (shape == null) {
-        band
-          ..addRRect(cut)
-          ..addRRect(cut.shift(Offset(0, seat.depth)));
-        lip.addRRect(cut.shift(Offset(0, -_lipOf(seat.depth))));
+        _fillAround(canvas, back, seat.shade);
+        _fillAround(canvas, front, seat.lip);
       } else {
-        band
+        final band = Path()
+          ..fillType = PathFillType.evenOdd
           ..addPath(outline(cut), Offset.zero)
-          ..addPath(outline(cut.shift(Offset(0, seat.depth))), Offset.zero);
-        lip.addPath(
-          outline(cut.shift(Offset(0, -_lipOf(seat.depth)))),
-          Offset.zero,
-        );
+          ..addPath(outline(back), Offset.zero);
+        final lip = Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(cut.outerRect.inflate(12))
+          ..addPath(outline(front), Offset.zero);
+        canvas
+          ..drawPath(band, Paint()..color = seat.shade)
+          ..drawPath(lip, Paint()..color = seat.lip);
       }
-      canvas
-        ..drawPath(band, Paint()..color = seat.shade)
-        ..drawPath(lip, Paint()..color = seat.lip)
-        ..restore();
+      canvas.restore();
       draw(
         cut.deflate(0.5),
         Paint()
@@ -971,12 +976,6 @@ class _CapPainter extends CustomPainter {
         },
     );
     if (f.dish != KeycapDish.flat && f.top.a > 0 && f.sculpt > 0) {
-      canvas.save();
-      if (shape == null) {
-        canvas.clipRRect(top);
-      } else {
-        canvas.clipPath(outline(top));
-      }
       final shade = const Color(0xFF000000)
           .withValues(alpha: (dark ? 0.16 : 0.10) * f.top.a * f.sculpt);
       const soft = MaskFilter.blur(BlurStyle.normal, 2.2);
@@ -985,14 +984,16 @@ class _CapPainter extends CustomPainter {
         // outline with a hole, the web's engine draws a picture of it for every
         // place a scroll takes the key to, and keeps them all. The shade is laid
         // down opaque and thinned with the whole layer: thinned first, its soft
-        // edge would be rounded twice and step.
+        // edge would be rounded twice and step. It is the face itself that is filled,
+        // not a canvas clipped to it: a clip within the clip of what the key lies
+        // on costs a picture, too, while the key is half in view.
         canvas
           ..saveLayer(
             faceRect,
             Paint()
               ..color = Color.from(alpha: shade.a, red: 0, green: 0, blue: 0),
           )
-          ..drawColor(shade.withValues(alpha: 1), BlendMode.srcOver)
+          ..drawRRect(top, Paint()..color = shade.withValues(alpha: 1))
           ..drawRRect(
             top,
             Paint()
@@ -1001,6 +1002,12 @@ class _CapPainter extends CustomPainter {
           )
           ..restore();
       } else {
+        canvas.save();
+        if (shape == null) {
+          canvas.clipRRect(top);
+        } else {
+          canvas.clipPath(outline(top));
+        }
         final hole = Path()
           ..fillType = PathFillType.evenOdd
           ..addRect(faceRect.inflate(12));
@@ -1015,8 +1022,8 @@ class _CapPainter extends CustomPainter {
             ..color = shade
             ..maskFilter = soft,
         );
+        canvas.restore();
       }
-      canvas.restore();
     }
     // The finish: a gloss across the top of the face, a matte grain.
     final finish = f.finish;
@@ -1547,14 +1554,6 @@ class _WellPainter extends CustomPainter {
       }
     }
 
-    void add(Path path, RRect rr) {
-      if (shape == null) {
-        path.addRRect(rr);
-      } else {
-        path.addPath(outline(rr), Offset.zero);
-      }
-    }
-
     if (under) {
       // Keyboard focus: the backlight shows through the cut round the well,
       // deepest along its front, with no line round it.
@@ -1571,18 +1570,33 @@ class _WellPainter extends CustomPainter {
     // The plate's thickness, seen along the top inside edge of the cut: a
     // hard band, no soft shadow, so the opening reads as a hole cut in the
     // plate and never as a tray or a card.
-    final band = Path()..fillType = PathFillType.evenOdd;
-    add(band, well);
-    add(band, well.shift(Offset(0, look.depth)));
-    canvas.drawPath(band, Paint()..color = look.shade);
+    final back = well.shift(Offset(0, look.depth));
+    if (shape == null) {
+      _fillAround(canvas, back, look.shade);
+    } else {
+      canvas.drawPath(
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addPath(outline(well), Offset.zero)
+          ..addPath(outline(back), Offset.zero),
+        Paint()..color = look.shade,
+      );
+    }
     // The light caught along the bottom inside edge.
-    final lip = Path()
-      ..fillType = PathFillType.evenOdd
-      ..addRect(rect.inflate(12));
-    add(lip, well.shift(Offset(0, -_lipOf(look.depth))));
+    final front = well.shift(Offset(0, -_lipOf(look.depth)));
     canvas.save();
     canvas.clipRect(Rect.fromLTRB(0, size.height / 2, size.width, size.height));
-    canvas.drawPath(lip, Paint()..color = look.lip);
+    if (shape == null) {
+      _fillAround(canvas, front, look.lip);
+    } else {
+      canvas.drawPath(
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(rect.inflate(12))
+          ..addPath(outline(front), Offset.zero),
+        Paint()..color = look.lip,
+      );
+    }
     canvas.restore();
     canvas.restore();
     // The cut's edge, a hard pixel: darker along the top, lit along the

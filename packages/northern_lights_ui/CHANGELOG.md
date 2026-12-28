@@ -8,9 +8,13 @@
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
 - An empty `AuroraTagInput` shows its whole hint. It was cut after a few letters.
-- A `AuroraTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
+- An `AuroraTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
 - On a phone `AuroraCalendar` is as wide as the page. It left room at one side.
+- `AuroraMenu.align` and `AuroraPopover.align`: at the end of a page they can
+  end where their button does. They always began with it, and ran on past the page's edge.
+- Under a mouse a tab of an `AuroraTabBar` and a place of an `AuroraNavigationBar` or an `AuroraNavigationRail` shows its
+  name in full ink, and no piece comes under it. A segment of an `AuroraSegmentedButton` answers a press.
 
 ## 0.2.0
 

@@ -100,7 +100,9 @@ class NeumorphicTap extends StatefulWidget {
     this.shape,
     this.showFocus = true,
     this.pressRelief = true,
+    this.hoverRelief = true,
     this.mouseCursor,
+    this.mergeSemantics = true,
   });
 
   /// The content placed inside this component.
@@ -113,6 +115,10 @@ class NeumorphicTap extends StatefulWidget {
   /// Whether a press draws the groove's paired inset over the surface's outline. False for a surface that already goes in
   /// (a moulded button, a pressed cell), so the depth is never drawn twice.
   final bool pressRelief;
+
+  /// Whether the surface swells off the wall under a mouse. False where one picks between names beside each other (tabs,
+  /// segments, the places of a bar or a rail): they lie still, and answer a press.
+  final bool hoverRelief;
 
   /// The pointer over the enabled control; [SystemMouseCursors.click] when null. A disabled control always shows
   /// [SystemMouseCursors.basic].
@@ -138,6 +144,10 @@ class NeumorphicTap extends StatefulWidget {
 
   /// An accessible name replacing the descendant semantics when supplied.
   final String? semanticLabel;
+
+  /// Whether everything in [child] is heard as one with it. False lets a control in it keep a node of its own, which a
+  /// screen reader reaches apart: a button in a row. With a [semanticLabel] nothing in [child] is heard.
+  final bool mergeSemantics;
 
   /// The current value announced by accessibility services.
   final String? semanticValue;
@@ -232,6 +242,13 @@ class NeumorphicTap extends StatefulWidget {
         ),
       )
       ..add(
+        DiagnosticsProperty<bool>(
+          'hoverRelief',
+          hoverRelief,
+          defaultValue: true,
+        ),
+      )
+      ..add(
         DiagnosticsProperty<MouseCursor>(
           'mouseCursor',
           mouseCursor,
@@ -258,6 +275,13 @@ class NeumorphicTap extends StatefulWidget {
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(StringProperty('semanticValue', semanticValue, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'mergeSemantics',
+          mergeSemantics,
+          defaultValue: true,
+        ),
+      )
       ..add(StringProperty('semanticHint', semanticHint, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('enabled', enabled, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('selected', selected, defaultValue: null))
@@ -361,6 +385,7 @@ class _NeumorphicTapState extends State<NeumorphicTap> {
       semanticHint: widget.semanticHint,
       enabled: widget.enabled,
       excludeSemantics: widget.semanticLabel != null,
+      mergeSemantics: widget.mergeSemantics,
       // One of a group that says checked (a segment, a latch, a tile of one
       // choice) is a radio: checked, never also selected, as ui_core's
       // RawSegmentedButton says it.
@@ -401,6 +426,7 @@ class _NeumorphicTapState extends State<NeumorphicTap> {
           focusReach: widget.focusReach,
           showFocus: widget.showFocus,
           pressRelief: widget.pressRelief,
+          hoverRelief: widget.hoverRelief,
           child: child,
         );
         return band == EdgeInsets.zero
@@ -543,6 +569,7 @@ class NeumorphicTapSurface extends StatelessWidget {
     this.focusReach = 1,
     this.showFocus = true,
     this.pressRelief = true,
+    this.hoverRelief = true,
     this.padToTarget = true,
   });
 
@@ -593,6 +620,9 @@ class NeumorphicTapSurface extends StatelessWidget {
 
   /// See [NeumorphicTap.pressRelief].
   final bool pressRelief;
+
+  /// See [NeumorphicTap.hoverRelief].
+  final bool hoverRelief;
 
   /// Whether the surface's box grows to the minimum touch target in effect, its child centred in it. A surface whose
   /// neighbours are the row's targets turns it off: the number field's figure between its two keys, where the target
@@ -671,6 +701,7 @@ class NeumorphicTapSurface extends StatelessWidget {
         // it. The wrapper stays in the tree, as the lift's does.
         final swollen =
             showFocus &&
+            hoverRelief &&
             !risen &&
             states.contains(WidgetState.hovered) &&
             !states.contains(WidgetState.pressed) &&
@@ -812,6 +843,13 @@ class NeumorphicTapSurface extends StatelessWidget {
         DiagnosticsProperty<bool>(
           'pressRelief',
           pressRelief,
+          defaultValue: true,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<bool>(
+          'hoverRelief',
+          hoverRelief,
           defaultValue: true,
         ),
       )

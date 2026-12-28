@@ -2437,6 +2437,7 @@ class NeumorphicSegmentedButton<T> extends StatelessWidget {
                   focusReach: .5,
                   // The chosen cell is already in; a press on another shows it going in.
                   pressRelief: !selected,
+                  hoverRelief: false,
                   focusNode: node,
                   onKeyEvent: (_, e) => key(e),
                   semanticLabel: o.semanticLabel ?? neumorphicStringOf(o.label),

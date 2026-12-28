@@ -451,6 +451,8 @@ class _ClayTextFieldState extends State<ClayTextField> {
         .merge(layered.textStyle)
         .copyWith(color: widget.enabled ? c.text : c.textDisabled);
     final oneLine = widget.maxLines == 1;
+    // The lines an empty field shows: a hint of more would run out of its well.
+    final shownLines = widget.minLines ?? widget.maxLines ?? 1;
     final radius = clayCornerRadius(theme, layered, RawCorner.medium);
     var face = ClaySurfaceDecoration.well(
       c,
@@ -523,12 +525,12 @@ class _ClayTextFieldState extends State<ClayTextField> {
               ),
               (w, s) => Text(
                 w,
-                maxLines: oneLine ? 1 : null,
-                overflow: oneLine ? TextOverflow.ellipsis : null,
+                maxLines: shownLines,
+                overflow: TextOverflow.ellipsis,
                 style: s,
               ),
-              maxLines: oneLine ? 1 : null,
-              overflow: oneLine ? TextOverflow.ellipsis : null,
+              maxLines: shownLines,
+              overflow: TextOverflow.ellipsis,
             ),
             null => null,
           },

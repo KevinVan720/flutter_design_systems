@@ -13,6 +13,10 @@
   once.
 - On a phone `BacklitCalendar` is as wide as the page. It left room at one side.
 - The band behind a range of days is one piece in each week. On many phones a fine seam showed between two days.
+- `BacklitMenu.align` and `BacklitPopover.align`: at the end of a page they can
+  end where their button does. They always began with it, and ran on past the page's edge.
+- Under a mouse a tab of a `BacklitTabBar`, a segment of a `BacklitSegmentedButton` and a place of a
+  `BacklitNavigationBar` or a `BacklitNavigationRail` shows its name in full ink, and no panel comes under it.
 
 ## 0.2.0
 

@@ -229,6 +229,7 @@ class CivicAppShell extends StatelessWidget {
             ? CivicSidePlace(
                 styles: styles,
                 label: destination.label,
+                labelWidget: destinations[details.index].labelWidget,
                 states: details.states,
                 selected: selected,
               )
@@ -237,6 +238,7 @@ class CivicAppShell extends StatelessWidget {
                 icon: destinations[details.index].icon,
                 selectedIcon: destinations[details.index].selectedIcon,
                 label: destination.label,
+                labelWidget: destinations[details.index].labelWidget,
                 states: details.states,
                 selected: selected,
                 rail: details.mode == RawNavigationMode.rail,

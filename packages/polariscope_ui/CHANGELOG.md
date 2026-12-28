@@ -6,6 +6,8 @@
   "Last 7 days" or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days
   chosen is marked. They stand beside the calendar, and on a phone in a row over it.
 - `PolariscopeChip.focusNode`.
+- `PolariscopeMenu.align` and `PolariscopePopover.align`: at the end of a page they can
+  end where their button does. They always began with it, and ran on past the page's edge.
 
 ### Fixed
 
@@ -24,7 +26,10 @@
 - A `PolariscopeTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and
   gone, at once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
-  action.
+  action. Its action is as large as its words, too.
+- `PolariscopeTextField.minLines`: a field for several lines with 1 begins as one line and grows. It was as high as three.
+- Under a mouse a `PolariscopeTabBar`, a `PolariscopeSegmentedButton`, a `PolariscopeNavigationBar` and a narrow
+  `PolariscopeNavigationRail` stay as they are: no light runs into the plastic under a name. A press shows as before.
 
 ## 5.4.0
 

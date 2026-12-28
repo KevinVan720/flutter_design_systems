@@ -180,8 +180,11 @@ class _CivicToastView extends StatelessWidget {
                   Expanded(child: Text(details.toast.message, style: words)),
                   if (run != null && details.toast.actionLabel != null)
                     Padding(
+                      // The room for its line lifts it: here it stands on the
+                      // line of the words before it.
                       padding: const EdgeInsetsDirectional.only(
                         start: CivicSpacing.s8,
+                        top: CivicMetrics.bar,
                       ),
                       child: CivicLink(
                         onPressed: run,

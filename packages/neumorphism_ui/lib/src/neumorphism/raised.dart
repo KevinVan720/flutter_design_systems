@@ -1501,6 +1501,7 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
     this.width,
     this.tooltip = false,
     this.widens = false,
+    this.align = RawPopoverAlign.start,
     this.gap = 4,
   });
   final Rect anchor;
@@ -1511,6 +1512,9 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
 
   /// A field's list: [width] is its least, and it may widen to a control's most to fit its widest entry.
   final bool widens;
+
+  /// How it lines up with [anchor].
+  final RawPopoverAlign align;
 
   /// How far it stands from [anchor].
   final double gap;
@@ -1540,11 +1544,13 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
     final preferBelow = tooltip
         ? above < child.height
         : below >= child.height || below >= above;
-    final x = tooltip
-        ? anchor.center.dx - child.width / 2
-        : direction == TextDirection.rtl
-        ? anchor.right - child.width
-        : anchor.left;
+    final rtl = direction == TextDirection.rtl;
+    final x = switch (tooltip ? RawPopoverAlign.center : align) {
+      RawPopoverAlign.center => anchor.center.dx - child.width / 2,
+      RawPopoverAlign.start when rtl => anchor.right - child.width,
+      RawPopoverAlign.end when !rtl => anchor.right - child.width,
+      _ => anchor.left,
+    };
     final y = preferBelow
         ? anchor.bottom + gap
         : anchor.top - child.height - gap;
@@ -1569,11 +1575,13 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
       old.width != width ||
       old.tooltip != tooltip ||
       old.widens != widens ||
+      old.align != align ||
       old.gap != gap;
 }
 
 /// Opens a menu beside a screen-coordinate anchor and returns the selected value.
-/// Its position respects RTL, safe areas and the keyboard.
+/// Its position respects RTL, safe areas and the keyboard. [align]
+/// is how it lines up with the anchor: with its start, its middle or its end.
 ///
 /// ```dart
 /// showNeumorphicMenu<String>(context, anchor: rect, items: const [NeumorphicMenuItem('copy', label: Text('Copy'))])
@@ -1588,6 +1596,7 @@ Future<T?> showNeumorphicMenu<T>(
   required List<NeumorphicMenuItem<T>> items,
   double? width,
   bool matchWidth = false,
+  RawPopoverAlign align = RawPopoverAlign.start,
   bool useRootNavigator = true,
   String? label,
   String? closeLabel,
@@ -1618,6 +1627,7 @@ Future<T?> showNeumorphicMenu<T>(
               media.padding + EdgeInsets.only(bottom: media.viewInsets.bottom),
               width: matchWidth ? anchor.width : width,
               widens: matchWidth && textStart != null,
+              align: align,
               // A field's list stands clear of its field, as every field's list does.
               gap: textStart != null ? neumorphicFieldListGap : 4,
             ),
@@ -2217,7 +2227,17 @@ class NeumorphicSnackBar extends StatelessWidget {
                                   alignment: AlignmentDirectional.centerStart,
                                   widthFactor: 1,
                                   heightFactor: 1,
+                                  // On one line with the words, and as large as
+                                  // they are.
                                   child: NeumorphicLink(
+                                    style: NeumorphicStyle(
+                                      textStyle: WidgetStatePropertyAll(
+                                        TextStyle(
+                                          fontSize: messageStyle.fontSize,
+                                          height: messageStyle.height,
+                                        ),
+                                      ),
+                                    ),
                                     onPressed: onAction,
                                     child: actionLabel!,
                                   ),

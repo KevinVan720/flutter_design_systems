@@ -5,6 +5,26 @@ import 'package:polariscope_ui/polariscope_ui.dart';
 import 'support.dart';
 
 void main() {
+  testWidgets('a field for several lines begins with the lines it is told to', (
+    tester,
+  ) async {
+    Future<double> height({int? minLines, int? maxLines = 1}) async {
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 320,
+            child: PolariscopeTextField(minLines: minLines, maxLines: maxLines),
+          ),
+        ),
+      );
+      return tester.getSize(find.byType(PolariscopeTextField)).height;
+    }
+
+    final one = await height();
+    expect(await height(minLines: 1, maxLines: 6), one);
+    expect(await height(maxLines: 6), greaterThan(one + 30));
+  });
+
   testWidgets('a field names its control, says its error and stars a '
       'required one', (tester) async {
     final semantics = tester.ensureSemantics();

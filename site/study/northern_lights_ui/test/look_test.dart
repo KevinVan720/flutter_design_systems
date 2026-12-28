@@ -4,6 +4,7 @@ import 'package:stint_northern_lights/design/theme.dart';
 import 'package:stint_northern_lights/stint_northern_lights.dart';
 import 'package:stint_core/stint_core.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Northern Lights' own on the pages: the sky comes up where an agent is at
@@ -41,6 +42,9 @@ void main() {
     final face = surface!.face;
     return face.flare == null ? null : face.lights;
   }
+
+  checkEnds(studio);
+  checkOneSize(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

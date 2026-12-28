@@ -5,6 +5,8 @@
 - `namedRanges` on `ClayCalendar.range` and `ClayDateRangePicker`: ranges to choose by their names, "Last 7 days" or
   "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is marked.
   They stand beside the calendar, and on a phone in a row over it.
+- `ClayPopover.alignEnd`, as a `ClayMenu` has it: at the end of a page a popover can end where its button does. It always
+  began with it, and ran on past the page's edge.
 
 ### Fixed
 
@@ -21,7 +23,15 @@
 - A `ClayTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
-  action.
+  action. Its action is as large as its words, too.
+- A plain `Text` you give a part (a list tile's title or subtitle, a button's label) keeps its own `maxLines`,
+  `overflow`, `softWrap` and `textAlign`. They were left out, so a line meant to be one ran on.
+- With large text the names of a `ClayNavigationBar` and of a `ClayTabBar` stay one size. The widest alone was made
+  smaller, beside others that had room.
+- Under a mouse the tabs of a `ClayTabBar`, the segments of a `ClaySegmentedButton` and the places of a
+  `ClayNavigationBar` and a `ClayNavigationRail` lie still: no clay comes up under a name. A press shows as before.
+- A long `ClayTextField` hint ends in an ellipsis inside its well. In a field of several lines, and in one that grows with
+  its text, it ran on below.
 
 ## 5.6.0
 

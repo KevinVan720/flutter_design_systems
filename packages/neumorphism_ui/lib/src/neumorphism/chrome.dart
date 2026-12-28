@@ -1422,6 +1422,7 @@ class _Tab extends StatelessWidget {
       selected: on,
       style: style,
       themeStyle: neumorphicUnsized(t.segmentedButtonStyle),
+      hoverRelief: false,
       child: _TabFace(item: item, on: on, style: style, radius: radius),
     );
   }

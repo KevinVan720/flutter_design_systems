@@ -6,6 +6,8 @@
   days" or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is
   marked. They stand beside the calendar, and on a phone in a row over it.
 - `HologramChip.focusNode`.
+- `HologramMenu.align` and `HologramPopover.align`: at the end of a page they can
+  end where their button does. They always began with it, and ran on past the page's edge.
 
 ### Fixed
 
@@ -27,7 +29,10 @@
 - A `HologramTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone,
   at once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
-  action.
+  action. Its action is as large as its words, too.
+- Under a mouse the tabs of `HologramTabs`, the options of a `HologramSegmentedButton` and the places of a
+  `HologramNavigationBar` and a `HologramNavigationRail` light nothing round a name; an option's words take full ink. A
+  press shows as before.
 
 ## 5.4.0
 

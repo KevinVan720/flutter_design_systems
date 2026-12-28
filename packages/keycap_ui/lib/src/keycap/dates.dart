@@ -684,8 +684,16 @@ class _PickerKeyState extends State<_PickerKey> {
                             KeycapSpacing.medium +
                             theme.density.paddingDelta / 2,
                         end: KeycapSpacing.medium,
-                        top: KeycapSpacing.tight,
-                        bottom: KeycapSpacing.tight,
+                        // Less in a close density, or the words would make the
+                        // key higher than a field beside it.
+                        top: math.max(
+                          0,
+                          KeycapSpacing.tight + theme.density.heightDelta / 4,
+                        ),
+                        bottom: math.max(
+                          0,
+                          KeycapSpacing.tight + theme.density.heightDelta / 4,
+                        ),
                       ),
                   child: Row(
                     children: [

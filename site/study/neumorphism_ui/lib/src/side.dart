@@ -163,7 +163,12 @@ class _SearchHollow extends StatelessWidget {
         radius: context.plaster.shapes.control,
         states: states,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          // As high as the search of a page.
+          constraints: BoxConstraints(
+            minHeight: RawTapTargets.of(context).inputOn() == RawInput.touch
+                ? 44
+                : 40,
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: Row(

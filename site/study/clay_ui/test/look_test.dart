@@ -4,6 +4,7 @@ import 'package:stint_clay/design/theme.dart';
 import 'package:stint_clay/stint_clay.dart';
 import 'package:stint_core/stint_core.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Clay's own on the pages: what is still to do stands up, what is done
@@ -28,6 +29,9 @@ void main() {
       )
       .decoration
       .elevation;
+
+  checkEnds(studio);
+  checkOneSize(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

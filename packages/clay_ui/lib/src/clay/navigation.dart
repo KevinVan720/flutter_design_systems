@@ -326,14 +326,59 @@ class _Place extends StatelessWidget {
   );
 }
 
+// How wide the widest of [names] is at the reader's text size, chosen.
+double _widestOf(BuildContext context, List<Widget> names, TextStyle style) {
+  final painter = TextPainter(
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+  );
+  var widest = 0.0;
+  for (final name in names) {
+    painter
+      ..text = TextSpan(
+        text: clayDrawnTextOf(name) ?? '',
+        style: style.copyWith(
+          fontWeight: FontWeight.w600,
+          fontVariations: clayWeight(FontWeight.w600),
+        ),
+      )
+      ..layout();
+    widest = math.max(widest, painter.width);
+  }
+  painter.dispose();
+  return widest;
+}
+
+// One of a row of names. It takes as much width as the [widest], so that where
+// that one has no room all of them shrink by the same.
+class _OneSize extends StatelessWidget {
+  const _OneSize({required this.widest, required this.child});
+
+  final double widest;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(minWidth: widest),
+      child: Center(widthFactor: 1, heightFactor: 1, child: child),
+    ),
+  );
+}
+
 // A dock place: glyph over name; the chosen one on a warm raised pill.
 class _DockFace extends StatelessWidget {
   const _DockFace({
     required this.destination,
     required this.states,
     required this.style,
+    required this.among,
     this.within,
   });
+
+  // All the bar's places, for one size of name.
+  final List<ClayDestination> among;
 
   // The pill's corners under a bar whose style outlines it: the bar's less
   // the inset (family rule 8).
@@ -351,6 +396,7 @@ class _DockFace extends StatelessWidget {
     final layered = RawStyleOf([style, theme.navigationBarStyle], states);
     final ink = chosen ? (layered.foregroundColor ?? c.text) : c.textSecondary;
     final weight = chosen ? FontWeight.w600 : FontWeight.w500;
+    final name = theme.textTheme.caption.merge(layered.textStyle);
     final pill = layered.backgroundColor ?? clayChosenFill(c);
     // The pill in the style's outline, line, depth and shadows.
     return RawTapTargetPadding(
@@ -361,7 +407,7 @@ class _DockFace extends StatelessWidget {
               clayStyledDecoration(
                 chosen
                     ? ClaySurfaceDecoration.raised(c, color: pill, radius: 22)
-                    : clayMound(c, states, radius: 22),
+                    : clayMound(c, clayStill(states), radius: 22),
                 theme,
                 layered,
                 RawCorner.full,
@@ -382,15 +428,17 @@ class _DockFace extends StatelessWidget {
                 color: ink,
               ),
               const SizedBox(height: ClaySpacing.hairline),
-              // A name too wide for its place (large text) shrinks to fit
-              // whole, rather than lose its end to an ellipsis, and keeps
-              // clear of its pill's round ends.
+              // Where a name is too wide for its place (large text) all of the
+              // bar's shrink as much, so each is whole and none is smaller than
+              // the next. They keep clear of the pill's round ends.
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: ClaySpacing.tight,
                 ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
+                child: _OneSize(
+                  widest: _widestOf(context, [
+                    for (final d in among) d.label,
+                  ], name),
                   child: claySlot(
                     destination.label,
                     theme.textTheme.caption
@@ -443,7 +491,7 @@ class _RailFace extends StatelessWidget {
                   color: layered.backgroundColor ?? c.risen,
                   radius: 18,
                 )
-              : clayMound(c, states, radius: 18),
+              : clayMound(c, clayStill(states), radius: 18),
           theme,
           layered,
           RawCorner.full,
@@ -691,6 +739,7 @@ class ClayNavigationBar extends StatelessWidget {
                 destination: d,
                 states: states,
                 style: style,
+                among: destinations,
                 within: within,
               ),
             ),
@@ -1173,6 +1222,7 @@ class ClayScaffold extends StatelessWidget {
             destination: d,
             states: details.states,
             style: null,
+            among: destinations,
           ),
         },
       );
@@ -1507,22 +1557,8 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
       layered,
       RawCorner.full,
     );
-    final label = theme.textTheme.label.copyWith(
-      fontWeight: FontWeight.w600,
-      fontVariations: clayWeight(FontWeight.w600),
-    );
-    final painter = TextPainter(textDirection: TextDirection.ltr);
-    var widest = 0.0;
-    for (final t in tabs) {
-      painter
-        ..text = TextSpan(text: clayDrawnTextOf(t) ?? '', style: label)
-        ..layout();
-      widest = math.max(widest, painter.width);
-    }
-    painter.dispose();
-    final slot =
-        widest * MediaQuery.textScalerOf(context).scale(1) +
-        2 * ClaySpacing.roomy;
+    final widest = _widestOf(context, tabs, theme.textTheme.label);
+    final slot = widest + 2 * ClaySpacing.roomy;
     return LayoutBuilder(
       builder: (context, box) {
         final width = fill && box.hasBoundedWidth
@@ -1547,7 +1583,7 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
               indicatorBuilder: (context, details) =>
                   ClaySurface(decoration: pill),
               tabBuilder: (context, tab, details) =>
-                  _tab(context, tab, details, height, pill.radius),
+                  _tab(context, tab, details, height, pill.radius, widest),
             ),
           ),
         );
@@ -1561,6 +1597,7 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
     RawTabDetails details,
     double height,
     double radius,
+    double widest,
   ) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
@@ -1575,12 +1612,13 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
       child: SizedBox(
         height: height,
         // The chosen tab stands on the thumb; another's clay comes up
-        // under the pointer or the keys and sinks under a press. Focused,
+        // under the keys and sinks under a press, and lies still under a
+        // mouse. Focused,
         // its rim (the thumb's, when chosen) catches the focus glow.
         child: AnimatedClaySurface(
           decoration: clayMound(
             c,
-            chosen ? const {} : details.states,
+            chosen ? const {} : clayStill(details.states),
             ground: c.well,
             edge: theme.edge,
             radius: radius,
@@ -1590,8 +1628,8 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
               padding:
                   layered.padding(Directionality.of(context)) ??
                   const EdgeInsets.symmetric(horizontal: ClaySpacing.small),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
+              child: _OneSize(
+                widest: widest,
                 child: switch (claySlot(
                   tab.data! as Widget,
                   theme.textTheme.label

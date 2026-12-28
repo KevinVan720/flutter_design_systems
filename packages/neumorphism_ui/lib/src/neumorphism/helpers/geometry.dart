@@ -15,11 +15,22 @@ Offset neumorphicDialPoint(double cx, double cy, double r, double deg) {
 }
 
 /// An arc from [d0] to [d1], clockwise from 12 o'clock.
-Path neumorphicDialArc(double cx, double cy, double r, double d0, double d1) {
-  final rect = Rect.fromCircle(center: Offset(cx, cy), radius: r);
-  final start = (d0 - 90) * math.pi / 180;
-  return Path()..addArc(rect, start, (d1 - d0) * math.pi / 180);
-}
+///
+/// Drawn as an arc, not as a path that holds one: the web's engine draws a picture of such a path in every frame.
+void neumorphicDialArc(
+  Canvas canvas,
+  Offset center,
+  double r,
+  double d0,
+  double d1,
+  Paint paint,
+) => canvas.drawArc(
+  Rect.fromCircle(center: center, radius: r),
+  (d0 - 90) * math.pi / 180,
+  (d1 - d0) * math.pi / 180,
+  false,
+  paint,
+);
 
 /// A linear gradient across [box] at [deg] degrees: 0 runs up, 90 to the
 /// right, and the line reaches the box's corners (CSS's `linear-gradient`).

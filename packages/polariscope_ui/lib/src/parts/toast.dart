@@ -58,6 +58,9 @@ class _Toast extends StatelessWidget {
     final action =
         t.actionWidget ?? (t.actionLabel == null ? null : Text(t.actionLabel!));
     final run = details.runAction;
+    final said = title == null
+        ? theme.textTheme.body
+        : theme.textTheme.small.copyWith(color: c.inkSoft);
     return SlideTransition(
       position: details.animation.drive(
         Tween(begin: const Offset(0, 0.35), end: Offset.zero),
@@ -87,11 +90,7 @@ class _Toast extends StatelessWidget {
                           relieved(title, theme.textTheme.label),
                         relieved(
                           t.messageWidget ?? Text(t.message),
-                          title == null
-                              ? theme.textTheme.body
-                              : theme.textTheme.small.copyWith(
-                                  color: c.inkSoft,
-                                ),
+                          said,
                           maxLines: 3,
                         ),
                       ],
@@ -99,9 +98,18 @@ class _Toast extends StatelessWidget {
                   ),
                   if (action != null && run != null) ...[
                     const Gap(8),
+                    // On one line with the words, and as large as they are.
                     PolariscopeButton.text(
                       onPressed: run,
                       small: true,
+                      style: PolariscopeStyle(
+                        textStyle: WidgetStatePropertyAll(
+                          TextStyle(
+                            fontSize: said.fontSize,
+                            height: said.height,
+                          ),
+                        ),
+                      ),
                       child: action,
                     ),
                   ],

@@ -9,6 +9,8 @@ import 'common.dart';
 import 'opening.dart';
 import 'select.dart' show auroraOpeningMotion;
 
+export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
+
 /// The piece a popover, a hover card and a tour's card stand on. Not exported.
 class AuroraFloating extends StatelessWidget {
   /// A piece holding [child].
@@ -73,7 +75,8 @@ class AuroraFloating extends StatelessWidget {
   }
 }
 
-const RawPopoverPlacement _placement = RawPopoverPlacement(
+RawPopoverPlacement _placementOf(RawPopoverAlign align) => RawPopoverPlacement(
+  align: align,
   gap: 8,
   margin: 12,
   matchAnchorWidth: false,
@@ -108,6 +111,7 @@ class AuroraPopover extends StatelessWidget {
     required this.builder,
     required this.content,
     this.semanticLabel,
+    this.align = RawPopoverAlign.start,
     this.width = 320,
     this.style,
   });
@@ -121,6 +125,11 @@ class AuroraPopover extends StatelessWidget {
   /// Its name for a screen reader.
   final String? semanticLabel;
 
+  /// How it lines up with what opens it: with its start, its middle or its end.
+  /// At the end of a page a popover that ends with its button is
+  /// [RawPopoverAlign.end].
+  final RawPopoverAlign align;
+
   /// How wide it is at most.
   final double width;
 
@@ -132,7 +141,7 @@ class AuroraPopover extends StatelessWidget {
   Widget build(BuildContext context) => RawPopover(
     motion: auroraOpeningMotion,
     semanticLabel: semanticLabel,
-    placement: _placement,
+    placement: _placementOf(align),
     anchorBuilder: builder,
     overlayBuilder: (context, info) => ConstrainedBox(
       constraints: BoxConstraints(
@@ -206,7 +215,7 @@ class AuroraHoverCard extends StatelessWidget {
     motion: auroraOpeningMotion,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
-    placement: _placement,
+    placement: _placementOf(RawPopoverAlign.start),
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => ConstrainedBox(
       constraints: BoxConstraints(

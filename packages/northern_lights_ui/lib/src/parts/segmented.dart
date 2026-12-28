@@ -186,7 +186,9 @@ class AuroraSegmentedButton<T> extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: AuroraSurface(
         face: AuroraFace(
-          fill: c.raised.withValues(alpha: 0),
+          // A press shows on one that isn't chosen: what is chosen has the
+          // piece under it.
+          fill: c.raised.withValues(alpha: !on && part.isPressed ? 0.5 : 0),
           hairline: 0,
           radius: part.height / 2 - 3,
           reach: 0,

@@ -165,8 +165,12 @@ const _cursors = <String, MouseCursor>{
 };
 
 /// Parts the pointer leaves as they are where this file puts it: a code's cells and a number's figure answer the
-/// caret, and a slider's thumb swells, not the track the pointer stands on here.
+/// caret, and a slider's thumb swells, not the track the pointer stands on here. Names one picks between (tabs, segments,
+/// a time's AM and PM) lie still: a swell under each name the mouse passed read as a choice.
 const _hoverStill = {
+  'NeumorphicSegmentedButton',
+  'NeumorphicTabBar',
+  'NeumorphicTimePicker',
   'NeumorphicInputOtp',
   'NeumorphicNumberField',
   'NeumorphicSlider',

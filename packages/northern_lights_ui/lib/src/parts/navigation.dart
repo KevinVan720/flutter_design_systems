@@ -608,10 +608,12 @@ class _Place extends StatelessWidget {
     final c = part.colors;
     final type = part.theme.textTheme;
     final ink = part.ink(open || part.isOver ? c.ink : c.inkMuted);
-    final shown = !open && (part.isOver || part.isFocused);
+    // A row of a side list has a face under a mouse, as every row does.
+    final faced = wide ? part : AuroraPart(context, layers, part.still);
+    final shown = !open && (faced.isOver || part.isFocused);
     return AuroraPressable(
       child: AuroraSurface(
-        states: part.states,
+        states: faced.states,
         effects: part.effects,
         face: AuroraFace(
           fill: c.piece.withValues(alpha: shown ? 1 : 0),

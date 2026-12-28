@@ -72,7 +72,8 @@ export 'src/parts/otp_field.dart';
 export 'src/parts/pagination.dart';
 export 'src/parts/password_field.dart';
 export 'src/parts/pickers.dart';
-export 'src/parts/popover.dart' show AuroraHoverCard, AuroraPopover;
+export 'src/parts/popover.dart'
+    show AuroraHoverCard, AuroraPopover, RawPopoverAlign;
 export 'src/parts/progress.dart';
 export 'src/parts/range_slider.dart';
 export 'src/parts/rating.dart';

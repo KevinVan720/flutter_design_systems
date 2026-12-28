@@ -4,6 +4,7 @@ import 'package:stint_backlit/design/theme.dart';
 import 'package:stint_backlit/stint_backlit.dart';
 import 'package:stint_core/stint_core.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Backlit's own on the pages: a lamp burns behind what runs and behind
@@ -39,6 +40,9 @@ void main() {
         panel.visitChildren(look);
         return surface!.face.lamp != null;
       });
+
+  checkEnds(studio);
+  checkOneSize(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

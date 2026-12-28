@@ -9,6 +9,8 @@ import 'common.dart';
 import 'float.dart';
 import 'select.dart';
 
+export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
+
 /// The panel a popover, a hover card and a tour's card stand on. Not exported.
 class BacklitFloating extends StatelessWidget {
   /// A panel holding [child].
@@ -60,7 +62,8 @@ class BacklitFloating extends StatelessWidget {
   }
 }
 
-const RawPopoverPlacement _placement = RawPopoverPlacement(
+RawPopoverPlacement _placementOf(RawPopoverAlign align) => RawPopoverPlacement(
+  align: align,
   gap: 12,
   margin: 12,
   matchAnchorWidth: false,
@@ -95,6 +98,7 @@ class BacklitPopover extends StatelessWidget {
     required this.builder,
     required this.content,
     this.semanticLabel,
+    this.align = RawPopoverAlign.start,
     this.width = 320,
     this.style,
   });
@@ -108,6 +112,11 @@ class BacklitPopover extends StatelessWidget {
   /// Its name for a screen reader.
   final String? semanticLabel;
 
+  /// How it lines up with what opens it: with its start, its middle or its end.
+  /// At the end of a page a popover that ends with its button is
+  /// [RawPopoverAlign.end].
+  final RawPopoverAlign align;
+
   /// How wide it is at most.
   final double width;
 
@@ -119,7 +128,7 @@ class BacklitPopover extends StatelessWidget {
   Widget build(BuildContext context) => RawPopover(
     motion: backlitOpeningMotion,
     semanticLabel: semanticLabel,
-    placement: _placement,
+    placement: _placementOf(align),
     anchorBuilder: builder,
     overlayBuilder: (context, info) => ConstrainedBox(
       constraints: BoxConstraints(
@@ -191,7 +200,7 @@ class BacklitHoverCard extends StatelessWidget {
     motion: backlitOpeningMotion,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
-    placement: _placement,
+    placement: _placementOf(RawPopoverAlign.start),
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => ConstrainedBox(
       constraints: BoxConstraints(

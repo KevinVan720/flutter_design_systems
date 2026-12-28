@@ -112,7 +112,7 @@ class _Pane extends StatelessWidget {
             child: const SizedBox.expand(),
           ),
         ),
-        Padding(padding: padding, child: child),
+        StintRoom(padding: padding, child: child),
       ],
     );
   }
@@ -301,6 +301,8 @@ class _Line extends StatelessWidget {
       // Its words begin where the page's do.
       reach: const EdgeInsets.symmetric(horizontal: 12),
       control: act,
+      // A row's dots end where the words over the list do.
+      past: act is Row ? _Key.inset : 0,
       // What stands at its end is heard with it.
       row: MergeSemantics(
         child: HologramListRow(

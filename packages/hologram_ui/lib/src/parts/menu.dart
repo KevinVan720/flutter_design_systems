@@ -195,6 +195,7 @@ class HologramMenu extends StatelessWidget {
     required this.entries,
     required this.builder,
     this.semanticLabel,
+    this.align = RawPopoverAlign.start,
     this.style,
   });
 
@@ -207,6 +208,9 @@ class HologramMenu extends StatelessWidget {
   /// What a screen reader calls the menu.
   final String? semanticLabel;
 
+  /// How it lines up with what opens it: with its start, its middle or its end.
+  final RawPopoverAlign align;
+
   /// The menu's style over the theme's.
   final RawStyle? style;
 
@@ -218,7 +222,8 @@ class HologramMenu extends StatelessWidget {
       motion: theme.motion.materialize,
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
-      placement: const RawPopoverPlacement(
+      placement: RawPopoverPlacement(
+        align: align,
         gap: 6,
         matchAnchorWidth: false,
         maxWidth: 300,

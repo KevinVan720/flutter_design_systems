@@ -161,11 +161,16 @@ class _Plate extends StatelessWidget {
     required this.vertical,
     required this.extent,
     required this.focused,
+    this.rows = false,
   });
 
   final List<Widget> places;
   final int selected;
   final bool vertical;
+
+  /// Whether the places are the rows of a side list, which a mouse loads as it
+  /// does every row.
+  final bool rows;
 
   /// A place's height in a column; the plate's height in a row.
   final double extent;
@@ -197,6 +202,7 @@ class _Plate extends StatelessWidget {
         return SizedBox(
           height: vertical ? n * extent + 2 * pad : extent,
           child: Moulding(
+            hoverLoads: rows,
             mould: Mould(ground: c.plate, radius: radius, plate: true),
             focused: f != null,
             focusBox: f == null ? null : at(f),
@@ -482,6 +488,7 @@ class _RailState extends State<PolariscopeNavigationRail> {
           places: places,
           selected: widget.selectedIndex,
           vertical: true,
+          rows: widget.extended,
           extent: _railExtent(context, widget.extended),
           focused: keyboard ? _focused : null,
         ),
@@ -765,6 +772,7 @@ class _ScaffoldState extends State<PolariscopeScaffold> {
             places: details.destinations,
             selected: details.selectedIndex,
             vertical: true,
+            rows: wide,
             extent: _railExtent(context, wide),
             focused: focused,
           ),
