@@ -39,8 +39,25 @@ class WeekReadings {
 /// Whether the reader's text is large enough that what stands at a row's end,
 /// a length or a tag, goes under the row's words: beside them it leaves a
 /// phone's column too narrow for a long word.
-bool largeText(BuildContext context) =>
-    MediaQuery.textScalerOf(context).scale(1) >= 1.4;
+bool largeText(BuildContext context) => StintTextSize.of(context) >= 1.4;
+
+/// The reader's text size, 1 at the usual one, over a look that sets it in its
+/// type itself and leaves [MediaQuery.textScalerOf] none.
+class StintTextSize extends InheritedWidget {
+  /// Says that the text under it is set at [size].
+  const StintTextSize({super.key, required this.size, required super.child});
+
+  /// How large the text is against the usual.
+  final double size;
+
+  /// The size said over [context], else what the text scaler makes of 1.
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<StintTextSize>()?.size ??
+      MediaQuery.textScalerOf(context).scale(1);
+
+  @override
+  bool updateShouldNotify(StintTextSize oldWidget) => size != oldWidget.size;
+}
 
 /// A short name on one line: set smaller where the reader's text size would
 /// break or cut its word, as a page's name beside a bar's buttons

@@ -242,6 +242,65 @@ List<int> wholeParts(List<int> minutes) {
   return [for (final part in whole) part * 60];
 }
 
+/// Words on a shared page, a [Text] as the look sets it ([StudioKit.set]).
+class KitText extends StatelessWidget {
+  /// [data] in the style around it, or in [style].
+  const KitText(
+    String this.data, {
+    super.key,
+    this.style,
+    this.textAlign,
+    this.softWrap,
+    this.overflow,
+    this.maxLines,
+    this.semanticsLabel,
+  }) : span = null;
+
+  /// Words in several styles.
+  const KitText.rich(
+    InlineSpan this.span, {
+    super.key,
+    this.style,
+    this.textAlign,
+    this.softWrap,
+    this.overflow,
+    this.maxLines,
+    this.semanticsLabel,
+  }) : data = null;
+
+  final String? data;
+  final InlineSpan? span;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+  final bool? softWrap;
+  final TextOverflow? overflow;
+  final int? maxLines;
+  final String? semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) => context.kit.set(
+    span == null
+        ? Text(
+            data!,
+            style: style,
+            textAlign: textAlign,
+            softWrap: softWrap,
+            overflow: overflow,
+            maxLines: maxLines,
+            semanticsLabel: semanticsLabel,
+          )
+        : Text.rich(
+            span!,
+            style: style,
+            textAlign: textAlign,
+            softWrap: softWrap,
+            overflow: overflow,
+            maxLines: maxLines,
+            semanticsLabel: semanticsLabel,
+          ),
+  );
+}
+
 /// What Stint's pages ask of a look, in the words of the app: a page, a card, a
 /// row, a section, a question's buttons. The pages say what stands where; a look
 /// says how it looks.
@@ -250,6 +309,9 @@ List<int> wholeParts(List<int> minutes) {
 /// better idea for, it draws itself: a whole message, a card, a task.
 abstract class StudioKit {
   const StudioKit();
+
+  /// Every text the shared pages write, for a look that sets its letters itself.
+  Widget set(Text text) => text;
 
   // Room. A look on a grid rounds what a page asks for.
 
@@ -422,7 +484,7 @@ abstract class StudioKit {
     Widget? act,
     bool next = false,
   }) {
-    final name = Text(title, style: text(context).name);
+    final name = KitText(title, style: text(context).name);
     return next
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -579,16 +641,22 @@ abstract class StudioKit {
   /// itself ends there with everything else.
   double get signInset => 0;
 
-  Widget _ending(BuildContext context, Widget button) => signInset == 0
-      ? button
+  Widget _ending(BuildContext context, Widget button) =>
+      toEdge(context, signInset, button);
+
+  /// How far the slot of a face that is pressed runs past the face ([press]). At
+  /// the foot of a board's card the face itself ends where the words do.
+  double get faceInset => 0;
+
+  /// [child] moved to the end by what it keeps free there round what is drawn.
+  Widget toEdge(BuildContext context, double by, Widget child) => by == 0
+      ? child
       : Transform.translate(
           offset: Offset(
-            Directionality.of(context) == TextDirection.rtl
-                ? -signInset
-                : signInset,
+            Directionality.of(context) == TextDirection.rtl ? -by : by,
             0,
           ),
-          child: button,
+          child: child,
         );
 
   /// Where what stands under a question begins: after the mark of who asks it
@@ -618,7 +686,7 @@ abstract class StudioKit {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: down(1),
               children: [
-                Text(question, style: text(context).name),
+                KitText(question, style: text(context).name),
                 Facts(facts),
               ],
             ),
@@ -998,7 +1066,8 @@ abstract class StudioKit {
   });
 
   /// What was written about a task, where it stands alone on its page under the
-  /// page's views.
+  /// page's views and is no part of a section. A look whose pages keep no margin
+  /// gives it one.
   Widget threadAlone(BuildContext context, Widget thread) => thread;
 
   /// A message in its bubble: the reader's own in a talk, and a comment.

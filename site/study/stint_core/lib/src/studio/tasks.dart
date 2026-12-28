@@ -532,7 +532,7 @@ class _Picked extends StatelessWidget {
         children: [
           Semantics(
             liveRegion: true,
-            child: Text(
+            child: KitText(
               w.selected(ids.length),
               style: kit.text(context).heading,
             ),
@@ -692,7 +692,7 @@ class TaskCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(w.text(task.title), style: text.row),
+        KitText(w.text(task.title), style: text.row),
         SizedBox(height: kit.down(2)),
         Facts([c.projectName(task.project)]),
         if (crew.doingOf(task.id) case final doing?)
@@ -708,7 +708,7 @@ class TaskCard extends StatelessWidget {
                   size: 16,
                 ),
                 Expanded(
-                  child: Text(
+                  child: KitText(
                     doing,
                     style: text.quiet.copyWith(color: text.faint),
                   ),
@@ -720,14 +720,16 @@ class TaskCard extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
+              child: KitText(
                 task.due == studyToday && !task.done
                     ? w.today
                     : w.shortDate(task.due),
                 style: text.small.copyWith(color: late ? text.bad : null),
               ),
             ),
-            still ? kit.face(context, task.assignee, size: 28) : GiveTo(task),
+            still
+                ? kit.face(context, task.assignee, size: 28)
+                : kit.toEdge(context, kit.faceInset, GiveTo(task)),
           ],
         ),
       ],

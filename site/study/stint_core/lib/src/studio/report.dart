@@ -102,7 +102,7 @@ class _WhoAndWhat extends StatelessWidget {
                   '${c.projectName(project)} ${w.duration(minutes)}',
               ].join('\n'),
               factLines: 6,
-              trailing: Text(
+              trailing: KitText(
                 w.duration(sum(by.values)),
                 style: _strong(context),
               ),
@@ -153,7 +153,7 @@ class _TookLonger extends StatelessWidget {
             leading: kit.projectMark(context, task.project, small: true),
             title: w.text(task.title),
             facts: w.insteadOf(c.data.tracked[task.id]!, task.estimate),
-            trailing: Text(
+            trailing: KitText(
               '+${w.duration(over(task))}',
               style: _strong(context),
             ),
