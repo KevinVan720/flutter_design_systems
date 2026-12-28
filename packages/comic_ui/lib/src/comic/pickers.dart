@@ -1342,7 +1342,12 @@ ComicStyle? comicMonthDialogStyleOf(BuildContext context) {
 /// The range dialog's own style and how many months it shows: two side by side where the window has the room for days of
 /// a touch's width, else one. From the size a month needs up the dialog is as wide as its months, so nothing stands
 /// empty beside them. An app's own width for its dialogs, on the theme, stays.
-(ComicStyle?, int) comicRangeDialogOf(BuildContext context) {
+///
+/// [beside] is the room of a list beside the months, there where the window has that too.
+(ComicStyle?, int) comicRangeDialogOf(
+  BuildContext context, {
+  double beside = 0,
+}) {
   final t = ComicTheme.of(context), media = MediaQuery.of(context);
   final look = comicStyleOf([t.components.dialogStyle], const {});
   final own = comicMonthDialogStyleOf(context);
@@ -1355,10 +1360,14 @@ ComicStyle? comicMonthDialogStyleOf(BuildContext context) {
       comicRaisedPlate * t.depth;
   final room = math.min(window, given ?? window) - sides;
   final day = math.max(40, _dayWidths(context, null).$2);
-  final months = room >= 14 * day + ComicSpace.room ? 2 : 1;
+  final months = room >= 14 * day + ComicSpace.room + beside ? 2 : 1;
   if (given != null) return (own, months);
+  final list =
+      room >= months * 7 * day + (months - 1) * ComicSpace.room + beside;
   final width =
-      months * ComicDatePicker.maxWidth + (months - 1) * ComicSpace.room;
+      months * ComicDatePicker.maxWidth +
+      (months - 1) * ComicSpace.room +
+      (list ? beside : 0);
   final size = ComicStyle(
     maximumSize: WidgetStatePropertyAll(Size(sides + width, double.infinity)),
   );
