@@ -216,7 +216,11 @@ class DrawnPage {
       final hugs =
           names.length <= 1 &&
           (names.isEmpty || box.width - names.first.box.width <= 96);
-      if (box.height <= 64 && (field || hugs)) {
+      // A wide key that says one can search looks like a field, and is as high as
+      // the page's own.
+      final searches = box.width >= 120 && _searches.hasMatch(label);
+      final key = box.height <= 64 && (field || hugs);
+      if (key || box.height <= 64 && searches) {
         final own = names.firstOrNull;
         var face = picture.drawn(
           box.center.dx.clamp(0, window.width - 2),
@@ -239,9 +243,11 @@ class DrawnPage {
         keys.add(
           DrawnKey(
             label,
-            under
-                .map(_kindOf)
-                .firstWhere((k) => k.isNotEmpty, orElse: () => ''),
+            searches
+                ? 'Search'
+                : under
+                      .map(_kindOf)
+                      .firstWhere((k) => k.isNotEmpty, orElse: () => ''),
             box,
             face,
             own,
@@ -258,7 +264,9 @@ class DrawnPage {
             floats: !_scrolls(node),
           ),
         );
-      } else if (!field &&
+      }
+      if (!key &&
+          !field &&
           names.isNotEmpty &&
           box.width >= 200 &&
           box.height <= 160 &&
@@ -322,6 +330,7 @@ bool _onBoard(Element element) {
 // A teammate's initials in their picture, and a count or a time.
 final _initials = RegExp(r'^\p{Lu}{1,2}$', unicode: true);
 final _figure = RegExp(r'^[\d\s.,:/+%hm–-]+$');
+final _searches = RegExp(r'^(Search\b|Find a task)');
 // What a look's parts to press are called.
 final _parts = RegExp(
   r'(Button|Chip|Field|SegmentedControl|Switch|Checkbox|Picker|Select|'
@@ -681,7 +690,8 @@ Iterable<String> _heights(DrawnPage page) sync* {
   final kinds = <String, Map<int, DrawnKey>>{};
   for (final (key, height) in faced) {
     if (key.kind.isEmpty) continue;
-    final sort = '${key.kind}${key.words == null ? ' with a sign' : ''}';
+    final signed = key.words == null && key.kind != 'Search';
+    final sort = '${key.kind}${signed ? ' with a sign' : ''}';
     (kinds[sort] ??= {}).putIfAbsent(height.round(), () => key);
   }
   for (final MapEntry(key: kind, value: heights) in kinds.entries) {
