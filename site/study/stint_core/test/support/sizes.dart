@@ -820,7 +820,23 @@ Iterable<String> _edges(DrawnPage page) sync* {
         'cards begin',
         _apart([for (final row in rows) (row.card.$1, row.label)]),
       ),
-      ('cards end', _apart([for (final row in rows) (row.card.$2, row.label)])),
+      (
+        'cards end',
+        _apart([
+          for (final row in rows)
+            (
+              [
+                for (final edge in row.card.$2)
+                  // A key beside the row's words is no edge of its card.
+                  if (!page.keys.any(
+                    (key) => key.box.contains(Offset(edge, row.box.center.dy)),
+                  ))
+                    edge,
+              ],
+              row.label,
+            ),
+        ]),
+      ),
       (
         'words after a mark begin',
         _missing([for (final row in marked) (row.words, row.label)]),
