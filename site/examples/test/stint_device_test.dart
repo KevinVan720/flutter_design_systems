@@ -90,8 +90,10 @@ void main() {
               : data.hasAction(SemanticsAction.tap)
               ? 'row'
               : null;
-          // Android alone also names an icon button beside its tooltip.
-          final said = data.label.isEmpty ? data.tooltip : data.label;
+          // Android alone also names an icon button beside its tooltip. The clock
+          // runs on from one reading to the next.
+          final said = (data.label.isEmpty ? data.tooltip : data.label)
+              .replaceAll(RegExp(r'\d+:\d{2}:\d{2}'), 'the time');
           if (kind != null) {
             found.add(
               '$kind ${said.split('\n').first} '
