@@ -12,6 +12,7 @@ export 'src/before.dart';
 export 'src/controller.dart';
 export 'src/crew.dart';
 export 'src/crew_words.dart';
+export 'src/edge_sign.dart';
 export 'src/files.dart';
 export 'src/fit.dart';
 export 'src/focus.dart';
