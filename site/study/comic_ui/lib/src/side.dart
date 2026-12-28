@@ -91,6 +91,7 @@ class _SideList extends StatelessWidget {
                     ?.requestFocusCallback,
               ),
               child: SingleChildScrollView(
+                primary: false,
                 padding: const EdgeInsets.fromLTRB(8, 12, 8, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -199,8 +200,10 @@ class _SearchLine extends StatelessWidget {
       semanticLabel: w.searchOrAsk,
       child: ExcludeSemantics(
         child: Container(
-          constraints: const BoxConstraints(minHeight: 40),
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          constraints: const BoxConstraints(
+            minHeight: ComicChromeMetrics.field,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: ComicSpace.near),
           decoration: BoxDecoration(
             color: _fieldFill(context),
             border: Border.fromBorderSide(_ink(context, 2)),

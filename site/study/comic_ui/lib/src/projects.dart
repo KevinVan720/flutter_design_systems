@@ -153,7 +153,7 @@ class _Cover extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(name, style: _lettered(context, name, 28)),
+                      Text(name, style: _lettered(context, name, 24)),
                       Facts([c.clientName(plan.client), w.shortDate(plan.end)]),
                     ],
                   ),

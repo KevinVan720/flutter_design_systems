@@ -61,10 +61,10 @@ class _ComicKit extends StudioKit {
     final t = context.comicTheme, c = t.colors;
     return StudioText(
       title: _lettered(context, context.words.today, 24),
-      name: t.type.title.copyWith(fontSize: 17, fontWeight: FontWeight.w800),
+      name: t.type.title.copyWith(fontWeight: FontWeight.w800),
       row: t.type.title,
       body: t.type.body,
-      reading: t.type.body.copyWith(fontSize: 15),
+      reading: t.type.body,
       quiet: t.type.meta,
       small: t.type.small.tabular,
       heading: t.type.title,
@@ -474,6 +474,12 @@ class _ComicKit extends StudioKit {
     ),
   );
 
+  @override
+  double get columnGap => ComicSpace.gap;
+
+  @override
+  double get faceOverMarks => 26;
+
   // What a person presses.
 
   /// A button as wide as its words, as far as there is room.
@@ -491,6 +497,8 @@ class _ComicKit extends StudioKit {
     bool small = false,
     bool wide = false,
   }) {
+    // In a line of words, a way on has their size and their hand.
+    if (act == StudioAct.quiet && small) return _Link(label, act: onPressed);
     final size = small ? ComicButtonSize.small : ComicButtonSize.medium;
     // The words say it.
     final leading = sign == null ? null : ExcludeSemantics(child: sign);
@@ -688,6 +696,10 @@ class _ComicKit extends StudioKit {
       return ComicToggleGroup<T>(
         semanticLabel: label,
         emptySelectionAllowed: true,
+        // As large as the words beside them.
+        style: const ComicStyle(
+          textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 16)),
+        ),
         values: [...names.keys],
         labelOf: (value) => names[value]!,
         selected: {?value},
@@ -1265,7 +1277,11 @@ class _ComicKit extends StudioKit {
     int sum(Iterable<int> minutes) => minutes.fold(0, (a, b) => a + b);
     Widget figure(int minutes, {bool strong = false}) => Text(
       minutes == 0 ? '–' : w.duration(minutes),
-      style: (strong ? type.data : type.meta).tabular,
+      style:
+          (strong
+                  ? type.title.copyWith(fontWeight: FontWeight.w800)
+                  : type.body)
+              .tabular,
     );
     return ComicTable(
       columns: [

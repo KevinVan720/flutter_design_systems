@@ -75,10 +75,14 @@ class _Cloud extends StatelessWidget {
         border: Border.all(color: c.outline, width: t.rule()),
       ),
     );
+    // A small one's words begin where those of a small balloon do: its bubbles
+    // stand in the room before it.
+    final start = small ? 5.0 : 16.0;
     return Stack(
+      clipBehavior: Clip.none,
       children: [
         Padding(
-          padding: const EdgeInsetsDirectional.only(start: 16),
+          padding: EdgeInsetsDirectional.only(start: start),
           child: ComicBalloon(
             null,
             small: small,
@@ -87,8 +91,8 @@ class _Cloud extends StatelessWidget {
             child: child,
           ),
         ),
-        PositionedDirectional(start: 0, bottom: 4, child: bubble(7)),
-        PositionedDirectional(start: 7, bottom: 10, child: bubble(11)),
+        PositionedDirectional(start: start - 16, bottom: 4, child: bubble(7)),
+        PositionedDirectional(start: start - 9, bottom: 10, child: bubble(11)),
       ],
     );
   }
@@ -212,6 +216,9 @@ class _Scene extends StatelessWidget {
 
 /// A teammate at a task: a person says what they are at, an agent thinks of it.
 class _AtTask extends StatelessWidget {
+  /// Where the words in a small balloon begin, after its tail and its rim.
+  static const words = 33.5;
+
   const _AtTask({
     required this.who,
     required this.title,
@@ -247,12 +254,12 @@ class _AtTask extends StatelessWidget {
               child: Text(title, style: t.type.balloon),
             ),
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: ComicSpace.wide),
+            padding: const EdgeInsetsDirectional.only(start: words),
             child: Text(facts, style: t.type.small),
           ),
           if (under)
             Padding(
-              padding: const EdgeInsetsDirectional.only(start: ComicSpace.wide),
+              padding: const EdgeInsetsDirectional.only(start: words),
               child: time,
             ),
         ],
@@ -295,25 +302,43 @@ class _Writes extends StatelessWidget {
         minLines: 1,
         maxLines: 6,
       );
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        spacing: ComicSpace.close,
-        children: [
-          Expanded(
-            child: triggers.isEmpty
-                ? field
-                : ComicMentions(triggers: triggers, child: field),
-          ),
-          _IconAct(
-            icon: speaks ? LucideIcons.mic : LucideIcons.arrowUp,
-            label: speaks ? w.speak : w.send,
-            size: ComicChromeMetrics.field,
-            act: speaks ? onVoice : send,
-            main: !speaks,
-          ),
-        ],
+      return _WithKey(
+        sleeps: onVoice == null,
+        row: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          spacing: ComicSpace.close,
+          children: [
+            Expanded(
+              child: triggers.isEmpty
+                  ? field
+                  : ComicMentions(triggers: triggers, child: field),
+            ),
+            _IconAct(
+              icon: speaks ? LucideIcons.mic : LucideIcons.arrowUp,
+              label: speaks ? w.speak : w.send,
+              act: speaks ? onVoice : send,
+              main: !speaks,
+            ),
+          ],
+        ),
       );
     },
+  );
+}
+
+/// A field's [row] with its key, whose shadow ends where the talk does.
+class _WithKey extends StatelessWidget {
+  const _WithKey({required this.row, this.sleeps = false});
+
+  final Widget row;
+
+  /// Whether the key has no shadow until there are words to send.
+  final bool sleeps;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsetsDirectional.only(end: sleeps ? 0 : ComicSpace.nib),
+    child: row,
   );
 }
 
@@ -333,35 +358,36 @@ class _Speaks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final w = context.words;
-    return Row(
-      spacing: ComicSpace.close,
-      children: [
-        Expanded(
-          child: ComicPanel(
-            padding: const EdgeInsetsDirectional.only(end: ComicSpace.near),
-            child: Row(
-              spacing: ComicSpace.close,
-              children: [
-                _IconAct(
-                  icon: LucideIcons.x,
-                  label: w.cancel,
-                  act: onCancel,
-                  bare: true,
-                ),
-                Expanded(child: ComicSoundBars.recording(level)),
-                Text(length, style: context.kit.text(context).small),
-              ],
+    return _WithKey(
+      row: Row(
+        spacing: ComicSpace.close,
+        children: [
+          Expanded(
+            child: ComicPanel(
+              padding: const EdgeInsetsDirectional.only(end: ComicSpace.near),
+              child: Row(
+                spacing: ComicSpace.close,
+                children: [
+                  _IconAct(
+                    icon: LucideIcons.x,
+                    label: w.cancel,
+                    act: onCancel,
+                    bare: true,
+                  ),
+                  Expanded(child: ComicSoundBars.recording(level)),
+                  Text(length, style: context.kit.text(context).small),
+                ],
+              ),
             ),
           ),
-        ),
-        _IconAct(
-          icon: LucideIcons.arrowUp,
-          label: w.send,
-          size: ComicChromeMetrics.field,
-          act: onSend,
-          main: true,
-        ),
-      ],
+          _IconAct(
+            icon: LucideIcons.arrowUp,
+            label: w.send,
+            act: onSend,
+            main: true,
+          ),
+        ],
+      ),
     );
   }
 }

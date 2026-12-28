@@ -138,8 +138,15 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
               rail: !bar,
             ),
             navigationBuilder: (context, navigation) => switch (mode) {
-              RawNavigationMode.sidebar => const _SideList(),
-              RawNavigationMode.rail => _Rail(navigation.destinations),
+              // A notice stands in the middle of the page beside them.
+              RawNavigationMode.sidebar => const RawToasterKeepClear(
+                edge: RawKeepClearEdge.start,
+                child: _SideList(),
+              ),
+              RawNavigationMode.rail => RawToasterKeepClear(
+                edge: RawKeepClearEdge.start,
+                child: _Rail(navigation.destinations),
+              ),
               _ => _Bar(places, navigation.destinations),
             },
             body: Semantics(
@@ -236,7 +243,7 @@ class _Destination extends StatelessWidget {
                   style: _lettered(
                     context,
                     name,
-                    15,
+                    16,
                   ).copyWith(color: selected ? c.text : c.textSecondary),
                 ),
               ],
@@ -264,7 +271,7 @@ class _Bar extends StatelessWidget {
                       style: _lettered(
                         context,
                         context.words.nameOf(place),
-                        15,
+                        16,
                       ),
                     ),
                     textDirection: Directionality.of(context),

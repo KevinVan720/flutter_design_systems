@@ -166,7 +166,7 @@ class _Splash extends StatelessWidget {
           style: _lettered(
             context,
             about,
-            context.isPhone ? 20 : 26,
+            context.isPhone ? 20 : 24,
           ).copyWith(color: col.onPaper, height: 1.1),
         ),
         StreamBuilder<DateTime>(
@@ -376,9 +376,10 @@ class _PlanRow extends StatelessWidget {
           child: Padding(
             padding: reach.add(const EdgeInsets.symmetric(vertical: 6)),
             child: Row(
-              spacing: ComicSpace.near,
               children: [
                 _Tick(task.done),
+                // Its words stand over those of who is at work.
+                const SizedBox(width: 19.5),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

@@ -226,7 +226,6 @@ class _IconAct extends StatelessWidget {
     this.hint,
     this.bare = false,
     this.main = false,
-    this.size = 40,
     this.badge,
   });
 
@@ -235,7 +234,6 @@ class _IconAct extends StatelessWidget {
   final String? hint;
   final VoidCallback? act;
   final bool bare, main;
-  final double size;
   final (int, String)? badge;
 
   @override
@@ -248,14 +246,15 @@ class _IconAct extends StatelessWidget {
               onPressed: act,
               semanticLabel: label,
               child: SizedBox.square(
-                dimension: size,
+                dimension: 40,
                 child: Icon(icon, size: 20),
               ),
             )
           : ComicIconButton(
               Icon(icon),
               semanticLabel: label,
-              size: size,
+              // As high as a button, and as a field.
+              size: ComicChromeMetrics.field,
               badge: switch (badge) {
                 (final count, _) when count > 0 => count,
                 _ => null,
@@ -269,6 +268,34 @@ class _IconAct extends StatelessWidget {
                   : null,
               onPressed: act,
             ),
+    );
+  }
+}
+
+/// A way on in a line of words, underlined in their own hand.
+class _Link extends StatelessWidget {
+  const _Link(this.label, {required this.act});
+
+  final String label;
+  final VoidCallback? act;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.comicTheme;
+    return ComicPressable(
+      onPressed: act,
+      target: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: ComicSpace.tight),
+        child: Text(
+          label,
+          style: t.type.meta.copyWith(
+            color: act == null ? null : t.colors.text,
+            fontWeight: FontWeight.w800,
+            decoration: TextDecoration.underline,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -394,7 +421,17 @@ class _Section extends StatelessWidget {
       spacing: loose == null ? ComicSpace.near : ComicSpace.close,
       children: [
         _Heading(title, end: end),
-        if (loose == null || loose.panels) child else ComicPanel(child: child),
+        if (loose == null || loose.panels)
+          child
+        else
+          // Its rows bring room of their own above and under them.
+          ComicPanel(
+            padding: EdgeInsets.symmetric(
+              horizontal: context.isPhone ? ComicSpace.near : ComicSpace.gap,
+              vertical: ComicSpace.tight,
+            ),
+            child: child,
+          ),
       ],
     );
     return loose != null
@@ -738,7 +775,6 @@ class _Terms extends StatelessWidget {
                       child: Text(
                         value,
                         style: text.row.copyWith(
-                          fontSize: 15,
                           decoration: onPressed == null
                               ? null
                               : TextDecoration.underline,
@@ -871,7 +907,17 @@ class _Page extends StatelessWidget {
             ),
             scroll: scroll,
             fullBleed: true,
-            footer: footer,
+            footer: switch (footer) {
+              // It begins and ends where the page over it does.
+              final footer? when !context.isPhone && !context.comicTheme.desk =>
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: inset.left - ComicSpace.near,
+                  ),
+                  child: footer,
+                ),
+              final footer => footer,
+            },
             body: Padding(
               // What scrolls by itself runs to the window's foot.
               padding: scroll ? inset : inset.copyWith(bottom: 0),
@@ -935,18 +981,22 @@ class _Workbench extends StatelessWidget {
         ),
       ),
       if (side case final side?)
-        SizedBox(
-          width: width,
-          child: StintPane.side(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: context.comicTheme.colors.card,
-                border: BorderDirectional(start: _ink(context)),
-              ),
-              child: PagePart(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
-                  child: _InPanel(child: side),
+        RawToasterKeepClear(
+          edge: RawKeepClearEdge.end,
+          child: SizedBox(
+            width: width,
+            child: StintPane.side(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: context.comicTheme.colors.card,
+                  border: BorderDirectional(start: _ink(context)),
+                ),
+                child: PagePart(
+                  child: SingleChildScrollView(
+                    primary: false,
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
+                    child: _InPanel(child: side),
+                  ),
                 ),
               ),
             ),

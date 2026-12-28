@@ -67,7 +67,7 @@ extension _Time on _WorkspaceState {
         Expanded(
           child: Semantics(
             header: true,
-            child: Text(range, style: _lettered(context, range, 28)),
+            child: Text(range, style: _lettered(context, range, 24)),
           ),
         ),
         _IconAct(
