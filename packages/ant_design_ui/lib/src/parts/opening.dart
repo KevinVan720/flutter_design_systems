@@ -161,10 +161,23 @@ class _Beside extends Curve {
 /// grows from its corner where it stands beside it. Not exported.
 class AntUnrolling extends StatelessWidget {
   /// Opens [child] at [info].
-  const AntUnrolling({super.key, required this.info, required this.child});
+  AntUnrolling({super.key, required RawPopoverInfo info, required this.child})
+    : animation = info.animation,
+      side = info.side;
 
-  /// Where it stands.
-  final RawPopoverInfo info;
+  /// Opens [child], which stands on [side] of what it belongs to.
+  const AntUnrolling.from({
+    super.key,
+    required this.animation,
+    required this.side,
+    required this.child,
+  });
+
+  /// How far it is open.
+  final Animation<double> animation;
+
+  /// The side it stands on.
+  final RawPopoverSide side;
 
   /// What opens.
   final Widget child;
@@ -173,7 +186,7 @@ class AntUnrolling extends StatelessWidget {
   Widget build(BuildContext context) {
     final still = rawReduceMotionOf(context);
     final ltr = Directionality.of(context) == TextDirection.ltr;
-    final (beside, from) = switch (info.side) {
+    final (beside, from) = switch (side) {
       RawPopoverSide.below => (false, Alignment.topCenter),
       RawPopoverSide.above => (false, Alignment.bottomCenter),
       RawPopoverSide.end => (
@@ -186,7 +199,7 @@ class AntUnrolling extends StatelessWidget {
       ),
     };
     return AntEased(
-      animation: info.animation,
+      animation: animation,
       curve: antEaseOutQuint,
       reverseCurve: antEaseInQuint,
       builder: (context, t, child) {

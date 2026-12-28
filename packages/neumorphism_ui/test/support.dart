@@ -17,10 +17,10 @@ const long = 'Donaudampfschifffahrtsgesellschaftskapitänsmütze';
 const longLine =
     'A much longer line than the example ever had to carry, with $long in the middle of it, and then more';
 
-/// The tags of case [cell] of the [cells] cases a matrix runs [subject] (a page's or a part's number) through: none
-/// on the subject's turn (`subject % cells`), else `sweep`. The everyday tier (`flutter test --exclude-tags
-/// goldens,sweep`) so runs every subject once and, across the subjects, every case: each size and mode, right to left
-/// and twice the text. `--tags sweep` runs the rest of the matrix, before a release.
+/// The tags of case [cell] of the [cells] cases a matrix runs [subject] (a page's or a part's number) through: none on
+/// the subject's turn (`subject % cells`), else `sweep`. The everyday tier (`flutter test --exclude-tags sweep`) so
+/// runs every subject once and, across the subjects, every case: each size and mode, right to left and twice the text.
+/// `--tags sweep` runs the rest of the matrix, before a release.
 List<String>? sweepUnlessTurn(int subject, int cell, int cells) =>
     cell == subject % cells ? null : const ['sweep'];
 

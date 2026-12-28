@@ -122,41 +122,48 @@ void main() {
     await tester.pumpAndSettle();
   });
   for (final mode in Brightness.values) {
-    testWidgets('app edition ${mode.name}', (tester) async {
-      final theme = rebrand(mode);
-      await tester.pumpWidget(
-        GlossApp(
-          theme: theme,
-          darkTheme: theme,
-          brightness: mode,
-          home: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const GlossSearchField(),
-              GlossButton.filled(
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [ArchiveMark(), Text('Index')],
+    for (final width in const [402.0, 1440.0]) {
+      testWidgets('app edition at ${width.toInt()} by ${mode.name}', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(width, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final theme = rebrand(mode);
+        await tester.pumpWidget(
+          GlossApp(
+            theme: theme,
+            darkTheme: theme,
+            brightness: mode,
+            home: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const GlossSearchField(),
+                GlossButton.filled(
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [ArchiveMark(), Text('Index')],
+                  ),
+                  onPressed: () {},
                 ),
-                onPressed: () {},
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('finder')), findsOneWidget);
-      final surface = tester.widget<GlossSurface>(
-        find.descendant(
-          of: find.byType(GlossButton),
-          matching: find.byType(GlossSurface),
-        ),
-      );
-      expect(surface.decoration.corners, BorderRadius.circular(16));
-      expect(surface.decoration.side!.width, 2);
-      expect(surface.decoration.shadows, const [
-        BoxShadow(color: Color(0x88442c44), offset: Offset(3, 3)),
-      ]);
-    });
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('finder')), findsOneWidget);
+        final surface = tester.widget<GlossSurface>(
+          find.descendant(
+            of: find.byType(GlossButton),
+            matching: find.byType(GlossSurface),
+          ),
+        );
+        expect(surface.decoration.corners, BorderRadius.circular(16));
+        expect(surface.decoration.side!.width, 2);
+        expect(surface.decoration.shadows, const [
+          BoxShadow(color: Color(0x88442c44), offset: Offset(3, 3)),
+        ]);
+      });
+    }
   }
 }

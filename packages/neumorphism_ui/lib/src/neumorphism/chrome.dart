@@ -783,8 +783,35 @@ class NeumorphicNavigationRail extends StatelessWidget {
   /// An accessible name for this navigation region.
   final String? semanticLabel;
 
-  /// The rail's width in logical pixels.
+  /// The rail's width in logical pixels, or more where the longest word of a name needs it.
   final double width;
+
+  static const _side = 10.0;
+
+  /// What the longest word of its names needs: a name may go on in another line, a word may not.
+  double _roomForWords(BuildContext context) {
+    final t = NeumorphicTheme.of(context);
+    final look = neumorphicStyleOf(
+      [style, neumorphicUnsized(t.segmentedButtonStyle)],
+      const {WidgetState.selected},
+    );
+    final words = t.textTheme.micro
+        .copyWith(fontWeight: FontWeight.w700)
+        .merge(look.textStyle);
+    var widest = 0.0;
+    for (final item in items) {
+      widest = math.max(
+        widest,
+        neumorphicWidestWord(
+          neumorphicStringOf(item.short ?? item.label) ?? '',
+          words,
+          textScaler: MediaQuery.textScalerOf(context),
+        ),
+      );
+    }
+    final pad = t.density.padding(_TabFace.inset);
+    return widest.ceilToDouble() + pad.horizontal + 2 * _side;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -795,7 +822,7 @@ class NeumorphicNavigationRail extends StatelessWidget {
       label:
           semanticLabel ?? NeumorphicLocalizations.of(context).mainNavigation,
       child: SizedBox(
-        width: width,
+        width: math.max(width, _roomForWords(context)),
         child: CustomPaint(
           painter: _RailPainter(
             t.colors,
@@ -814,7 +841,7 @@ class NeumorphicNavigationRail extends StatelessWidget {
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
+                      horizontal: _side,
                       vertical: 16,
                     ),
                     child: NeumorphicColumn(
@@ -1099,6 +1126,10 @@ class _TabFace extends StatelessWidget {
   final bool on;
   final NeumorphicStyle? style;
   final double radius;
+
+  // A word keeps a breath from its well's walls: 2 in, at large text 'Account' ran from wall to wall.
+  static const inset = EdgeInsets.fromLTRB(6, 8, 6, 6);
+
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context), c = t.colors;
@@ -1147,8 +1178,7 @@ class _TabFace extends StatelessWidget {
         ),
       ],
     );
-    // A word keeps a breath from its well's walls: 2 in, at large text 'Account' ran from wall to wall.
-    final pad = t.density.padding(const EdgeInsets.fromLTRB(6, 8, 6, 6));
+    final pad = t.density.padding(inset);
     final styled =
         !(style?.isEmpty ?? true) ||
         !(neumorphicUnsized(t.segmentedButtonStyle)?.isEmpty ?? true);

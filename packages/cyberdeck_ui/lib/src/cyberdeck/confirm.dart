@@ -668,8 +668,11 @@ class _Words extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = CyberdeckWholeWords(
-      child: Text(text, textAlign: TextAlign.center, style: style),
+    final words = RawCapCenter(
+      capHeightFactor: CyberdeckTheme.of(context).textTheme.typeface.capHeight,
+      child: CyberdeckWholeWords(
+        child: Text(text, textAlign: TextAlign.center, style: style),
+      ),
     );
     final sign = this.sign;
     if (sign == null) return words;

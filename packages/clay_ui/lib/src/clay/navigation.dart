@@ -1515,7 +1515,7 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
     var widest = 0.0;
     for (final t in tabs) {
       painter
-        ..text = TextSpan(text: clayTextOf(t) ?? '', style: label)
+        ..text = TextSpan(text: clayDrawnTextOf(t) ?? '', style: label)
         ..layout();
       widest = math.max(widest, painter.width);
     }
@@ -1592,7 +1592,7 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
                   const EdgeInsets.symmetric(horizontal: ClaySpacing.small),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: claySlot(
+                child: switch (claySlot(
                   tab.data! as Widget,
                   theme.textTheme.label
                       .copyWith(
@@ -1614,7 +1614,17 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                ),
+                )) {
+                  // Words in a span stand on the other tabs' line.
+                  final slot
+                      when clayTextOf(tab.data! as Widget) != null &&
+                          (tab.data! as Text).data == null =>
+                    RawCapCenter(
+                      capHeightFactor: theme.capHeightFactor,
+                      child: slot,
+                    ),
+                  final slot => slot,
+                },
               ),
             ),
           ),

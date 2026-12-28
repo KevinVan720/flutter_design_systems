@@ -77,7 +77,7 @@ class ExpressiveSnackBarHost extends StatelessWidget {
       maxVisible: 1,
       padding: EdgeInsets.zero,
       // The snackbar keeps its own width (`containerMaxWidth`) and margin.
-      constraints: const BoxConstraints(),
+      constraints: const BoxConstraints(minWidth: double.infinity),
       // Compose's snackbar takes no swipe; neither did 0.4.1's.
       swipeDirection: DismissDirection.none,
       toastBuilder: _paint,

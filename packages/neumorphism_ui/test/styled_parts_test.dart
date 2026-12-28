@@ -463,7 +463,6 @@ void main() {
           const Color(0xFFF44336).toARGB32(),
         );
       },
-      tags: ['goldens'],
     );
     for (final set in const ['look']) {
       for (final (densityName, density) in [

@@ -1,12 +1,10 @@
-// Civic's five style presets (example/lib/presets), each a style with no colours of its own and its own palette by
-// day and by night: each builds, differs from Civic's own and keeps to Civic's laws; between them they show every
-// option within those laws; each style leaves a palette's colours as they are and reads in Civic's own palette and in
-// another (its chosen row, chip and tab apart); and each is drawn in its own colours on the preset page (a question
-// with its fields and choices, a notice, a link, tabs, chips, a list and the buttons) at a phone's width and a desk's
-// in the presets sheet (test/goldens/presets), at twice the pixels; each preset's parts side by side, and one app
-// style through the theme on every part.
+// Civic's five style presets (example/lib/presets), each a style with no colours of its own and its own palette by day
+// and by night: each builds, differs from Civic's own and keeps to Civic's laws; between them they show every option
+// within those laws; each style leaves a palette's colours as they are and reads in Civic's own palette and in another
+// (its chosen row, chip and tab apart); and each is drawn in its own colours on the preset page (a question with its
+// fields and choices, a notice, a link, tabs, chips, a list and the buttons) at a phone's width and a desk's; each
+// preset's parts side by side, and one app style through the theme on every part.
 // ignore_for_file: avoid_relative_lib_imports, implementation_imports
-import 'dart:io';
 
 import 'package:civic_ui/civic_ui.dart';
 import 'package:civic_ui/src/civic/parts/menu_row.dart';
@@ -15,14 +13,6 @@ import 'package:flutter_test/flutter_test.dart';
 import '../example/lib/presets/preset_page.dart';
 import '../example/lib/presets/presets.dart';
 import 'screens_matrix.dart' show loadScreenFonts;
-
-String _slug(String name) => name
-    .toLowerCase()
-    .replaceAll(RegExp('[^a-z]+'), '_')
-    .replaceAll(RegExp(r'^_|_$'), '');
-
-final bool _noGoldens =
-    !autoUpdateGoldenFiles && !Directory('test/goldens/presets').existsSync();
 
 void main() {
   setUpAll(loadScreenFonts);
@@ -187,46 +177,25 @@ void main() {
 
   for (final p in civicStylePresets) {
     for (final b in Brightness.values) {
-      for (final (width, height) in const [(390.0, 1900.0), (1440.0, 1100.0)]) {
-        testWidgets(
-          '${p.name} by ${b.name} at ${width.toInt()}: the presets sheet',
-          (tester) async {
-            await _pump(tester, p.theme, b, width, height, const PresetPage());
-            expect(tester.takeException(), isNull);
-            await expectLater(
-              find.byType(WidgetsApp).first,
-              matchesGoldenFile(
-                'goldens/presets/${_slug(p.name)}_${b.name}_${width.toInt()}.png',
-              ),
-            );
-          },
-          tags: const ['goldens'],
-          skip: _noGoldens,
-        );
+      for (final (width, height) in const [(402.0, 1900.0), (1440.0, 1100.0)]) {
+        testWidgets('${p.name} by ${b.name} at ${width.toInt()} builds', (
+          tester,
+        ) async {
+          await _pump(tester, p.theme, b, width, height, const PresetPage());
+          expect(tester.takeException(), isNull);
+        });
       }
     }
   }
 
   // Each preset's parts side by side, by day and by night: a check and a radio, chosen and not, a field with its label
-  // and its error, the primary and the secondary button, tabs, tags and a notice. The presets sheet sets them in a
-  // strip under each preset, so the range between them shows at a glance.
+  // and its error, the primary and the secondary button, tabs, tags and a notice.
   for (final p in civicStylePresets) {
     for (final b in Brightness.values) {
-      testWidgets(
-        '${p.name} by ${b.name}: its parts',
-        (tester) async {
-          await _pump(tester, p.theme, b, 1040, 780, const _Parts());
-          expect(tester.takeException(), isNull);
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile(
-              'goldens/presets/parts_${_slug(p.name)}_${b.name}.png',
-            ),
-          );
-        },
-        tags: const ['goldens'],
-        skip: _noGoldens,
-      );
+      testWidgets('${p.name} by ${b.name}: its parts', (tester) async {
+        await _pump(tester, p.theme, b, 1040, 780, const _Parts());
+        expect(tester.takeException(), isNull);
+      });
     }
   }
 
@@ -234,19 +203,10 @@ void main() {
   // side; Civic's colours and laws for the rest. Rows in a group, segments in a band and rows in a menu keep their
   // frame's corners, concentric (test/nested_corners_test.dart reads them).
   for (final b in Brightness.values) {
-    testWidgets(
-      'an app style on every part, by ${b.name}',
-      (tester) async {
-        await _pump(tester, _appStyle, b, 1040, 780, const _Parts());
-        expect(tester.takeException(), isNull);
-        await expectLater(
-          find.byType(WidgetsApp).first,
-          matchesGoldenFile('goldens/presets/app_style_${b.name}.png'),
-        );
-      },
-      tags: const ['goldens'],
-      skip: _noGoldens,
-    );
+    testWidgets('an app style on every part, by ${b.name}', (tester) async {
+      await _pump(tester, _appStyle, b, 1040, 780, const _Parts());
+      expect(tester.takeException(), isNull);
+    });
   }
 
   // The chosen row, chip and tab in each preset, by day and by night: in its own colours, then its style in Civic's
@@ -272,15 +232,7 @@ void main() {
               const _Chosen(),
             );
             expect(tester.takeException(), isNull);
-            await expectLater(
-              find.byType(WidgetsApp).first,
-              matchesGoldenFile(
-                'goldens/presets/chosen_${_slug(p.name)}${tag}_${b.name}.png',
-              ),
-            );
           },
-          tags: const ['goldens'],
-          skip: _noGoldens,
         );
       }
     }

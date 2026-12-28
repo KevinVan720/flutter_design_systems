@@ -62,7 +62,6 @@ void main() {
         }
         expect(tester.takeException(), isNull);
       },
-      tags: ['goldens'],
     );
   }
   testWidgets('compact indicator handles pages disappearing and returning', (

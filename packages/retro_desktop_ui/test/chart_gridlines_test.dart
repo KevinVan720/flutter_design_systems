@@ -61,7 +61,7 @@ void main() {
             expect(g, closeTo(gaps.first, 1.5), reason: '$kind $ys');
           }
         }
-      }, tags: const ['goldens']);
+      });
     }
   }
 }

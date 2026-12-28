@@ -608,8 +608,11 @@ class _Words extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = ApplianceWholeWords(
-      child: Text(text, textAlign: TextAlign.center, style: style),
+    final words = RawCapCenter(
+      capHeightFactor: ApplianceTheme.of(context).capHeightFactor,
+      child: ApplianceWholeWords(
+        child: Text(text, textAlign: TextAlign.center, style: style),
+      ),
     );
     final sign = this.sign;
     if (sign == null) return words;

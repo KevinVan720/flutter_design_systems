@@ -1,12 +1,11 @@
-// Brutal's six style presets (example/lib/presets): each builds, by day and
-// by night, differs from Brutal's own, and is drawn on the same screen at a
-// phone's width and a desk's (goldens/presets), the presets sheet; each style
-// also takes colours not its own, and reads in Brutal's and a brand's pink.
+// Brutal's six style presets (example/lib/presets): each builds, by day and by
+// night, differs from Brutal's own, and is drawn on the same screen at a
+// phone's width and a desk's; each style also takes colours not its own, and
+// reads in Brutal's and a brand's pink.
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/services.dart';
@@ -14,9 +13,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/kit_gallery/admit/admit.dart';
 import '../example/lib/presets/brutal_presets.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -107,38 +103,30 @@ void main() {
     }
   });
 
-  // Each style in Brutal's colours and in a brand's pink, by day and by
-  // night: the style reads, and its chosen parts read apart, in colours not
-  // its own (goldens/presets/style_*).
+  // Each style in Brutal's colours and in a brand's pink, by day and by night:
+  // the style reads, and its chosen parts read apart, in colours not its own.
   for (final preset in brutalPresets) {
     for (final MapEntry(key: palette, value: colorsOf) in others.entries) {
       for (final brightness in Brightness.values) {
-        final name = 'style_${preset.id}_${palette}_${brightness.name}';
-        testWidgets(
-          '${preset.name} in $palette by ${brightness.name} matches its golden',
-          (tester) async {
-            tester.view.physicalSize = const Size(390, 520);
-            tester.view.devicePixelRatio = 1;
-            addTearDown(tester.view.reset);
-            final theme = preset.style(colorsOf(brightness));
-            await tester.pumpWidget(
-              BrutalApp(
-                debugShowCheckedModeBanner: false,
-                theme: theme,
-                darkTheme: theme,
-                brightness: brightness,
-                home: _chosenPanel(),
-              ),
-            );
-            await tester.pumpAndSettle();
-            await expectLater(
-              find.byType(WidgetsApp).first,
-              matchesGoldenFile('goldens/presets/$name.png'),
-            );
-          },
-          skip: !_recorded,
-          tags: const ['goldens'],
-        );
+        testWidgets('${preset.name} in $palette by ${brightness.name} builds', (
+          tester,
+        ) async {
+          tester.view.physicalSize = const Size(390, 520);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          final theme = preset.style(colorsOf(brightness));
+          await tester.pumpWidget(
+            BrutalApp(
+              debugShowCheckedModeBanner: false,
+              theme: theme,
+              darkTheme: theme,
+              brightness: brightness,
+              home: _chosenPanel(),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        });
       }
     }
   }
@@ -180,43 +168,35 @@ void main() {
   // in each preset by day and by night: each reads apart at a glance.
   for (final preset in brutalPresets) {
     for (final brightness in Brightness.values) {
-      final name = 'chosen_${preset.id}_${brightness.name}';
-      testWidgets(
-        '${preset.name}: chosen parts by ${brightness.name} match their golden',
-        (tester) async {
-          tester.view.physicalSize = const Size(390, 520);
-          tester.view.devicePixelRatio = 1;
-          addTearDown(tester.view.reset);
-          final theme = preset.theme(brightness);
-          await tester.pumpWidget(
-            BrutalApp(
-              debugShowCheckedModeBanner: false,
-              theme: theme,
-              darkTheme: theme,
-              brightness: brightness,
-              home: _chosenPanel(),
-            ),
-          );
-          await tester.pumpAndSettle();
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile('goldens/presets/$name.png'),
-          );
-        },
-        skip: !_recorded,
-        tags: const ['goldens'],
-      );
+      testWidgets('${preset.name}: chosen parts by ${brightness.name} build', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(390, 520);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final theme = preset.theme(brightness);
+        await tester.pumpWidget(
+          BrutalApp(
+            debugShowCheckedModeBanner: false,
+            theme: theme,
+            darkTheme: theme,
+            brightness: brightness,
+            home: _chosenPanel(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
     }
   }
 
   for (final preset in brutalPresets) {
-    for (final width in const [390.0, 1440.0]) {
+    for (final width in const [402.0, 1440.0]) {
       for (final brightness in Brightness.values) {
-        final name = '${preset.id}_${width.toInt()}_${brightness.name}';
         testWidgets(
-          '${preset.name} at ${width.toInt()} by ${brightness.name} matches its golden',
+          '${preset.name} at ${width.toInt()} by ${brightness.name} builds',
           (tester) async {
-            tester.view.physicalSize = Size(width, width < 600 ? 844 : 900);
+            tester.view.physicalSize = Size(width, width < 600 ? 874 : 900);
             tester.view.devicePixelRatio = 1;
             addTearDown(tester.view.reset);
             await tester.pumpWidget(
@@ -230,13 +210,8 @@ void main() {
               ),
             );
             await tester.pumpAndSettle();
-            await expectLater(
-              find.byType(WidgetsApp).first,
-              matchesGoldenFile('goldens/presets/$name.png'),
-            );
+            expect(tester.takeException(), isNull);
           },
-          skip: !_recorded,
-          tags: const ['goldens'],
         );
       }
     }

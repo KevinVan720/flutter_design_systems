@@ -558,7 +558,8 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
                     ...tags,
                     ConstrainedBox(
                       constraints: BoxConstraints(
-                        minWidth: 96,
+                        // The hint of an empty field has the whole line.
+                        minWidth: tags.isEmpty ? double.infinity : 96,
                         minHeight: heightOf(context, look, 46) - 14,
                       ),
                       child: IntrinsicWidth(

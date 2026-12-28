@@ -99,7 +99,7 @@ void main() {
           await tester.pumpWidget(const SizedBox.shrink());
         }
         expect(problems, isEmpty, reason: problems.join('\n'));
-      }, tags: const ['goldens']);
+      });
     }
   }
 
@@ -163,6 +163,6 @@ void main() {
         expect(apart(off, window), lessThanOrEqualTo(2), reason: well.key);
         expect(apart(idle, window), greaterThanOrEqualTo(16), reason: well.key);
       }
-    }, tags: const ['goldens']);
+    });
   }
 }

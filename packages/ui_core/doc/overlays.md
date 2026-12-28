@@ -15,18 +15,19 @@ keyboard, a screen reader and their motion, and paint nothing: your builders dra
 | A tooltip opened by focus as well as hover, heard once with its control | `RawTooltipFocusTrigger`, `RawTooltipPlacement`, `RawTooltipSemantics` round Flutter's `RawTooltip` | `Tooltip` |
 
 `RawPopover` takes an `anchorBuilder` for the widget it hangs from and an `overlayBuilder` for the surface;
-`trigger` says what opens it (a press on the anchor, or for a hover card a pointer resting on it, keyboard focus or a
-long press) and `placement` where it stands. `RawPopoverPadding` keeps every popover under it clear of a design system's own chrome, such as a top
-bar. A popover takes focus when it opens (`focusOnOpen`), Escape and a tap outside close it, and focus goes back to
-the anchor.
+`trigger` says what opens it (a press on the anchor, or for a hover card a pointer resting on it, keyboard focus, a
+long press or a screen reader's action "Show more") and `placement` where it stands. `RawPopoverPadding` keeps every
+popover under it clear of a design system's own chrome, such as a top bar. A popover takes focus when it opens
+(`focusOnOpen`), Escape and a tap outside close it, and focus goes back to the anchor.
 
 A list opened from inside a popover, such as a select in a filter popover, leaves the popover open, and a pick in it
 is not a tap outside. A `RawPopover` opened from inside another, `RawSelect`, `RawCombobox`, `RawTagInput` and a
-`RawTextField`'s selection menu do this already. A list your design shows in an overlay of its own (an
-`OverlayPortal`'s child, drawn outside the surface) goes in a `RawPopoverTapRegion`. A route pushed from the surface
-(a select's sheet, a picker) covers the popover rather than closing it when it is pushed through
-`RawPopover.stayOpenWhile` (`await RawPopover.stayOpenWhile(context, Navigator.of(context).push(route))`), and the
-popover is there again, focus and all, when the route goes.
+`RawTextField`'s selection menu do this already. A tap in the outer popover, beside a `RawPopover` opened from inside
+it, closes the inner one alone. A list your design shows in an overlay of its own (an `OverlayPortal`'s child, drawn
+outside the surface) goes in a `RawPopoverTapRegion`. A route pushed from the surface (a select's sheet, a picker)
+covers the popover rather than closing it when it is pushed through `RawPopover.stayOpenWhile`
+(`await RawPopover.stayOpenWhile(context, Navigator.of(context).push(route))`), and the popover is there again, focus
+and all, when the route goes.
 
 ## Routes
 
@@ -62,4 +63,5 @@ it: `RawMotion.spring`, `RawMotion.timed` or `RawMotion.none`. Reduce Motion is 
 ## Toasts
 
 `RawToaster` above the app's navigator shows `RawToast`s raised from anywhere under it. Toasts keep clear of an app
-shell's bar and step aside while a modal route stands over the page; [App shell](shell.md) says how.
+shell's bar and step aside while a modal route stands over the page; [App shell](shell.md) says how. A toast is as wide
+as what it holds, up to the greatest width of `constraints`, which also say when all are to be one width.

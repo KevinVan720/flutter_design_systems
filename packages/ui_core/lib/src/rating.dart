@@ -13,6 +13,7 @@ import 'focus_shown.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'haptics.dart';
 import 'internal/decimal.dart' show digitValue;
+import 'internal/key_owner.dart';
 import 'internal/range_cursor.dart';
 import 'localizations.dart';
 
@@ -382,6 +383,7 @@ class _RawRatingState extends State<RawRating> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (isShortcutHeld) return KeyEventResult.ignored;
     if (!_interactive) return KeyEventResult.ignored;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final key = event.logicalKey;

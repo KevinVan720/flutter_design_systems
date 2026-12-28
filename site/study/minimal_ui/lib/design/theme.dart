@@ -56,5 +56,10 @@ List<Color> siteSwatches(
   Brightness brightness,
 ) {
   final theme = siteTheme(style, palette, brightness);
-  return [theme.colors.primary, theme.colors.background];
+  // A preset may give its main button a colour of its own, as Merge does.
+  final button = theme.components.primaryButton?.backgroundColor;
+  return [
+    button?.resolve(const {}) ?? theme.colors.primary,
+    theme.colors.background,
+  ];
 }

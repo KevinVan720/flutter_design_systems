@@ -162,7 +162,12 @@ void lookText(String id) {
         : codeBlock(lookSetups[id]!),
     if (preset != null) ...[
       '## Style presets',
-      '${styles.values.join(', ')}. ${styles.values.first} is the package’s own.${recipes.isEmpty ? '' : ' The others are Dart recipes to copy into the app: ${recipeLinks({for (final recipe in recipes.values) 'presets/${recipe.split('#').first}'})}.'}',
+      '${styles.values.first} is the package’s own.${recipes.isEmpty ? '' : ' The others are Dart recipes to copy into the app, all in ${recipeLinks({for (final recipe in recipes.values) 'presets/${recipe.split('#').first}'})}, each alone behind its link.'}',
+      [
+        for (final style in styles.keys.cast<String>())
+          if (Preset(id, style) case final own)
+            '- ${textLink(own.name, '${own.path}.md')}: ${own.line}',
+      ].join('\n'),
       '${styles[preset]}, as an example:',
       codeBlock(presetSamples['$id/$preset/preset']!),
       if (look['styleCredits'] case final Json credits)
@@ -240,6 +245,8 @@ void llmsText() {
     '> ${numberWord([for (final group in lookGroups) ...group.looks].length)} design systems for Flutter, one package per look, all built on one foundation, `ui_core`. '
         'Each link leads to a page as text; a component’s code in a look is at `$docsUrl<component>/<look>.md`, such as ${docsUrl}button/frosted.md.',
     ...looksList(level: 2),
+    '## Presets',
+    '- ${textLink('Presets', textPath('presets'))}: every style of every look, each with its whole code to copy into an app.',
     '## Components',
     [
       for (final component in components.values)

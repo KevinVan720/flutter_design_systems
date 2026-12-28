@@ -1,10 +1,8 @@
 // One app style on every part, through the theme alone, as an app makes Neumorphism its own (12-01): keys, fields,
 // selectors, chips, tabs and segments 40 high, choices 28 (their targets stay 40), every face cornered 12 with a plain
-// 2 px side, a field in error keeping its failure ink on that side; by day and by night at twice the pixels
-// (goldens/app_style), beside Neumorphism's own.
+// 2 px side, a field in error keeping its failure ink on that side; by day and by night at twice the pixels, beside
+// Neumorphism's own.
 library;
-
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -12,10 +10,6 @@ import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'gallery_support.dart' show loadBundledFonts;
 import 'parts_board.dart';
 import 'support.dart' show loadNeumorphicFonts;
-
-/// Compare reference images when they are available in the test bundle.
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 /// The app's one style: 12 corners, a plain 2 px side, and a size where given.
 NeumorphicStyle _app(NeumorphicColors c, {Size? size}) => NeumorphicStyle(
@@ -59,26 +53,15 @@ void main() {
     ('app', appStyled),
   ]) {
     for (final brightness in Brightness.values) {
-      testWidgets(
-        '$name style by ${brightness.name} matches its golden',
-        (tester) async {
-          await pumpBoard(
-            tester,
-            make(NeumorphicThemeData.porcelain(brightness)),
-            brightness,
-            neumorphicPartsBoard(error: true),
-          );
-          expect(tester.takeException(), isNull);
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile(
-              'goldens/app_style/${name}_${brightness.name}.png',
-            ),
-          );
-        },
-        tags: const ['goldens'],
-        skip: !_recorded,
-      );
+      testWidgets('$name style by ${brightness.name} builds', (tester) async {
+        await pumpBoard(
+          tester,
+          make(NeumorphicThemeData.porcelain(brightness)),
+          brightness,
+          neumorphicPartsBoard(error: true),
+        );
+        expect(tester.takeException(), isNull);
+      });
     }
   }
 

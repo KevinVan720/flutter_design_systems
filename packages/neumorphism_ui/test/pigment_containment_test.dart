@@ -171,7 +171,7 @@ void main() {
         final (w, h, px) = await stagePixels(tester);
         final share = pigmentPixels(px, t.colors.pigment) / (w * h);
         expect(share, lessThan(.04));
-      }, tags: ['goldens']);
+      });
     }
   });
 }

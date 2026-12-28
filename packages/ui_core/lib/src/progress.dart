@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart' show SemanticsRole;
 import 'package:flutter/widgets.dart';
 
+import 'internal/decimal.dart' show heldBetween;
 import 'internal/slider_track.dart';
 import 'localizations.dart';
 
@@ -277,7 +278,10 @@ class _RawProgressState extends State<RawProgress> {
   Widget build(BuildContext context) {
     assert(!widget.delay.isNegative, 'delay is not negative');
     assert(!widget.minimumShow.isNegative, 'minimumShow is not negative');
-    final value = widget.value?.clamp(widget.min, widget.max);
+    final given = widget.value;
+    final value = given == null
+        ? null
+        : heldBetween(given, widget.min, widget.max);
     final details = RawProgressDetails(
       value: value,
       min: widget.min,
@@ -497,7 +501,7 @@ class RawMeter extends StatelessWidget {
   Widget build(BuildContext context) {
     final lo = (low ?? min).clamp(min, max);
     final details = RawMeterDetails(
-      value: value.clamp(min, max),
+      value: heldBetween(value, min, max),
       min: min,
       max: max,
       low: lo,

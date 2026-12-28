@@ -73,7 +73,7 @@ class FrostedToaster extends StatelessWidget {
           ? const BoxConstraints.tightFor(
               width: FrostedChromeMetrics.toastWideWidth,
             )
-          : const BoxConstraints(),
+          : const BoxConstraints(minWidth: double.infinity),
       regionLabel: FrostedLocalizations.of(context).notifications,
       toastBuilder: _paint,
       child: child,

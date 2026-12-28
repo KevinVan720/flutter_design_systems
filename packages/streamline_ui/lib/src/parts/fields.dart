@@ -424,7 +424,10 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
                 children: [
                   ...tags,
                   ConstrainedBox(
-                    constraints: const BoxConstraints(minWidth: 96),
+                    constraints: BoxConstraints(
+                      // The hint of an empty field has the whole line.
+                      minWidth: tags.isEmpty ? double.infinity : 96,
+                    ),
                     child: IntrinsicWidth(
                       child: Padding(
                         padding: const EdgeInsetsDirectional.only(start: 4),

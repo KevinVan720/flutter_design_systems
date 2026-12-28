@@ -18,11 +18,144 @@
   phone and a computer nothing changes.
 - `optionsPadding` on `RawCombobox`, `RawTagInput` and `RawMentions`: room round the options inside what scrolls, so that
   a focus ring drawn outside a row is whole, at the list's ends too.
+- `RawTour.motion`: how the card and what dims the page come and go. Without it both fade in 150 ms. With it only the
+  dimming fades, and the card is yours to move by `RawTourDetails.animation`; `RawMotion.none` has them there at once.
+
+### Changed
+
+- `RawToaster`: a toast is as wide as its words and its action need, up to the greatest width, and stands on the side of
+  the toaster's `alignment`. Every toast was as wide as the greatest width, a short one with a hole before its action.
+  `constraints: BoxConstraints(minWidth: double.infinity)` keeps a bar across the screen, `BoxConstraints.tightFor` one
+  width for all. A toast with a `LayoutBuilder` in it needs one of the two. A `stackBuilder` lays its toasts out as before.
+- `RawTagInput.onChanged` may be null, which disables the field. Code that calls it from the widget writes
+  `input.onChanged?.call(tags)`. Code that only builds a `RawTagInput` stays as it is.
 
 ### Fixed
 
+- `RawToaster`: where one fills another from edge to edge (an app with one for its middle and one for its foot), the
+  toasts of both keep clear of the same parts. The outer one's stood in the middle of the window beside a side bar, not
+  of the page.
 - A tooltip in a `RawTooltipPlacement` or round a `RawTooltipFocusTrigger` stays down while the menu or panel of its
   control is open, also where a screen reader pressed the control. It lay over the menu and took the first Escape.
+- A field in a `RawTextEntryBox` stays the same field as its `hint` comes or goes. It was built anew, so a tag field lost
+  its place in the text input as the first tag came.
+- `RawPopover`:
+  - A press beside a menu that is open in a popover closes that menu, and the popover stays.
+  - A hover card stays while a menu opened from it is open. Escape closes a card a mouse opened. A screen reader opens it
+    with the action "Show more" on its anchor.
+  - Tab and the arrow keys go through a popover whose button is in a `RawToolbar`. They never left its first control.
+  - Page Down and iOS's tap on the status bar work while a list is open in it on a phone. They threw.
+  - Its `animation` says `reverse` as it closes, and so does a toast's.
+  - After Escape the focus is on the control a finger pressed, in an anchor with several.
+  - A screen reader comes to a menu that opens in a popover also where a tooltip, a hover card or another popover is
+    round its button. It never got there.
+- Enter or Space held a moment longer than it takes to open a menu, a popover, a dialog, a sheet or the command palette
+  presses nothing in it.
+- `RawSplitButton`: a press on the main half closes the open menu.
+- `RawContextMenu`: a text field with `autofocus` that a command brings has the focus.
+- `RawCommandShortcut` hears its keys in a page where nothing has the focus yet. Around the app, pressing them again
+  opens no second palette.
+- `RawCommandPalette`: Enter and the arrow keys are an input method's own while that is at a word. When the app gives
+  other commands, the highlight stays on its command, or near where that was.
+- `RawTour`: the spotlight stays around a target that scrolls. The card goes over to its next place, also on another side
+  or to a step without a target. The tour fades in and out; it was there, and gone, at once.
+- `RawAdaptiveShell`: a screen reader can focus the places of a rail that follows a hidden bar.
+- `RawSideSheetRoute`: in a browser, Tab from its last control goes to its first. It left the page.
+- `RawForm` goes to the first wrong field without a `focusNode` too.
+- `RawChatMessage`: a screen reader reaches what can be pressed in a message, such as a link or a reaction.
+- `RawBoard`: a card in hand leaves none over the app when the board gets hidden.
+- A dialog keeps the focus where Back closes something in it (a `LocalHistoryEntry`).
+- TalkBack says whether a button's menu, a menu bar's menu or a `RawDisclosure` is open, and goes from heading to heading
+  through `RawPressableHeading`, a dialog's title and the groups of a `RawCommandPalette`.
+- TalkBack hears what other screen readers are told: where a moved row is now, a tour's next step, how many commands
+  there are. Android takes no announcement from an app; the words stand in a live region for a second.
+- A year typed in two digits is the one near today, 80 years back to 19 ahead: 6/20/27 is in 2027 and 6/20/64 in 1964.
+  It was the year 27. Where the field's `firstDate` and `lastDate` leave only another century, it is that one.
+  `currentDate` on `RawDateField` and `RawDateTimeField` is the today it counts from.
+- `RawOtpField`: a new code in place of a wrong one calls `onCompleted` too, and a mouse can press Paste in its menu.
+- `RawNumberField` shows every decimal it keeps (1.2346 with `fractionDigits: 4` was 1.235), and what the app makes of the
+  number while it has the focus. An arrow key on a number of 15 digits with a step of 0.01 no longer throws.
+- `RawCombobox` and `RawTagInput` search once for the same words: an input method that ended a word searched again.
+- `RawCombobox` with `requireSelection` and `RawNumberField` keep what is half typed while the app's window is not the
+  active one.
+- `RawTagInput`: a picked name with a comma in it is one tag. A field that is disabled, with `onChanged` null, offers a
+  screen reader no "Remove", and its tags take no focus.
+- `RawInputDecorator`: controls can come in beside a list in the field while a screen reader is on. It threw.
+- `RawDataTable`: an edited copy of a row keeps the state of its cells, by its `rowKey`.
+- `RawReorderableList` with `shrinkWrap` in a page: an item held at the edge scrolls the page. In a browser a screen
+  reader finds a button for each move of an item.
+- `RawSwipeActions` can stand in an `IntrinsicHeight`, and `RawSplitView` in a page that scrolls, as tall as its taller
+  pane. Past a limit the divider waits until the pointer is back at it.
+- `RawRefreshIndicator`: a list with `reverse: true` refreshes at its top, not at its bottom. A page with little in it
+  fills its room, so a pull below its content counts.
+- `RawSegmentedButton`, or any roving group, inside an item of another group or in an open section of a `RawAccordion`:
+  the arrow keys work.
+- `RawCarousel`: the app can turn to a slide it has just added, a slide added ends no swipe, and with fewer slides the
+  controller and `onPageChanged` hear where it is. A text field in a slide keeps its arrow keys. With `focusable: false`
+  an arrow key no longer sends the focus out of the carousel. One slide left under a finger no longer throws.
+- `RawPicker` can be disabled, or left with one row, while a finger turns it. It goes back from a row the app does not
+  take, and tells it once. With fewer rows the one in the middle is selected, it stays at its row as rows get higher,
+  and a finger past a disabled row gets to the next one.
+- `RawDialPicker` in a page: a drag round the ring turns it, any other scrolls the page and changes nothing. A drag
+  through the gap stays at the end it came from. Disabled while a finger holds it, it is no longer held.
+- `RawRulerPicker`: a wheel over it scrolls the page, unless it turns the way of the scale. A tick keeps its state as the
+  scale moves, and a fling only gets slower. Disabled in a drag it stands at its value, and it goes back from one the app
+  does not take.
+- `RawDialPicker` and `RawRulerPicker`: where the steps do not fill the range (30 up to 100), the arrow keys go 30, 60,
+  90, as a drag does. They went by 33.3.
+- `RawColorArea` in a page: a finger can go up and down on it, and a screen reader can set the saturation. A finger that
+  scrolls the page from a `RawColorSlider` changes no colour.
+- `RawCalendarDatePicker`: a screen reader hears the day as the days get the focus, no longer at the arrow of the month.
+- `RawChart`, `RawPieChart` and `RawHeatmap` take a number that is none (an average of nothing, `0 / 0`) or infinite as a
+  gap. They threw. `RawProgress`, `RawMeter` and `RawGauge` show it as the least value: it was 100 %.
+- `RawChartTable` has a row for each point, also for several at one x. It showed the first.
+- `RawHeatmap`: where all numbers are equal, each has the middle of the scale. It had the strongest colour.
+- `RawButton`: what is in it keeps its state as a name for screen readers comes or goes.
+- `RawToolbarOverflow`: a control with a key keeps its state as one comes before it.
+- `RawToolbarOverflow`, `RawChipGroup`, `RawActionBar` and `RawAnimatedRows` can stand on a line of text in an
+  `IntrinsicHeight`.
+
+## 3.17.1
+
+### Fixed
+
+- `RawDateField` and `RawTimeField`: what is typed is the date or the time the app gets. 06/20/2026 over 15 March 2025
+  was 15 June, and 6:30 PM over 9:45 was 6:45: the separator typed after a part that had gone on by itself went on once
+  more. It belongs to the part before now, and so does a Tab. 29 February and 31 March can be typed over any date, a day
+  the month lacks is its last day, and the app no longer hears of a month 0, or of an hour 0 on a 12-hour clock. A
+  12-hour clock takes 18:30 and 00:30 too. A whole word for AM or PM is read as one: Greek's AM ended as PM.
+- `RawDateField` and `RawTimeField`: a date or a time pasted from a phone's keyboard fills every part, or none where it
+  is in another order. A pasted 6/20/2026 filled the month over and over.
+- `RawDateField`: no error shows, and none is said, while the year is half typed. Going to another window on a computer
+  no longer ends it: the year was 20 then.
+- `RawDateTimeField`: typing goes on from the year to the hour, and a Backspace in an empty hour back to the year.
+- `RawDateField` and `RawTimeField` in a list: scrolled out of sight while typing, they keep the focus, the keyboard and
+  what is typed.
+- `RawSideSheetRoute` and `RawBottomSheetRoute`: a sheet that Back or the app closes while a finger holds it goes. It
+  came back and covered the page, with no way to close it, or a fast finger closed the page below as well. A route that
+  opens over a held sheet or a pulled picture (`RawImageViewerRoute`) stays; the finger closed it.
+- `RawPopover`, and with it every menu, select and hover card: it goes when its button gets hidden, on another tab of
+  the app or behind a `Visibility`. It stayed over the app for good, and with `consumeOutsideTaps` it took every tap.
+- On Android, a swipe back closes an open menu, popover, select, combobox or tag input list, and the page stays. The
+  swipe starts with a press at the side of the screen, which closed the menu, and the page went after it, or the app. A
+  menu closes at the same moment as before.
+- `RawCombobox` and `RawTagInput`: Back closes what stands in the place of the list too, the words of `emptyBuilder` or
+  of a search under way. It closed the page.
+- In a list with a `PageStorageKey`, what scrolls inside starts at its own place, not where that list stands. A list in
+  a `RawPopover` or a `RawSelect` opened far down. `RawPicker` showed another row than its value, and `RawCarousel`
+  started at its last slide. So did a scrolling `RawTabBar`, a `RawTabBarView`, a `RawCodeBlock` and a `RawBoard`. Under
+  a `RawCombobox` or a `RawTagInput` whose first options can't be chosen, those were out of sight. A `RawCarousel` with
+  such a key of its own comes back to its slide, and its details and its controller say so.
+- Alt, Control or Cmd with an arrow or a letter goes on to the app and the browser: Alt and the left arrow go back while
+  `RawSlider`, `RawRangeSlider`, `RawRating`, `RawDialPicker`, `RawRulerPicker`, `RawSplitView`, `RawPicker`,
+  `RawNumberField`, `RawCalendarDatePicker`, a part of a color picker, a chart, `RawPartsMeter`, `RawTree`,
+  `RawCarousel`, `RawSwipeActions`, `RawTagInput`, `RawDataTable`, `RawSlideToConfirm` or an open list of `RawSelect`
+  has the focus. They took the arrow, and a wheel Cmd+K for the letter K. So did `RawMenuBar`, `RawScrollArea`, and the
+  bar and the rail of `RawAdaptiveShell`.
+- `RawContextMenu` and `RawPopover` (a hover card too): the arrow keys move the caret of a text field in the area of the
+  menu or in the anchor, and what is round it hears them. They moved nothing, also while the menu was closed.
+- `RawTree`: the arrows, Home, End and the space bar are a text field's own where one in a row has the focus (a file's
+  new name). They moved through the rows, closed one or selected it.
 
 ## 3.17.0
 

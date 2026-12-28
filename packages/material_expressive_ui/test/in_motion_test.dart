@@ -71,7 +71,6 @@ bool _near(Color a, Color b) =>
     ((a.r - b.r).abs() + (a.g - b.g).abs() + (a.b - b.b).abs()) < 0.03;
 
 void main() {
-  // Drawn pixels are the rasterizer's, as a golden's: macOS runs each test.
   group('carousel', () {
     for (final (name, carousel) in <(String, Widget)>[
       (
@@ -133,7 +132,7 @@ void main() {
         }
         await drag.up();
         await tester.pumpAndSettle();
-      }, tags: const ['goldens']);
+      });
     }
   });
 
@@ -182,7 +181,7 @@ void main() {
     await drag.moveBy(const Offset(100, 0));
     await drag.up();
     await tester.pumpAndSettle();
-  }, tags: const ['goldens']);
+  });
 
   group('mid-move: nothing overflows or throws, neighbours hold', () {
     late BuildContext page;
@@ -425,7 +424,6 @@ void main() {
     });
   });
 
-  // Drawn pixels are the rasterizer's, as a golden's: macOS runs each test.
   group('date range preview', () {
     // March 2026 starts on a Sunday; the range waits at Tuesday the 10th.
     Widget calendar() => ExpressiveCalendar.range(
@@ -509,7 +507,7 @@ void main() {
       await mouse.moveTo(day(tester, 18));
       await tester.pumpAndSettle();
       await expectEndsAt(tester, 18, beyond: [19, 20]);
-    }, tags: const ['goldens']);
+    });
 
     testWidgets('no band on the start itself, nor before it', (tester) async {
       tester.view.devicePixelRatio = 1;
@@ -535,7 +533,7 @@ void main() {
           reason: 'pointer on $at: no band leaves the start',
         );
       }
-    }, tags: const ['goldens']);
+    });
 
     testWidgets('from the keyboard too', (tester) async {
       tester.view.devicePixelRatio = 1;
@@ -557,6 +555,6 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pumpAndSettle();
       await expectEndsAt(tester, 20, beyond: [21], how: 'keyboard');
-    }, tags: const ['goldens']);
+    });
   });
 }

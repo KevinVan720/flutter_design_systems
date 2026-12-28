@@ -171,9 +171,7 @@ String styleSample(String id, String style, String symbol, String? base) {
     return 'preset.presetTheme($recipe, brightness$colors)';
   }
   if (id == 'fluent2' || id == 'lacquer' || id == 'gloss') {
-    final call = id == 'gloss'
-        ? '$recipe(preset.PorcelainEdition.$style, brightness)'
-        : '$recipe(brightness)';
+    final call = '$recipe(brightness)';
     return base == null ? call : '$call.copyWith(colors: $base.colors)';
   }
   final colors = switch (id) {
@@ -187,6 +185,8 @@ String styleSample(String id, String style, String symbol, String? base) {
     'cyberdeck' ||
     'keycap' ||
     'sketch' => symbol.replaceFirst(RegExp(r'Style$'), 'Palette'),
+    // The relief is the preset; its colours are the look's.
+    'neumorphism' when style == 'hairline' => 'neumorphismColors',
     _ => symbol.replaceFirst(RegExp(r'Style$'), 'Colors'),
   };
   final takesColors = const {

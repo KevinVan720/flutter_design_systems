@@ -510,7 +510,7 @@ void main() {
           expect(painted, isNotNull);
           expect(painted!.width, lessThan(200));
           expect(painted.height, lessThan(60));
-        }, tags: const ['goldens']);
+        });
       }
     }
   });
@@ -597,7 +597,6 @@ void main() {
                 }
                 expect(problems, isEmpty);
               },
-              tags: const ['goldens'],
             );
           }
         }
@@ -660,7 +659,7 @@ void main() {
               }
             }
             expect(problems, isEmpty);
-          }, tags: const ['goldens']);
+          });
         }
       }
     }

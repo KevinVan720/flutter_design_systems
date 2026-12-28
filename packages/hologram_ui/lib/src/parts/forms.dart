@@ -460,7 +460,13 @@ class _HologramTagInputState<T extends Object>
               // own.
               RawTapTargetPadding(
                 alignment: AlignmentDirectional.centerStart,
-                child: IntrinsicWidth(stepWidth: 120, child: field),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    // The hint of an empty field has the whole line.
+                    minWidth: tags.isEmpty ? double.infinity : 0,
+                  ),
+                  child: IntrinsicWidth(stepWidth: 120, child: field),
+                ),
               ),
             ],
           ),

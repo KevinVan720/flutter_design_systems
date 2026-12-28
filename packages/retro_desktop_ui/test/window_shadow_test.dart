@@ -62,7 +62,6 @@ void main() {
             }
           }
         },
-        tags: const ['goldens'],
       );
     }
   }

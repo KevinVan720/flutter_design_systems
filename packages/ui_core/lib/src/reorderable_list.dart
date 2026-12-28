@@ -10,12 +10,14 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
 import 'internal/announce.dart';
 import 'localizations.dart';
 import 'pressable.dart';
+import 'web_semantics_actions.dart';
 
 /// An item's place and moves, as [RawReorderableList.itemBuilder] gets
 /// them.
@@ -421,6 +423,9 @@ class _RawReorderableListState<T extends Object>
   // second move in the same frame (a held key) starts from it.
   List<T>? _pending;
 
+  // The offset of a list with no scroll view of its own.
+  final ViewportOffset _still = ViewportOffset.zero();
+
   List<T> get _items => _pending ?? widget.items;
 
   Object _keyOf(T item) => widget.keyOf?.call(item) ?? item;
@@ -437,6 +442,7 @@ class _RawReorderableListState<T extends Object>
       n.dispose();
     }
     _dragging.dispose();
+    _still.dispose();
     super.dispose();
   }
 
@@ -498,6 +504,31 @@ class _RawReorderableListState<T extends Object>
     router.addRoute(pointer, route);
   }
 
+  // The moves Flutter's list offers a screen reader on each item, which a
+  // browser leaves out.
+  Map<CustomSemanticsAction, VoidCallback> _moves(
+    BuildContext context,
+    int index,
+    Object key,
+  ) {
+    final words = WidgetsLocalizations.of(context);
+    final last = widget.items.length - 1;
+    void to(int place) =>
+        _move(_items.indexWhere((item) => _keyOf(item) == key), place);
+    return {
+      if (index > 0) ...{
+        CustomSemanticsAction(label: words.reorderItemToStart): () => to(0),
+        CustomSemanticsAction(label: words.reorderItemUp): () =>
+            _moveBy(key, -1),
+      },
+      if (index < last) ...{
+        CustomSemanticsAction(label: words.reorderItemDown): () =>
+            _moveBy(key, 1),
+        CustomSemanticsAction(label: words.reorderItemToEnd): () => to(last),
+      },
+    };
+  }
+
   Widget _item(BuildContext context, int index) {
     final item = widget.items[index];
     final key = _keyOf(item);
@@ -553,7 +584,10 @@ class _RawReorderableListState<T extends Object>
               ),
             ),
             includeSemantics: false,
-            child: child,
+            child: RawWebSemanticsActions(
+              actions: _moves(context, index, key),
+              child: child,
+            ),
           ),
         ),
       ),
@@ -634,20 +668,89 @@ class _RawReorderableListState<T extends Object>
     }
     return _ReorderDragging(
       notifier: _dragging,
-      child: _listCursor(
-        ReorderableList(
-          itemCount: widget.items.length,
-          shrinkWrap: widget.shrinkWrap,
-          controller: widget.controller,
-          padding: widget.padding,
-          proxyDecorator: _proxy,
-          onReorderStart: (_) => _dragging.value = true,
-          onReorderEnd: (_) => _dragging.value = false,
-          // The new place counted after the item left, as onReorder's is.
-          onReorderItem: _move,
-          itemBuilder: _item,
-        ),
-      ),
+      child: _listCursor(_list(context)),
     );
+  }
+
+  void _started(int _) => _dragging.value = true;
+
+  void _ended(int _) => _dragging.value = false;
+
+  Widget _list(BuildContext context) {
+    Widget scrolling() => ReorderableList(
+      itemCount: widget.items.length,
+      shrinkWrap: widget.shrinkWrap,
+      controller: widget.controller,
+      padding: widget.padding,
+      proxyDecorator: _proxy,
+      onReorderStart: _started,
+      onReorderEnd: _ended,
+      // The new place counted after the item left, as onReorder's is.
+      onReorderItem: _move,
+      itemBuilder: _item,
+    );
+    if (!widget.shrinkWrap || widget.controller != null) return scrolling();
+    final page = Scrollable.maybeOf(context);
+    if (page == null || page.position.axis != Axis.vertical) {
+      return scrolling();
+    }
+    // In a page that scrolls it is as tall as its items and scrolls nothing
+    // itself. An item held at the edge scrolls the nearest scroll view: with
+    // none here, the page.
+    return LayoutBuilder(
+      builder: (context, box) => box.hasBoundedHeight
+          ? scrolling()
+          : _ListInPage(
+              offset: _still,
+              slivers: [
+                SliverPadding(
+                  padding: widget.padding ?? EdgeInsets.zero,
+                  sliver: SliverReorderableList(
+                    itemCount: widget.items.length,
+                    proxyDecorator: _proxy,
+                    onReorderStart: _started,
+                    onReorderEnd: _ended,
+                    onReorderItem: _move,
+                    itemBuilder: _item,
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+/// Slivers as tall as what they hold, in a page that scrolls. They scroll
+/// nothing, so the page shows what is to come into view inside them.
+class _ListInPage extends ShrinkWrappingViewport {
+  const _ListInPage({required super.offset, super.slivers});
+
+  @override
+  RenderShrinkWrappingViewport createRenderObject(BuildContext context) =>
+      _RenderListInPage(
+        crossAxisDirection: Viewport.getDefaultCrossAxisDirection(
+          context,
+          axisDirection,
+        ),
+        offset: offset,
+      );
+}
+
+class _RenderListInPage extends RenderShrinkWrappingViewport {
+  _RenderListInPage({required super.crossAxisDirection, required super.offset});
+
+  // Who shows something in a page asks the viewport nearest to it, this one,
+  // for the page's offset.
+  @override
+  RevealedOffset getOffsetToReveal(
+    RenderObject target,
+    double alignment, {
+    Rect? rect,
+    Axis? axis,
+  }) {
+    final page = RenderAbstractViewport.maybeOf(parent);
+    return page == null
+        ? super.getOffsetToReveal(target, alignment, rect: rect, axis: axis)
+        : page.getOffsetToReveal(target, alignment, rect: rect, axis: axis);
   }
 }

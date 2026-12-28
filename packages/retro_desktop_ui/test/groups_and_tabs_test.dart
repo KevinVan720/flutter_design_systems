@@ -363,7 +363,6 @@ void main() {
             expect(selected, 1);
             expect(tester.takeException(), isNull);
           },
-          tags: const ['goldens'],
         );
       }
     }

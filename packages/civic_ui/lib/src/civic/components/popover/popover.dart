@@ -316,6 +316,10 @@ class CivicTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: RawMotion.spring(
+        dampingRatio: civicSpringOf(t.motion.state).dampingRatio,
+        stiffness: civicSpringOf(t.motion.state).stiffness,
+      ),
       barrierBuilder: (context, hole, radius) => RawTourBarrier(
         hole: hole,
         radius: radius,
@@ -324,8 +328,11 @@ class CivicTour extends StatelessWidget {
             ? const Color(0xFF000000).withValues(alpha: 0.85)
             : const Color(0xFF0C1116).withValues(alpha: 0.6),
       ),
-      cardBuilder: (context, tour) =>
-          _TourCard(step: steps[tour.step], tour: tour),
+      cardBuilder: (context, tour) => civicRise(
+        animation: tour.animation,
+        fromAbove: tour.side != RawPopoverSide.above,
+        child: _TourCard(step: steps[tour.step], tour: tour),
+      ),
       child: child,
     );
   }

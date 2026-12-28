@@ -144,14 +144,17 @@ class GlassCodeBlock extends StatelessWidget {
           wrap: wrap,
           textDirection: textDirection,
           onCopy: onCopy,
-          textStyle: TextStyle(
-            fontFamily: _font,
-            fontFamilyFallback: _others,
-            fontSize: _size,
-            height: 1.4,
-            letterSpacing: 0,
-            color: ink,
-          ).merge(style),
+          // In a browser with a font for ⌘ and its like, as the page's own text (see GlassHost).
+          textStyle: const RawTypeface().apply(
+            TextStyle(
+              fontFamily: _font,
+              fontFamilyFallback: _others,
+              fontSize: _size,
+              height: 1.4,
+              letterSpacing: 0,
+              color: ink,
+            ).merge(style),
+          ),
           // With more contrast the numbers and signs are told from the tints under them by the ink.
           numberStyle: TextStyle(color: Color.lerp(second, ink, .35 * strong)),
           padding: EdgeInsets.fromLTRB(

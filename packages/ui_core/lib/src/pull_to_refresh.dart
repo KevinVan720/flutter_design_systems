@@ -215,18 +215,27 @@ class RawRefreshIndicatorState extends State<RawRefreshIndicator>
         _mode == RawRefreshIndicatorMode.done) {
       return false;
     }
-    final atTop = n.metrics.pixels <= n.metrics.minScrollExtent;
+    // How far past its top it is, less than 0 below it. In a reversed list the
+    // top is the far end.
+    final m = n.metrics;
+    final up = m.axisDirection == AxisDirection.up;
+    final past = up
+        ? m.pixels - m.maxScrollExtent
+        : m.minScrollExtent - m.pixels;
     if (n is ScrollStartNotification) {
       _pull = 0;
     } else if (n is OverscrollNotification && n.dragDetails != null) {
       // A clamping list: the overscroll is the pull.
-      if (n.overscroll < 0 && atTop) _pullBy(-n.overscroll);
+      final by = up ? n.overscroll : -n.overscroll;
+      if (by > 0 && past >= 0) _pullBy(by);
     } else if (n is ScrollUpdateNotification && n.dragDetails != null) {
-      if (n.metrics.pixels < n.metrics.minScrollExtent) {
-        // A bouncing list: how far past the top it is.
-        _pullTo(n.metrics.minScrollExtent - n.metrics.pixels);
-      } else if (_pull > 0 && (n.scrollDelta ?? 0) > 0) {
-        _pullBy(-(n.scrollDelta ?? 0));
+      final delta = n.scrollDelta ?? 0;
+      final back = up ? -delta : delta;
+      if (past > 0) {
+        // A bouncing list.
+        _pullTo(past);
+      } else if (_pull > 0 && back > 0) {
+        _pullBy(-back);
       }
     } else if (n is ScrollEndNotification ||
         (n is ScrollUpdateNotification && n.dragDetails == null)) {
@@ -282,6 +291,9 @@ class RawRefreshIndicatorState extends State<RawRefreshIndicator>
         child: NotificationListener<ScrollNotification>(
           onNotification: _onScroll,
           child: Stack(
+            // As large as without the indicator: a short page fills its room,
+            // and a pull below its content counts.
+            fit: StackFit.passthrough,
             children: [
               widget.child,
               AnimatedBuilder(

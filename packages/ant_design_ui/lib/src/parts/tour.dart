@@ -123,17 +123,22 @@ class AntTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: antPopoverMotion,
       barrierBuilder: (context, hole, radius) => CustomPaint(
         size: Size.infinite,
         painter: _Mask(const Color(0x80000000), hole, radius),
       ),
       cardBuilder: (context, details) => antThemed(
         theme,
-        _Card(
-          step: steps[details.step],
-          count: steps.length,
-          details: details,
-          style: style,
+        AntUnrolling.from(
+          animation: details.animation,
+          side: details.side ?? RawPopoverSide.below,
+          child: _Card(
+            step: steps[details.step],
+            count: steps.length,
+            details: details,
+            style: style,
+          ),
         ),
       ),
       child: child,

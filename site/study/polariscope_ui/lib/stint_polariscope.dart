@@ -1,28 +1,32 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 import 'package:stint_core/stint_core.dart';
-import 'package:stint_polariscope/design/theme.dart';
+import 'package:stint_core/studio.dart';
 import 'package:ui_core/ui_core.dart';
 
-part 'src/workspace.dart';
-part 'src/assistant.dart';
-part 'src/today.dart';
-part 'src/tasks.dart';
-part 'src/projects.dart';
-part 'src/detail.dart';
-part 'src/time_settings.dart';
-part 'src/report.dart';
+import 'design/theme.dart';
 
-/// Opens the standalone app and the documentation site's embed with
-/// Polariscope's bundled faces.
+part 'src/workspace.dart';
+part 'src/side.dart';
+part 'src/kit.dart';
+part 'src/pieces.dart';
+part 'src/marks.dart';
+part 'src/signs.dart';
+part 'src/files.dart';
+part 'src/today.dart';
+part 'src/projects.dart';
+part 'src/time.dart';
+
+/// Loads Polariscope's typeface before a host app mounts its study.
 Future<Widget> openStintPolariscope(StintLaunch launch) async {
   await polariscopeLoadFonts();
   return StintPolariscope(launch: launch);
 }
 
+/// Stint in Polariscope. A host app can load this library deferred and mount
+/// this widget.
 class StintPolariscope extends StatefulWidget {
   const StintPolariscope({
     super.key,
@@ -34,10 +38,10 @@ class StintPolariscope extends StatefulWidget {
   final StintRepository? repository;
 
   @override
-  State<StintPolariscope> createState() => _StintPolariscopeState();
+  State<StintPolariscope> createState() => _AppState();
 }
 
-class _StintPolariscopeState extends State<StintPolariscope> {
+class _AppState extends State<StintPolariscope> {
   late final model = StintController(
     widget.repository ?? widget.launch.createRepository(),
     launch: widget.launch,
@@ -55,48 +59,58 @@ class _StintPolariscopeState extends State<StintPolariscope> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: model.settings,
     builder: (context, _) {
-      final settings = model.settings;
-      // The chosen text size is given above the app, where its theme reads
-      // the reader's.
-      return MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          // Stint writes its times on the 24-hour clock.
-          alwaysUse24HourFormat: true,
-          textScaler: settings.scale == null
-              ? MediaQuery.textScalerOf(context)
-              : TextScaler.linear(settings.scale!),
-        ),
-        child: PolariscopeApp(
-          theme: siteTheme(settings.preset, settings.accent, Brightness.light),
-          darkTheme: siteTheme(
-            settings.preset,
-            settings.accent,
-            Brightness.dark,
-          ),
-          brightness: switch (settings.appearance) {
-            Appearance.system => null,
-            Appearance.light => Brightness.light,
-            Appearance.dark => Brightness.dark,
-          },
-          title: 'Stint',
-          debugShowCheckedModeBanner: false,
-          locale: settings.language.locale,
-          supportedLocales: StintLanguage.locales,
-          home: _Workspace(key: workspace, model: model),
-          builder: (context, child) => StintTapTargets(
-            settings: settings,
-            child: RawCommandShortcut(
-              onOpen: () => workspace.currentState?.palette(),
-              child: CallbackShortcuts(
-                bindings: {
-                  for (final meta in [false, true])
-                    SingleActivator(
-                      LogicalKeyboardKey.keyS,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        workspace.currentState?.save(),
+      final prefs = model.settings;
+      final home = _Workspace(key: workspace, model: model);
+      PolariscopeThemeData themed(Brightness brightness) {
+        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
+        return prefs.compact
+            ? theme.copyWith(density: PolariscopeDensity.compact)
+            : theme;
+      }
+
+      return PolariscopeApp(
+        theme: themed(Brightness.light),
+        darkTheme: themed(Brightness.dark),
+        brightness: switch (prefs.appearance) {
+          Appearance.system => null,
+          Appearance.light => Brightness.light,
+          Appearance.dark => Brightness.dark,
+        },
+        debugShowCheckedModeBanner: false,
+        title: 'Stint',
+        locale: prefs.language.locale,
+        supportedLocales: StintLanguage.locales,
+        home: home,
+        builder: (context, child) => StintTapTargets(
+          settings: prefs,
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              // Stint writes its times on the 24-hour clock.
+              alwaysUse24HourFormat: true,
+              textScaler: prefs.scale == null
+                  ? MediaQuery.textScalerOf(context)
+                  : TextScaler.linear(prefs.scale!),
+            ),
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true]) ...{
+                  SingleActivator(
+                    LogicalKeyboardKey.keyK,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.openSearch(),
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.save(),
                 },
+              },
+              child: StudioScope(
+                crew: model.crew,
+                host: workspace,
                 child: child!,
               ),
             ),
