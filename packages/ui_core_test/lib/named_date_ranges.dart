@@ -195,6 +195,16 @@ void testNamedDateRanges({
         words.getDryBaseline(words.constraints, TextBaseline.alphabetic)!;
   }
 
+  // How many controls a screen reader hears as [name], by a label or a tooltip.
+  int heardAs(String name) => find.semantics
+      .byPredicate((node) {
+        if (node.isMergedIntoParent) return false;
+        final data = node.getSemanticsData();
+        return '${data.label} ${data.tooltip}'.toLowerCase().contains(name);
+      })
+      .evaluate()
+      .length;
+
   // The row runs out to an edge of something round it, which is told.
   ({double left, double right}) expectRunsOut(WidgetTester tester) {
     final RenderBox row = tester.renderObject(find.byType(RawNamedDateRanges));
@@ -381,12 +391,11 @@ void testNamedDateRanges({
       );
       for (final arrow in const ['previous month', 'next month']) {
         expect(
-          find.semantics
-              .byLabel(RegExp(arrow, caseSensitive: false))
-              .evaluate()
-              .length,
-          lessThanOrEqualTo(1),
-          reason: 'months side by side share one pair of arrows',
+          heardAs(arrow),
+          1,
+          reason:
+              'months side by side share one pair of arrows, and one that '
+              'leads nowhere stays',
         );
       }
       semantics.dispose();
@@ -519,11 +528,8 @@ void testNamedDateRanges({
         );
       }
       final semantics = tester.ensureSemantics();
-      final backs = find.semantics.byLabel(
-        RegExp('previous month', caseSensitive: false),
-      );
       expect(
-        backs.evaluate().length,
+        heardAs('previous month'),
         lessThanOrEqualTo(1),
         reason: 'months side by side share one pair of arrows',
       );

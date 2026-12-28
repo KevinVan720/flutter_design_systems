@@ -29,12 +29,36 @@ class _CalendarState extends State<_Calendar> {
     super.dispose();
   }
 
+  // A key over the month at the place [at] alone, dim where it leads nowhere.
+  Widget _arrow(
+    String sign,
+    String name,
+    VoidCallback? go, {
+    required RawCalendarHeaderDetails of,
+    required int at,
+  }) {
+    final first = _controller.month;
+    final month = DateTime(first.year, first.month + at);
+    return Visibility(
+      visible: of.month.year == month.year && of.month.month == month.month,
+      maintainState: true,
+      maintainAnimation: true,
+      maintainSize: true,
+      child: RawButton(
+        onPressed: go,
+        semanticLabel: name,
+        builder: (context, states, _) => ExcludeSemantics(child: Text(sign)),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final beside = box.maxWidth > 500;
       final ranges = RawNamedDateRanges(
         controller: _controller,
+        months: widget.tested.months,
         ranges: widget.tested.namedRanges,
         onChanged: widget.tested.onChanged,
         direction: beside ? Axis.vertical : Axis.horizontal,
@@ -42,6 +66,20 @@ class _CalendarState extends State<_Calendar> {
       );
       final days = RawCalendarDatePicker(
         controller: _controller,
+        months: widget.tested.months,
+        headerBuilder: (context, header) => Row(
+          children: [
+            _arrow('<', 'Previous month', header.previous, of: header, at: 0),
+            Expanded(child: Text(header.label)),
+            _arrow(
+              '>',
+              'Next month',
+              header.next,
+              of: header,
+              at: widget.tested.months - 1,
+            ),
+          ],
+        ),
         dayBuilder: (context, day, states) => Text(day.label),
       );
       return beside
