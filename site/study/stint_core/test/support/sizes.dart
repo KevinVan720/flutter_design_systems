@@ -156,8 +156,9 @@ class _Picture {
   }
 
   /// How high the face of a key in [box] is drawn: its first and its last edge. A
-  /// line that goes on beside the key is its row's.
-  (double, double)? faceOf(Rect box) {
+  /// line that goes on beside the key is its row's; where a [sign] is all that is
+  /// its own, it has no face and only fills its bar.
+  (double, double)? faceOf(Rect box, {bool sign = false}) {
     final at = box.center.dx.clamp(0, width - 2).round();
     final beside = box.left.round() - 6;
     int? first, end, ownFirst, ownEnd;
@@ -170,7 +171,7 @@ class _Picture {
       ownEnd = y + 1;
     }
     // Buttons beside each other begin and end on one line, too.
-    if (ownFirst != null && ownEnd! - ownFirst >= 20) {
+    if (ownFirst != null && (sign || ownEnd! - ownFirst >= 20)) {
       (first, end) = (ownFirst, ownEnd);
     }
     return first == null || end == first
@@ -270,7 +271,7 @@ class DrawnPage {
       final key = box.height <= 64 && (field || hugs);
       if (key || box.height <= 64 && searches) {
         final own = names.firstOrNull;
-        var face = picture.faceOf(box);
+        var face = picture.faceOf(box, sign: own == null && !searches);
         // Its own letters are no face, and neither is its sign.
         if (face case final drawn?) {
           final alone = own == null
