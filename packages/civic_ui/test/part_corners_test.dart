@@ -556,9 +556,13 @@ void main() {
 
   for (final direction in TextDirection.values) {
     testWidgets(
-      "a sheet takes an app's corners on its top two, its foot square "
-      '(${direction.name})',
+      "a sheet takes an app's corners on its top two, its foot square, and in "
+      'the middle of a window on all four (${direction.name})',
       (tester) async {
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = const Size(402, 874);
+        addTearDown(tester.view.reset);
         Future<BorderRadius> sheet(CivicStyle? style) async {
           await _pump(
             tester,
@@ -595,6 +599,12 @@ void main() {
         expect(
           await sheet(_corners(const RawCorners.only(topStart: l))),
           _expect(l, none, none, none, direction),
+        );
+        tester.view.physicalSize = const Size(1024, 874);
+        expect(await sheet(null), _expect(m, m, m, m, direction));
+        expect(
+          await sheet(_corners(const RawCorners.all(xl))),
+          _expect(xl, xl, xl, xl, direction),
         );
       },
     );
