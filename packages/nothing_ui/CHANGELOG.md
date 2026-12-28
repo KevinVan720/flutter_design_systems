@@ -4,6 +4,8 @@
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- `NothingSegmentedButton` and `NothingToggleGroup` are as high as `NothingStyle.minimumSize` says, so that they can
+  stand in a row with buttons and a search field. It was passed over.
 - An empty `NothingTagInput` shows its whole hint. It was cut after a few letters.
 - A screen reader hears the name of a `NothingSelect.pill` before the choice. It heard the choice alone.
 - `NothingWorkMark`: work that waits or is paused has its ring on a card too, where nothing was to be seen of it.
