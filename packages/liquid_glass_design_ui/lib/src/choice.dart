@@ -392,6 +392,12 @@ class _GlassChoiceState extends State<GlassChoice>
   final _widths = _Widths();
 
   @override
+  void initState() {
+    super.initState();
+    context.getInheritedWidgetOfExactType<LensKnown>()?.tell(_motion);
+  }
+
+  @override
   void didUpdateWidget(GlassChoice old) {
     super.didUpdateWidget(old);
     final count = widget.count;
@@ -767,6 +773,19 @@ class _GlassChoiceState extends State<GlassChoice>
       child: row,
     );
   }
+}
+
+/// Tells what holds a [GlassChoice] which lens lies over it.
+@internal
+class LensKnown extends InheritedWidget {
+  /// Calls [tell] for the choice below it.
+  const LensKnown({super.key, required this.tell, required super.child});
+
+  /// Told once, as the choice is there first.
+  final ValueSetter<LensMotion> tell;
+
+  @override
+  bool updateShouldNotify(LensKnown old) => false;
 }
 
 /// Hairlines between the places, but for the two beside the lens wherever it is.

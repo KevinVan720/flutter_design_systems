@@ -1768,6 +1768,9 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
   late final _lift = _Lift(this);
   bool _looks = false;
 
+  // The lens over the tabs.
+  LensMotion? _lens;
+
   // The tab chosen before search.
   late int _last = _bar.index < _bar.tabs.length ? _bar.index : 0;
   bool _small = false;
@@ -1982,7 +1985,8 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
   ) {
     final bar = _bar,
         whole = _whole && _open.isDismissed,
-        icon = bar.tabs[shown].icon;
+        icon = bar.tabs[shown].icon,
+        folding = _Folding(_fold, width, centre);
     return Glass(
       kind: bar.kind,
       brightness: bar.brightness,
@@ -1994,8 +1998,8 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
         children: [
           // The tabs go within the glass as it folds; the circle's sign is whole, a badge that stands over its edge with it. A whole bar cuts
           // nothing: the lens on a held tab is larger than the bar.
-          ClipRRect(
-            clipper: _Within(_fold),
+          ClipPath(
+            clipper: _Within(folding, _lens),
             clipBehavior: whole ? Clip.none : Clip.antiAlias,
             child: FadeTransition(
               opacity: _tabsSeen,
@@ -2003,16 +2007,19 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
                 _onTabs,
                 when: whole,
                 child: CustomSingleChildLayout(
-                  delegate: _Folding(_fold, width, centre),
-                  child: _inBar
-                      ? bar._body(
-                          context,
-                          bar.index,
-                          choose,
-                          widget.dark,
-                          all: [...bar.tabs, _searchTab(context)],
-                        )
-                      : bar._body(context, shown, choose, widget.dark),
+                  delegate: folding,
+                  child: LensKnown(
+                    tell: (lens) => _lens = lens,
+                    child: _inBar
+                        ? bar._body(
+                            context,
+                            bar.index,
+                            choose,
+                            widget.dark,
+                            all: [...bar.tabs, _searchTab(context)],
+                          )
+                        : bar._body(context, shown, choose, widget.dark),
+                  ),
                 ),
               ),
             ),
@@ -2255,27 +2262,41 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
   }
 }
 
-// What is seen of the tabs while the bar folds: what lies within its glass. A lens still on its way down as the fold begins, or not yet
-// at rest as it ends, goes in with it and isn't cut at once.
-class _Within extends CustomClipper<RRect> {
-  _Within(this._fold) : super(reclip: _fold);
+// What is seen of the tabs while the bar folds: what lies within its glass, and their lens where it is up, held or still sinking, which is
+// larger than the glass and goes with the tabs.
+class _Within extends CustomClipper<Path> {
+  _Within(this._folding, this._lens)
+    : super(reclip: Listenable.merge([_folding.fold, _lens]));
 
-  final Animation<double> _fold;
+  final _Folding _folding;
+  final LensMotion? _lens;
 
-  // Ours: further than a held lens reaches, and gone in the first quarter.
-  static const _over = 24.0, _soon = 4;
+  // Ours: the light and the shadow round it end nearer than this.
+  static const _round = 16.0;
 
   @override
-  RRect getClip(Size size) {
-    final over = _over * (1 - math.min(_fold.value * _soon, 1));
-    return RRect.fromRectAndRadius(
-      (Offset.zero & size).inflate(over),
-      Radius.circular(size.height / 2 + over),
-    );
+  Path getClip(Size size) {
+    final glass = Offset.zero & size,
+        path = Path()
+          ..addRRect(
+            RRect.fromRectAndRadius(glass, Radius.circular(size.height / 2)),
+          );
+    if (_lens case final lens? when lens.room != null && !lens.down) {
+      path.addRSuperellipse(
+        lens.outline
+            .inflate(_round)
+            .shift(_folding.at(size) + const Offset(4, 4)),
+      );
+    }
+    return path;
   }
 
   @override
-  bool shouldReclip(_Within old) => old._fold != _fold;
+  Rect getApproximateClipRect(Size size) => getClip(size).getBounds();
+
+  @override
+  bool shouldReclip(_Within old) =>
+      old._lens != _lens || _folding.shouldRelayout(old._folding);
 }
 
 // How far the open field lies over the bar's row, on the keyboard, and how far it has widened there. Where the app lifts the bar itself, or
@@ -2598,7 +2619,10 @@ class _Folding extends SingleChildLayoutDelegate {
       BoxConstraints.tight(Size(width, _Places.bar));
 
   @override
-  Offset getPositionForChild(Size size, Size childSize) => Offset(
+  Offset getPositionForChild(Size size, Size childSize) => at(size);
+
+  // Where the tabs begin on a glass of [size].
+  Offset at(Size size) => Offset(
     (size.width / 2 - centre) * fold.value,
     (size.height - _Places.bar) / 2,
   );
