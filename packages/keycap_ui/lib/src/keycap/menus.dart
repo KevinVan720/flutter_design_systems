@@ -25,6 +25,7 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart' show RawOverlayAnchor;
 export 'package:ui_core/ui_core.dart' show RawCommand;
 export 'package:ui_core/ui_core.dart' show RawMenuEntry;
+export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
 
 double _rowHeight(BuildContext context) =>
     KeycapTheme.of(context).controlHeight - KeycapSpacing.tight;
@@ -123,6 +124,7 @@ class KeycapMenu extends StatelessWidget {
     required this.entries,
     required this.builder,
     this.semanticLabel,
+    this.align = RawPopoverAlign.start,
     this.style,
   });
 
@@ -134,6 +136,9 @@ class KeycapMenu extends StatelessWidget {
 
   /// The menu's name, for a screen reader.
   final String? semanticLabel;
+
+  /// How it lines up with what opens it: with its start, its middle or its end.
+  final RawPopoverAlign align;
 
   /// Overrides, over [KeycapThemeData.menuStyle]: [RawStyle.backgroundColor] the
   /// panel, [RawStyle.overlayColor] the highlighted row's plate, [RawStyle.foregroundColor]
@@ -154,6 +159,7 @@ class KeycapMenu extends StatelessWidget {
     semanticLabel: semanticLabel,
     // It keeps inside the page's margin, as the page's own rows do.
     placement: RawPopoverPlacement(
+      align: align,
       gap: KeycapSpacing.tight + 2,
       margin: KeycapSpacing.pageMargin(MediaQuery.widthOf(context)),
       matchAnchorWidth: false,
@@ -683,6 +689,7 @@ class KeycapPopover extends StatelessWidget {
     required this.builder,
     required this.content,
     this.semanticLabel,
+    this.align = RawPopoverAlign.start,
     this.width = 300,
     this.style,
   });
@@ -695,6 +702,11 @@ class KeycapPopover extends StatelessWidget {
 
   /// Its name, for a screen reader.
   final String? semanticLabel;
+
+  /// How it lines up with what opens it: with its start, its middle or its end.
+  /// At the end of a page a popover that ends with its button is
+  /// [RawPopoverAlign.end].
+  final RawPopoverAlign align;
 
   /// Its width.
   final double width;
@@ -714,6 +726,7 @@ class KeycapPopover extends StatelessWidget {
     ),
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
+      align: align,
       gap: KeycapSpacing.small,
       margin: KeycapSpacing.pageMargin(MediaQuery.widthOf(context)),
       matchAnchorWidth: false,
