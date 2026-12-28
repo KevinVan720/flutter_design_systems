@@ -336,10 +336,10 @@ abstract final class LedgerChromeMetrics {
   /// The toast's distance over a tab's page's foot, clearing the tab bar.
   static const double toastOverBar = 96;
 
-  /// The toast's distance from the window's end and foot on the desktop.
+  /// The toast's distance from the page's sides and foot on the desktop, at least.
   static const double toastEdgeWide = 32;
 
-  /// The toast's width on the desktop.
+  /// The toast's greatest width, but for a phone's.
   static const double toastWidth = 380;
 
   /// A toast: at least 56 tall, padded 10 (14 at its start), its parts 12

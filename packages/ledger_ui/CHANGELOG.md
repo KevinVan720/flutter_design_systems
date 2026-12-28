@@ -2,6 +2,10 @@
 
 ### Fixed
 
+- A toast is as wide as its words and its action need, up to 380, and stands in the middle of the page's foot. It was
+  always 380 wide, at the end, and on a tablet as wide as the page. On a phone it still is.
+- A toast's action has the size of its words (`LedgerThemeData.toastAction`: 15, semibold). It stood in small typewriter
+  capitals.
 - A screen reader hears a control's name once where its `LedgerTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - A `LedgerTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
