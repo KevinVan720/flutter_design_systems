@@ -32,6 +32,7 @@ const looks = [
   'minimal',
   'neumorphism',
   'northern_lights',
+  'nothing',
   'one_ui',
   'pixel_art',
   'polariscope',
@@ -42,6 +43,7 @@ const looks = [
   'studio',
   'terminal',
   'weui',
+  'material',
   'cupertino',
 ];
 

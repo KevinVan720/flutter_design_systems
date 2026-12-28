@@ -65,7 +65,7 @@ class _StintNothingState extends State<StintNothing> {
     builder: (context, _) {
       final prefs = model.settings;
       NothingThemeData themed(Brightness brightness) =>
-          _sized(siteTheme(prefs.preset, prefs.accent, brightness));
+          _sized(siteThemeOn(context, prefs.preset, prefs.accent, brightness));
       return NothingApp(
         theme: themed(Brightness.light),
         darkTheme: themed(Brightness.dark),

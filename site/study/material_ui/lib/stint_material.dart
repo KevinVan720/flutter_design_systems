@@ -53,8 +53,12 @@ class _AppState extends State<StintMaterial> {
     listenable: model.settings,
     builder: (context, _) {
       final s = model.settings;
-      ThemeData theme(Brightness brightness) =>
-          stintMaterialTheme(s.accent, brightness, compact: s.compact);
+      ThemeData theme(Brightness brightness) => stintMaterialTheme(
+        s.accent,
+        brightness,
+        compact: s.compact,
+        platform: RawPlatformScope.of(context),
+      );
       return MaterialApp(
         title: 'Stint',
         debugShowCheckedModeBanner: false,
@@ -129,12 +133,14 @@ ThemeData stintMaterialTheme(
   String? accent,
   Brightness brightness, {
   bool compact = false,
+  TargetPlatform? platform,
 }) {
   final scheme = ColorScheme.fromSeed(
     seedColor: StintAccent.values.asNameMap()[accent]?.color ?? _own.swatch,
     brightness: brightness,
   );
   return ThemeData(
+    platform: platform,
     colorScheme: scheme,
     visualDensity: compact ? VisualDensity.compact : VisualDensity.standard,
     // Elevation is a tone here: what is nearer to the reader is lighter.

@@ -13,19 +13,7 @@ Widget wrapLook(
 ) {
   return Builder(
     builder: (context) {
-      // Compact in a computer's wide window, as the look's own rule has it
-      // (NothingDensity.of), which asks the reader's device.
-      final density = switch (RawPlatformScope.of(context)) {
-        TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux
-            when MediaQuery.sizeOf(context).width >= 900 =>
-          NothingDensity.compact,
-        _ => NothingDensity.comfortable,
-      };
-      final theme = siteTheme(
-        preset,
-        palette,
-        brightness,
-      ).copyWith(density: density);
+      final theme = siteThemeOn(context, preset, palette, brightness);
       return NothingApp(
         theme: theme,
         darkTheme: theme,

@@ -42,6 +42,23 @@ NothingThemeData siteTheme(
   );
 }
 
+/// [siteTheme] with the density of the platform in force: compact in a
+/// computer's wide window, as the look's own rule has it ([NothingDensity.of]),
+/// which asks the reader's device.
+NothingThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) => siteTheme(style, palette, brightness).copyWith(
+  density: switch (RawPlatformScope.of(context)) {
+    TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux
+        when MediaQuery.sizeOf(context).width >= 900 =>
+      NothingDensity.compact,
+    _ => NothingDensity.comfortable,
+  },
+);
+
 /// The colours a Style or Palette chip draws for [style] on [palette].
 List<Color> siteSwatches(
   String? style,
