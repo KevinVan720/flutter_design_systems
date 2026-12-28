@@ -293,7 +293,7 @@ class _RunningTask extends StatelessWidget {
             textDirection: TextDirection.ltr,
             style: t.textTheme.figure.copyWith(
               fontSize: small
-                  ? 21
+                  ? 22
                   : phone
                   ? 44
                   : 58,
@@ -336,7 +336,7 @@ class _RunningTask extends StatelessWidget {
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: t.textTheme.secondary.copyWith(fontSize: 12.5),
+                  style: t.textTheme.secondary,
                 ),
                 elapsed,
               ],
@@ -377,8 +377,8 @@ class _RunningTask extends StatelessWidget {
     return LacquerCard(
       hero: true,
       padding: phone
-          ? const EdgeInsets.fromLTRB(22, 24, 22, 22)
-          : const EdgeInsets.fromLTRB(30, 28, 30, 28),
+          ? const EdgeInsets.fromLTRB(_inset, 24, _inset, 22)
+          : const EdgeInsets.symmetric(horizontal: _inset, vertical: 26),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 22,
@@ -435,53 +435,59 @@ class _AtWork extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         LacquerSectionHeader(Text(w.atWorkNow)),
-        LacquerAnimatedRows<AtWork>(
-          items: crew.atWork,
-          keyOf: (now) => now.who,
-          itemBuilder: (context, now) {
-            final task = c.data.tasks
-                .where((t) => t.id == now.task)
-                .firstOrNull;
-            // Deleted, it has no row to leave with.
-            if (task == null) return const SizedBox.shrink();
-            return Column(
-              children: [
-                _Line(
-                  leading: ExcludeSemantics(child: _Face(now.who, size: 34)),
-                  onPressed: () => context.host.open(task),
-                  words: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(w.text(task.title), style: _name(t)),
-                      Text(
-                        [
-                          crew.shortName(now.who),
-                          c.projectName(task.project),
-                          if (now.of case final of?) w.countOf(now.done!, of),
-                        ].join(w.dot),
-                        style: t.textTheme.secondary,
-                      ),
-                      if (now.of case final of?)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 3),
-                          child: _ShareRule(now.done!, of),
+        LacquerCard(
+          ornament: LacquerCardOrnament.single,
+          padding: const EdgeInsets.symmetric(horizontal: _inset, vertical: 6),
+          child: LacquerAnimatedRows<AtWork>(
+            items: crew.atWork,
+            keyOf: (now) => now.who,
+            itemBuilder: (context, now) {
+              final task = c.data.tasks
+                  .where((t) => t.id == now.task)
+                  .firstOrNull;
+              // Deleted, it has no row to leave with.
+              if (task == null) return const SizedBox.shrink();
+              return Column(
+                children: [
+                  if (now.who != crew.atWork.firstOrNull?.who) const _Seam(),
+                  _Line(
+                    leading: ExcludeSemantics(
+                      child: _Face(now.who, size: _markWidth),
+                    ),
+                    onPressed: () => context.host.open(task),
+                    words: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(w.text(task.title), style: _name(t)),
+                        Text(
+                          [
+                            crew.shortName(now.who),
+                            c.projectName(task.project),
+                            if (now.of case final of?) w.countOf(now.done!, of),
+                          ].join(w.dot),
+                          style: t.textTheme.secondary,
                         ),
-                    ],
-                  ),
-                  trailing: ValueListenableBuilder(
-                    valueListenable: crew.seconds,
-                    builder: (context, _, _) => Text(
-                      w.duration(
-                        math.max(1, crew.now.difference(now.since).inMinutes),
+                        if (now.of case final of?)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: _ShareRule(now.done!, of),
+                          ),
+                      ],
+                    ),
+                    trailing: ValueListenableBuilder(
+                      valueListenable: crew.seconds,
+                      builder: (context, _, _) => Text(
+                        w.duration(
+                          math.max(1, crew.now.difference(now.since).inMinutes),
+                        ),
+                        style: _figure(t),
                       ),
-                      style: _figure(t),
                     ),
                   ),
-                ),
-                const _Seam(),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ],
     );

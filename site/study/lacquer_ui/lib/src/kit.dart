@@ -47,9 +47,8 @@ const _signs = {
 class _DeskKit extends StudioKit {
   const _DeskKit();
 
-  /// A key beside words rather than under a page.
+  /// A key beside words: as high as every other, with less beside its own.
   static const small = LacquerStyle(
-    minimumSize: WidgetStatePropertyAll(Size(0, 40)),
     padding: WidgetStatePropertyAll(
       EdgeInsets.symmetric(horizontal: 14, vertical: 8),
     ),
@@ -60,6 +59,9 @@ class _DeskKit extends StudioKit {
 
   @override
   double get columnGap => 12;
+
+  @override
+  double get bare => 0;
 
   // Words and marks.
 
@@ -72,15 +74,11 @@ class _DeskKit extends StudioKit {
       ),
       name: type.heading,
       row: _name(t),
-      body: type.body.copyWith(fontSize: 15.5),
-      reading: type.body.copyWith(fontSize: 15.5),
+      body: type.body,
+      reading: type.body,
       quiet: type.secondary,
-      small: type.secondary.copyWith(
-        fontSize: 13,
-        height: 18 / 13,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
-      heading: type.heading.copyWith(fontSize: 17),
+      small: _small(t),
+      heading: type.heading,
       faint: c.textMuted,
       good: c.success,
       goodGround: c.success.withValues(alpha: .18),
@@ -110,6 +108,9 @@ class _DeskKit extends StudioKit {
   @override
   Widget face(BuildContext context, String who, {double size = 36}) =>
       _Face(who, size: size);
+
+  @override
+  double get faceOverMarks => _markWidth;
 
   @override
   Widget projectMark(
@@ -146,7 +147,8 @@ class _DeskKit extends StudioKit {
   Widget count(BuildContext context, int value) => LacquerCounter(
     value: value,
     format: (value) => context.words.number(value.toInt()),
-    textStyle: _figure(context.lacquerTheme, strong: true),
+    // The size of what else is said at the end of a head.
+    textStyle: _small(context.lacquerTheme),
   );
 
   // A page.
@@ -256,10 +258,14 @@ class _DeskKit extends StudioKit {
     String? project,
   }) => LacquerCard(
     ornament: LacquerCardOrnament.single,
-    padding: kind == StudioCard.picked
-        ? const EdgeInsets.symmetric(horizontal: 18, vertical: 8)
-        : const EdgeInsets.all(18),
-    child: child,
+    padding: EdgeInsets.zero,
+    child: StintRoom(
+      padding: EdgeInsets.symmetric(
+        horizontal: _inset,
+        vertical: kind == StudioCard.picked ? 8 : 20,
+      ),
+      child: child,
+    ),
   );
 
   @override
@@ -272,7 +278,10 @@ class _DeskKit extends StudioKit {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisSize: MainAxisSize.min,
     children: [
-      LacquerSectionHeader(Text(title), trailing: trailing),
+      LacquerSectionHeader(
+        Text(title),
+        trailing: _aside(context.lacquerTheme, trailing),
+      ),
       child,
     ],
   );
@@ -352,6 +361,37 @@ class _DeskKit extends StudioKit {
   @override
   Widget line(BuildContext context) => const _Seam();
 
+  @override
+  Widget rowMenu(
+    BuildContext context,
+    String label, {
+    required Future<void> Function(BuildContext anchor) open,
+  }) => StintRowMenu(
+    open: open,
+    builder: (context, isOpen, open) => StintRowDots(
+      open: isOpen,
+      dots: sign(StudioSign.more, size: 18, color: text(context).row.color),
+      child: signButton(context, StudioSign.more, label, open, small: true),
+    ),
+  );
+
+  /// The sign after it ends on the card's edge.
+  @override
+  Widget factsHead(
+    BuildContext context,
+    String title, {
+    Widget? act,
+    bool next = false,
+  }) {
+    final head = super.factsHead(context, title, act: act, next: next);
+    return act == null
+        ? head
+        : StintRow(
+            reach: const EdgeInsetsDirectional.only(end: _SignAct.over),
+            row: head,
+          );
+  }
+
   /// A question is a letter on the counter.
   @override
   Widget need(
@@ -363,7 +403,13 @@ class _DeskKit extends StudioKit {
     padding: EdgeInsets.only(top: first ? 0 : 14),
     child: LacquerCard(
       ornament: LacquerCardOrnament.single,
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+      // The sign at the end of the question ends on the edge.
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        _inset,
+        20,
+        _inset - _SignAct.over,
+        20,
+      ),
       child: child,
     ),
   );
@@ -384,17 +430,14 @@ class _DeskKit extends StudioKit {
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 14,
+          spacing: _gap,
           children: [
-            _Face(who, size: 44),
+            _Face(who, size: _mark),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    question,
-                    style: t.textTheme.heading.copyWith(fontSize: 19),
-                  ),
+                  Text(question, style: t.textTheme.heading),
                   Text(
                     facts.join(context.words.dot),
                     style: t.textTheme.secondary,
@@ -406,10 +449,16 @@ class _DeskKit extends StudioKit {
           ],
         ),
         const SizedBox(height: 16),
-        body,
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: _SignAct.over),
+          child: body,
+        ),
       ],
     );
   }
+
+  // As the signs in what it asks about: the words of both begin on one line.
+  static const _mark = 40.0, _gap = 10.0;
 
   @override
   Widget well(
@@ -445,6 +494,12 @@ class _DeskKit extends StudioKit {
       for (final (i, fold) in folds.indexed)
         LacquerDisclosure(
           value: i,
+          // Its words stand on the line of what is over it.
+          style: const LacquerStyle(
+            padding: WidgetStatePropertyAll(
+              EdgeInsets.symmetric(vertical: LacquerSpacing.small),
+            ),
+          ),
           title: Text(fold.title),
           subtitle: Text(fold.facts),
           child: fold.child,
@@ -543,7 +598,7 @@ class _DeskKit extends StudioKit {
       StudioAct.quiet => LacquerButton.text(
         icon: sign,
         style: const LacquerStyle(
-          minimumSize: WidgetStatePropertyAll(Size(0, 40)),
+          minimumSize: WidgetStatePropertyAll(Size.zero),
           padding: WidgetStatePropertyAll(EdgeInsets.zero),
         ),
         onPressed: onPressed,
@@ -578,11 +633,20 @@ class _DeskKit extends StudioKit {
     }
     final key = LacquerTooltip(
       message: label,
-      child: LacquerIconButton(
-        icon: Icon(_signs[sign]),
-        semanticLabel: name,
-        onPressed: onPressed,
-      ),
+      child: switch (sign) {
+        // Beside a field: with a face, which ends on the page's edge.
+        StudioSign.filters => LacquerButton(
+          style: _SendKey.square(context),
+          onPressed: onPressed,
+          semanticLabel: name,
+          child: Icon(_signs[sign], size: 20),
+        ),
+        _ => LacquerIconButton(
+          icon: Icon(_signs[sign]),
+          semanticLabel: name,
+          onPressed: onPressed,
+        ),
+      },
     );
     return badge == null || badge.$1 == 0
         ? key
@@ -715,6 +779,7 @@ class _DeskKit extends StudioKit {
           onSelectionChanged: (chosen) => onChanged(chosen.firstOrNull),
         )
       : LacquerSegmentedButton<T>(
+          style: _segments(context),
           semanticLabel: label,
           expand: wide,
           segments: [
@@ -1673,6 +1738,10 @@ class _ClockLine extends StatelessWidget {
   }
 }
 
+/// Segments as high as the keys and the fields beside them.
+LacquerStyle _segments(BuildContext context) =>
+    LacquerStyle(minimumSize: WidgetStatePropertyAll(Size(48, _high(context))));
+
 /// The views of a page or a place, over the whole width of a phone.
 class _ViewTabs extends StatelessWidget {
   const _ViewTabs({
@@ -1712,6 +1781,7 @@ class _ViewTabs extends StatelessWidget {
     ];
     return phone
         ? LacquerSegmentedButton<int>(
+            style: _segments(context),
             semanticLabel: label,
             expand: true,
             segments: segments,
@@ -1719,6 +1789,13 @@ class _ViewTabs extends StatelessWidget {
             onChanged: onChanged,
           )
         : LacquerTabBar<int>(
+            style: LacquerStyle(
+              textStyle: WidgetStatePropertyAll(
+                TextStyle(
+                  fontSize: context.lacquerTheme.textTheme.body.fontSize,
+                ),
+              ),
+            ),
             semanticLabel: label,
             tabs: segments,
             value: open,
@@ -1788,7 +1865,7 @@ class _Filter extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: 8,
               children: [
-                Text(label, style: _name(t).copyWith(fontSize: 14)),
+                Text(label, style: t.textTheme.secondary),
                 Icon(LucideIcons.x, size: 15, color: t.colors.accent),
               ],
             ),
@@ -1805,13 +1882,20 @@ class _SendKey extends StatelessWidget {
 
   final VoidCallback? onPressed;
 
+  /// A sign on a key as wide as it is high, and as high as the field beside it.
+  static LacquerStyle square(BuildContext context) => LacquerStyle(
+    minimumSize: WidgetStatePropertyAll(Size.square(_high(context))),
+    padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+  );
+
   @override
   Widget build(BuildContext context) => LacquerTooltip(
     message: context.words.send,
-    child: LacquerIconButton(
-      icon: const Icon(LucideIcons.arrowUp),
-      semanticLabel: context.words.send,
+    child: LacquerButton.primary(
+      style: square(context),
       onPressed: onPressed,
+      semanticLabel: context.words.send,
+      child: const Icon(LucideIcons.arrowUp, size: 20),
     ),
   );
 }
@@ -1868,10 +1952,11 @@ class _Composer extends StatelessWidget {
             return empty && onVoice != null
                 ? LacquerTooltip(
                     message: w.speak,
-                    child: LacquerIconButton(
-                      icon: const Icon(LucideIcons.mic),
-                      semanticLabel: w.speak,
+                    child: LacquerButton(
+                      style: _SendKey.square(context),
                       onPressed: onVoice,
+                      semanticLabel: w.speak,
+                      child: const Icon(LucideIcons.mic, size: 20),
                     ),
                   )
                 : _SendKey(onPressed: empty ? null : _send);

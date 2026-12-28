@@ -259,7 +259,7 @@ class _Fanlight extends StatelessWidget {
                       child: StintTitle(
                         w.duration((used / 60).round() * 60),
                         alignment: Alignment.center,
-                        style: t.textTheme.title.copyWith(fontSize: 21),
+                        style: t.textTheme.title,
                       ),
                     ),
                   ),

@@ -1,16 +1,51 @@
 part of '../stint_lacquer.dart';
 
-/// A line of text that names something: a row's first words.
-TextStyle _name(LacquerThemeData t) => t.textTheme.body.copyWith(
-  fontSize: 15.5,
-  height: 21 / 15.5,
-  fontWeight: FontWeight.w500,
+/// The sizes of the words, from Art Deco's own scale; nothing on a page is
+/// outside them.
+///
+/// The clock 58, 44 on a phone; a figure 30; a page's title 27, 22 on a phone, as a
+/// programme's; the name of a thing 18; a row, a field and running words 15.5; the
+/// line under a name, a key's capitals and what is small 13.5; the head over a list,
+/// in capitals, 11.5; a place under its sign and the count on a letter 12.
+///
+/// A key that is a sign is as high as the others and the fields.
+LacquerThemeData _sized(LacquerThemeData theme) => theme.copyWith(
+  textTheme: theme.textTheme.copyWith(
+    body: theme.textTheme.body.copyWith(fontSize: 15.5, height: 22 / 15.5),
+  ),
+  iconButtonStyle: LacquerStyle(
+    minimumSize: WidgetStatePropertyAll(
+      Size.square(theme.metrics.controlHeight),
+    ),
+  ).merge(theme.iconButtonStyle),
 );
+
+/// How high every key, field and switch is, with the reader's text size.
+double _high(BuildContext context) => RawControlBox.grownHeight(
+  context,
+  context.lacquerTheme.metrics.controlHeight,
+  context.lacquerTheme.textTheme.body,
+);
+
+/// What a card keeps free at the sides of its words; every card the same.
+const _inset = 22.0;
+
+/// What the marks of a list take: the words after them begin on one line.
+const _markWidth = 28.0;
+
+/// What is small: a date, a count, the words of a chart.
+TextStyle _small(LacquerThemeData t) => t.textTheme.secondary.copyWith(
+  height: 18 / 13.5,
+  fontFeatures: const [FontFeature.tabularFigures()],
+);
+
+/// A line of text that names something: a row's first words.
+TextStyle _name(LacquerThemeData t) =>
+    t.textTheme.body.copyWith(height: 21 / 15.5, fontWeight: FontWeight.w500);
 
 /// Figures in the running text's own face, all of one width.
 TextStyle _figure(LacquerThemeData t, {bool strong = false}) =>
     _name(t).copyWith(
-      fontSize: 15,
       fontWeight: strong ? FontWeight.w600 : FontWeight.w400,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
@@ -312,7 +347,10 @@ class _ProjectMark extends StatelessWidget {
     );
     return ExcludeSemantics(
       child: small
-          ? SizedBox(width: 24, child: Center(child: sign))
+          ? SizedBox(
+              width: _markWidth,
+              child: Center(child: sign),
+            )
           : SizedBox.square(
               dimension: 40,
               child: DecoratedBox(
@@ -327,6 +365,16 @@ class _ProjectMark extends StatelessWidget {
   }
 }
 
+/// What stands at the end of a list's head: words in the size of what is small.
+Widget? _aside(LacquerThemeData t, Widget? trailing) =>
+    trailing is Text && trailing.data != null
+    ? Text(
+        trailing.data!,
+        semanticsLabel: trailing.semanticsLabel,
+        style: _small(t),
+      )
+    : trailing;
+
 /// A sign to press without a cap of its own, at the end of a line: its slot
 /// comes under the pointer.
 class _SignAct extends StatelessWidget {
@@ -335,6 +383,10 @@ class _SignAct extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback? act;
+
+  /// How far its slot runs past the sign. A sign that ends a line ends on the
+  /// edge, its slot over it.
+  static const over = 9.0;
 
   @override
   Widget build(BuildContext context) {
@@ -381,6 +433,14 @@ class _Line extends StatelessWidget {
 
   static const reach = 12.0;
 
+  /// How far the slot of [act] runs past what is drawn in it: a face, or the dots
+  /// of a menu. They end on the edge.
+  static double _past(Widget? act) => switch (act) {
+    GiveTo() => 4,
+    StintRowMenu() || Row(children: [..., StintRowMenu()]) => _SignAct.over + 2,
+    _ => 0,
+  };
+
   @override
   Widget build(BuildContext context) {
     final t = context.lacquerTheme;
@@ -405,6 +465,7 @@ class _Line extends StatelessWidget {
     return StintRow(
       reach: const EdgeInsets.symmetric(horizontal: reach),
       control: act,
+      past: _past(act),
       row: onPressed == null
           ? MergeSemantics(
               child: _RowFace(const {}, chosen: selected, child: line),
@@ -553,7 +614,7 @@ class _HoursTable extends StatelessWidget {
       Text(
         text,
         textAlign: end ? TextAlign.end : TextAlign.start,
-        style: t.textTheme.secondary.copyWith(fontSize: 13),
+        style: _small(t),
       ),
       end: end,
     );

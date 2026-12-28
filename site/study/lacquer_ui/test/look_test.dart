@@ -6,6 +6,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_lacquer/design/theme.dart';
 import 'package:stint_lacquer/stint_lacquer.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Art Deco's own on the pages: the clock over the desk, programmes that
@@ -18,6 +19,7 @@ void main() {
         StintLacquer(launch: launch, repository: repository),
     loadFonts: lacquerLoadFonts,
   );
+  checkEnds(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

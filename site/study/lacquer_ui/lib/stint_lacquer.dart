@@ -65,8 +65,9 @@ class _AppState extends State<StintLacquer> {
       Widget home() => _Workspace(key: workspace, model: model);
       LacquerThemeData themed(Brightness brightness) {
         final theme = siteTheme(prefs.preset, prefs.accent, brightness);
-        if (prefs.compact) return theme.copyWith(density: RawDensity.compact);
-        return theme;
+        return _sized(
+          prefs.compact ? theme.copyWith(density: RawDensity.compact) : theme,
+        );
       }
 
       return LacquerApp(

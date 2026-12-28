@@ -73,10 +73,11 @@ extension _Time on _WorkspaceState {
       ])
         LacquerTooltip(
           message: label,
-          child: LacquerIconButton(
-            icon: Icon(icon),
-            semanticLabel: label,
+          child: LacquerButton(
+            style: _SendKey.square(context),
             onPressed: () => c.shiftWeek(by),
+            semanticLabel: label,
+            child: Icon(icon, size: 20),
           ),
         ),
     ],
@@ -94,7 +95,7 @@ class _WeekSkyline extends StatelessWidget {
     final week = c.week, total = c.totalMinutes(week);
     final target = c.settings.weekTarget;
     return LacquerCard(
-      padding: const EdgeInsets.fromLTRB(26, 26, 26, 24),
+      padding: const EdgeInsets.fromLTRB(_inset, 24, _inset, 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -105,7 +106,7 @@ class _WeekSkyline extends StatelessWidget {
                 Text(w.weekTotal, style: t.textTheme.secondary),
                 StintTitle(
                   w.duration(total),
-                  style: t.textTheme.figure.copyWith(fontSize: 42),
+                  style: t.textTheme.figure.copyWith(fontSize: 30),
                 ),
                 const SizedBox(height: 8),
                 _ShareRule(total, target),
@@ -154,7 +155,7 @@ class _Skyline extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.lacquerTheme, c = t.colors, w = context.words;
     final most = math.max(1, minutes.fold(0, math.max));
-    final small = t.textTheme.secondary.copyWith(fontSize: 12.5);
+    final small = _small(t);
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -366,12 +367,7 @@ class _Day extends StatelessWidget {
                     child: Row(
                       spacing: 6,
                       children: [
-                        Flexible(
-                          child: Text(
-                            name,
-                            style: t.textTheme.heading.copyWith(fontSize: 16),
-                          ),
-                        ),
+                        Flexible(child: Text(name, style: t.textTheme.heading)),
                         RotationTransition(
                           turns: Tween(
                             begin: 0.0,

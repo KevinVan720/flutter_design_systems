@@ -10,7 +10,7 @@ class _Programme extends StatelessWidget {
   final List<Widget> children;
 
   /// What stays free at the sides of the lines.
-  static const margin = 26.0;
+  static const margin = _inset;
 
   @override
   Widget build(BuildContext context) {
@@ -95,10 +95,10 @@ class _Leading extends StatelessWidget {
         ),
         Text(
           figure,
-          style: _figure(t, strong: strong).copyWith(
-            color: this.style?.color,
-            height: style.height! * style.fontSize! / 15,
-          ),
+          style: _figure(
+            t,
+            strong: strong,
+          ).copyWith(color: this.style?.color, height: style.height),
         ),
       ],
     );

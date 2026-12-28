@@ -168,9 +168,14 @@ class _PlanLine extends StatelessWidget {
             child: Row(
               spacing: LacquerSpacing.medium,
               children: [
-                LacquerCheckIndicator(
-                  states: {...states, if (task.done) WidgetState.selected},
-                  value: task.done,
+                SizedBox(
+                  width: _markWidth,
+                  child: Center(
+                    child: LacquerCheckIndicator(
+                      states: {...states, if (task.done) WidgetState.selected},
+                      value: task.done,
+                    ),
+                  ),
                 ),
                 Expanded(
                   child: Column(

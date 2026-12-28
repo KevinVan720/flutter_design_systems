@@ -31,6 +31,11 @@ class _Page extends StatelessWidget {
   /// The most a page takes.
   static const measure = 1136.0;
 
+  /// How far the slot of a bare sign at the end of a head runs past the page's
+  /// edge: the sign itself ends there, as a key with a face does.
+  static double _past(Widget? key) =>
+      key == null || key is LacquerButton ? 0 : 14;
+
   /// What it leaves free at its sides.
   static double sideOf(BuildContext context) =>
       LacquerSpacing.pageMargin(MediaQuery.sizeOf(context).width);
@@ -66,7 +71,13 @@ class _Page extends StatelessWidget {
                 if (phone)
                   _Strip(title: title, facts: facts, back: back, acts: acts)
                 else
-                  _Cornice(padding: margins, children: _head(context)),
+                  _Cornice(
+                    padding: EdgeInsetsDirectional.only(
+                      start: side,
+                      end: side - _past(acts.lastOrNull),
+                    ),
+                    children: _head(context),
+                  ),
                 if (phone || !scroll) ?views,
                 Expanded(
                   child: scroll
@@ -77,7 +88,7 @@ class _Page extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               if (!phone) ?views,
-                              Padding(
+                              StintRoom(
                                 padding: margins.copyWith(
                                   top: phone ? 16 : 20,
                                   bottom: 48 + foot,
@@ -87,7 +98,7 @@ class _Page extends StatelessWidget {
                             ],
                           ),
                         )
-                      : Padding(
+                      : StintRoom(
                           padding: margins.copyWith(top: phone ? 12 : 16),
                           child: body,
                         ),
@@ -199,7 +210,10 @@ class _Strip extends StatelessWidget {
             ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 60),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsetsDirectional.only(
+                  start: 16 - (back == null ? 0 : 14),
+                  end: 16 - _Page._past(acts.lastOrNull),
+                ),
                 child: Row(
                   spacing: LacquerSpacing.small,
                   children: [
@@ -222,8 +236,6 @@ class _Strip extends StatelessWidget {
                                 title,
                                 style: t.textTheme.title.copyWith(
                                   color: t.colors.text,
-                                  fontSize: 21,
-                                  height: 26 / 21,
                                 ),
                               ),
                             ),
@@ -232,11 +244,7 @@ class _Strip extends StatelessWidget {
                                 facts,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: t.textTheme.secondary.copyWith(
-                                  fontSize: 13,
-
-                                  color: t.colors.textMuted,
-                                ),
+                                style: t.textTheme.secondary,
                               ),
                           ],
                         ),

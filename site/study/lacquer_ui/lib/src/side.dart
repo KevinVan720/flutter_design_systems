@@ -136,7 +136,7 @@ class _Rack extends StatelessWidget {
     final crew = context.crew, c = crew.c, w = c.words, host = context.desk;
     final t = context.lacquerTheme, needs = crew.needs.length;
     Widget heading(String text, String add, VoidCallback act) => Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(4, 14, 0, 4),
+      padding: const EdgeInsets.only(top: 14, bottom: 4),
       child: Row(
         children: [
           Expanded(
@@ -166,7 +166,7 @@ class _Rack extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Cornice(
-              padding: const EdgeInsetsDirectional.only(start: 20, end: 14),
+              padding: const EdgeInsetsDirectional.only(start: 16, end: 11),
               children: [
                 Expanded(
                   child: StintTitle(
@@ -261,7 +261,7 @@ class _Rack extends StatelessWidget {
             ),
             if (c.place != Place.today)
               Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 10, 6),
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 19, 6),
                 child: const _RunningTask(small: true),
               ),
             const _Seam(),
@@ -344,7 +344,7 @@ class _SearchKey extends StatelessWidget {
         child: _RowFace(
           states,
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: t.density.height(42)),
+            constraints: BoxConstraints(minHeight: t.metrics.controlHeight),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               child: Row(
@@ -527,10 +527,10 @@ class _Hole extends StatelessWidget {
                 bottom: 6,
                 child: StintTitle(
                   label,
-                  style: _name(t).copyWith(
-                    fontSize: 14,
-                    height: 18 / 14,
-                    color: selected ? t.colors.onLacquer : null,
+                  style: t.textTheme.secondary.copyWith(
+                    height: 18 / 13.5,
+                    fontWeight: FontWeight.w500,
+                    color: selected ? t.colors.onLacquer : t.colors.text,
                   ),
                 ),
               ),
@@ -561,7 +561,7 @@ class _Account extends StatelessWidget {
         states,
         chosen: open,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 27, 6),
           child: Row(
             spacing: 12,
             children: [
