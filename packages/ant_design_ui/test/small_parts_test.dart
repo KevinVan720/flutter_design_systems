@@ -403,4 +403,39 @@ void main() {
       await tester.pumpAndSettle();
     });
   }
+
+  for (final (name, platform) in [
+    ('finger', TargetPlatform.iOS),
+    ('mouse', TargetPlatform.macOS),
+  ]) {
+    for (final direction in TextDirection.values) {
+      testWidgets('the grips of a list stand on the edge of its room, '
+          '$name, ${direction.name}', (tester) async {
+        await show(
+          tester,
+          Directionality(
+            textDirection: direction,
+            child: SizedBox(
+              width: 320,
+              child: AntReorderableList<String>(
+                style: const AntStyle(
+                  padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                ),
+                items: const ['One', 'Two'],
+                labelOf: (item) => item,
+                onReorder: (_, _) {},
+              ),
+            ),
+          ),
+        );
+        final list = tester.getRect(find.byType(AntReorderableList<String>));
+        final grip = tester.getRect(find.byType(AntIcon).first);
+        if (direction == TextDirection.ltr) {
+          expect(grip.left, moreOrLessEquals(list.left));
+        } else {
+          expect(grip.right, moreOrLessEquals(list.right));
+        }
+      }, variant: TargetPlatformVariant.only(platform));
+    }
+  }
 }

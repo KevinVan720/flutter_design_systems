@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -108,14 +110,15 @@ class AntReorderableList<T extends Object> extends StatelessWidget {
           child: Padding(
             padding: part.padding(
               EdgeInsetsDirectional.fromSTEB(
-                part.metrics.xs,
+                part.metrics.sm,
                 part.metrics.xs,
                 part.metrics.sm,
                 part.metrics.xs,
               ),
             ),
             child: Row(
-              spacing: part.metrics.xs,
+              // A finger's handle has room behind its grip already.
+              spacing: part.isMobile ? 0 : part.metrics.xs,
               children: [
                 reorder.buildHandle(
                   (context, states, _) =>
@@ -139,19 +142,31 @@ class AntReorderableList<T extends Object> extends StatelessWidget {
   Widget _handle(AntPart part) {
     final c = part.colors;
     final active = part.isHovered || part.isPressed;
+    final box = part.isMobile ? 32.0 : part.metrics.controlHeightSmall;
+    final grip = part.look.iconSize ?? part.type.base.fontSize!;
+    final over = math.max(0.0, (box - grip) / 2);
     return AntPressable(
-      child: part.surface(
-        AntFace(
-          fill: c.fillTertiary.withValues(alpha: active ? null : 0),
-          radius: part.corners.sm,
+      alignment: AlignmentDirectional.centerStart,
+      // The grip begins where the row's room ends, on the line of what stands
+      // over the list; its ground runs past that.
+      child: Transform.translate(
+        offset: Offset(
+          Directionality.of(part.context) == TextDirection.ltr ? -over : over,
+          0,
         ),
-        child: SizedBox.square(
-          dimension: part.isMobile ? 32 : part.metrics.controlHeightSmall,
-          child: Center(
-            child: AntIcon(
-              AntIcons.holderOutlined,
-              size: part.look.iconSize ?? part.type.base.fontSize,
-              color: part.iconInk(active ? c.text : c.textTertiary),
+        child: part.surface(
+          AntFace(
+            fill: c.fillTertiary.withValues(alpha: active ? null : 0),
+            radius: part.corners.sm,
+          ),
+          child: SizedBox.square(
+            dimension: box,
+            child: Center(
+              child: AntIcon(
+                AntIcons.holderOutlined,
+                size: grip,
+                color: part.iconInk(active ? c.text : c.textTertiary),
+              ),
             ),
           ),
         ),
