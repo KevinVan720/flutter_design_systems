@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_fluent2_design/stint_fluent2_design.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Fluent's own on the pages: one bar over all of them, what belongs to a
@@ -14,6 +15,7 @@ void main() {
         StintFluent2Design(launch: launch, repository: repository),
     loadFonts: loadStintFluent2Fonts,
   );
+  checkEnds(studio);
 
   testWidgets('one bar over every page begins the same things, what the page '
       'begins first', (tester) async {

@@ -60,17 +60,20 @@ class _FluentKit extends StudioKit {
 
   @override
   StudioText text(BuildContext context) {
-    final t = context.t, colors = context.colors, phone = context.isPhone;
+    final t = context.t, colors = context.colors;
     TextStyle on(TextStyle style, [Color? color]) =>
         style.c(color ?? colors.neutralForeground1);
     return StudioText(
       title: on(t.subtitle2),
-      name: on(phone ? t.subtitle2 : t.body1Strong),
-      row: on(phone ? t.body2 : t.body1),
-      body: on(phone ? t.body2 : t.body1),
+      name: on(t.body1Strong),
+      row: on(t.body1),
+      body: on(t.body1),
       reading: on(t.body1),
-      quiet: on(phone ? t.body1 : t.caption1, colors.neutralForeground3),
-      small: on(t.caption1, colors.neutralForeground3),
+      quiet: on(t.caption1, colors.neutralForeground3),
+      small: on(
+        context.isPhone ? t.caption2 : t.caption1,
+        colors.neutralForeground3,
+      ),
       heading: on(t.body1Strong),
       faint: colors.neutralForeground3,
       good: colors.statusSuccessForeground1,
@@ -96,6 +99,19 @@ class _FluentKit extends StudioKit {
   @override
   Widget face(BuildContext context, String who, {double size = 36}) =>
       _Face(who, size: size == 36 ? 32 : size);
+
+  @override
+  Widget faces(
+    BuildContext context,
+    List<String> members, {
+    double size = 36,
+  }) => super.faces(context, members, size: size == 36 ? 32 : size);
+
+  @override
+  double get faceOverMarks => 24;
+
+  @override
+  double get signInset => 10.5;
 
   @override
   Widget projectMark(
@@ -348,28 +364,26 @@ class _FluentKit extends StudioKit {
   Widget folds(
     BuildContext context,
     List<({String title, String facts, Widget child})> folds,
-  ) => _Plate(
-    child: Fluent2Accordion(
-      multiple: true,
-      items: [
-        for (final (i, fold) in folds.indexed)
-          Fluent2AccordionItem(
-            value: i,
-            title: fold.title,
-            titleWidget: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(fold.title),
-                Text(fold.facts, style: text(context).small),
-              ],
-            ),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: fold.child,
-            ),
+  ) => Fluent2Accordion(
+    multiple: true,
+    items: [
+      for (final (i, fold) in folds.indexed)
+        Fluent2AccordionItem(
+          value: i,
+          title: fold.title,
+          titleWidget: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(fold.title),
+              Text(fold.facts, style: text(context).small),
+            ],
           ),
-      ],
-    ),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: fold.child,
+          ),
+        ),
+    ],
   );
 
   @override
@@ -430,7 +444,9 @@ class _FluentKit extends StudioKit {
     Widget? sign,
     bool small = false,
     bool wide = false,
-  }) => _Act(label, onPressed, act: act, sign: sign, wide: wide);
+  }) => act == StudioAct.quiet
+      ? _WordKey(label, onPressed)
+      : _Act(label, onPressed, act: act, sign: sign, wide: wide);
 
   @override
   Widget signButton(
@@ -518,9 +534,7 @@ class _FluentKit extends StudioKit {
     required List<(T, String)> options,
     required ValueChanged<T> onChanged,
   }) {
-    final style = _fieldOf(context) == Fluent2InputSize.large
-        ? context.t.body2
-        : context.t.body1;
+    final style = context.t.body1;
     // As wide as the longest of them.
     final width = [
       for (final (_, name) in options)
@@ -704,7 +718,6 @@ class _FluentKit extends StudioKit {
       : Fluent2FormField(
           labelText: label,
           validationMessage: error,
-          size: _fieldOf(context),
           child: type
               ? Fluent2Combobox<T>(
                   hintText: hint,
@@ -774,7 +787,6 @@ class _FluentKit extends StudioKit {
     required ValueChanged<DateTime> onChanged,
   }) => Fluent2FormField(
     labelText: label,
-    size: _fieldOf(context),
     child: Fluent2DatePicker(
       value: value,
       size: _fieldOf(context),
@@ -828,7 +840,6 @@ class _FluentKit extends StudioKit {
     required ValueChanged<int> onChanged,
   }) => Fluent2FormField(
     labelText: label,
-    size: _fieldOf(context),
     child: Fluent2TimePicker(
       value: Fluent2Time(minute ~/ 60, minute % 60),
       minuteStep: 15,
@@ -961,7 +972,8 @@ class _FluentKit extends StudioKit {
     required VoidCallback onCancel,
     required VoidCallback onSend,
   }) => _Plate(
-    padding: const EdgeInsets.all(8),
+    // As high as the field it stands for.
+    padding: const EdgeInsets.all(1),
     child: Row(
       spacing: 8,
       children: [
@@ -1040,9 +1052,6 @@ class _FluentKit extends StudioKit {
       sender: own || !starts ? null : sender,
       time: ends ? time : null,
       status: own && ends ? status : null,
-      child: context.isPhone
-          ? Text(text, style: this.text(context).body)
-          : null,
     );
   }
 
@@ -1120,10 +1129,13 @@ class _FluentKit extends StudioKit {
         RawMeterPart(
           share.name,
           share.minutes.toDouble(),
-          color: _shadeOf(
-            context,
-            share.who == null ? i : everybody.indexOf(share.who!),
-          ),
+          // A project's part has the colour of its mark.
+          color: share.project == null
+              ? _shadeOf(
+                  context,
+                  share.who == null ? i : everybody.indexOf(share.who!),
+                )
+              : _strong(context, _tileOf(context, share.project!).$2),
         ),
     ],
   );
