@@ -190,7 +190,7 @@ class _Pick extends StatelessWidget {
               line: states.contains(WidgetState.focused) ? 1 : 0,
             ),
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 8),
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 0, 8),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: 4,
@@ -199,7 +199,8 @@ class _Pick extends StatelessWidget {
                     child: Text(
                       names[value],
                       textAlign: TextAlign.end,
-                      style: context.look.textTheme.label.copyWith(color: ink),
+                      // As large as the name before it.
+                      style: context.look.textTheme.body.copyWith(color: ink),
                     ),
                   ),
                   OneIcon(OneIcons.updown, size: 16, color: ink),
@@ -286,7 +287,47 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      OneCard(child: _On(_Ground.card, child: child));
+      // Its room hears a press beside a sign that ends on the edge.
+      OneCard(
+        style: const OneStyle(padding: WidgetStatePropertyAll(EdgeInsets.zero)),
+        child: StintRoom(
+          padding: const EdgeInsets.all(18),
+          child: _On(_Ground.card, child: child),
+        ),
+      );
+}
+
+/// What a line of words offers: a word of it, as Undo after what was done.
+class _Word extends StatelessWidget {
+  const _Word(this.label, {required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = context.colors.accentInk;
+    return RawButton(
+      onPressed: onPressed,
+      semanticLabel: label,
+      excludeSemantics: true,
+      builder: (context, states, _) => OneSurface(
+        states: states,
+        face: OneFace(
+          fill: ink.withValues(alpha: 0),
+          radius: 8,
+          line: states.contains(WidgetState.focused) ? 1 : 0,
+        ),
+        child: Text(
+          label,
+          style: context.look.textTheme.secondary.copyWith(
+            color: ink,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Rows of one white group, with a line between them.

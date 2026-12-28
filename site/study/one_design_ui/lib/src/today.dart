@@ -249,12 +249,10 @@ class _TimerKeys extends StatelessWidget {
           spacing: 9,
           runSpacing: 9,
           first: OneButton(
-            size: OneButtonSize.large,
             onPressed: choices.isEmpty ? null : pick,
             child: Text(w.switchTask),
           ),
           second: OneButton.primary(
-            size: OneButtonSize.large,
             onPressed: active
                 ? c.stopTimer
                 : next == null
@@ -465,13 +463,20 @@ class _Plan extends StatelessWidget {
           : OneCard(
               style: const OneStyle(
                 padding: WidgetStatePropertyAll(
-                  EdgeInsetsDirectional.fromSTEB(8, 4, 8, 4),
+                  EdgeInsetsDirectional.fromSTEB(18, 4, 2, 4),
                 ),
               ),
               // Tab walks the whole list before what is under it.
               child: FocusTraversalGroup(
                 child: OneReorderableList<Task>(
                   items: tasks,
+                  // The card has the room at the sides: the marks begin where
+                  // those of a question do, and the grips end where its sign does.
+                  style: const OneStyle(
+                    padding: WidgetStatePropertyAll(
+                      EdgeInsets.symmetric(vertical: 6),
+                    ),
+                  ),
                   keyOf: (task) => task.id,
                   labelOf: (task) => w.text(task.title),
                   onReorder: c.movePlan,
@@ -494,23 +499,57 @@ class _PlanRow extends StatelessWidget {
     final running = c.data.timer?.taskId == task.id;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      child: SizedBox(
+      child: RawButton(
         key: ValueKey('plan-${task.id}'),
-        width: double.infinity,
-        child: OneCheckbox(
-          value: task.done,
-          onChanged: (_) => c.changeTasks([task.id], done: !task.done),
-          label: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        role: RawButtonRole.checkbox,
+        checked: task.done,
+        onPressed: () => c.changeTasks([task.id], done: !task.done),
+        builder: (context, states, _) => OneSurface(
+          states: states,
+          face: OneFace(
+            fill: context.colors.ink.withValues(alpha: 0),
+            radius: 12,
+            line: states.contains(WidgetState.focused) ? 1 : 0,
+          ),
+          // The tick is a picture: the row is what is pressed.
+          child: Row(
+            spacing: 12,
             children: [
-              Text(
-                w.text(task.title),
-                style: text.row.copyWith(
-                  color: task.done ? text.faint : null,
-                  decoration: task.done ? TextDecoration.lineThrough : null,
+              // Its own room for a finger is the row's here.
+              SizedBox.square(
+                dimension: 36,
+                child: OverflowBox(
+                  maxWidth: 56,
+                  maxHeight: 56,
+                  child: ExcludeFocus(
+                    child: IgnorePointer(
+                      child: ExcludeSemantics(
+                        child: OneCheckbox(value: task.done, onChanged: (_) {}),
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              Facts([c.projectName(task.project), if (running) w.runningTimer]),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      w.text(task.title),
+                      style: text.row.copyWith(
+                        color: task.done ? text.faint : null,
+                        decoration: task.done
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                    Facts([
+                      c.projectName(task.project),
+                      if (running) w.runningTimer,
+                    ]),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

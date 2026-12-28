@@ -63,7 +63,7 @@ class _OneKit extends StudioKit {
     final t = context.look.textTheme, c = context.colors;
     return StudioText(
       title: t.title,
-      name: t.bodyStrong.copyWith(fontSize: 16.6, height: 22 / 16.6),
+      name: t.bodyStrong,
       row: t.body,
       body: t.reading,
       reading: t.reading,
@@ -85,9 +85,16 @@ class _OneKit extends StudioKit {
 
   @override
   Widget signMark(BuildContext context, StudioSign sign, {String? who}) =>
-      OneTile(
-        icon: OneIcon(_icons[sign]!),
-        color: who == null ? const Color(0xFF7D7D82) : _faceColors[who],
+      // As wide as a face, so that what is asked begins where the question does.
+      SizedBox(
+        width: 36,
+        child: Center(
+          heightFactor: 1,
+          child: OneTile(
+            icon: OneIcon(_icons[sign]!),
+            color: who == null ? const Color(0xFF7D7D82) : _faceColors[who],
+          ),
+        ),
       );
 
   @override
@@ -100,6 +107,13 @@ class _OneKit extends StudioKit {
     String project, {
     bool small = false,
   }) => _ProjectTile(project, size: small ? 27 : 36);
+
+  @override
+  double get faceOverMarks => 27;
+
+  /// The room beside a sign in its key: at a line's end the sign ends there.
+  @override
+  double get signInset => 10;
 
   @override
   Color? nameColor(BuildContext context, String who) => null;
@@ -562,13 +576,16 @@ class _OneKit extends StudioKit {
     bool wide = false,
   }) {
     final icon = sign == null ? null : ExcludeSemantics(child: sign);
-    // Only a phone's button is as wide as its page.
+    // What one may ask an agent is a suggestion, not a button beside others.
+    if (sign is _Face) return _suggestion(label, icon, onPressed);
+    // In a line of words it is one of them.
+    if (small && act == StudioAct.quiet && icon == null) {
+      return _Word(label, onPressed: onPressed);
+    }
+    // Only a phone's button is as wide as its page, and as high as those at the
+    // foot of one. All others have one height.
     final whole = wide && context.isPhone;
-    final size = whole
-        ? OneButtonSize.large
-        : small
-        ? OneButtonSize.small
-        : OneButtonSize.medium;
+    final size = whole ? OneButtonSize.large : OneButtonSize.medium;
     final button = switch (act) {
       StudioAct.main => OneButton.primary(
         icon: icon,
@@ -601,6 +618,30 @@ class _OneKit extends StudioKit {
           );
   }
 
+  static Widget _suggestion(
+    String words,
+    Widget? icon,
+    VoidCallback? onPressed,
+  ) => OneChip(
+    label: Text(words),
+    icon: icon,
+    onSelected: onPressed == null ? null : (_) => onPressed(),
+  );
+
+  /// What an agent is good for: suggestions, as those over a talk's field.
+  @override
+  Widget run(List<Widget> buttons) => super.run([
+    for (final button in buttons)
+      switch (button) {
+        OneButton(child: Text(:final data?), :final onPressed) => _suggestion(
+          data,
+          null,
+          onPressed,
+        ),
+        _ => button,
+      },
+  ]);
+
   @override
   Widget signButton(
     BuildContext context,
@@ -632,7 +673,19 @@ class _OneKit extends StudioKit {
   @override
   Widget answers(BuildContext context, List<(String, VoidCallback)> answers) {
     if (!context.isPhone || answers.length != 2) {
-      return super.answers(context, answers);
+      return Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final (i, (label, answer)) in answers.indexed)
+            button(
+              context,
+              label,
+              answer,
+              act: i == 0 ? StudioAct.main : StudioAct.plain,
+            ),
+        ],
+      );
     }
     final [(yes, onYes), (no, onNo)] = answers;
     return StintPair(
@@ -737,6 +790,12 @@ class _OneKit extends StudioKit {
     return clears
         ? OneToggleGroup<T>(
             semanticLabel: label,
+            // As large as the words before it.
+            style: OneStyle(
+              textStyle: WidgetStatePropertyAll(
+                TextStyle(fontSize: context.look.textTheme.reading.fontSize),
+              ),
+            ),
             options: segments,
             multiSelectionEnabled: false,
             selected: {?value},
@@ -1029,6 +1088,13 @@ class _OneKit extends StudioKit {
     required ValueChanged<String> onChanged,
   }) => OneSearchField(
     hintText: hint,
+    // As high as the button beside it.
+    style: const OneStyle(
+      minimumSize: WidgetStatePropertyAll(Size(0, 40)),
+      padding: WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: 17, vertical: 8),
+      ),
+    ),
     controller: controller,
     onChanged: onChanged,
   );

@@ -4,6 +4,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_one_design/design/theme.dart';
 import 'package:stint_one_design/stint_one_design.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is One UI's own on the pages: one looks at the upper half and touches the
@@ -15,6 +16,8 @@ void main() {
         StintOneDesign(launch: launch, repository: repository),
     loadFonts: oneLoadFonts,
   );
+
+  checkEnds(studio);
 
   testWidgets("on a phone all that Today has to press starts under the page's "
       'upper third', (tester) async {

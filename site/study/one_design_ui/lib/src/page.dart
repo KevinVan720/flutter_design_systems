@@ -49,14 +49,36 @@ class _Page extends StatelessWidget {
       context.workspace.phone &&
       (context.look.feel.headroom ?? OneFeel.standard.headroom!) > 0;
 
+  // How much further in than its bar's keys the page ends: a button with a face
+  // stands there, where a sign has its own room. Beside another act the bar
+  // keeps 6 of it.
+  static double _edge(BuildContext context, double width, int acts) {
+    final page = math.max(sideOf(context), (width - OnePage.cards) / 2);
+    final bar = math.max(12, (width - OnePage.maxWidthOf(context)) / 2);
+    return math.max(0, page - bar - (acts > 1 ? 6 : 0));
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, box) => _build(context, box.maxWidth));
+
+  Widget _build(BuildContext context, double width) {
     final host = context.workspace;
     final place = host.phone && back == null && mark == null;
     // What a place begins stands beside the bar, under the thumb.
-    final acts = [
+    final shown = [
       for (final act in this.acts)
         if (!(place && (act is Builder || act is _Tool && act.begins))) act,
+    ];
+    final edge = _edge(context, width, shown.length);
+    final acts = [
+      for (final (i, act) in shown.indexed)
+        i == shown.length - 1 && act is! _Tool
+            ? Padding(
+                padding: EdgeInsetsDirectional.only(end: edge),
+                child: act,
+              )
+            : act,
     ];
     final tall = place && isTall(context);
     final leading = back == null
