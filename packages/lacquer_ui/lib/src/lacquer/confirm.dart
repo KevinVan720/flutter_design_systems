@@ -135,11 +135,9 @@ class LacquerSlideToConfirm extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, box) {
           final at = (box.maxWidth - height) * details.progress;
-          // The lining ends under the lid, and at the groove's end once the lid is
-          // there.
-          final opened = details.progress <= 0
-              ? 0.0
-              : at + height * (1 + details.progress) / 2;
+          // The lining goes round the lid, to its far side; it grows from the start
+          // as the lid leaves it.
+          final opened = at + height * math.min(1, details.progress / .08);
           final armed = details.isArmed;
           final atEnd = atWork || armed && details.progress > 0.5;
           // In the middle, clear of the lid at both ends; words longer than that
