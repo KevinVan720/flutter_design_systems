@@ -24,6 +24,9 @@
   at once.
 - A snack bar is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action. Its action is as large as its words, too.
+- Under a mouse the tabs of a `NeumorphicTabBar`, the choices of a `NeumorphicSegmentedButton` and the places of a
+  `NeumorphicNavigationBar` and a `NeumorphicNavigationRail` lie still: the wall no longer swells round a name. A press
+  shows as before. `NeumorphicTap.hoverRelief: false` does so for a control of your own.
 - On the web a page scrolls without a picture drawn in every frame for a dial, its arc, and what the pointer or the
   keyboard's focus is on.
 
