@@ -10,7 +10,6 @@ void main() {
 
   Future<ScrollController> open(
     WidgetTester tester, {
-    bool atStart = false,
     bool runsOn = false,
     double? width = 600,
     VoidCallback? onTap,
@@ -25,7 +24,6 @@ void main() {
       Directionality(
         textDirection: TextDirection.ltr,
         child: PageColumn(
-          atStart: atStart,
           runsOn: runsOn,
           width: width == null ? null : (_) => width,
           child: SingleChildScrollView(
@@ -55,16 +53,12 @@ void main() {
     return controller;
   }
 
-  testWidgets('it is in the middle, on whole pixels, or at the start', (
-    tester,
-  ) async {
+  testWidgets('it is in the middle, on whole pixels', (tester) async {
     await open(tester);
     expect(
       tester.getRect(find.byKey(child)),
       const Rect.fromLTWH(500, 0, 600, 800),
     );
-    await open(tester, atStart: true);
-    expect(tester.getRect(find.byKey(child)).left, 0);
     await open(tester, width: null);
     expect(tester.getRect(find.byKey(child)).width, 1601);
   });

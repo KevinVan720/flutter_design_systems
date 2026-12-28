@@ -201,7 +201,7 @@ class WideWindow extends InheritedWidget {
 }
 
 /// A page that is one column, its bar and all, [width] wide with its margins and
-/// in the middle of its room, or at its start.
+/// in the middle of its room.
 ///
 /// The page then finds nothing beside it ([WideWindow]). What a wheel or a finger
 /// does in the room it leaves is done at its margin, so a talk scrolls from there,
@@ -210,14 +210,10 @@ class PageColumn extends StatelessWidget {
   /// [child] at most as wide as [width] says.
   const PageColumn({
     super.key,
-    this.atStart = false,
     this.runsOn = false,
     required this.width,
     required this.child,
   });
-
-  /// Whether it stands at the start of its room.
-  final bool atStart;
 
   /// Whether the page keeps its room and sets its column itself, as wide as
   /// [widthOf] says: its bar runs over the whole of it.
@@ -243,8 +239,6 @@ class PageColumn extends StatelessWidget {
         final width = this.width?.call(context);
         return _Column(
           width: runsOn || width == null ? double.infinity : width,
-          place: atStart ? AlignmentDirectional.topStart : Alignment.topCenter,
-          direction: Directionality.of(context),
           child: _ColumnWidth(width: width, child: child),
         );
       },
@@ -262,31 +256,20 @@ class _ColumnWidth extends InheritedWidget {
 }
 
 class _Column extends SingleChildRenderObjectWidget {
-  const _Column({
-    required this.width,
-    required this.place,
-    required this.direction,
-    super.child,
-  });
+  const _Column({required this.width, super.child});
 
   final double width;
-  final AlignmentGeometry place;
-  final TextDirection direction;
 
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderColumn(width, place, direction);
+  RenderObject createRenderObject(BuildContext context) => _RenderColumn(width);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderColumn column) => column
-    ..width = width
-    ..alignment = place
-    ..textDirection = direction;
+  void updateRenderObject(BuildContext context, _RenderColumn column) =>
+      column.width = width;
 }
 
-class _RenderColumn extends RenderAligningShiftedBox {
-  _RenderColumn(this._width, AlignmentGeometry place, TextDirection direction)
-    : super(alignment: place, textDirection: direction);
+class _RenderColumn extends RenderShiftedBox {
+  _RenderColumn(this._width) : super(null);
 
   double _width;
   set width(double value) {
@@ -303,15 +286,11 @@ class _RenderColumn extends RenderAligningShiftedBox {
     size = constraints.biggest;
     final width = math.min(_width, size.width);
     child!.layout(BoxConstraints.tightFor(width: width, height: size.height));
-    final data = child!.parentData! as BoxParentData;
-    final free = size.width - width;
-    final start = switch (resolvedAlignment.x) {
-      < 0 => 0.0,
-      > 0 => free,
-      // On a whole pixel, so the lines of the page stay sharp.
-      _ => (free / 2).floorToDouble(),
-    };
-    data.offset = Offset(start, 0);
+    // On a whole pixel, so the lines of the page stay sharp.
+    (child!.parentData! as BoxParentData).offset = Offset(
+      ((size.width - width) / 2).floorToDouble(),
+      0,
+    );
   }
 
   @override

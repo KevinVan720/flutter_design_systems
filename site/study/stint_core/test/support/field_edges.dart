@@ -72,12 +72,14 @@ Rect talkColumn(WidgetTester tester) {
 
 /// The field begins and ends where what is said over it does: in a chat, in a
 /// project's room and under a task. [inset] holds the widths at which a look's
-/// stands further in, by how much, and why. [soft] is for a look whose
+/// stands further in, by how much, and why; [taskInset] the same under a task,
+/// where the field may stand in a frame of its own. [soft] is for a look whose
 /// keys are shaded without an edge.
 void checkFieldEdges(
   StudioTester studio, {
   bool soft = false,
   Map<int, (double by, String why)> inset = const {},
+  Map<int, (double by, String why)>? taskInset,
 }) {
   const w = StintWords();
   for (final width in [402.0, 834.0, 1440.0, 1920.0]) {
@@ -85,9 +87,10 @@ void checkFieldEdges(
         '${width.round()}', (tester) async {
       final faults = <String>[];
       await mouseOn(tester, width);
-      final (by, why) = inset[width.round()] ?? (0.0, '');
       for (final page in ['chat&id=quill', 'project&id=guide', 'comments']) {
         final task = page == 'comments';
+        final insets = task ? taskInset ?? inset : inset;
+        final (by, why) = insets[width.round()] ?? (0.0, '');
         await studio.open(
           tester,
           'page=$page',

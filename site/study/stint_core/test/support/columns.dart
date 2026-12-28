@@ -110,6 +110,15 @@ List<(Rect, String?)> _things(WidgetTester tester, Element part) {
   return things;
 }
 
+// What a page leaves free of its [room], where that is a lot more on one side.
+String? _leaves(Rect room, Rect page) {
+  final before = page.left - room.left, after = room.right - page.right;
+  return room.width > 1300 && (after - before).abs() > 400
+      ? '${before.round()} from the start and ${after.round()} from the end of '
+            'its room'
+      : null;
+}
+
 /// What is wrong with how the head of the page and what stands under it share a
 /// column, in each part of the page.
 Iterable<String> columnFaults(WidgetTester tester) sync* {
@@ -190,6 +199,8 @@ Iterable<String> columnFaults(WidgetTester tester) sync* {
         yield 'column: the talk under $name stands from ${at(whole.left)} to '
             '${at(whole.right)}, the head from ${at(head.left)} to '
             '${at(head.right)} of ${room.width.round()}';
+      } else if (_leaves(room, head.expandToInclude(whole)) case final left?) {
+        yield 'column: the talk under $name stands $left';
       }
       continue;
     }
@@ -218,10 +229,8 @@ Iterable<String> columnFaults(WidgetTester tester) sync* {
       continue;
     }
     final whole = head.expandToInclude(content);
-    final before = whole.left - room.left, after = room.right - whole.right;
-    if (room.width > 1300 && (after - before).abs() > 400) {
-      yield 'column: the page of $name stands ${before.round()} from the start '
-          'and ${after.round()} from the end of its room';
+    if (_leaves(room, whole) case final left?) {
+      yield 'column: the page of $name stands $left';
     }
   }
 }
