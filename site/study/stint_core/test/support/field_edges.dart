@@ -110,7 +110,20 @@ void checkFieldEdges(
           tester.getRect(field),
           column,
         );
-        // Where nothing is drawn at its end, the key beside it ends its line.
+        // Where nothing is drawn at its ends, its own place begins its line, and
+        // the key beside it ends it.
+        final starts = !soft
+            ? left
+            : [
+                left,
+                for (final node in heard(tester))
+                  if (node.getSemanticsData().flagsCollection.isTextField)
+                    if (placeOf(node) case final own
+                        when own
+                            .inflate(1)
+                            .contains(tester.getRect(field).center))
+                      own.left,
+              ].reduce(math.min);
         final ends = !soft
             ? right
             : [
@@ -125,7 +138,7 @@ void checkFieldEdges(
               ].reduce(math.max);
         // Half a pixel can't be painted, and a light is no edge.
         double edge(double at) => at < 0 && at >= -glow.$1 ? 0 : at;
-        final before = edge(left - column.left.round());
+        final before = edge(starts - column.left.round());
         final after = edge(column.right.round() - ends);
         if ((before - by).abs() > 1 || (after - by).abs() > 1) {
           faults.add(
