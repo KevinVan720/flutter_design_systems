@@ -75,12 +75,15 @@ class _DeskState extends State<_Desk> {
           (440 * large).roundToDouble(),
           math.min(680, desk.height - 2 * edge - 40),
         );
-        final talkOpens = Rect.fromLTWH(
-          desk.width - edge - size.width,
-          desk.height - edge - size.height,
-          size.width,
-          size.height,
-        );
+        // Beside the page where there is room, else over its corner.
+        final beside = pageOpens.right + edge;
+        final talkOpens = beside + size.width + edge <= desk.width
+            ? Offset(beside, edge) & size
+            : Offset(
+                    desk.width - edge - size.width,
+                    desk.height - edge - size.height,
+                  ) &
+                  size;
         return Stack(
           children: [
             // Notices stand in the middle of the page.

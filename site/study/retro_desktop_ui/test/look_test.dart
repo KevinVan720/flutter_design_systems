@@ -79,6 +79,15 @@ void main() {
     expect(front(tester, w.tasks), isTrue);
   });
 
+  testWidgets('a talk opens beside the page on a wide desk', (tester) async {
+    await studio.open(tester, 'page=tasks', width: 2560, height: 1300);
+    await press(tester, 'Noor Haddad');
+    final page = tester.getRect(window(w.tasks).first);
+    final talk = tester.getRect(window('Noor Haddad').first);
+    expect(talk.left - page.right, 12);
+    expect(talk.top, page.top);
+  });
+
   for (final language in ['en', 'ar']) {
     testWidgets('a window goes where its title is pulled, $language', (
       tester,
