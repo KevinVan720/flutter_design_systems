@@ -1,3 +1,11 @@
+## 3.19.0
+
+### Added
+
+- A `RawBoard` with a `PageStorageKey` comes back as it was left, for example on the page of a tab: each column keeps
+  how far it was scrolled, and one that got shorter stands at its end. Without a key it begins at its first cards, as
+  before.
+
 ## 3.18.0
 
 ### Added
