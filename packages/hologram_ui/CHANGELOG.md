@@ -1,4 +1,9 @@
-## 5.4.1
+## 5.5.0
+
+### Added
+
+- `HologramMenu.align` and `HologramPopover.align`: at the end of a page they can
+  end where their button does. They always began with it, and ran on past the page's edge.
 
 ### Fixed
 
@@ -17,8 +22,8 @@
   at once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action. Its action is as large as its words, too.
-- `HologramMenu.align` and `HologramPopover.align`: at the end of a page they can
-  end where their button does. They always began with it, and ran on past the page's edge.
+- Under a mouse the tabs of `HologramTabs`, the options of a `HologramSegmentedButton` and the places of a
+  `HologramNavigationBar` and a `HologramNavigationRail` light nothing round a name. A press shows as before.
 
 ## 5.4.0
 
