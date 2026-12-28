@@ -255,13 +255,22 @@ class _OnColumn extends StatelessWidget {
 @immutable
 class CarbonDestination {
   /// A place.
-  const CarbonDestination({required this.icon, required this.label, this.key});
+  const CarbonDestination({
+    required this.icon,
+    required this.label,
+    this.semanticLabel,
+    this.key,
+  });
 
   /// Its glyph.
   final Widget icon;
 
   /// Its name.
   final String label;
+
+  /// What a screen reader hears for it, where that is more than its [label]: how
+  /// much is new there, which its [icon] may show.
+  final String? semanticLabel;
 
   /// A key for its item, for a test to find it by.
   final Key? key;
@@ -461,7 +470,7 @@ List<Widget> _ownItems(
         onPressed: () => onSelected(i),
         selected: i == selectedIndex,
         semanticSelected: i == selectedIndex,
-        semanticLabel: d.label,
+        semanticLabel: d.semanticLabel ?? d.label,
         excludeSemantics: true,
         builder: (context, states, _) =>
             face(context, d, states, i == selectedIndex),
@@ -1156,7 +1165,10 @@ class CarbonScaffold extends StatelessWidget {
         CarbonMotion.of(context).panelSpring;
     final destinations = [
       for (final d in this.destinations)
-        RawNavigationDestination(label: d.label, icon: carbonIconSlot(d.icon)),
+        RawNavigationDestination(
+          label: d.semanticLabel ?? d.label,
+          icon: carbonIconSlot(d.icon),
+        ),
     ];
     final branches = this.branches;
     if (branches != null) {

@@ -417,6 +417,7 @@ class CarbonPopover extends StatelessWidget {
     required this.builder,
     required this.content,
     this.side = RawPopoverSide.below,
+    this.align = RawPopoverAlign.center,
     this.width,
     this.semanticLabel,
     this.style,
@@ -431,6 +432,11 @@ class CarbonPopover extends StatelessWidget {
 
   /// Which side of the key it floats on.
   final RawPopoverSide side;
+
+  /// Which edges of the panel and its key meet: their middles, as Carbon sets
+  /// them. [RawPopoverAlign.end] keeps a wide panel over the page where its key
+  /// stands at the page's end; the caret stays over the key.
+  final RawPopoverAlign align;
 
   /// Its width; null: the style's [RawStyle.fixedSize] width, else as wide
   /// as what it holds, up to Carbon's 368.
@@ -470,7 +476,7 @@ class CarbonPopover extends StatelessWidget {
       // the plane 10 (`popover-offset`); beside the key, 10 with no caret.
       placement: RawPopoverPlacement(
         side: side,
-        align: RawPopoverAlign.center,
+        align: align,
         gap: side == RawPopoverSide.below || side == RawPopoverSide.above
             ? 4
             : 10,
@@ -506,6 +512,13 @@ class CarbonPopover extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<RawPopoverSide>('side', side))
+      ..add(
+        EnumProperty<RawPopoverAlign>(
+          'align',
+          align,
+          defaultValue: RawPopoverAlign.center,
+        ),
+      )
       ..add(DoubleProperty('width', width));
   }
 }
