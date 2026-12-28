@@ -374,7 +374,7 @@ class _Veil extends StatelessWidget {
 }
 
 /// A phone's five places on glass, and the timer that runs over them, as a song plays over Music's.
-class _Foot extends StatelessWidget {
+class _Foot extends StatefulWidget {
   const _Foot({super.key, this.scroll});
 
   /// What scrolls under it: the bar gets small as one reads on, as Music's does.
@@ -392,17 +392,32 @@ class _Foot extends StatelessWidget {
   };
 
   @override
+  State<_Foot> createState() => _FootState();
+}
+
+class _FootState extends State<_Foot> {
+  // One bar for all pages: the one it stands on, and whose place that is. A page that is left goes under the next one as it was.
+  _PageState? _page;
+  Place _at = Place.today;
+
+  @override
   Widget build(BuildContext context) {
-    final host = context.workspace, w = context.words;
+    final host = context.workspace, w = context.words, scroll = widget.scroll;
     context.crew;
+    final page = context.findAncestorStateOfType<_PageState>();
+    if (page != _page) {
+      _page = page;
+      _at = host.shown.inBar;
+    }
+    final at = _at;
     const places = Place.tabs;
     return Padding(
       padding: EdgeInsets.fromLTRB(21, 0, 21, _footGap(MediaQuery.paddingOf(context))),
       child: GlassTabBar(
         semanticLabel: w.workspace,
-        index: math.max(0, places.indexOf(host.shown.inBar)),
+        index: math.max(0, places.indexOf(at)),
         onChanged: (i) => host.go(places[i]),
-        onChosenAgain: () => host.go(host.shown.inBar),
+        onChosenAgain: () => host.go(at),
         controller: scroll,
         shrinksOnScroll: scroll != null,
         accessory: _Playing(key: host.timerSpot),
@@ -410,7 +425,7 @@ class _Foot extends StatelessWidget {
           for (final place in places)
             GlassTab(
               label: w.nameOf(place),
-              icon: GlassBadge(count: host.waitingIn(place), semanticLabel: host.waitingWords(place), place: GlassBadgePlace.icon, child: Icon(_signs[place])),
+              icon: GlassBadge(count: host.waitingIn(place), semanticLabel: host.waitingWords(place), place: GlassBadgePlace.icon, child: Icon(_Foot._signs[place])),
             ),
         ],
       ),

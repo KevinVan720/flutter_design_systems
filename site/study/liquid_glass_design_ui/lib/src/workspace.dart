@@ -107,6 +107,22 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   Place? _from;
   final _over = GlobalKey<NavigatorState>();
 
+  /// What lies under a phone's open task, and the key of that page. Where the task is left for another page, that one is there at once: the one
+  /// under the task would be seen between the two.
+  (Place, String?, String?)? _under;
+  Key _page = UniqueKey();
+
+  Key _underKey() {
+    final now = (shown, c.openedChat, c.openedProject);
+    if (_from != null && openTask != null) {
+      _under = now;
+    } else if (_under case final under?) {
+      if (under != now) _page = UniqueKey();
+      _under = null;
+    }
+    return _page;
+  }
+
   /// The place shown, or under the open task.
   Place get shown => c.place == Place.tasks && c.draft != null ? _from ?? c.place : c.place;
 
@@ -168,10 +184,14 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
 
   @override
   void leaveTask() {
-    final from = _from;
+    final from = _from, chat = c.openedChat, project = c.openedProject;
     _from = null;
     super.leaveTask();
-    if (from != null && c.place != from) c.navigate(from);
+    if (from == null || c.place == from) return;
+    c.navigate(from);
+    // With what was open there.
+    if (from == Place.chats && chat != null) c.openChat(chat);
+    if (from == Place.projects && project != null) c.openProject(project);
   }
 
   @override
@@ -233,6 +253,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   /// The page shown, and over it what stays as pages change: the places along the top, the timer.
   Widget _pages(BuildContext context) {
     final frame = frameOf(context), top = GlassNavigationBar.topOf(context), still = MediaQuery.disableAnimationsOf(context);
+    final under = context.isPhone ? _underKey() : null;
     final page = KeyedSubtree(
       key: _pane,
       child: Semantics(
@@ -248,7 +269,8 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                   navigator: _over,
                   opened: () => _from == null ? null : openTask,
                   close: leaveTask,
-                  list: () => _place(shown),
+                  // A chat or a project opened from another place comes in over that place's page.
+                  list: () => PageTurn(key: under, child: _place(shown)),
                   page: (id, _) => StintPane.detail(child: TaskPage(host: this, id: id)),
                 ),
         ),

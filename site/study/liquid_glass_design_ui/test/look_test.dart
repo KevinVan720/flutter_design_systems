@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart';
 import 'package:ui_core/ui_core.dart' show RawBoard;
 
 import '../../stint_core/test/support/ends.dart';
@@ -170,6 +171,38 @@ void main() {
       expect(find.byType(EditableText), findsWidgets);
     });
   }
+
+  testWidgets('a talk opened from Today slides in over it, and Today keeps its place in the bar till it is gone', (tester) async {
+    await studio.open(tester, 'page=today');
+    final bar = find.byType(GlassTabBar), before = tester.getTopLeft(bar);
+    int chosen() => tester.widget<GlassTabBar>(bar).index;
+    expect(chosen(), Place.tabs.indexOf(Place.today));
+    tester.semantics.tap(control(RegExp('^${w.openTheTalkIn('')}')).first);
+    await tester.pump();
+    var frames = 0;
+    for (; bar.evaluate().isNotEmpty && frames < 60; frames++) {
+      expect(chosen(), Place.tabs.indexOf(Place.today), reason: 'frame $frames');
+      expect(tester.getTopLeft(bar).dy, before.dy, reason: 'frame $frames');
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(frames, greaterThan(5), reason: 'it comes in over the page');
+    await settle(tester);
+    await press(tester, w.back);
+    expect(chosen(), Place.tabs.indexOf(Place.projects));
+  });
+
+  testWidgets('a task opened from a chat or a project leads back to it', (tester) async {
+    for (final page in ['chat&id=quill', 'project&id=guide']) {
+      await studio.open(tester, 'page=$page');
+      final before = words(tester), host = tester.widget<StudioScope>(find.byType(StudioScope).first).host.currentState!;
+      await host.open(host.c.openTasks.first);
+      await settle(tester);
+      expect(words(tester), isNot(before));
+      host.leaveTask();
+      await settle(tester);
+      expect(words(tester), before, reason: page);
+    }
+  });
 
   // The bar goes from edge to edge, as a Mac's does; what stands under it is in the middle of the page, where the timer is.
   for (final width in [1440.0, 1920.0, 2560.0]) {
