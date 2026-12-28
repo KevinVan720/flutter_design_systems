@@ -365,10 +365,11 @@ class _LacquerEntryWellState extends State<LacquerEntryWell> {
           color: layered.foregroundColor ?? (enabled ? c.text : c.textDisabled),
         );
     final oneLine = widget.maxLines == 1;
-    // The well's height: 48, taller as its words grow, or the style's size.
+    // The well's height: a control's, taller as its words grow, or the style's
+    // size.
     final height = lacquerConstraints(
       layered,
-      minHeight: lacquerGrownHeight(context, 48),
+      minHeight: lacquerGrownHeight(context, theme.metrics.controlHeight),
     ).minHeight;
     final named = LacquerEntryText(
       controller: widget.controller,

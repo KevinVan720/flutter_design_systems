@@ -2,6 +2,9 @@
 
 ### Fixed
 
+- Fields, selects, date and time pickers, number fields and tag fields are as high as `metrics.controlHeight`, as its
+  documentation says: 44, like a button beside them. They were 48, whatever you set.
+- A toast is as wide as its words, up to 440.
 - `LacquerSegmentedButton` keeps its segments on one line in a row. Where their words measured a fraction of a pixel, it
   put them under each other.
 - A screen reader hears a control's name once where its `LacquerTooltip` says the same. On the web it heard it twice.
