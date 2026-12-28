@@ -132,6 +132,7 @@ class _SheetKit extends StudioKit {
   }) => _Page(
     bar: _Bar(title: title, back: back, acts: acts),
     scroll: scroll,
+    bleeds: body is _TalkFrame,
     footer: footer,
     body: body,
   );
@@ -1478,6 +1479,7 @@ class _SheetKit extends StudioKit {
     final chosen = await showNeumorphicMenu<int>(
       anchor,
       anchor: at & box.size,
+      align: RawPopoverAlign.end,
       label: label,
       items: [
         for (final (i, choice) in choices.indexed)
