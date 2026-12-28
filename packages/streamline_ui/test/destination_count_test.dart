@@ -1,8 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:streamline_ui/streamline_ui.dart';
 
-import 'support.dart';
-
 void main() {
   testWidgets('a place says the count on its icon, on every window', (
     tester,
