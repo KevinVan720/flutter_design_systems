@@ -7,6 +7,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
+import 'ready.dart';
+
 /// The timer and week may share a plate, or a centred timer strip can sit
 /// above a separate weekly chart, or the timer's card can sit above the
 /// week's figures at every width with the week drawn inside the hours tile.
@@ -258,7 +260,7 @@ void checkTodayAlignment({
       testWidgets('Today painted alignment at $width ${rtl ? "RTL" : "LTR"}', (
         tester,
       ) async {
-        await tester.runAsync(loadFonts);
+        await makeReady(tester, loadFonts);
         tester.view.devicePixelRatio = 1;
         // Keep every seeded list row in the painted viewport at its actual width.
         tester.view.physicalSize = Size(width.toDouble(), 4100);
@@ -602,7 +604,7 @@ void _checkRunningMark({
       testWidgets('Today running task mark at $width ${rtl ? "RTL" : "LTR"}', (
         tester,
       ) async {
-        await tester.runAsync(loadFonts);
+        await makeReady(tester, loadFonts);
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = Size(width.toDouble(), 4100);
         addTearDown(tester.view.resetPhysicalSize);
