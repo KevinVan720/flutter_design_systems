@@ -1,4 +1,9 @@
-## 5.4.1
+## 5.5.0
+
+### Added
+
+- `PolariscopeMenu.align` and `PolariscopePopover.align`: at the end of a page they can
+  end where their button does. They always began with it, and ran on past the page's edge.
 
 ### Fixed
 
@@ -18,8 +23,6 @@
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action. Its action is as large as its words, too.
 - `PolariscopeTextField.minLines`: a field for several lines with 1 begins as one line and grows. It was as high as three.
-- `PolariscopeMenu.align` and `PolariscopePopover.align`: at the end of a page they can
-  end where their button does. They always began with it, and ran on past the page's edge.
 
 ## 5.4.0
 
