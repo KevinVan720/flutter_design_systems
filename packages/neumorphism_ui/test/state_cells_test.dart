@@ -375,7 +375,7 @@ void main() {
             reason: 'error looks like an error',
           );
         }
-      }, tags: ['goldens']);
+      });
     }
   });
 
@@ -456,7 +456,7 @@ void main() {
         await tester.pumpWidget(_host(rows(true)));
         await tester.pump(const Duration(milliseconds: 400));
         expect(node.hasFocus, isTrue, reason: 'choosing a row keeps its focus');
-      }, tags: ['goldens']);
+      });
     }
   });
 }

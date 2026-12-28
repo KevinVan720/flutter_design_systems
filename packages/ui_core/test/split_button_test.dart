@@ -347,4 +347,35 @@ void main() {
     );
     semantics.dispose();
   });
+
+  testWidgets('a press on the main half closes the menu, and runs', (
+    tester,
+  ) async {
+    _ran.clear();
+    await tester.pumpWidget(_button());
+    await tester.tap(find.text('v'));
+    await tester.pumpAndSettle();
+    expect(find.text('Save as'), findsOneWidget);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Save as'), findsNothing);
+    expect(_ran, ['save']);
+  });
+
+  testWidgets('the half a finger pressed has the focus after Escape, the main '
+      'one focused or not', (tester) async {
+    for (final focused in [false, true]) {
+      _ran.clear();
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(_button());
+      if (focused) await _key(tester, LogicalKeyboardKey.tab);
+      await tester.tap(find.text('v'));
+      await tester.pumpAndSettle();
+      await _key(tester, LogicalKeyboardKey.escape);
+      expect(find.text('Save as'), findsNothing);
+      await _key(tester, LogicalKeyboardKey.enter);
+      expect(find.text('Save as'), findsOneWidget, reason: '$focused');
+      expect(_ran, isEmpty);
+    }
+  });
 }

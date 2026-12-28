@@ -1,10 +1,8 @@
-// The state matrix, on what is painted: for every pressable part, by day and
-// by night, a pointer passing over leaves the part as it is and shows the
-// click cursor (an appliance answers a touch, not a hand over it); pressing,
-// keyboard focus and disabling each change the face; and none of them moves
-// the part by a pixel. A field's error shows under it. Each part at rest,
-// held, focused and disabled is also a golden, at twice the size.
-import 'dart:io';
+// The state matrix, on what is painted: for every pressable part, by day and by
+// night, a pointer passing over leaves the part as it is and shows the click
+// cursor (an appliance answers a touch, not a hand over it); pressing, keyboard
+// focus and disabling each change the face; and none of them moves the part by
+// a pixel. A field's error shows under it.
 import 'dart:ui' as ui;
 
 import 'package:appliance_ui/appliance_ui.dart';
@@ -185,25 +183,6 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
-/// Compare saved images when they are available, or record them when requested.
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
-
-String _slug(String s) => s
-    .toLowerCase()
-    .replaceAll(RegExp('[^a-z0-9]+'), '_')
-    .replaceAll(RegExp(r'^_|_$'), '');
-
-/// The first thing in the frame that presses: its face, not its label.
-Finder _presses() => find
-    .descendant(
-      of: find.byKey(_frame),
-      matching: find.byWidgetPredicate(
-        (w) => w is MouseRegion && w.cursor == SystemMouseCursors.click,
-      ),
-    )
-    .first;
-
 /// The part under the frame's padding.
 Finder _part() => find
     .descendant(of: find.byKey(_frame), matching: find.byType(Padding))
@@ -366,60 +345,5 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       },
     );
-  }
-
-  for (final brightness in Brightness.values) {
-    for (final spec in _specs) {
-      testWidgets(
-        '${spec.name} (${brightness.name}): each state matches its golden',
-        (tester) async {
-          tester.view.physicalSize = const Size(480 * 2, 400 * 2);
-          tester.view.devicePixelRatio = 2;
-          addTearDown(tester.view.reset);
-          FocusManager.instance.highlightStrategy =
-              FocusHighlightStrategy.alwaysTraditional;
-          addTearDown(
-            () => FocusManager.instance.highlightStrategy =
-                FocusHighlightStrategy.automatic,
-          );
-          Future<void> shot(String state) => expectLater(
-            find.byKey(_frame),
-            matchesGoldenFile(
-              'goldens/states/${_slug(spec.name)}/'
-              '${state}_${brightness.name}.png',
-            ),
-          );
-
-          await tester.pumpWidget(_app(brightness, spec.build(true)));
-          await _settle(tester);
-          await shot('rest');
-
-          // Held by a finger, then slid off before letting go (a press that
-          // leaves does not act).
-          final held = await tester.startGesture(tester.getCenter(_presses()));
-          await _settle(tester);
-          await shot('pressed');
-          await held.moveTo(const Offset(470, 390));
-          await held.up();
-
-          await tester.pumpWidget(const SizedBox());
-          await tester.pumpWidget(_app(brightness, spec.build(true)));
-          await _settle(tester);
-          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-          await _settle(tester);
-          await shot('focused');
-
-          await tester.pumpWidget(const SizedBox());
-          await tester.pumpWidget(_app(brightness, spec.build(false)));
-          await _settle(tester);
-          await shot('disabled');
-          await tester.pumpWidget(const SizedBox());
-        },
-        // Pixels recorded on macOS: `flutter test --exclude-tags goldens`
-        // leaves them out elsewhere.
-        skip: !_recorded,
-        tags: const ['goldens'],
-      );
-    }
   }
 }

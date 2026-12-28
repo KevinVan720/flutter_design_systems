@@ -1,4 +1,3 @@
-# The pixel goldens were recorded on macOS: elsewhere, `flutter test --exclude-tags goldens`.
+# Exhaustive matrices carry `sweep`: everyday, `flutter test --exclude-tags sweep`.
 tags:
-  goldens: {}
   sweep: {}

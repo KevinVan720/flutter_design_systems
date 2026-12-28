@@ -3,11 +3,17 @@
 /// its comments stand under its words rather than behind a tab.
 const sharedPages = {
   'ant',
+  'backlit',
+  'clay',
   'cupertino',
   'frosted',
+  'hologram',
   'liquid_glass',
   'material',
   'minimal',
+  'neumorphism',
+  'northern_lights',
+  'polariscope',
   'spectrum',
   'terminal',
 };

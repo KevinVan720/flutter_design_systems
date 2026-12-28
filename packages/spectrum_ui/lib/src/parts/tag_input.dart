@@ -244,7 +244,10 @@ class _SpectrumTagInputState<T extends Object>
                   children: [
                     ...tags,
                     ConstrainedBox(
-                      constraints: const BoxConstraints(minWidth: 72),
+                      constraints: BoxConstraints(
+                        // The hint of an empty field has the whole line.
+                        minWidth: tags.isEmpty ? double.infinity : 72,
+                      ),
                       child: SizedBox(
                         height: math.max(
                           MediaQuery.textScalerOf(context).scale(part.px(24)),

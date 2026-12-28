@@ -81,6 +81,9 @@ flutter pub get
 # The colours the Style and Palette chips draw, read from each look's theme.
 (cd examples && flutter test --no-pub tool/site_swatches.dart \
   --dart-define=out="$root/build/site-swatches.json")
+# What each preset changes, read from its theme.
+(cd examples && flutter test --no-pub tool/site_presets.dart \
+  --dart-define=out="$root/build/site-presets.json")
 dart tool/generate.dart "$stage/docs"
 # Every design system and Flutter's Material and Cupertino, or no build.
 dart tool/check_site_looks.dart "$stage/docs"

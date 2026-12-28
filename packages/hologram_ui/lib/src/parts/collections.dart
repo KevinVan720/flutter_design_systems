@@ -144,24 +144,28 @@ class HologramDisclosure extends StatelessWidget {
                       const SizedBox(width: 10),
                       if (lead != null) ...[lead, const SizedBox(width: 10)],
                       Expanded(
-                        child: DefaultTextStyle(
-                          style: theme.textTheme.bodyStrong
-                              .merge(look.textStyle)
-                              .copyWith(color: ink),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          child: title,
+                        // Too long to stand beside the title, it goes under it.
+                        child: RawBesideOrUnder(
+                          spacing: 12,
+                          underSpacing: 4,
+                          end: trail == null
+                              ? null
+                              : DefaultTextStyle(
+                                  style: theme.textTheme.caption.copyWith(
+                                    color: off ? c.inkFaint : c.inkMuted,
+                                  ),
+                                  child: trail,
+                                ),
+                          child: DefaultTextStyle(
+                            style: theme.textTheme.bodyStrong
+                                .merge(look.textStyle)
+                                .copyWith(color: ink),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            child: title,
+                          ),
                         ),
                       ),
-                      if (trail != null) ...[
-                        const SizedBox(width: 12),
-                        DefaultTextStyle(
-                          style: theme.textTheme.caption.copyWith(
-                            color: off ? c.inkFaint : c.inkMuted,
-                          ),
-                          child: trail,
-                        ),
-                      ],
                     ],
                   ),
                 ),

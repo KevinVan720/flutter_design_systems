@@ -359,9 +359,7 @@ class _RenderChipGroup extends RenderBox
     faceOf,
   }) {
     final horizontal = direction == Axis.horizontal;
-    final childConstraints = horizontal
-        ? BoxConstraints(maxWidth: constraints.maxWidth)
-        : BoxConstraints(maxHeight: constraints.maxHeight);
+    final childConstraints = _childConstraints(constraints);
     final limit = horizontal ? constraints.maxWidth : constraints.maxHeight;
     final runs = <_Run>[];
     var run = _Run();
@@ -415,12 +413,35 @@ class _RenderChipGroup extends RenderBox
     return _Laid(runs, runGaps, size, crossExtent);
   }
 
-  @override
-  Size computeDryLayout(BoxConstraints constraints) => _lay(
+  BoxConstraints _childConstraints(BoxConstraints constraints) =>
+      direction == Axis.horizontal
+      ? BoxConstraints(maxWidth: constraints.maxWidth)
+      : BoxConstraints(maxHeight: constraints.maxHeight);
+
+  _Laid _dryLay(BoxConstraints constraints) => _lay(
     constraints,
     sizeOf: (child, c) => child.getDryLayout(c),
     faceOf: _dryFace,
-  ).size;
+  );
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _dryLay(constraints).size;
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    final childConstraints = _childConstraints(constraints);
+    double? highest;
+    for (final (child, offset) in _placed(_dryLay(constraints))) {
+      final at = child.getDryBaseline(childConstraints, baseline);
+      if (at == null) continue;
+      highest = math.min(highest ?? double.infinity, at + offset.dy);
+    }
+    return highest;
+  }
 
   @override
   double computeMinIntrinsicWidth(double height) => switch (direction) {
@@ -473,6 +494,14 @@ class _RenderChipGroup extends RenderBox
       faceOf: (child, c, size) => _laidFace(child),
     );
     size = laid.size;
+    for (final (child, offset) in _placed(laid)) {
+      (child.parentData! as _ChipGroupParentData).offset = offset;
+    }
+  }
+
+  // Where each child goes.
+  Iterable<(RenderBox, Offset)> _placed(_Laid laid) sync* {
+    final size = laid.size;
     final horizontal = direction == Axis.horizontal;
     final mainSize = horizontal ? size.width : size.height;
     final crossSize = horizontal ? size.height : size.width;
@@ -498,9 +527,7 @@ class _RenderChipGroup extends RenderBox
         final main = _flipMain ? mainSize - mainAt - c.main : mainAt;
         final across = crossAt + c.across;
         final cross = _flipCross ? crossSize - across - c.cross : across;
-        (c.child.parentData! as _ChipGroupParentData).offset = horizontal
-            ? Offset(main, cross)
-            : Offset(cross, main);
+        yield (c.child, horizontal ? Offset(main, cross) : Offset(cross, main));
         mainAt += c.main;
       }
       crossAt += run.cross;

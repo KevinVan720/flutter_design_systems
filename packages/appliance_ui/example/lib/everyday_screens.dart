@@ -1,6 +1,5 @@
 // Larder's everyday screens, each the whole app opened on it, in light or dark
-// mode, left to right or right to left, at every width: the screens the
-// screen tests and goldens open, by id.
+// mode, left to right or right to left, at every width: the screens the screen tests open, by id.
 import 'package:flutter/widgets.dart';
 
 import 'kit_gallery/larder/larder.dart';

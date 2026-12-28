@@ -87,8 +87,7 @@ void main() {
     TestWidgetsFlutterBinding.instance.platformDispatcher.views.first.reset();
   });
 
-  // Each state is told from idle by its drawn pixels: the rasterizer's, as a golden's. Each test is tagged goldens
-  // (flutter_test's group takes no tags), so Linux CI leaves them to the macOS goldens job.
+  // Each state is told from idle by its drawn pixels.
   for (final row in matrixRows()) {
     group('state matrix: ${row.name}', () {
       if (row.press) {
@@ -108,7 +107,7 @@ void main() {
           await tester.pump(const Duration(milliseconds: 300));
           expect(pressed.size, idle.size);
           _differs(pressed, idle, 'pressed');
-        }, tags: 'goldens');
+        });
       }
 
       final off = row.build((selected: false, disabled: true, error: false));
@@ -120,7 +119,7 @@ void main() {
           final state = await _paint(tester, row, off);
           expect(state.size, idle.size);
           _differs(state, idle, 'disabled');
-        }, tags: 'goldens');
+        });
       }
 
       final wrong = row.build((selected: false, disabled: false, error: true));
@@ -133,7 +132,7 @@ void main() {
           expect(state.size.width, idle.size.width);
           expect(state.size.height, greaterThanOrEqualTo(idle.size.height));
           _differs(state, idle, 'error');
-        }, tags: 'goldens');
+        });
       }
     });
   }

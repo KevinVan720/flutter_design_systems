@@ -1,10 +1,13 @@
 ## 0.2.1
 
+- `BacklitSlider.semanticFormatterCallback`: what a screen reader says for a value. It heard “38%” of a week's 20 hours.
 - A screen reader hears the name of any control once where its `BacklitTooltip` says the same, not only an icon
   button's.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- A `BacklitTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
+  once.
 
 ## 0.2.0
 

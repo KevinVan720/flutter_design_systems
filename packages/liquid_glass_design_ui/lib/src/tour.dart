@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
         RawButton,
+        RawMotion,
         RawPopoverPlacement,
         RawTour,
         RawTourDetails,
@@ -183,6 +184,8 @@ class _GlassTourState extends State<GlassTour> {
     onFinish: widget.onFinish,
     onSkip: widget.onSkip,
     // Nothing over the page and nothing round the part.
+    // The glass comes and goes by itself (see [_Card]).
+    motion: RawMotion.none,
     barrierBuilder: (context, hole, radius) => const SizedBox.expand(),
     // The room the tip keeps is the page's where the tour stands, as an app's bar at the foot says it: the overlay the tip lies in has its own.
     cardBuilder: (_, details) => _Card(

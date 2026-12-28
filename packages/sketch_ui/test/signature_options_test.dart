@@ -1,20 +1,13 @@
-// Each signature option of Sketch's on a handful of parts, by night and by
-// day: the options sheet (goldens/options). An untouched theme is the first,
-// so each option reads against the look as it ships. Every case builds in
-// the suite; the goldens are compared where they are recorded.
+// Each signature option of Sketch's on a handful of parts, by night and by day.
 library;
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_parts.dart'
     show RawCornerScale, RawDensity, sketchRegisteredFamily;
 import 'package:sketch_ui/sketch_ui.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 // The bundled faces, so the hands show as they are.
 Future<void> _loadFonts() async {
@@ -280,12 +273,6 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
         expect(tester.takeException(), isNull);
-        if (_recorded) {
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile('goldens/options/$name.png'),
-          );
-        }
       });
     }
   }

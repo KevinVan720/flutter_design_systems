@@ -261,7 +261,6 @@ void main() {
           }
           expect(faults, isEmpty, reason: faults.join('\n'));
         },
-        tags: ['goldens'],
       );
     }
 
@@ -351,7 +350,7 @@ void main() {
           );
         }
         expect(faults, isEmpty, reason: faults.join('\n'));
-      }, tags: ['goldens']);
+      });
     }
 
     testWidgets('a chosen list row is filled to its edges, $density', (
@@ -416,6 +415,6 @@ void main() {
         reason:
             'the chosen fill reaches the row\'s top and bottom in $reached of $columns columns',
       );
-    }, tags: ['goldens']);
+    });
   }
 }

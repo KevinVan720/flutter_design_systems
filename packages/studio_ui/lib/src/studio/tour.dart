@@ -131,10 +131,20 @@ class StudioTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: RawMotion.spring(
+        dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+        stiffness: StudioTheme.of(context).motion.overlay.stiffness,
+      ),
       barrierBuilder: (context, hole, radius) =>
           RawTourBarrier(hole: hole, radius: radius, color: theme.colors.scrim),
-      cardBuilder: (context, tour) =>
-          _StudioTourCard(step: steps[tour.step], tour: tour, width: width),
+      cardBuilder: (context, tour) => FadeTransition(
+        opacity: tour.animation,
+        child: _StudioTourCard(
+          step: steps[tour.step],
+          tour: tour,
+          width: width,
+        ),
+      ),
       child: child,
     );
   }

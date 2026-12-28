@@ -173,7 +173,6 @@ void main() {
         );
         expect(cursors, isEmpty, reason: 'Wrong cursor: ${cursors.join('; ')}');
       },
-      tags: const ['goldens'],
     );
   }
 }

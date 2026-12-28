@@ -686,10 +686,13 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
                       children: [
                         ...tags,
                         ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minWidth: 96,
-                            maxWidth: 240,
-                          ),
+                          // The hint of an empty field has the whole line.
+                          constraints: tags.isEmpty
+                              ? const BoxConstraints(minWidth: double.infinity)
+                              : const BoxConstraints(
+                                  minWidth: 96,
+                                  maxWidth: 240,
+                                ),
                           child: IntrinsicWidth(child: field),
                         ),
                       ],

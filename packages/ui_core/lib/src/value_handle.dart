@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'focus_shown.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'haptics.dart';
+import 'internal/key_owner.dart';
 import 'internal/range_cursor.dart';
 import 'localizations.dart';
 import 'pressable.dart' show RawButton;
@@ -445,6 +446,9 @@ class _RawValueHandleState extends State<RawValueHandle> {
       return KeyEventResult.ignored;
     }
     if (widget.onChanged == null) return KeyEventResult.ignored;
+    if (isShortcutHeld) {
+      return widget.onKeyEvent?.call(node, event) ?? KeyEventResult.ignored;
+    }
     final key = event.logicalKey;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final LogicalKeyboardKey up;

@@ -1,4 +1,3 @@
-import 'package:backlit_ui/backlit_ui.dart';
 import 'package:stint_backlit/stint_backlit.dart';
 
 import '../../stint_core/test/support/containers.dart';
@@ -9,5 +8,5 @@ void main() => checkContainers(
   look: 'Backlit',
   app: (launch, repository) =>
       StintBacklit(launch: launch, repository: repository),
-  kind: (widget) => widget is BacklitCard ? 'panel' : null,
+  kind: (widget) => '${widget.runtimeType}' == '_Panel' ? 'panel' : null,
 );

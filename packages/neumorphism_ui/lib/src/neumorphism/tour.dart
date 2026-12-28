@@ -132,6 +132,7 @@ class NeumorphicTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
       barrierBuilder: (context, hole, radius) => RawTourBarrier(
         hole: hole,
         radius: radius,
@@ -212,6 +213,8 @@ class _NeumorphicTourCard extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: width),
       child: NeumorphicPanel(
+        presence: tour.animation,
+        side: tour.side ?? RawPopoverSide.below,
         padding: const EdgeInsets.all(20),
         child: Column(
           mainAxisSize: MainAxisSize.min,

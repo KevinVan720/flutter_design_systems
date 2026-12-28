@@ -1,205 +1,215 @@
 part of '../stint_northern_lights.dart';
 
 extension _Time on _WorkspaceState {
-  Widget time() => screen(
-    w.time,
-    actions: [
-      command,
-      if (phone)
-        AuroraIconButton(
-          icon: const AuroraIcon(AuroraIcons.add),
-          semanticLabel: w.addEntry,
-          onPressed: addTime,
-        )
-      else
-        AuroraButton(
-          icon: const AuroraIcon(AuroraIcons.add),
-          onPressed: addTime,
-          child: Text(w.addEntry),
-        ),
-    ],
-    (width) {
-      final wide = width >= 760 * em;
-      final tabs = AuroraTabBar(
-        semanticLabel: w.time,
-        tabs: [
-          for (final v in TimeView.values) AuroraTab(label: w.timeView(v)),
+  Widget time() {
+    final view = c.timeView;
+    return _Page(
+      bar: _Bar(
+        title: w.time,
+        acts: [
+          ?searchAct,
+          // A phone begins one beside its bar.
+          if (!context.isPhone)
+            kit.button(
+              context,
+              w.addEntry,
+              addTime,
+              sign: kit.sign(StudioSign.add),
+            ),
         ],
-        selectedIndex: c.timeView.index,
-        onChanged: (i) => c.showTime(TimeView.values[i]),
-      );
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (wide)
-            Row(
-              children: [
-                Expanded(child: tabs),
-                const SizedBox(width: 16),
-                SizedBox(width: 300, child: _weekSwitch()),
-              ],
-            )
-          else ...[
-            tabs,
-            const SizedBox(height: 10),
-            _weekSwitch(),
-          ],
-          const SizedBox(height: 14),
-          dataBody(
-            () => switch (c.timeView) {
-              TimeView.report => _report(width, wide: wide),
-              TimeView.timesheet when wide => Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: _gap,
-                children: [
-                  Expanded(flex: 2, child: _logged()),
-                  Expanded(flex: 3, child: _entryDays(all: true)),
-                ],
-              ),
-              TimeView.timesheet => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: _gap,
-                children: [_logged(), _entryDays(all: false)],
-              ),
-            },
+        under: kit.views(
+          context,
+          StudioViews(
+            label: w.time,
+            names: [for (final view in TimeView.values) w.timeView(view)],
+            open: view.index,
+            onChanged: (i) => c.showTime(TimeView.values[i]),
           ),
-        ],
-      );
-    },
-  );
-
-  Widget _weekSwitch() {
-    final range = w.weekRange(c.week);
-    return Row(
-      children: [
-        AuroraIconButton.plain(
-          icon: const AuroraIcon(AuroraIcons.back),
-          semanticLabel: w.previousWeek,
-          onPressed: () => c.shiftWeek(-1),
         ),
+      ),
+      body: WhenReady(
+        this,
+        builder: (_) => LayoutBuilder(
+          builder: (context, box) {
+            final wide =
+                box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 760;
+            const week = _WeekHours(), days = _EntryDays();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 20,
+              children: [
+                const _WeekLine(),
+                switch (view) {
+                  TimeView.report => WeekReport(c.week, wide: wide),
+                  TimeView.timesheet when wide => const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 40,
+                    children: [
+                      Expanded(flex: 5, child: week),
+                      Expanded(flex: 7, child: days),
+                    ],
+                  ),
+                  TimeView.timesheet => const Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 40,
+                    children: [week, days],
+                  ),
+                },
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// The week in view, and the ways to the one before and the one after.
+class _WeekLine extends StatelessWidget {
+  const _WeekLine();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words;
+    return Row(
+      spacing: 8,
+      children: [
         Expanded(
           child: Semantics(
-            label: range,
-            excludeSemantics: true,
-            child: LayoutBuilder(
-              builder: (ctx, box) {
-                final style = theme.textTheme.body;
-                return Text(
-                  textWidth(ctx, range, style) <= box.maxWidth
-                      ? range
-                      : w.weekRange(c.week, compact: true),
-                  style: style,
-                  textAlign: TextAlign.center,
-                );
-              },
+            header: true,
+            child: Text(
+              w.weekRange(c.week),
+              style: context.kit.text(context).title,
             ),
           ),
         ),
-        AuroraIconButton.plain(
-          icon: const AuroraIcon(AuroraIcons.forward),
-          semanticLabel: w.nextWeek,
+        _Key(
+          AuroraIcons.chevronStart,
+          label: w.previousWeek,
+          onPressed: () => c.shiftWeek(-1),
+        ),
+        _Key(
+          AuroraIcons.chevronEnd,
+          label: w.nextWeek,
           onPressed: () => c.shiftWeek(1),
         ),
       ],
     );
   }
+}
 
-  /// The week's hours on the way to their target, and its days.
-  Widget _logged() {
-    final week = c.week, total = c.totalMinutes(c.week);
-    final target = c.settings.weekTarget;
-    final colors = theme.colors, type = theme.textTheme;
-    return _Section(
-      title: w.logged,
-      aside: w.ofTarget(total, target),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              w.duration(total),
-              maxLines: 1,
-              style: type.display.copyWith(
-                fontSize: 48,
-                height: 1.1,
-                color: total == 0 ? colors.inkMuted : colors.ink,
-                // It stands alone, on the edge of the words over it.
-                fontFeatures: const [FontFeature('tnum', 0)],
+/// The week's hours on a line that ends at its target, and a bar for each day.
+class _WeekHours extends StatelessWidget {
+  const _WeekHours();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = context.kit.text(context), theme = context.aurora;
+    final c = context.crew.c, w = c.words, week = c.week;
+    final total = c.totalMinutes(week), target = c.settings.weekTarget;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 32,
+      children: [
+        MergeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 4,
+            children: [
+              Text(w.weekTotal, style: text.quiet),
+              Text(
+                w.duration(total),
+                style: theme.textTheme.display.copyWith(
+                  fontSize: 44,
+                  height: 1.15,
+                  color: theme.colors.ink,
+                  fontVariations: const [FontVariation.weight(300)],
+                  fontFeatures: const [FontFeature.proportionalFigures()],
+                ),
               ),
-            ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: _Track(
+                  spent: total.toDouble(),
+                  estimate: math.max(total, target).toDouble(),
+                ),
+              ),
+              Text(
+                [
+                  '${w.weekTarget} ${w.duration(target)}',
+                  w.toTarget(total, target),
+                ].join(w.dot),
+                style: text.quiet,
+              ),
+            ],
           ),
-          const SizedBox(height: 14),
-          AuroraProgressBar(
-            value: target == 0 ? 1 : math.min(1, total / target),
-            semanticLabel: w.weekTotal,
-          ),
-          const SizedBox(height: 8),
-          Text(w.toTarget(total, target), style: type.secondary),
-          // An empty week has nothing to chart; the days beside it say so.
-          if (c.entriesFor(week).isNotEmpty) ...[
-            const SizedBox(height: 26),
-            _WeekChart(
-              words: w,
-              daily: c.dailyMinutes(week),
-              week: week,
-              height: 168,
-            ),
-          ],
-        ],
-      ),
+        ),
+        _Days(
+          label: w.logged,
+          names: [for (var i = 0; i < 7; i++) w.weekdayShort(addDays(week, i))],
+          minutes: c.dailyMinutes(week),
+          today: week == mondayOf(studyToday) ? studyToday.weekday - 1 : -1,
+          height: 220,
+          figures: true,
+        ),
+      ],
     );
   }
+}
 
-  /// The week's entries, a fold for each day worked.
-  Widget _entryDays({required bool all}) {
-    final week = c.week, entries = c.entriesFor(week);
+/// The week's entries, each day with its hours, its lines unfolding under it.
+class _EntryDays extends StatelessWidget {
+  const _EntryDays();
+
+  @override
+  Widget build(BuildContext context) {
+    final kit = context.kit, text = kit.text(context);
+    final c = context.crew.c, w = c.words, week = c.week;
+    final entries = c.entriesFor(week), daily = c.dailyMinutes(week);
     if (entries.isEmpty) {
-      return AuroraStatusView(
-        icon: AuroraIcons.clock,
-        title: Text(w.noEntries),
-      );
+      return kit.empty(context, title: w.noEntries, sign: StudioSign.time);
     }
-    String logged(DateTime day) =>
-        w.duration(c.dailyMinutes(week)[day.weekday - 1]);
     return AuroraAccordion<DateTime>(
-      expanded: c.openDays(week, all: all),
+      framed: false,
+      expanded: c.openDays(week, all: !context.isPhone),
       onExpansionChanged: (days) => c.unfoldDays(week, days),
       children: [
         for (final day in c.daysWorked(week))
           AuroraDisclosure(
             value: day,
-            // Large text gives a day's length its own line.
-            title: Text(
-              large
-                  ? '${w.dayHeading(day)}\n${logged(day)}'
-                  : w.dayHeading(day),
+            title: Text(w.dayHeading(day)),
+            trailing: Text(
+              w.duration(daily[day.weekday - 1]),
+              style: text.quiet,
             ),
-            trailing: large
-                ? null
-                : Text(
-                    logged(day),
-                    style: theme.textTheme.secondary.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 20,
               children: [
-                for (final e in entries.where((e) => e.date == day))
-                  AuroraListTile(
-                    // Under the day's own words and its hours.
-                    style: AuroraStyle(
-                      padding: WidgetStatePropertyAll(
-                        EdgeInsetsDirectional.fromSTEB(0, 7, large ? 0 : 28, 7),
-                      ),
+                for (final entry in entries.where((e) => e.date == day))
+                  MergeSemantics(
+                    child: Row(
+                      spacing: 12,
+                      children: [
+                        kit.projectMark(context, entry.project, small: true),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(w.text(entry.note), style: text.row),
+                              Facts([
+                                c.projectName(entry.project),
+                                w.timeRange(entry),
+                              ]),
+                            ],
+                          ),
+                        ),
+                        Text(
+                          w.duration(entry.end - entry.start),
+                          style: text.small,
+                        ),
+                      ],
                     ),
-                    title: Text(w.text(e.note)),
-                    subtitle: Text(
-                      '${w.timeRange(e)}${w.dot}${c.projectName(e.project)}'
-                      '${large ? '\n${w.duration(e.end - e.start)}' : ''}',
-                    ),
-                    trailing: large ? null : Text(w.duration(e.end - e.start)),
                   ),
               ],
             ),
@@ -207,91 +217,4 @@ extension _Time on _WorkspaceState {
       ],
     );
   }
-
-  Future<void> addTime() async {
-    final entry = GlobalKey<_EntryFormState>();
-    final saved = await raise<bool>(
-      title: w.addEntry,
-      builder: (_) => _EntryForm(c, key: entry),
-      actions: (close) => [
-        AuroraButton.primary(
-          onPressed: () {
-            if (entry.currentState?.add() ?? false) close(true);
-          },
-          child: Text(w.addEntry),
-        ),
-      ],
-    );
-    if (saved == true && mounted) showAuroraToast(context, Text(w.entrySaved));
-  }
-}
-
-class _EntryForm extends StatefulWidget {
-  const _EntryForm(this.model, {super.key});
-  final StintController model;
-  @override
-  State<_EntryForm> createState() => _EntryFormState();
-}
-
-class _EntryFormState extends State<_EntryForm> {
-  late final d = EntryDraft(
-    widget.model.week == mondayOf(studyToday) ? studyToday : widget.model.week,
-  );
-
-  @override
-  void dispose() {
-    d.dispose();
-    super.dispose();
-  }
-
-  /// Adds the entry when it is whole; else its errors show.
-  bool add() => widget.model.addEntry(d);
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: d,
-    builder: (ctx, _) {
-      final c = widget.model, w = c.words;
-      final errors = d.submitted ? d.errors(w) : const <String, String>{};
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 16,
-        children: [
-          AuroraDateTimePicker(
-            labelText: w.starts,
-            value: d.startsAt,
-            firstDate: DateTime(2020),
-            lastDate: DateTime(2040, 12, 31),
-            currentDate: studyToday,
-            errorText: errors['start'],
-            onChanged: d.setStart,
-          ),
-          AuroraTimeField(
-            labelText: w.ends,
-            value: AuroraTimeOfDay(hour: d.end ~/ 60, minute: d.end % 60),
-            errorText: errors['end'],
-            onChanged: (v) {
-              if (v != null) d.update(() => d.end = v.hour * 60 + v.minute);
-            },
-          ),
-          AuroraSelect<String>(
-            labelText: w.project,
-            value: d.project,
-            items: [
-              for (final p in projects)
-                AuroraSelectItem(value: p.id, label: w.text(p.name)),
-            ],
-            onChanged: (v) => d.update(() => d.project = v),
-          ),
-          AuroraTextField(
-            labelText: w.note,
-            hintText: w.noteHint,
-            errorText: errors['note'],
-            onChanged: (v) => d.update(() => d.note = v),
-          ),
-        ],
-      );
-    },
-  );
 }

@@ -692,6 +692,21 @@ class _RenderRows extends RenderBox
       defaultComputeDistanceToFirstActualBaseline(baseline);
 
   @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    final own = _rowsWithin(constraints);
+    double? first;
+    _stack((child) => child.getDryLayout(own).height, (child, top, _) {
+      if (first != null) return;
+      final at = child.getDryBaseline(own, baseline);
+      if (at != null) first = top + at;
+    });
+    return first;
+  }
+
+  @override
   void performLayout() {
     final own = _rowsWithin(constraints);
     final spring = this.spring;

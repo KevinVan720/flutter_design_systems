@@ -1,7 +1,7 @@
-// The tiers of Comic's tests. The everyday run, `flutter test --exclude-tags goldens,sweep`, keeps a representative of
-// every matrix: each part, page and value of each axis at least once, the axes' values rotating over the cases, so a
-// fault class is still caught on every run. The rest of each matrix is tagged `sweep`; `flutter test --tags sweep` runs
-// it, and a full run (`flutter test`, at READY and release) runs every tier.
+// The tiers of Comic's tests. The everyday run, `flutter test --exclude-tags sweep`, keeps a representative of every
+// matrix: each part, page and value of each axis at least once, the axes' values rotating over the cases, so a fault
+// class is still caught on every run. The rest of each matrix is tagged `sweep`; `flutter test --tags sweep` runs it,
+// and a full run (`flutter test`, at READY and release) runs every tier.
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 

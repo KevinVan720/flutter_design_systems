@@ -9,6 +9,10 @@
 
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- A `ComicTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
+  once.
+- A snack bar is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
+  action.
 
 ## 5.8.0
 

@@ -28,7 +28,8 @@ void checkEnds(StudioTester studio) {
       (
         'a project\'s pencil',
         'project&id=guide',
-        phone ? w.aboutIt : null,
+        // A tab may say which of how many it is.
+        phone ? starting(w.aboutIt) : null,
         starting(w.editProject),
         (WidgetTester tester) => fields(tester) > 1,
       ),

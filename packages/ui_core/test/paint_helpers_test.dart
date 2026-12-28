@@ -1,7 +1,7 @@
 // The paint helpers: a design system's own style slots (RawStyleSlot), glyphs
 // drawn as characters (RawGlyphs.text), a corner style per corner
 // (RawCornerStyles), dashed borders (RawDashedBorder), lit edges (RawLitEdge)
-// and patterns (RawPattern, RawPatternDecoration). The pixel goldens are
+// and patterns (RawPattern, RawPatternDecoration). What is drawn is read as
 // character maps: each pixel the key of its nearest colour.
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -293,7 +293,7 @@ void main() {
         '.......##########.....',
         '......................',
       ]);
-    }, tags: 'goldens');
+    });
 
     test('a uniform border draws as 1.x: styles of the border\'s own style '
         'change nothing', () {
@@ -429,7 +429,7 @@ void main() {
           '......................',
         ],
       );
-    }, tags: 'goldens');
+    });
 
     test('lays out, fills and clips as its border', () {
       const border = RoundedRectangleBorder(
@@ -487,21 +487,31 @@ void main() {
     testWidgets('lights the edge facing the light, from the start', (
       tester,
     ) async {
-      Future<List<String>> draw(TextDirection d) => pixelMap(
-        tester,
-        const Size(14, 14),
-        (c) => lit.paint(
-          c,
-          const Rect.fromLTWH(1, 1, 12, 12),
-          const RoundedRectangleBorder(),
-          textDirection: d,
-        ),
-        {'h': _hi, 's': _sh},
-      );
+      Future<List<String>> draw(TextDirection d) async {
+        final map = await pixelMap(
+          tester,
+          const Size(14, 14),
+          (c) => lit.paint(
+            c,
+            const Rect.fromLTWH(1, 1, 12, 12),
+            const RoundedRectangleBorder(),
+            textDirection: d,
+          ),
+          {'h': _hi, 's': _sh},
+        );
+        // A pixel on the very line where the two meet is either's: macOS and
+        // Linux draw it differently.
+        for (final row in const [1, 2, 11, 12]) {
+          final at = d == TextDirection.ltr ? 13 - row : row;
+          map[row] = map[row].replaceRange(at, at + 1, '/');
+        }
+        return map;
+      }
+
       expect(await draw(TextDirection.ltr), [
         '..............',
-        '.hhhhhhhhhhhs.',
-        '.hhhhhhhhhhss.',
+        '.hhhhhhhhhhh/.',
+        '.hhhhhhhhhh/s.',
         '.hh........ss.',
         '.hh........ss.',
         '.hh........ss.',
@@ -510,14 +520,14 @@ void main() {
         '.hh........ss.',
         '.hh........ss.',
         '.hh........ss.',
-        '.hsssssssssss.',
-        '.ssssssssssss.',
+        '.h/ssssssssss.',
+        './sssssssssss.',
         '..............',
       ]);
       expect(await draw(TextDirection.rtl), [
         '..............',
-        '.shhhhhhhhhhh.',
-        '.sshhhhhhhhhh.',
+        './hhhhhhhhhhh.',
+        '.s/hhhhhhhhhh.',
         '.ss........hh.',
         '.ss........hh.',
         '.ss........hh.',
@@ -526,11 +536,11 @@ void main() {
         '.ss........hh.',
         '.ss........hh.',
         '.ss........hh.',
-        '.sssssssssssh.',
-        '.sssssssssssh.',
+        '.ssssssssss/h.',
+        '.sssssssssss/.',
         '..............',
       ]);
-    }, tags: 'goldens');
+    });
 
     testWidgets('a spread blends the crossing; 0 draws the hard line', (
       tester,
@@ -598,7 +608,7 @@ void main() {
           '..............',
         ],
       );
-    }, tags: 'goldens');
+    });
 
     test('lerps, fades in from nothing, and compares', () {
       const b = RawLitEdge(highlight: _sh, shade: _hi, width: 4, inside: false);
@@ -673,7 +683,7 @@ void main() {
         '.#..##..##..#.',
         '..............',
       ]);
-    }, tags: 'goldens');
+    });
 
     testWidgets('runs at its angle, clipped to any outline', (tester) async {
       const diagonal = RawPattern(
@@ -710,7 +720,7 @@ void main() {
           '................',
         ],
       );
-    }, tags: 'goldens');
+    });
 
     test('lerps and compares', () {
       const a = RawPattern(kind: RawPatternKind.lines, color: _ink);

@@ -1627,10 +1627,10 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
                 children: [
                   ...tags,
                   ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minWidth: 120,
-                      maxWidth: 480,
-                    ),
+                    // The hint of an empty field has the whole line.
+                    constraints: tags.isEmpty
+                        ? const BoxConstraints(minWidth: double.infinity)
+                        : const BoxConstraints(minWidth: 120, maxWidth: 480),
                     child: IntrinsicWidth(child: field),
                   ),
                 ],

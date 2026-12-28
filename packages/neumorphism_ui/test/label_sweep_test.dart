@@ -99,7 +99,7 @@ void main() {
         '${found.isEmpty ? '' : '\n  ${[...left, ...named].join('\n  ')}'}',
       );
       expect(left, isEmpty, reason: left.join('\n'));
-    }, tags: ['goldens']);
+    });
   }
 }
 

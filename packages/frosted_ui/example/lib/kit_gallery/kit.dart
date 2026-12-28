@@ -189,7 +189,7 @@ Widget kitSection(String label, {required List<Widget> children}) => Builder(
   builder: (context) {
     // The section's name stands straight on the page.
     final t = FrostedTheme.pageOf(context);
-    // Keyed by its label, so a test finds each section (and its golden).
+    // Keyed by its label, so a test finds each section.
     return RepaintBoundary(
       key: ValueKey('kit-section/$label'),
       child: Column(

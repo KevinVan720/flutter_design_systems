@@ -19,6 +19,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'anchored_overlay.dart';
+import 'internal/key_owner.dart';
 import 'internal/menu_items.dart';
 import 'localizations.dart';
 import 'pressable.dart';
@@ -308,6 +309,7 @@ class _RawMenuBarState extends State<RawMenuBar> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (isShortcutHeld) return KeyEventResult.ignored;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final key = event.logicalKey;
     final next = rtl

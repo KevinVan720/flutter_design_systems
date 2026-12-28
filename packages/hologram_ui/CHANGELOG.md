@@ -2,10 +2,21 @@
 
 ### Fixed
 
+- The keys of a segmented button, a toggle group and a button group never break inside a word: where the longest word is
+  wider than its key, the key's words are set smaller.
+- `HologramDisclosure`: a `trailing` too long to stand beside the title goes under it. In a narrow row or with large text
+  it ran over the edge.
+- `HologramSlider.semanticFormatterCallback`: what a screen reader says for a value. It heard “38%” of a week's 20 hours.
+- `HologramDestination.semanticLabel`: what a screen reader says for a place whose icon has a badge. The badge was not heard.
 - A screen reader hears a control's name once where its `HologramTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- An empty `HologramTagInput` shows its whole hint. It was cut after a few letters.
+- A `HologramTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone,
+  at once.
+- A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
+  action.
 
 ## 5.4.0
 

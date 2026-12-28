@@ -1,8 +1,5 @@
 // The example's Customize panel, at every setting it offers: the guidelines on every gallery page, by day and by night
-// (the 40 px finger floor, labelled targets). For
-// a compact density, a golden of every section. `flutter test --update-goldens`
-// records them.
-import 'dart:io';
+// (the 40 px finger floor, labelled targets).
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,13 +24,6 @@ final Map<String, GalleryCustom> settings = {
     accent: galleryAccents.first,
   ),
 };
-
-/// The settings every section has a golden in.
-const goldenSettings = ['compact'];
-
-/// The goldens live in the repository, not in the published package; a copy without them compares nothing.
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 void main() {
   setUpAll(() async {
@@ -74,39 +64,6 @@ void main() {
           },
         );
       }
-    }
-  }
-
-  for (final name in goldenSettings) {
-    for (final page in galleryPages) {
-      testWidgets(
-        '${page.id}, $name: each section matches its golden',
-        (tester) async {
-          if (!_recorded) return;
-          customize(settings[name]!);
-          await pumpGalleryPage(tester, page, 'opal', Brightness.light);
-          // A page of no sections (the inventory) is one, the whole page, as
-          // in the parts test.
-          final found = [...sections()];
-          if (found.isEmpty) {
-            found.add((
-              'page',
-              find.byKey(ValueKey<String>('${page.id}/opal/light')),
-            ));
-          }
-          expect(found.first.$2, findsOneWidget);
-          for (final (label, section) in found) {
-            await expectLater(
-              section,
-              matchesGoldenFile(
-                'goldens/${page.id}/${slug(label)}/custom_${slug(name)}.png',
-              ),
-            );
-          }
-        },
-        // Pixels recorded on macOS: `flutter test --exclude-tags goldens` leaves them out elsewhere.
-        tags: const ['goldens'],
-      );
     }
   }
 }

@@ -76,7 +76,7 @@ void checkStyled(WidgetTester tester, Set<String> allowed, String why) {
 void main() {
   setUpAll(loadRetroDesktopFonts);
   for (final brightness in Brightness.values) {
-    // By day every run; by night in the sweep (the night's own faces and inks are the goldens' and complete_gallery_test's).
+    // By day every run; by night in the sweep (the night's own faces and inks are complete_gallery_test's).
     testWidgets(
       '$brightness: every line wears the look, overlays too',
       tags: sweepUnless(brightness == Brightness.light),

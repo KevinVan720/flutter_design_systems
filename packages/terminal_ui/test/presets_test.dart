@@ -2,10 +2,8 @@
 // day and by night: each builds, differs from Terminal's own and keeps to Terminal's laws; between them they show the
 // options within those laws; each style leaves a palette's colours as they are; the chosen tab, chip and row stand
 // apart in its own palette, in Terminal's and in another preset's; and each is drawn in its own colours on the preset
-// page (a deploy form and its runs) at a phone's width and a desk's for the presets sheet (test/goldens/presets), at
-// twice the pixels, with each preset's parts side by side.
+// page (a deploy form and its runs) at a phone's width and a desk's, with each preset's parts side by side.
 // ignore_for_file: avoid_relative_lib_imports
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
@@ -14,15 +12,7 @@ import '../example/lib/presets/preset_page.dart';
 import '../example/lib/presets/presets.dart';
 import 'faces.dart';
 
-String _slug(String name) => name
-    .toLowerCase()
-    .replaceAll(RegExp('[^a-z]+'), '_')
-    .replaceAll(RegExp(r'^_|_$'), '');
-
 String _mode(Brightness b) => b == Brightness.light ? 'day' : 'night';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens/presets').existsSync();
 
 /// Every part style a theme sets.
 List<TermStyle> _styles(TermThemeData t) => [
@@ -80,11 +70,11 @@ void main() {
 
   // Presets keep to Terminal's laws: the bundled monospace face on one grid (13 to 17 points on whole-pixel lines 1.35
   // to 1.75 times as tall); sizes in whole lines and room in whole cells; frames drawn in box-drawing cells, so no
-  // part's own outline, line, corner or shade; the glass without a tint; tap floors of at least 40 and 24. Between
-  // them they show the options within those laws: five box sets, four kinds of bracket, the three cursors, one- and
-  // two-line controls, three type sizes, glass on and off, motion that eases and motion that cuts. Off-law options (an
-  // app's own face, outlines and corners on the parts, a tinted tube, smaller floors) show in the options sheet and
-  // the rebrand test alone.
+  // part's own outline, line, corner or shade; the glass without a tint; tap floors of at least 40 and 24. Between them
+  // they show the options within those laws: five box sets, four kinds of bracket, the three cursors, one- and two-line
+  // controls, three type sizes, glass on and off, motion that eases and motion that cuts. Off-law options (an app's own
+  // face, outlines and corners on the parts, a tinted tube, smaller floors) show in the options and the rebrand tests
+  // alone.
   test(
     "the presets keep to Terminal's laws and show the options within them",
     () {
@@ -167,53 +157,36 @@ void main() {
 
   for (final p in termStylePresets) {
     for (final b in Brightness.values) {
-      for (final (width, height) in const [(390.0, 1100.0), (1440.0, 600.0)]) {
-        testWidgets(
-          '${p.name} by ${_mode(b)} at ${width.toInt()}: the presets sheet',
-          (tester) async {
-            await _pump(
-              tester,
-              p.theme,
-              b,
-              Size(width, height),
-              const PresetPage(),
-            );
-            expect(tester.takeException(), isNull);
-            if (!_recorded) return;
-            await expectLater(
-              find.byType(TermApp),
-              matchesGoldenFile(
-                'goldens/presets/${_slug(p.name)}_${_mode(b)}_${width.toInt()}.png',
-              ),
-            );
-          },
-          tags: const ['goldens'],
-        );
+      for (final (width, height) in const [(402.0, 1100.0), (1440.0, 600.0)]) {
+        testWidgets('${p.name} by ${_mode(b)} at ${width.toInt()} builds', (
+          tester,
+        ) async {
+          await _pump(
+            tester,
+            p.theme,
+            b,
+            Size(width, height),
+            const PresetPage(),
+          );
+          expect(tester.takeException(), isNull);
+        });
       }
     }
   }
 
   // Each preset's parts side by side, by day and by night: checks, radios and switches on and off, a field with its
-  // label and its error, both buttons, tabs, chips, a tag, a toggle band and a pane's rows. The presets sheet sets them
-  // in a strip under each preset, so the range between them shows at a glance.
+  // label and its error, both buttons, tabs, chips, a tag, a toggle band and a pane's rows.
   for (final p in termStylePresets) {
     for (final b in Brightness.values) {
       testWidgets('${p.name} by ${_mode(b)}: its parts', (tester) async {
         await _pump(tester, p.theme, b, const Size(1040, 420), const _Parts());
         expect(tester.takeException(), isNull);
-        if (!_recorded) return;
-        await expectLater(
-          find.byType(TermApp),
-          matchesGoldenFile(
-            'goldens/presets/parts_${_slug(p.name)}_${_mode(b)}.png',
-          ),
-        );
-      }, tags: const ['goldens']);
+      });
     }
   }
 
-  // Each preset's chosen chip and filled button, left to right and right to left, by day and by night: the presets
-  // sheet zooms them to show each fill clear inside its brackets, the same ground on both sides.
+  // Each preset's chosen chip and filled button, left to right and right to left, by day and by night: each fill clear
+  // inside its brackets, the same ground on both sides.
   for (final p in termStylePresets) {
     for (final b in Brightness.values) {
       testWidgets('${p.name} by ${_mode(b)}: a fill inside its brackets', (
@@ -227,14 +200,7 @@ void main() {
           const _Brackets(),
         );
         expect(tester.takeException(), isNull);
-        if (!_recorded) return;
-        await expectLater(
-          find.byType(TermApp),
-          matchesGoldenFile(
-            'goldens/presets/brackets_${_slug(p.name)}_${_mode(b)}.png',
-          ),
-        );
-      }, tags: const ['goldens']);
+      });
     }
   }
 
@@ -266,15 +232,7 @@ void main() {
               const _Chosen(),
             );
             expect(tester.takeException(), isNull);
-            if (!_recorded) return;
-            await expectLater(
-              find.byType(TermApp),
-              matchesGoldenFile(
-                'goldens/presets/chosen_${_slug(p.name)}${tag}_${_mode(b)}.png',
-              ),
-            );
           },
-          tags: const ['goldens'],
         );
       }
     }

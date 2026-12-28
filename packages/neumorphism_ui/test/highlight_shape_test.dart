@@ -21,7 +21,7 @@ void _hit() {}
 /// How many washes were checked against a face of their own box.
 var _faced = <String>{};
 
-/// Whether any test checked a press: they read drawn pixels, so they run where the goldens do.
+/// Whether any test checked a press.
 var _sank = false;
 
 final _parts = <String, Widget Function()>{
@@ -473,7 +473,6 @@ void main() {
           await mouse.up();
           await tester.pumpAndSettle();
         },
-        tags: ['goldens'],
       );
 
       testWidgets('$name $family: keyboard focus shows in the material', (
@@ -535,7 +534,7 @@ void main() {
           reason: '$name: disabled',
         );
         expect(listEquals(idle, await _pixels(tester)), isTrue, reason: name);
-      }, tags: ['goldens']);
+      });
     }
   }
 
@@ -581,6 +580,5 @@ void main() {
       await tester.pumpAndSettle();
       expect(listEquals(idle, await _pixels(tester)), isFalse);
     },
-    tags: ['goldens'],
   );
 }

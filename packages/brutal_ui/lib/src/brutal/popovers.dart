@@ -873,6 +873,10 @@ class BrutalTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: RawMotion.spring(
+        dampingRatio: theme.motion.overlaySpring.dampingRatio,
+        stiffness: theme.motion.overlaySpring.stiffness,
+      ),
       barrierBuilder: (context, hole, radius) => Stack(
         fit: StackFit.expand,
         children: [
@@ -892,8 +896,10 @@ class BrutalTour extends StatelessWidget {
             ),
         ],
       ),
-      cardBuilder: (context, tour) =>
-          _TourCard(step: steps[tour.step], tour: tour),
+      cardBuilder: (context, tour) => FadeTransition(
+        opacity: tour.animation,
+        child: _TourCard(step: steps[tour.step], tour: tour),
+      ),
       child: child,
     );
   }

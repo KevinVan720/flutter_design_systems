@@ -10,6 +10,7 @@ import '../color.dart';
 import '../component_themes.dart';
 import '../glyphs.dart';
 import '../motion.dart';
+import '../parts/cap_label.dart';
 import '../parts/part_style.dart';
 import '../parts/state_container.dart';
 import '../parts/whole_words.dart';
@@ -650,8 +651,10 @@ class _Words extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = ExpressiveWholeWords(
-      child: Text(text, textAlign: TextAlign.center, style: style),
+    final words = expressiveCapLabel(
+      ExpressiveWholeWords(
+        child: Text(text, textAlign: TextAlign.center, style: style),
+      ),
     );
     if (sign == null) return words;
     return Row(
