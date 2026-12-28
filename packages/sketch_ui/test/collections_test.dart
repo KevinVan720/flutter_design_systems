@@ -141,7 +141,7 @@ void main() {
             onPressed: () => removed++,
           ),
         ],
-        child: const SizedBox(height: 56, child: Text('Orlando')),
+        child: const SizedBox(width: 360, height: 56, child: Text('Orlando')),
       ),
     );
     await tester.drag(find.text('Orlando'), const Offset(-120, 0));

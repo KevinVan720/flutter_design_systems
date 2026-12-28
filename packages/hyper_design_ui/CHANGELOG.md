@@ -7,6 +7,11 @@
 - A `HyperTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
 
+### Fixed
+
+- A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
+  action.
+
 ## 0.2.0
 
 - `HyperSlideToConfirm` and `HyperHoldToConfirm`, for a step that should not happen by accident. The slide's knob grows

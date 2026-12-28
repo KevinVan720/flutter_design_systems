@@ -11,6 +11,8 @@
   fetched a font for them.
 - The words of `CyberdeckSlideToConfirm` and `CyberdeckHoldToConfirm` stand exactly where a button's do. They were a
   fraction of a pixel off.
+- A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
+  action.
 
 ## 5.8.0
 

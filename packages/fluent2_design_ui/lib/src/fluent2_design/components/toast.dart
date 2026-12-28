@@ -243,8 +243,9 @@ class Fluent2Toaster extends StatelessWidget {
       alignment: wide
           ? AlignmentDirectional.bottomEnd
           : AlignmentDirectional.bottomCenter,
-      constraints: BoxConstraints(
-        maxWidth: wide ? Fluent2ChromeMetrics.toastWidth : 560,
+      // Across a phone, from gutter to gutter.
+      constraints: BoxConstraints.tightFor(
+        width: wide ? Fluent2ChromeMetrics.toastWidth : 560,
       ),
       toastBuilder: (context, v) => AnimatedBuilder(
         animation: v.animation,

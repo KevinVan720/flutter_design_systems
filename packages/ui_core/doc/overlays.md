@@ -63,4 +63,5 @@ it: `RawMotion.spring`, `RawMotion.timed` or `RawMotion.none`. Reduce Motion is 
 ## Toasts
 
 `RawToaster` above the app's navigator shows `RawToast`s raised from anywhere under it. Toasts keep clear of an app
-shell's bar and step aside while a modal route stands over the page; [App shell](shell.md) says how.
+shell's bar and step aside while a modal route stands over the page; [App shell](shell.md) says how. A toast is as wide
+as what it holds, up to the greatest width of `constraints`, which also say when all are to be one width.

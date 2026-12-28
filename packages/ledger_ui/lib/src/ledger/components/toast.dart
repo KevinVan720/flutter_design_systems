@@ -217,7 +217,7 @@ class _LedgerToasterState extends State<LedgerToaster> {
           : EdgeInsetsDirectional.fromSTEB(side, side, side, bottom),
       constraints: _place.wide
           ? const BoxConstraints.tightFor(width: LedgerChromeMetrics.toastWidth)
-          : const BoxConstraints(),
+          : const BoxConstraints(minWidth: double.infinity),
       swipeDirection: DismissDirection.horizontal,
       toastBuilder: _toast,
       child: widget.child,

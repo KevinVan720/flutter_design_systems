@@ -95,7 +95,6 @@ void main() {
       expect(toast.center.dx, moreOrLessEquals(pane.center.dx));
       expect(toast.left, greaterThanOrEqualTo(pane.left));
       expect(toast.right, lessThanOrEqualTo(pane.right));
-      expect(toast.width, 560, reason: "the toaster's width cap");
       expect(toast.bottom, foot.top - 16, reason: 'above the foot it keeps');
     });
   }

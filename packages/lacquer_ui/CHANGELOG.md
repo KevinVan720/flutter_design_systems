@@ -8,6 +8,8 @@
   fetched a font for them.
 - A `LacquerTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
+- A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
+  action.
 
 ## 5.7.0
 

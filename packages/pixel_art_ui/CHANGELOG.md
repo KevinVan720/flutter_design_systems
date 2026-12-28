@@ -10,6 +10,8 @@
   fetched a font for them.
 - A `PixelTour`'s card unrolls in three frames as it comes, and back as it goes, as a popover does. It was there, and
   gone, at once.
+- A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
+  action.
 
 ## 5.5.0
 

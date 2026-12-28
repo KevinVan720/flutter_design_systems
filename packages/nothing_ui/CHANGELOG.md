@@ -7,6 +7,10 @@
 - A `NothingTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
 
+### Fixed
+
+- A toast's action stands farther from its words. The two read as one sentence.
+
 ## 0.2.0
 
 - `NothingSlideToConfirm` and `NothingHoldToConfirm`, for a step that should not happen by accident. The slide's disc
