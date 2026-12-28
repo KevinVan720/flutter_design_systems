@@ -88,10 +88,12 @@ class _WeekLine extends StatelessWidget {
           label: w.previousWeek,
           onPressed: () => c.shiftWeek(-1),
         ),
-        _Key(
-          PolariscopeIcons.chevronEnd,
-          label: w.nextWeek,
-          onPressed: () => c.shiftWeek(1),
+        _AtEnd(
+          child: _Key(
+            PolariscopeIcons.chevronEnd,
+            label: w.nextWeek,
+            onPressed: () => c.shiftWeek(1),
+          ),
         ),
       ],
     );
