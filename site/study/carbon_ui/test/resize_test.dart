@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:stint_carbon/stint_carbon.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_carbon/stint_carbon.dart';
 
 // A window that widens and narrows again comes to rest: no part keeps asking
 // for frames (a layout that flips each frame, an animation that never ends).

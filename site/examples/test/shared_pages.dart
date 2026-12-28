@@ -6,6 +6,7 @@ const sharedPages = {
   'appliance',
   'backlit',
   'brutal',
+  'carbon',
   'civic',
   'clay',
   'comic',

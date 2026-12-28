@@ -629,9 +629,23 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
+  /// Carbon's `pin`.
+  static const IconData pin = IconData(
+    0xE07A,
+    fontFamily: carbonIconFamily,
+    fontPackage: carbonFontPackage,
+  );
+
   /// Carbon's `play` (its 16 px drawing at 16 and under).
   static const IconData play = IconData(
     0xE056,
+    fontFamily: carbonIconFamily,
+    fontPackage: carbonFontPackage,
+  );
+
+  /// Carbon's `printer`.
+  static const IconData printer = IconData(
+    0xE07B,
     fontFamily: carbonIconFamily,
     fontPackage: carbonFontPackage,
   );

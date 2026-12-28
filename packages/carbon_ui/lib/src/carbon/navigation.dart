@@ -255,13 +255,22 @@ class _OnColumn extends StatelessWidget {
 @immutable
 class CarbonDestination {
   /// A place.
-  const CarbonDestination({required this.icon, required this.label, this.key});
+  const CarbonDestination({
+    required this.icon,
+    required this.label,
+    this.semanticLabel,
+    this.key,
+  });
 
   /// Its glyph.
   final Widget icon;
 
   /// Its name.
   final String label;
+
+  /// What a screen reader hears for it, where that is more than its [label]: how
+  /// much is new there, which its [icon] may show.
+  final String? semanticLabel;
 
   /// A key for its item, for a test to find it by.
   final Key? key;
@@ -280,7 +289,8 @@ TextScaler _placeNameScaler(BuildContext context) =>
     MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
 
 // A place in a bar or a rail: its glyph over its name, the current one in
-// the ink and the strong weight under a 2 px rule along its top. A bar's
+// the ink and the strong weight under a 2 px rule along its top, in a [rail] on
+// the selected wash with a 3 px rule at its start. A bar's
 // place draws the bar's hairline ([under]) over its wash and the current
 // one's rule over that, as Carbon's selected tab border stands in for the
 // rule under it.
@@ -292,6 +302,7 @@ Widget _stackedPlace(
   double height, [
   List<RawStyle?> layers = const [],
   CarbonLine? under,
+  bool rail = false,
 ]) {
   final theme = CarbonTheme.of(context);
   final c = theme.colors;
@@ -311,15 +322,16 @@ Widget _stackedPlace(
           theme,
           layered,
           CarbonDecoration(
+            fill: rail && current ? c.backgroundSelected : null,
             overlayColor:
                 layered.overlayColor?.resolve(given) ?? _placeWash(c, states),
             rules: [
               ?under,
               if (mark != null)
                 CarbonLine(
-                  side: CarbonSide.top,
+                  side: rail ? CarbonSide.start : CarbonSide.top,
                   color: mark,
-                  width: pen?.width ?? 2,
+                  width: pen?.width ?? (rail ? 3 : 2),
                 ),
             ],
           ),
@@ -461,7 +473,7 @@ List<Widget> _ownItems(
         onPressed: () => onSelected(i),
         selected: i == selectedIndex,
         semanticSelected: i == selectedIndex,
-        semanticLabel: d.label,
+        semanticLabel: d.semanticLabel ?? d.label,
         excludeSemantics: true,
         builder: (context, states, _) =>
             face(context, d, states, i == selectedIndex),
@@ -597,7 +609,8 @@ class CarbonNavigationBar extends StatelessWidget {
 
 /// A tablet's navigation: the places down a rail at the screen's start, a
 /// hairline at its end, an [action] key over them; the current place
-/// carries a 2 px rule along its top.
+/// lies on the selected wash with a 3 px rule at its start, as in Carbon's side
+/// navigation.
 ///
 /// ```dart
 /// CarbonNavigationRail(destinations: places, selectedIndex: at, onDestinationSelected: go)
@@ -685,7 +698,16 @@ class CarbonNavigationRail extends StatelessWidget {
           selectedIndex,
           onDestinationSelected,
           (context, d, states, current) =>
-              _stackedPlace(context, d, states, current, itemHeight, layers),
+              _stackedPlace(
+                context,
+                d,
+                states,
+                current,
+                itemHeight,
+                layers,
+                null,
+                true,
+              ),
           carbonCursor(layers),
         );
     // Carbon's side nav: on the background.
@@ -710,7 +732,7 @@ class CarbonNavigationRail extends StatelessWidget {
                 ],
                 for (final (i, k) in items.indexed) ...[
                   if (i > 0) const SizedBox(height: CarbonSpacing.spacing02),
-                  SizedBox(width: wide - 12, child: k),
+                  SizedBox(width: wide, child: k),
                 ],
               ],
             ),
@@ -1098,7 +1120,7 @@ class CarbonScaffold extends StatelessWidget {
           ),
         ),
         RawNavigationMode.rail || RawNavigationMode.top => SizedBox(
-          width: rail - 12,
+          width: rail,
           child: _stackedPlace(
             context,
             d,
@@ -1106,6 +1128,8 @@ class CarbonScaffold extends StatelessWidget {
             current,
             CarbonNavigationRail.itemHeight,
             layers,
+            null,
+            true,
           ),
         ),
         RawNavigationMode.sidebar => _rowPlace(
@@ -1156,7 +1180,10 @@ class CarbonScaffold extends StatelessWidget {
         CarbonMotion.of(context).panelSpring;
     final destinations = [
       for (final d in this.destinations)
-        RawNavigationDestination(label: d.label, icon: carbonIconSlot(d.icon)),
+        RawNavigationDestination(
+          label: d.semanticLabel ?? d.label,
+          icon: carbonIconSlot(d.icon),
+        ),
     ];
     final branches = this.branches;
     if (branches != null) {

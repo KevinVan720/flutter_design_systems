@@ -479,6 +479,8 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
             );
     final placeholder = widget.enabled ? c.textPlaceholder : c.textDisabled;
     final oneLine = widget.maxLines == 1;
+    // The lines an empty field shows: a hint of more would run out of its box.
+    final shown = widget.minLines ?? widget.maxLines ?? 1;
     final height = carbonGrownHeight(
       context,
       layered.minimumSize?.height ?? theme.fieldHeight,
@@ -527,20 +529,16 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
               : widget.hint != null
               ? carbonText(
                   widget.hint!,
-                  maxLines: oneLine ? 1 : widget.maxLines,
-                  overflow: widget.maxLines == null
-                      ? null
-                      : TextOverflow.ellipsis,
+                  maxLines: shown,
+                  overflow: TextOverflow.ellipsis,
                   style: words.copyWith(color: placeholder),
                 )
               : widget.hintText == null
               ? null
               : Text(
                   widget.hintText!,
-                  maxLines: oneLine ? 1 : widget.maxLines,
-                  overflow: widget.maxLines == null
-                      ? null
-                      : TextOverflow.ellipsis,
+                  maxLines: shown,
+                  overflow: TextOverflow.ellipsis,
                   style: words.copyWith(color: placeholder),
                 ),
           child: field.editableText,
@@ -655,7 +653,20 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
                                         ? c.iconPrimary
                                         : c.iconDisabled),
                               ),
-                              child: widget.trailing!,
+                              // In a field of several lines it stands on the
+                              // first, in the middle of an empty field.
+                              child: oneLine
+                                  ? widget.trailing!
+                                  : ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        minHeight: height,
+                                      ),
+                                      child: Center(
+                                        widthFactor: 1,
+                                        heightFactor: 1,
+                                        child: widget.trailing,
+                                      ),
+                                    ),
                             ),
                           ),
                         ),

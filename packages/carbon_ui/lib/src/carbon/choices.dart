@@ -1671,6 +1671,22 @@ class CarbonTabBar<T> extends StatefulWidget {
   State<CarbonTabBar<T>> createState() => _CarbonTabBarState<T>();
 }
 
+// How wide [name] is in [style], at the reader's text size.
+double _tabWidth(BuildContext context, String name, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: name,
+      style: DefaultTextStyle.of(context).style.merge(style),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
+
 class _CarbonTabBarState<T> extends State<CarbonTabBar<T>>
     with TickerProviderStateMixin {
   late RawTabController _controller = _make();
@@ -1809,20 +1825,36 @@ class _CarbonTabBarState<T> extends State<CarbonTabBar<T>>
                           const SizedBox(width: CarbonSpacing.spacing03),
                         ],
                         Flexible(
-                          child: Text(
-                            s.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textDirection: carbonTextDirection(
-                              s.label,
-                              Directionality.of(context),
+                          child: ConstrainedBox(
+                            // As wide as it is chosen, so that choosing one
+                            // moves none of the others.
+                            constraints: BoxConstraints(
+                              minWidth: _tabWidth(
+                                context,
+                                s.label,
+                                theme.textTheme.headingCompact01.merge(
+                                  RawStyleOf(
+                                    [widget.style, theme.tabStyle],
+                                    {...details.states, WidgetState.selected},
+                                  ).textStyle,
+                                ),
+                              ),
                             ),
-                            style:
-                                (on
-                                        ? theme.textTheme.headingCompact01
-                                        : theme.textTheme.bodyCompact01)
-                                    .merge(layered.textStyle)
-                                    .copyWith(color: words),
+                            child: Text(
+                              s.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textDirection: carbonTextDirection(
+                                s.label,
+                                Directionality.of(context),
+                              ),
+                              style:
+                                  (on
+                                          ? theme.textTheme.headingCompact01
+                                          : theme.textTheme.bodyCompact01)
+                                      .merge(layered.textStyle)
+                                      .copyWith(color: words),
+                            ),
                           ),
                         ),
                         ..._segmentBadge(s),
