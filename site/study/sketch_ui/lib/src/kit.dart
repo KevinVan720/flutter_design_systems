@@ -632,7 +632,16 @@ class _SketchKit extends StudioKit {
     emptySelectionAllowed: clears,
     segments: [
       for (final (value, name) in options)
-        SketchSegment(value: value, label: name),
+        SketchSegment(
+          value: value,
+          label: name,
+          // The tick of the chosen one takes its sign's place: nothing moves.
+          icon: switch (value) {
+            Arrangement.board => const SketchIcon(LucideIcons.columns3),
+            Arrangement.list => const SketchIcon(LucideIcons.list),
+            _ => null,
+          },
+        ),
     ],
     selected: {?value},
     onSelectionChanged: (chosen) => onChanged(chosen.firstOrNull),
@@ -895,11 +904,10 @@ class _SketchKit extends StudioKit {
     final t = context.sketchTheme;
     return SketchTheme(
       data: t.copyWith(
-        metrics: t.metrics.copyWith(
-          fieldHeight: t.metrics.buttonHeight,
-          // Of the three the switch alone keeps its height at every density.
-          segmentedHeight: t.controlHeight,
+        textFieldStyle: (t.textFieldStyle ?? const SketchStyle()).copyWith(
+          minimumSize: WidgetStatePropertyAll(Size(0, t.controlHeight)),
         ),
+        metrics: t.metrics.copyWith(segmentedHeight: t.controlHeight),
       ),
       child: child,
     );
@@ -930,6 +938,7 @@ class _SketchKit extends StudioKit {
   }) => SketchPopover(
     semanticLabel: label,
     width: 420,
+    alignEnd: true,
     builder: (context, toggle, open) =>
         this.button(context, button, toggle, sign: this.sign(sign)),
     content: (context, close) =>
@@ -951,7 +960,7 @@ class _SketchKit extends StudioKit {
 
   @override
   EdgeInsets talkPadding(BuildContext context, {required bool beside}) =>
-      margins(context).copyWith(top: SketchSpacing.regular, bottom: 20);
+      _Sides.of(context).copyWith(top: SketchSpacing.regular, bottom: 20);
 
   @override
   Widget formOverField(
@@ -959,9 +968,15 @@ class _SketchKit extends StudioKit {
     required Widget form,
     required Widget field,
   }) => _TalkFrame(
-    talk: SingleChildScrollView(
-      padding: margins(context).copyWith(top: 20, bottom: 20),
-      child: form,
+    talk: Builder(
+      builder: (context) => ClipRect(
+        clipper: const _PastEdges(),
+        child: SingleChildScrollView(
+          clipBehavior: Clip.none,
+          padding: _Sides.of(context).copyWith(bottom: 20),
+          child: form,
+        ),
+      ),
     ),
     field: field,
   );

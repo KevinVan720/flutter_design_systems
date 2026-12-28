@@ -235,6 +235,8 @@ class _Page extends StatelessWidget {
           : 1440 - _Contents.widthOf(context) - _Binding.width;
       final spare = math.max(0.0, ((box.maxWidth - most) / 2).floorToDouble());
       final sides = inset + EdgeInsets.symmetric(horizontal: spare);
+      // The same for each view of a page: what stands over them keeps its place.
+      final bodyTop = phone ? 14.0 : 20.0;
       // Enlarged, what can be done stands under the name.
       final under =
           acts.isNotEmpty &&
@@ -333,20 +335,15 @@ class _Page extends StatelessWidget {
               child: scroll
                   ? SingleChildScrollView(
                       child: StintRoom(
-                        padding: sides.copyWith(
-                          top: phone ? 14 : SketchSpacing.large,
-                        ),
+                        padding: sides.copyWith(top: bodyTop),
                         child: body,
                       ),
                     )
                   : bleeds
-                  ? body
+                  ? _Sides(sides, child: body)
                   : Padding(
-                      padding: sides.copyWith(
-                        top: SketchSpacing.medium,
-                        bottom: 0,
-                      ),
-                      child: body,
+                      padding: sides.copyWith(top: bodyTop, bottom: 0),
+                      child: _Sides(EdgeInsets.zero, child: body),
                     ),
             ),
           ),
@@ -389,6 +386,32 @@ class _Page extends StatelessWidget {
       );
     },
   );
+}
+
+/// What a page leaves free beside its body, for a talk that scrolls over all of it.
+class _Sides extends InheritedWidget {
+  const _Sides(this.sides, {required super.child});
+
+  final EdgeInsets sides;
+
+  static EdgeInsets of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Sides>()?.sides ??
+      _Page.marginsOf(context);
+
+  @override
+  bool updateShouldNotify(_Sides old) => sides != old.sides;
+}
+
+/// Cuts what scrolls at its head and foot only: a line drawn by hand runs a
+/// little past the page's edges.
+class _PastEdges extends CustomClipper<Rect> {
+  const _PastEdges();
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(-8, 0, size.width + 8, size.height);
+
+  @override
+  bool shouldReclip(_PastEdges old) => false;
 }
 
 /// A [page], and what it is about in its margin, past a line drawn down the
