@@ -80,7 +80,12 @@ void testNamedDateRanges({
   assert(calendar != null || field != null, 'Nothing to test.');
   final opens = calendar == null;
   String text(String name) => shown?.call(name) ?? name;
-  Finder named(String name) => find.text(text(name)).last;
+  // Lettered in capitals or not.
+  Finder named(String name) => find
+      .textContaining(
+        RegExp('^${RegExp.escape(text(name))}\$', caseSensitive: false),
+      )
+      .last;
   final phones = const TargetPlatformVariant({
     TargetPlatform.android,
     TargetPlatform.iOS,
