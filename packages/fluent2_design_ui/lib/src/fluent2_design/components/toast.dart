@@ -76,9 +76,9 @@ _Overlaid? _up;
 /// [Fluent2Toaster] it queues there, after any already showing; with no
 /// toaster it stands alone: a new one replaces the one still up, 16 over the
 /// tab bar on a phone, from gutter to gutter, and at the window's bottom end on
-/// the desktop, as wide as its words and its action need, at most 292. It stays
-/// for [duration] (four seconds, ten with its one inline action) and a tap on
-/// the action takes it down.
+/// a tablet and the desktop, as wide as its words and its action need, at most
+/// 292. It stays for [duration] (four seconds, ten with its one inline action)
+/// and a tap on the action takes it down.
 ///
 /// ```dart
 /// showFluent2Toast(context, 'File moved to Archive', actionLabel: 'Undo', onAction: undo)
@@ -109,7 +109,7 @@ Fluent2Raised showFluent2Toast(
     );
   }
   final moves = Fluent2Motion.on(context);
-  final wide = Fluent2Layout.isWide(context);
+  final wide = Fluent2Layout.isWide(context), spans = _spans(context);
   final overlay = Fluent2Host.navigatorOf(context).overlay!;
   final double bottom;
   if (wide) {
@@ -148,7 +148,7 @@ Fluent2Raised showFluent2Toast(
             },
     ),
   );
-  if (wide) {
+  if (!spans) {
     // As wide as its words and its action need, as under a toaster.
     card = IntrinsicWidth(
       child: ConstrainedBox(
@@ -169,8 +169,10 @@ Fluent2Raised showFluent2Toast(
       },
       child: PositionedDirectional(
         bottom: bottom,
-        start: wide ? null : Fluent2ChromeMetrics.gutter,
-        end: wide ? Fluent2ChromeMetrics.toastGap : Fluent2ChromeMetrics.gutter,
+        start: spans ? Fluent2ChromeMetrics.gutter : null,
+        end: spans
+            ? Fluent2ChromeMetrics.gutter
+            : Fluent2ChromeMetrics.toastGap,
         child: themes.wrap(
           IgnorePointer(
             ignoring: actionLabel == null,
@@ -203,6 +205,10 @@ Fluent2Raised showFluent2Toast(
   overlay.insert(entry);
   return handle;
 }
+
+// Whether a toast runs across the window: on a phone.
+bool _spans(BuildContext context) =>
+    MediaQuery.sizeOf(context).width < Fluent2Layout.medium;
 
 /// A standalone toast in its overlay: [onGone] once it leaves the tree.
 class _Standing extends StatefulWidget {
@@ -247,17 +253,17 @@ class Fluent2Toaster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wide = Fluent2Layout.isWide(context);
+    final spans = _spans(context);
     return RawToaster(
       maxVisible: maxVisible,
       regionLabel: Fluent2Localizations.of(context).notifications,
-      alignment: wide
-          ? AlignmentDirectional.bottomEnd
-          : AlignmentDirectional.bottomCenter,
+      alignment: spans
+          ? AlignmentDirectional.bottomCenter
+          : AlignmentDirectional.bottomEnd,
       // Across a phone, from gutter to gutter, as Fluent 2 has it there.
-      constraints: wide
-          ? const BoxConstraints(maxWidth: Fluent2ChromeMetrics.toastWidth)
-          : const BoxConstraints.tightFor(width: 560),
+      constraints: spans
+          ? const BoxConstraints.tightFor(width: 560)
+          : const BoxConstraints(maxWidth: Fluent2ChromeMetrics.toastWidth),
       toastBuilder: (context, v) => AnimatedBuilder(
         animation: v.animation,
         builder: (context, toast) {

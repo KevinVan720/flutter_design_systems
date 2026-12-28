@@ -7,6 +7,8 @@ void main() => checkPages(
       StintFluent2Design(launch: launch, repository: repository),
   loadFonts: loadStintFluent2Fonts,
   sizesUnless: const {
+    'between "The new names stay" and "Undo"':
+        "on a phone Fluent's toast runs from gutter to gutter",
     'beside the middle of the page':
         "on a desktop Fluent's toasts stand at the window's bottom end",
     'beside "Projects" of 20': "a page's views stand in the line of its name",

@@ -163,7 +163,11 @@ void main() {
     });
   }
 
-  for (final (width, most) in [(390.0, 358.0), (1200.0, 292.0)]) {
+  for (final (width, most) in [
+    (390.0, 358.0),
+    (834.0, 292.0),
+    (1200.0, 292.0),
+  ]) {
     for (final toaster in [false, true]) {
       final phone = width < 600;
       testWidgets(

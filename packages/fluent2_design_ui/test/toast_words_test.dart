@@ -1,4 +1,4 @@
-// On a computer a toast is as wide as its words and its action need, and on a
+// On a tablet and a computer a toast is as wide as its words and its action need, and on a
 // phone it spans the page, also where no toaster holds it.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +17,11 @@ void main() {
     oneWidth: (window) => window < 600,
   );
 
-  for (final (window, most) in const [(402.0, 370.0), (1200.0, 292.0)]) {
+  for (final (window, most) in const [
+    (402.0, 370.0),
+    (834.0, 292.0),
+    (1200.0, 292.0),
+  ]) {
     testWidgets('a toast without a toaster is as wide as under one, in a '
         'window ${window.round()} wide', (tester) async {
       tester.view

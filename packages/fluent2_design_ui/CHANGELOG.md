@@ -25,8 +25,8 @@
 - A long `Fluent2TextArea` hint in large text ends in an ellipsis inside its box. It ran on below.
 - A `Fluent2Tour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
-- On a computer a toast is as wide as its words and its action need, at most 292. A short one was as wide as a long one,
-  with a hole before its action.
+- On a tablet and a computer a toast is as wide as its words and its action need, at most 292, at the window's bottom
+  end. A short one was as wide as a long one, with a hole before its action, and on a tablet one ran across the window.
 
 ## 5.6.0
 
