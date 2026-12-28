@@ -1,8 +1,11 @@
+import 'dart:async';
+import 'dart:ui' show clampDouble;
+
 import 'package:flutter/widgets.dart';
 
 import 'closes_with_escape.dart';
 import 'models.dart' show Place;
-import 'studio/studio.dart' show StudioScope;
+import 'studio/studio.dart' show StudioHost, StudioScope;
 
 /// The page in the app's body, and how the next one takes its place.
 ///
@@ -15,6 +18,37 @@ class PageTurn extends StatefulWidget {
 
   /// The page.
   final Widget child;
+
+  /// Brings the page under [app] to its top: its lists where it has several, and
+  /// at once with reduced motion.
+  static void toTop(BuildContext app) {
+    final still = MediaQuery.disableAnimationsOf(app);
+    void scroll(Element element) {
+      final widget = element.widget;
+      // What is opened beside a list stays, and so do the words in a field.
+      if (widget is PlaceOfPage && widget.opened || widget is EditableText) {
+        return;
+      }
+      if (element case StatefulElement(state: ScrollableState(:final position))
+          when position.axis == Axis.vertical) {
+        if (position.pixels <= 0) return;
+        if (still) return position.jumpTo(0);
+        unawaited(
+          position.animateTo(
+            0,
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeOutCubic,
+          ),
+        );
+        return;
+      }
+      element.visitChildren(scroll);
+    }
+
+    void find(Element element) =>
+        element.visitChildren(element.widget is PageTurn ? scroll : find);
+    app.visitChildElements(find);
+  }
 
   static _PageTurnState? _of(BuildContext context) =>
       context.findAncestorStateOfType<_PageTurnState>();
@@ -118,9 +152,11 @@ class _PageTurnState extends State<PageTurn> {
   Widget build(BuildContext context) => _kept(_page);
 }
 
-// The place the app is at; null outside the studio.
+// The place the app is at, and the app; null outside the studio.
 Place? _placeIn(BuildContext context) =>
     context.getInheritedWidgetOfExactType<StudioScope>()?.notifier!.c.place;
+StudioHost? _studioOf(BuildContext context) =>
+    context.getInheritedWidgetOfExactType<StudioScope>()?.host.currentState;
 
 class _Kept extends StatefulWidget {
   const _Kept({super.key, required this.page});
@@ -141,7 +177,28 @@ class _KeptState extends State<_Kept> {
     if (_place == null || Widget.canUpdate(next, widget.page)) {
       _place = _placeIn(context);
     }
-    return PlaceOfPage(_place, child: widget.page);
+    return PlaceOfPage(
+      _place,
+      storage: PageStorage.maybeOf(context),
+      child: NotificationListener<ScrollUpdateNotification>(
+        onNotification: _keep,
+        child: widget.page,
+      ),
+    );
+  }
+
+  // A list tells the storage where it stands once it is at rest. One may go
+  // elsewhere while it still moves.
+  bool _keep(ScrollUpdateNotification moved) {
+    final at = moved.metrics, list = moved.context;
+    if (list == null || at is PageMetrics) return false;
+    final down = clampDouble(at.pixels, at.minScrollExtent, at.maxScrollExtent);
+    PageStorage.maybeOf(list)?.writeState(list, down);
+    if (_place case final place?
+        when at.axis == Axis.vertical && moved.depth <= 1) {
+      _studioOf(context)?.leftAt[place] = down;
+    }
+    return false;
   }
 }
 
@@ -149,17 +206,57 @@ class _KeptState extends State<_Kept> {
 /// own, where the app is at the next one.
 class PlaceOfPage extends InheritedWidget {
   /// [child] belongs to [place].
-  const PlaceOfPage(this.place, {super.key, required super.child});
+  const PlaceOfPage(
+    this.place, {
+    super.key,
+    this.storage,
+    this.opened = false,
+    required super.child,
+  });
 
   /// The place; null outside the studio.
   final Place? place;
 
+  /// Where the places keep how far they are scrolled.
+  final PageStorageBucket? storage;
+
+  /// Whether the page is one that was opened in the place, such as a task, and
+  /// not the place itself.
+  final bool opened;
+
+  static PlaceOfPage? _around(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PlaceOfPage>();
+
   /// The place of the page round [context], or null where there is none.
-  static Place? of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<PlaceOfPage>()?.place;
+  static Place? of(BuildContext context) => _around(context)?.place;
+
+  /// The place whose own page is round [context]; null in one opened there.
+  static Place? ownOf(BuildContext context) => switch (_around(context)) {
+    PlaceOfPage(:final place, opened: false) => place,
+    _ => null,
+  };
+
+  /// The [storage] of the place whose own page is round [context].
+  static PageStorageBucket? storageOf(BuildContext context) =>
+      ownOf(context) == null ? null : _around(context)?.storage;
 
   @override
-  bool updateShouldNotify(PlaceOfPage old) => place != old.place;
+  bool updateShouldNotify(PlaceOfPage old) =>
+      place != old.place || storage != old.storage || opened != old.opened;
+}
+
+/// A page that was opened in a place, over its list or beside it. It begins at its
+/// top, and has no part in how far the place is scrolled.
+class OpenedPage extends StatelessWidget {
+  /// [child] is the page.
+  const OpenedPage({super.key, required this.child});
+
+  /// The page.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      PlaceOfPage(PlaceOfPage.of(context), opened: true, child: child);
 }
 
 /// Builds with the ID of what is open in a place, again with every change of
@@ -338,7 +435,7 @@ class _OpensOverState extends State<OpensOver> {
           close: () => _navigator.currentState?.maybePop(),
           child: KeyedSubtree(
             key: ValueKey(_id),
-            child: widget.page(context, _id!),
+            child: OpenedPage(child: widget.page(context, _id!)),
           ),
         ),
       ),
@@ -374,34 +471,43 @@ class _OpensOverState extends State<OpensOver> {
   }
 
   @override
-  Widget build(BuildContext context) => NavigatorPopHandler<void>(
-    onPopWithResult: (_) => _navigator.currentState?.maybePop(),
-    // The routes keep nodes of their own, as the app's navigator's do. Under a
-    // container that merges, a route's node comes only when a list opens over it,
-    // and on the web the field's input moves into it and loses the focus the tap
-    // just gave it.
-    child: Semantics(
-      explicitChildNodes: true,
-      child: Navigator(
-        key: _navigator,
-        onGenerateInitialRoutes: (_, _) => [
-          PageRouteBuilder<void>(
-            transitionDuration: Duration.zero,
-            reverseTransitionDuration: Duration.zero,
-            pageBuilder: (_, _, _) => ListenableBuilder(
-              listenable: _changes,
-              builder: (context, _) => switch (_under) {
-                final page? when widget.opened != null || _turn!._goesBack =>
-                  page,
-                _ => widget.list(context),
-              },
+  Widget build(BuildContext context) {
+    final places = PageStorage.of(context);
+    return NavigatorPopHandler<void>(
+      onPopWithResult: (_) => _navigator.currentState?.maybePop(),
+      // The routes keep nodes of their own, as the app's navigator's do. Under a
+      // container that merges, a route's node comes only when a list opens over it,
+      // and on the web the field's input moves into it and loses the focus the tap
+      // just gave it.
+      child: Semantics(
+        explicitChildNodes: true,
+        child: Navigator(
+          key: _navigator,
+          onGenerateInitialRoutes: (_, _) => [
+            PageRouteBuilder<void>(
+              transitionDuration: Duration.zero,
+              reverseTransitionDuration: Duration.zero,
+              // A route has a storage of its own, which goes with this navigator.
+              // The list is kept with the other places.
+              pageBuilder: (_, _, _) => PageStorage(
+                bucket: places,
+                child: ListenableBuilder(
+                  listenable: _changes,
+                  builder: (context, _) => switch (_under) {
+                    final page?
+                        when widget.opened != null || _turn!._goesBack =>
+                      page,
+                    _ => widget.list(context),
+                  },
+                ),
+              ),
             ),
-          ),
-          if (_id != null && _under == null) _open(),
-        ],
+            if (_id != null && _under == null) _open(),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _Changes extends ChangeNotifier {

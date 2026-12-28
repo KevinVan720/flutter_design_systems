@@ -140,16 +140,20 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         final open = c.openedProject ?? c.projects.first.id;
         return _halves(
           overview(open: open),
-          RoomPage(open, key: ValueKey(open)),
+          OpenedPage(child: RoomPage(open, key: ValueKey(open))),
         );
       default:
         if (!halves) return chatsPlace(this);
         final open = c.openedChat ?? crew.chats.firstOrNull?.id;
-        return _halves(_OpenRow(open, child: const ChatList()), switch (crew
-            .chatOf(open ?? 'new')) {
-          final talk? => ChatPage(talk, key: ValueKey(talk.id)),
-          null => const NewChat(),
-        });
+        return _halves(
+          _OpenRow(open, child: const ChatList()),
+          OpenedPage(
+            child: switch (crew.chatOf(open ?? 'new')) {
+              final talk? => ChatPage(talk, key: ValueKey(talk.id)),
+              null => const NewChat(),
+            },
+          ),
+        );
     }
   }
 

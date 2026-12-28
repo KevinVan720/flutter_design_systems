@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawMentionsController;
 
 import '../../stint_core.dart';
-import '../page_turn.dart' show PlaceOfPage;
+import '../page_turn.dart' show PageTurn, PlaceOfPage;
 import 'entry.dart';
 import 'faces.dart';
 import 'kit.dart';
@@ -83,8 +83,9 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
   RawMentionsController wordsFor(String id) =>
       _begun[id] ??= RawMentionsController();
 
-  /// The stage Tasks shows on a phone.
+  /// The stage Tasks shows on a phone, and whether it shows all that is done.
   Stage stage = Stage.todo;
+  bool allDone = false;
 
   /// The questions Today shows; a look may let Maya put one off.
   List<Need> get needs => crew.needs;
@@ -177,8 +178,24 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
     }
   }
 
-  Future<void> go(Place place) async {
-    if (await mayLeave() && mounted) c.navigate(place);
+  /// How far down each place's page was scrolled last.
+  final leftAt = <Place, double>{};
+
+  /// How often each place was begun anew: it doesn't stand where it was left then.
+  final begun = <Place, int>{};
+
+  /// Goes to [place], which stands where it was left, or [anew] at its top. Where
+  /// one is there already, it goes to its top.
+  Future<void> go(Place place, {bool anew = false}) async {
+    if (place == c.place && (!opened || place == Place.settings)) {
+      return PageTurn.toTop(context);
+    }
+    if (!await mayLeave() || !mounted) return;
+    if (anew) {
+      begun.update(place, (times) => times + 1, ifAbsent: () => 1);
+      leftAt.remove(place);
+    }
+    c.navigate(place);
   }
 
   Future<void> open(Task task, {String? from}) async {
@@ -462,7 +479,8 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
   }
 
   Future<void> takeTour() async {
-    await go(Place.today);
+    // It begins with what stands at the top.
+    await go(Place.today, anew: true);
     if (mounted && c.place == Place.today) c.startTour();
   }
 }

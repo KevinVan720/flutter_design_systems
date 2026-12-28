@@ -1,0 +1,168 @@
+import 'package:flutter/widgets.dart';
+
+import 'models.dart' show Place;
+import 'page_turn.dart' show PlaceOfPage;
+import 'studio/studio.dart' show StudioContext;
+
+/// The key of the scroll view that a place's page is read in. With it the place
+/// stands where it was left as one comes back to it. What lies in the scroll view
+/// goes into an [InsidePage].
+extension KeptPlace on BuildContext {
+  /// Null in a page that was opened in a place: that one begins at its top.
+  Key? get scrollKey => _keyOf(#page);
+
+  Key? _keyOf(Object list) => switch (PlaceOfPage.ownOf(this)) {
+    final place? when Place.tabs.contains(place) => PageStorageKey((
+      place,
+      list,
+      host.begun[place],
+    )),
+    _ => null,
+  };
+
+  /// How far down the place's page was left; 0 for a page that begins at its top.
+  double get leftAt => host.leftAt[PlaceOfPage.ownOf(this)] ?? 0;
+}
+
+/// A page and its bar, which looks another way once the page has gone under it. The
+/// page of a place that was left so has done that from its first frame.
+class UnderBar extends StatefulWidget {
+  /// [builder] is told whether the page is under its bar.
+  const UnderBar({super.key, required this.builder});
+
+  /// Builds both.
+  final Widget Function(BuildContext context, bool under) builder;
+
+  @override
+  State<UnderBar> createState() => _UnderBarState();
+}
+
+class _UnderBarState extends State<UnderBar> {
+  late bool _under = context.leftAt > 0;
+
+  // What is turned to the side, such as the stages of Tasks, has lists of its own.
+  bool _scrolled(ScrollMetrics list, int depth) {
+    if (list.axis == Axis.vertical && depth <= 1) {
+      final under = list.extentBefore > 0;
+      if (under != _under) setState(() => _under = under);
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (at) => _scrolled(at.metrics, at.depth),
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (at) => _scrolled(at.metrics, at.depth),
+          child: widget.builder(context, _under),
+        ),
+      );
+}
+
+/// One of several lists on a place's page, each of which stands where it was left:
+/// the stages of Tasks, the halves of a wide page.
+class KeptList extends StatelessWidget {
+  /// [child] scrolls, and is the page's only list of that [name].
+  KeptList(this.name, {required this.child}) : super(key: ValueKey(name));
+
+  /// What tells it from the others.
+  final Object name;
+
+  /// The list.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final list = KeyedSubtree(key: context._keyOf(name), child: child);
+    final storage = PlaceOfPage.storageOf(context);
+    return storage == null ? list : PageStorage(bucket: storage, child: list);
+  }
+}
+
+/// What lies in the scroll view of a place's page.
+///
+/// That scroll view has a [PageStorageKey], and Flutter gives every scroll view in
+/// it the same place in the [PageStorage]: a row of chips pulled sideways would
+/// say how far the page is scrolled. In here they have a storage of their own.
+class InsidePage extends StatefulWidget {
+  /// [child] is what the page scrolls.
+  const InsidePage({super.key, required this.child});
+
+  /// What the page scrolls.
+  final Widget child;
+
+  @override
+  State<InsidePage> createState() => _InsidePageState();
+}
+
+class _InsidePageState extends State<InsidePage> {
+  final _storage = PageStorageBucket();
+
+  @override
+  Widget build(BuildContext context) => PlaceOfPage.ownOf(context) == null
+      ? widget.child
+      : PageStorage(bucket: _storage, child: widget.child);
+}
+
+/// Round a page of slivers ([CustomScrollView]) that stands where it was left. When
+/// it got shorter meanwhile it stands at its end from the first frame, where
+/// Flutter would pull it back to there. A [SingleChildScrollView] does so itself.
+class StandsAtItsEnd extends StatefulWidget {
+  /// [child] scrolls by the [PrimaryScrollController].
+  const StandsAtItsEnd({super.key, required this.child});
+
+  /// The page.
+  final Widget child;
+
+  @override
+  State<StandsAtItsEnd> createState() => _StandsAtItsEndState();
+}
+
+class _StandsAtItsEndState extends State<StandsAtItsEnd> {
+  final _scroll = _EndController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => PrimaryScrollController(
+    controller: _scroll,
+    automaticallyInheritForPlatforms: TargetPlatform.values.toSet(),
+    child: widget.child,
+  );
+}
+
+class _EndController extends ScrollController {
+  @override
+  ScrollPosition createScrollPosition(
+    ScrollPhysics physics,
+    ScrollContext context,
+    ScrollPosition? oldPosition,
+  ) => _EndPosition(
+    physics: physics,
+    context: context,
+    oldPosition: oldPosition,
+  );
+}
+
+class _EndPosition extends ScrollPositionWithSingleContext {
+  _EndPosition({
+    required super.physics,
+    required super.context,
+    super.oldPosition,
+  });
+
+  @override
+  bool applyContentDimensions(double minScrollExtent, double maxScrollExtent) {
+    // It is laid out for the first time, at the place that was kept.
+    if (!haveDimensions && pixels > maxScrollExtent) {
+      correctPixels(maxScrollExtent);
+      return false;
+    }
+    return super.applyContentDimensions(minScrollExtent, maxScrollExtent);
+  }
+}

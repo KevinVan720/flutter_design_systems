@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../stint_core.dart';
+import '../kept_place.dart';
 import 'kit.dart';
 import 'studio.dart';
 import 'tasks.dart';
@@ -20,7 +21,10 @@ class Stages extends StatefulWidget {
 
 class _StagesState extends State<Stages> {
   late final host = context.host;
-  late final pages = PageController(initialPage: host.stage.index);
+  late final pages = PageController(
+    initialPage: host.stage.index,
+    keepPage: false,
+  );
 
   /// The task in the air, the stage it is over, and how far it has gone.
   Task? lifted;
@@ -107,10 +111,9 @@ class _StagesState extends State<Stages> {
                         setState(() => host.stage = Stage.values[i]),
                     children: [
                       for (final stage in Stage.values)
-                        _StagePage(
+                        KeptList(
                           stage,
-                          key: PageStorageKey(stage),
-                          rowOf: _liftable,
+                          child: _StagePage(stage, rowOf: _liftable),
                         ),
                     ],
                   ),
@@ -193,7 +196,7 @@ class _StagesState extends State<Stages> {
 
 /// One stage's tasks, the ones due first at the top.
 class _StagePage extends StatefulWidget {
-  const _StagePage(this.stage, {super.key, required this.rowOf});
+  const _StagePage(this.stage, {required this.rowOf});
 
   final Stage stage;
   final Widget Function(Task task) rowOf;
@@ -205,7 +208,24 @@ class _StagePage extends StatefulWidget {
 class _StagePageState extends State<_StagePage> {
   /// What is done goes back a long way: the latest come first.
   static const _latest = 12;
-  bool all = false;
+
+  // Where it was left. In a [NestedScrollView] Flutter doesn't put it back there,
+  // as the head over it isn't laid out yet.
+  double? _left;
+
+  @override
+  void initState() {
+    super.initState();
+    _left = PageStorage.maybeOf(context)?.readState(context) as double?;
+  }
+
+  void _goBack(BuildContext context) {
+    final left = _left, list = Scrollable.of(context).position;
+    _left = null;
+    if (left == null || list.pixels == left) return;
+    list.correctBy(left - list.pixels);
+    PageStorage.maybeOf(context)?.writeState(context, left);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -213,7 +233,8 @@ class _StagePageState extends State<_StagePage> {
     final crew = context.crew, c = crew.c, w = c.words;
     final tasks = crew.inStage(widget.stage);
     final done = widget.stage == Stage.done;
-    final shown = done && !all ? tasks.take(_latest).toList() : tasks;
+    final all = !done || host.allDone;
+    final shown = all ? tasks : tasks.take(_latest).toList();
     final groups = <Due?, List<Task>>{
       if (done)
         null: shown
@@ -226,52 +247,62 @@ class _StagePageState extends State<_StagePage> {
     }..removeWhere((_, tasks) => tasks.isEmpty);
     final narrowed = c.filters.narrows;
     Widget told(Widget list) => done ? kit.settled(list) : list;
-    return ListView(
+    // Not a [ListView]: where the list got shorter meanwhile, this one stands at its
+    // end from the first frame.
+    return SingleChildScrollView(
       padding: kit
           .margins(context)
           .copyWith(
             top: kit.apart(16),
             bottom: kit.down(24) + MediaQuery.paddingOf(context).bottom,
           ),
-      children: [
-        if (tasks.isEmpty)
-          kit.empty(
-            context,
-            title: narrowed ? w.noMatches : w.nothingHere,
-            body: narrowed
-                ? w.searchHelp
-                : switch (widget.stage) {
-                    Stage.needsYou => w.noAgentWaits,
-                    _ => w.holdToMove,
-                  },
-            act: narrowed ? w.reset : null,
-            onAct: narrowed ? host.resetFilters : null,
-          ),
-        for (final (i, MapEntry(key: due, value: tasks))
-            in groups.entries.indexed)
-          Padding(
-            padding: EdgeInsets.only(top: i == 0 ? 0 : kit.apart(14)),
-            child: told(
-              kit.list(
-                context,
-                title: due?.name(w),
-                aside: due == null ? null : w.number(tasks.length),
-                rows: [for (final task in tasks) widget.rowOf(task)],
-              ),
-            ),
-          ),
-        if (shown.length < tasks.length)
-          Padding(
-            padding: EdgeInsets.only(top: kit.between(14)),
-            child: Center(
-              child: kit.button(
-                context,
-                w.showAll(tasks.length),
-                () => setState(() => all = true),
-              ),
-            ),
-          ),
-      ],
+      child: LayoutBuilder(
+        builder: (context, _) {
+          _goBack(context);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (tasks.isEmpty)
+                kit.empty(
+                  context,
+                  title: narrowed ? w.noMatches : w.nothingHere,
+                  body: narrowed
+                      ? w.searchHelp
+                      : switch (widget.stage) {
+                          Stage.needsYou => w.noAgentWaits,
+                          _ => w.holdToMove,
+                        },
+                  act: narrowed ? w.reset : null,
+                  onAct: narrowed ? host.resetFilters : null,
+                ),
+              for (final (i, MapEntry(key: due, value: tasks))
+                  in groups.entries.indexed)
+                Padding(
+                  padding: EdgeInsets.only(top: i == 0 ? 0 : kit.apart(14)),
+                  child: told(
+                    kit.list(
+                      context,
+                      title: due?.name(w),
+                      aside: due == null ? null : w.number(tasks.length),
+                      rows: [for (final task in tasks) widget.rowOf(task)],
+                    ),
+                  ),
+                ),
+              if (shown.length < tasks.length)
+                Padding(
+                  padding: EdgeInsets.only(top: kit.between(14)),
+                  child: Center(
+                    child: kit.button(
+                      context,
+                      w.showAll(tasks.length),
+                      () => setState(() => host.allDone = true),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

@@ -113,14 +113,17 @@ class _Page extends StatelessWidget {
       null => null,
     };
     if (scroll && mark == null) {
-      return OnePage(
-        glow: glow,
-        appBar: sliver,
-        foot: footer,
-        slivers: [
-          if (views != null) SliverToBoxAdapter(child: views),
-          SliverToBoxAdapter(child: body),
-        ],
+      return StandsAtItsEnd(
+        child: OnePage(
+          key: context.scrollKey,
+          glow: glow,
+          appBar: sliver,
+          foot: footer,
+          slivers: [
+            if (views != null) SliverToBoxAdapter(child: views),
+            SliverToBoxAdapter(child: InsidePage(child: body)),
+          ],
+        ),
       );
     }
     final fixed = LayoutBuilder(
@@ -166,6 +169,7 @@ class _Page extends StatelessWidget {
                 media.textScaler.scale(type.fontSize!) * type.height!,
               );
           return NestedScrollView(
+            key: context.scrollKey,
             headerSliverBuilder: (context, _) => [
               SliverOverlapAbsorber(
                 handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
@@ -174,12 +178,14 @@ class _Page extends StatelessWidget {
                 sliver: sliver,
               ),
             ],
-            body: Padding(
-              padding: EdgeInsets.only(top: bar),
-              child: MediaQuery.removePadding(
-                context: context,
-                removeTop: true,
-                child: under,
+            body: InsidePage(
+              child: Padding(
+                padding: EdgeInsets.only(top: bar),
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeTop: true,
+                  child: under,
+                ),
               ),
             ),
           );
@@ -285,12 +291,15 @@ class _LookAndTouch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final foot = MediaQuery.paddingOf(context).bottom;
-    Widget half(Widget child) => ScrollConfiguration(
+    Widget half(Symbol name, Widget child) => ScrollConfiguration(
       behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-      child: SingleChildScrollView(
-        primary: false,
-        padding: EdgeInsets.only(top: 4, bottom: 28 + foot),
-        child: child,
+      child: KeptList(
+        name,
+        child: SingleChildScrollView(
+          primary: false,
+          padding: EdgeInsets.only(top: 4, bottom: 28 + foot),
+          child: InsidePage(child: child),
+        ),
       ),
     );
     return FocusTraversalGroup(
@@ -308,7 +317,7 @@ class _LookAndTouch extends StatelessWidget {
               explicitChildNodes: true,
               child: FocusTraversalOrder(
                 order: const NumericFocusOrder(2),
-                child: FocusTraversalGroup(child: half(look)),
+                child: FocusTraversalGroup(child: half(#look, look)),
               ),
             ),
           ),
@@ -320,7 +329,7 @@ class _LookAndTouch extends StatelessWidget {
               explicitChildNodes: true,
               child: FocusTraversalOrder(
                 order: const NumericFocusOrder(1),
-                child: FocusTraversalGroup(child: half(touch)),
+                child: FocusTraversalGroup(child: half(#touch, touch)),
               ),
             ),
           ),
