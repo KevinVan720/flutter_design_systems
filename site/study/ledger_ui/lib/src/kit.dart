@@ -50,6 +50,10 @@ class _LedgerKit extends StudioKit {
   /// More air before the rule a part of a page begins with.
   @override
   double between(double gap) => gap < 16 ? gap : gap + 14;
+
+  // Two sections of a phone's page, too.
+  @override
+  double apart(double gap) => gap < 14 ? gap : gap + 14;
   @override
   double get gutter => 2 * _Facing.fold;
   @override
@@ -58,6 +62,12 @@ class _LedgerKit extends StudioKit {
   double get bare => 0;
   @override
   double get columnGap => LedgerSpacing.s12;
+
+  @override
+  double get faceOverMarks => _markWidth;
+
+  @override
+  double get faceInset => 4;
 
   // Words and marks.
 
@@ -71,13 +81,13 @@ class _LedgerKit extends StudioKit {
     return StudioText(
       title: t.barTitle.copyWith(color: ink, height: 28 / 24),
       name: hand?.asks ?? false
-          ? t.barTitle.copyWith(color: ink, fontSize: 23, height: 27 / 23)
+          ? t.barTitle.copyWith(color: ink, height: 28 / 24)
           : t.rowTitle.copyWith(color: ink, fontWeight: FontWeight.w600),
       row: t.rowTitle.copyWith(color: ink),
       body: t.body.copyWith(color: ink),
       reading: t.body.copyWith(color: ink),
       quiet: t.bodySmall.copyWith(color: second),
-      small: t.meta.copyWith(fontSize: 12, color: second),
+      small: t.meta.copyWith(color: second),
       heading: t.rowTitle.copyWith(color: ink),
       faint: t.textTertiary,
       good: t.success,
@@ -96,6 +106,10 @@ class _LedgerKit extends StudioKit {
         Icon(
           _signs[sign],
           color: who == null ? null : _agentInk(context.ledgerTheme),
+        ),
+        // As wide as the face over it.
+        style: const LedgerStyle(
+          fixedSize: WidgetStatePropertyAll(Size.square(_faceWidth)),
         ),
       );
 
@@ -143,7 +157,11 @@ class _LedgerKit extends StudioKit {
   Widget count(BuildContext context, int value) => LedgerCounter(
     value,
     format: context.words.number,
-    style: context.ledgerTheme.amount,
+    // The size of what else is said at the end of a head.
+    style: context.ledgerTheme.meta.copyWith(
+      color: context.ledgerTheme.textPrimary,
+      fontWeight: FontWeight.w500,
+    ),
   );
 
   // A page.
@@ -163,6 +181,7 @@ class _LedgerKit extends StudioKit {
     back: back,
     acts: acts,
     scroll: scroll,
+    form: body is _TalkFrame,
     footer: footer,
     body: body,
   );
@@ -258,7 +277,14 @@ class _LedgerKit extends StudioKit {
     Widget? trailing,
     required Widget child,
   }) => LedgerSection(
-    head: LedgerHead(Text(title), trailing: trailing),
+    head: LedgerHead(
+      Text(title),
+      // A word at its end is a note, as every other.
+      trailing: switch (trailing) {
+        KitText(:final data?) => _note(context, data),
+        _ => trailing,
+      },
+    ),
     child: child,
   );
 
@@ -296,6 +322,10 @@ class _LedgerKit extends StudioKit {
     );
   }
 
+  /// What is said at the end of a head, in small letters.
+  Widget _note(BuildContext context, String words) =>
+      Text(words, style: text(context).small);
+
   @override
   Widget list(
     BuildContext context, {
@@ -307,7 +337,10 @@ class _LedgerKit extends StudioKit {
     return title == null
         ? list
         : LedgerSection(
-            head: LedgerHead(Text(title), note: stintText(aside)),
+            head: LedgerHead(
+              Text(title),
+              trailing: aside == null ? null : _note(context, aside),
+            ),
             child: list,
           );
   }
@@ -418,8 +451,8 @@ class _LedgerKit extends StudioKit {
       for (final (i, fold) in folds.indexed)
         LedgerDisclosure(
           value: i,
-          title: Text(fold.title),
-          note: Text(fold.facts),
+          title: Text(fold.title, style: text(context).row),
+          note: Text(fold.facts, style: text(context).quiet),
           child: fold.child,
         ),
     ],
@@ -434,11 +467,13 @@ class _LedgerKit extends StudioKit {
     StudioSign? sign,
     VoidCallback? onAct,
   }) => Center(
-    child: LedgerEmptyState(
-      title: Text(title),
-      body: stintText(body),
-      actionLabel: stintText(act),
-      onActionPressed: onAct,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: LedgerSpacing.s16,
+      children: [
+        LedgerEmptyState(title: Text(title), body: stintText(body)),
+        if (act != null) button(context, act, onAct, act: StudioAct.main),
+      ],
     ),
   );
 
@@ -470,12 +505,16 @@ class _LedgerKit extends StudioKit {
     bool small = false,
     bool wide = false,
   }) {
+    // Every key is one height; a small one has a quieter ring.
     final size = small ? LedgerButtonSize.small : LedgerButtonSize.medium;
+    const quiet = LedgerStyle(
+      minimumSize: WidgetStatePropertyAll(Size(0, _keyHeight)),
+    );
     return switch (act) {
       StudioAct.main => LedgerButton.filled(
         Text(label),
         icon: sign,
-        size: small ? LedgerButtonSize.medium : LedgerButtonSize.large,
+        size: LedgerButtonSize.medium,
         expand: wide,
         onPressed: onPressed,
       ),
@@ -483,6 +522,14 @@ class _LedgerKit extends StudioKit {
         Text(label),
         icon: sign,
         size: size,
+        // In a line of words it has their size.
+        style: small
+            ? LedgerStyle(
+                textStyle: WidgetStatePropertyAll(
+                  TextStyle(fontSize: text(context).quiet.fontSize),
+                ),
+              )
+            : null,
         expand: wide,
         onPressed: onPressed,
       ),
@@ -490,6 +537,7 @@ class _LedgerKit extends StudioKit {
         Text(label),
         icon: sign,
         size: size,
+        style: small ? quiet : null,
         expand: wide,
         isDestructiveAction: act == StudioAct.danger,
         onPressed: onPressed,
@@ -551,8 +599,16 @@ class _LedgerKit extends StudioKit {
     required (String, VoidCallback) main,
   }) => LedgerButtonRow(
     children: [
-      LedgerButton(Text(other.$1), onPressed: other.$2),
-      LedgerButton.filled(Text(main.$1), onPressed: main.$2),
+      LedgerButton(
+        Text(other.$1),
+        size: LedgerButtonSize.medium,
+        onPressed: other.$2,
+      ),
+      LedgerButton.filled(
+        Text(main.$1),
+        size: LedgerButtonSize.medium,
+        onPressed: main.$2,
+      ),
     ],
   );
 
@@ -750,6 +806,15 @@ class _LedgerKit extends StudioKit {
           labelText: label,
           hintText: hint,
           errorText: error,
+          // Its lines stand on the paper's, 32 apart.
+          style: LedgerStyle(
+            textStyle: WidgetStatePropertyAll(
+              TextStyle(
+                fontSize: context.ledgerTheme.rowTitle.fontSize,
+                height: 32 / context.ledgerTheme.rowTitle.fontSize!,
+              ),
+            ),
+          ),
           minLines: lines,
           maxLines: most ?? math.max(lines, 8),
           autofocus: autofocus,
@@ -894,6 +959,12 @@ class _LedgerKit extends StudioKit {
     value: atMinute(studyToday, minute),
     mode: LedgerDatePickerMode.time,
     use24hFormat: true,
+    style: LedgerStyle(
+      minimumSize: const WidgetStatePropertyAll(Size(0, _keyHeight)),
+      textStyle: WidgetStatePropertyAll(
+        TextStyle(fontSize: context.ledgerTheme.rowTitle.fontSize),
+      ),
+    ),
     onChanged: (time) => onChanged(minuteOfDay(time)),
   );
 
@@ -939,6 +1010,14 @@ class _LedgerKit extends StudioKit {
     hintText: hint,
     clearLabel: clear,
     controller: controller,
+    // As high as the key beside it.
+    style: LedgerStyle(
+      fixedSize: WidgetStatePropertyAll(
+        Size.fromHeight(
+          math.max(_keyHeight, MediaQuery.textScalerOf(context).scale(26)),
+        ),
+      ),
+    ),
     onChanged: onChanged,
     onCleared: () => onChanged(''),
   );

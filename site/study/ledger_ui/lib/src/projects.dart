@@ -270,7 +270,7 @@ class _AccountLine extends StatelessWidget {
                 runSpacing: LedgerSpacing.s4,
                 children: [
                   for (final who in ['maya', ...crew.roomOf(id).members])
-                    _Face(who, size: 24),
+                    _Face(who, size: _markWidth),
                 ],
               ),
             ],

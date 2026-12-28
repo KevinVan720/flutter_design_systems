@@ -367,6 +367,8 @@ class _Plan extends StatelessWidget {
 class _PlanLine extends StatelessWidget {
   const _PlanLine(this.task, {required this.grip});
 
+  static const _ring = 22.0;
+
   final Task task;
 
   /// How wide the grip beside it is.
@@ -401,7 +403,14 @@ class _PlanLine extends StatelessWidget {
           ),
           child: Row(
             children: [
-              LedgerCheck(value: task.done, size: 22),
+              // Under faces its ring has their middle; in a column of its own it
+              // begins on the edge.
+              SizedBox(
+                width: _Facing.roomIn(context) ? _ring : _faceWidth,
+                child: Center(
+                  child: LedgerCheck(value: task.done, size: _ring),
+                ),
+              ),
               const SizedBox(width: LedgerSpacing.s12),
               Expanded(
                 child: Padding(

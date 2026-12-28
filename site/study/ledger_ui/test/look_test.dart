@@ -5,6 +5,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_ledger/design/theme.dart';
 import 'package:stint_ledger/stint_ledger.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Ledger's own on the pages: hours in columns that add up, an agent's
@@ -15,6 +16,8 @@ void main() {
     (launch, repository) => StintLedger(launch: launch, repository: repository),
     loadFonts: ledgerLoadFonts,
   );
+
+  checkEnds(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

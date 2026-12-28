@@ -11,6 +11,7 @@ class _Page extends StatelessWidget {
     this.acts = const [],
     this.views,
     this.scroll = true,
+    this.form = false,
     this.folded = false,
     this.turns = false,
     this.talk = false,
@@ -28,6 +29,9 @@ class _Page extends StatelessWidget {
   /// The views of the page, under its head.
   final Widget? views;
   final bool scroll;
+
+  /// Whether it is a form alone: the page is as wide as that, its head too.
+  final bool form;
 
   /// Whether its body is two pages that face each other: its views then keep to
   /// the first.
@@ -63,7 +67,8 @@ class _Page extends StatelessWidget {
       builder: (context, box) {
         final side = math.max(
           sideOf(context),
-          ((box.maxWidth - measure) / 2).floorToDouble(),
+          ((box.maxWidth - (form ? context.kit.talkWidth : measure)) / 2)
+              .floorToDouble(),
         );
         final margins = EdgeInsets.symmetric(horizontal: side);
         final foot = footer == null
@@ -118,7 +123,7 @@ class _Page extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               if (!phone) ...over,
-                              Padding(
+                              StintRoom(
                                 padding: margins.copyWith(
                                   top: phone ? 20 : 0,
                                   bottom: 48 + foot,
@@ -329,8 +334,10 @@ class _Scrolls extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-    padding: EdgeInsetsDirectional.only(start: start, end: end, bottom: foot),
-    child: child,
+    child: StintRoom(
+      padding: EdgeInsetsDirectional.only(start: start, end: end, bottom: foot),
+      child: child,
+    ),
   );
 }
 
@@ -494,7 +501,9 @@ class _Strip extends StatelessWidget {
           child: Padding(
             padding: EdgeInsetsDirectional.only(
               start: back == null ? LedgerSpacing.s24 : LedgerSpacing.s8,
+              top: LedgerSpacing.s4,
               end: LedgerSpacing.s12,
+              bottom: LedgerSpacing.s4,
             ),
             child: Row(
               spacing: LedgerSpacing.s4,

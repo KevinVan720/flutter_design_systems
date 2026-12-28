@@ -1,5 +1,70 @@
 part of '../stint_ledger.dart';
 
+/// The sizes of the words are those of Ledger's own scale; nothing on a page is outside
+/// them.
+///
+/// The clock 60; a page's title 38, on a phone the 24 of a bar; the book's name, a
+/// sheet's title and a figure 28, its unit six tenths of that; the name of a thing 24; a
+/// row, a key, a field and running words 15; hours in their columns 14, in the
+/// typewriter face; the line under a name 13; what is small 12: a date, a note, a
+/// count at a head's end; the capitals of a head 11, and the words under a phone's
+/// signs.
+LedgerThemeData _sized(LedgerThemeData t) {
+  final row = t.rowTitle;
+  // What is pressed says its words as a row does.
+  LedgerStyle words(double line) => LedgerStyle(
+    textStyle: WidgetStatePropertyAll(
+      TextStyle(
+        fontFamily: row.fontFamily,
+        fontFamilyFallback: row.fontFamilyFallback,
+        fontSize: row.fontSize,
+        height: line / row.fontSize!,
+        letterSpacing: 0,
+      ),
+    ),
+  );
+  final key = LedgerStyle(
+    textStyle: WidgetStatePropertyAll(TextStyle(fontSize: row.fontSize)),
+  );
+  final parts = t.components;
+  return t.copyWith(
+    meta: t.meta.copyWith(fontSize: 12, height: 16 / 12),
+    navLink: t.navLink.copyWith(fontSize: row.fontSize),
+    components: parts.copyWith(
+      button: key.merge(parts.button),
+      filledButton: key.merge(parts.filledButton),
+      inkButton: key.merge(parts.inkButton),
+      textButton: key.merge(parts.textButton),
+      segmentedControl: words(16).merge(parts.segmentedControl),
+      toggleGroup: words(16)
+          .merge(
+            const LedgerStyle(
+              minimumSize: WidgetStatePropertyAll(Size(0, _keyHeight)),
+            ),
+          )
+          .merge(parts.toggleGroup),
+      textField: key.merge(parts.textField),
+      select: key.merge(parts.select),
+      tabs: words(20).merge(parts.tabs),
+      emptyState: LedgerStyle(
+        textStyle: WidgetStatePropertyAll(
+          TextStyle(
+            fontSize: t.sheetTitle.fontSize,
+            height: t.sheetTitle.height,
+          ),
+        ),
+      ).merge(parts.emptyState),
+    ),
+  );
+}
+
+/// How high every key stands, and a field with a frame.
+const _keyHeight = 40.0;
+
+/// What the marks of a list take: the words after them begin on one line. On Today
+/// they are the faces of who asks, who is at work, and the plan's rings.
+const _markWidth = 28.0, _faceWidth = 36.0;
+
 const _agentSigns = <String, IconData>{
   'quill': LucideIcons.feather,
   'tally': LucideIcons.tally5,
@@ -199,10 +264,13 @@ class _ProjectMark extends StatelessWidget {
         )],
     };
     return small
-        ? Icon(
-            icon,
-            size: LedgerIconSize.i18,
-            color: context.ledgerTheme.textSecondary,
+        ? SizedBox(
+            width: _markWidth,
+            child: Icon(
+              icon,
+              size: LedgerIconSize.i18,
+              color: context.ledgerTheme.textSecondary,
+            ),
           )
         : LedgerGlyph(Icon(icon));
   }
@@ -309,6 +377,10 @@ class _Line extends StatelessWidget {
 
   static const reach = 12.0;
 
+  /// How far the slot of [act] runs past what is drawn in it, a face: it ends on
+  /// the edge.
+  static double _past(Widget? act) => act is GiveTo ? 4 : 0;
+
   static BorderRadius cornersOf(LedgerThemeData t) =>
       BorderRadius.circular(t.shapeScheme.corners.radius(RawCorner.medium));
 
@@ -334,6 +406,7 @@ class _Line extends StatelessWidget {
       // Over the rules above and under it: its fill covers them.
       reach: const EdgeInsets.symmetric(horizontal: reach, vertical: 1),
       control: act,
+      past: _past(act),
       row: DecoratedBox(
         decoration: BoxDecoration(
           color: selected ? t.selectedFill : null,
@@ -403,9 +476,7 @@ class _Tabs extends StatelessWidget {
   double _leastIn(BuildContext context, double room) {
     final t = context.ledgerTheme;
     double widthOf(int i) =>
-        widthOfAll(context, [
-          _name(context, i),
-        ], t.rowTitle.copyWith(fontSize: 14)) +
+        widthOfAll(context, [_name(context, i)], t.rowTitle) +
         (counts?[i] == null
             ? 0
             : 6 +
@@ -734,9 +805,9 @@ class _HoursTable extends StatelessWidget {
                 cell(
                   end: false,
                   Row(
-                    spacing: LedgerSpacing.s10,
+                    spacing: LedgerSpacing.s12,
                     children: [
-                      ExcludeSemantics(child: _Face(who, size: 26)),
+                      ExcludeSemantics(child: _Face(who, size: _markWidth)),
                       Flexible(
                         child: Text(
                           c.personName(who),
