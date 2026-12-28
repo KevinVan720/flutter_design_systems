@@ -117,6 +117,18 @@ void main() {
     expect(find.bySemanticsLabel(said), findsNothing);
   });
 
+  testWidgets('what one may ask an agent stands in one row on a phone', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=chat&id=pin', width: 360);
+    final offers = find.descendant(
+      of: find.byType(SingleChildScrollView),
+      matching: find.widgetWithIcon(CarbonButton, CarbonIcons.pin),
+    );
+    expect(offers, findsAtLeast(2));
+    expect({for (final each in offers.evaluate()) each.size!.height}, {48});
+  });
+
   for (final (width, counted) in [(402.0, true), (360.0, false)]) {
     testWidgets('a phone has its four stages in one line, ${width.round()}', (
       tester,

@@ -131,8 +131,6 @@ class _Page extends StatelessWidget {
     child: Builder(
       builder: (context) => CarbonAppBar(
         onBack: back,
-        // One line, as high as the header lets it: what goes on stands after the
-        // name.
         title: Row(
           spacing: 12,
           children: [
@@ -143,35 +141,51 @@ class _Page extends StatelessWidget {
                   child: FittedBox(child: mark),
                 ),
               ),
-            Expanded(
-              child: Row(
-                spacing: 8,
-                children: [
-                  Flexible(
-                    child: StintTitle(
-                      title,
-                      style: context.type.headingCompact01,
-                      alignment: AlignmentDirectional.centerStart,
-                    ),
-                  ),
-                  if (facts case final facts? when !largeText(context))
-                    Flexible(
-                      child: Text(
-                        facts,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.type.label01,
-                      ),
-                    ),
-                ],
-              ),
-            ),
+            Expanded(child: _nameAndState(context)),
           ],
         ),
         actions: acts,
       ),
     ),
   );
+
+  /// What goes on stands after the name, or under it where the header is too narrow
+  /// for both.
+  Widget _nameAndState(BuildContext context) {
+    final style = context.type.headingCompact01, quiet = context.type.label01;
+    final name = StintTitle(
+      title,
+      style: style,
+      alignment: AlignmentDirectional.centerStart,
+    );
+    final facts = this.facts;
+    if (facts == null || largeText(context)) return name;
+    final state = Text(
+      facts,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: quiet,
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final both =
+            textWidth(context, title, style) + textWidth(context, facts, quiet);
+        return both + 9 <= box.maxWidth
+            ? Row(
+                spacing: 8,
+                children: [
+                  Flexible(child: name),
+                  state,
+                ],
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [name, state],
+              );
+      },
+    );
+  }
 
   Widget _head(BuildContext context, EdgeInsets margins) => Padding(
     padding: margins.copyWith(top: 24, bottom: views == null ? 24 : 16),
