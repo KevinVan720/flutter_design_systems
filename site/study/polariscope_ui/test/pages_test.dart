@@ -8,6 +8,9 @@ void main() => checkPages(
       StintPolariscope(launch: launch, repository: repository),
   loadFonts: polariscopeLoadFonts,
   soft: true,
+  columnsUnless: {
+    'the talk under "Field guide" stands from': 'the sign before the name of a project is drawn, not a letter of a font of signs, so the check begins the head at the name',
+  },
   sizesUnless: {
     '"The new names stay" stands -20': 'the notice itself stands in the middle; the key that closes it comes after its words',
     '("Attachments")':

@@ -142,6 +142,7 @@ class _ModelKit extends StudioKit {
   }) => _Page(
     bar: _Bar(title: title, back: back, acts: acts),
     scroll: scroll,
+    bleeds: body is _TalkFrame,
     footer: footer,
     body: body,
   );
@@ -1027,6 +1028,7 @@ class _ModelKit extends StudioKit {
   }) => PolariscopePopover(
     semanticLabel: label,
     width: 460,
+    align: RawPopoverAlign.end,
     // Beside an open task the list has little room: the search needs it more.
     builder: (context, anchor) =>
         StintPane.of(context) == StintPaneKind.list &&
@@ -1499,6 +1501,7 @@ class _ModelKit extends StudioKit {
       label: label,
       menu: (context, builder) => PolariscopeMenu(
         semanticLabel: label,
+        align: RawPopoverAlign.end,
         builder: builder,
         entries: [
           for (final choice in choices)
