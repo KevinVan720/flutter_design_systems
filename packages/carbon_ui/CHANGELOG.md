@@ -1,3 +1,16 @@
+## 5.8.0
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, with no grip. The bottom sheet did
+  so from 1024, as a dialog of its own; the action sheet stood at the foot. What is typed in one stays when the
+  window's width changes. On a phone they rise from the foot as before. `dialogFrom` on `showCarbonBottomSheet` and
+  `showCarbonActionSheet` sets the width; null keeps them at the foot of every window.
+
+### Deprecated
+
+- `dialogOnDesk` on `showCarbonBottomSheet`: use `dialogFrom: null`.
+
 ## 5.7.0
 
 ### Added
