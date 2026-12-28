@@ -345,6 +345,12 @@ class _Sign extends StatelessWidget {
   /// Among a cell's words it has no frame.
   final bool plain;
 
+  // The room round a sign without a frame, the same for a finger and a pointer.
+  static const _slot = BrutalStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(40)),
+    tapTargetSize: Size.square(40),
+  );
+
   @override
   Widget build(BuildContext context) => BrutalTooltip(
     message: hint ?? label,
@@ -357,6 +363,7 @@ class _Sign extends StatelessWidget {
           )
         : plain || _InCell.of(context) != null
         ? BrutalIconButton.plain(
+            style: _slot,
             tooltip: label,
             icon: Icon(icon),
             onPressed: onPressed,
@@ -375,7 +382,7 @@ class _AtEnd extends StatelessWidget {
   const _AtEnd({required this.child});
 
   /// How far that room runs past the sign.
-  static const inset = 11.0;
+  static const inset = 10.0;
 
   final Widget child;
 
