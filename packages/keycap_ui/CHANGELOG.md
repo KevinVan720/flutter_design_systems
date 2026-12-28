@@ -1,3 +1,10 @@
+## 5.7.1
+
+### Fixed
+
+- A `KeycapScreen` that comes back as far down as it was left, on the page of a tab for example, has the line under its
+  bar from the first frame. It came one frame late.
+
 ## 5.7.0
 
 ### Added

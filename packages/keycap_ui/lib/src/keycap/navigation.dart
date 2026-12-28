@@ -1424,7 +1424,32 @@ class _UnderBar extends StatefulWidget {
 }
 
 class _UnderBarState extends State<_UnderBar> {
+  final GlobalKey _content = GlobalKey();
   bool _under = false;
+
+  // Whether the content has told where it is. It does so after its first frame,
+  // and a page may come back as far down as it was left: that frame asks it.
+  bool _hasTold = false;
+
+  bool _opensUnder() {
+    var under = false;
+    void look(Element element) {
+      if (under || element.widget is EditableText) return;
+      if (element case StatefulElement(
+        state: ScrollableState(:final position),
+      )) {
+        under =
+            position.axis == Axis.vertical &&
+            position.hasPixels &&
+            position.pixels > 0;
+        return;
+      }
+      element.visitChildren(look);
+    }
+
+    look(_content.currentContext! as Element);
+    return under;
+  }
 
   bool _scrolled(Notification notification) {
     final metrics = switch (notification) {
@@ -1433,6 +1458,7 @@ class _UnderBarState extends State<_UnderBar> {
       _ => null,
     };
     if (metrics != null && metrics.axis == Axis.vertical) {
+      _hasTold = true;
       final under = metrics.extentBefore > 0;
       if (under != _under) setState(() => _under = under);
     }
@@ -1446,24 +1472,37 @@ class _UnderBarState extends State<_UnderBar> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (bar != null)
-          DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: _under
-                      ? widget.rule
-                      : widget.rule.withValues(alpha: 0),
-                ),
-              ),
-            ),
-            child: bar,
-          ),
+        ?bar,
         Expanded(
-          child: NotificationListener<Notification>(
-            onNotification: _scrolled,
-            child: widget.content,
+          child: Stack(
+            fit: StackFit.passthrough,
+            clipBehavior: Clip.none,
+            children: [
+              NotificationListener<Notification>(
+                onNotification: _scrolled,
+                child: KeyedSubtree(key: _content, child: widget.content),
+              ),
+              // The bar's last line. It is built after the content.
+              if (bar != null)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: -1,
+                  height: 1,
+                  child: IgnorePointer(
+                    child: Builder(
+                      builder: (context) {
+                        if (!_hasTold) _under = _opensUnder();
+                        return ColoredBox(
+                          color: _under
+                              ? widget.rule
+                              : widget.rule.withValues(alpha: 0),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
         ?foot,
