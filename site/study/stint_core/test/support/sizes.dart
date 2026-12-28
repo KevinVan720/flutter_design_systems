@@ -181,7 +181,9 @@ class DrawnPage {
   final List<DrawnKey> keys;
   final List<DrawnRow> rows;
 
-  static Future<DrawnPage> of(WidgetTester tester) async {
+  /// With [soft] faces nothing is drawn where they end: a key is as high as its
+  /// place.
+  static Future<DrawnPage> of(WidgetTester tester, {bool soft = false}) async {
     final view = tester.binding.renderViews.first;
     final window = Offset.zero & view.size;
     final picture = await _Picture.of(tester);
@@ -235,6 +237,7 @@ class DrawnPage {
                     )
               : drawn.$1 > own.box.top - 2;
           if (alone || covered) face = null;
+          if (soft && face != null) face = (box.top, box.bottom);
         }
         keys.add(
           DrawnKey(
@@ -509,6 +512,8 @@ List<(String name, String query, List<Pattern> presses)> statesOf(
 /// [unless] holds what a look does otherwise on purpose: a piece of the line
 /// that says it, and the reason.
 ///
+/// [soft] is for a look whose keys are shaded without an edge, as clay is.
+///
 /// With [roles], a look's own table of sizes at a width, every word on a page
 /// has the size and the weight of one of them.
 ///
@@ -517,6 +522,7 @@ List<(String name, String query, List<Pattern> presses)> statesOf(
 /// it is in, every key with its height, and every row with its edges.
 void checkSizes(
   StudioTester studio, {
+  bool soft = false,
   Map<String, String> unless = const {},
   Map<String, (double size, Set<int> weights)> Function(double width)? roles,
 }) {
@@ -566,7 +572,7 @@ void checkSizes(
             await press(tester, label);
           }
           if (!there) continue;
-          final page = await DrawnPage.of(tester);
+          final page = await DrawnPage.of(tester, soft: soft);
           final at = '$name${empty ? ', with nothing in it' : ''}';
           for (final fault in [
             ..._lines(page),

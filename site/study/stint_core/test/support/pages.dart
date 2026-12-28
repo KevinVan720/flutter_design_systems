@@ -30,6 +30,10 @@ void checkPages({
   /// how much, and why ([checkFieldEdges]).
   Map<int, (double by, String why)> fieldInset = const {},
 
+  /// Whether the look's keys are shaded without an edge, as clay is: they are
+  /// measured by their place, not in the picture.
+  bool soft = false,
+
   /// What a look sizes or places otherwise on purpose, and why ([checkSizes]).
   Map<String, String> sizesUnless = const {},
 
@@ -48,8 +52,9 @@ void checkPages({
   final plain = measured == null
       ? studio
       : StudioTester(measured, loadFonts: loadFonts);
-  checkFieldEdges(plain, inset: fieldInset);
-  checkSizes(plain, unless: sizesUnless, roles: roles);
+  checkFieldEdges(plain, soft: soft, inset: fieldInset);
+  checkTalkUnderHead(studio);
+  checkSizes(plain, soft: soft, unless: sizesUnless, roles: roles);
 
   // What the studio holds now, as the app reads it.
   T read<T>(StintRepository kept, T Function(StintController c) of) {

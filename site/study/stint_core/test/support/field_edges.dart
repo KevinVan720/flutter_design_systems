@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/rendering.dart';
@@ -71,9 +72,11 @@ Rect talkColumn(WidgetTester tester) {
 
 /// The field begins and ends where what is said over it does: in a chat, in a
 /// project's room and under a task. [inset] holds the widths at which a look's
-/// stands further in, by how much, and why.
+/// stands further in, by how much, and why. [soft] is for a look whose
+/// keys are shaded without an edge.
 void checkFieldEdges(
   StudioTester studio, {
+  bool soft = false,
   Map<int, (double by, String why)> inset = const {},
 }) {
   const w = StintWords();
@@ -103,11 +106,68 @@ void checkFieldEdges(
           tester.getRect(field),
           column,
         );
-        final (before, after) = (left - column.left, column.right - right);
+        // Where nothing is drawn at its end, the key beside it ends its line.
+        final ends = !soft
+            ? right
+            : [
+                right,
+                for (final node in heard(tester))
+                  if (placeOf(node) case final key
+                      when key.width < 80 &&
+                          (key.center.dy - tester.getRect(field).center.dy)
+                                  .abs() <
+                              12)
+                    key.right,
+              ].reduce(math.max);
+        final (before, after) = (left - column.left, column.right - ends);
         if ((before - by).abs() > 1 || (after - by).abs() > 1) {
           faults.add(
             '$page at ${width.round()}: $before in at its start and $after at '
             'its end${by == 0 ? '' : ', not $by ($why)'}',
+          );
+        }
+      }
+    }
+    expect(faults, isEmpty, reason: faults.join('\n'));
+  });
+}
+
+/// A talk and its field stand under the name of their page, however wide the
+/// window is: in the column that the head of the page is held in.
+void checkTalkUnderHead(StudioTester studio) {
+  const w = StintWords();
+  testWidgets('a talk stands under the name of its page', (tester) async {
+    final faults = <String>[];
+    for (final width in [1440.0, 1920.0, 2560.0]) {
+      await studio.open(
+        tester,
+        'page=chat&id=noor',
+        width: width,
+        height: 1300,
+      );
+      // The name stands in the side list, too.
+      final name = [
+        for (final said
+            in find.text('Noor Haddad', findRichText: true).evaluate())
+          tester.getRect(find.byWidget(said.widget)),
+      ].where((at) => at.top < 200).reduce((a, b) => a.left > b.left ? a : b);
+      final more = heard(tester)
+          .where((node) {
+            final data = node.getSemanticsData();
+            return '${data.label}\n${data.tooltip}'.contains(w.more);
+          })
+          .map(placeOf)
+          .reduce((a, b) => a.right > b.right ? a : b);
+      final talk = talkColumn(tester);
+      final field = tester.getRect(find.byType(EditableText).last);
+      // A face stands before the name, room round the sign after it.
+      final (from, to) = (name.left - 80, more.right + 1);
+      for (final (what, at) in [('talk', talk), ('field', field)]) {
+        if (at.left < from || at.right > to) {
+          faults.add(
+            'at ${width.round()} the $what stands from ${at.left.round()} to '
+            '${at.right.round()}, the head from ${name.left.round()} to '
+            '${more.right.round()}',
           );
         }
       }
