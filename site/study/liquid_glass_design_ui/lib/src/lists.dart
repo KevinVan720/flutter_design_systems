@@ -43,7 +43,7 @@ class _Row extends StatelessWidget implements _Bleeds {
       control: act == null
           ? null
           : Padding(
-              padding: const EdgeInsetsDirectional.only(end: 12),
+              padding: EdgeInsetsDirectional.only(end: GlassSizes.isDesktopOf(context) ? 4 : 10),
               child: selected && !context.isPhone ? _OnAccent(child: act!) : act,
             ),
       row: GlassListRow(

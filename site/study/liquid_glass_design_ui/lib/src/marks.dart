@@ -201,11 +201,19 @@ class _SignKey extends StatelessWidget implements _OnBar {
       ground: sign == StudioSign.filters,
       onPressed: onPressed,
     );
+    // At the end of a card's line the sign one sees ends on the card's edge: the room of its key reaches past that.
+    if (small && _bearings.containsKey(sign)) {
+      final size = desk ? 15.0 : 20.0, out = ((desk ? 28 : 36) - size) / 2 + size * _bearings[sign]!;
+      return Transform.translate(offset: Offset(Directionality.of(context) == TextDirection.rtl ? -out : out, 0), child: key);
+    }
     return switch (badge) {
       (final count, _) when count > 0 => GlassBadge(count: count, semanticLabel: '', child: key),
       _ => key,
     };
   }
+
+  /// How much of its size a sign leaves free at its end.
+  static const _bearings = {StudioSign.talks: .06, StudioSign.edit: .16};
 }
 
 /// A sign in the accent, or in grey, with no glass under it, for a key inside the page: paler while it is held.
