@@ -1714,8 +1714,6 @@ class BrutalStepper extends StatelessWidget {
       child: ColoredBox(color: ruleColor),
     );
 
-    // The field's words, for ui_core's node (below).
-    var words = '';
     return Align(
       alignment: AlignmentDirectional.centerStart,
       widthFactor: 1,
@@ -1747,7 +1745,6 @@ class BrutalStepper extends StatelessWidget {
             semanticLabel: semanticLabel,
             buttonBuilder: (context, button) => cell(button),
             fieldBuilder: (context, field) {
-              words = field.controller.text;
               // The cell's ground: a press anywhere in it (over or under the
               // number) is the number's, as a text field's is.
               return MouseRegion(
@@ -1802,17 +1799,12 @@ class BrutalStepper extends StatelessWidget {
                 ),
               );
             },
-            // ui_core's node steps the number, so it says the number too,
-            // beside its next values. A Material text field and that node
-            // both say whether they are enabled, which Flutter does not
-            // merge: the field stands in a node of its own under it.
-            layoutBuilder: (context, field, decrement, increment) => Semantics(
-              value: words,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [decrement, rule(), field, rule(), increment],
-              ),
+            // The input joins ui_core's node, which takes its value from it: the
+            // number is heard once, with its name and its steps.
+            layoutBuilder: (context, field, decrement, increment) => Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [decrement, rule(), field, rule(), increment],
             ),
           ),
         ),

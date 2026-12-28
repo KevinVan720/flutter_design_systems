@@ -1,3 +1,10 @@
+## 5.6.1
+
+### Fixed
+
+- A screen reader hears the number of a `BrutalStepper` once, with its name. It heard it twice, and in a browser a
+  number typed into an emptied one was lost.
+
 ## 5.6.0
 
 ### Added
