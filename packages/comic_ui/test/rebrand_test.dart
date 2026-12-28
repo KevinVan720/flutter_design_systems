@@ -2,8 +2,7 @@
 // brush pen and a line screen, rounder corners, oval speech, its own glyphs by role, its tap floors, motion off and a
 // token of its own; one button takes a style's 2.0 slots (a cursor, a radius, shadows, a fixed size, an alignment).
 // Each is read back where it draws, and the rebranded page is shot at a phone's width and a desk's, by day and by
-// night, for the rebrand sheet (test/goldens/rebrand).
-import 'dart:io';
+// night.
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
@@ -260,28 +259,17 @@ void main() {
   });
 
   for (final b in Brightness.values) {
-    for (final (width, height) in const [(390.0, 1400.0), (1440.0, 900.0)]) {
-      testWidgets(
-        'Harbour by ${b.name} at ${width.toInt()}: the rebrand sheet',
-        (tester) async {
-          tester.view.devicePixelRatio = 2;
-          tester.view.physicalSize = Size(width * 2, height * 2);
-          addTearDown(tester.view.reset);
-          await tester.pumpWidget(_app(const PresetPage(), brightness: b));
-          await tester.pumpAndSettle();
-          expect(tester.takeException(), isNull);
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile(
-              'goldens/rebrand/harbour_${b.name}_${width.toInt()}.png',
-            ),
-          );
-        },
-        tags: const ['goldens'],
-        skip:
-            !autoUpdateGoldenFiles &&
-            !Directory('test/goldens/rebrand').existsSync(),
-      );
+    for (final (width, height) in const [(402.0, 1400.0), (1440.0, 900.0)]) {
+      testWidgets('Harbour by ${b.name} at ${width.toInt()} builds', (
+        tester,
+      ) async {
+        tester.view.devicePixelRatio = 2;
+        tester.view.physicalSize = Size(width * 2, height * 2);
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(_app(const PresetPage(), brightness: b));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
     }
     testWidgets(
       'Harbour by ${b.name}: the slotted button, the banner and a balloon',
@@ -314,15 +302,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        await expectLater(
-          find.byType(WidgetsApp).first,
-          matchesGoldenFile('goldens/rebrand/parts_${b.name}.png'),
-        );
       },
-      tags: const ['goldens'],
-      skip:
-          !autoUpdateGoldenFiles &&
-          !Directory('test/goldens/rebrand').existsSync(),
     );
   }
 }

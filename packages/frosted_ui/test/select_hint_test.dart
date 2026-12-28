@@ -142,6 +142,6 @@ void main() {
             .first,
       );
       expect(shown.opacity, 1);
-    }, tags: const ['goldens']);
+    });
   }
 }

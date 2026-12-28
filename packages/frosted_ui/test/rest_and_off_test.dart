@@ -239,7 +239,7 @@ void main() {
       }
     }
     expect(faults, isEmpty, reason: faults.join('\n'));
-  }, tags: const ['goldens']);
+  });
 
   testWidgets('a settings row that is off dims as one thing, once', (
     tester,

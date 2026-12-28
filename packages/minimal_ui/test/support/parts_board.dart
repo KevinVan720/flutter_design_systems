@@ -1,8 +1,7 @@
-// The board the presets, options and rebrand goldens draw: a heading over
-// a ruled list with a chosen row, a card, chips, tabs, a segmented button,
-// checks, radios and a switch, a field, buttons and a navigation bar, each
-// chosen state beside unchosen neighbours; and the controls alone as a
-// strip, which the presets sheet sets side by side.
+// The board the presets, options and rebrand tests draw: a heading over a ruled
+// list with a chosen row, a card, chips, tabs, a segmented button, checks,
+// radios and a switch, a field, buttons and a navigation bar, each chosen state
+// beside unchosen neighbours; and the controls alone as a strip.
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

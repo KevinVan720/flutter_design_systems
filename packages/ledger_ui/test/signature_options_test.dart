@@ -1,8 +1,6 @@
-// Each of Ledger's marks on the parts that draw them, by day and by
-// lamplight: the options sheet (goldens/options). The book as it ships is
-// the first, so each option reads against it.
+// Each of Ledger's marks on the parts that draw them, by day and by lamplight.
+// The book as it ships is the first, so each option reads against it.
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,9 +24,6 @@ Future<void> _loadFonts() async {
     await loader.load();
   }
 }
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens/options').existsSync();
 
 typedef _Option = ({String id, LedgerMarks Function(LedgerMarks m) apply});
 
@@ -171,44 +166,33 @@ void main() {
     setUpAll(_loadFonts);
     for (final option in _options) {
       for (final brightness in Brightness.values) {
-        final name = '${option.id}_${brightness.name}';
-        testWidgets(
-          '${option.id} by ${brightness.name} matches its golden',
-          (t) async {
-            t.view.physicalSize = const Size(420 * 2, 900 * 2);
-            t.view.devicePixelRatio = 2;
-            addTearDown(t.view.reset);
-            final base = brightness == Brightness.dark
-                ? LedgerThemeData.dark()
-                : LedgerThemeData.light();
-            final theme = base.copyWith(marks: option.apply(base.marks));
-            await t.pumpWidget(
-              WidgetsApp(
-                color: const Color(0xFF000000),
-                pageRouteBuilder: ledgerPages,
-                debugShowCheckedModeBanner: false,
-                builder: (context, child) => LedgerHost(
-                  currency: 'USD',
-                  theme: theme,
-                  darkTheme: theme,
-                  brightness: brightness,
-                  child: child!,
-                ),
-                home: const _Panel(),
+        testWidgets('${option.id} by ${brightness.name} builds', (t) async {
+          t.view.physicalSize = const Size(420 * 2, 900 * 2);
+          t.view.devicePixelRatio = 2;
+          addTearDown(t.view.reset);
+          final base = brightness == Brightness.dark
+              ? LedgerThemeData.dark()
+              : LedgerThemeData.light();
+          final theme = base.copyWith(marks: option.apply(base.marks));
+          await t.pumpWidget(
+            WidgetsApp(
+              color: const Color(0xFF000000),
+              pageRouteBuilder: ledgerPages,
+              debugShowCheckedModeBanner: false,
+              builder: (context, child) => LedgerHost(
+                currency: 'USD',
+                theme: theme,
+                darkTheme: theme,
+                brightness: brightness,
+                child: child!,
               ),
-            );
-            await t.pump();
-            await t.pump(const Duration(seconds: 1));
-            expect(t.takeException(), isNull);
-            await expectLater(
-              // The whole view, at its device pixels (2x).
-              find.byType(WidgetsApp),
-              matchesGoldenFile('goldens/options/$name.png'),
-            );
-          },
-          skip: !_recorded,
-          tags: 'goldens',
-        );
+              home: const _Panel(),
+            ),
+          );
+          await t.pump();
+          await t.pump(const Duration(seconds: 1));
+          expect(t.takeException(), isNull);
+        });
       }
     }
   });

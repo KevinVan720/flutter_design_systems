@@ -241,6 +241,8 @@ void behaviourLaw(
               _host(part.build(() => hits++), still: true),
             );
             await tester.pump();
+            // A tour that stands open has faded in.
+            await tester.pump(const Duration(milliseconds: 300));
             FocusManager.instance.highlightStrategy =
                 FocusHighlightStrategy.alwaysTraditional;
             addTearDown(
@@ -330,6 +332,8 @@ void behaviourLaw(
         await _size(tester, 390);
         await tester.pumpWidget(_host(part.build(() {}), still: true));
         await tester.pump();
+        // A tour that stands open has faded in.
+        await tester.pump(const Duration(milliseconds: 300));
         if (part.pressable) {
           await tester.tap(_presses.first, warnIfMissed: false);
         }

@@ -1,6 +1,5 @@
 // One app style given through the theme (README "Every part's size and
-// shape"), and the parts that draw fills inside a frame of their own, as the
-// presets sheet draws them.
+// shape"), and the parts that draw fills inside a frame of their own, as the presets test draws them.
 import 'package:frosted_ui/frosted_ui.dart';
 
 /// One app style over [base]: choices 28 square (the check cut at 8),

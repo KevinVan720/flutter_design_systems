@@ -111,8 +111,7 @@ void main() {
         );
         expect(light / total, greaterThan(.3), reason: 'muddy: no paper left');
         image.dispose();
-        // Drawn pixels: the rasterizer's, as a golden's (Linux CI leaves it to macOS).
-      }, tags: 'goldens');
+      });
     }
 
     testWidgets('a dotted ground stands on its own layer and never ticks', (
@@ -516,7 +515,6 @@ void main() {
         expect(w * h, greaterThan(0));
         expect((ink(a) - ink(b)).abs() / ink(a), lessThan(.02));
       },
-      tags: 'goldens',
     ); // drawn ink
 
     testWidgets('at scale 3 it stays sharp: the edge is one or two pixels', (
@@ -538,7 +536,7 @@ void main() {
         if (run > longest) longest = run;
       }
       expect(longest, lessThan(9));
-    }, tags: 'goldens'); // drawn edge
+    }); // drawn edge
   });
 
   group('the cast is nobody', () {

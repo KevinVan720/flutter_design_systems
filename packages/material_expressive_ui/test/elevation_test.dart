@@ -164,8 +164,7 @@ void main() {
       }
     }
     expect(right, greaterThan(left));
-    // Drawn pixels are the rasterizer's, as a golden's: macOS runs it.
-  }, tags: const ['goldens']);
+  });
 
   testWidgets('a transparent surface casts its shadow only outside its '
       'outline, as Android does', (tester) async {
@@ -223,7 +222,7 @@ void main() {
       }
     }
     expect(darkness(60, 78), greaterThan(0));
-  }, tags: const ['goldens']);
+  });
 
   test('elevation by state: disabled, pressed, dragged, focused, hovered', () {
     const e = ExpressiveStateElevation(

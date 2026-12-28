@@ -125,7 +125,6 @@ void main() {
         expect(inset, closeTo(4.5, .5));
         expect(diagonal, closeTo(inset, math.sqrt2));
       },
-      tags: 'goldens',
     );
 
     for (final direction in TextDirection.values) {
@@ -226,7 +225,6 @@ void main() {
               reason: 'The corner follows the outer radius minus the inset',
             );
           },
-          tags: 'goldens',
         );
       }
     }

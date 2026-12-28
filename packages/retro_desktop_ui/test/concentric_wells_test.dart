@@ -206,7 +206,7 @@ void main() {
             // ...and along its edge never further off (a well that stops short
             // of the outline at the end, or rounds more than the frame).
             expect(furthest, lessThanOrEqualTo(t + 2.25));
-          }, tags: const ['goldens']);
+          });
         }
       }
     }

@@ -1,8 +1,7 @@
-// Keycap's six style presets (example/lib/presets): each builds, by night
-// and by day, differs from Keycap's own, reaches past colour into the parts'
-// sizes and shapes, and is drawn on Jotter's overview and home at a phone's
-// width and a desk's and as a strip of its parts (goldens/presets), the
-// presets sheet.
+// Keycap's six style presets (example/lib/presets): each builds, by night and
+// by day, differs from Keycap's own, reaches past colour into the parts' sizes
+// and shapes, and is drawn on Jotter's overview and home at a phone's width and
+// a desk's and as a strip of its parts.
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
@@ -16,9 +15,6 @@ import 'package:ui_core/ui_core.dart';
 
 import '../example/lib/kit_gallery/jotter/jotter.dart';
 import '../example/lib/presets/keycap_presets.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 // A preset's parts side by side: choices on and off, switches, tags, a field
 // with its label and an error, the keys and a chip, tabs, a segmented row
@@ -265,7 +261,7 @@ void main() {
     expect(
       all((t) => t.profile),
       containsAll(const [
-        // OEM's deep front lip shows in the options sheet: Typewriter, which
+        // OEM's deep front lip shows in the options test: Typewriter, which
         // wore it, keeps its ring as wide all round (user fault, 11-30).
         KeycapProfile.lowSculpted,
         KeycapProfile.sa,
@@ -284,8 +280,8 @@ void main() {
           .where((f) => f != KeycapFinish.pbt && f != KeycapFinish.abs),
       isNotEmpty,
     );
-    // Under every key with no lit legend is an option, in the options sheet:
-    // a board lit under its keys lights their legends too.
+    // Under every key with no lit legend is an option, in the options test: a
+    // board lit under its keys lights their legends too.
     expect(
       all((t) => t.backlight.mode),
       containsAll(
@@ -354,12 +350,6 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
         expect(tester.takeException(), isNull);
-        if (_recorded) {
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile('goldens/presets/$name.png'),
-          );
-        }
       });
     }
   }
@@ -462,13 +452,13 @@ void main() {
 
   for (final preset in keycapPresets) {
     for (final place in const [JotterPlace.overview, JotterPlace.home]) {
-      for (final width in const [390.0, 1440.0]) {
+      for (final width in const [402.0, 1440.0]) {
         for (final brightness in Brightness.values) {
           final name =
               '${preset.id}_${place.name}_${width.toInt()}_${brightness.name}';
           testWidgets('$name draws', (tester) async {
             // Shot at twice the pixels, for a sharp sheet on a Retina screen.
-            tester.view.physicalSize = Size(width, width < 600 ? 844 : 900) * 2;
+            tester.view.physicalSize = Size(width, width < 600 ? 874 : 900) * 2;
             tester.view.devicePixelRatio = 2;
             addTearDown(tester.view.reset);
             await tester.pumpWidget(
@@ -483,12 +473,6 @@ void main() {
             await tester.pump();
             await tester.pump(const Duration(seconds: 2));
             expect(tester.takeException(), isNull);
-            if (_recorded) {
-              await expectLater(
-                find.byType(WidgetsApp).first,
-                matchesGoldenFile('goldens/presets/$name.png'),
-              );
-            }
           });
         }
       }

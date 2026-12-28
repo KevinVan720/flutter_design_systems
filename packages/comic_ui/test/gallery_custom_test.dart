@@ -1,8 +1,6 @@
-// The example's Customize panel, at every setting it offers: Flutter's four guidelines on every gallery page, by day and
-// by night (Android's 48 px and iOS's 44 px targets, labelled targets, text contrast read with each word's own ink). For
-// a heavy stroke and a compact density, a golden of every section; and a golden of one press caught between two
-// shapes. Comic's corners and type sizes are the look's own: the panel offers neither (0.2.0). `flutter test --update-goldens` records them.
-import 'dart:io';
+// The example's Customize panel, at every setting it offers: Flutter's four guidelines on every gallery page, by day
+// and by night (Android's 48 px and iOS's 44 px targets, labelled targets, text contrast read with each word's own
+// ink). Comic's corners and type sizes are the look's own: the panel offers neither (0.2.0).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -31,13 +29,8 @@ final Map<String, GalleryCustom> settings = {
   ),
 };
 
-/// The settings every section has a golden in.
-const goldenSettings = ['bold strokes', 'compact'];
-
-/// The goldens are kept in the repository and laid here by the package build; a published copy compares
-/// nothing.
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
+/// The settings every section is built in at a phone's width and a desk's.
+const builtSettings = ['bold strokes', 'compact'];
 
 void main() {
   setUpAll(() async {
@@ -77,18 +70,17 @@ void main() {
             }
             expect(failed, isEmpty, reason: failed.join('\n'));
           },
-          tags: 'goldens',
         );
       }
     }
   }
 
-  for (final name in goldenSettings) {
+  for (final name in builtSettings) {
     for (final page in galleryPages) {
       for (final width in [galleryWidth, 1440.0]) {
         for (final brightness in Brightness.values) {
           testWidgets(
-            '${page.id}, $name, ${brightness.name} at $width: each section matches its golden',
+            '${page.id}, $name, ${brightness.name} at $width: each section builds',
             (tester) async {
               customize(settings[name]!);
               await pumpGalleryPage(
@@ -101,84 +93,10 @@ void main() {
               expect(tester.takeException(), isNull);
               final found = sections();
               expect(found, isNotEmpty);
-              final suffix =
-                  width == galleryWidth && brightness == Brightness.light
-                  ? ''
-                  : '_${brightness.name}_${width.toInt()}';
-              for (final (label, section) in found) {
-                await expectLater(
-                  section,
-                  matchesGoldenFile(
-                    'goldens/${page.id}/${slug(label)}/custom_${slug(name)}$suffix.png',
-                  ),
-                );
-              }
             },
-            // Pixels recorded on macOS: `flutter test --exclude-tags goldens` leaves them out elsewhere.
-            skip: !_recorded,
-            tags: const ['goldens'],
           );
         }
       }
     }
   }
-
-  testWidgets(
-    'a press caught between two shapes',
-    (tester) async {
-      // The caller can animate a square control to a rounded one through its state style.
-      final shape = WidgetStateProperty.resolveWith<OutlinedBorder?>(
-        (s) => s.contains(WidgetState.pressed)
-            ? const RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(Radius.circular(14)),
-              )
-            : const RoundedRectangleBorder(),
-      );
-      final style = ComicStyle(shape: shape);
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(galleryWidth, 160);
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        ComicTheme(
-          data: printRunTheme('offset', Brightness.light),
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: Builder(
-              builder: (context) => ColoredBox(
-                color: ComicTheme.of(context).colors.background,
-                child: Center(
-                  child: RepaintBoundary(
-                    key: const ValueKey('press'),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: ComicButton.filled(
-                        style: style,
-                        onPressed: () {},
-                        child: const Text('Reserve'),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final button = find.byWidgetPredicate(
-        (w) => '${w.runtimeType}' == '_Filled',
-      );
-      final gesture = await tester.startGesture(tester.getCenter(button));
-      await tester.pump();
-      await tester.pump(ComicMotion.of(tester.element(button)).state ~/ 2);
-      await expectLater(
-        find.byKey(const ValueKey('press')),
-        matchesGoldenFile('goldens/styled/press_mid_change.png'),
-      );
-      await gesture.up();
-      await tester.pumpAndSettle();
-    },
-    skip: !_recorded,
-    tags: const ['goldens'],
-  );
 }

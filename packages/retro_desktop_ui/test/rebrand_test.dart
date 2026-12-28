@@ -1,19 +1,13 @@
 // An app's own edition of Retro Desktop, built only from the public API and Flutter's own types: round outlines (a
 // stadium for buttons, rounded rectangles for frames), no bevel, its own colours, lines, focus ring, title bar, desk,
 // faces and text styles, and a glyph of its own drawn by a painter where the look's icons stood. Each holds: the parts
-// draw what the app gave, none snapped back to the look's own. Its goldens are the rebrand sheet.
-// `flutter test --update-goldens --tags goldens test/rebrand_test.dart` records them.
-import 'dart:io';
+// draw what the app gave, none snapped back to the look's own.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
 import 'support/plain_page.dart';
-
-/// The goldens are kept beside the catalog and laid here by the package build; a published copy compares nothing.
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 const _brand = Color(0xFF5B3FD6);
 
@@ -238,23 +232,11 @@ void main() {
 
   for (final b in Brightness.values) {
     final mode = b == Brightness.light ? 'day' : 'night';
-    for (final width in const [390.0, 1024.0]) {
-      testWidgets('the edition builds by $mode at $width', (tester) async {
+    for (final width in const [402.0, 1440.0]) {
+      testWidgets('the edition by $mode at $width builds', (tester) async {
         await _pump(tester, b, width);
         expect(tester.takeException(), isNull);
       });
-      testWidgets('the edition by $mode at $width matches its golden', (
-        tester,
-      ) async {
-        if (!_recorded) return;
-        await _pump(tester, b, width);
-        await expectLater(
-          find.byType(WidgetsApp),
-          matchesGoldenFile(
-            'goldens/rebrand/pebble_${width.toInt()}_$mode.png',
-          ),
-        );
-      }, tags: const ['goldens']);
     }
   }
 

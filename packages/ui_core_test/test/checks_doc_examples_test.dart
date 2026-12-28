@@ -17,6 +17,7 @@ import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/status_bar.dart';
 import 'package:ui_core_test/swipe_back.dart';
+import 'package:ui_core_test/toast.dart';
 import 'package:ui_core_test/tooltip.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -910,6 +911,16 @@ class PlannerKbd extends StatelessWidget {
   Widget build(BuildContext context) => Text(name);
 }
 
+/// A toast of the design system.
+void showPlannerToast(
+  BuildContext context,
+  String message, {
+  String? actionLabel,
+  VoidCallback? onAction,
+}) => RawToaster.of(context).show(
+  RawToast(message: message, actionLabel: actionLabel, onAction: onAction),
+);
+
 /// A tooltip of the design system.
 class PlannerTooltip extends StatelessWidget {
   /// Words over [child].
@@ -950,6 +961,19 @@ class PlannerIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const SizedBox();
+}
+
+/// The toast library's example.
+void _toast() {
+  testToast(
+    app: (home) => PlannerApp(home: home),
+    show: (context, message, action) => showPlannerToast(
+      context,
+      message,
+      actionLabel: action,
+      onAction: () {},
+    ),
+  );
 }
 
 /// The tooltip library's example.
@@ -1020,6 +1044,7 @@ void main() {
     expect(_swipeBack, isNotNull);
     expect(_actionSheet, isNotNull);
     expect(_menuSheet, isNotNull);
+    expect(_toast, isNotNull);
     expect(_tooltip, isNotNull);
     expect(_keySigns, isNotNull);
     expect(_testerChecks, isNotNull);

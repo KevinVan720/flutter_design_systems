@@ -285,7 +285,6 @@ void main() {
           await tester.pumpAndSettle();
           expect(await fillAt(), idle);
         },
-        tags: ['goldens'],
       );
     }
   }

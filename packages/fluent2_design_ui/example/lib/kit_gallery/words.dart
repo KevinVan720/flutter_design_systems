@@ -2,7 +2,7 @@
 /// right to left shows a real right-to-left language (the demos' copy, and
 /// the parts' own words through their localizations), not English
 /// reordered by bidi. Left to right, every word stays as the demo writes it,
-/// so the specimens and their goldens never change.
+/// so the specimens never change.
 library;
 
 import 'package:flutter/foundation.dart' show SynchronousFuture;

@@ -36,9 +36,9 @@ final touchFloorGuideline = MinimumTapTargetGuideline(
   link: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum',
 );
 
-/// Fluent2 Text, the bundled face drawn to Segoe UI's measures, under the desktop
-/// flavour's Segoe UI Variable families, which a test can't load: the
-/// options and presets sheets draw that flavour in its stand-in.
+/// Fluent2 Text, the bundled face drawn to Segoe UI's measures, under the
+/// desktop flavour's Segoe UI Variable families, which a test can't load: the
+/// options and presets tests draw that flavour in its stand-in.
 Future<void> loadDesktopStandInFonts() async {
   for (final family in const [
     'Segoe UI Variable Small',

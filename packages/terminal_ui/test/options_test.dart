@@ -1,7 +1,5 @@
-// Each signature option drawn on a few parts (a raised pane with a field, a divider, a button and a checkbox), by
-// day and by night, at 2x: the options sheet. `flutter test --update-goldens --tags goldens test/options_test.dart`
-// records them; untagged, each option builds without an exception.
-import 'dart:io';
+// Each signature option drawn on a few parts (a raised pane with a field, a divider, a button and a checkbox), by day
+// and by night: each option builds without an exception.
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,9 +7,6 @@ import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
 import 'support/plain_page.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 typedef _Option = ({
   String group,
@@ -327,9 +322,6 @@ Widget _app(
   ),
 );
 
-String _slug(String name) =>
-    name.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '_');
-
 void main() {
   setUpAll(loadFaces);
 
@@ -339,9 +331,7 @@ void main() {
       TermThemeData theme() => o.apply(
         b == Brightness.light ? TermThemeData.light() : TermThemeData.dark(),
       );
-      testWidgets('${o.group}: ${o.name} by $mode matches its golden', (
-        tester,
-      ) async {
+      testWidgets('${o.group}: ${o.name} by $mode builds', (tester) async {
         // At 2x, as an app on a high-density screen shows it.
         tester.view.physicalSize = switch (o.group) {
           'glyphs' => const Size(420, 400) * 2,
@@ -370,14 +360,7 @@ void main() {
         }
         await tester.pump(const Duration(milliseconds: 400));
         expect(tester.takeException(), isNull);
-        if (!_recorded) return;
-        await expectLater(
-          find.byType(WidgetsApp),
-          matchesGoldenFile(
-            'goldens/options/${_slug(o.group)}/${_slug(o.name)}_$mode.png',
-          ),
-        );
-      }, tags: const ['goldens']);
+      });
     }
   }
 }

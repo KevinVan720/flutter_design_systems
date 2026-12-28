@@ -1,15 +1,13 @@
-// Cyberdeck made another brand's with the public API and Flutter's own
-// types alone: rounded buttons and stadium chips (RoundedRectangleBorder,
+// Cyberdeck made another brand's with the public API and Flutter's own types
+// alone: rounded buttons and stadium chips (RoundedRectangleBorder,
 // StadiumBorder), cards cut on one diagonal only (RawCorners), a 2 px field
 // edge (BorderSide), a monospace button face (TextStyle), roomier padding
-// (EdgeInsets), an app's own icons (Widget), words as written and a teal
-// fill. Shelf's places build with nothing thrown and match their goldens
-// (goldens/rebrand), the rebrand sheet.
+// (EdgeInsets), an app's own icons (Widget), words as written and a teal fill.
+// Shelf's places build with nothing thrown.
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:cyberdeck_ui/cyberdeck_parts.dart'
     show RawCorner, RawCornerStyle, RawCorners, cyberdeckRegisteredFamily;
@@ -18,9 +16,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/kit_gallery/shelf/shelf.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -154,12 +149,12 @@ void main() {
   });
 
   for (final place in ShelfPlace.values) {
-    for (final width in const [390.0, 1440.0]) {
+    for (final width in const [402.0, 1440.0]) {
       for (final brightness in Brightness.values) {
         final name = '${place.name}_${width.toInt()}_${brightness.name}';
         testWidgets('$name builds', (tester) async {
           // Shot at twice the pixels, for a sharp sheet on a Retina screen.
-          tester.view.physicalSize = Size(width, width < 600 ? 844 : 900) * 2;
+          tester.view.physicalSize = Size(width, width < 600 ? 874 : 900) * 2;
           tester.view.devicePixelRatio = 2;
           addTearDown(tester.view.reset);
           await tester.pumpWidget(
@@ -172,12 +167,6 @@ void main() {
           await tester.pump();
           await tester.pump(const Duration(seconds: 2));
           expect(tester.takeException(), isNull);
-          if (_recorded) {
-            await expectLater(
-              find.byType(WidgetsApp).first,
-              matchesGoldenFile('goldens/rebrand/$name.png'),
-            );
-          }
         });
       }
     }

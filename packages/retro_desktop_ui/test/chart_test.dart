@@ -76,7 +76,7 @@ void main() {
       });
       picture.dispose();
       expect(pixel!.toARGB32(), theme.colors.chartTones.first.toARGB32());
-    }, tags: const ['goldens']);
+    });
   }
 
   for (final kind in RetroDesktopChartType.values) {

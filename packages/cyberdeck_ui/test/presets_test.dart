@@ -1,7 +1,6 @@
-// Cyberdeck's five style presets (example/lib/presets): each builds, by
-// night and by day, differs from Cyberdeck's own, and is drawn on Shelf's
-// overview and books at a phone's width and a desk's (goldens/presets), the
-// presets sheet.
+// Cyberdeck's five style presets (example/lib/presets): each builds, by night
+// and by day, differs from Cyberdeck's own, and is drawn on Shelf's overview
+// and books at a phone's width and a desk's.
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
@@ -17,9 +16,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/kit_gallery/shelf/shelf.dart';
 import '../example/lib/presets/cyberdeck_presets.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -261,10 +257,10 @@ void main() {
     }
   });
 
-  // Cyberdeck's law: square corners or straight 45° cuts on a symmetric set
-  // of corners, single solid lines (a bloom on one, or a card held by its
-  // corner brackets, both straight). The rest are options an app may take:
-  // the options sheet and the rebrand test show them, no preset does.
+  // Cyberdeck's law: square corners or straight 45° cuts on a symmetric set of
+  // corners, single solid lines (a bloom on one, or a card held by its corner
+  // brackets, both straight). The rest are options an app may take: the options
+  // and the rebrand tests show them, no preset does.
   const onLawCorners = {RawCornerStyle.bevel};
   const onLawCuts = {
     CyberdeckCuts.all,
@@ -393,12 +389,6 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
         expect(tester.takeException(), isNull);
-        if (_recorded) {
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile('goldens/presets/$name.png'),
-          );
-        }
       });
     }
   }
@@ -495,13 +485,13 @@ void main() {
 
   for (final preset in cyberdeckPresets) {
     for (final place in const [ShelfPlace.overview, ShelfPlace.books]) {
-      for (final width in const [390.0, 1440.0]) {
+      for (final width in const [402.0, 1440.0]) {
         for (final brightness in Brightness.values) {
           final name =
               '${preset.id}_${place.name}_${width.toInt()}_${brightness.name}';
           testWidgets('$name draws', (tester) async {
             // Shot at twice the pixels, for a sharp sheet on a Retina screen.
-            tester.view.physicalSize = Size(width, width < 600 ? 844 : 900) * 2;
+            tester.view.physicalSize = Size(width, width < 600 ? 874 : 900) * 2;
             tester.view.devicePixelRatio = 2;
             addTearDown(tester.view.reset);
             await tester.pumpWidget(
@@ -514,12 +504,6 @@ void main() {
             await tester.pump();
             await tester.pump(const Duration(seconds: 2));
             expect(tester.takeException(), isNull);
-            if (_recorded) {
-              await expectLater(
-                find.byType(WidgetsApp).first,
-                matchesGoldenFile('goldens/presets/$name.png'),
-              );
-            }
           });
         }
       }

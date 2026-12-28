@@ -137,6 +137,6 @@ void main() {
         reason: 'no rim a pixel before the strip',
       );
       expect(lift, lessThanOrEqualTo(2 / 255), reason: 'no lift under it');
-    }, tags: const ['goldens']);
+    });
   }
 }

@@ -18,7 +18,7 @@ The repository is one pub workspace. From its root, for a package such as `ui_co
 flutter pub get
 dart analyze --fatal-infos packages/ui_core
 dart format --output=none --set-exit-if-changed packages/ui_core
-(cd packages/ui_core && flutter test --exclude-tags goldens)
+(cd packages/ui_core && flutter test)
 (cd packages/ui_core/test_fixes && dart fix --compare-to-golden)
 ```
 
@@ -33,10 +33,6 @@ the workspace fails: add it to the members in the root `pubspec.yaml`. CI also r
   then analyzed;
 - `tool/raw_canary` on Flutter's beta and master, every week and whenever `ui_core` changes. After adding a Raw
   type to `ui_core`, run `bash tool/raw_canary/generate.sh` and commit its list.
-
-Tests tagged `goldens` compare rendered pixels, which differ between platforms, so they run on macOS
-(`flutter test --tags goldens` in a package); CI runs them there when started by hand. A package whose golden images
-are not in the repository skips those comparisons.
 
 ## The tools
 

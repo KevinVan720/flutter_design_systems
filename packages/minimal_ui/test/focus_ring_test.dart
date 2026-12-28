@@ -89,7 +89,7 @@ void main() {
         } else {
           expect(near(face, t.primary), isTrue);
         }
-      }, tags: 'goldens');
+      });
     }
 
     // A flush form row's words line up with the form's labels, so
@@ -203,7 +203,7 @@ void main() {
         final ring = focused.indexWhere((c) => near(c, t.ring));
         expect(ring, greaterThanOrEqualTo(0));
         expect(label - ring, greaterThanOrEqualTo(12));
-      }, tags: 'goldens');
+      });
     }
   });
 }

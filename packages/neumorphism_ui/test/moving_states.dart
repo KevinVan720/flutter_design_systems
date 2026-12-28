@@ -10,10 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// What a test does at each moment: capture the screen (a golden), run a
-/// check over it. [moment] names it in words, for a file name or a message:
-/// `press held halfway`, `hover`, `focus`, `sheet halfway open`, `swipe
-/// halfway`.
+/// What a test does at each moment: capture the screen, run a check over it.
+/// [moment] names it in words, for a file name or a message: `press held
+/// halfway`, `hover`, `focus`, `sheet halfway open`, `swipe halfway`.
 typedef MovingStateLook = Future<void> Function(String moment);
 
 /// Presses [target] and holds it [halfway] into its press (half the look's

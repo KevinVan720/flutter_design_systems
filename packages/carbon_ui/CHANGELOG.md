@@ -8,6 +8,7 @@
 - An empty `CarbonTagInput` shows its whole hint. It was cut after a few letters.
 - A `CarbonTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
+- A toast stands in the middle over the foot of the page. In a window narrower than 1584 it stood 32 to the side.
 
 ## 5.6.0
 

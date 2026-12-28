@@ -24,7 +24,7 @@ void main() {
           if (!result.passed) failed.add('$name: ${result.reason}');
         }
         expect(failed, isEmpty, reason: failed.join('\n'));
-      }, tags: 'goldens');
+      });
     }
   }
 }

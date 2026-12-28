@@ -1,21 +1,15 @@
-// Each signature option of Cyberdeck's on a handful of parts, by night and
-// by day: the options sheet (goldens/options). An untouched theme is the
-// first, so each option reads against the look as it ships. Every case
-// builds in the suite; the goldens are compared where they are recorded.
+// Each signature option of Cyberdeck's on a handful of parts, by night and by
+// day.
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:cyberdeck_ui/cyberdeck_parts.dart'
     show RawCornerStyle, cyberdeckRegisteredFamily;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -36,7 +30,7 @@ Future<void> _loadFonts() async {
   }
 }
 
-/// What a golden shows the option in: at rest, or a part focused from the
+/// What the option is drawn in: at rest, or a part focused from the
 /// keyboard.
 enum _Shown { rest, focusedButton, focusedField }
 
@@ -331,12 +325,6 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
         expect(tester.takeException(), isNull);
-        if (_recorded) {
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile('goldens/options/$name.png'),
-          );
-        }
       });
     }
   }

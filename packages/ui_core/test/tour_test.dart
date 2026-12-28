@@ -758,4 +758,38 @@ void main() {
     expect(fades, findsOne);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('under reduced motion it is a short fade, whatever its motion', (
+    tester,
+  ) async {
+    late Animation<double> animation;
+    Widget tour(int? step) => harness(
+      RawMotionScope(
+        mode: RawMotionMode.reduced,
+        child: RawTour(
+          steps: const [RawTourStep()],
+          step: step,
+          onStepChanged: (_) {},
+          motion: const RawMotion.spring(dampingRatio: 0.7, stiffness: 300),
+          cardBuilder: (context, details) {
+            animation = details.animation;
+            return const Text('card');
+          },
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+    await tester.pumpWidget(tour(0));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(animation.value, inExclusiveRange(0, 1));
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(animation.value, 1);
+    expect(tester.hasRunningAnimations, isFalse);
+    await tester.pumpWidget(tour(null));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 160));
+    await tester.pump();
+    expect(find.text('card'), findsNothing);
+  });
 }

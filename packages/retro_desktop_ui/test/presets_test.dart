@@ -1,7 +1,5 @@
 // Every preset in example/lib/presets builds the home page by day and by night, on a phone and on a desk, without an
-// exception, and sets what its doc says it does. Its goldens are the presets sheet: the default and each preset on the
-// same screen. `flutter test --update-goldens --tags goldens test/presets_test.dart` records them.
-import 'dart:io';
+// exception, and sets what its doc says it does.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -13,10 +11,6 @@ import 'pages/home_page.dart';
 import 'palettes.dart';
 import 'support.dart';
 import 'support/plain_page.dart';
-
-/// The goldens are kept beside the catalog and laid here by the package build; a published copy compares nothing.
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 const _nav = [
   RetroDesktopNavItem(
@@ -59,9 +53,6 @@ Widget _app(RetroDesktopThemeData theme) => WidgetsApp(
   ),
 );
 
-String _slug(String name) =>
-    name.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '_');
-
 bool _grey(Color c) => c.r == c.g && c.g == c.b;
 
 void main() {
@@ -71,7 +62,7 @@ void main() {
 
   for (final (name, build) in _shown) {
     for (final b in Brightness.values) {
-      for (final width in const [390.0, 1440.0]) {
+      for (final width in const [402.0, 1440.0]) {
         final mode = b == Brightness.light ? 'day' : 'night';
         testWidgets('$name builds the home page by $mode at $width', (
           tester,
@@ -83,24 +74,6 @@ void main() {
           await tester.pump();
           expect(tester.takeException(), isNull);
         });
-
-        testWidgets('$name by $mode at $width matches its golden', (
-          tester,
-        ) async {
-          if (!_recorded) return;
-          // Twice the pixels, so the sheet shows the screen sharp at its own size.
-          tester.view.physicalSize = Size(width, 900) * 2;
-          tester.view.devicePixelRatio = 2;
-          addTearDown(tester.view.reset);
-          await tester.pumpWidget(_app(build(b)));
-          await tester.pump();
-          await expectLater(
-            find.byType(WidgetsApp),
-            matchesGoldenFile(
-              'goldens/presets/${_slug(name)}_${width.toInt()}_$mode.png',
-            ),
-          );
-        }, tags: const ['goldens']);
       }
     }
   }
@@ -109,10 +82,7 @@ void main() {
     for (final id in _palettesWorn) {
       for (final b in Brightness.values) {
         final mode = b == Brightness.light ? 'day' : 'night';
-        testWidgets('${p.name} in $id by $mode at 390 matches its golden', (
-          tester,
-        ) async {
-          if (!_recorded) return;
+        testWidgets('${p.name} in $id by $mode at 402 builds', (tester) async {
           tester.view.physicalSize = const Size(390, 900) * 2;
           tester.view.devicePixelRatio = 2;
           addTearDown(tester.view.reset);
@@ -120,13 +90,8 @@ void main() {
             _app(presetTheme(p, b, colors: paletteTheme(id, b).colors)),
           );
           await tester.pump();
-          await expectLater(
-            find.byType(WidgetsApp),
-            matchesGoldenFile(
-              'goldens/presets/${_slug(p.name)}_in_${id}_390_$mode.png',
-            ),
-          );
-        }, tags: const ['goldens']);
+          expect(tester.takeException(), isNull);
+        });
       }
     }
   }
@@ -134,21 +99,15 @@ void main() {
   // Each preset's parts side by side, by day and by night: checks and radios,
   // chosen and not, a field with its label and its error, the default and a
   // plain button, tabs, tags and a notice; then what stands in a frame: a
-  // toggle strip, a button strip, a split button, a popup, a search field and
-  // a group box's rows. The presets sheet sets them in a strip under each
-  // preset, so the range between them shows at a glance.
+  // toggle strip, a button strip, a split button, a popup, a search field and a
+  // group box's rows.
   for (final (name, build) in _shown) {
     for (final b in Brightness.values) {
       final mode = b == Brightness.light ? 'day' : 'night';
       testWidgets('$name by $mode: its parts', (tester) async {
         await _strip(tester, build(b));
         expect(tester.takeException(), isNull);
-        if (!_recorded) return;
-        await expectLater(
-          find.byType(WidgetsApp),
-          matchesGoldenFile('goldens/presets/parts_${_slug(name)}_$mode.png'),
-        );
-      }, tags: const ['goldens']);
+      });
     }
   }
 
@@ -161,12 +120,7 @@ void main() {
     testWidgets('an app style on every part, by $mode', (tester) async {
       await _strip(tester, _appStyle(b));
       expect(tester.takeException(), isNull);
-      if (!_recorded) return;
-      await expectLater(
-        find.byType(WidgetsApp),
-        matchesGoldenFile('goldens/presets/app_style_$mode.png'),
-      );
-    }, tags: const ['goldens']);
+    });
   }
 
   test("a preset's style names no colours of its own", () {

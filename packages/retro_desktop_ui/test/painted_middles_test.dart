@@ -6,6 +6,7 @@
 // - A toggle group: the chosen segment's ground runs its frame's whole height
 //   but its rims (the frame a button's height, inside the strip's reach) and,
 //   in Chisel, its sunken bevel; not a face centred in a taller cell.
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -25,6 +26,10 @@ const appearances = <String, RetroDesktopAppearance>{
 };
 
 const ratios = [1.0, 1.5, 2.0, 3.0];
+
+// Half a device pixel; Linux lays a letter's rows up to half a pixel from where
+// macOS does.
+final _slack = Platform.isMacOS ? .5 : 1.0;
 
 class _Shot {
   _Shot(this.width, this.height, this.pixels, this.ratio);
@@ -248,13 +253,13 @@ void main() {
                   final at =
                       '${density.share} ${platform.name}'
                       '${close ? ' with close' : ''} @${ratio}x';
-                  if ((caps - line).abs() > .5) {
+                  if ((caps - line).abs() > _slack) {
                     faults.add(
                       '$at: capitals middle ${caps.toStringAsFixed(2)} vs '
                       'boxes ${line.toStringAsFixed(2)} (device px)',
                     );
                   }
-                  if ((mark - caps).abs() > .5) {
+                  if ((mark - caps).abs() > _slack) {
                     faults.add(
                       '$at: glyph middle ${mark.toStringAsFixed(2)} vs '
                       'capitals ${caps.toStringAsFixed(2)} (device px)',
@@ -266,7 +271,6 @@ void main() {
           }
           expect(faults, isEmpty, reason: faults.join('\n'));
         },
-        tags: const ['goldens'],
       );
 
       testWidgets('$where: a toggle group\'s chosen ground fills its cell', (
@@ -341,7 +345,7 @@ void main() {
           }
         }
         expect(faults, isEmpty, reason: faults.join('\n'));
-      }, tags: const ['goldens']);
+      });
     }
   }
 }

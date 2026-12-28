@@ -127,7 +127,7 @@ void main() {
         }
         await drag.up();
         await tester.pumpAndSettle();
-      }, tags: 'goldens');
+      });
     }
 
     testWidgets('the long dot travels with the swipe, round the ring when it '
@@ -248,13 +248,13 @@ void main() {
       await openOnTenth(tester);
       await hover(tester, '13');
       await endsOn(tester, '13');
-    }, tags: 'goldens');
+    });
 
     testWidgets('a day in a later week', (tester) async {
       await openOnTenth(tester);
       await hover(tester, '20');
       await endsOn(tester, '20');
-    }, tags: 'goldens');
+    });
 
     testWidgets('before the start, no preview at all', (tester) async {
       await openOnTenth(tester);
@@ -265,6 +265,6 @@ void main() {
       for (final x in [cell.left + 1, cell.right - 2, mark.center.dx]) {
         expect(shot.at(Offset(x, mark.center.dy)), _isNotColor(band));
       }
-    }, tags: 'goldens');
+    });
   });
 }
