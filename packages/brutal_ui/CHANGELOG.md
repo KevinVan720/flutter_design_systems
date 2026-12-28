@@ -24,6 +24,8 @@
   action.
 - With large text the names of a `BrutalNavigationBar` and of a `BrutalNavigationRail` stay one size. The widest alone
   was made smaller, beside others that had room.
+- `BrutalPopover.alignEnd`, as a `BrutalMenu` has it: at the end of a page a popover can end where its button does. It
+  always began with it, and ran on past the page's edge.
 
 ## 5.5.0
 
