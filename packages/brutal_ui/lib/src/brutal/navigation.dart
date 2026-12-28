@@ -69,17 +69,21 @@ Widget _nameUnderGlyph(
       child: Center(
         widthFactor: 1,
         heightFactor: 1,
-        child: brutalSlot(
-          name,
-          style,
-          (w, s) => Text(
-            theme.letters(w, locale: locale),
-            semanticsLabel: w,
-            textScaler: _labelScaler(context),
+        // A name in spans is drawn as given, and grows no further either.
+        child: MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: _labelScaler(context)),
+          child: brutalSlot(
+            name,
+            style,
+            (w, s) => Text(
+              theme.letters(w, locale: locale),
+              semanticsLabel: w,
+              maxLines: 1,
+              style: s,
+            ),
             maxLines: 1,
-            style: s,
           ),
-          maxLines: 1,
         ),
       ),
     ),
