@@ -1,4 +1,4 @@
-## 0.2.1
+## 0.3.0
 
 - A screen reader hears a control's name once where its `AuroraTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
@@ -9,6 +9,8 @@
   once.
 - `AuroraMenu.align` and `AuroraPopover.align`: at the end of a page they can
   end where their button does. They always began with it, and ran on past the page's edge.
+- Under a mouse a tab of an `AuroraTabBar` and a place of an `AuroraNavigationBar` or an `AuroraNavigationRail` shows its
+  name in full ink, and no piece comes under it. A segment of an `AuroraSegmentedButton` answers a press.
 
 ## 0.2.0
 
