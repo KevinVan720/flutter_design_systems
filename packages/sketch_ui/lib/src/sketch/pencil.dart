@@ -1068,9 +1068,13 @@ class _Mesh {
     for (final at in points.skip(1)) {
       if ((at - line.last).distance > .4) line.add(at);
     }
-    if (line.length > 1) line.last = points.last;
+    if (line.length > 1) {
+      line.last = points.last;
+    } else {
+      // A stroke of no length is the dot of a round pen.
+      line.add(line.first + const Offset(.01, 0));
+    }
     final n = line.length;
-    if (n < 2) return;
     final half = width / 2;
     Offset toward(int i) {
       final d = line[math.min(i + 1, n - 1)] - line[math.max(i - 1, 0)];
