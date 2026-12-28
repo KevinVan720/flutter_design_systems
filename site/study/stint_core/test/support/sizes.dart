@@ -320,11 +320,13 @@ class DrawnPage {
           // are the cards of a board, whose columns are cards themselves.
           !names.first.floats &&
           !_onBoard(under.first)) {
-        // Words in the middle of a button have no edge.
-        final own = names.first.box;
-        if (names.length == 1 && (own.center.dx - box.center.dx).abs() < 4) {
-          continue;
-        }
+        // Words in the middle of a button have no edge, and neither have lines
+        // of several lengths under each other there, as where files are added.
+        final middle = names.every(
+          (said) => (said.box.center.dx - box.center.dx).abs() < 4,
+        );
+        final starts = {for (final said in names) said.box.left.round()};
+        if (middle && starts.length == names.length) continue;
         final start = names
             .map((said) => said.box.left)
             .reduce((a, b) => a < b ? a : b);

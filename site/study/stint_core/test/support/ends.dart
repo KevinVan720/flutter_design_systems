@@ -100,7 +100,8 @@ void checkFacesAtEnds(StudioTester studio) {
                     (at.center.dy - face.center.dy).abs() <= 3)
               at.left,
       ];
-      final inset = marks.reduce(math.min) - start;
+      // A row that begins with its words begins where the page does.
+      final inset = marks.isEmpty ? 0 : marks.reduce(math.min) - start;
       expect(edge - face.right, greaterThan(inset - 8));
     }, variant: deviceAt(width));
   }
