@@ -220,6 +220,9 @@ const Duration _settles = Duration(milliseconds: 500);
 /// board stops at columns. Only the cards near the view are built, so the board
 /// needs a height: put it in an [Expanded] or a [SizedBox].
 ///
+/// With a [PageStorageKey] a board that comes back, as the page of a tab does,
+/// stands where it was left, and so does each of its columns.
+///
 /// ```dart
 /// RawBoard<String>(
 ///   columns: const [
@@ -408,7 +411,10 @@ class _Held<T extends Object> {
 
 // A column as it is laid out: its scrolling, and the cards built in it.
 class _Strip {
-  final RawRowReveal reveal = RawRowReveal();
+  _Strip({required bool keepsPlace})
+    : reveal = RawRowReveal(keepsPlace: keepsPlace);
+
+  final RawRowReveal reveal;
   final GlobalKey box = GlobalKey();
   final GlobalKey list = GlobalKey();
   final Map<Object, _BoardItemState> items = {};
@@ -476,7 +482,10 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
 
   Object _keyOf(T item) => widget.keyOf?.call(item) ?? item;
 
-  _Strip _strip(Object column) => _strips.putIfAbsent(column, _Strip.new);
+  _Strip _strip(Object column) => _strips.putIfAbsent(
+    column,
+    () => _Strip(keepsPlace: keepsOwnPlace(context)),
+  );
 
   FocusNode _node(Object key) => _nodes.putIfAbsent(
     key,
@@ -1281,6 +1290,10 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     return KeyedSubtree(
       key: strip.list,
       child: ListView.builder(
+        // Under the board's own key each column has a place of its own.
+        key: strip.reveal.controller.keepScrollOffset
+            ? PageStorageKey<Object>(column.id)
+            : null,
         controller: strip.reveal.controller,
         padding: widget.itemsPadding,
         itemCount: shown.length + before,

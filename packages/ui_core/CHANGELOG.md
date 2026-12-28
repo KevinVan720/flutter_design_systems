@@ -7,6 +7,9 @@
   nothing. In a narrower window it rises from the foot as before, and it goes from one to the other, with what is typed
   in it, as the window changes. Null, the default, keeps it at the foot of every window.
   `RawBottomSheetDetails.isDialog` and `RawBottomSheetRoute.isDialogOf` tell the panel, which draws all its corners then.
+- A `RawBoard` with a `PageStorageKey` comes back as it was left, for example on the page of a tab: each column keeps
+  how far it was scrolled, and one that got shorter stands at its end. Without a key it begins at its first cards, as
+  before.
 
 ### Fixed
 

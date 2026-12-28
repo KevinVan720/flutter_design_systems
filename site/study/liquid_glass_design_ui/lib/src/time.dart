@@ -160,7 +160,11 @@ class _EntryDaysState extends State<_EntryDays> {
   }
 
   ExpansibleController _fold(DateTime day, {required bool open}) {
-    final fold = _folds.putIfAbsent(day, ExpansibleController.new);
+    final fold = _folds.putIfAbsent(day, () {
+      final fold = ExpansibleController();
+      if (open) fold.expand();
+      return fold;
+    });
     if (fold.isExpanded != open) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || fold.isExpanded == open) return;

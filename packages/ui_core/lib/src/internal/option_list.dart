@@ -19,6 +19,7 @@ import '../pressable.dart';
 import 'announce.dart';
 import 'back.dart';
 import 'focus_visible.dart';
+import 'own_place.dart';
 
 /// An option taken from the list, as a [RawAutocomplete]'s `onSelected` gets
 /// it: a new object each time, so the autocomplete never skips an option it
@@ -611,9 +612,17 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
 /// the list moves, not the scrollables around it (a command palette on a
 /// page).
 class RawRowReveal {
-  /// The controller the list scrolls by. It opens at the top and is brought to
-  /// its highlighted row; the place a list round it remembers is not its own.
-  final ScrollController controller = ScrollController(keepScrollOffset: false);
+  /// Reveals the rows of a list. One that [keepsPlace] has a [PageStorageKey] of
+  /// its own and opens where it was left.
+  RawRowReveal({bool keepsPlace = false})
+    : controller = keepsPlace
+          ? OwnPlaceController()
+          : ScrollController(keepScrollOffset: false);
+
+  /// The controller the list scrolls by. It opens at the top, unless it keeps its
+  /// place, and is brought to its highlighted row; the place a list round it
+  /// remembers is not its own.
+  final ScrollController controller;
 
   /// The list's padding, which shows round the row that is revealed: a row's
   /// ring may be drawn there.
