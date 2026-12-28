@@ -101,7 +101,7 @@ class _ChatRow extends StatelessWidget {
       factLines: 1,
       trailing: kit.ends([
         if (last != null)
-          Text(crew.stamp(last.at), style: kit.text(context).small),
+          KitText(crew.stamp(last.at), style: kit.text(context).small),
         if (talk.unread > 0)
           kit.badge(talk.unread, w.unreadCount(talk.unread))
         else if (talk.only case final who? when agentOf(who) != null)
@@ -238,7 +238,7 @@ class _AgentAbout extends StatelessWidget {
       [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: kit.along(kit.bare)),
-          child: Text(w.text(agent.about), style: text.body),
+          child: KitText(w.text(agent.about), style: text.body),
         ),
         kit.section(
           context,
@@ -316,7 +316,7 @@ class WeekOf extends StatelessWidget {
     return kit.section(
       context,
       title: w.thisWeek,
-      trailing: Text(
+      trailing: KitText(
         w.duration(crew.weekOf(who)),
         style: kit.text(context).body,
       ),
@@ -502,8 +502,8 @@ class _AgentOffer extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(agent.name, style: text.name),
-                Text(w.text(agent.about), style: text.quiet),
+                KitText(agent.name, style: text.name),
+                KitText(w.text(agent.about), style: text.quiet),
                 SizedBox(height: kit.down(12)),
                 kit.run([
                   for (final thing in agent.good)
