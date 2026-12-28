@@ -1,7 +1,18 @@
-## 5.8.1
+## 5.9.0
+
+### Added
+
+- `namedRanges` on `CyberdeckCalendar` and `CyberdeckDateRangePicker`: ranges to choose by their names, "Last 7 days"
+  or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is
+  marked. They stand beside the calendar, and on a phone in a row over it.
+- `currentDate` on `CyberdeckCalendar` and `CyberdeckDateRangePicker`.
+- `cyberdeck_ui` exports `RawDateRange`, `RawCalendarController` and `RawCalendarMode`, which its calendar takes.
 
 ### Fixed
 
+- With a range chosen, turning the month closed `CyberdeckDateRangePicker` and told `onChanged` the old range again.
+  `CyberdeckCalendar.onRangeChanged` is called only when the range changes, no longer for each day the pointer or the
+  arrow keys pass.
 - A screen reader hears a control's name once where its `CyberdeckTooltip` says the same. On the web it heard it twice.
 - A `CyberdeckAvatarGroup` stays on one line in an `IntrinsicWidth` or a column as wide as its content. The last avatar
   went to a second line.
