@@ -420,7 +420,15 @@ class _TalkFrame extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(child: talk),
-              const _Rule(),
+              if (beside)
+                const _Rule()
+              else
+                OverflowBox(
+                  fit: OverflowBoxFit.deferToChild,
+                  minWidth: _PageRoom.of(context),
+                  maxWidth: _PageRoom.of(context),
+                  child: const _Rule(),
+                ),
               Padding(
                 padding: MinimalInsets.gutter.copyWith(
                   top: MinimalSpacing.s12,
@@ -461,26 +469,49 @@ class _Page extends StatelessWidget {
   static const above = MinimalSpacing.s16;
 
   @override
-  Widget build(BuildContext context) => WidePage(
-    builder: (context, beside, width) => MinimalScaffold(
-      topBar: topBar,
-      scroll: scroll,
-      maxWidth: whole
-          ? (beside.horizontal == 0 ? null : width)
-          : math.min(measure, width),
-      padding: MinimalInsets.gutter.copyWith(
-        top: above,
-        bottom: MinimalSpacing.s32,
+  Widget build(BuildContext context) {
+    // A chat on its own is as wide as its talk, its bar's words too.
+    final column = PageColumn.widthOf(context);
+    return WidePage(
+      builder: (context, beside, width) => MinimalScaffold(
+        topBar: topBar,
+        scroll: scroll,
+        maxWidth: whole
+            // Never null: the bar would be laid out in another way, and its
+            // tabs be made anew.
+            ? column ?? width
+            : math.min(column ?? measure, width),
+        padding: MinimalInsets.gutter.copyWith(
+          top: above,
+          bottom: MinimalSpacing.s32,
+        ),
+        footer: footer,
+        body: scroll
+            ? body
+            : _PageRoom(
+                width: width + beside.horizontal,
+                child: Padding(
+                  padding: MinimalInsets.gutter.copyWith(top: above),
+                  child: body,
+                ),
+              ),
       ),
-      footer: footer,
-      body: scroll
-          ? body
-          : Padding(
-              padding: MinimalInsets.gutter.copyWith(top: above),
-              child: body,
-            ),
-    ),
-  );
+    );
+  }
+}
+
+/// How wide the page round a talk is, for the rule over its field, which runs
+/// across it as the rules under its bar do.
+class _PageRoom extends InheritedWidget {
+  const _PageRoom({required this.width, required super.child});
+
+  final double width;
+
+  static double? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PageRoom>()?.width;
+
+  @override
+  bool updateShouldNotify(_PageRoom old) => width != old.width;
 }
 
 /// Durations on one line of Geist Mono. The face draws every space as wide as

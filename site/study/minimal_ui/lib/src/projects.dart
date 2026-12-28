@@ -274,7 +274,11 @@ class _OnMeasure extends StatelessWidget {
     builder: (context, box) => builder(
       MinimalInsets.gutter +
           EdgeInsets.symmetric(
-            horizontal: math.max(0, (box.maxWidth - _Page.measure) / 2),
+            horizontal: math.max(
+              0,
+              (box.maxWidth - (PageColumn.widthOf(context) ?? _Page.measure)) /
+                  2,
+            ),
           ),
     ),
   );
