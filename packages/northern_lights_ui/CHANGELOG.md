@@ -7,6 +7,8 @@
 - An empty `AuroraTagInput` shows its whole hint. It was cut after a few letters.
 - A `AuroraTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
+- `AuroraMenu.align` and `AuroraPopover.align`: at the end of a page they can
+  end where their button does. They always began with it, and ran on past the page's edge.
 
 ## 0.2.0
 
