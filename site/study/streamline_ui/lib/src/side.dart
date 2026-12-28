@@ -56,7 +56,7 @@ class _SearchKey extends StatelessWidget {
                   ),
                   Expanded(
                     child: Text(
-                      w.search,
+                      w.searchOrAsk,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: soft,
