@@ -46,6 +46,7 @@ void main() {
   checkEnds(studio);
   checkFacesAtEnds(studio);
   checkOneSize(studio);
+  checkPicks(studio);
   checkPanels(studio);
 
   for (final style in siteStyles.keys) {
