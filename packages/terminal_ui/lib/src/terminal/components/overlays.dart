@@ -799,6 +799,7 @@ class TermMenu extends StatelessWidget {
     required this.anchorBuilder,
     required this.items,
     this.cols = 28,
+    this.align = RawPopoverAlign.start,
     this.semanticLabel,
     this.style,
   });
@@ -811,6 +812,10 @@ class TermMenu extends StatelessWidget {
 
   /// Its width in cells.
   final int cols;
+
+  /// How it lines up with what opened it: at the end for a button at the end of
+  /// a page.
+  final RawPopoverAlign align;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
@@ -836,7 +841,7 @@ class TermMenu extends StatelessWidget {
         dampingRatio: context.termTheme.motion.reveal.dampingRatio,
         stiffness: context.termTheme.motion.reveal.stiffness,
       ),
-      placement: _placement(context),
+      placement: _placement(context, align: align),
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
       anchorBuilder: (context, anchor) => _AnchorOpen(

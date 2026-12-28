@@ -2,8 +2,8 @@
 
 ### Added
 
-- `TermPopover` takes an `align`: a popover whose button stands at the end of a page may end where the button does. It ran
-  past the page's edge.
+- `TermPopover` and `TermMenu` take an `align`: what a button at the end of a page opens may end where the button does.
+  It ran past the page's edge.
 
 ### Fixed
 
