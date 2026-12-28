@@ -51,9 +51,6 @@ class _DeskKit extends StudioKit {
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 14)),
   );
 
-  @override
-  bool get columnsAtStart => true;
-
   /// The bezels of two keys stand outside their boxes, so they keep more
   /// between them.
   @override

@@ -58,9 +58,6 @@ class _GlossKit extends StudioKit {
   double get bare => _Well.inset;
 
   @override
-  bool get columnsAtStart => true;
-
-  @override
   double get columnGap => 12;
 
   // Words and marks.

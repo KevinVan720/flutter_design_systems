@@ -64,8 +64,6 @@ class _LedgerKit extends StudioKit {
   @override
   double get gutter => 2 * _Facing.fold;
   @override
-  bool get columnsAtStart => true;
-  @override
   double get bare => 0;
   @override
   double get columnGap => LedgerSpacing.s12;

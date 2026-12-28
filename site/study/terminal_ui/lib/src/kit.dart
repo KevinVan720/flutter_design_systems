@@ -31,8 +31,6 @@ class _TerminalKit extends StudioKit {
   Widget beside(Widget first, Widget second, {(int, int) shares = (1, 1)}) =>
       _Beside([first, second], shares: [shares.$1, shares.$2]);
   @override
-  bool get columnsAtStart => true;
-  @override
   double get fieldsWidth => grid.cols(38);
   @override
   double get columnGap => grid.cellWidth;

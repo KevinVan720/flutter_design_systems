@@ -55,9 +55,6 @@ class _DeviceKit extends StudioKit {
   );
 
   @override
-  bool get columnsAtStart => true;
-
-  @override
   double get columnGap => 12;
 
   // Words and marks.
