@@ -1121,6 +1121,16 @@ class _Mesh {
     }
   }
 
+  // Where the way from [a] to [b] crosses that from [c] to [d], if it does.
+  static Offset? _crossing(Offset a, Offset b, Offset c, Offset d) {
+    final one = b - a, other = d - c, apart = c - a;
+    final turn = one.dx * other.dy - one.dy * other.dx;
+    if (turn == 0) return null;
+    final on = (apart.dx * other.dy - apart.dy * other.dx) / turn;
+    final along = (apart.dx * one.dy - apart.dy * one.dx) / turn;
+    return on < 0 || on > 1 || along < 0 || along > 1 ? null : a + one * on;
+  }
+
   // The inside of the closed line [round], clockwise. False where not all of it
   // is in sight of its middle, as a horseshoe's isn't.
   bool fill(List<Offset> edge) {
@@ -1142,10 +1152,22 @@ class _Mesh {
       if (beside(i) < beside(top)) top = i;
     }
     final way = [edge[top]];
+    Offset? before;
     for (final at in edge.skip(top + 1).followedBy(edge.take(top))) {
+      if (before case final from?) {
+        // Where the side that begins crosses the one that ended is the corner.
+        for (var i = way.length - 1; i > math.max(0, way.length - 6); i--) {
+          final corner = _crossing(way[i - 1], way[i], from, at);
+          if (corner == null) continue;
+          way.removeRange(i, way.length);
+          if ((corner - way.last).distance > .01) way.add(corner);
+          break;
+        }
+      }
       final by = back(way.last, at);
       if (by > 4) return false;
       if (by < 0) way.add(at);
+      before = by < 0 ? null : at;
     }
     while (way.length > 3 && back(way.last, way.first) >= 0) {
       way.removeLast();
@@ -1154,8 +1176,13 @@ class _Mesh {
     if (n < 3) return false;
     final round = <(Offset inside, Offset outside)>[];
     for (var i = 0; i < n; i++) {
-      final along = way[(i + 1) % n] - way[(i - 1 + n) % n];
-      final inward = Offset(-along.dy, along.dx) / along.distance * (soft / 2);
+      // As far in from the side before as from the side after.
+      Offset inOf(Offset from, Offset to) =>
+          Offset(from.dy - to.dy, to.dx - from.dx) / (to - from).distance;
+      final a = inOf(way[(i - 1 + n) % n], way[i]);
+      final b = inOf(way[i], way[(i + 1) % n]);
+      final inward =
+          (a + b) / math.max(.5, 1 + a.dx * b.dx + a.dy * b.dy) * (soft / 2);
       final (inside, outside) = (way[i] + inward, way[i] - inward);
       if (round.isEmpty ||
           (back(round.last.$1, inside) < 0 &&
