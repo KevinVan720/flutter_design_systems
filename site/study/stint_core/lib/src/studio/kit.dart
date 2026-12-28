@@ -1004,7 +1004,8 @@ abstract class StudioKit {
   });
 
   /// What was written about a task, where it stands alone on its page under the
-  /// page's views.
+  /// page's views and is no part of a section. A look whose pages keep no margin
+  /// gives it one.
   Widget threadAlone(BuildContext context, Widget thread) => thread;
 
   /// A message in its bubble: the reader's own in a talk, and a comment.
