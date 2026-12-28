@@ -29,6 +29,10 @@ void checkPages({
   /// without ([StudioKit.until]).
   bool sleeps = false,
 
+  /// Whether a chat stays open beside the page one goes to on a computer, as a
+  /// window on a desk does.
+  bool talkStays = false,
+
   /// The widths at which a talk's field stands further in than the talk, by
   /// how much, and why ([checkFieldEdges]).
   Map<int, (double by, String why)> fieldInset = const {},
@@ -408,7 +412,9 @@ void checkPages({
         await tester.enterText(field, said);
         await tester.pump();
         await goTo(w.today);
-        expect(begun(said), findsNothing, reason: page);
+        if (!talkStays || width == phone || !page.startsWith('page=chat')) {
+          expect(begun(said), findsNothing, reason: page);
+        }
         await goTo(name);
         if (width == phone && begun(said).evaluate().isEmpty) {
           await press(tester, starting(w.comments));

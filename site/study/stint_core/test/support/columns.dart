@@ -50,9 +50,12 @@ Rect _round(Iterable<Rect> places) =>
 List<(Rect, String?)> _things(WidgetTester tester, Element part) {
   final room = _placed(part.renderObject! as RenderBox);
   final things = <(Rect, String?)>[];
+  // The page round the part is not beside it.
+  final round = {part};
+  part.visitAncestorElements((element) => round.add(element));
   final sides = {
     for (final pane in find.byType(StintPane).evaluate())
-      if (pane != part) pane.renderObject,
+      if (!round.contains(pane)) pane.renderObject,
   };
   void visit(Element element, Rect shown) {
     final name = '${element.widget.runtimeType}';
