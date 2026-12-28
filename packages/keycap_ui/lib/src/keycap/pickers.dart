@@ -848,6 +848,7 @@ class KeycapChip extends StatelessWidget {
     this.semanticLabel,
     this.icon,
     this.enabled = true,
+    this.focusNode,
     this.style,
   });
 
@@ -874,6 +875,9 @@ class KeycapChip extends StatelessWidget {
 
   /// Whether it takes presses.
   final bool enabled;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
 
   /// Overrides, over [KeycapThemeData.tagStyle].
   ///
@@ -998,6 +1002,7 @@ class KeycapChip extends StatelessWidget {
       );
     }
     final chip = RawButton(
+      focusNode: focusNode,
       mouseCursor: keycapCursor([style, theme.tagStyle]),
       onPressed: enabled ? () => onSelected!(!selected) : null,
       semanticLabel: name,
