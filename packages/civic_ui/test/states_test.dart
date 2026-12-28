@@ -142,7 +142,9 @@ void main() {
         await mouse.moveTo(target);
         await tester.pumpAndSettle();
         final hover = await _picture(tester);
-        expect(listEquals(hover, rest), isFalse);
+        // A tab lies still: grey under each name a mouse passed read as a
+        // choice.
+        expect(listEquals(hover, rest), !switchControl);
         await mouse.down(target);
         await tester.pumpAndSettle();
         final held = await _picture(tester);
