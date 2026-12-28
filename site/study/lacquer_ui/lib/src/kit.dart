@@ -113,6 +113,9 @@ class _DeskKit extends StudioKit {
   double get faceOverMarks => _markWidth;
 
   @override
+  double get faceInset => 4;
+
+  @override
   Widget projectMark(
     BuildContext context,
     String project, {
@@ -213,12 +216,18 @@ class _DeskKit extends StudioKit {
             children: [
               Expanded(child: PagePart(child: body)),
               const SizedBox(width: 20),
-              SizedBox(
-                width: 372,
-                child: PagePart(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(4, 0, 4, 32),
-                    child: side,
+              // Round what it holds is room for a shadow; it ends where the page
+              // does.
+              toEdge(
+                context,
+                4,
+                SizedBox(
+                  width: 376,
+                  child: PagePart(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 32),
+                      child: side,
+                    ),
                   ),
                 ),
               ),
