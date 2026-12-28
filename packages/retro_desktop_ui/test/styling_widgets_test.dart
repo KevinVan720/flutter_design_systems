@@ -223,7 +223,7 @@ void main() {
     await tester.pumpWidget(sample(green, reduce: true));
     await tester.pump();
     expect(await drawn(), green);
-  }, tags: const ['goldens']);
+  });
 
   testWidgets(
     'avatar styles size the visible face and color the fallback initials',

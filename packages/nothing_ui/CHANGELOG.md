@@ -4,6 +4,12 @@
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- A `NothingTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
+  once.
+
+### Fixed
+
+- A toast's action stands farther from its words. The two read as one sentence.
 
 ## 0.2.0
 

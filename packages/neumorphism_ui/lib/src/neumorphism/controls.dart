@@ -2515,8 +2515,8 @@ class NeumorphicLink extends StatelessWidget {
             : null,
         semanticLabel: neumorphicStringOf(child),
         focusNode: focusNode,
-        child: LayoutBuilder(
-          builder: (context, box) {
+        child: Builder(
+          builder: (context) {
             final states = NeumorphicStatesScope.of(context);
             final look = neumorphicStyleOf([style, themeStyle], states);
             // A link is live: its words in the pigment's ink (law 5), its underline quiet until pressed.
@@ -2538,16 +2538,7 @@ class NeumorphicLink extends StatelessWidget {
             final border = neumorphicCut(
               context,
               look,
-              neumorphicInlineRoleShape(
-                    context,
-                    shape: null,
-                    text: neumorphicStringOf(child) ?? '',
-                    textStyle: words,
-                    width: box.maxWidth,
-                    padding: padding,
-                    beside: leading == null ? 0 : (look.iconSize ?? 18) + 6,
-                  ) ??
-                  NeumorphicRoundedBorder(radius: t.shapes.control),
+              NeumorphicRoundedBorder(radius: t.shapes.control),
             );
             final hasFace =
                 look.backgroundColor != null ||

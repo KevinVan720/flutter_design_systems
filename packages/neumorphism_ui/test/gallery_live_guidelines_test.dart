@@ -50,7 +50,7 @@ void main() {
         } finally {
           semantics.dispose();
         }
-      }, tags: ['goldens']);
+      });
     }
   }
 
@@ -84,7 +84,6 @@ void main() {
               semantics.dispose();
             }
           },
-          tags: ['goldens'],
         );
       }
     }

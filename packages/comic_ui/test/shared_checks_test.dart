@@ -4,8 +4,6 @@
 // - what floats over a page (every select, combobox, multi-select, menu and popover), at 390, 600 and 1440, by day
 //   and by night: outside every clip but the window's, its rim drawn all round and its plate under it, its rows'
 //   words on one x, a list a person types for on its field's words, its chosen row carrying the check.
-// Every test is in the goldens tier, so the library is tagged too: a run without it never compiles this file.
-@Tags(['goldens'])
 library;
 
 import 'dart:ui' as ui;
@@ -202,9 +200,6 @@ void main() {
     await loadBundledFonts();
   });
 
-  // Every test here reads drawn pixels (ui_core's as-drawn checks, a surface's drawn rim), which hang on the
-  // rasterizer as a golden does: each is tagged goldens, so Linux CI leaves it to the macOS goldens job.
-
   // Labels on the middle of their faces, and a chosen control's fill to its cell (a toggle group's chosen fill is
   // not a marker behind its word), over every page at 390 and 1440, by day and by night.
   for (final page in livePages) {
@@ -230,7 +225,7 @@ void main() {
           );
         }
         expect(problems, isEmpty);
-      }, tags: 'goldens');
+      });
     }
   }
 
@@ -350,7 +345,7 @@ void main() {
           }
           semantics.dispose();
           expect(problems, isEmpty);
-        }, tags: 'goldens');
+        });
       }
     }
   }

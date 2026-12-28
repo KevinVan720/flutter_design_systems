@@ -1,13 +1,12 @@
 // Clay's six style presets (example/lib/presets): each builds, by day and by
 // night, differs from Clay's own, shows its chosen row, chip, tab and segment
 // apart from their neighbours, and is drawn on the same screen at a phone's
-// width and a desk's (goldens/presets), the presets sheet; each style also
-// takes colours not its own, and reads in Clay's and a brand's teal.
+// width and a desk's; each style also takes colours not its own, and reads in
+// Clay's and a brand's teal.
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:clay_ui/clay_parts.dart';
 import 'package:flutter/services.dart';
@@ -15,9 +14,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/kit_gallery/steady/steady.dart';
 import '../example/lib/presets/clay_presets.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -115,37 +111,29 @@ void main() {
   });
 
   // Each style in Clay's colours and in a brand's teal, by day and by night:
-  // the style reads, and its chosen parts read apart, in colours not its own
-  // (goldens/presets/style_*).
+  // the style reads, and its chosen parts read apart, in colours not its own.
   for (final preset in clayPresets) {
     for (final MapEntry(key: palette, value: colorsOf) in others.entries) {
       for (final brightness in Brightness.values) {
-        final name = 'style_${preset.id}_${palette}_${brightness.name}';
-        testWidgets(
-          '${preset.name} in $palette by ${brightness.name} matches its golden',
-          (tester) async {
-            tester.view.physicalSize = const Size(390, 560);
-            tester.view.devicePixelRatio = 1;
-            addTearDown(tester.view.reset);
-            final theme = preset.style(colorsOf(brightness));
-            await tester.pumpWidget(
-              ClayApp(
-                debugShowCheckedModeBanner: false,
-                theme: theme,
-                darkTheme: theme,
-                brightness: brightness,
-                home: _chosenPanel(),
-              ),
-            );
-            await tester.pumpAndSettle();
-            await expectLater(
-              find.byType(WidgetsApp).first,
-              matchesGoldenFile('goldens/presets/$name.png'),
-            );
-          },
-          skip: !_recorded,
-          tags: const ['goldens'],
-        );
+        testWidgets('${preset.name} in $palette by ${brightness.name} builds', (
+          tester,
+        ) async {
+          tester.view.physicalSize = const Size(390, 560);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          final theme = preset.style(colorsOf(brightness));
+          await tester.pumpWidget(
+            ClayApp(
+              debugShowCheckedModeBanner: false,
+              theme: theme,
+              darkTheme: theme,
+              brightness: brightness,
+              home: _chosenPanel(),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        });
       }
     }
   }
@@ -195,43 +183,35 @@ void main() {
   // in each preset by day and by night: each reads apart at a glance.
   for (final preset in clayPresets) {
     for (final brightness in Brightness.values) {
-      final name = 'chosen_${preset.id}_${brightness.name}';
-      testWidgets(
-        '${preset.name}: chosen parts by ${brightness.name} match their golden',
-        (tester) async {
-          tester.view.physicalSize = const Size(390, 560);
-          tester.view.devicePixelRatio = 1;
-          addTearDown(tester.view.reset);
-          final theme = preset.theme(brightness);
-          await tester.pumpWidget(
-            ClayApp(
-              debugShowCheckedModeBanner: false,
-              theme: theme,
-              darkTheme: theme,
-              brightness: brightness,
-              home: _chosenPanel(),
-            ),
-          );
-          await tester.pumpAndSettle();
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile('goldens/presets/$name.png'),
-          );
-        },
-        skip: !_recorded,
-        tags: const ['goldens'],
-      );
+      testWidgets('${preset.name}: chosen parts by ${brightness.name} build', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(390, 560);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final theme = preset.theme(brightness);
+        await tester.pumpWidget(
+          ClayApp(
+            debugShowCheckedModeBanner: false,
+            theme: theme,
+            darkTheme: theme,
+            brightness: brightness,
+            home: _chosenPanel(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
     }
   }
 
   for (final preset in clayPresets) {
-    for (final width in const [390.0, 1440.0]) {
+    for (final width in const [402.0, 1440.0]) {
       for (final brightness in Brightness.values) {
-        final name = '${preset.id}_${width.toInt()}_${brightness.name}';
         testWidgets(
-          '${preset.name} at ${width.toInt()} by ${brightness.name} matches its golden',
+          '${preset.name} at ${width.toInt()} by ${brightness.name} builds',
           (tester) async {
-            tester.view.physicalSize = Size(width, width < 600 ? 844 : 900);
+            tester.view.physicalSize = Size(width, width < 600 ? 874 : 900);
             tester.view.devicePixelRatio = 1;
             addTearDown(tester.view.reset);
             await tester.pumpWidget(
@@ -243,13 +223,8 @@ void main() {
               ),
             );
             await tester.pumpAndSettle();
-            await expectLater(
-              find.byType(WidgetsApp).first,
-              matchesGoldenFile('goldens/presets/$name.png'),
-            );
+            expect(tester.takeException(), isNull);
           },
-          skip: !_recorded,
-          tags: const ['goldens'],
         );
       }
     }

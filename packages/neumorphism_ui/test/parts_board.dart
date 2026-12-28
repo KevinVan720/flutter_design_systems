@@ -193,6 +193,5 @@ Future<void> pumpBoard(
   await tester.pumpAndSettle();
 }
 
-/// The board's boundary. A golden of the board itself would be drawn at one pixel a point: a board's golden is the
-/// view's (`find.byType(WidgetsApp)`), which the view is sized to, at twice the pixels.
+/// The board's boundary.
 const boardKey = ValueKey('parts-board');

@@ -18,7 +18,10 @@
 - `BrutalPageDots`, and a `BrutalCarousel` with them, fit a place narrower than all the dots. They ran over its edge.
 - A plain `Text` you give a part (a list tile's title or subtitle, a button's label) keeps its own `maxLines`,
   `overflow`, `softWrap` and `textAlign`. They were left out, so a line meant to be one ran on.
-- A toast is as wide as its words, up to 480. A short one stood in a frame of 480 with its action far from it.
+- A `BrutalTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
+  once.
+- A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
+  action.
 
 ## 5.5.0
 

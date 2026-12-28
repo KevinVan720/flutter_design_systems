@@ -2260,6 +2260,8 @@ class CyberdeckTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      // There at once, and gone, as a popover is.
+      motion: RawMotion.none,
       barrierBuilder: (context, hole, radius) => CustomPaint(
         size: Size.infinite,
         painter: _CutSpotlight(

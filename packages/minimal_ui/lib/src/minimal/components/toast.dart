@@ -319,7 +319,8 @@ class MinimalSnackBar extends StatelessWidget {
             ),
           ),
         ),
-        if (actionLabel != null)
+        if (actionLabel != null) ...[
+          const SizedBox(width: MinimalSpacing.s8),
           MinimalBackgroundFill(
             fill: so.backgroundColor ?? t.card,
             child: MinimalPressable(
@@ -354,8 +355,8 @@ class MinimalSnackBar extends StatelessWidget {
                 ),
               ),
             ),
-          )
-        else
+          ),
+        ] else
           const SizedBox.square(dimension: MinimalSpacing.s8),
       ],
     );

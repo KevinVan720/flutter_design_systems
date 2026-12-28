@@ -1025,9 +1025,6 @@ class BrutalToaster extends StatelessWidget {
       style,
       BrutalTheme.of(context).toastStyle,
     ], const {}).boxOf(const BoxConstraints(maxWidth: 480)),
-    // Each toast as wide as its words, on the page's middle.
-    stackBuilder: (context, toasts) =>
-        Column(mainAxisSize: MainAxisSize.min, children: toasts),
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
   );
@@ -1115,11 +1112,9 @@ class _Toast extends StatelessWidget {
           ),
           child: IntrinsicHeight(
             child: Row(
-              // As wide as its words.
-              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Flexible(
+                Expanded(
                   child: Padding(
                     padding:
                         layered.padding(Directionality.of(context)) ??

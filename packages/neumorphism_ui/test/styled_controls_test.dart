@@ -201,7 +201,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(presses, 1);
         await mouse.removePointer();
-      }, tags: ['goldens']);
+      });
     }
     for (final set in const ['look']) {
       for (final (densityName, density) in [

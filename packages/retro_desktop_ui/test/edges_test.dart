@@ -204,6 +204,6 @@ void main() {
       } finally {
         debugDefaultTargetPlatformOverride = null;
       }
-    }, tags: const ['goldens']);
+    });
   }
 }

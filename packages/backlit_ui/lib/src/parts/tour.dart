@@ -9,6 +9,7 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'popover.dart' show BacklitFloating;
+import 'select.dart' show backlitOpeningMotion;
 
 /// One stop of a [BacklitTour]: a part of the page and words about it.
 ///
@@ -130,6 +131,7 @@ class BacklitTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: backlitOpeningMotion,
       barrierBuilder: (context, hole, radius) => BacklitTheme(
         data: theme,
         child: _Dim(hole: hole, radius: radius, style: style),
@@ -235,6 +237,7 @@ class _Card extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 340),
       child: BacklitFloating(
+        animation: details.animation,
         lit: false,
         style: style,
         child: RawScrollingBody(

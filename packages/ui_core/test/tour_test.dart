@@ -693,4 +693,103 @@ void main() {
       expect(find.byType(RawTourBarrier), findsNothing);
     });
   });
+
+  testWidgets('on a motion of its own, the barrier fades and the card is the '
+      'builder\'s to move', (tester) async {
+    late Animation<double> animation;
+    Widget tour(int? step, RawMotion? motion) => harness(
+      RawTour(
+        steps: const [RawTourStep(), RawTourStep()],
+        step: step,
+        onStepChanged: (_) {},
+        motion: motion,
+        cardBuilder: (context, details) {
+          animation = details.animation;
+          return Text('card ${details.step}');
+        },
+        child: const SizedBox.expand(),
+      ),
+    );
+    final fades = find.ancestor(
+      of: find.textContaining('card'),
+      matching: find.byType(FadeTransition),
+    );
+    const slow = RawMotion.timed(duration: Duration(milliseconds: 400));
+    await tester.pumpWidget(tour(0, slow));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(animation.value, inExclusiveRange(0, 1));
+    expect(animation.status, AnimationStatus.forward);
+    expect(fades, findsNothing);
+    final barrier = tester.widget<FadeTransition>(
+      find.ancestor(
+        of: find.byType(RawTourBarrier),
+        matching: find.byType(FadeTransition),
+      ),
+    );
+    expect(barrier.opacity, same(animation));
+    await tester.pumpAndSettle();
+    expect(animation.value, 1);
+    // From step to step it is there.
+    await tester.pumpWidget(tour(1, slow));
+    await tester.pump();
+    expect(animation.value, 1);
+    expect(animation.status, AnimationStatus.completed);
+    await tester.pumpWidget(tour(null, slow));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(animation.status, AnimationStatus.reverse);
+    expect(find.text('card 1'), findsOne);
+    await tester.pumpAndSettle();
+    expect(find.text('card 1'), findsNothing);
+
+    // None: there at once, and gone.
+    await tester.pumpWidget(tour(0, RawMotion.none));
+    await tester.pump();
+    expect(animation.value, 1);
+    await tester.pumpWidget(tour(null, RawMotion.none));
+    await tester.pump();
+    expect(find.text('card 0'), findsNothing);
+
+    // Without a motion the card fades with the barrier.
+    await tester.pumpWidget(tour(0, null));
+    await tester.pump();
+    expect(fades, findsOne);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('under reduced motion it is a short fade, whatever its motion', (
+    tester,
+  ) async {
+    late Animation<double> animation;
+    Widget tour(int? step) => harness(
+      RawMotionScope(
+        mode: RawMotionMode.reduced,
+        child: RawTour(
+          steps: const [RawTourStep()],
+          step: step,
+          onStepChanged: (_) {},
+          motion: const RawMotion.spring(dampingRatio: 0.7, stiffness: 300),
+          cardBuilder: (context, details) {
+            animation = details.animation;
+            return const Text('card');
+          },
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+    await tester.pumpWidget(tour(0));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(animation.value, inExclusiveRange(0, 1));
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(animation.value, 1);
+    expect(tester.hasRunningAnimations, isFalse);
+    await tester.pumpWidget(tour(null));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 160));
+    await tester.pump();
+    expect(find.text('card'), findsNothing);
+  });
 }

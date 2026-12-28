@@ -1,7 +1,7 @@
-// Theme slots that nothing read through 2.0.0's first cut: a section header's, a page heading's, an amount's, an
-// empty state's, a list group's, a trail's, a back link's, a file upload's, a fieldset's and the dividers' styles were
-// on CivicThemeData and drew nothing. Each is set here on the theme alone and read back where its part draws; with
-// none set, each part draws as before (the screens' goldens).
+// Theme slots that nothing read through 2.0.0's first cut: a section header's, a page heading's, an amount's, an empty
+// state's, a list group's, a trail's, a back link's, a file upload's, a fieldset's and the dividers' styles were on
+// CivicThemeData and drew nothing. Each is set here on the theme alone and read back where its part draws; with none
+// set, each part draws as before.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 

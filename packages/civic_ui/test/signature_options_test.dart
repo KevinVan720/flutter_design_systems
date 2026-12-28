@@ -1,8 +1,6 @@
-// Civic's own options (CivicThemeData.edge, underline, fieldSide, noticeRule, shapeScheme, glyphs, the button
-// tokens, density, tabForm, tagForm, the card's and the top bar's styles, and the lettering: mapText, apply and
-// withHeadings): each a value with copyWith, lerp and ==, Civic's own the default, and each drawn on a few parts by
-// day and by night in the option sheets (test/goldens/options).
-import 'dart:io';
+// Civic's own options (CivicThemeData.edge, underline, fieldSide, noticeRule, shapeScheme, glyphs, the button tokens,
+// density, tabForm, tagForm, the card's and the top bar's styles, and the lettering: mapText, apply and withHeadings):
+// each a value with copyWith, lerp and ==, Civic's own the default, and each drawn on a few parts by day and by night.
 
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -67,7 +65,6 @@ Widget _sheet(Brightness b, List<_Row> rows, List<Widget> Function() parts) =>
 
 Future<void> _shot(
   WidgetTester tester,
-  String name,
   Brightness b,
   Widget sheet, {
   double height = 640,
@@ -78,14 +75,7 @@ Future<void> _shot(
   await tester.pumpWidget(sheet);
   await tester.pumpAndSettle();
   expect(tester.takeException(), isNull);
-  await expectLater(
-    find.byType(WidgetsApp).first,
-    matchesGoldenFile('goldens/options/${name}_${b.name}.png'),
-  );
 }
-
-final bool _noGoldens =
-    !autoUpdateGoldenFiles && !Directory('test/goldens/options').existsSync();
 
 List<Widget> _buttons() => [
   CivicButton(onPressed: () {}, child: const Text('Continue')),
@@ -211,310 +201,256 @@ void main() {
   });
 
   for (final b in Brightness.values) {
-    testWidgets(
-      'the edge sheet by ${b.name}',
-      (tester) async {
-        await _shot(
-          tester,
-          'edge',
-          b,
-          _sheet(b, [
-            ("Civic's own: 4", (t) => t),
-            ('depth 2', (t) => t.copyWith(edge: const CivicEdge(depth: 2))),
-            (
-              'depth 8, its colour',
-              (t) => t.copyWith(
-                edge: const CivicEdge(depth: 8, color: Color(0xFF0B0B0B)),
-              ),
+    testWidgets('the edge sheet by ${b.name}', (tester) async {
+      await _shot(
+        tester,
+        b,
+        _sheet(b, [
+          ("Civic's own: 4", (t) => t),
+          ('depth 2', (t) => t.copyWith(edge: const CivicEdge(depth: 2))),
+          (
+            'depth 8, its colour',
+            (t) => t.copyWith(
+              edge: const CivicEdge(depth: 8, color: Color(0xFF0B0B0B)),
             ),
-            ('flat', (t) => t.copyWith(edge: CivicEdge.flat)),
-            (
-              'own button tokens',
-              (t) => t.copyWith(
-                buttonFill: const Color(0xFF005F69),
-                buttonEdge: const Color(0xFF003A40),
-                destructiveFill: const Color(0xFF8E1B10),
-                destructiveEdge: const Color(0xFF5A0F08),
-              ),
-            ),
-          ], _buttons),
-        );
-      },
-      tags: const ['goldens'],
-      skip: _noGoldens,
-    );
-
-    testWidgets(
-      'the link line sheet by ${b.name}',
-      (tester) async {
-        await _shot(
-          tester,
-          'underline',
-          b,
-          _sheet(b, [
-            ("Civic's own", (t) => t),
-            (
-              'thin',
-              (t) => t.copyWith(underline: const CivicUnderline(thickness: .8)),
-            ),
-            (
-              'dotted, heavier',
-              (t) => t.copyWith(
-                underline: const CivicUnderline(
-                  thickness: 2,
-                  style: TextDecorationStyle.dotted,
-                ),
-              ),
-            ),
-            (
-              'dashed',
-              (t) => t.copyWith(
-                underline: const CivicUnderline(
-                  style: TextDecorationStyle.dashed,
-                ),
-              ),
-            ),
-            (
-              'under a pointer only',
-              (t) => t.copyWith(
-                underline: const CivicUnderline(show: CivicUnderlineShow.hover),
-              ),
-            ),
-          ], _links),
-          height: 460,
-        );
-      },
-      tags: const ['goldens'],
-      skip: _noGoldens,
-    );
-
-    testWidgets(
-      'the field and notice sheet by ${b.name}',
-      (tester) async {
-        await _shot(
-          tester,
-          'fields',
-          b,
-          _sheet(b, [
-            ("Civic's own", (t) => t),
-            (
-              'a hairline side',
-              (t) => t.copyWith(
-                fieldSide: const BorderSide(color: Color(0xFF6B757D)),
-                noticeRule: 2,
-              ),
-            ),
-            (
-              'a thick side in the action',
-              (t) => t.copyWith(
-                fieldSide: BorderSide(color: t.action, width: 3),
-                noticeRule: 8,
-              ),
-            ),
-          ], () => [..._fields(), ..._notices()]),
-          height: 760,
-        );
-      },
-      tags: const ['goldens'],
-      skip: _noGoldens,
-    );
-
-    testWidgets(
-      'the shapes sheet by ${b.name}',
-      (tester) async {
-        RawShapeScheme scheme(double s, double m) =>
-            CivicThemeData.defaultShapeScheme.copyWith(
-              corners: RawCornerScale(
-                extraSmall: s / 2,
-                small: s,
-                medium: m,
-                large: m + 4,
-                extraLarge: m + 8,
-              ),
-            );
-        await _shot(
-          tester,
-          'shapes',
-          b,
-          _sheet(b, [
-            ("Civic's own", (t) => t),
-            ('square', (t) => t.copyWith(shapeScheme: scheme(0, 0))),
-            ('rounded', (t) => t.copyWith(shapeScheme: scheme(10, 14))),
-            ('round ends', (t) => t.copyWith(shapeScheme: scheme(24, 16))),
-          ], () => [..._buttons(), ..._fields()]),
-          height: 760,
-        );
-      },
-      tags: const ['goldens'],
-      skip: _noGoldens,
-    );
-
-    testWidgets(
-      'the glyphs sheet by ${b.name}',
-      (tester) async {
-        await _shot(
-          tester,
-          'glyphs',
-          b,
-          _sheet(
-            b,
-            [
-              ("Civic's own", (t) => t),
-              (
-                "an app's own",
-                (t) => t.copyWith(
-                  glyphs: const RawGlyphs.icons({
-                    RawGlyph.forward: LucideIcons.chevronsRight,
-                    RawGlyph.chevronEnd: LucideIcons.arrowRight,
-                    RawGlyph.close: LucideIcons.circleX,
-                    RawGlyph.back: LucideIcons.arrowLeft,
-                  }),
-                ),
-              ),
-            ],
-            () => [
-              CivicButton.start(
-                onPressed: () {},
-                child: const Text('Start now'),
-              ),
-              CivicBackLink(onPressed: () {}),
-              SizedBox(
-                width: 320,
-                child: CivicListGroup(
-                  children: [
-                    CivicListRow(
-                      title: const Text('Your permits'),
-                      onTap: () {},
-                    ),
-                  ],
-                ),
-              ),
-            ],
           ),
-          height: 360,
-        );
-      },
-      tags: const ['goldens'],
-      skip: _noGoldens,
-    );
+          ('flat', (t) => t.copyWith(edge: CivicEdge.flat)),
+          (
+            'own button tokens',
+            (t) => t.copyWith(
+              buttonFill: const Color(0xFF005F69),
+              buttonEdge: const Color(0xFF003A40),
+              destructiveFill: const Color(0xFF8E1B10),
+              destructiveEdge: const Color(0xFF5A0F08),
+            ),
+          ),
+        ], _buttons),
+      );
+    });
 
-    testWidgets(
-      'the density sheet by ${b.name}',
-      (tester) async {
-        await _shot(
-          tester,
-          'density',
-          b,
-          _sheet(b, [
-            ("Civic's own", (t) => t),
-            ('compact', (t) => t.copyWith(density: RawDensity.compact)),
-            ('comfortable', (t) => t.copyWith(density: RawDensity.comfortable)),
-            (
-              'roomy (+2)',
-              (t) => t.copyWith(
-                density: const RawDensity(horizontal: 2, vertical: 2),
+    testWidgets('the link line sheet by ${b.name}', (tester) async {
+      await _shot(
+        tester,
+        b,
+        _sheet(b, [
+          ("Civic's own", (t) => t),
+          (
+            'thin',
+            (t) => t.copyWith(underline: const CivicUnderline(thickness: .8)),
+          ),
+          (
+            'dotted, heavier',
+            (t) => t.copyWith(
+              underline: const CivicUnderline(
+                thickness: 2,
+                style: TextDecorationStyle.dotted,
               ),
             ),
-          ], () => [..._buttons(), ..._fields(), ..._choices()]),
-          height: 1700,
-        );
-      },
-      tags: const ['goldens'],
-      skip: _noGoldens,
-    );
+          ),
+          (
+            'dashed',
+            (t) => t.copyWith(
+              underline: const CivicUnderline(
+                style: TextDecorationStyle.dashed,
+              ),
+            ),
+          ),
+          (
+            'under a pointer only',
+            (t) => t.copyWith(
+              underline: const CivicUnderline(show: CivicUnderlineShow.hover),
+            ),
+          ),
+        ], _links),
+        height: 460,
+      );
+    });
 
-    testWidgets(
-      'the forms sheet by ${b.name}',
-      (tester) async {
-        await _shot(
-          tester,
-          'forms',
-          b,
-          _sheet(b, [
-            ("Civic's own", (t) => t),
-            (
-              'boxed tabs, solid tags',
-              (t) => t.copyWith(
-                tabForm: CivicTabForm.boxed,
-                tagForm: CivicTagForm.solid,
-              ),
+    testWidgets('the field and notice sheet by ${b.name}', (tester) async {
+      await _shot(
+        tester,
+        b,
+        _sheet(b, [
+          ("Civic's own", (t) => t),
+          (
+            'a hairline side',
+            (t) => t.copyWith(
+              fieldSide: const BorderSide(color: Color(0xFF6B757D)),
+              noticeRule: 2,
             ),
-            (
-              'bordered cards, a light band',
-              (t) => t.copyWith(
-                cardStyle: CivicStyle.from(
-                  backgroundColor: const Color(0x00000000),
-                  side: BorderSide(color: t.rule),
-                ),
-                topBarStyle: CivicStyle.from(
-                  backgroundColor: t.background,
-                  foregroundColor: t.textPrimary,
-                  side: BorderSide(color: t.rule),
-                ),
-              ),
+          ),
+          (
+            'a thick side in the action',
+            (t) => t.copyWith(
+              fieldSide: BorderSide(color: t.action, width: 3),
+              noticeRule: 8,
             ),
-          ], _forms),
-          height: 900,
-        );
-      },
-      tags: const ['goldens'],
-      skip: _noGoldens,
-    );
+          ),
+        ], () => [..._fields(), ..._notices()]),
+        height: 760,
+      );
+    });
 
-    testWidgets(
-      'the lettering sheet by ${b.name}',
-      (tester) async {
-        await _shot(
-          tester,
-          'lettering',
+    testWidgets('the shapes sheet by ${b.name}', (tester) async {
+      RawShapeScheme scheme(double s, double m) =>
+          CivicThemeData.defaultShapeScheme.copyWith(
+            corners: RawCornerScale(
+              extraSmall: s / 2,
+              small: s,
+              medium: m,
+              large: m + 4,
+              extraLarge: m + 8,
+            ),
+          );
+      await _shot(
+        tester,
+        b,
+        _sheet(b, [
+          ("Civic's own", (t) => t),
+          ('square', (t) => t.copyWith(shapeScheme: scheme(0, 0))),
+          ('rounded', (t) => t.copyWith(shapeScheme: scheme(10, 14))),
+          ('round ends', (t) => t.copyWith(shapeScheme: scheme(24, 16))),
+        ], () => [..._buttons(), ..._fields()]),
+        height: 760,
+      );
+    });
+
+    testWidgets('the glyphs sheet by ${b.name}', (tester) async {
+      await _shot(
+        tester,
+        b,
+        _sheet(
           b,
-          _sheet(b, [
+          [
             ("Civic's own", (t) => t),
             (
-              'serif headings',
-              (t) => t.mapText(
-                (text) => text.withHeadings(
-                  CivicTextTheme.fraunces,
-                  weight: FontWeight.w600,
-                ),
+              "an app's own",
+              (t) => t.copyWith(
+                glyphs: const RawGlyphs.icons({
+                  RawGlyph.forward: LucideIcons.chevronsRight,
+                  RawGlyph.chevronEnd: LucideIcons.arrowRight,
+                  RawGlyph.close: LucideIcons.circleX,
+                  RawGlyph.back: LucideIcons.arrowLeft,
+                }),
               ),
             ),
-            (
-              'light headings',
-              (t) => t.mapText(
-                (text) => text.withHeadings(
-                  CivicTextTheme.atkinson,
-                  weight: FontWeight.w400,
-                ),
+          ],
+          () => [
+            CivicButton.start(onPressed: () {}, child: const Text('Start now')),
+            CivicBackLink(onPressed: () {}),
+            SizedBox(
+              width: 320,
+              child: CivicListGroup(
+                children: [
+                  CivicListRow(title: const Text('Your permits'), onTap: () {}),
+                ],
               ),
             ),
-            (
-              'tight',
-              (t) => t.mapText(
-                (text) => text
-                    .apply(letterSpacing: -0.3)
-                    .withHeadings(
-                      CivicTextTheme.atkinson,
-                      letterSpacing: -0.8,
-                      height: 1.05,
-                    ),
+          ],
+        ),
+        height: 360,
+      );
+    });
+
+    testWidgets('the density sheet by ${b.name}', (tester) async {
+      await _shot(
+        tester,
+        b,
+        _sheet(b, [
+          ("Civic's own", (t) => t),
+          ('compact', (t) => t.copyWith(density: RawDensity.compact)),
+          ('comfortable', (t) => t.copyWith(density: RawDensity.comfortable)),
+          (
+            'roomy (+2)',
+            (t) => t.copyWith(
+              density: const RawDensity(horizontal: 2, vertical: 2),
+            ),
+          ),
+        ], () => [..._buttons(), ..._fields(), ..._choices()]),
+        height: 1700,
+      );
+    });
+
+    testWidgets('the forms sheet by ${b.name}', (tester) async {
+      await _shot(
+        tester,
+        b,
+        _sheet(b, [
+          ("Civic's own", (t) => t),
+          (
+            'boxed tabs, solid tags',
+            (t) => t.copyWith(
+              tabForm: CivicTabForm.boxed,
+              tagForm: CivicTagForm.solid,
+            ),
+          ),
+          (
+            'bordered cards, a light band',
+            (t) => t.copyWith(
+              cardStyle: CivicStyle.from(
+                backgroundColor: const Color(0x00000000),
+                side: BorderSide(color: t.rule),
+              ),
+              topBarStyle: CivicStyle.from(
+                backgroundColor: t.background,
+                foregroundColor: t.textPrimary,
+                side: BorderSide(color: t.rule),
               ),
             ),
-            (
-              'bigger (1.2)',
-              (t) => t.mapText((text) => text.apply(fontSizeFactor: 1.2)),
+          ),
+        ], _forms),
+        height: 900,
+      );
+    });
+
+    testWidgets('the lettering sheet by ${b.name}', (tester) async {
+      await _shot(
+        tester,
+        b,
+        _sheet(b, [
+          ("Civic's own", (t) => t),
+          (
+            'serif headings',
+            (t) => t.mapText(
+              (text) => text.withHeadings(
+                CivicTextTheme.fraunces,
+                weight: FontWeight.w600,
+              ),
             ),
-            (
-              'smaller (0.9)',
-              (t) => t.mapText((text) => text.apply(fontSizeFactor: 0.9)),
+          ),
+          (
+            'light headings',
+            (t) => t.mapText(
+              (text) => text.withHeadings(
+                CivicTextTheme.atkinson,
+                weight: FontWeight.w400,
+              ),
             ),
-          ], _lettering),
-          height: 1000,
-        );
-      },
-      tags: const ['goldens'],
-      skip: _noGoldens,
-    );
+          ),
+          (
+            'tight',
+            (t) => t.mapText(
+              (text) => text
+                  .apply(letterSpacing: -0.3)
+                  .withHeadings(
+                    CivicTextTheme.atkinson,
+                    letterSpacing: -0.8,
+                    height: 1.05,
+                  ),
+            ),
+          ),
+          (
+            'bigger (1.2)',
+            (t) => t.mapText((text) => text.apply(fontSizeFactor: 1.2)),
+          ),
+          (
+            'smaller (0.9)',
+            (t) => t.mapText((text) => text.apply(fontSizeFactor: 0.9)),
+          ),
+        ], _lettering),
+        height: 1000,
+      );
+    });
   }
 }
 

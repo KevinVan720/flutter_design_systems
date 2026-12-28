@@ -8,8 +8,11 @@
   fetched a font for them.
 - `CivicAppShell` shows a place's `labelWidget` in place of its `label`, as `CivicNavigationBar` and
   `CivicSideNavigation` do. It showed the `label`.
-- A toast is as wide as its words. A short one stood in a wide band with its action far from it. Its
-  action stands on the line of the words.
+- A toast's action stands on the line of its words. It stood a little over it.
+- A `CivicTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
+  once.
+- A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
+  action.
 
 ## 5.6.0
 

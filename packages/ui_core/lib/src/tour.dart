@@ -75,6 +75,7 @@ class RawTourDetails {
     required this.skip,
     required this.targetRect,
     required this.side,
+    this.animation = kAlwaysCompleteAnimation,
   });
 
   /// The step shown, from 0.
@@ -103,6 +104,13 @@ class RawTourDetails {
   /// and [RawPopoverSide.end] read from the reading start); null without a
   /// target. An arrow on the card points the other way.
   final RawPopoverSide? side;
+
+  /// 0 to 1 as the tour begins, 1 to 0 as it ends, on [RawTour.motion]; at 1
+  /// from step to step. A design system that gives the tour a motion moves its
+  /// card by it, as it does a popover ([RawPopoverInfo.animation]). A card
+  /// whose glass blurs what is behind it grows its blur and its tint instead of
+  /// standing under an `Opacity`, which turns the blur grey.
+  final Animation<double> animation;
 
   /// Whether it is the first step.
   bool get isFirst => step == 0;
@@ -152,8 +160,8 @@ typedef RawTourBarrierBuilder = Widget Function(
 ///   start and end follow the reading direction.
 /// - Moving from step to step glides the spotlight and the card; under
 ///   Reduce Motion they move at once.
-/// - It fades in and out. As it ends the screen takes pointers and the focus
-///   at once.
+/// - It fades in and out, or comes and goes on [motion]. As it ends the screen
+///   takes pointers and the focus at once.
 /// - The barrier holds every pointer (the target's too, unless
 ///   [RawTourStep.targetInteractive]).
 ///
@@ -191,6 +199,7 @@ class RawTour extends StatefulWidget {
     required this.cardBuilder,
     required this.child,
     this.barrierBuilder,
+    this.motion,
     this.onFinish,
     this.onSkip,
   });
@@ -216,6 +225,14 @@ class RawTour extends StatefulWidget {
   /// Draws the barrier round the spotlight; null: [RawTourBarrier] at half
   /// black.
   final RawTourBarrierBuilder? barrierBuilder;
+
+  /// How the tour comes and goes. The barrier fades on it, and the card is the
+  /// builder's to move, by [RawTourDetails.animation]; [RawMotion.none]: both
+  /// are there, and gone, at once.
+  ///
+  /// Null: the card fades with the barrier, in 150 ms. Under reduced motion
+  /// the tour comes and goes within that time, whatever the motion.
+  final RawMotion? motion;
 
   /// The screen the tour walks over.
   final Widget child;
@@ -245,13 +262,16 @@ class RawTour extends StatefulWidget {
           'barrierBuilder',
           barrierBuilder,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
       );
   }
 }
 
 class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
   final OverlayPortalController _portal = OverlayPortalController();
-  // The tour fading in, and out as it ends.
+  // The tour coming, and going as it ends.
   late final AnimationController _seen;
   // What shows, as it was built last: a tour that ends fades out as this.
   Widget? _layers;
@@ -285,13 +305,10 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
       value: 1,
     );
     _along = CurvedAnimation(parent: _way, curve: Curves.easeInOut);
-    _seen =
-        AnimationController(
-          vsync: this,
-          duration: const Duration(milliseconds: 150),
-        )..addStatusListener((status) {
-          if (status.isDismissed && _step == null) _gone();
-        });
+    _seen = AnimationController.unbounded(vsync: this)
+      ..addStatusListener((status) {
+        if (status.isDismissed && _step == null) _gone();
+      });
     if (_step != null) {
       SchedulerBinding.instance.addPostFrameCallback((_) => _opened(null));
     }
@@ -333,10 +350,32 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
     return from == null || to == null ? to : Rect.lerp(from, to, _along.value);
   }
 
-  // Whether the tour fades: not with motion off, nor in a hidden tab.
-  bool get _fades =>
-      RawMotionPolicy.of(context).mode != RawMotionMode.off &&
-      TickerMode.valuesOf(context).enabled;
+  // Brings the tour in (1) or takes it away (0), from where it is: at once
+  // with motion off, and in a hidden tab.
+  void _bring(double target) {
+    // From step to step.
+    if (target == 1 && _seen.value == 1 && !_seen.isAnimating) return;
+    final policy = RawMotionPolicy.of(context);
+    final motion = widget.motion;
+    if (motion is RawNoMotion ||
+        policy.mode == RawMotionMode.off ||
+        !TickerMode.valuesOf(context).enabled) {
+      _seen.value = target;
+      if (target == 0) _gone();
+      return;
+    }
+    final simulation = policy.simulationOf(
+      motion ?? const RawMotion.timed(duration: Duration(milliseconds: 150)),
+      from: _seen.value,
+      to: target,
+      velocity: _seen.velocity,
+      // Under reduced motion a short fade, whatever the look's own.
+      effects: motion == null || policy.reduceMotion,
+    );
+    target == 0
+        ? _seen.animateBackWith(simulation)
+        : _seen.animateWith(simulation);
+  }
 
   // The tour has ended, and faded out.
   void _gone() {
@@ -350,12 +389,7 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
     _changes = false;
     final step = _step;
     if (step == null) {
-      if (_fades && _portal.isShowing) {
-        _seen.reverse();
-      } else {
-        _seen.value = 0;
-        _gone();
-      }
+      _portal.isShowing ? _bring(0) : _gone();
       final before = _before;
       _before = null;
       if (before != null && before.context != null && before.canRequestFocus) {
@@ -368,7 +402,7 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
         RawMotionPolicy.of(context).mode == RawMotionMode.full;
     _before ??= FocusManager.instance.primaryFocus;
     if (!_portal.isShowing) _portal.show();
-    _fades ? _seen.forward() : _seen.value = 1;
+    _bring(1);
     _holeFrom = glides ? _hole : null;
     _cardFrom = glides ? _cardAt : null;
     _target = _measure();
@@ -530,8 +564,8 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
     return KeyEventResult.handled;
   }
 
-  // The tour; ended, it fades out as it stood, and the page has the pointers,
-  // the focus and the screen reader back at once.
+  // The tour; ended, it goes as it stood, and the page has the pointers, the
+  // focus and the screen reader back at once.
   Widget _overlay(BuildContext context) {
     final step = _step;
     if (step != null) _layers = _layersOf(context, step);
@@ -541,7 +575,7 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
         excluding: step == null,
         child: ExcludeFocus(
           excluding: step == null,
-          child: FadeTransition(opacity: _seen, child: _layers),
+          child: _layers ?? const SizedBox.shrink(),
         ),
       ),
     );
@@ -576,27 +610,31 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
           skip: _skip,
           targetRect: target,
           side: side,
+          animation: _seen,
         );
         return Stack(
           children: [
             Positioned.fill(
-              child: AnimatedBuilder(
-                animation: _along,
-                builder: (context, _) {
-                  final hole = _hole;
-                  return _Barrier(
-                    hole: s.targetInteractive ? hole : null,
-                    child: ExcludeSemantics(
-                      child:
-                          widget.barrierBuilder?.call(
-                            context,
-                            hole,
-                            s.radius,
-                          ) ??
-                          RawTourBarrier(hole: hole, radius: s.radius),
-                    ),
-                  );
-                },
+              child: FadeTransition(
+                opacity: _seen,
+                child: AnimatedBuilder(
+                  animation: _along,
+                  builder: (context, _) {
+                    final hole = _hole;
+                    return _Barrier(
+                      hole: s.targetInteractive ? hole : null,
+                      child: ExcludeSemantics(
+                        child:
+                            widget.barrierBuilder?.call(
+                              context,
+                              hole,
+                              s.radius,
+                            ) ??
+                            RawTourBarrier(hole: hole, radius: s.radius),
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
             Positioned.fill(
@@ -624,7 +662,12 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
                     ].join(l.listSeparator),
                     child: KeyedSubtree(
                       key: _card,
-                      child: widget.cardBuilder(context, details),
+                      child: widget.motion == null
+                          ? FadeTransition(
+                              opacity: _seen,
+                              child: widget.cardBuilder(context, details),
+                            )
+                          : widget.cardBuilder(context, details),
                     ),
                   ),
                 ),
