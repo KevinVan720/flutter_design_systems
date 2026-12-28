@@ -492,6 +492,7 @@ class WeMenu extends StatelessWidget {
     required this.entries,
     required this.builder,
     this.semanticLabel,
+    this.alignEnd = false,
     this.style,
   });
 
@@ -503,6 +504,10 @@ class WeMenu extends StatelessWidget {
 
   /// What a screen reader calls the menu.
   final String? semanticLabel;
+
+  /// Whether it ends where its button ends, as at the end of a page or a row,
+  /// and does not begin where that begins.
+  final bool alignEnd;
 
   /// Its look over [WeThemeData.menuStyle]: the piece, the
   /// words and the icons.
@@ -518,7 +523,8 @@ class WeMenu extends StatelessWidget {
       motion: weOpeningMotion,
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
-      placement: const RawPopoverPlacement(
+      placement: RawPopoverPlacement(
+        align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
         gap: 4,
         matchAnchorWidth: false,
         maxWidth: 320,
@@ -562,6 +568,13 @@ class WeMenu extends StatelessWidget {
     properties
       ..add(IntProperty('entries', entries.length))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'alignEnd',
+          value: alignEnd,
+          ifTrue: 'ends with its button',
+        ),
+      )
       ..add(DiagnosticsProperty<WeStyle>('style', style, defaultValue: null));
   }
 }

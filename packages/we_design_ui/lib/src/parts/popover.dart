@@ -55,7 +55,8 @@ class WeFloating extends StatelessWidget {
   }
 }
 
-const RawPopoverPlacement _placement = RawPopoverPlacement(
+RawPopoverPlacement _placement({bool alignEnd = false}) => RawPopoverPlacement(
+  align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
   gap: 8,
   margin: 12,
   matchAnchorWidth: false,
@@ -91,6 +92,7 @@ class WePopover extends StatelessWidget {
     required this.content,
     this.semanticLabel,
     this.width = 320,
+    this.alignEnd = false,
     this.style,
   });
 
@@ -106,6 +108,10 @@ class WePopover extends StatelessWidget {
   /// How wide it is at most.
   final double width;
 
+  /// Whether it ends where its button ends, as at the end of a page, and does
+  /// not begin where that begins.
+  final bool alignEnd;
+
   /// Its look over [WeThemeData.popoverStyle]: the ground, the
   /// words, the corner and the padding.
   final WeStyle? style;
@@ -114,7 +120,7 @@ class WePopover extends StatelessWidget {
   Widget build(BuildContext context) => RawPopover(
     motion: weOpeningMotion,
     semanticLabel: semanticLabel,
-    placement: _placement,
+    placement: _placement(alignEnd: alignEnd),
     anchorBuilder: builder,
     overlayBuilder: (context, info) => ConstrainedBox(
       constraints: BoxConstraints(
@@ -139,6 +145,13 @@ class WePopover extends StatelessWidget {
     properties
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DoubleProperty('width', width, defaultValue: 320.0))
+      ..add(
+        FlagProperty(
+          'alignEnd',
+          value: alignEnd,
+          ifTrue: 'ends with its button',
+        ),
+      )
       ..add(DiagnosticsProperty<WeStyle>('style', style, defaultValue: null));
   }
 }
@@ -184,7 +197,7 @@ class WeHoverCard extends StatelessWidget {
     motion: weOpeningMotion,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
-    placement: _placement,
+    placement: _placement(),
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => ConstrainedBox(
       constraints: BoxConstraints(
