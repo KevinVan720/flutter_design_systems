@@ -38,8 +38,9 @@
 
 ### Fixed
 
-- `rawLoadFonts` doesn't load a file again that it has loaded. Flutter keeps every copy, so an app that opened its design
-  system more than once, or a long test file, took more memory each time.
+- `rawLoadFonts` doesn't load a file again that it has loaded. Flutter keeps every copy, so an app that opened its
+  design system more than once, or a long test file, took more memory each time. A test that keeps a font from loading
+  has to do so before the first call: a file that has loaded isn't asked for again.
 - `RawToaster`: where one fills another from edge to edge (an app with one for its middle and one for its foot), the
   toasts of both keep clear of the same parts. The outer one's stood in the middle of the window beside a side bar, not
   of the page.

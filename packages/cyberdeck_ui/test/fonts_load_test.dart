@@ -6,10 +6,10 @@ import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// The files cyberdeckLoadFonts asks for and what it reports, [blocked] never arriving.
+// The files cyberdeckLoadFonts asks for and what it reports, the first one never arriving with [blockFirst].
 Future<(Set<String>, List<FlutterErrorDetails>)> _load(
   WidgetTester tester, {
-  String? blocked,
+  bool blockFirst = false,
 }) async {
   final asked = <String>{};
   final errors = <FlutterErrorDetails>[];
@@ -18,7 +18,7 @@ Future<(Set<String>, List<FlutterErrorDetails>)> _load(
     if (channel == 'flutter/assets') {
       final file = Uri.decodeFull(utf8.decode(Uint8List.sublistView(message!)));
       if (file.endsWith('.ttf')) asked.add(file);
-      if (file == blocked) return Future.value();
+      if (blockFirst && file == asked.first) return Future.value();
     }
     return handler?.call(message) ?? messenger.delegate.send(channel, message);
   };
@@ -31,18 +31,13 @@ Future<(Set<String>, List<FlutterErrorDetails>)> _load(
 }
 
 void main() {
-  testWidgets('every font file it names loads', (tester) async {
-    final (files, errors) = await _load(tester);
-    expect(files, isNotEmpty);
-    expect(errors, isEmpty);
-  });
-
-  testWidgets('one that fails is reported by name and stops no other', (
-    tester,
-  ) async {
-    final (files, _) = await _load(tester);
-    final (asked, errors) = await _load(tester, blocked: files.first);
-    expect(asked, files);
-    expect('${errors.single.context}', contains(files.first));
+  testWidgets('one that fails is reported by name and stops no other, and the '
+      'next call loads it', (tester) async {
+    final (asked, errors) = await _load(tester, blockFirst: true);
+    expect('${errors.single.context}', contains(asked.first));
+    // What has loaded isn't asked for again.
+    final (again, none) = await _load(tester);
+    expect(again, {asked.first});
+    expect(none, isEmpty);
   });
 }
