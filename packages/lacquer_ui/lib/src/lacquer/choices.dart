@@ -2535,14 +2535,18 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
               child: ConstrainedBox(
                 constraints: lacquerConstraints(layered, minHeight: 48),
                 child: CustomPaint(
-                  // Under the pointer a faint polish where the plaque
-                  // would stand, a press shading it (on the plaque, the
-                  // lacquer lifts and shades as a main key's does).
+                  // A press shades the place where the plaque stands, or would.
+                  // Under a mouse the words alone answer.
                   painter: _TabPolish(
                     off
                         ? const Color(0x00000000)
                         : lacquerPlateOverlay(
-                            v,
+                            LacquerStateValues(
+                              hover: 0,
+                              press: v.press,
+                              focus: v.focus,
+                              select: v.select,
+                            ),
                             Color.lerp(c.text, c.onLacquer, covered)!,
                             metal: c.metal,
                             sheen: theme.ornament.polish,
@@ -2614,9 +2618,8 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
   }
 }
 
-// A tab's polish under the pointer and its shade under a press, where the
-// chosen tab's plaque stands (7 inside the tab's top, its foot on the rule
-// [stroke] wide).
+// A tab's shade under a press, where the chosen tab's plaque stands (7 inside the
+// tab's top, its foot on the rule [stroke] wide).
 class _TabPolish extends CustomPainter {
   const _TabPolish(this.color, this.radius, this.stroke);
 

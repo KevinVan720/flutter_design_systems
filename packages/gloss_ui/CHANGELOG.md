@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- Under a mouse a tab of `GlossTabBar` shows its words in full ink, without a glaze behind them.
 - `GlossThemeData.from` colours the wells, cards, menus and dialogs with your `finish` too, as light as they were. They
   stayed a cool grey on a page of another colour. A chosen row is lit in your `gel`; it was always jade.
 - A `GlossSegmentedButton` is as wide as the words it shows need. A longer `semanticLabel` made it wider.

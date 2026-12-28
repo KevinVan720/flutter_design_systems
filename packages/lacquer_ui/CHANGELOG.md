@@ -7,6 +7,7 @@
 
 ### Fixed
 
+- Under a mouse a tab of `LacquerTabBar` shows its words in full ink, without a polish behind them.
 - On the web without WebAssembly a page with cards scrolls as smoothly as one without. For each step of a scroll the
   browser drew every card's stepped outline again on the processor, about 25 pictures; now it draws none.
 - Fields, selects, date and time pickers, number fields and tag fields are as high as `metrics.controlHeight`, as its

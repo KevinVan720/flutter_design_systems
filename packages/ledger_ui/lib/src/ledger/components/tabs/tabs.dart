@@ -230,7 +230,17 @@ class _Tab extends StatelessWidget {
   final LedgerStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LedgerEase(
+    value:
+        states.contains(WidgetState.hovered) &&
+            !states.contains(WidgetState.disabled)
+        ? 1
+        : 0,
+    builder: (context, pointed, _) => _face(context, pointed),
+  );
+
+  // [pointed]: how far a mouse over it has brought its words to full ink.
+  Widget _face(BuildContext context, double pointed) {
     final t = context.ledgerTheme;
     final layers = [style, t.components.tabs];
     final on = chosen.clamp(0.0, 1.0);
@@ -251,7 +261,8 @@ class _Tab extends StatelessWidget {
           after,
     );
     final ink = Color.lerp(
-      off.foregroundColor ?? t.textSecondary,
+      off.foregroundColor ??
+          Color.lerp(t.textSecondary, t.textPrimary, pointed),
       picked.foregroundColor ?? t.textPrimary,
       on,
     )!;
@@ -265,11 +276,13 @@ class _Tab extends StatelessWidget {
         decoration: BoxDecoration(borderRadius: corners),
       ),
     );
+    // Under a mouse its words alone answer: the first and the last tab have no
+    // room at their outer side for an impression round them.
     // Chosen, the tab's words ink up and its rule is drawn in under it from
     // the reading start; left, the rule is drawn back out. ui_core's
     // selection moves both.
     return LedgerStateSurface(
-      states: states,
+      states: states.difference({WidgetState.hovered}),
       borderRadius: corners,
       ringInsets: room,
       child: Padding(
