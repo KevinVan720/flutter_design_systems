@@ -591,6 +591,9 @@ abstract class StudioKit {
   /// and the room behind that, as the question does.
   double underMark(BuildContext context) => along(48);
 
+  /// The room between the mark of who asks and the question.
+  double afterMark(BuildContext context) => along(12);
+
   /// What stands in a question that waits: [who] asks it, the [question] itself,
   /// its [facts], the way [open] to its talk, and under them its [body] with the
   /// answers. For a look whose teammates speak in their own way.
@@ -606,7 +609,7 @@ abstract class StudioKit {
     children: [
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: along(12),
+        spacing: afterMark(context),
         children: [
           face(context, who),
           Expanded(
