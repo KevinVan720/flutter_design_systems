@@ -701,8 +701,8 @@ abstract class StudioKit {
   /// set it in.
   bool bodyAtEdge(BuildContext context) => context.isPhone;
 
-  /// Whether a plant, its old name and its new one stand beside each other, and
-  /// not the names under the plant.
+  /// Whether a plant, its old name and its new one may stand beside each other,
+  /// where each word has its room, and not the names under the plant.
   bool namesInColumns(BuildContext context) =>
       MediaQuery.sizeOf(context).width >= 900;
 
