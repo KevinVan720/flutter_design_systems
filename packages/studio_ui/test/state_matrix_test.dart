@@ -3,11 +3,11 @@
 // night, at twice the size. Each state keeps the part's size (but for an error,
 // whose message takes a line under the part). Hover warms a part's own light
 // (its edge light, its legend, its index or its slot) and leaves a text field
-// and a knob as idle, where the text cursor and the grabbing hand answer; every
-// other state paints differently from idle, so a press, the focus light, a
-// latch, a disabled face and an error can each be seen. With STATE_MATRIX_OUT
-// set to a directory, each cell is written there as
-// <part>/<state>_<brightness>.png.
+// and a knob as idle, where the text cursor and the grabbing hand answer, and a
+// segmented button, where nothing is laid under a name; every other state paints
+// differently from idle, so a press, the focus light, a latch, a disabled face
+// and an error can each be seen. With STATE_MATRIX_OUT set to a directory, each
+// cell is written there as <part>/<state>_<brightness>.png.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -472,7 +472,9 @@ Future<void> _matrix(
       }
       final same = listEquals(pixels, idle);
       if (state == 'hovered') {
-        const still = {'Knob', 'Text field'};
+        // A knob and a field have a cursor for it; segments, as tabs, lay
+        // nothing under a name.
+        const still = {'Knob', 'Segmented', 'Text field'};
         expect(same, still.contains(part.name), reason: part.name);
       } else {
         expect(same, isFalse, reason: '$state paints as idle does');
