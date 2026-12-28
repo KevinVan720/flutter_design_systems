@@ -661,15 +661,11 @@ abstract class StudioKit {
 
   /// Where what stands under a question begins: after the mark of who asks it
   /// and the room behind that, as the question does.
-  double underMark(BuildContext context) => along(48);
+  double underMark(BuildContext context) => along(36 + markGap);
 
-  /// Whether what stands under a question begins at the edge, under the mark of
-  /// who asks it, and not under the question. On a phone there is no room to
-  /// set it in.
-  bool bodyAtEdge(BuildContext context) => context.isPhone;
-
-  /// The room between the mark of who asks and the question.
-  double afterMark(BuildContext context) => along(12);
+  /// The room between a mark and its words in a question: as much as the look's
+  /// own rows have, so that the words of a page stand on one line.
+  double get markGap => 12;
 
   /// What stands in a question that waits: [who] asks it, the [question] itself,
   /// its [facts], the way [open] to its talk, and under them its [body] with the
@@ -686,7 +682,7 @@ abstract class StudioKit {
     children: [
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: afterMark(context),
+        spacing: along(markGap),
         children: [
           face(context, who),
           Expanded(
@@ -704,7 +700,7 @@ abstract class StudioKit {
       ),
       Padding(
         padding: EdgeInsetsDirectional.only(
-          start: bodyAtEdge(context) ? 0 : underMark(context),
+          start: context.isPhone ? 0 : underMark(context),
           top: down(14),
         ),
         child: body,
@@ -1000,7 +996,8 @@ abstract class StudioKit {
     required ValueChanged<String> onChanged,
   });
 
-  /// A button that opens a panel under itself.
+  /// A button at the end of a page, and the panel it opens under itself, which ends
+  /// where the button does.
   Widget panel(
     BuildContext context, {
     required String label,
@@ -1013,6 +1010,12 @@ abstract class StudioKit {
 
   /// How wide a talk's column is.
   double get talkWidth => 800;
+
+  /// Whether the bar of a chat runs over the whole page. A chat with nothing
+  /// beside its talk is one column, as wide as the talk, from the name of the chat
+  /// to the field. A page whose bar runs on keeps its room, and holds the bar's
+  /// words and the talk to [PageColumn.widthOf] itself.
+  bool get talkBarRunsOn => false;
 
   /// The [talk] over its [field]. [beside] something it stops short at its end.
   Widget talkFrame(

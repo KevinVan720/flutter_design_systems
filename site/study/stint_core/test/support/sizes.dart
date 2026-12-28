@@ -22,6 +22,7 @@ class DrawnWords {
     this.part, {
     required this.floats,
     required this.layer,
+    required this.pane,
     required this.card,
   });
 
@@ -40,6 +41,9 @@ class DrawnWords {
 
   /// What they are drawn on: the page, or what is open over it.
   final Element? layer;
+
+  /// The pane of the page they are in; null in the side list and the bars.
+  final Element? pane;
 
   /// The question, the message or the task they are a part of.
   final Element? card;
@@ -151,6 +155,29 @@ class _Picture {
     ];
   }
 
+  /// How high the face of a key in [box] is drawn: its first and its last edge. A
+  /// line that goes on beside the key is its row's.
+  (double, double)? faceOf(Rect box) {
+    final at = box.center.dx.clamp(0, width - 2).round();
+    final beside = box.left.round() - 6;
+    int? first, end, ownFirst, ownEnd;
+    for (var y = box.top.round() - 1; y < box.bottom.round() + 1; y++) {
+      if (!changes(at, y)) continue;
+      first ??= y + 1;
+      end = y + 1;
+      if (changes(beside, y)) continue;
+      ownFirst ??= y + 1;
+      ownEnd = y + 1;
+    }
+    // Buttons beside each other begin and end on one line, too.
+    if (ownFirst != null && ownEnd! - ownFirst >= 20) {
+      (first, end) = (ownFirst, ownEnd);
+    }
+    return first == null || end == first
+        ? null
+        : (first.toDouble(), end!.toDouble());
+  }
+
   /// The first and the last change between [from] and [to], down the line [at]
   /// or [across] on it.
   (double, double)? drawn(
@@ -175,18 +202,35 @@ class _Picture {
 
 /// What is drawn on the page.
 class DrawnPage {
-  const DrawnPage(this.words, this.keys, this.rows);
+  const DrawnPage(this.words, this.keys, this.rows, this.middles);
 
   final List<DrawnWords> words;
   final List<DrawnKey> keys;
   final List<DrawnRow> rows;
 
-  static Future<DrawnPage> of(WidgetTester tester) async {
+  /// The words in the middle of a wide button.
+  final List<DrawnWords> middles;
+
+  /// With [soft] faces nothing is drawn where they end: a key is as high as its
+  /// place.
+  static Future<DrawnPage> of(WidgetTester tester, {bool soft = false}) async {
     final view = tester.binding.renderViews.first;
     final window = Offset.zero & view.size;
     final picture = await _Picture.of(tester);
-    final signs = <Rect>[], words = _wordsOn(tester, signs);
-    final keys = <DrawnKey>[], rows = <DrawnRow>[];
+    final signs = <Rect>[], words = wordsOn(tester, signs);
+    final keys = <DrawnKey>[], rows = <DrawnRow>[], middles = <DrawnWords>[];
+    final pressed = [
+      for (final node in heard(tester))
+        if (node.getSemanticsData() case final data
+            when data.hasAction(SemanticsAction.tap) ||
+                data.flagsCollection.isTextField)
+          placeOf(node),
+    ];
+    // Whether the edge at [x], [y] is of something beside the row [box].
+    bool others(Rect box, double x, double y) => [
+      ...pressed,
+      for (final said in words) said.box,
+    ].any((other) => !other.overlaps(box) && other.contains(Offset(x, y)));
     for (final node in heard(tester)) {
       final data = node.getSemanticsData(), box = placeOf(node);
       final field = data.flagsCollection.isTextField;
@@ -216,13 +260,17 @@ class DrawnPage {
       final hugs =
           names.length <= 1 &&
           (names.isEmpty || box.width - names.first.box.width <= 96);
-      if (box.height <= 64 && (field || hugs)) {
+      if (names case [final own]
+          when !hugs && (own.box.center.dx - box.center.dx).abs() < 4) {
+        middles.add(own);
+      }
+      // A wide key that says one can search looks like a field, and is as high as
+      // the page's own.
+      final searches = box.width >= 120 && _searches.hasMatch(label);
+      final key = box.height <= 64 && (field || hugs);
+      if (key || box.height <= 64 && searches) {
         final own = names.firstOrNull;
-        var face = picture.drawn(
-          box.center.dx.clamp(0, window.width - 2),
-          box.top - 1,
-          box.bottom + 1,
-        );
+        var face = picture.faceOf(box);
         // Its own letters are no face, and neither is its sign.
         if (face case final drawn?) {
           final alone = own == null
@@ -235,13 +283,16 @@ class DrawnPage {
                     )
               : drawn.$1 > own.box.top - 2;
           if (alone || covered) face = null;
+          if (soft && face != null) face = (box.top, box.bottom);
         }
         keys.add(
           DrawnKey(
             label,
-            under
-                .map(_kindOf)
-                .firstWhere((k) => k.isNotEmpty, orElse: () => ''),
+            searches
+                ? 'Search'
+                : under
+                      .map(_kindOf)
+                      .firstWhere((k) => k.isNotEmpty, orElse: () => ''),
             box,
             face,
             own,
@@ -258,7 +309,9 @@ class DrawnPage {
             floats: !_scrolls(node),
           ),
         );
-      } else if (!field &&
+      }
+      if (!key &&
+          !field &&
           names.isNotEmpty &&
           box.width >= 200 &&
           box.height <= 160 &&
@@ -281,16 +334,23 @@ class DrawnPage {
             box,
             start,
             _mark(picture, box, start),
-            // A card may reach a little further than its row.
+            // A card may reach a little further than its row, though not to what
+            // stands beside it.
             (
-              picture.edges(y, box.left - 14, box.left + 2),
-              picture.edges(y, box.right + 14, box.right - 2),
+              [
+                for (final x in picture.edges(y, box.left - 14, box.left + 2))
+                  if (!others(box, x, y)) x,
+              ],
+              [
+                for (final x in picture.edges(y, box.right + 14, box.right - 2))
+                  if (!others(box, x, y)) x,
+              ],
             ),
           ),
         );
       }
     }
-    return DrawnPage(words, keys, rows);
+    return DrawnPage(words, keys, rows, middles);
   }
 }
 
@@ -322,6 +382,7 @@ bool _onBoard(Element element) {
 // A teammate's initials in their picture, and a count or a time.
 final _initials = RegExp(r'^\p{Lu}{1,2}$', unicode: true);
 final _figure = RegExp(r'^[\d\s.,:/+%hm–-]+$');
+final _searches = RegExp(r'^(Search\b|Find a task)');
 // What a look's parts to press are called.
 final _parts = RegExp(
   r'(Button|Chip|Field|SegmentedControl|Switch|Checkbox|Picker|Select|'
@@ -377,8 +438,8 @@ List<Element> _under(WidgetTester tester, Offset place) => [
       if (target.debugCreator case final DebugCreator creator) creator.element,
 ];
 
-// The words on the page; where its signs are drawn goes to [signs].
-List<DrawnWords> _wordsOn(WidgetTester tester, List<Rect> signs) {
+/// The words on the page; where its signs are drawn goes to [signs].
+List<DrawnWords> wordsOn(WidgetTester tester, List<Rect> signs) {
   final all = <DrawnWords>[];
   void add(
     Element element,
@@ -418,6 +479,7 @@ List<DrawnWords> _wordsOn(WidgetTester tester, List<Rect> signs) {
           '_OverlayEntryWidget',
           '_DeferredLayout',
         }),
+        pane: _above(element, const {'StintPane'}),
         card: _above(element, const {'_NeedRow', 'MessageLine', 'TaskCard'}),
       ),
     );
@@ -509,6 +571,8 @@ List<(String name, String query, List<Pattern> presses)> statesOf(
 /// [unless] holds what a look does otherwise on purpose: a piece of the line
 /// that says it, and the reason.
 ///
+/// [soft] is for a look whose keys are shaded without an edge, as clay is.
+///
 /// With [roles], a look's own table of sizes at a width, every word on a page
 /// has the size and the weight of one of them.
 ///
@@ -517,6 +581,7 @@ List<(String name, String query, List<Pattern> presses)> statesOf(
 /// it is in, every key with its height, and every row with its edges.
 void checkSizes(
   StudioTester studio, {
+  bool soft = false,
   Map<String, String> unless = const {},
   Map<String, (double size, Set<int> weights)> Function(double width)? roles,
 }) {
@@ -530,6 +595,7 @@ void checkSizes(
     (1440.0, 1400.0),
   ]) {
     testWidgets('sizes and edges agree at ${width.round()}', (tester) async {
+      await mouseOn(tester, width);
       // Each fault once, with the states it is in.
       final faults = <String, List<String>>{};
       final written = <Map<String, Object?>>[];
@@ -566,7 +632,7 @@ void checkSizes(
             await press(tester, label);
           }
           if (!there) continue;
-          final page = await DrawnPage.of(tester);
+          final page = await DrawnPage.of(tester, soft: soft);
           final at = '$name${empty ? ', with nothing in it' : ''}';
           for (final fault in [
             ..._lines(page),
@@ -596,7 +662,7 @@ void checkSizes(
                 '${states.length > 3 ? ' and ${states.length - 3} more' : ''})',
         ].join('\n'),
       );
-    });
+    }, variant: deviceAt(width));
   }
 
   tearDownAll(() {
@@ -643,8 +709,10 @@ Iterable<String> _lines(DrawnPage page) sync* {
           _initials.hasMatch(said.words) ||
           _figure.hasMatch(said.words) ||
           !_onOneLine(own.box, said.box) ||
-          // What is open over the page is in no line with it.
-          own.layer != said.layer) {
+          // What is open over the page is in no line with it, nor is the list
+          // beside it.
+          own.layer != said.layer ||
+          own.pane != said.pane) {
         continue;
       }
       final gap = _between(own.box, said.box);
@@ -681,7 +749,8 @@ Iterable<String> _heights(DrawnPage page) sync* {
   final kinds = <String, Map<int, DrawnKey>>{};
   for (final (key, height) in faced) {
     if (key.kind.isEmpty) continue;
-    final sort = '${key.kind}${key.words == null ? ' with a sign' : ''}';
+    final signed = key.words == null && key.kind != 'Search';
+    final sort = '${key.kind}${signed ? ' with a sign' : ''}';
     (kinds[sort] ??= {}).putIfAbsent(height.round(), () => key);
   }
   for (final MapEntry(key: kind, value: heights) in kinds.entries) {
@@ -705,6 +774,7 @@ Iterable<String> _starts(DrawnPage page) sync* {
     for (final word in page.words)
       if (word.card != null &&
           first(word) &&
+          !page.middles.contains(word) &&
           !_initials.hasMatch(word.words) &&
           !page.keys.any(
             (key) =>

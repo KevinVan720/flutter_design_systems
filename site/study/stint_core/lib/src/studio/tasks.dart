@@ -67,7 +67,7 @@ class TasksPlace extends StatelessWidget {
 
 /// The tasks and the open one. Side by side, the list has the whole width until
 /// a task is opened, and then makes room for it.
-class _Panes extends StatelessWidget {
+class _Panes extends StatefulWidget {
   const _Panes({
     required this.host,
     required this.width,
@@ -80,30 +80,63 @@ class _Panes extends StatelessWidget {
   final bool sideBySide;
   final Widget list;
 
+  @override
+  State<_Panes> createState() => _PanesState();
+}
+
+class _PanesState extends State<_Panes> with SingleTickerProviderStateMixin {
   static const _listWidth = 478.0;
+
+  /// Whether a task stands beside the list, and how much of its room is made.
+  late bool _beside = _isBeside;
+  late final _room = AnimationController(
+    vsync: this,
+    value: _beside ? 1 : 0,
+    duration: const Duration(milliseconds: 280),
+  );
+
+  bool get _isBeside => widget.sideBySide && widget.host.openTask != null;
+
+  @override
+  void didUpdateWidget(_Panes old) {
+    super.didUpdateWidget(old);
+    if (_beside == _isBeside) return;
+    _beside = _isBeside;
+    final room = _beside ? 1.0 : 0.0;
+    // The list makes room as a task opens or closes beside it. The board that
+    // takes its place, or a window that grew, finds the page as it is.
+    if (old.sideBySide != widget.sideBySide ||
+        MediaQuery.disableAnimationsOf(context)) {
+      _room.value = room;
+    } else {
+      _room.animateTo(room, curve: Curves.easeOutCubic);
+    }
+  }
+
+  @override
+  void dispose() {
+    _room.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final open = host.openTask;
+    final host = widget.host, width = widget.width;
+    final sideBySide = widget.sideBySide;
     // What a window wider than the pages leaves beside them.
     final beside = WideWindow.beside(context);
-    final list = this.list;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(end: sideBySide && open == null ? 0 : 1),
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
-      builder: (context, room, _) => RawListDetail<String>(
-        selectedItem: open,
+    return AnimatedBuilder(
+      animation: _room,
+      builder: (context, _) => RawListDetail<String>(
+        selectedItem: host.openTask,
         onSelectedItemChanged: (id) {
           if (id == null) host.leaveTask();
         },
-        listWidth: lerpDouble(width, _listWidth, room)!,
+        listWidth: lerpDouble(width, _listWidth, _room.value)!,
         sideBySide: sideBySide,
         listBuilder: (_) => StintPane.list(
-          side: sideBySide ? beside * (1 - room) : null,
-          child: list,
+          side: sideBySide ? beside * (1 - _room.value) : null,
+          child: widget.list,
         ),
         detailRouteBuilder: host.kit.route,
         detailBuilder: (_, id) {
