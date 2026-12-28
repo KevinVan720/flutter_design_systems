@@ -78,37 +78,43 @@ class SettingsPage extends StatelessWidget {
     final account = kit.section(
       context,
       title: w.account,
-      child: Padding(
-        padding: EdgeInsets.only(top: kit.down(6)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: kit.down(12),
-          children: [
-            // The button goes under the words where it would break them.
-            RawBesideOrUnder(
-              spacing: kit.along(12),
-              underSpacing: kit.down(12),
-              end: largeText(context) ? null : signOut,
-              // On one line with the agents' faces and names.
-              child: Row(
-                spacing: kit.along(kit.markGap),
-                children: [
-                  kit.face(context, 'maya'),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        KitText(c.personName('maya'), style: text.name),
-                        Facts([c.roleOf('maya'), w.teamName]),
-                      ],
+      child: kit.account(
+        context,
+        name: c.personName('maya'),
+        facts: [c.roleOf('maya'), w.teamName],
+        signOut: signOut,
+        card: Padding(
+          padding: EdgeInsets.only(top: kit.down(6)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: kit.down(12),
+            children: [
+              // The button goes under the words where it would break them.
+              RawBesideOrUnder(
+                spacing: kit.along(12),
+                underSpacing: kit.down(12),
+                end: largeText(context) ? null : signOut,
+                // On one line with the agents' faces and names.
+                child: Row(
+                  spacing: kit.along(kit.markGap),
+                  children: [
+                    kit.face(context, 'maya'),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          KitText(c.personName('maya'), style: text.name),
+                          Facts([c.roleOf('maya'), w.teamName]),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            // Enlarged, the two have no room beside each other.
-            if (largeText(context)) signOut,
-          ],
+              // Enlarged, the two have no room beside each other.
+              if (largeText(context)) signOut,
+            ],
+          ),
         ),
       ),
     );
