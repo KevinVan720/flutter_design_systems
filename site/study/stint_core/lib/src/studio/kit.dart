@@ -575,16 +575,22 @@ abstract class StudioKit {
   /// itself ends there with everything else.
   double get signInset => 0;
 
-  Widget _ending(BuildContext context, Widget button) => signInset == 0
-      ? button
+  Widget _ending(BuildContext context, Widget button) =>
+      toEdge(context, signInset, button);
+
+  /// How far the slot of a face that is pressed runs past the face ([press]). At
+  /// the foot of a board's card the face itself ends where the words do.
+  double get faceInset => 0;
+
+  /// [child] moved to the end by what it keeps free there round what is drawn.
+  Widget toEdge(BuildContext context, double by, Widget child) => by == 0
+      ? child
       : Transform.translate(
           offset: Offset(
-            Directionality.of(context) == TextDirection.rtl
-                ? -signInset
-                : signInset,
+            Directionality.of(context) == TextDirection.rtl ? -by : by,
             0,
           ),
-          child: button,
+          child: child,
         );
 
   /// Where what stands under a question begins: after the mark of who asks it

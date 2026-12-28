@@ -727,7 +727,9 @@ class TaskCard extends StatelessWidget {
                 style: text.small.copyWith(color: late ? text.bad : null),
               ),
             ),
-            still ? kit.face(context, task.assignee, size: 28) : GiveTo(task),
+            still
+                ? kit.face(context, task.assignee, size: 28)
+                : kit.toEdge(context, kit.faceInset, GiveTo(task)),
           ],
         ),
       ],
