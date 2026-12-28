@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:ui_core/ui_core.dart' show RawBoard;
 
 import 'screen.dart';
 
@@ -20,6 +21,7 @@ class DrawnWords {
     this.box,
     this.part, {
     required this.floats,
+    required this.layer,
   });
 
   final String words;
@@ -34,6 +36,9 @@ class DrawnWords {
 
   /// Whether they are on something that floats over what scrolls.
   final bool floats;
+
+  /// What they are drawn on: the page, or what is open over it.
+  final Element? layer;
 }
 
 /// What is pressed or written in, and is no row of a list.
@@ -66,7 +71,8 @@ class DrawnKey {
 }
 
 /// A row of a list: where it lies, where its words begin, from where to where
-/// the mark before them is drawn, and the edges of the card it is on, if any.
+/// the mark before them is drawn, and where a card it is on may begin and end:
+/// its own ground may do so too, or what lies under an open panel.
 class DrawnRow {
   const DrawnRow(this.label, this.box, this.words, this.mark, this.card);
 
@@ -74,7 +80,7 @@ class DrawnRow {
   final Rect box;
   final double words;
   final (double, double)? mark;
-  final (double?, double?) card;
+  final (List<double>, List<double>) card;
 }
 
 /// The picture of the window.
@@ -114,13 +120,23 @@ class _Picture {
     return false;
   }
 
-  /// The first change on the way from [from] to [to], across the line [y].
-  double? edge(double y, double from, double to) {
+  /// Whether the pixels at [a] and [b] on the line [y] have one colour.
+  bool alike(int a, int b, double y) {
+    if (a < 0 || b < 0 || a >= width || b >= width) return false;
+    final line = y.round() * width;
+    return [
+      for (var i = 0; i < 3; i++)
+        (pixels[(line + a) * 4 + i] - pixels[(line + b) * 4 + i]).abs(),
+    ].every((step) => step < 6);
+  }
+
+  /// The changes on the way from [from] to [to], across the line [y].
+  List<double> edges(double y, double from, double to) {
     final step = from < to ? 1 : -1;
-    for (var x = from.round(); x != to.round(); x += step) {
-      if (changes(x, y.round(), across: true)) return x + 1;
-    }
-    return null;
+    return [
+      for (var x = from.round(); x != to.round(); x += step)
+        if (changes(x, y.round(), across: true)) x + 1,
+    ];
   }
 
   /// The first and the last change between [from] and [to], down the line [at]
@@ -166,6 +182,13 @@ class DrawnPage {
       if (box.isEmpty || !window.overlaps(box)) continue;
       final under = _under(tester, box.center);
       if (under.isEmpty) continue;
+      // A notice may lie over it.
+      if (words.any(
+        (said) =>
+            said.box.contains(box.center) && said.box.width > box.width + 2,
+      )) {
+        continue;
+      }
       final inside = [
         for (final said in words)
           if (box.inflate(1).contains(said.box.center)) said,
@@ -217,8 +240,10 @@ class DrawnPage {
           names.isNotEmpty &&
           box.width >= 200 &&
           box.height <= 160 &&
-          // What floats over the page is no part of its columns.
-          !names.first.floats) {
+          // What floats over the page is no part of its columns, and neither
+          // are the cards of a board, whose columns are cards themselves.
+          !names.first.floats &&
+          !_onBoard(under.first)) {
         // Words in the middle of a button have no edge.
         final own = names.first.box;
         if (names.length == 1 && (own.center.dx - box.center.dx).abs() < 4) {
@@ -236,8 +261,8 @@ class DrawnPage {
             _mark(picture, box, start),
             // A card may reach a little further than its row.
             (
-              picture.edge(y, box.left - 14, box.left + 2),
-              picture.edge(y, box.right + 14, box.right - 2),
+              picture.edges(y, box.left - 14, box.left + 2),
+              picture.edges(y, box.right + 14, box.right - 2),
             ),
           ),
         );
@@ -247,13 +272,24 @@ class DrawnPage {
   }
 }
 
+bool _onBoard(Element element) {
+  var board = false;
+  element.visitAncestorElements((up) => !(board = up.widget is RawBoard));
+  return board;
+}
+
 // The mark before the words of the row [box], over all its height: two faces
 // may stand one lower than the other.
 (double, double)? _mark(_Picture picture, Rect box, double words) {
   double? from, to;
   for (var y = box.center.dy - 12; y <= box.center.dy + 12; y += 3) {
     if (y < box.top + 2 || y > box.bottom - 2) continue;
-    final drawn = picture.drawn(y, box.left + 2, words - 2, across: true);
+    // A chosen row has a ground of its own, which may begin with a round end.
+    var start = box.left.round() - 1;
+    while (start < words - 3 && !picture.alike(start, words.round() - 3, y)) {
+      start++;
+    }
+    final drawn = picture.drawn(y, start.toDouble(), words - 2, across: true);
     if (drawn == null) continue;
     from = from == null || drawn.$1 < from ? drawn.$1 : from;
     to = to == null || drawn.$2 > to ? drawn.$2 : to;
@@ -280,6 +316,7 @@ String _kindOf(Element element) {
         name.startsWith('Raw') ||
         name.startsWith('Stint') ||
         name.startsWith('Focus') ||
+        name.contains('Semantics') ||
         !_parts.hasMatch(name)) {
       return true;
     }
@@ -287,6 +324,21 @@ String _kindOf(Element element) {
     return false;
   });
   return kind;
+}
+
+// A route, or what an overlay portal shows.
+Element? _layerOf(Element element) {
+  Element? layer;
+  element.visitAncestorElements((up) {
+    if (const {
+      '_OverlayEntryWidget',
+      '_DeferredLayout',
+    }.contains(_nameOf(up.widget))) {
+      layer = up;
+    }
+    return layer == null;
+  });
+  return layer;
 }
 
 Rect _placed(RenderBox box) =>
@@ -336,6 +388,7 @@ List<DrawnWords> _wordsOn(WidgetTester tester, List<Rect> signs) {
         box,
         part,
         floats: Scrollable.maybeOf(element) == null,
+        layer: _layerOf(element),
       ),
     );
   }
@@ -527,7 +580,9 @@ Iterable<String> _lines(DrawnPage page) sync* {
       if (page.keys.any((k) => k.box.inflate(1).contains(said.box.center)) ||
           _initials.hasMatch(said.words) ||
           _figure.hasMatch(said.words) ||
-          !_onOneLine(own.box, said.box)) {
+          !_onOneLine(own.box, said.box) ||
+          // What is open over the page is in no line with it.
+          own.layer != said.layer) {
         continue;
       }
       final gap = _between(own.box, said.box);
@@ -589,6 +644,23 @@ String? _missing(Iterable<(double?, String)> places) {
             .join(', ');
 }
 
+// The same for cards: they agree where one of their edges is common to all.
+String? _apart(List<(List<double>, String)> cards) {
+  cards = [
+    for (final card in cards)
+      if (card.$1.isNotEmpty) card,
+  ];
+  if (cards.isEmpty) return null;
+  final shared = cards.first.$1.any(
+    (edge) => cards.every(
+      (card) => card.$1.any((other) => (other - edge).abs() <= 1),
+    ),
+  );
+  return shared
+      ? null
+      : _missing([for (final (edges, label) in cards) (edges.first, label)]);
+}
+
 // Lists under each other.
 Iterable<String> _edges(DrawnPage page) sync* {
   final columns = <List<DrawnRow>>[];
@@ -615,12 +687,9 @@ Iterable<String> _edges(DrawnPage page) sync* {
     for (final (edge, missed) in [
       (
         'cards begin',
-        _missing([for (final row in rows) (row.card.$1, row.label)]),
+        _apart([for (final row in rows) (row.card.$1, row.label)]),
       ),
-      (
-        'cards end',
-        _missing([for (final row in rows) (row.card.$2, row.label)]),
-      ),
+      ('cards end', _apart([for (final row in rows) (row.card.$2, row.label)])),
       (
         'words after a mark begin',
         _missing([for (final row in marked) (row.words, row.label)]),
@@ -717,7 +786,7 @@ Map<String, Object?> _written(String at, DrawnPage page) {
           'box': box(row.box),
           'words': row.words,
           'mark': row.mark == null ? null : [row.mark!.$1, row.mark!.$2],
-          'card': [row.card.$1, row.card.$2],
+          'card': [row.card.$1.firstOrNull, row.card.$2.firstOrNull],
         },
     ],
   };
