@@ -1648,6 +1648,52 @@ void main() {
     );
 
     testWidgets(
+      "with a phone's sizes a second line begins under the first, the box stays on the first one's middle, and a press goes to one row alone",
+      (t) async {
+        final pressed = <int>[];
+        const long = 'Remind everybody the evening before';
+        await t.pumpWidget(
+          page(
+            RawTapTargetScope(
+              targets: glassTapTargets.copyWith(input: RawInput.touch),
+              child: SizedBox(
+                width: 340,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final (i, words) in ['Pack', long, 'Tickets'].indexed)
+                      GlassCheckbox(
+                        value: true,
+                        label: Text(words),
+                        onChanged: (_) => pressed.add(i),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        final words = t.getRect(find.text(long)), mark = t.getRect(box.at(1));
+        expect(words.height, greaterThanOrEqualTo(44));
+        expect(words.left, moreOrLessEquals(mark.right + 8));
+        expect(mark.center.dy, moreOrLessEquals(words.top + 11));
+        final rows = [
+          for (var i = 0; i < 3; i++)
+            t.getRect(find.byType(GlassCheckbox).at(i)),
+        ];
+        for (var i = 0; i < 2; i++) {
+          expect(rows[i].bottom, lessThanOrEqualTo(rows[i + 1].top + .01));
+          expect(rows[i].height, greaterThanOrEqualTo(34));
+          final edge = rows[i].bottom;
+          await t.tapAt(Offset(mark.center.dx, edge - 1));
+          await t.tapAt(Offset(mark.center.dx, edge + 1));
+        }
+        expect(pressed, [0, 1, 1, 2]);
+      },
+    );
+
+    testWidgets(
       "with a phone's sizes a radio button's words and its group's question are 17 too, the buttons side by side 16 apart",
       (t) async {
         await t.pumpWidget(page(sizes(1, (_) {})));
