@@ -931,7 +931,9 @@ class _DateFieldState extends State<_DateField> {
           grid.cols(2),
           RawTapTargets.of(context).sizeOn().width,
         );
-        final least = 7 * dayWidth + grid.cols(4) + widget.beside;
+        // Beside the names a day has its two figures and room round them.
+        final least =
+            7 * math.max(dayWidth, grid.cols(4)) + grid.cols(4) + widget.beside;
         final width = math.min(
           info.maxSize.width,
           math.max(
