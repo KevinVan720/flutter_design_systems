@@ -425,7 +425,15 @@ class _WorkCells extends StatelessWidget {
         Expanded(flex: 2, child: where),
         const SizedBox(width: 16),
         SizedBox(
-          width: 56,
+          // A long day's in every language and text size.
+          width: math.max(
+            56,
+            textWidth(
+              context,
+              context.words.duration(10 * 60 + 59),
+              context.kit.text(context).small,
+            ),
+          ),
           child: Align(alignment: AlignmentDirectional.centerEnd, child: time),
         ),
         SizedBox(

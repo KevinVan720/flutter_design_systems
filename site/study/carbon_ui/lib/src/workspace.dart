@@ -105,8 +105,8 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       final shell = CarbonScaffold(
         // The side navigation is the look's own: it holds more than places.
         modeForWidth: (_) =>
-            phone || beside ? RawNavigationMode.bar : RawNavigationMode.rail,
-        showNavigation: phone && !opened,
+            phone ? RawNavigationMode.bar : RawNavigationMode.rail,
+        showNavigation: !phone || !opened,
         destinations: [
           for (final place in places)
             CarbonDestination(
@@ -158,8 +158,20 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (beside) const _Side(),
-                          Expanded(child: shell),
+                          // A notice stands in the middle of the page beside it.
+                          if (beside)
+                            const RawToasterKeepClear(
+                              edge: RawKeepClearEdge.start,
+                              child: _Side(),
+                            ),
+                          Expanded(
+                            child: beside
+                                ? ColoredBox(
+                                    color: context.colors.background,
+                                    child: body,
+                                  )
+                                : shell,
+                          ),
                         ],
                       ),
                     ),

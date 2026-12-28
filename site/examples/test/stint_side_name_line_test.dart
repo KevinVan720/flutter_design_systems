@@ -22,6 +22,7 @@ final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
 // beside the app's own header (Ant Design).
 const across = {
   'ant',
+  'carbon',
   'civic',
   'fluent2',
   'gloss',
