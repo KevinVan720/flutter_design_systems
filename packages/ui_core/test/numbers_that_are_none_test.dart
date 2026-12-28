@@ -114,7 +114,6 @@ void main() {
       box(
         RawGauge(
           value: none,
-          min: 0,
           max: 10,
           builder: (_, details) {
             expect(details.value, 0);
