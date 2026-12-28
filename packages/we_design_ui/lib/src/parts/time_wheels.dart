@@ -123,7 +123,7 @@ class _WeTimeWheelsState extends State<WeTimeWheels> {
     }
     final size = MediaQuery.textScalerOf(context).scale(17) / 17;
     return SizedBox(
-      // The two buttons are as wide as the grey band the time stands on.
+      // Room for the two buttons beside each other.
       width: WeSpread.of(context)
           ? null
           : math.max(
@@ -150,18 +150,25 @@ class _WeTimeWheelsState extends State<WeTimeWheels> {
               }),
             ),
           ),
-          weFoot([
-            WeButton(
-              onPressed: widget.onCancel,
-              style: widget.style,
-              child: Text(words.cancelButtonLabel),
+          const SizedBox(height: 12),
+          Padding(
+            // The grey band the time stands on begins and ends there.
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: weFootAcross(
+              WeButton(
+                onPressed: widget.onCancel,
+                style: widget.style,
+                wide: true,
+                child: Text(words.cancelButtonLabel),
+              ),
+              WeButton.primary(
+                onPressed: () => widget.onCommit(_time),
+                style: widget.style,
+                wide: true,
+                child: Text(words.okButtonLabel),
+              ),
             ),
-            WeButton.primary(
-              onPressed: () => widget.onCommit(_time),
-              style: widget.style,
-              child: Text(words.okButtonLabel),
-            ),
-          ], top: 16)!,
+          ),
         ],
       ),
     );

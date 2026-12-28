@@ -497,16 +497,19 @@ class WeDateTimePicker extends StatelessWidget {
                   segmentBuilder: (context, segment) =>
                       weDateSegment(context, [theme.textFieldStyle], segment),
                 ),
-                weFoot([
+                const SizedBox(height: 12),
+                weFootAcross(
                   WeButton(
                     onPressed: picker.cancel,
+                    wide: true,
                     child: Text(words.cancelButtonLabel),
                   ),
                   WeButton.primary(
                     onPressed: picker.commit,
+                    wide: true,
                     child: Text(words.okButtonLabel),
                   ),
-                ], top: 16)!,
+                ),
               ],
             ),
           ),

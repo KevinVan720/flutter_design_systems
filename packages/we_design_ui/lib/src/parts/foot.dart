@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import 'equal_row.dart';
 
 /// The buttons at the foot of a sheet, in its middle: beside each other, or
 /// under each other with the main one on top where they have no room. Null when
@@ -29,6 +30,23 @@ Widget? weFoot(List<Widget> actions, {double top = 24, double bottom = 0}) =>
           ],
         ),
       );
+
+/// Two wide buttons that share the width of what stands over them, so that
+/// their outer edges are its edges; under each other where a word would break.
+/// Not exported.
+Widget weFootAcross(Widget first, Widget second) => WeEqualRow(
+  expand: true,
+  children: [
+    for (final (button, sides) in [
+      (first, const EdgeInsetsDirectional.fromSTEB(0, 4, 8, 4)),
+      (second, const EdgeInsetsDirectional.fromSTEB(8, 4, 0, 4)),
+    ])
+      Padding(
+        padding: sides,
+        child: WeFootScope(cells: false, child: button),
+      ),
+  ],
+);
 
 /// Tells a [WeButton] that it stands at the foot of a dialog, where it is a
 /// cell of words, or beside another at the foot of a sheet, where it is
