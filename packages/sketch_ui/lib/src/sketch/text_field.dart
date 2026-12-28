@@ -561,6 +561,8 @@ class _SketchTextFieldState extends State<SketchTextField> {
               (widget.enabled ? c.text : c.disabledText),
         );
     final oneLine = widget.maxLines == 1;
+    // The lines an empty field shows: a hint of more would run out of its box.
+    final shown = widget.minLines ?? widget.maxLines ?? 1;
     final height = sketchGrownHeight(
       context,
       layered.minimumSize?.height ?? theme.fieldHeight,
@@ -604,20 +606,16 @@ class _SketchTextFieldState extends State<SketchTextField> {
               : widget.hint != null
               ? sketchSlotText(
                   widget.hint!,
-                  maxLines: oneLine ? 1 : widget.maxLines,
-                  overflow: widget.maxLines == null
-                      ? null
-                      : TextOverflow.ellipsis,
+                  maxLines: shown,
+                  overflow: TextOverflow.ellipsis,
                   style: words.copyWith(color: c.disabledText),
                 )
               : widget.hintText == null
               ? null
               : Text(
                   widget.hintText!,
-                  maxLines: oneLine ? 1 : widget.maxLines,
-                  overflow: widget.maxLines == null
-                      ? null
-                      : TextOverflow.ellipsis,
+                  maxLines: shown,
+                  overflow: TextOverflow.ellipsis,
                   // Lighter than typed words: a placeholder.
                   style: words.copyWith(color: c.disabledText),
                 ),
