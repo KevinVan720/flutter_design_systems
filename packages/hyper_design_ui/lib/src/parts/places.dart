@@ -18,6 +18,7 @@ class HyperPlaces extends StatefulWidget {
     super.key,
     required this.index,
     required this.page,
+    this.slides = true,
     required this.child,
   });
 
@@ -26,6 +27,10 @@ class HyperPlaces extends StatefulWidget {
 
   /// The colour the page stands on; null where it brings its own ground.
   final Color? page;
+
+  /// Whether another place slides in. Not while a page is open over the places,
+  /// nor as one comes or goes: that page has a way of its own.
+  final bool slides;
 
   /// Its page.
   final Widget child;
@@ -55,6 +60,7 @@ class _HyperPlacesState extends State<HyperPlaces>
   void didUpdateWidget(HyperPlaces old) {
     super.didUpdateWidget(old);
     if (old.index == widget.index || old.index < 0 || widget.index < 0) return;
+    if (!widget.slides || !old.slides) return;
     if (RawMotionScope.of(context) != RawMotionMode.full) return;
     final render = _render;
     if (render == null ||

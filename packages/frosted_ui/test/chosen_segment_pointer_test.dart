@@ -1,5 +1,5 @@
 // The chosen part of a choice keeps its face under the pointer; the others
-// answer it.
+// answer it. A bar's and a rail's places are in names_under_mouse_test.dart.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
@@ -60,18 +60,6 @@ final _controls = <String, Widget>{
     ],
     value: 'week',
     onChanged: (_) {},
-  ),
-  'navigation bar': FrostedNavigationBar(
-    items: _items,
-    onDestinationSelected: (_) {},
-  ),
-  'navigation rail': SizedBox(
-    height: 400,
-    child: FrostedNavigationRail(
-      items: _items,
-      selectedIndex: 0,
-      onDestinationSelected: (_) {},
-    ),
   ),
   'navigation drawer': SizedBox(
     width: 260,

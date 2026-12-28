@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../chrome_metrics.dart';
 import '../../localizations.dart';
 import '../../parts/bleed.dart';
+import '../../parts/own_pointer.dart';
 import '../../parts/cap.dart';
 import '../../parts/chosen_plate.dart';
 import '../../parts/dim.dart';
@@ -348,7 +349,14 @@ class _FrostedTabBarState extends State<FrostedTabBar>
                         ? t.textTheme.labelLarge
                               .line(_line)
                               .c(FrostedChosenPlate.foregroundOf(t))
-                        : t.textTheme.link.line(_line),
+                        : t.textTheme.link
+                              .line(_line)
+                              .c(
+                                // Under a mouse in full ink.
+                                states.contains(WidgetState.hovered)
+                                    ? t.colorScheme.textPrimary
+                                    : t.textTheme.link.color!,
+                              ),
                   ),
                   lerp: FrostedEase.textStyle,
                   // In the ink of where the word stands: the page's off the
@@ -409,20 +417,23 @@ class _FrostedTabBarState extends State<FrostedTabBar>
             ),
         child: Center(
           widthFactor: 1,
-          child: frostedRingFor(
-            details.states,
-            // Held, the glass fades as a pressable's does under a finger.
-            FrostedFade(
-              opacity: details.states.contains(WidgetState.pressed) ? 0.7 : 1,
-              // An inert row shows its choice as it stands, undimmed.
-              child: draw(
-                names[details.index],
-                {...details.states}..remove(WidgetState.disabled),
-                widget.badges[details.index],
+          // A mouse lays no light under a name.
+          child: FrostedOwnPointer(
+            child: frostedRingFor(
+              details.states,
+              // Held, the glass fades as a pressable's does under a finger.
+              FrostedFade(
+                opacity: details.states.contains(WidgetState.pressed) ? 0.7 : 1,
+                // An inert row shows its choice as it stands, undimmed.
+                child: draw(
+                  names[details.index],
+                  {...details.states}..remove(WidgetState.disabled),
+                  widget.badges[details.index],
+                ),
               ),
+              radius: corner,
+              shape: cut,
             ),
-            radius: corner,
-            shape: cut,
           ),
         ),
       ),

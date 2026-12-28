@@ -20,6 +20,8 @@
 - On a phone `HyperCalendar` is as wide as the page. It left room at one side.
 - A toast stands in the middle of a wide `HyperScaffold` whose list is away. It stood aside, as if the list were there.
 - `HyperPopover.align`: a panel ends where its button does. At the end of a page it ran past the page.
+- On a phone a place of a `HyperScaffold` stands still while a page opens over it or goes (`showNavigation`). It slid in
+  behind that page.
 
 ## 0.2.0
 

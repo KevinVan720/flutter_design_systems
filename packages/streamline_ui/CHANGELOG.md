@@ -27,6 +27,8 @@
   icon and its key on that line. It stood 68 high beside a key, its words above the key's middle.
 - `StreamlinePopover.align` and `StreamlineMenu.align`: what opens ends where its button does. At the end of a page it
   ran past the page.
+- A mouse lays no light on the keys of a `StreamlineTabBar` and a `StreamlineSegmentedButton`, nor round the signs of a
+  `StreamlineNavigationBar` and a rail. A press and the keyboard's lamp show as before.
 
 ## 5.4.0
 

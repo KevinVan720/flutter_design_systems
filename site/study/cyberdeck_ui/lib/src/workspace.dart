@@ -41,6 +41,9 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   /// Whether the places stand at the window's side in words, and the projects
   /// and the chats under them.
   bool get wide => _width >= _wideWidth;
+
+  /// From where on Today is two columns, and holds its words in both.
+  static const double _twoColumns = 1240;
   @override
   bool get beside => wide;
 

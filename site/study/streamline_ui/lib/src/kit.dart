@@ -1141,12 +1141,18 @@ class _StreamlineKit extends StudioKit {
     BuildContext context, {
     required Widget form,
     required Widget field,
-  }) => _TalkFrame(
-    talk: SingleChildScrollView(
-      padding: margins(context).copyWith(top: 12, bottom: 20),
-      child: form,
+  }) => Builder(
+    // In its page, which knows its own room at the sides.
+    builder: (context) => _TalkFrame(
+      talk: SingleChildScrollView(
+        padding: talkPadding(
+          context,
+          beside: false,
+        ).copyWith(top: 12, bottom: 20),
+        child: form,
+      ),
+      field: field,
     ),
-    field: field,
   );
 
   @override

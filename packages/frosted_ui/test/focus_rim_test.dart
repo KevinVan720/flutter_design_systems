@@ -76,8 +76,9 @@ final _parts = <String, Widget Function()>{
 };
 
 /// The parts that answer a pointer in a way of their own, with no rim light:
-/// a slider's knob swells, a menu's row clears itself.
-const _ownPointer = {'slider', 'menu row'};
+/// a slider's knob swells, a menu's row clears itself, a tab's name takes full
+/// ink.
+const _ownPointer = {'slider', 'menu row', 'tab'};
 
 final _stage = GlobalKey();
 

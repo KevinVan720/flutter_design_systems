@@ -6,6 +6,7 @@ import '../../theme.dart';
 import '../nav_bar.dart';
 import '../pressable/pressable.dart';
 import '../../parts/solid.dart';
+import '../../parts/own_pointer.dart';
 import '../../parts/styled.dart';
 import '../../parts/words.dart';
 
@@ -171,65 +172,68 @@ class _RailDestination extends StatelessWidget {
     const pill = Size(56, 32);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: FrostedSpacing.s4),
-      child: FrostedPressable(
-        key: item.key,
-        onPressed: onPressed,
-        semanticLabel: frostedPlainText(item.label),
-        role: FrostedPressRole.link,
-        selected: selected,
-        radius: pill.height / 2,
-        // 56 tall, and taller as large text needs it.
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minWidth: 72,
-            maxWidth: 72,
-            minHeight: 56,
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            spacing: FrostedSpacing.s4,
-            children: [
-              AnimatedContainer(
-                duration: motion.fast,
-                curve: motion.curve,
-                width: pill.width,
-                height: pill.height,
-                decoration: ShapeDecoration(
-                  shape: FrostedCorners.full.copyWith(
-                    side: selected
-                        ? BorderSide(
-                            color: t.glass.edge,
-                            width: FrostedStrokes.hairline,
-                          )
-                        : BorderSide.none,
+      // A mouse lays no light under a place's name.
+      child: FrostedOwnPointer(
+        child: FrostedPressable(
+          key: item.key,
+          onPressed: onPressed,
+          semanticLabel: frostedPlainText(item.label),
+          role: FrostedPressRole.link,
+          selected: selected,
+          radius: pill.height / 2,
+          // 56 tall, and taller as large text needs it.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: 72,
+              maxWidth: 72,
+              minHeight: 56,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              spacing: FrostedSpacing.s4,
+              children: [
+                AnimatedContainer(
+                  duration: motion.fast,
+                  curve: motion.curve,
+                  width: pill.width,
+                  height: pill.height,
+                  decoration: ShapeDecoration(
+                    shape: FrostedCorners.full.copyWith(
+                      side: selected
+                          ? BorderSide(
+                              color: t.glass.edge,
+                              width: FrostedStrokes.hairline,
+                            )
+                          : BorderSide.none,
+                    ),
+                    color: selected ? t.glass.navCurrent : null,
                   ),
-                  color: selected ? t.glass.navCurrent : null,
-                ),
-                child: IconTheme.merge(
-                  data: IconThemeData(
-                    size: FrostedChromeMetrics.navGlyph,
-                    color: selected
-                        ? t.colorScheme.textPrimary
-                        : t.colorScheme.textTertiary,
+                  child: IconTheme.merge(
+                    data: IconThemeData(
+                      size: FrostedChromeMetrics.navGlyph,
+                      color: selected
+                          ? t.colorScheme.textPrimary
+                          : t.colorScheme.textTertiary,
+                    ),
+                    child: selected
+                        ? (item.selectedIcon ?? item.icon)
+                        : item.icon,
                   ),
-                  child: selected
-                      ? (item.selectedIcon ?? item.icon)
-                      : item.icon,
                 ),
-              ),
-              frostedText(
-                context,
-                item.label,
-                selected
-                    ? t.textTheme.labelSmall.semibold.c(
-                        t.colorScheme.textPrimary,
-                      )
-                    : t.textTheme.labelSmall.c(t.colorScheme.textSecondary),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+                frostedText(
+                  context,
+                  item.label,
+                  selected
+                      ? t.textTheme.labelSmall.semibold.c(
+                          t.colorScheme.textPrimary,
+                        )
+                      : t.textTheme.labelSmall.c(t.colorScheme.textSecondary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
           ),
         ),
       ),

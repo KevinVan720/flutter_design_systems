@@ -31,6 +31,8 @@
   fetched a font for them.
 - A `FrostedTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
+- Under a mouse a tab of `FrostedTabBar` and a segment of `FrostedSegmentedButton` show their names in full ink, and no
+  light is laid under them; the places of a `FrostedNavigationBar` and a `FrostedNavigationRail` stay as they are.
 
 ## 5.9.0
 

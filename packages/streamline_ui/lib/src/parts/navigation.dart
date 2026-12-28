@@ -360,6 +360,9 @@ class _Place extends StatelessWidget {
       on: current ? 1 : 0,
       onDuration: const Duration(milliseconds: 200),
       onCurve: Curves.easeOut,
+      // A mouse lays no light round the sign over a name; a sidebar's row is
+      // lit as any row is.
+      reactive: wide,
       travel: wide ? (v) => v.press : null,
       paint: wide
           ? (cv, s, v) => m.flush(

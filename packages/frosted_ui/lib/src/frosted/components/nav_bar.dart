@@ -486,7 +486,8 @@ class _Tab extends StatelessWidget {
         ),
       ),
     );
-    return FrostedOwnPointer(own: selected, child: tab);
+    // A mouse lays no light under a place's name.
+    return FrostedOwnPointer(child: tab);
   }
 
   Widget _tabFace(
