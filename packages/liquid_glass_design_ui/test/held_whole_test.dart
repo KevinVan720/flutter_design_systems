@@ -104,6 +104,18 @@ void main() {
     'page switch': () => SizedBox(width: 370, child: segments(tabs: true)),
     'segments on a card': () =>
         SizedBox(width: 370, child: GlassCard(child: segments())),
+    'segments on a sheet': () => Overlay.wrap(
+      child: GlassSheet(
+        open: true,
+        onOpenChanged: (_) {},
+        heights: const [.5],
+        content: (context) => Padding(
+          padding: const EdgeInsets.all(16),
+          child: Align(alignment: Alignment.topCenter, child: segments()),
+        ),
+        child: const SizedBox.expand(),
+      ),
+    ),
     'segments in a list': () => SizedBox(
       width: 402,
       height: 200,

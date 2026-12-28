@@ -31,7 +31,7 @@ const _words = Tones(
 /// A few words on what a control does, shown while a pointer rests on it or the keyboard's focus is on it, as a Mac shows a control's help.
 ///
 /// Put it round the control, with [enabled] as the control's: a disabled control shows none, as on a Mac. A finger never shows it (a touch
-/// screen has no resting pointer). It is a plain plate, not glass: light grey on a light page, dark grey on a dark one, the same over a
+/// screen has no resting pointer), and on an iPhone it never shows at all, so say on the page what people there have to know. It is a plain plate, not glass: light grey on a light page, dark grey on a dark one, the same over a
 /// photograph. Its leading edge is at the pointer and its top 26 under it; from the keys it shows under the control. It keeps to the screen,
 /// above the pointer where there is no room under it, and mirrors in right to left. Escape hides it. A screen reader hears [message] with the
 /// control, and once where the control already says it.

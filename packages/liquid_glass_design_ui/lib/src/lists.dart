@@ -3578,7 +3578,8 @@ class GlassTableRow {
 /// each, the chosen row on an accent capsule. The header stays while the rows scroll.
 ///
 /// Narrower than 600 points (an iPhone, a narrow window) it shows what SwiftUI's does there: only the first column, as a list without
-/// the header, the chosen row grey, and no separator under the last row.
+/// the header, the chosen row grey, and no separator under the last row. Nothing of the other columns shows then: put what people need of
+/// them under the name, as a second line in the first cell.
 ///
 /// With a Mac's sizes ([GlassSizes]) it is a Mac's table at any width: titles in the ink with a line between them, the one the rows are
 /// sorted by semibold with its chevron at the column's end, a title grey while it is held down, and rows without separators.

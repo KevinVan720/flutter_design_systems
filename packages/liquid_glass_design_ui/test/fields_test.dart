@@ -1136,6 +1136,8 @@ void main() {
           w is CustomPaint && w.painter.runtimeType.toString() == '_BoxPainter',
     );
 
+    Widget mac(Widget child) => GlassSizes.desktop(child: child);
+
     Widget check(
       bool? value,
       ValueChanged<bool>? onChanged, {
@@ -1199,7 +1201,7 @@ void main() {
           (GlassControlSize.regular, 16.0, 13.0, 5.0),
           (GlassControlSize.large, 18.0, 13.0, 5.0),
         ]) {
-          await t.pumpWidget(page(check(false, (_) {}, size: size)));
+          await t.pumpWidget(page(mac(check(false, (_) {}, size: size))));
           expect(t.getSize(box), Size.square(side));
           final label = t.getRect(find.text('Remind me'));
           expect(
@@ -1233,9 +1235,9 @@ void main() {
     testWidgets(
       "clear, 10 % black; checked or mixed, a Mac's blue with a white mark; held, 10 % more; in the dark white instead of black",
       (t) async {
-        await t.pumpWidget(page(check(false, (_) {})));
+        await t.pumpWidget(page(mac(check(false, (_) {}))));
         expect(box, paints..rrect(color: const Color(0x1A000000)));
-        await t.pumpWidget(page(check(true, (_) {})));
+        await t.pumpWidget(page(mac(check(true, (_) {}))));
         expect(
           box,
           paints
@@ -1262,7 +1264,7 @@ void main() {
           ),
         );
         await t.pumpWidget(
-          page(check(null, (_) {}), brightness: Brightness.dark),
+          page(mac(check(null, (_) {})), brightness: Brightness.dark),
         );
         await t.pumpAndSettle();
         expect(
@@ -1272,7 +1274,7 @@ void main() {
             ..rrect(color: const Color(0xFFFFFFFF)),
         );
         await t.pumpWidget(
-          page(check(false, (_) {}), brightness: Brightness.dark),
+          page(mac(check(false, (_) {})), brightness: Brightness.dark),
         );
         await t.pumpAndSettle();
         expect(box, paints..rrect(color: const Color(0x1AFFFFFF)));
@@ -1368,12 +1370,14 @@ void main() {
       (t) async {
         await t.pumpWidget(
           page(
-            SizedBox(
-              width: 200,
-              child: GlassCheckbox(
-                value: true,
-                label: const Text('Remind me the evening before we leave'),
-                onChanged: (_) {},
+            mac(
+              SizedBox(
+                width: 200,
+                child: GlassCheckbox(
+                  value: true,
+                  label: const Text('Remind me the evening before we leave'),
+                  onChanged: (_) {},
+                ),
               ),
             ),
             text: 2,
@@ -1472,7 +1476,7 @@ void main() {
             (glassTapTargets.copyWith(input: RawInput.touch), 28.0),
           ]) {
             await t.pumpWidget(
-              page(under(targets, sizes(1, (_) {}, size: size))),
+              page(mac(under(targets, sizes(1, (_) {}, size: size)))),
             );
             expect(
               t.getRect(box.at(1)).top - t.getRect(box.at(0)).top,
@@ -1488,7 +1492,7 @@ void main() {
           question.bottom,
           moreOrLessEquals(t.getRect(find.text('Small')).bottom),
         );
-        await t.pumpWidget(page(sizes(1, (_) {}, axis: Axis.horizontal)));
+        await t.pumpWidget(page(mac(sizes(1, (_) {}, axis: Axis.horizontal))));
         expect(
           t.getRect(box.at(1)).left - t.getRect(find.text('Small')).right,
           moreOrLessEquals(8),
@@ -1498,11 +1502,11 @@ void main() {
     );
 
     testWidgets(
-      'in a GlassHost, boxes and buttons one under another stand 24 apart under a Mac\'s pointer and 28 under a finger',
+      'in a GlassHost, boxes and buttons one under another stand 24 apart on a Mac and 34 on a phone',
       (t) async {
         for (final (platform, step) in [
           (TargetPlatform.macOS, 24.0),
-          (TargetPlatform.iOS, 28.0),
+          (TargetPlatform.iOS, 34.0),
         ]) {
           // A fresh tree for each platform: the platform is the device's, never one that changes under a built tree.
           debugDefaultTargetPlatformOverride = platform;
@@ -1549,7 +1553,7 @@ void main() {
       "a chosen button: the Mac's blue with a white dot of 5 (4 at the mini size); a screen reader hears one of a group",
       (t) async {
         final handle = t.ensureSemantics();
-        await t.pumpWidget(page(sizes(1, (_) {})));
+        await t.pumpWidget(page(mac(sizes(1, (_) {}))));
         expect(
           box.at(1),
           paints
@@ -1568,7 +1572,9 @@ void main() {
             isEnabled: true,
           ),
         );
-        await t.pumpWidget(page(sizes(1, (_) {}, size: GlassControlSize.mini)));
+        await t.pumpWidget(
+          page(mac(sizes(1, (_) {}, size: GlassControlSize.mini))),
+        );
         expect(
           box.at(1),
           paints
@@ -1582,7 +1588,7 @@ void main() {
     testWidgets(
       "a group that is off: no tap, its buttons grey, its question keeps its ink, as Apple's",
       (t) async {
-        await t.pumpWidget(page(sizes(1, null)));
+        await t.pumpWidget(page(mac(sizes(1, null))));
         await t.tap(find.text('Small'), warnIfMissed: false);
         await t.pump();
         expect(
@@ -1604,6 +1610,122 @@ void main() {
             .color;
         expect(style('Small'), const Color(0x42000000));
         expect(style('Size'), const Color(0xD9000000));
+      },
+    );
+
+    TextStyle set(WidgetTester t, String words) => t
+        .widget<RichText>(
+          find.descendant(
+            of: find.text(words),
+            matching: find.byType(RichText),
+          ),
+        )
+        .text
+        .style!;
+
+    testWidgets(
+      "with a phone's sizes its words are an iPhone's 17, as those round it, and the box is as high as their line",
+      (t) async {
+        for (final (size, side, words, gap) in [
+          (GlassControlSize.mini, 18.0, 13.0, 6.0),
+          (GlassControlSize.small, 20.0, 15.0, 7.0),
+          (GlassControlSize.regular, 22.0, 17.0, 8.0),
+          (GlassControlSize.large, 25.0, 17.0, 8.0),
+        ]) {
+          await t.pumpWidget(page(check(true, (_) {}, size: size)));
+          expect(t.getSize(box), Size.square(side));
+          final label = t.getRect(find.text('Remind me'));
+          expect(label.left - t.getRect(box).right, moreOrLessEquals(gap));
+          expect(label.height, moreOrLessEquals(side), reason: size.name);
+          expect(
+            label.center.dy,
+            moreOrLessEquals(t.getRect(box).center.dy),
+            reason: size.name,
+          );
+          expect(set(t, 'Remind me').fontSize, words);
+        }
+      },
+    );
+
+    testWidgets(
+      "with a phone's sizes a radio button's words and its group's question are 17 too, the buttons side by side 16 apart",
+      (t) async {
+        await t.pumpWidget(page(sizes(1, (_) {})));
+        for (final words in ['Size', 'Small', 'Medium', 'Large']) {
+          expect(set(t, words).fontSize, 17, reason: words);
+        }
+        expect(t.getSize(box.at(0)), const Size.square(22));
+        expect(
+          t.getRect(find.text('Size')).bottom,
+          moreOrLessEquals(t.getRect(find.text('Small')).bottom),
+        );
+        await t.pumpWidget(page(sizes(1, (_) {}, axis: Axis.horizontal)));
+        expect(
+          t.getRect(box.at(1)).left - t.getRect(find.text('Small')).right,
+          moreOrLessEquals(16),
+        );
+      },
+    );
+
+    testWidgets(
+      "with a phone's sizes a checked box has the accent of the other controls, not a Mac's blue",
+      (t) async {
+        for (final brightness in Brightness.values) {
+          await t.pumpWidget(
+            page(
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  check(true, (_) {}),
+                  GlassCheckCircle(value: true, onChanged: (_) {}),
+                ],
+              ),
+              brightness: brightness,
+            ),
+          );
+          await t.pumpAndSettle();
+          final accent = brightness == Brightness.light
+              ? const Color(0xFF0088FF)
+              : const Color(0xFF0091FF);
+          expect(box, paints..rrect(color: accent), reason: brightness.name);
+        }
+      },
+    );
+
+    testWidgets(
+      'buttons that have no room beside the question go under it, and side by side they go on in another line',
+      (t) async {
+        for (final way in TextDirection.values) {
+          await t.pumpWidget(
+            page(SizedBox(width: 180, child: sizes(1, (_) {})), way: way),
+          );
+          expect(t.takeException(), isNull);
+          final question = t.getRect(find.text('Size'));
+          expect(
+            t.getRect(box.at(0)).top,
+            greaterThanOrEqualTo(question.bottom),
+          );
+          expect(
+            way == TextDirection.ltr
+                ? t.getRect(box.at(0)).left - question.left
+                : question.right - t.getRect(box.at(0)).right,
+            moreOrLessEquals(0),
+          );
+          await t.pumpWidget(
+            page(
+              SizedBox(
+                width: 300,
+                child: sizes(1, (_) {}, axis: Axis.horizontal),
+              ),
+              way: way,
+            ),
+          );
+          expect(t.takeException(), isNull);
+          expect(
+            t.getRect(box.at(2)).top,
+            greaterThan(t.getRect(box.at(0)).bottom),
+          );
+        }
       },
     );
   });
