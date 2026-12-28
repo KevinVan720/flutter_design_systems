@@ -95,6 +95,14 @@ Map<String, (Rect, StintPaneKind?)> _texts(WidgetTester tester) {
   return found;
 }
 
+/// How often the words of [text] stand on the page.
+int _turns(Map<String, (Rect, StintPaneKind?)> texts, String text) {
+  final words = text.replaceFirst(RegExp(r' \(\d+\)$'), '');
+  return texts.keys
+      .where((other) => other == words || other.startsWith('$words ('))
+      .length;
+}
+
 void main() {
   for (final look in looks) {
     testWidgets(
@@ -148,6 +156,9 @@ void main() {
                   wrong.add('$text is gone');
                   continue;
                 }
+                // A wider board may bring one card more into view, and with it
+                // the next turn of a name that others have too.
+                if (_turns(before, text) != _turns(after, text)) continue;
                 final by = start(now) - start(was) + (rtl ? more : 0);
                 // Terminal stands on whole cells.
                 final give = look == 'terminal' ? 12 : 1;
