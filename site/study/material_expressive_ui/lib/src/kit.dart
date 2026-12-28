@@ -1523,7 +1523,7 @@ class _ExpressiveKit extends StudioKit {
     final box = anchor.findRenderObject()! as RenderBox;
     final at = box.localToGlobal(Offset.zero) & box.size;
     // A sign stands at the end of its line, and its menu ends there, too.
-    final sign = at.width < 64;
+    final sign = at.width < 64 && standsAtEnd(anchor);
     final widest = [
       for (final choice in choices)
         widthOfAll(anchor, [

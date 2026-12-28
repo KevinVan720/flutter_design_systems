@@ -1534,7 +1534,7 @@ class _MinimalKit extends StudioKit {
     final at = box.localToGlobal(Offset.zero) & box.size;
     // A sign stands at the end of its line, and its menu ends there, too.
     const width = 232.0;
-    final under = at.width >= 64
+    final under = !standsAtEnd(anchor) || at.width >= width
         ? at
         : Directionality.of(anchor) == TextDirection.rtl
         ? Rect.fromLTWH(at.left, at.top, width, at.height)
