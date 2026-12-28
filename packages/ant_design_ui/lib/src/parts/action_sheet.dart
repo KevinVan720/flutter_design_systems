@@ -78,9 +78,14 @@ class AntActionSheet extends StatelessWidget {
     final layers = [style, AntTheme.of(context).actionSheetStyle];
     final part = AntPart(context, layers, const {});
     final c = part.colors;
+    final corner = Radius.circular(part.corners.lg);
     final face = AntFace(
       fill: c.container,
-      corners: BorderRadius.vertical(top: Radius.circular(part.corners.lg)),
+      // All round in the middle of a window.
+      corners: BorderRadius.vertical(
+        top: corner,
+        bottom: RawBottomSheetRoute.isDialogOf(context) ? corner : Radius.zero,
+      ),
     );
     final about = extra;
     return part.surface(
@@ -230,8 +235,9 @@ class _Row extends StatelessWidget {
   );
 }
 
-/// Shows an [AntActionSheet] of [actions] at the window's foot. The one chosen
-/// is done once the sheet has closed.
+/// Shows an [AntActionSheet] of [actions] at a phone's foot, and in the middle of
+/// a window [dialogFrom] wide (null: at the foot there too). The one chosen is
+/// done once the sheet has closed.
 ///
 /// ```dart
 /// showAntActionSheet(
@@ -251,6 +257,7 @@ Future<void> showAntActionSheet({
   Widget? extra,
   Widget? cancelLabel,
   String? semanticLabel,
+  double? dialogFrom = 600,
   AntStyle? style,
 }) async {
   final theme = AntTheme.of(context);
@@ -266,6 +273,7 @@ Future<void> showAntActionSheet({
           semanticLabel: semanticLabel,
           coversNavigationBar: true,
           useSafeArea: true,
+          dialogFrom: dialogFrom,
           builder: (context, details) => antThemed(
             theme,
             Align(
