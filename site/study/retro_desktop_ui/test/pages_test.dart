@@ -16,8 +16,8 @@ void main() => checkPages(
   },
   taskFieldInset: const {},
   sizesUnless: const {
-    'is 35 high beside':
-        'as high as the key: it is read inside the frame of the field',
+    'is 34 high beside':
+        'both are 38 as drawn: the check reads the white inside the frame',
     'is 20 beside':
         "the machine's own letters, which are as high as the other face's "
         'at 14 to 17',
