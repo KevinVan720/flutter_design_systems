@@ -317,6 +317,11 @@ abstract class StudioKit {
     ),
   );
 
+  /// How large a face is in a list that stands over one with small
+  /// [projectMark]s, as in the report. A look that gives both one width has the
+  /// words of the two lists on one line.
+  double get faceOverMarks => 36;
+
   /// A project's sign in its colour.
   Widget projectMark(
     BuildContext context,
@@ -427,7 +432,7 @@ abstract class StudioKit {
         : Row(
             children: [
               Expanded(child: Semantics(header: true, child: name)),
-              ?act,
+              if (act != null) _ending(context, act),
             ],
           );
   }
@@ -487,6 +492,20 @@ abstract class StudioKit {
   /// Fields that belong together, under each other in a form: from when to when.
   Widget fields(BuildContext context, List<Widget> fields) => Lines(fields);
 
+  /// The parts of one form under each other, [gap] apart. A look whose forms are
+  /// lists sets them as rows.
+  Widget form(BuildContext context, List<Widget> parts, {double gap = 14}) =>
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: between(gap),
+        children: parts,
+      );
+
+  /// A [list] that scrolls under something that stays over it: a phone's tasks
+  /// under their stages.
+  Widget under(BuildContext context, Widget list) => list;
+
   /// Two parts of a wide page beside each other, their widths as [shares]. The
   /// first is heard, and gone through with Tab, before the second.
   Widget beside(Widget first, Widget second, {(int, int) shares = (1, 1)}) =>
@@ -518,6 +537,11 @@ abstract class StudioKit {
     required Widget? side,
   }) => page(side == null ? body : together(body, side));
 
+  /// Whether what belongs to a page stands beside it. The page has [room] for it
+  /// when it [fits]; a look may want more, or none of it on a tablet.
+  bool hasRoomBeside(BuildContext context, double room, {required bool fits}) =>
+      fits;
+
   /// Whether a phone has the button for what can be begun beside its bar, on every
   /// page. The head of a page then has none of its own.
   bool get newBesideBar => false;
@@ -545,6 +569,27 @@ abstract class StudioKit {
       ),
     ],
   );
+
+  /// How far before the end of a small [signButton] its drawing ends. At the end
+  /// of a line the button reaches over the edge by as much, so that the sign
+  /// itself ends there with everything else.
+  double get signInset => 0;
+
+  Widget _ending(BuildContext context, Widget button) => signInset == 0
+      ? button
+      : Transform.translate(
+          offset: Offset(
+            Directionality.of(context) == TextDirection.rtl
+                ? -signInset
+                : signInset,
+            0,
+          ),
+          child: button,
+        );
+
+  /// Where what stands under a question begins: after the mark of who asks it
+  /// and the room behind that, as the question does.
+  double underMark(BuildContext context) => along(48);
 
   /// What stands in a question that waits: [who] asks it, the [question] itself,
   /// its [facts], the way [open] to its talk, and under them its [body] with the
@@ -574,12 +619,12 @@ abstract class StudioKit {
               ],
             ),
           ),
-          open,
+          _ending(context, open),
         ],
       ),
       Padding(
         padding: EdgeInsetsDirectional.only(
-          start: context.isPhone ? 0 : along(48),
+          start: context.isPhone ? 0 : underMark(context),
           top: down(14),
         ),
         child: body,
@@ -716,6 +761,11 @@ abstract class StudioKit {
     required (String, VoidCallback) other,
     required (String, VoidCallback) main,
   });
+
+  /// The [ways] out of a form, which is [ready] once it has what it can't do
+  /// without. Pressed before, its button says what is missing, unless a look
+  /// lets it sleep until then.
+  Widget until(Widget ways, {required bool ready}) => ways;
 
   /// A quiet line that unfolds what is under it.
   Widget unfolds(
@@ -942,6 +992,10 @@ abstract class StudioKit {
     required VoidCallback onPlay,
     required ValueChanged<Duration> onSeek,
   });
+
+  /// What was written about a task, where it stands alone on its page under the
+  /// page's views.
+  Widget threadAlone(BuildContext context, Widget thread) => thread;
 
   /// A message in its bubble: the reader's own in a talk, and a comment.
   Widget bubble(

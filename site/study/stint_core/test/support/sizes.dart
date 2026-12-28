@@ -1,0 +1,853 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' show SemanticsRole, Tristate;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stint_core/stint_core.dart';
+import 'package:ui_core/ui_core.dart' show RawBoard;
+
+import 'screen.dart';
+
+/// Words on a page in one size, as they are drawn.
+class DrawnWords {
+  const DrawnWords(
+    this.words,
+    this.size,
+    this.weight,
+    this.line,
+    this.box,
+    this.part, {
+    required this.floats,
+    required this.layer,
+  });
+
+  final String words;
+
+  /// The letters' size and the height of a line, in the window's points.
+  final double size, line;
+  final int weight;
+  final Rect box;
+
+  /// The parts they lie in, the innermost first.
+  final List<String> part;
+
+  /// Whether they are on something that floats over what scrolls.
+  final bool floats;
+
+  /// What they are drawn on: the page, or what is open over it.
+  final Element? layer;
+}
+
+/// What is pressed or written in, and is no row of a list.
+class DrawnKey {
+  const DrawnKey(
+    this.label,
+    this.kind,
+    this.box,
+    this.face,
+    this.words, {
+    required this.choice,
+    required this.grows,
+    required this.floats,
+  });
+
+  final String label;
+
+  /// The look's own part that draws it.
+  final String kind;
+  final Rect box;
+
+  /// From where to where it is drawn, down its middle; null where nothing but
+  /// its words or its sign is.
+  final (double, double)? face;
+  final DrawnWords? words;
+
+  /// Whether it is one of several to choose from, a tab or a segment: what is
+  /// drawn round it says which is chosen.
+  final bool choice;
+
+  /// Whether it is a field that grows with what is written in it.
+  final bool grows;
+
+  /// Whether it is on something that floats over what scrolls.
+  final bool floats;
+
+  double? get height => face == null ? null : face!.$2 - face!.$1;
+}
+
+/// A row of a list: where it lies, where its words begin, from where to where
+/// the mark before them is drawn, and where a card it is on may begin and end:
+/// its own ground may do so too, or what lies under an open panel.
+class DrawnRow {
+  const DrawnRow(this.label, this.box, this.words, this.mark, this.card);
+
+  final String label;
+  final Rect box;
+  final double words;
+  final (double, double)? mark;
+  final (List<double>, List<double>) card;
+}
+
+/// The picture of the window.
+class _Picture {
+  const _Picture(this.pixels, this.width, this.height);
+
+  final Uint8List pixels;
+  final int width, height;
+
+  static Future<_Picture> of(WidgetTester tester) async {
+    final view = tester.binding.renderViews.first, size = view.size;
+    final data = await tester.runAsync(() async {
+      // The layer the frame just painted, as a golden file's matcher takes it.
+      // ignore: invalid_use_of_protected_member
+      final layer = view.debugLayer! as OffsetLayer;
+      final image = await layer.toImage(Offset.zero & size);
+      final bytes = await image.toByteData();
+      image.dispose();
+      return bytes!;
+    });
+    return _Picture(
+      Uint8List.sublistView(data!),
+      size.width.toInt(),
+      size.height.toInt(),
+    );
+  }
+
+  /// Whether the picture changes from the pixel at [x], [y] to the next one
+  /// down, or [across]. A shadow changes little by little, and doesn't count.
+  bool changes(int x, int y, {bool across = false}) {
+    final (x1, y1) = across ? (x + 1, y) : (x, y + 1);
+    if (x < 0 || y < 0 || x1 >= width || y1 >= height) return false;
+    final a = (y * width + x) * 4, b = (y1 * width + x1) * 4;
+    for (var i = 0; i < 3; i++) {
+      if ((pixels[a + i] - pixels[b + i]).abs() >= 6) return true;
+    }
+    return false;
+  }
+
+  /// Whether the pixels at [a] and [b] on the line [y] have one colour.
+  bool alike(int a, int b, double y) {
+    if (a < 0 || b < 0 || a >= width || b >= width) return false;
+    final line = y.round() * width;
+    return [
+      for (var i = 0; i < 3; i++)
+        (pixels[(line + a) * 4 + i] - pixels[(line + b) * 4 + i]).abs(),
+    ].every((step) => step < 6);
+  }
+
+  /// The changes on the way from [from] to [to], across the line [y].
+  List<double> edges(double y, double from, double to) {
+    final step = from < to ? 1 : -1;
+    return [
+      for (var x = from.round(); x != to.round(); x += step)
+        if (changes(x, y.round(), across: true)) x + 1,
+    ];
+  }
+
+  /// The first and the last change between [from] and [to], down the line [at]
+  /// or [across] on it.
+  (double, double)? drawn(
+    double at,
+    double from,
+    double to, {
+    bool across = false,
+  }) {
+    final line = at.round(), last = to.round();
+    int? first, end;
+    for (var i = from.round(); i < last; i++) {
+      if (across ? changes(i, line, across: true) : changes(line, i)) {
+        first ??= i + 1;
+        end = i + 1;
+      }
+    }
+    return first == null || end == first
+        ? null
+        : (first.toDouble(), end!.toDouble());
+  }
+}
+
+/// What is drawn on the page.
+class DrawnPage {
+  const DrawnPage(this.words, this.keys, this.rows);
+
+  final List<DrawnWords> words;
+  final List<DrawnKey> keys;
+  final List<DrawnRow> rows;
+
+  static Future<DrawnPage> of(WidgetTester tester) async {
+    final view = tester.binding.renderViews.first;
+    final window = Offset.zero & view.size;
+    final picture = await _Picture.of(tester);
+    final signs = <Rect>[], words = _wordsOn(tester, signs);
+    final keys = <DrawnKey>[], rows = <DrawnRow>[];
+    for (final node in heard(tester)) {
+      final data = node.getSemanticsData(), box = placeOf(node);
+      final field = data.flagsCollection.isTextField;
+      if (!data.hasAction(SemanticsAction.tap) && !field) continue;
+      if (box.isEmpty || !window.overlaps(box)) continue;
+      final under = _under(tester, box.center);
+      if (under.isEmpty) continue;
+      // Wider words over it are a notice's.
+      final covered = words.any(
+        (said) =>
+            said.box.contains(box.center) && said.box.width > box.width + 2,
+      );
+      final inside = [
+        for (final said in words)
+          if (box.inflate(1).contains(said.box.center) &&
+              said.box.width <= box.width + 2)
+            said,
+      ];
+      final label = (data.label.isEmpty ? data.tooltip : data.label)
+          .split('\n')
+          .first;
+      final names = [
+        for (final said in inside)
+          if (!_initials.hasMatch(said.words) && !_figure.hasMatch(said.words))
+            said,
+      ];
+      final hugs =
+          names.length <= 1 &&
+          (names.isEmpty || box.width - names.first.box.width <= 96);
+      if (box.height <= 64 && (field || hugs)) {
+        final own = names.firstOrNull;
+        var face = picture.drawn(
+          box.center.dx.clamp(0, window.width - 2),
+          box.top - 1,
+          box.bottom + 1,
+        );
+        // Its own letters are no face, and neither is its sign.
+        if (face case final drawn?) {
+          final alone = own == null
+              ? drawn.$2 - drawn.$1 <= 22 ||
+                    signs.any(
+                      (sign) =>
+                          sign.inflate(1).contains(box.center) &&
+                          drawn.$1 >= sign.top - 1 &&
+                          drawn.$2 <= sign.bottom + 1,
+                    )
+              : drawn.$1 > own.box.top - 2;
+          if (alone || covered) face = null;
+        }
+        keys.add(
+          DrawnKey(
+            label,
+            under
+                .map(_kindOf)
+                .firstWhere((k) => k.isNotEmpty, orElse: () => ''),
+            box,
+            face,
+            own,
+            // So is a row of a menu, whose ground says where one is.
+            choice:
+                data.flagsCollection.isSelected != Tristate.none ||
+                const {
+                  SemanticsRole.menuItem,
+                  SemanticsRole.menuItemCheckbox,
+                  SemanticsRole.menuItemRadio,
+                }.contains(data.role),
+            grows: data.flagsCollection.isMultiline,
+            floats: !_scrolls(node),
+          ),
+        );
+      } else if (!field &&
+          names.isNotEmpty &&
+          box.width >= 200 &&
+          box.height <= 160 &&
+          // What floats over the page is no part of its columns, and neither
+          // are the cards of a board, whose columns are cards themselves.
+          !names.first.floats &&
+          !_onBoard(under.first)) {
+        // Words in the middle of a button have no edge.
+        final own = names.first.box;
+        if (names.length == 1 && (own.center.dx - box.center.dx).abs() < 4) {
+          continue;
+        }
+        final start = names
+            .map((said) => said.box.left)
+            .reduce((a, b) => a < b ? a : b);
+        final y = box.center.dy;
+        rows.add(
+          DrawnRow(
+            label,
+            box,
+            start,
+            _mark(picture, box, start),
+            // A card may reach a little further than its row.
+            (
+              picture.edges(y, box.left - 14, box.left + 2),
+              picture.edges(y, box.right + 14, box.right - 2),
+            ),
+          ),
+        );
+      }
+    }
+    return DrawnPage(words, keys, rows);
+  }
+}
+
+bool _onBoard(Element element) {
+  var board = false;
+  element.visitAncestorElements((up) => !(board = up.widget is RawBoard));
+  return board;
+}
+
+// The mark before the words of the row [box], over all its height: two faces
+// may stand one lower than the other.
+(double, double)? _mark(_Picture picture, Rect box, double words) {
+  double? from, to;
+  for (var y = box.center.dy - 12; y <= box.center.dy + 12; y += 3) {
+    if (y < box.top + 2 || y > box.bottom - 2) continue;
+    // A chosen row has a ground of its own, which may begin with a round end.
+    var start = box.left.round() - 1;
+    while (start < words - 3 && !picture.alike(start, words.round() - 3, y)) {
+      start++;
+    }
+    final drawn = picture.drawn(y, start.toDouble(), words - 2, across: true);
+    if (drawn == null) continue;
+    from = from == null || drawn.$1 < from ? drawn.$1 : from;
+    to = to == null || drawn.$2 > to ? drawn.$2 : to;
+  }
+  return from == null ? null : (from, to!);
+}
+
+// A teammate's initials in their picture, and a count or a time.
+final _initials = RegExp(r'^\p{Lu}{1,2}$', unicode: true);
+final _figure = RegExp(r'^[\d\s.,:/+%hm–-]+$');
+// What a look's parts to press are called.
+final _parts = RegExp(
+  r'(Button|Chip|Field|SegmentedControl|Switch|Checkbox|Picker|Select|'
+  r'Dropdown|Link|Toggle|Stepper|Composer|Slider|Radio|Tag|Tabs?)$',
+);
+
+String _nameOf(Widget widget) => '${widget.runtimeType}'.split('<').first;
+
+String _kindOf(Element element) {
+  var kind = '';
+  element.visitAncestorElements((up) {
+    final name = _nameOf(up.widget);
+    if (name.startsWith('_') ||
+        name.startsWith('Raw') ||
+        name.startsWith('Stint') ||
+        name.startsWith('Focus') ||
+        name.contains('Semantics') ||
+        !_parts.hasMatch(name)) {
+      return true;
+    }
+    kind = name;
+    return false;
+  });
+  return kind;
+}
+
+// A route, or what an overlay portal shows.
+Element? _layerOf(Element element) {
+  Element? layer;
+  element.visitAncestorElements((up) {
+    if (const {
+      '_OverlayEntryWidget',
+      '_DeferredLayout',
+    }.contains(_nameOf(up.widget))) {
+      layer = up;
+    }
+    return layer == null;
+  });
+  return layer;
+}
+
+Rect _placed(RenderBox box) =>
+    MatrixUtils.transformRect(box.getTransformTo(null), Offset.zero & box.size);
+
+// Whether [node] is in something that scrolls.
+bool _scrolls(SemanticsNode node) {
+  for (SemanticsNode? up = node.parent; up != null; up = up.parent) {
+    if (up.getSemanticsData().scrollPosition != null) return true;
+  }
+  return false;
+}
+
+// What is drawn at [place], the uppermost first.
+List<Element> _under(WidgetTester tester, Offset place) => [
+  for (final entry in tester.hitTestOnBinding(place).path)
+    if (entry.target case final RenderObject target)
+      if (target.debugCreator case final DebugCreator creator) creator.element,
+];
+
+// The words on the page; where its signs are drawn goes to [signs].
+List<DrawnWords> _wordsOn(WidgetTester tester, List<Rect> signs) {
+  final all = <DrawnWords>[];
+  void add(
+    Element element,
+    String said,
+    TextStyle style,
+    TextScaler scaler,
+    Rect box,
+  ) {
+    final text = said.trim();
+    if (text.isEmpty) return;
+    // Signs are letters of a typeface of their own.
+    if ((style.fontFamily ?? '').contains('Icon') ||
+        text.runes.every((r) => r >= 0xE000 && r <= 0xF8FF || r >= 0xF0000)) {
+      signs.add(box);
+      return;
+    }
+    final size = scaler.scale(style.fontSize ?? 14);
+    final part = <String>[];
+    element.visitAncestorElements((up) {
+      final name = _nameOf(up.widget);
+      if (_parts.hasMatch(name) ||
+          name.contains(RegExp('Row|Card|Section|Toast|Bar|Bubble|Head'))) {
+        if (!part.contains(name)) part.add(name);
+      }
+      return part.length < 6;
+    });
+    all.add(
+      DrawnWords(
+        text,
+        double.parse(size.toStringAsFixed(2)),
+        (style.fontWeight ?? FontWeight.w400).value,
+        double.parse(((style.height ?? 0) * size).toStringAsFixed(2)),
+        box,
+        part,
+        floats: Scrollable.maybeOf(element) == null,
+        layer: _layerOf(element),
+      ),
+    );
+  }
+
+  for (final element in find.byType(RichText).hitTestable().evaluate()) {
+    final paragraph = element.renderObject! as RenderParagraph;
+    final box = _placed(paragraph);
+    final runs = <(String, TextStyle)>[];
+    void walk(InlineSpan span, TextStyle over) {
+      if (span is! TextSpan) return;
+      final style = over.merge(span.style);
+      if (span.text case final text? when text.trim().isNotEmpty) {
+        runs.add((text, style));
+      }
+      for (final child in span.children ?? const <InlineSpan>[]) {
+        walk(child, style);
+      }
+    }
+
+    walk(paragraph.text, const TextStyle());
+    for (final (text, style) in runs) {
+      add(element, text, style, paragraph.textScaler, box);
+    }
+  }
+  for (final element in find.byType(EditableText).hitTestable().evaluate()) {
+    final field = element.widget as EditableText;
+    add(
+      element,
+      field.controller.text,
+      field.style,
+      field.textScaler ?? MediaQuery.textScalerOf(element),
+      _placed(element.renderObject! as RenderBox),
+    );
+  }
+  return all;
+}
+
+/// Each page of Stint and each state of it that one can reach: its name, what
+/// opens it, and what is pressed on it then. What isn't there at a width, or
+/// stands open already, is passed over.
+List<(String name, String query, List<Pattern> presses)> statesOf(
+  StintWords w,
+) {
+  Pattern tab(String name) => RegExp('^${RegExp.escape(name)}(\$|[,،]|\n)');
+  return [
+    ('Today', 'today', []),
+    ('Today, a question answered', 'today', [w.keep]),
+    ('Today, New', 'today', [w.startNew]),
+    ('Tasks', 'tasks', []),
+    ('Tasks as a list', 'tasks&layout=list', []),
+    ('Tasks, the filters', 'tasks', [starting(w.filters)]),
+    ('a new task', 'tasks', [w.newTask]),
+    ('a task', 'detail', []),
+    ('a task\'s comments', 'comments', []),
+    ('Projects', 'projects', []),
+    ('the team', 'team', []),
+    ('a project', 'project&id=guide', []),
+    ('a project, a question answered', 'project&id=guide', [w.keep]),
+    ('a project\'s tasks', 'project&id=guide', [tab(w.tasks)]),
+    ('a project\'s files', 'project&id=guide', [starting(w.files)]),
+    ('a project changed', 'project&id=guide', [w.editProject]),
+    ('the chats', 'chats', []),
+    ('a chat', 'chat&id=quill', []),
+    ('a chat with a question', 'chat&id=tally', []),
+    ('a chat, a question answered', 'chat&id=tally', [w.saveBoth]),
+    ('a chat, speaking', 'chat&id=quill', [w.speak]),
+    ('a chat with a teammate', 'chat&id=noor', []),
+    ('a new chat', 'chat&id=new', []),
+    ('Time', 'time', []),
+    ('a new entry', 'time', [w.addEntry]),
+    ('the report', 'report', []),
+    ('Settings', 'settings', []),
+    ('Search', 'today', [starting(w.searchOrAsk)]),
+  ];
+}
+
+/// The rules every look keeps on every page, in every state:
+///
+/// - a key in a line of words has the size of the words;
+/// - in one row all keys have one height, and so have all keys of one kind on
+///   a page;
+/// - the lists of one column share their edges, their marks a line and their
+///   words another;
+/// - a notice is no wider than its words need, stands in the middle of the
+///   page, and lies over no key.
+///
+/// [unless] holds what a look does otherwise on purpose: a piece of the line
+/// that says it, and the reason.
+///
+/// With [roles], a look's own table of sizes at a width, every word on a page
+/// has the size and the weight of one of them.
+///
+/// With `--dart-define=SHEET=<folder>` it writes down what it read there, a
+/// file for each width: every word with its size, weight and line and the parts
+/// it is in, every key with its height, and every row with its edges.
+void checkSizes(
+  StudioTester studio, {
+  Map<String, String> unless = const {},
+  Map<String, (double size, Set<int> weights)> Function(double width)? roles,
+}) {
+  const w = StintWords();
+  const sheet = String.fromEnvironment('SHEET');
+  final used = <String>{};
+
+  for (final (width, height) in [
+    (402.0, 1800.0),
+    (834.0, 1800.0),
+    (1440.0, 1400.0),
+  ]) {
+    testWidgets('sizes and edges agree at ${width.round()}', (tester) async {
+      // Each fault once, with the states it is in.
+      final faults = <String, List<String>>{};
+      final written = <Map<String, Object?>>[];
+      for (final (name, query, presses) in statesOf(w)) {
+        for (final empty in [false, if (presses.isEmpty) true]) {
+          if (empty &&
+              !const {
+                'today',
+                'tasks',
+                'projects',
+                'chats',
+                'time',
+              }.contains(query)) {
+            continue;
+          }
+          await studio.open(
+            tester,
+            'page=$query',
+            width: width,
+            height: height,
+            repository: empty
+                ? StintRepository(clock: () => studyMorning, empty: true)
+                : null,
+          );
+          var there = true;
+          for (final label in presses) {
+            if (control(label).evaluate().isEmpty) {
+              there = false;
+              break;
+            }
+            await press(tester, label);
+          }
+          if (!there) continue;
+          final page = await DrawnPage.of(tester);
+          final at = '$name${empty ? ', with nothing in it' : ''}';
+          for (final fault in [
+            ..._lines(page),
+            ..._heights(page),
+            ..._edges(page),
+            ..._notice(tester, page, w),
+            if (roles != null) ..._strays(page, roles(width)),
+          ]) {
+            final why = unless.keys.where(fault.contains);
+            used.addAll(why);
+            if (why.isEmpty) (faults[fault] ??= []).add(at);
+          }
+          if (sheet.isNotEmpty) written.add(_written(at, page));
+        }
+      }
+      if (sheet.isNotEmpty) {
+        File('$sheet/sizes_${width.round()}.json')
+          ..createSync(recursive: true)
+          ..writeAsStringSync(jsonEncode(written));
+      }
+      if (faults.isEmpty) return;
+      fail(
+        [
+          for (final MapEntry(key: fault, value: states) in faults.entries)
+            '$fault (${states.take(3).join('; ')}'
+                '${states.length > 3 ? ' and ${states.length - 3} more' : ''})',
+        ].join('\n'),
+      );
+    });
+  }
+
+  tearDownAll(() {
+    // An exception that nothing needs any more goes.
+    for (final (said, why) in unless.entries.map((e) => (e.key, e.value))) {
+      if (!used.contains(said)) debugPrint('unless "$said" ($why): not needed');
+    }
+  });
+}
+
+String _n(double v) => v.toStringAsFixed(v == v.roundToDouble() ? 0 : 1);
+
+bool _onOneLine(Rect a, Rect b) => (a.center.dy - b.center.dy).abs() <= 3;
+
+double _between(Rect a, Rect b) =>
+    a.left > b.left ? a.left - b.right : b.left - a.right;
+
+// Words that have no role of the look's.
+Iterable<String> _strays(
+  DrawnPage page,
+  Map<String, (double size, Set<int> weights)> roles,
+) sync* {
+  final said = <String>{};
+  for (final word in page.words) {
+    if (_initials.hasMatch(word.words) ||
+        roles.values.any(
+          (role) =>
+              (role.$1 - word.size).abs() < .1 && role.$2.contains(word.weight),
+        )) {
+      continue;
+    }
+    final size = '${_n(word.size)} in weight ${word.weight}';
+    if (said.add(size)) yield 'role: none has $size, as "${word.words}" does';
+  }
+}
+
+// A key in a line of words.
+Iterable<String> _lines(DrawnPage page) sync* {
+  for (final key in page.keys) {
+    final own = key.words;
+    if (own == null) continue;
+    for (final said in page.words) {
+      if (page.keys.any((k) => k.box.inflate(1).contains(said.box.center)) ||
+          _initials.hasMatch(said.words) ||
+          _figure.hasMatch(said.words) ||
+          !_onOneLine(own.box, said.box) ||
+          // What is open over the page is in no line with it.
+          own.layer != said.layer) {
+        continue;
+      }
+      final gap = _between(own.box, said.box);
+      if (gap < -1 || gap > 40) continue;
+      if ((own.size - said.size).abs() > .1) {
+        yield 'line: "${own.words}" is ${_n(own.size)} beside '
+            '"${said.words}" of ${_n(said.size)}';
+      }
+    }
+  }
+}
+
+// Keys in one row, and keys of one kind.
+Iterable<String> _heights(DrawnPage page) sync* {
+  final faced = [
+    for (final key in page.keys)
+      if (key.height case final height? when !key.choice && !key.grows)
+        (key, height),
+  ];
+  for (final (i, (a, high)) in faced.indexed) {
+    for (final (b, other) in faced.skip(i + 1)) {
+      if (!_onOneLine(a.box, b.box) || (high - other).abs() <= 1) continue;
+      final gap = _between(a.box, b.box);
+      if (gap < -1 || gap > 24) continue;
+      yield 'row: "${a.label}" is ${_n(high)} high beside "${b.label}" of '
+          '${_n(other)}';
+    }
+  }
+  final kinds = <String, Map<int, DrawnKey>>{};
+  for (final (key, height) in faced) {
+    if (key.kind.isEmpty) continue;
+    final sort = '${key.kind}${key.words == null ? ' with a sign' : ''}';
+    (kinds[sort] ??= {}).putIfAbsent(height.round(), () => key);
+  }
+  for (final MapEntry(key: kind, value: heights) in kinds.entries) {
+    final sorted = heights.keys.toList()..sort();
+    if (sorted.last - sorted.first <= 1) continue;
+    yield 'kind: $kind is '
+        '${sorted.map((h) => '$h ("${heights[h]!.label}")').join(' and ')} high';
+  }
+}
+
+// Whether two places are neither the same nor clearly two.
+bool _almost(double a, double b) => (a - b).abs() > 1 && (a - b).abs() < 14;
+
+// The places that miss each other by a little, with the first row at each.
+String? _missing(Iterable<(double?, String)> places) {
+  final at = <double, String>{};
+  for (final (place, label) in places) {
+    if (place != null) at.putIfAbsent(place, () => label);
+  }
+  final sorted = at.keys.toList()..sort();
+  final missed = <double>{
+    for (var i = 1; i < sorted.length; i++)
+      if (_almost(sorted[i - 1], sorted[i])) ...[sorted[i - 1], sorted[i]],
+  };
+  return missed.isEmpty
+      ? null
+      : [for (final place in missed) '${_n(place)} ("${at[place]}")']
+            .join(', ');
+}
+
+// The same for cards: they agree where one of their edges is common to all.
+String? _apart(List<(List<double>, String)> cards) {
+  cards = [
+    for (final card in cards)
+      if (card.$1.isNotEmpty) card,
+  ];
+  if (cards.isEmpty) return null;
+  final shared = cards.first.$1.any(
+    (edge) => cards.every(
+      (card) => card.$1.any((other) => (other - edge).abs() <= 1),
+    ),
+  );
+  return shared
+      ? null
+      : _missing([for (final (edges, label) in cards) (edges.first, label)]);
+}
+
+// Lists under each other.
+Iterable<String> _edges(DrawnPage page) sync* {
+  final columns = <List<DrawnRow>>[];
+  for (final row in page.rows) {
+    bool over(DrawnRow other) {
+      final (a, b) = (row.box, other.box);
+      final shared =
+          (a.right < b.right ? a.right : b.right) -
+          (a.left > b.left ? a.left : b.left);
+      return shared >= .6 * a.width && shared >= .6 * b.width;
+    }
+
+    final column = columns.where((rows) => over(rows.first)).firstOrNull;
+    column == null ? columns.add([row]) : column.add(row);
+  }
+  for (final rows in columns) {
+    final marked = rows.where((row) => row.mark != null);
+    final middles = _missing([
+      for (final row in marked) ((row.mark!.$1 + row.mark!.$2) / 2, row.label),
+    ]);
+    final starts = _missing([
+      for (final row in marked) (row.mark!.$1, row.label),
+    ]);
+    for (final (edge, missed) in [
+      (
+        'cards begin',
+        _apart([for (final row in rows) (row.card.$1, row.label)]),
+      ),
+      ('cards end', _apart([for (final row in rows) (row.card.$2, row.label)])),
+      (
+        'words after a mark begin',
+        _missing([for (final row in marked) (row.words, row.label)]),
+      ),
+      (
+        'words without a mark begin',
+        _missing([
+          for (final row in rows)
+            if (row.mark == null) (row.words, row.label),
+        ]),
+      ),
+      // Marks of two sizes share their middle or their start.
+      ('marks have their middle', starts == null ? null : middles),
+    ]) {
+      if (missed != null) yield 'edge: $edge at $missed';
+    }
+  }
+}
+
+// What was done, said in passing, with its way back.
+Iterable<String> _notice(
+  WidgetTester tester,
+  DrawnPage page,
+  StintWords w,
+) sync* {
+  final undo = page.words.where((said) => said.words == w.undo);
+  for (final act in undo) {
+    final words = [
+      for (final said in page.words)
+        if (said != act &&
+            said.floats &&
+            act.floats &&
+            _onOneLine(said.box, act.box))
+          said,
+    ];
+    if (words.isEmpty) continue;
+    final said = words.reduce(
+      (a, b) => _between(a.box, act.box) < _between(b.box, act.box) ? a : b,
+    );
+    final hole = _between(said.box, act.box);
+    if (hole > 40) {
+      yield 'notice: ${_n(hole)} between "${said.words}" and "${act.words}"';
+    }
+    final panes = [
+      for (final pane in tester.widgetList<StintPane>(find.byType(StintPane)))
+        if (pane.kind == StintPaneKind.body)
+          tester.getRect(find.byWidget(pane)),
+    ];
+    final middle = panes.isEmpty
+        ? tester.binding.renderViews.first.size.width / 2
+        : panes.first.center.dx;
+    final from = said.box.left < act.box.left ? said.box.left : act.box.left;
+    final to = said.box.right > act.box.right ? said.box.right : act.box.right;
+    // What floats at the page's foot stays free.
+    final place = Rect.fromLTRB(from, act.box.top - 6, to, act.box.bottom + 6);
+    for (final key in page.keys) {
+      if (key.floats && key.label != act.words && key.box.overlaps(place)) {
+        yield 'notice: "${said.words}" lies over "${key.label}"';
+      }
+    }
+    final off = (from + to) / 2 - middle;
+    if (off.abs() > 12) {
+      yield 'notice: "${said.words}" stands ${_n(off)} beside the middle of '
+          'the page';
+    }
+  }
+}
+
+Map<String, Object?> _written(String at, DrawnPage page) {
+  List<double> box(Rect r) => [
+    for (final v in [r.left, r.top, r.width, r.height])
+      double.parse(v.toStringAsFixed(1)),
+  ];
+  return {
+    'page': at,
+    'words': [
+      for (final said in page.words)
+        {
+          'words': said.words,
+          'size': said.size,
+          'weight': said.weight,
+          'line': said.line,
+          'box': box(said.box),
+          'part': said.part,
+        },
+    ],
+    'keys': [
+      for (final key in page.keys)
+        {
+          'label': key.label,
+          'kind': key.kind,
+          'box': box(key.box),
+          'height': key.height,
+          'size': key.words?.size,
+        },
+    ],
+    'rows': [
+      for (final row in page.rows)
+        {
+          'label': row.label,
+          'box': box(row.box),
+          'words': row.words,
+          'mark': row.mark == null ? null : [row.mark!.$1, row.mark!.$2],
+          'card': [row.card.$1.firstOrNull, row.card.$2.firstOrNull],
+        },
+    ],
+  };
+}

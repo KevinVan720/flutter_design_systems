@@ -26,11 +26,21 @@ class _TaskPageState extends State<TaskPage> {
   StintController get c => host.c;
   StintWords get w => c.words;
   StudioKit get kit => host.kit;
-  late final title = TextEditingController(text: w.text(c.draft!.task.title)),
-      notes = TextEditingController(text: w.text(c.draft!.task.notes));
+  final title = TextEditingController(), notes = TextEditingController();
 
   /// Saves what was changed, a moment after the last change.
   Timer? _saves;
+
+  // Now, while the task is open: a page that shows its comments first may leave
+  // before it has shown them.
+  @override
+  void initState() {
+    super.initState();
+    if (c.draft?.task case final task?) {
+      title.text = w.text(task.title);
+      notes.text = w.text(task.notes);
+    }
+  }
 
   @override
   void dispose() {
@@ -123,8 +133,13 @@ class _TaskPageState extends State<TaskPage> {
             context,
             d,
             // Over the board there is room for its facts beside the task.
-            wide:
-                box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 860,
+            wide: kit.hasRoomBeside(
+              context,
+              box.maxWidth,
+              fits:
+                  box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >=
+                  860,
+            ),
           ),
         ),
       );
@@ -224,7 +239,7 @@ class _TaskPageState extends State<TaskPage> {
                     wide: true,
                   ),
                 if (commenting)
-                  _comments(context)
+                  kit.threadAlone(context, _comments(context))
                 else
                   ..._work(context, d, facts: _about(context, d)),
               ]),
@@ -247,36 +262,32 @@ class _TaskPageState extends State<TaskPage> {
         context,
         StudioCard.form,
         project: d.task.project,
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: kit.between(14),
-          children: [
-            kit.write(
-              context,
-              label: w.title,
-              controller: title,
-              wraps: true,
-              autofocus: d.isNew,
-              error: errors['title'],
-              onChanged: (v) {
-                d.title(v, w.language);
-                _keep(d);
-              },
-            ),
-            kit.write(
-              context,
-              label: w.notes,
-              controller: notes,
-              error: errors['notes'],
-              lines: 3,
-              most: 9,
-              onChanged: (v) {
-                d.notes(v, w.language);
-                _keep(d);
-              },
-            ),
-          ],
-        ),
+        kit.form(context, [
+          kit.write(
+            context,
+            label: w.title,
+            controller: title,
+            wraps: true,
+            autofocus: d.isNew,
+            error: errors['title'],
+            onChanged: (v) {
+              d.title(v, w.language);
+              _keep(d);
+            },
+          ),
+          kit.write(
+            context,
+            label: w.notes,
+            controller: notes,
+            error: errors['notes'],
+            lines: 3,
+            most: 9,
+            onChanged: (v) {
+              d.notes(v, w.language);
+              _keep(d);
+            },
+          ),
+        ]),
       ),
       ...facts,
       if (!d.isNew) _files(context, d.original),
@@ -294,50 +305,46 @@ class _TaskPageState extends State<TaskPage> {
     return kit.card(
       context,
       StudioCard.form,
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: kit.between(12),
-        children: [
-          FileDropTarget(
-            onDrop: (dropped) => c.attach(task.id, dropped),
-            builder: (context, over) => kit.upload(
-              context,
-              label: w.attachments,
-              hint: w.attachHelp,
-              takesDrops: takesDroppedFiles && !context.isPhone,
-              over: over,
-              onPressed: () => c.addFiles(task.id),
-            ),
+      kit.form(context, [
+        FileDropTarget(
+          onDrop: (dropped) => c.attach(task.id, dropped),
+          builder: (context, over) => kit.upload(
+            context,
+            label: w.attachments,
+            hint: w.attachHelp,
+            takesDrops: takesDroppedFiles && !context.isPhone,
+            over: over,
+            onPressed: () => c.addFiles(task.id),
           ),
-          for (final file in files)
-            kit.row(
-              context,
-              leading: ExcludeSemantics(child: kit.fileMark(context, file)),
-              title: w.text(file.name),
-              facts: file.uploading
-                  ? w.uploading(file.sent)
-                  : '${w.fileSize(file.size)}${w.dot}${c.personName(file.person)}',
-              trailing: file.uploading
-                  ? kit.signButton(
-                      context,
-                      StudioSign.close,
-                      w.cancelUpload,
-                      () => c.removeAttachment(file.id),
-                    )
-                  : null,
-              onPressed: file.uploading
-                  ? null
-                  : () => kit.showFiles(
-                      context,
-                      there,
-                      there.indexOf(file),
-                      onRemove: _remove,
-                    ),
-              // It opens over the page: a button, not a link.
-              opensHere: true,
-            ),
-        ],
-      ),
+        ),
+        for (final file in files)
+          kit.row(
+            context,
+            leading: ExcludeSemantics(child: kit.fileMark(context, file)),
+            title: w.text(file.name),
+            facts: file.uploading
+                ? w.uploading(file.sent)
+                : '${w.fileSize(file.size)}${w.dot}${c.personName(file.person)}',
+            trailing: file.uploading
+                ? kit.signButton(
+                    context,
+                    StudioSign.close,
+                    w.cancelUpload,
+                    () => c.removeAttachment(file.id),
+                  )
+                : null,
+            onPressed: file.uploading
+                ? null
+                : () => kit.showFiles(
+                    context,
+                    there,
+                    there.indexOf(file),
+                    onRemove: _remove,
+                  ),
+            // It opens over the page: a button, not a link.
+            opensHere: true,
+          ),
+      ], gap: 12),
     );
   }
 
@@ -385,6 +392,7 @@ class _TaskPageState extends State<TaskPage> {
 
   // Enter sends and Shift+Enter starts a line, as in every look.
   Widget _writeComment(BuildContext context) => CommentField(
+    controller: widget.host.wordsFor(widget.id),
     onSend: (text) => c.comment(widget.id, text),
     builder: (context, text, _) => kit.field(
       context,
@@ -406,124 +414,117 @@ class _TaskPageState extends State<TaskPage> {
       kit.card(
         context,
         StudioCard.form,
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: kit.between(16),
-          children: [
-            if (!d.isNew)
-              kit.choose<Stage>(
-                context,
-                label: w.stage,
-                value: crew.stageOf(d.original),
-                options: [
-                  for (final stage in Stage.values)
-                    if (stage != Stage.needsYou ||
-                        stage == crew.stageOf(d.original))
-                      (stage, w.taskStage(stage)),
-                ],
-                onChanged: (stage) {
-                  _keepNow(d);
-                  host.moveTo(c.draft!.task, stage);
-                },
-              ),
-            kit.choose<String>(
+        kit.form(context, [
+          if (!d.isNew)
+            kit.choose<Stage>(
               context,
-              label: w.assignee,
-              hint: w.selectPerson,
-              value: task.assignee,
-              options: [for (final id in everybody) (id, c.personName(id))],
-              type: true,
-              error: errors['assignee'],
-              onChanged: (who) => _give(d, who),
-            ),
-            kit.choose<String>(
-              context,
-              label: w.project,
-              value: task.project,
+              label: w.stage,
+              value: crew.stageOf(d.original),
               options: [
-                for (final p in c.projects) (p.id, c.projectName(p.id)),
+                for (final stage in Stage.values)
+                  if (stage != Stage.needsYou ||
+                      stage == crew.stageOf(d.original))
+                    (stage, w.taskStage(stage)),
               ],
-              type: true,
-              error: errors['project'],
-              onChanged: (p) => _edit(d, d.task.copyWith(project: p)),
-            ),
-            kit.date(
-              context,
-              label: w.due,
-              value: task.due,
-              onChanged: (chosen) {
-                if (!mounted || !identical(d, c.draft)) return;
-                d.setDue(chosen);
-                _keep(d);
+              onChanged: (stage) {
+                _keepNow(d);
+                host.moveTo(c.draft!.task, stage);
               },
             ),
-            kit.choose<int>(
+          kit.choose<String>(
+            context,
+            label: w.assignee,
+            hint: w.selectPerson,
+            value: task.assignee,
+            options: [for (final id in everybody) (id, c.personName(id))],
+            type: true,
+            error: errors['assignee'],
+            onChanged: (who) => _give(d, who),
+          ),
+          kit.choose<String>(
+            context,
+            label: w.project,
+            value: task.project,
+            options: [for (final p in c.projects) (p.id, c.projectName(p.id))],
+            type: true,
+            error: errors['project'],
+            onChanged: (p) => _edit(d, d.task.copyWith(project: p)),
+          ),
+          kit.date(
+            context,
+            label: w.due,
+            value: task.due,
+            onChanged: (chosen) {
+              if (!mounted || !identical(d, c.draft)) return;
+              d.setDue(chosen);
+              _keep(d);
+            },
+          ),
+          kit.choose<int>(
+            context,
+            label: w.estimateHeading,
+            value: task.estimate,
+            options: [
+              for (final n in {..._minutes, task.estimate}.toList()..sort())
+                (n, w.duration(n)),
+            ],
+            error: errors['estimate'],
+            onChanged: (n) => _edit(d, d.task.copyWith(estimate: n)),
+          ),
+          kit.labelled(
+            context,
+            w.priority,
+            // Each of them is one to press.
+            parts: true,
+            kit.choice<Priority>(
               context,
-              label: w.estimateHeading,
-              value: task.estimate,
+              label: w.priority,
+              value: task.priority,
+              wide: true,
               options: [
-                for (final n in {..._minutes, task.estimate}.toList()..sort())
-                  (n, w.duration(n)),
+                for (final p in Priority.values) (p, w.priorityName(p)),
               ],
-              error: errors['estimate'],
-              onChanged: (n) => _edit(d, d.task.copyWith(estimate: n)),
+              onChanged: (v) => _edit(d, d.task.copyWith(priority: v)),
             ),
-            kit.labelled(
+          ),
+          kit.labelled(
+            context,
+            w.labels,
+            // Each chip keeps its own node.
+            parts: true,
+            RawChipGroup(
+              spacing: kit.along(8),
+              runSpacing: kit.down(8),
+              children: [
+                for (final l in Label.values)
+                  kit.chip(
+                    context,
+                    w.labelName(l),
+                    on: task.labels.contains(l),
+                    onPressed: () {
+                      d.toggle(l);
+                      _keep(d);
+                    },
+                  ),
+              ],
+            ),
+          ),
+          kit.fields(context, [
+            kit.toggle(
               context,
-              w.priority,
-              // Each of them is one to press.
-              parts: true,
-              kit.choice<Priority>(
-                context,
-                label: w.priority,
-                value: task.priority,
-                wide: true,
-                options: [
-                  for (final p in Priority.values) (p, w.priorityName(p)),
-                ],
-                onChanged: (v) => _edit(d, d.task.copyWith(priority: v)),
-              ),
+              label: w.reminder,
+              value: task.reminder,
+              onChanged: (v) => _edit(d, d.task.copyWith(reminder: v)),
             ),
-            kit.labelled(
-              context,
-              w.labels,
-              // Each chip keeps its own node.
-              parts: true,
-              RawChipGroup(
-                spacing: kit.along(8),
-                runSpacing: kit.down(8),
-                children: [
-                  for (final l in Label.values)
-                    kit.chip(
-                      context,
-                      w.labelName(l),
-                      on: task.labels.contains(l),
-                      onPressed: () {
-                        d.toggle(l);
-                        _keep(d);
-                      },
-                    ),
-                ],
-              ),
-            ),
-            kit.fields(context, [
-              kit.toggle(
+            if (task.reminder)
+              kit.time(
                 context,
-                label: w.reminder,
-                value: task.reminder,
-                onChanged: (v) => _edit(d, d.task.copyWith(reminder: v)),
+                label: w.reminderTime,
+                minute: task.reminderMinute,
+                onChanged: (v) => _edit(d, d.task.copyWith(reminderMinute: v)),
               ),
-              if (task.reminder)
-                kit.time(
-                  context,
-                  label: w.reminderTime,
-                  minute: task.reminderMinute,
-                  onChanged: (v) =>
-                      _edit(d, d.task.copyWith(reminderMinute: v)),
-                ),
-            ]),
-          ],
-        ),
+          ]),
+        ], gap: 16),
       ),
       if (!d.isNew) _facts(context, d.original),
     ];

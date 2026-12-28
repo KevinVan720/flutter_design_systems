@@ -232,6 +232,7 @@ class _PlatesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kit = context.kit, crew = context.crew, w = context.words;
+    final text = kit.text(context);
     final plates = platesIn(w);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 560),
@@ -256,7 +257,11 @@ class _PlatesCard extends StatelessWidget {
             runSpacing: kit.down(6),
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(w.cover, style: kit.text(context).quiet),
+              // As large as the names one chooses from.
+              Text(
+                w.cover,
+                style: text.reading.copyWith(color: text.quiet.color),
+              ),
               kit.choice<int>(
                 context,
                 label: w.cover,

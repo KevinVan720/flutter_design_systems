@@ -183,11 +183,7 @@ class _Fields extends StatelessWidget {
         open: live,
         onChanged: (v) => change((f) => f.labels = v.toSet()),
       );
-      Widget column(List<Widget> fields) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: kit.between(16),
-        children: fields,
-      );
+      Widget column(List<Widget> fields) => kit.form(context, fields, gap: 16);
       // The board has a column for each stage, in an order of its own.
       if (!paired) {
         return column([
