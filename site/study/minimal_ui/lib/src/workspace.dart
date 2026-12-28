@@ -180,7 +180,9 @@ class _Destination extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.minimalTheme, host = context.host;
     final selected = states.contains(WidgetState.selected);
-    final ink = selected ? t.foreground : t.mutedForeground;
+    final ink = selected || states.contains(WidgetState.hovered)
+        ? t.foreground
+        : t.mutedForeground;
     // A dot is enough here: the page says what and how many.
     final glyph = Stack(
       clipBehavior: Clip.none,
@@ -208,9 +210,7 @@ class _Destination extends StatelessWidget {
       constraints: BoxConstraints(minHeight: rail ? 44 : 54),
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
       decoration: BoxDecoration(
-        color: selected && rail || states.contains(WidgetState.hovered)
-            ? t.muted
-            : null,
+        color: selected && rail ? t.muted : null,
         border: Border.all(
           color: states.contains(WidgetState.focused)
               ? t.ring
