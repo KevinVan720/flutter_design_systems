@@ -10,6 +10,7 @@
     "helperText": "Help under it.",
     "errorText": "What is wrong, under it.",
     "currentDate": "Today; null: the clock's.",
-    "style": "Overrides, over `LacquerThemeData.selectStyle`."
+    "style": "Overrides, over `LacquerThemeData.selectStyle`.",
+    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
   }
 }

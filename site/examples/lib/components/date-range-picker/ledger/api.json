@@ -4,7 +4,10 @@
     "value": "Selected arrival and departure dates.",
     "firstDate": "First available day.",
     "lastDate": "Last available day.",
-    "onChanged": "Receives the chosen interval."
+    "onChanged": "Receives the chosen interval.",
+    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
   },
-  "keyboardNote": "Tab to the Stay line and press Enter to raise the month in a sheet, or Tab into the month below it. Move with the arrows and press Enter for the arrival and departure dates."
+  "keyboardNote": {
+    "book-dates": "Tab to the Stay line and press Enter to raise the month in a sheet, or Tab into the month below it. Move with the arrows and press Enter for the arrival and departure dates."
+  }
 }

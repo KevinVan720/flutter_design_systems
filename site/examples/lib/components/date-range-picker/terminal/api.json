@@ -4,7 +4,10 @@
     "value": "Selected arrival and departure dates.",
     "firstDate": "First available day.",
     "lastDate": "Last available day.",
-    "onChanged": "Receives the chosen interval."
+    "onChanged": "Receives the chosen interval.",
+    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
   },
-  "keyboardNote": "Open Stay with Enter. Use the arrows and Enter to choose the arrival date, then the departure date."
+  "keyboardNote": {
+    "book-dates": "Open Stay with Enter. Use the arrows and Enter to choose the arrival date, then the departure date."
+  }
 }
