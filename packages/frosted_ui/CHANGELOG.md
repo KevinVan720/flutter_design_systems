@@ -11,6 +11,8 @@
 - A toast is as wide as its words need, up to 440, and stands in the middle of the page. It was always 380 wide in the
   corner of a wide window, with a hole between its words and its action.
 - `FrostedToggleGroup.style.textStyle` sets its words, as its documentation says. It was passed over.
+- `FrostedSearchField` is as high as `FrostedThemeData.controlHeights` or its style says, as `FrostedSearchLink` is. It
+  stayed at 44.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
 - A `FrostedTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
