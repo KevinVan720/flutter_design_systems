@@ -31,7 +31,7 @@ import 'scroll_edge.dart';
 import 'search_tokens.dart' show TokenText;
 import 'sizes.dart';
 import 'step_pane.dart';
-import 'style.dart' show GlassOptics, pageStyle;
+import 'style.dart' show pageStyle;
 import 'tone.dart';
 import 'tones.dart';
 
@@ -1526,8 +1526,8 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                                 ? Brightness.dark
                                                 : widget.brightness,
                                             panel:
-                                                pageStyle(context).optics !=
-                                                GlassOptics.standard,
+                                                pageStyle(context).optics.milk >
+                                                0,
                                             child: SoftGlassTextTone(
                                               tone: widget.finds
                                                   ? GlassTextTone.tertiary

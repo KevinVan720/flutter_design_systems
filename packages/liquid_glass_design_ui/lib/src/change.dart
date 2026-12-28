@@ -20,6 +20,8 @@ typedef GlassLook = ({
   GlassOptics? optics,
   // How thin a layer of its style's material a large pane is, 0 for all other glass (see GlassPanel).
   double thin,
+  // How far it is a large pane that words are read on in a style that has no tone of its own, 0 for all other glass (see GlassPanel).
+  double pane,
   // Whether it is glass; when not, a plain fill of the colours of glass with Reduce Transparency (see GlassSettings.glass).
   bool glass,
   // How tinted it is where a GlassSettings says so; null where it is as its page has it.
@@ -32,7 +34,8 @@ typedef GlassLook = ({
 /// Transparency or Increase Contrast is on, which draw glass as Apple's.
 ///
 /// A large pane that words are read on, [panel] of the way or as [GlassPanel] says, is a thin layer of a style's material instead: as light
-/// or dark as the page all over, with words in the page's ink. Apple's glass has no such pane.
+/// or dark as the page all over, with words in the page's ink. Apple's glass has no such pane, and neither has a style without a tone of its
+/// own ([GlassOptics.milk]): there it is as clear as Apple's, with the same words on it.
 GlassLook lookOf(
   BuildContext context,
   GlassKind kind,
@@ -53,7 +56,8 @@ GlassLook lookOf(
       styled = !material || dense || needs.contrast || tint != null
           ? null
           : style.optics,
-      thin = material ? panel ?? GlassPanel.of(context) : 0.0,
+      panelled = material ? panel ?? GlassPanel.of(context) : 0.0,
+      toned = style.optics.milk > 0,
       dark =
           (brightness ?? MediaQuery.platformBrightnessOf(context)) ==
           Brightness.dark;
@@ -71,7 +75,8 @@ GlassLook lookOf(
         kind == GlassKind.regular &&
         context.dependOnInheritedWidgetOfExactType<ReadGlass>() != null,
     optics: styled,
-    thin: thin,
+    thin: toned ? panelled : 0.0,
+    pane: toned ? 0.0 : panelled,
     glass: glass,
     amount: settingsAmount(context),
     face: glass ? null : face,
@@ -81,7 +86,8 @@ GlassLook lookOf(
 /// Glass right under it is a large pane that words are read on: a sheet's, an alert's, a menu's, a popover's, a column's. In a style with a
 /// material of its own such a pane is a thin layer of it, [thin] of the way: 1 for a sheet, an alert or a popover, .75 for a menu, which
 /// keeps a quarter of the style's own light on its rim. It is as light or dark as the page all over, up to its rim, with its words in the
-/// page's ink (see shaders/pane.glsl). What lies on the pane is no pane: its glass ends this for what it holds.
+/// page's ink (see shaders/pane.glsl); in a style without a tone of its own it lets through what Apple's does. What lies on the pane is no
+/// pane: its glass ends this for what it holds.
 class GlassPanel extends InheritedWidget {
   /// Makes the glass right under [child] a pane, [thin] of the way.
   const GlassPanel({super.key, this.thin = 1, required super.child});
@@ -153,6 +159,7 @@ class GlassFromBar extends InheritedWidget {
             ? null
             : barOptics(style.optics),
         thin: 0.0,
+        pane: 0.0,
         glass: look.glass,
         amount: look.amount,
         face: null,

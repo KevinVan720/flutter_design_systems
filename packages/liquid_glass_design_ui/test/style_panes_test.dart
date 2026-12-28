@@ -8,9 +8,10 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
 import 'scene.dart';
 
-// On every style, light and dark, over a plain page, a grey one and a busy one, every word on a large pane (a sheet, an alert, a menu, a
-// popover) reads well against the glass beside it, second-rank, accent and red words too; a sign and the words that stand in for
-// others (a field's hint) stand out. Default's are measured beside them, not held to the bar: it stays as Apple's is.
+// On Ice, whose glass has a tone of its own, light and dark, over a plain page, a grey one and a busy one, every word on a large pane (a
+// sheet, an alert, a menu, a popover) reads well against the glass beside it, second-rank, accent and red words too; a sign and the words
+// that stand in for others (a field's hint) stand out. Default's are measured beside them, not held to the bar: it stays as Apple's is. Soap
+// bubble's read as Default's do.
 void main() {
   SceneBinding.instance;
   const styles = [
@@ -28,7 +29,17 @@ void main() {
         final low = <String>[], seen = <String, double>{};
         void hold(String style, String what, double ratio, double floor) {
           seen['$style $what'] = ratio;
-          if (!style.startsWith('default ') && ratio < floor) {
+          final (name, ground) = switch (style.split(' on ')) {
+            [final name, final ground] => (name, ground),
+            _ => throw ArgumentError(style),
+          };
+          // Glass without a tone of its own is under words as Default's.
+          final least = switch (name) {
+            'default' => 0.0,
+            'soap bubble' => seen['default on $ground $what']! * .97,
+            _ => floor,
+          };
+          if (ratio < least) {
             low.add('$style, $what: ${ratio.toStringAsFixed(2)}');
           }
         }

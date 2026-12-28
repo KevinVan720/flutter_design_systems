@@ -1,5 +1,8 @@
 ## 0.6.1
 
+- **`GlassStyle.soapBubble` is as clear as Apple's glass wherever words lie on it.** A sheet, a menu, a popover and an alert let less of the
+  page through than with the default style, and in dark mode over a bright page a button or a bar showed a dark plate that ended inside its
+  rim. Words on it have the default style's colours now. A `GlassStyle` of your own without `GlassOptics.milk` gets this too.
 - **With a Mac's sizes a `GlassSheet` stands in the middle of the window**, whatever its height, as a Mac's sheet does. A low one stood too far
   down, most of all in a high window.
 

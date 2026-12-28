@@ -672,7 +672,7 @@ class _GlassState extends State<Glass> with TickerProviderStateMixin {
     tail: widget.tail,
     share: context.dependOnInheritedWidgetOfExactType<GlassShared>()?.share,
     // What lies on a pane is no pane.
-    child: held != null && look.thin > 0
+    child: held != null && (look.thin > 0 || look.pane > 0)
         ? GlassPanel(thin: 0, child: held)
         : held,
   );
@@ -1207,7 +1207,9 @@ class _RenderGlass extends RenderProxyBox implements GlassSourceBox {
   // Whether white words lie on clear glass of this [look]. Only while it lies [still] can they tell: on its way from light to dark they are
   // on theirs, and black words end white, while an app's own white ones on light glass stay as they are.
   bool _whiteOn(GlassLook look, {required bool still}) {
-    if (look.kind != GlassKind.clear || look.optics != null) return false;
+    if (look.kind != GlassKind.clear || (look.optics?.milk ?? 0) > 0) {
+      return false;
+    }
     if (still || _wordsWere == null) {
       final (boxes, ink) = _words();
       _wordsWere = boxes.isEmpty && !_drawnOn(child)
@@ -1305,6 +1307,7 @@ class _RenderGlass extends RenderProxyBox implements GlassSourceBox {
             before == null && _drop == null && identical(pose, GlassPose.rest),
       ),
       thin: look.thin,
+      pane: look.pane,
       glass: look.glass,
       amount: look.amount,
       face: look.face,

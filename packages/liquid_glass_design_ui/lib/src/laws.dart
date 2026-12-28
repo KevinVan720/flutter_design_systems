@@ -87,6 +87,7 @@ class GlassLaws {
     this.wordInk,
     this.white = false,
     this.thin = 0,
+    this.pane = 0,
     this.light = 1,
     this.glass = true,
     this.amount,
@@ -157,10 +158,28 @@ class GlassLaws {
         math.pow((more / 96).clamp(0, 1), 1.25).toDouble(),
       _ => (more / (dark ? 40.2 : 96)).clamp(0, 1),
     };
+    final own = optics?.frost ?? 1;
+    frost = toned || own >= 1
+        ? own
+        : own +
+              (1 - own) *
+                  math.max(
+                    words.isEmpty ? 0 : thick,
+                    pane == 0 ? 0 : _eased((size.shortestSide - 44) / 52),
+                  );
     detailBlur =
         math.sqrt(.283 * .283 + (dense ? 0 : 5.667 * 5.667 * thick * thick)) *
-        (optics?.frost ?? 1);
+        frost;
   }
+
+  static double _eased(double t) {
+    final x = t.clamp(0.0, 1.0);
+    return x * x * (3 - 2 * x);
+  }
+
+  /// Whether its style has a tone of its own ([GlassOptics.milk]). Only such glass keeps a brightness behind the words on it (see
+  /// shaders/pane.glsl): any other has Apple's tone there, and with it lets through what Apple's does, with words as easy to read.
+  bool get toned => (optics?.milk ?? 0) > 0;
 
   /// Everything its drawing depends on: two laws with equal keys draw the same.
   List<Object?> get key => [
@@ -190,6 +209,7 @@ class GlassLaws {
     wordInk,
     white,
     thin,
+    pane,
     light,
     glass,
     amount,
@@ -288,6 +308,13 @@ class GlassLaws {
   /// How thin a layer of its style's material it is as a large pane that words are read on, from 0 (glass as any other) to 1: as light or
   /// dark as the page all over, up to its rim (see GlassPanel and shaders/pane.glsl). Nothing for Apple's glass.
   final double thin;
+
+  /// Whether it is a large pane that words are read on in a style without a tone of its own, above 0 where it is (see GlassPanel).
+  final double pane;
+
+  /// How frosted it is (see [GlassOptics.frost]). Glass without a tone of its own that is frosted less than Apple's is as frosted as Apple's
+  /// where it is a large pane that words are read on.
+  late final double frost;
 
   /// How much of its own light it has, 0 to 1: its tone, the line and glow at its rim, the shade inside it, its shadow and a film's colours.
   /// Without it, it shows the page only as its lens bends it and its frost blurs it, as glass does that is on its way in or out.
@@ -402,7 +429,8 @@ class GlassLaws {
     if (clarity == 0 ||
         kind == GlassKind.clear ||
         words.isNotEmpty ||
-        thin > 0) {
+        thin > 0 ||
+        pane > 0) {
       return own;
     }
     final List<double> to;
@@ -480,8 +508,9 @@ class GlassLaws {
   // read on keeps Apple's, [thin] of the way, so that its edge shows no band of its own (our own rule).
   // A soft rim ([GlassOptics.rimSoftness]) gives up the fine line for a wider, softer glow.
   List<double> _lit(List<double> rim) {
-    final k = 1 + ((optics?.rimLight ?? 1) - 1) * (1 - thin),
-        soft = (optics?.rimSoftness ?? 0) * (1 - thin);
+    final own = 1 - math.max(thin, pane),
+        k = 1 + ((optics?.rimLight ?? 1) - 1) * own,
+        soft = (optics?.rimSoftness ?? 0) * own;
     if (k == 1 && soft == 0) return rim;
     return [
       for (var i = 0; i < rim.length; i++)
@@ -819,9 +848,10 @@ class GlassLaws {
 
   // What regular glass takes up: brighter and darker detail, the colour of its wide surroundings, and how that goes with its own brightness; then
   // the light of brighter and of darker surroundings, and how those go with it. Light glass takes most over a light page, dark glass over a dark one.
-  (List<double>, List<double>) _surroundings(double amount) {
+  // [of] is the frost it goes by, its own when null.
+  (List<double>, List<double>) _surroundings(double amount, {double? of}) {
     final (mix, light) = _ownSurroundings;
-    final frost = ((optics?.frost ?? 1) + _frostShift(amount)).clamp(0.0, 2.0);
+    final frost = ((of ?? this.frost) + _frostShift(amount)).clamp(0.0, 2.0);
     if (frost == 1) return (mix, light);
     // Less frost takes up more of the detail under the glass, up to all of it; more takes up less, down to none.
     double take(double m) =>
@@ -932,8 +962,8 @@ class GlassLaws {
   // The take up of brighter and darker detail of [_surroundings] at the very edge, where the bevel squeezes the page beside the glass into
   // its rim: towards the clear end it goes only two fifths of the way the glass inside it goes, so that the words beside a bar read no
   // clearer in its rim than in Apple's at the same Tint Amount (doc/provenance.md). From the default on it is the glass's own.
-  List<double> _rimTakes(double amount) {
-    final (mix, _) = _surroundings(amount < 0 ? .4 * amount : amount);
+  List<double> _rimTakes(double amount, {double? of}) {
+    final (mix, _) = _surroundings(amount < 0 ? .4 * amount : amount, of: of);
     return [mix[0], mix[1]];
   }
 
@@ -1058,7 +1088,7 @@ class GlassLaws {
       put([tip.dx * own, tip.dy * own, way.dx, way.dy]);
       put([most, 1 / (fall * own), 0, 0]);
     }
-    if (material) put(this.material(own));
+    if (material) put(this.material(own, amount));
   }
 
   /// Where a [side] passes from the corner of radius [a] at its one end to that of [b] at the other, from its middle: each has as much of it
@@ -1081,6 +1111,7 @@ class GlassLaws {
     required double dpr,
     required double spacing,
     double melt = 0,
+    double amount = 0,
     required List<List<double>> pieces,
   }) {
     final m = _lit(_rim(true));
@@ -1104,7 +1135,7 @@ class GlassLaws {
     for (var i = 0; i < 19 + most * pieceLength; i++) {
       shader.setFloat(_more + i, i < values.length ? values[i] : 0);
     }
-    for (final (i, v) in material(dpr).indexed) {
+    for (final (i, v) in material(dpr, amount).indexed) {
       shader.setFloat(_more + 19 + most * pieceLength + i, v);
     }
   }
@@ -1114,10 +1145,11 @@ class GlassLaws {
   ///
   /// Whether words on it are light, by [wordInk] where it knows; that a touched piece lights up the glass it has flowed into as one body
   /// with it; how many boxes words and symbols lie in; how [thin] a layer of the material it is as a large pane. How strongly a thin film's
-  /// colours show along the rim while it is touched, how soft its rim is, how frosted it is, and one place to fill out the four. Then each
-  /// box, its middle and half its size: dyed glass keeps a brightness its words read well on, and other glass frosts and turns towards
-  /// the opposite of their ink as far as that takes, over the stretch they take up (see shaders/pane.glsl).
-  List<double> material(double own) {
+  /// colours show along the rim while it is touched, how soft its rim is, how frosted it is, and whether it is [toned]. Then each box, its
+  /// middle and half its size: toned glass keeps a brightness its words read well on, dyed all over, other glass over the stretch they take
+  /// up, where it frosts too (see shaders/pane.glsl). At last how much Apple's glass takes up of the page's detail, inside and at the very
+  /// edge, with this [amount] of tint: glass that isn't toned takes up as much under its words.
+  List<double> material(double own, double amount) {
     final o = optics;
     if (o == null) return List.filled(materialLength, 0);
     return [
@@ -1130,8 +1162,8 @@ class GlassLaws {
       thin,
       o.rimFilm * light,
       o.rimSoftness,
-      o.frost,
-      0,
+      frost,
+      toned ? 1 : 0,
       for (var i = 0; i < 6; i++)
         ...i < words.length
             ? [
@@ -1141,11 +1173,13 @@ class GlassLaws {
                 words[i].height / 2 * own,
               ]
             : const [0.0, 0.0, 0.0, 0.0],
+      ..._surroundings(amount, of: 1).$1.take(2),
+      ..._rimTakes(amount, of: 1),
     ];
   }
 
   /// How many numbers [material] gives.
-  static const materialLength = 32;
+  static const materialLength = 36;
 
   /// See [piece].
   static const pieceLength = 24;

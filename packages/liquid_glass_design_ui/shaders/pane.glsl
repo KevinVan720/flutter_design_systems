@@ -11,7 +11,7 @@
 #endif
 #ifdef GROUP
 #define PIECES 8
-uniform vec4 uAll[91];
+uniform vec4 uAll[92];
 #define MATERIAL 83
 #define uSpacing uAll[30].y    // pieces nearer than this reach for each other
 #define uCount uAll[30].z
@@ -29,7 +29,7 @@ float pressed; // how far the touched piece a point lies in, or has flowed out o
 float shadow; // how dark the shadow of all pieces is there, where they don't cover it
 #else
 #ifdef TAIL
-uniform vec4 uAll[41];
+uniform vec4 uAll[42];
 #define uTail uAll[31]         // the tip's place from the middle, and which way it points
 #define uGather uAll[32].xy    // how much of the way to white the light at the tip goes; how fast it falls off
 #define MATERIAL 33
@@ -47,7 +47,7 @@ uniform vec4 uAll[36];
 #elif defined(STILL)
 uniform vec4 uAll[31];
 #else
-uniform vec4 uAll[39];
+uniform vec4 uAll[40];
 #define MATERIAL 31
 #endif
 #define uUpper uAll[0].zw      // the radii of its upper corners, left and right
@@ -93,6 +93,8 @@ uniform vec4 uAll[39];
 #define uRimFilm uAll[MATERIAL + 1].x // how strongly a thin film's colours show in the light along the rim while it is touched
 #define uSoftRim uAll[MATERIAL + 1].y // how soft its rim is: the dark hairline outside it fades with it
 #define uFrost uAll[MATERIAL + 1].z   // how frosted it is, from 0 to 2 (see GlassOptics.frost)
+#define uToned uAll[MATERIAL + 1].w   // 1: its style has a tone of its own, and it keeps a brightness behind words; 0: Apple's tone, which keeps none
+#define uApples uAll[MATERIAL + 8]    // uMix.xy and uRimTake as Apple's glass has them
 #endif
 uniform sampler2D uPage;  // the first look
 uniform sampler2D uLooks; // the others
@@ -472,6 +474,10 @@ vec4 pane(vec2 p) {
     if (spread < 1.0) detail = mix(fine(at, 0.246 * pt), detail, spread);
     vec3 d = detail - soft;
     vec2 take = mix(uMix.xy, uRimTake, smoothstep(0.0, 0.6, s));
+#ifdef MATERIAL
+    // Under words, up to its rim, glass without a tone of its own takes up as much of the page as Apple's does (our own rule).
+    if (uToned < 0.5) take = mix(take, mix(uApples.xy, uApples.zw, smoothstep(0.0, 0.6, s)), max(calm, along));
+#endif
     x = soft + take.x * max(d, 0.0) + take.y * min(d, 0.0) + uMix.z * pow(open, abs(uMix.w)) * (far - l) + (l > 0.0 ? uScatter.y : uScatter.z) * pow(open, uScatter.w) * l;
   }
 
@@ -515,7 +521,8 @@ vec4 pane(vec2 p) {
   c = dyed(c, tintA, tintB);
   // Under light words dyed glass takes its dye as deep as they need over a white page, all over and evenly (our own rule). A pane is not
   // dyed so.
-  if (uBacks > 0.0 && lightWords && dyedGlass && uThin <= 0.0) {
+  float backs = uToned > 0.5 ? uBacks : 0.0;
+  if (backs > 0.0 && lightWords && dyedGlass && uThin <= 0.0) {
     float top = dot(pow(clamp(dyed(toned(vec3(1.0)), tintA, tintB), 0.0, 1.0), vec3(2.2)), LUMA);
     c *= pow(min(1.0, inkMost() / max(top, 1e-4)), 1.0 / 2.2);
   }
@@ -525,7 +532,7 @@ vec4 pane(vec2 p) {
 #ifdef MATERIAL
   // A large pane keeps the brightness its words read on all over, right up to its rim, so that nothing inside it shows as a plate of its
   // own; its rim's light lies over that (our own rule).
-  float body = uBacks > 0.0 && !dyedGlass ? shape : 0.0;
+  float body = backs > 0.0 && !dyedGlass ? shape : 0.0;
   if (body > 0.0) c = mix(c, legible(c, 1.0), body);
 #endif
   float yc = dot(c, LUMA);
@@ -535,11 +542,11 @@ vec4 pane(vec2 p) {
   // later: in its own colour, lighter under dark words and darker under light ones. Dyed glass keeps it all over, all but its rim, 3 to 6
   // points in, so that nothing on it shows as a shape of its own; other glass over its calm stretch, further on.
   float wordsNear = 0.0;
-  if (dyedGlass && uBacks > 0.0) {
+  if (dyedGlass && backs > 0.0) {
     wordsNear = wordsIn;
     glass = legible(glass, wordsNear);
   }
-  if (uBacks > 0.0 && !dyedGlass) {
+  if (backs > 0.0 && !dyedGlass) {
     // Other glass frosts over its calm stretch and turns towards the opposite of its words' ink as far as they need to read well, but
     // not in its rim (our own rule).
     wordsNear = calm * wordsIn;

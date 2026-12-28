@@ -252,8 +252,8 @@ own:
 
 - `ice`: milky and matt, in an even tone of its own, light in light mode and grey in dark mode, so that nothing behind it keeps an edge;
   its rim is a soft glow. Hard, it keeps its place and size under a finger and answers with light.
-- `soapBubble`: thin and clear, hardly bending the page, and calm under its words. While it is pressed a thin film's colours show along its
-  rim. Light, it swings a breath past its place, once.
+- `soapBubble`: thin and clear, hardly bending the page, with words on it as on Apple's glass. While it is pressed a thin film's colours
+  show along its rim. Light, it swings a breath past its place, once.
 
 ```dart
 GlassApp(style: GlassStyle.ice, home: const Home())

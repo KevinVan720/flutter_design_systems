@@ -532,6 +532,7 @@ class GlassSlab implements Pane {
         dpr: _dpr,
         spacing: _spacing,
         melt: _melt,
+        amount: _amount,
         pieces: pieces,
       );
     }

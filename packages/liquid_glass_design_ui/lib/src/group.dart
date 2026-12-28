@@ -985,6 +985,7 @@ class GlassGroupLayer extends PaneLayer {
         p.layer.laws.wordInk,
         p.layer.laws.white,
         p.layer.laws.thin,
+        p.layer.laws.pane,
         p.light,
       ],
     ];
@@ -1095,6 +1096,7 @@ class GlassGroupLayer extends PaneLayer {
         wordInk: _ink([p, ...p.united], of),
         white: [p, ...p.united].any((q) => of(q.layer).white),
         thin: look.thin,
+        pane: look.pane,
         light: light,
         glass: look.glass,
         amount: look.amount,
@@ -1129,6 +1131,7 @@ class GlassGroupLayer extends PaneLayer {
       ], of),
       white: pieces.any((p) => [p, ...p.united].any((q) => of(q.layer).white)),
       thin: look.thin,
+      pane: look.pane,
       light: light,
       glass: look.glass,
       amount: look.amount,
