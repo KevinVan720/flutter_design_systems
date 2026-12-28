@@ -18,6 +18,9 @@ class _KeycapKit extends StudioKit {
   // A mark and the words after it stand as far apart in every list.
   @override
   double along(double gap) => gap == 10 ? KeycapSpacing.medium : gap;
+  // In the report a teammate's face is as wide as a project's mark under it.
+  @override
+  double get faceOverMarks => 28;
   @override
   double get signInset => _PrintedKey.inset;
 
@@ -519,6 +522,14 @@ class _KeycapKit extends StudioKit {
 
   // What a person presses.
 
+  /// The style of a button or a choice in a line of words [like] these: it is
+  /// as large as they are.
+  static KeycapStyle _inLine(TextStyle like) => KeycapStyle(
+    textStyle: WidgetStatePropertyAll(
+      TextStyle(fontSize: like.fontSize, height: like.height),
+    ),
+  );
+
   @override
   Widget button(
     BuildContext context,
@@ -541,7 +552,7 @@ class _KeycapKit extends StudioKit {
         child: words,
       ),
       StudioAct.quiet => KeycapButton.text(
-        style: style,
+        style: small ? _inLine(text(context).quiet).merge(style) : null,
         icon: icon,
         onPressed: onPressed,
         child: words,
@@ -561,7 +572,6 @@ class _KeycapKit extends StudioKit {
 
   /// A key among a card's words.
   static final _smallKey = KeycapButton.styleFrom(
-    minimumSize: const Size(0, 40),
     padding: const EdgeInsets.symmetric(horizontal: 14),
   );
 
@@ -709,6 +719,7 @@ class _KeycapKit extends StudioKit {
     bool clears = false,
     required ValueChanged<T?> onChanged,
   }) => KeycapSegmentedButton<T>(
+    style: clears ? _inLine(text(context).reading) : null,
     semanticLabel: label,
     expand: wide ? true : null,
     emptySelectionAllowed: clears,

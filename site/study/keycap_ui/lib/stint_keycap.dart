@@ -63,9 +63,16 @@ class _AppState extends State<StintKeycap> {
       Widget home(BuildContext _) => _Workspace(key: workspace, model: model);
       KeycapThemeData themed(Brightness brightness) {
         final theme = siteTheme(prefs.preset, prefs.accent, brightness);
-        return prefs.compact
-            ? theme.copyWith(density: KeycapDensity.compact)
-            : theme;
+        // For a finger all that is pressed is 44 high, for a pointer 40.
+        return switch (theme.density) {
+          _ when prefs.compact => theme.copyWith(
+            density: KeycapDensity.compact,
+          ),
+          KeycapDensity.standard => theme.copyWith(
+            density: KeycapDensity.comfortable,
+          ),
+          _ => theme,
+        };
       }
 
       return KeycapApp(

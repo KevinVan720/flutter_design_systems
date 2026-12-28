@@ -154,11 +154,15 @@ class _AnswerKey extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 minWidth: 64,
-                minHeight: KeycapMetrics.grown(context, 44, words),
+                minHeight: KeycapMetrics.grown(
+                  context,
+                  theme.controlHeight,
+                  words,
+                ),
               ),
               child: AnimatedKeycapCap(
                 decoration: face,
-                walls: theme.profile.walls(44),
+                walls: theme.profile.walls(theme.controlHeight),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [

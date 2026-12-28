@@ -203,15 +203,14 @@ class _Key extends StatelessWidget {
   /// Whether what it runs is running, which holds it down.
   final bool down;
 
-  static final _style = KeycapButton.styleFrom(
-    fixedSize: const Size.square(KeycapAppBar.keySide),
-  );
-
   @override
   Widget build(BuildContext context) => KeycapTooltip(
     message: hint ?? label,
     child: KeycapIconButton(
-      style: _style,
+      // As high as the fields and the keys it stands beside.
+      style: KeycapButton.styleFrom(
+        fixedSize: Size.square(context.keycapTheme.controlHeight),
+      ),
       semanticLabel: label,
       isSelected: down ? true : null,
       icon: Icon(icon, size: 19),
@@ -509,7 +508,13 @@ Widget _barOf(
     ),
   );
   return KeycapAppBar(
-    onBack: back,
+    leading: back == null
+        ? null
+        : _Key(
+            _signs[StudioSign.back]!,
+            label: context.words.back,
+            onPressed: back,
+          ),
     actions: acts,
     // On the line of the switch between the board and the list.
     bottom: under == null

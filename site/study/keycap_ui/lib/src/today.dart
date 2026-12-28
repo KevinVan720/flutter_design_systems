@@ -402,16 +402,23 @@ class _PlanRow extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(16, 9, 0, 9),
             child: Row(
-              spacing: KeycapSpacing.medium,
+              spacing: 14,
               children: [
-                KeycapToggleKey(
-                  theme: theme,
-                  states: states.difference({WidgetState.focused}),
-                  latched: task.done,
-                  shape: KeycapToggleShape.square,
-                  legend: (color, t) => Opacity(
-                    opacity: t,
-                    child: Icon(LucideIcons.check, size: 15, color: color),
+                // The box stands where the marks over and under it do.
+                SizedBox(
+                  width: 36,
+                  child: Center(
+                    heightFactor: 1,
+                    child: KeycapToggleKey(
+                      theme: theme,
+                      states: states.difference({WidgetState.focused}),
+                      latched: task.done,
+                      shape: KeycapToggleShape.square,
+                      legend: (color, t) => Opacity(
+                        opacity: t,
+                        child: Icon(LucideIcons.check, size: 15, color: color),
+                      ),
+                    ),
                   ),
                 ),
                 Expanded(
