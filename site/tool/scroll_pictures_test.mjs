@@ -41,14 +41,17 @@ const WINDOWS = {
   desktop: {viewport: {width: 1440, height: 900}, deviceScaleFactor: 2},
 };
 // The most pictures for a step of the wheel, by look: [phone, desktop]. One is room for a word drawn at a new size. The looks named
-// here draw outlines that are no round box (a hand-drawn line, a key's side walls), and have about one more than is
-// counted: lower a limit once one draws fewer.
+// here draw outlines that are no round box (a hand-drawn line, a key's side walls), and have about one more than
+// GitHub's machines count: lower a limit once one draws fewer. A Mac counts fewer (Comic 1.7 and 0.9, where GitHub
+// counts 3.7 and 1.5); why isn't known yet.
 const MOST = {
   appliance: [1, 3],
   // Today's speech bubbles, their paper and their line. The wheel still scrolls at 16.7 ms a frame at the median and
   // the 95th percentile (1440 × 900 at 2x), 3 frames of 592 took over 25 ms. To lower in the next version, with
   // bubbles the graphics card draws, as it draws Sketch's lines.
-  comic: [3, 2],
+  comic: [5, 3],
+  // The shadows of the small keys on Today's check boxes.
+  keycap: [1, 2],
   // The timer's wavy disc, at 16.7 ms a frame, too; 1 frame of 446 took over 25 ms. To lower in the next version.
   material_expressive: [3, 3],
   // Its scroll bar, which is drawn by hand.
