@@ -228,7 +228,9 @@ typedef RawToastStackBuilder = Widget Function(
 /// clear ([RawToasterKeepClear] keeps a part clear of the nearest toaster),
 /// rather than centred on the window over both panes. [RawToaster.of] from
 /// inside the pane finds the pane's; the rest of the app keeps the app's,
-/// which the pane's kept parts do not lift.
+/// which the pane's kept parts do not lift. A toaster that fills another from
+/// edge to edge (an app with one for its middle and one for its foot) keeps
+/// the same parts clear in both.
 ///
 /// ```dart
 /// RawToaster(
@@ -489,6 +491,21 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
 
   void _letGo(Object part) {
     if (_kept.remove(part) != null) _clearChanged();
+  }
+
+  // The toaster this one fills from edge to edge, whose toasts keep clear of
+  // the same parts.
+  RawToasterState? get _filled {
+    final around = context.findAncestorStateOfType<RawToasterState>();
+    final own = context.findRenderObject();
+    final area = around?.context.findRenderObject();
+    if (own is! RenderBox || !own.hasSize) return null;
+    if (area is! RenderBox || !area.hasSize) return null;
+    final place = MatrixUtils.transformRect(
+      own.getTransformTo(area),
+      Offset.zero & own.size,
+    );
+    return place == Offset.zero & area.size ? around : null;
   }
 
   void _clearChanged() {
@@ -1176,10 +1193,20 @@ class _RenderKeepClear extends RenderProxyBox {
     this._over,
   );
 
+  // Those that keep it clear: the nearest, and each that one fills.
+  final Set<RawToasterState> _told = {};
+
+  void _letGo() {
+    for (final toaster in _told) {
+      toaster._letGo(this);
+    }
+    _told.clear();
+  }
+
   RawToasterState? _toaster;
   set toaster(RawToasterState? value) {
     if (identical(value, _toaster)) return;
-    _toaster?._letGo(this);
+    _letGo();
     _toaster = value;
     _measure();
   }
@@ -1194,7 +1221,7 @@ class _RenderKeepClear extends RenderProxyBox {
     if (value) {
       _measure();
     } else {
-      _toaster?._letGo(this);
+      _letGo();
     }
   }
 
@@ -1304,9 +1331,23 @@ class _RenderKeepClear extends RenderProxyBox {
   }
 
   void _report() {
-    final toaster = _toaster;
-    if (!_onstage) return;
-    if (toaster == null || !toaster.mounted || !attached || !hasSize) return;
+    if (!_onstage || !attached || !hasSize) return;
+    final before = {..._told};
+    _told.clear();
+    for (
+      var toaster = _toaster;
+      toaster != null && toaster.mounted;
+      toaster = toaster._filled
+    ) {
+      _tell(toaster);
+      _told.add(toaster);
+    }
+    for (final toaster in before.difference(_told)) {
+      toaster._letGo(this);
+    }
+  }
+
+  void _tell(RawToasterState toaster) {
     final area = toaster.context.findRenderObject();
     if (area is! RenderBox || !area.hasSize || !area.attached) return;
     final rect = MatrixUtils.transformRect(
@@ -1356,7 +1397,7 @@ class _RenderKeepClear extends RenderProxyBox {
   void detach() {
     _over?.removeListener(_ride);
     _listen(_route, false);
-    _toaster?._letGo(this);
+    _letGo();
     super.detach();
   }
 }
