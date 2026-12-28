@@ -389,18 +389,18 @@ typedef _Sides = ({int start, int end, int top, int bottom});
 
 /// Each surface's room round its content, as drawn (LTR start is left).
 const _pins = <String, _Sides>{
-  'accordion hover day': (start: 18, end: 28, top: 27, bottom: 36),
-  'accordion press day': (start: 18, end: 28, top: 27, bottom: 36),
+  'accordion hover day': (start: 19, end: 28, top: 29, bottom: 36),
+  'accordion press day': (start: 19, end: 28, top: 29, bottom: 36),
   'toolbar focus day': (start: 17, end: 13, top: 26, bottom: 14),
-  'accordion hover night': (start: 24, end: 27, top: 28, bottom: 27),
-  'accordion focus night': (start: 25, end: 28, top: 29, bottom: 32),
-  'accordion press night': (start: 24, end: 27, top: 28, bottom: 27),
-  'accordion hover rtl': (start: 17, end: 28, top: 27, bottom: 36),
-  'accordion press rtl': (start: 17, end: 28, top: 27, bottom: 36),
+  'accordion hover night': (start: 24, end: 27, top: 28, bottom: 28),
+  'accordion focus night': (start: 25, end: 28, top: 29, bottom: 33),
+  'accordion press night': (start: 24, end: 27, top: 28, bottom: 28),
+  'accordion hover rtl': (start: 18, end: 28, top: 29, bottom: 36),
+  'accordion press rtl': (start: 18, end: 28, top: 29, bottom: 36),
   'toolbar focus rtl': (start: 17, end: 13, top: 26, bottom: 14),
-  'accordion hover text200': (start: 19, end: 28, top: 32, bottom: 41),
+  'accordion hover text200': (start: 20, end: 28, top: 34, bottom: 41),
   'accordion focus text200': (start: 26, end: 28, top: 39, bottom: 44),
-  'accordion press text200': (start: 19, end: 28, top: 32, bottom: 41),
+  'accordion press text200': (start: 20, end: 28, top: 34, bottom: 41),
   'toolbar focus text200': (start: 14, end: 13, top: 26, bottom: 14),
 };
 
