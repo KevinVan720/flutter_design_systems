@@ -3,6 +3,7 @@
 library;
 
 export 'package:flutter/widgets.dart';
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 export 'src/app.dart';
 export 'src/icons/icons.dart' show BacklitIcon, BacklitIconData, BacklitIcons;
@@ -69,7 +70,8 @@ export 'src/parts/otp_field.dart';
 export 'src/parts/pagination.dart';
 export 'src/parts/password_field.dart';
 export 'src/parts/pickers.dart';
-export 'src/parts/popover.dart' show BacklitHoverCard, BacklitPopover;
+export 'src/parts/popover.dart'
+    show BacklitHoverCard, BacklitPopover, RawPopoverAlign;
 export 'src/parts/progress.dart';
 export 'src/parts/range_slider.dart';
 export 'src/parts/rating.dart';

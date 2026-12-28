@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart'
         RawMotion;
 
 import 'glass.dart';
+import 'ground.dart';
 import 'ring.dart';
 import 'sizes.dart';
 import 'tones.dart';
@@ -54,18 +55,18 @@ const _Sizes _phone = (
     );
 const double _between = 8;
 
-// A card on the page, and a Mac's. The one that is lifted is as opaque.
+// A card on a white page or a black one, and on a grey one, where it is a list's. The one that is lifted is as opaque. A Mac's: [macCard].
 const _card = Tones(
       Color(0xFFF2F2F7),
       Color(0xFF1C1C1E),
       Color(0xFFEBEBF0),
       Color(0xFF2C2C2E),
     ),
-    _macCard = Tones(
-      Color(0xFFE6E6E6),
-      Color(0xFF323232),
-      Color(0xFFDCDCDC),
-      Color(0xFF3E3E3E),
+    _cardOnGrey = Tones(
+      Color(0xFFFFFFFF),
+      Color(0xFF1C1C1E),
+      Color(0xFFFFFFFF),
+      Color(0xFF2C2C2E),
     );
 
 /// Columns of cards that move within a column and to another one, as Reminders shows a list as columns: what is to do, under way and done.
@@ -84,10 +85,10 @@ const _card = Tones(
 /// )
 /// ```
 ///
-/// A card is flat and grey, and a column has no ground of its own, only a bold heading, with a [RawBoardColumn.trailing] such as a button at
-/// its end; none of it is glass. On a phone a column takes most of the width, the next one peeks in, and the board comes to rest at a
-/// column; on an iPad and with a Mac's sizes ([GlassSizes]) columns of one width stand side by side and scroll sideways where they don't
-/// all fit.
+/// A card is flat: grey, or white on a page that is grey itself ([GlassHost.color]). A column has no ground of its own, only a bold heading,
+/// with a [RawBoardColumn.trailing] such as a button at its end; none of it is glass. On a phone a column takes most of the width, the next
+/// one peeks in, and the board comes to rest at a column; on an iPad and with a Mac's sizes ([GlassSizes]) columns of one width stand side
+/// by side and scroll sideways where they don't all fit.
 ///
 /// A mouse drags a card at once, a finger after a short rest. The card comes off the page a little larger with a shadow under it, the others
 /// make room, and near an edge the column or the board moves on. With the keyboard the arrows go from card to card; Space picks one up, the
@@ -174,7 +175,9 @@ class GlassBoard<T extends Object> extends StatelessWidget {
       brightness: brightness,
       builder: (context, dark, strong) {
         final ink = pageInk(context).at(dark, strong),
-            card = (desk ? _macCard : _card).at(dark, strong),
+            card =
+                macCard(context, dark) ??
+                (onGreyPage(context) ? _cardOnGrey : _card).at(dark, strong),
             words = TextStyle(
               fontSize: Sizes.of(context).body,
               height: size.line / Sizes.of(context).body,

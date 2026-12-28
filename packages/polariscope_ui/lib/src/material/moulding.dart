@@ -75,6 +75,7 @@ class Moulding extends StatefulWidget {
     this.inside,
     this.hovered = false,
     this.hoverAt,
+    this.hoverLoads = true,
     this.kind,
     this.effects,
     this.child,
@@ -89,6 +90,12 @@ class Moulding extends StatefulWidget {
   /// Where a mouse the control hears ([hovered]) loads the plastic, in its
   /// own coordinates: a range slider's hovered thumb. The centre when null.
   final Offset? hoverAt;
+
+  /// Whether a mouse resting on the plastic loads it. Not where one picks
+  /// between names beside each other (tabs, segments, the places of a bar or
+  /// a rail): the light under each name the mouse passed read as a choice.
+  /// The plastic still takes the mouse, so nothing behind it is loaded.
+  final bool hoverLoads;
 
   /// How far inside its box the plastic keeps, while the pointer is heard
   /// over the whole box: an item in a part, its face over it ([child]) and
@@ -554,7 +561,10 @@ class _MouldingState extends State<Moulding>
     final at = _over
         ? _mouseAt
         : (widget.hovered ? (widget.hoverAt ?? _centre) : null);
-    if (at != null && widget.enabled && !_stress.holds(_carried)) {
+    if (at != null &&
+        widget.hoverLoads &&
+        widget.enabled &&
+        !_stress.holds(_carried)) {
       _stress.press(_point, at, force: kPolariscopeHover, core: _pointCore);
     } else {
       _stress.release(_point);

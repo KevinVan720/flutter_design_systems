@@ -8,5 +8,8 @@
     "lastDate": "The latest day it offers.",
     "currentDate": "Today, its number in the accent colour on a faint disc of it; null: the device's today.",
     "selectable": "Which days can be chosen, beside the bounds; null for all."
+  },
+  "without": {
+    "named-ranges": "Its calendar has no ranges to choose by name."
   }
 }

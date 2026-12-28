@@ -1,0 +1,16 @@
+{
+  "widget": "WeRangeSlider",
+  "parameters": {
+    "values": "Where the two knobs stand.",
+    "onChanged": "Called with both as one moves; null turns the slider off.",
+    "min": "The least value.",
+    "max": "The greatest value.",
+    "divisions": "How many steps it has; null: none.",
+    "minGap": "The least room between the two.",
+    "onChangeStart": "Called as a drag begins.",
+    "onChangeEnd": "Called as a drag ends.",
+    "startLabel": "The first knob's name for a screen reader.",
+    "endLabel": "The second knob's name for a screen reader.",
+    "semanticFormatterCallback": "What a screen reader says for a value."
+  }
+}

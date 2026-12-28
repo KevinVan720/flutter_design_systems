@@ -24,13 +24,10 @@ final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
 /// Flutter's own two show a week's entries alone, with no report beside them.
 const noReport = {'material', 'cupertino'};
 
-/// Liquid Glass fades one page into the other, each with a control of its own.
-const fades = {'liquid_glass'};
-
 /// A look's tab bar or segmented control, by its widget's name. Cyberpunk's,
-/// Hyper's, Nothing's, One UI's and Streamline's are called buttons.
+/// Hyper's, Nothing's, One UI's, Streamline's and WeUI's are called buttons.
 final _control = RegExp(
-  r'^_?\w*(TabBar|Tabs|TabList|SegmentedControl|(Cyberdeck|Hyper|Nothing|One|Streamline)SegmentedButton)(<.*>)?$',
+  r'^_?\w*(TabBar|Tabs|TabList|SegmentedControl|(Cyberdeck|Hyper|Nothing|One|Streamline|We)SegmentedButton)(<.*>)?$',
 );
 
 /// The words drawn under [e], in small letters: some looks set capitals.
@@ -103,7 +100,6 @@ void main() {
   for (final look in looks) {
     for (final MapEntry(key: name, value: (launch, pair)) in pages.entries) {
       if (launch.place == Place.time && noReport.contains(look)) continue;
-      if (launch.place == Place.projects && fades.contains(look)) continue;
       for (final (device, size) in [
         ('phone', const Size(390, 844)),
         ('desktop', const Size(1440, 960)),
@@ -142,7 +138,6 @@ void main() {
   }
 
   for (final look in looks) {
-    if (fades.contains(look)) continue;
     for (final lang in [StintLanguage.en, StintLanguage.ar]) {
       final w = StintWords(lang);
       final pair = [w.projects, w.team];

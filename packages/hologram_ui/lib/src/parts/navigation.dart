@@ -168,7 +168,7 @@ Color _placeInk(
 }
 
 // A place in a bar or a rail: its glyph over its name, the current one a
-// lit segment.
+// lit segment. A mouse lights nothing round it.
 class _StackedPlace extends StatelessWidget {
   const _StackedPlace({
     required this.place,
@@ -195,7 +195,7 @@ class _StackedPlace extends StatelessWidget {
     );
     return HologramSurface(
       kind: HologramSurfaceKind.segment,
-      states: lit,
+      states: lit.difference(const {WidgetState.hovered}),
       color: look.sideColor,
       effects: look.effects,
       radius: 12,

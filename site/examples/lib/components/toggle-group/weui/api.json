@@ -1,0 +1,13 @@
+{
+  "widget": "WeToggleGroup",
+  "parameters": {
+    "options": "The choices.",
+    "selected": "What is on.",
+    "onSelectionChanged": "Called with what is on after a press; null turns the group off.",
+    "multiSelectionEnabled": "Whether more than one can be on.",
+    "emptySelectionAllowed": "Whether none can be on.",
+    "iconsOnly": "Whether an option with an icon shows that alone.",
+    "expanded": "Whether they share the whole width.",
+    "semanticLabel": "The group's name for a screen reader."
+  }
+}

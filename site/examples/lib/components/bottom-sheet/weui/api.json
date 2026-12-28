@@ -1,0 +1,16 @@
+{
+  "widget": "showWeBottomSheet",
+  "parameters": {
+    "context": "A context under the app's navigator.",
+    "builder": "Builds the sheet's content.",
+    "title": "The sheet's heading, with a close button beside it.",
+    "snapSizes": "Heights the sheet rests at, as fractions of the screen.",
+    "barrierDismissible": "Whether a tap outside closes it.",
+    "maxWidth": "The widest the sheet grows on a large screen.",
+    "actions": "Buttons at the foot of the sheet.",
+    "showCloseButton": "Whether the close button stands beside the title.",
+    "semanticLabel": "Names the sheet for a screen reader when it has no title.",
+    "flush": "Whether the content reaches to its edges, as a list does."
+  },
+  "keyboardNote": "Drag the sheet down, press Escape or tap outside it to close it."
+}

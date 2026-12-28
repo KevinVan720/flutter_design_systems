@@ -10,6 +10,7 @@ import '../../glyphs.dart';
 import '../../chrome_metrics.dart';
 import '../../localizations.dart';
 import '../../parts/bleed.dart';
+import '../../parts/own_pointer.dart';
 import '../../parts/cap.dart';
 import '../../parts/chosen_plate.dart';
 import '../../parts/css_shadow.dart';
@@ -510,6 +511,10 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
         // .field .seg-ctl span { flex: 1 1 auto; height: 36px; font-size: 14px }
         var words = base;
         if (on) words = words.semibold.c(t.colorScheme.textPrimary);
+        // Under a mouse in full ink.
+        if (states.contains(WidgetState.hovered)) {
+          words = words.c(t.colorScheme.textPrimary);
+        }
         final word = Center(
           widthFactor: share ? null : 1,
           child: FrostedEase<TextStyle>(
@@ -558,14 +563,17 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
         );
       }
 
-      return FrostedPressable(
-        key: item.key,
-        onPressed: onChanged == null ? null : () => onChanged!(item.value),
-        semanticLabel: frostedPlainText(item.label),
-        selected: on,
-        radius: plateRadius,
-        shape: cutAt(i),
-        builder: (context, states, _) => draw(states),
+      // A mouse lays no light under a name.
+      return FrostedOwnPointer(
+        child: FrostedPressable(
+          key: item.key,
+          onPressed: onChanged == null ? null : () => onChanged!(item.value),
+          semanticLabel: frostedPlainText(item.label),
+          selected: on,
+          radius: plateRadius,
+          shape: cutAt(i),
+          builder: (context, states, _) => draw(states),
+        ),
       );
     }
 

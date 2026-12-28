@@ -73,8 +73,8 @@ class GlassTourStep {
 /// ```dart
 /// GlassTour(
 ///   steps: [GlassTourStep(target: mapKey, title: 'Your walks', message: 'Every walk you saved, on a map.')],
-///   step: step,
-///   onStepChanged: (next) => setState(() => step = next),
+///   index: step,
+///   onChanged: (next) => setState(() => step = next),
 ///   child: page,
 /// )
 /// ```

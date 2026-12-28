@@ -14,7 +14,8 @@
     "clearable": "Whether a Clear key stands under the calendar while a span is chosen.",
     "focusNode": "Its focus; null: its own.",
     "style": "Overrides for the field, as `HologramDatePicker.style` reads them, over `HologramThemeData.datePickerStyle`.",
-    "calendarStyle": "Overrides for the calendar it opens, as `HologramCalendar.style` reads them."
+    "calendarStyle": "Overrides for the calendar it opens, as `HologramCalendar.style` reads them.",
+    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
   },
   "keyboardNote": "Enter or Space opens the calendar with the keys on its days: the arrows move the day, Page Up and Page Down the month, and Enter picks the first day, then the last. Escape closes it and gives focus back to the field."
 }

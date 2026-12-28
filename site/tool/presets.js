@@ -2,6 +2,7 @@
 // page: Stint live in it, and its code to copy.
 const lightSwitch = document.querySelector('.light-switch [data-set="theme"]');
 const pictures = document.querySelectorAll('.preset-tile img[data-night]');
+const dots = document.querySelectorAll('.dots i[data-night]');
 let theme = params.get('theme') === 'night' ? 'night' : 'day';
 
 function keep(key, value) {
@@ -15,6 +16,7 @@ function showTheme(value) {
   theme = value;
   if (lightSwitch) showChoice(lightSwitch, theme);
   for (const picture of pictures) picture.src = picture.dataset[theme];
+  for (const dot of dots) dot.style.background = dot.dataset[theme];
   // A preset opened from here opens in the same light.
   for (const tile of document.querySelectorAll('.preset-tile')) {
     const url = new URL(tile.href);

@@ -11,6 +11,7 @@
     "errorText": "An error message under the field, which gets a red outline.",
     "currentDate": "The day marked as today. Null uses the device's date.",
     "focusNode": "The focus node of the field.",
-    "style": "The levers for this field: `corners` is how round it is, and `press` how dark it gets under a finger. `calendarStyle` is for the calendar that opens."
+    "style": "The levers for this field: `corners` is how round it is, and `press` how dark it gets under a finger. `calendarStyle` is for the calendar that opens.",
+    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
   }
 }

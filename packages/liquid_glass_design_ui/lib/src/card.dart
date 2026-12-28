@@ -133,7 +133,9 @@ class _GlassCardState extends State<GlassCard>
         child: Padding(
           padding: widget.padding ?? EdgeInsets.all(desk ? 12 : 16),
           child: Ground(
-            color: _fill.at(own ? 1 : 0, more ? 1 : 0),
+            color:
+                macCard(context, own ? 1 : 0) ??
+                _fill.at(own ? 1 : 0, more ? 1 : 0),
             child: Faint(off: !widget.enabled, child: widget.child),
           ),
         ),
@@ -142,7 +144,11 @@ class _GlassCardState extends State<GlassCard>
     return TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) {
-        final surface = _Surface(shape, _fill.at(dark, strong), widget.shadow);
+        final surface = _Surface(
+          shape,
+          macCard(context, dark) ?? _fill.at(dark, strong),
+          widget.shadow,
+        );
         if (!presses) return CustomPaint(painter: surface, child: content);
         final ink = pageInk(context).at(dark, strong);
         return Ring(

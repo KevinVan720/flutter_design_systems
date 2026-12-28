@@ -149,7 +149,11 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _SideList(),
+          // What is said at the foot stands in the middle of the page.
+          const RawToasterKeepClear(
+            edge: RawKeepClearEdge.start,
+            child: _SideList(),
+          ),
           Expanded(child: page),
         ],
       );
@@ -182,17 +186,20 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (!opened)
-            SafeArea(
-              right: false,
-              left: false,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 12, 16),
-                child: AuroraNavigationRail(
-                  style: dark,
-                  header: Center(child: _startNew),
-                  destinations: items,
-                  selectedIndex: open,
-                  onDestinationSelected: (i) => go(places[i]),
+            RawToasterKeepClear(
+              edge: RawKeepClearEdge.start,
+              child: SafeArea(
+                right: false,
+                left: false,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 12, 16),
+                  child: AuroraNavigationRail(
+                    style: dark,
+                    header: Center(child: _startNew),
+                    destinations: items,
+                    selectedIndex: open,
+                    onDestinationSelected: (i) => go(places[i]),
+                  ),
                 ),
               ),
             ),
@@ -200,13 +207,15 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         ],
       );
     }
+    // It begins and ends where the page over it does.
+    final margin = _Page.marginOf(context);
     final foot = opened || typing
         ? const SizedBox(width: double.infinity)
         : SafeArea(
             top: false,
             minimum: const EdgeInsets.only(bottom: 14),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+              padding: EdgeInsets.fromLTRB(margin, 8, margin, 0),
               child: Row(
                 spacing: 10,
                 children: [
@@ -232,15 +241,17 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
             child: page,
           ),
         ),
-        if (typing || MediaQuery.disableAnimationsOf(context))
-          foot
-        else
-          AnimatedSize(
-            duration: const Duration(milliseconds: 260),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: foot,
-          ),
+        // What is said stands over the bar.
+        RawToasterKeepClear(
+          child: typing || MediaQuery.disableAnimationsOf(context)
+              ? foot
+              : AnimatedSize(
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  child: foot,
+                ),
+        ),
       ],
     );
   }

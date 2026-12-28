@@ -4,6 +4,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_neumorphism/design/theme.dart';
 import 'package:stint_neumorphism/stint_neumorphism.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Neumorphism's own on the pages: the relief says how the work stands,
@@ -27,6 +28,9 @@ void main() {
       .evaluate()
       .map((element) => (element.widget as NeumorphicSurface).cast)
       .firstOrNull;
+
+  checkEnds(studio);
+  checkOneSize(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

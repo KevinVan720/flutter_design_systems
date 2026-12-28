@@ -49,7 +49,7 @@ Color _cardColor(BuildContext context, double dark, double strong) =>
     ? OnGlass.card.at(dark, strong)
     : OnSheet.of(context)
     ? OnSheet.cardOf(context, dark, strong)
-    : _card.at(dark, strong);
+    : macCard(context, dark) ?? _card.at(dark, strong);
 
 // Separators: one point, opaque.
 const _rule = Tones(
@@ -57,6 +57,13 @@ const _rule = Tones(
   Color(0xFF38383B),
   Color(0xFFE8E8E8),
   Color(0xFF3C3C3F),
+);
+// And a Mac's.
+const _deskRule = Tones(
+  Color(0xFFEBEBEB),
+  Color(0xFF2F2F2F),
+  Color(0xFFEBEBEB),
+  Color(0xFF2F2F2F),
 );
 
 // A row held down: at once, and back on a spring of 0.28 s when let go.
@@ -398,12 +405,15 @@ class GlassListSection extends StatelessWidget {
                 SizedBox(height: _cardGap(context)),
               // Whatever lies in its rows lies as it does in a list: a menu picker there opens over itself, stacked under its name or not.
               RowEnd(
-                child: _Card(
-                  column: column,
-                  color: column == null
-                      ? _cardColor(context, dark, strong)
-                      : null,
-                  children: children,
+                child: FormRows(
+                  form: _onCard,
+                  child: _Card(
+                    column: column,
+                    color: column == null
+                        ? _cardColor(context, dark, strong)
+                        : null,
+                    children: children,
+                  ),
                 ),
               ),
               if (footer case final footer?)
@@ -992,7 +1002,12 @@ class _Place extends InheritedWidget {
       : OnSheet.overGlass(
           context,
           OnSheet.rule.at(dark, strong),
-          (OnSheet.of(context) ? OnSheet.line : _rule).at(dark, strong),
+          (OnSheet.of(context)
+                  ? OnSheet.line
+                  : GlassSizes.isDesktopOf(context)
+                  ? _deskRule
+                  : _rule)
+              .at(dark, strong),
         );
 
   static _Place of(BuildContext context) =>
@@ -1524,7 +1539,9 @@ class _SliverCardState<T extends Object> extends State<_SliverCard<T>>
             look,
             wrap: (row) => IndexedSemantics(
               index: e.at,
-              child: RepaintBoundary(child: RowEnd(child: row)),
+              child: RepaintBoundary(
+                child: RowEnd(child: FormRows(child: row)),
+              ),
             ),
           );
         },
@@ -2814,7 +2831,7 @@ class _Row extends StatelessWidget {
         // (16 at 53). A value at the end stands as the title does, on its line. In a column's list a row with a subtitle is 62.5 high and not
         // 70.5: 4 less over it and under it.
         final less = place.onCard ? 0.0 : 4.0;
-        // A Mac's: a line of 16 in the middle of 32, two of 16 and 14 in the middle of 40.
+        // A Mac's: a line of 16 in the middle of 32, or of 38 on a card, two of 16 and 14 in the middle of 40.
         final pads = desk
             ? EdgeInsets.symmetric(vertical: subtitle == null ? 8 : 5)
             : subtitle == null
@@ -3065,7 +3082,28 @@ class _RenderPicture extends RenderShiftedBox {
 
   // The width of all of it, for a picture [picture] wide.
   double _wide(double picture) =>
-      (picture > _column ? _gap + picture : _column) + _gap;
+      (_taken(picture) > _column ? _gap + picture : _column) + _gap;
+
+  // How much of its width counts: the room a control such as a [GlassCheckCircle] keeps for a finger lies over the column's edges, so that
+  // the words after it begin where they do after a picture.
+  double _taken(double picture) {
+    RenderObject? node = child;
+    while (node != null) {
+      if (node is RenderTapTargetPadding) {
+        return picture <= node.minSize.width
+            ? math.min(picture, _column)
+            : picture;
+      }
+      RenderObject? next;
+      var count = 0;
+      node.visitChildren((child) {
+        next = child;
+        count++;
+      });
+      node = count == 1 ? next : null;
+    }
+    return picture;
+  }
 
   @override
   double computeMinIntrinsicWidth(double height) =>
@@ -3094,7 +3132,7 @@ class _RenderPicture extends RenderShiftedBox {
     final picture = child.size.width, wide = _wide(picture);
     size = constraints.constrain(Size(wide, child.size.height));
     _wordsAt.value = _before + wide;
-    final start = picture > _column ? _gap : (_column - picture) / 2;
+    final start = _taken(picture) > _column ? _gap : (_column - picture) / 2;
     (child.parentData! as BoxParentData).offset = Offset(
       _way == TextDirection.ltr ? start : size.width - start - picture,
       0,
@@ -3608,110 +3646,114 @@ class GlassTable extends StatelessWidget {
   final Brightness? brightness;
 
   @override
-  Widget build(BuildContext context) => TonesChange(
-    brightness: brightness,
-    builder: (context, dark, strong) => LayoutBuilder(
-      builder: (context, box) {
-        final desk = GlassSizes.isDesktopOf(context),
-            compact = !desk && box.maxWidth < 600,
-            sizes = Sizes.of(context),
-            s = MediaQuery.textScalerOf(context).scale(sizes.body);
-        final tint = accentTone(context, dark, strong),
-            chosen = accentRow(context, dark, strong);
-        // Where one row opens, the words of all stand clear of its arrow.
-        final opens = rows.any((row) => row.onExpansionChanged != null);
-        // Up and down choose the row before or after, as a Mac's table does, and the keyboard goes with the choice.
-        bool step(int from, int by) {
-          final to = from + by;
-          if (!enabled || to < 0 || to >= rows.length) return false;
-          final choose = rows[to].onSelectChanged;
-          if (choose == null) return false;
-          if (!rows[to].selected) choose(true);
-          return true;
-        }
+  Widget build(BuildContext context) => FormRows(
+    // On a list's card its rows stay a table's.
+    form: false,
+    child: TonesChange(
+      brightness: brightness,
+      builder: (context, dark, strong) => LayoutBuilder(
+        builder: (context, box) {
+          final desk = GlassSizes.isDesktopOf(context),
+              compact = !desk && box.maxWidth < 600,
+              sizes = Sizes.of(context),
+              s = MediaQuery.textScalerOf(context).scale(sizes.body);
+          final tint = accentTone(context, dark, strong),
+              chosen = accentRow(context, dark, strong);
+          // Where one row opens, the words of all stand clear of its arrow.
+          final opens = rows.any((row) => row.onExpansionChanged != null);
+          // Up and down choose the row before or after, as a Mac's table does, and the keyboard goes with the choice.
+          bool step(int from, int by) {
+            final to = from + by;
+            if (!enabled || to < 0 || to >= rows.length) return false;
+            final choose = rows[to].onSelectChanged;
+            if (choose == null) return false;
+            if (!rows[to].selected) choose(true);
+            return true;
+          }
 
-        Widget row(int i) => _TableRow(
-          key: rows[i].key,
-          row: rows[i],
-          step: (by) => step(i, by),
-          compact: compact,
-          s: s,
-          // A chosen row hides the separator above it too; a list has none under its last row.
-          ruled:
-              !desk &&
-              !(rows[i].selected ||
-                  (i + 1 < rows.length && rows[i + 1].selected) ||
-                  (compact && i == rows.length - 1)),
-          enabled: enabled,
-          opens: opens,
-          tint: chosen,
-          dark: dark,
-          strong: strong,
-        );
-        // Within a page that scrolls, the page keeps the primary controller, so rows that fit leave a swipe to the page.
-        final nested =
-            controller == null && Scrollable.maybeOf(context) != null;
-        // Given no height, it is as tall as its rows.
-        final fits = !box.hasBoundedHeight;
-        final list = ListView.builder(
-          controller: controller,
-          primary: nested || fits ? false : null,
-          shrinkWrap: fits,
-          physics: fits ? const NeverScrollableScrollPhysics() : null,
-          padding: EdgeInsets.zero,
-          itemCount: rows.length,
-          itemBuilder: (context, i) => row(i),
-        );
-        final Widget table = compact
-            ? list
-            : Column(
-                mainAxisSize: fits ? MainAxisSize.min : MainAxisSize.max,
-                children: [
-                  Padding(
-                    // Apple's words take 400 of a phone's 440 points at most (a line 399.3 wide).
-                    padding: EdgeInsets.symmetric(
-                      horizontal: desk ? _deskSide : sizes.inset,
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        for (var i = 0; i < columns.length; i++)
-                          Expanded(
-                            child: _TableTitle(
-                              column: columns[i],
-                              index: i,
-                              last: i == columns.length - 1,
-                              sorted: sortColumnIndex == i,
-                              ascending: sortAscending,
-                              enabled: enabled,
-                              s: s,
-                              color: !enabled
-                                  ? _titleOff.at(dark, strong)
-                                  : desk
-                                  ? macInk.at(dark, strong)
-                                  : tint,
-                              dark: dark,
-                              strong: strong,
+          Widget row(int i) => _TableRow(
+            key: rows[i].key,
+            row: rows[i],
+            step: (by) => step(i, by),
+            compact: compact,
+            s: s,
+            // A chosen row hides the separator above it too; a list has none under its last row.
+            ruled:
+                !desk &&
+                !(rows[i].selected ||
+                    (i + 1 < rows.length && rows[i + 1].selected) ||
+                    (compact && i == rows.length - 1)),
+            enabled: enabled,
+            opens: opens,
+            tint: chosen,
+            dark: dark,
+            strong: strong,
+          );
+          // Within a page that scrolls, the page keeps the primary controller, so rows that fit leave a swipe to the page.
+          final nested =
+              controller == null && Scrollable.maybeOf(context) != null;
+          // Given no height, it is as tall as its rows.
+          final fits = !box.hasBoundedHeight;
+          final list = ListView.builder(
+            controller: controller,
+            primary: nested || fits ? false : null,
+            shrinkWrap: fits,
+            physics: fits ? const NeverScrollableScrollPhysics() : null,
+            padding: EdgeInsets.zero,
+            itemCount: rows.length,
+            itemBuilder: (context, i) => row(i),
+          );
+          final Widget table = compact
+              ? list
+              : Column(
+                  mainAxisSize: fits ? MainAxisSize.min : MainAxisSize.max,
+                  children: [
+                    Padding(
+                      // Apple's words take 400 of a phone's 440 points at most (a line 399.3 wide).
+                      padding: EdgeInsets.symmetric(
+                        horizontal: desk ? _deskSide : sizes.inset,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (var i = 0; i < columns.length; i++)
+                            Expanded(
+                              child: _TableTitle(
+                                column: columns[i],
+                                index: i,
+                                last: i == columns.length - 1,
+                                sorted: sortColumnIndex == i,
+                                ascending: sortAscending,
+                                enabled: enabled,
+                                s: s,
+                                color: !enabled
+                                    ? _titleOff.at(dark, strong)
+                                    : desk
+                                    ? macInk.at(dark, strong)
+                                    : tint,
+                                dark: dark,
+                                strong: strong,
+                              ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  if (desk)
-                    SizedBox(
-                      height: 1,
-                      width: double.infinity,
-                      child: ColoredBox(color: _tableRule.at(dark, strong)),
-                    ),
-                  if (fits) list else Expanded(child: list),
-                ],
-              );
-        if (!(background ?? !desk)) return table;
-        return ColoredBox(
-          color: (desk ? _deskSheet : _sheet).at(dark, strong),
-          child: table,
-        );
-      },
+                    if (desk)
+                      SizedBox(
+                        height: 1,
+                        width: double.infinity,
+                        child: ColoredBox(color: _tableRule.at(dark, strong)),
+                      ),
+                    if (fits) list else Expanded(child: list),
+                  ],
+                );
+          if (!(background ?? !desk)) return table;
+          return ColoredBox(
+            color: (desk ? _deskSheet : _sheet).at(dark, strong),
+            child: table,
+          );
+        },
+      ),
     ),
   );
 }

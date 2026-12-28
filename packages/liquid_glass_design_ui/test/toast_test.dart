@@ -271,4 +271,115 @@ void main() {
       lessThan(t.getCenter(find.text('Archived').last).dx),
     );
   });
+
+  testWidgets('it is as wide as its words need, up to the most it may be', (
+    t,
+  ) async {
+    late BuildContext inside;
+    await t.pumpWidget(
+      stage(
+        GlassToaster(
+          child: Builder(
+            builder: (context) {
+              inside = context;
+              return const SizedBox.expand();
+            },
+          ),
+        ),
+      ),
+    );
+    Future<Rect> show(String words) async {
+      final shown = GlassToaster.show(
+        inside,
+        RawToast(message: words, actionLabel: 'Undo', onAction: () {}),
+      );
+      await wait(t, 600);
+      final box = t.getRect(find.byType(Glass).last);
+      expect(
+        t.getRect(find.text('Undo')).left - t.getRect(find.text(words)).right,
+        lessThan(30),
+      );
+      shown.dismiss();
+      await wait(t, 900);
+      return box;
+    }
+
+    final short = await show('Saved'),
+        window = t.getRect(find.byType(GlassToaster));
+    expect(short.width, lessThan(240));
+    expect(short.center.dx, closeTo(window.center.dx, .6));
+    final long = await show(
+      'The old names are back in the guide and in the captions of all pictures',
+    );
+    expect(long.width, lessThanOrEqualTo(440));
+    expect(long.height, greaterThan(short.height));
+  });
+
+  testWidgets('it stands in the middle of the page beside what is beside it', (
+    t,
+  ) async {
+    await ready(t, size: const Size(1200, 800));
+    late BuildContext inside;
+    var about = false;
+    late StateSetter set;
+    await t.pumpWidget(
+      GlassApp(
+        home: GlassToaster(
+          child: GlassSplitView(
+            sidebar: GlassSidebar<int>(
+              title: const Text('Mail'),
+              sections: const [
+                GlassSidebarSection(
+                  items: [
+                    GlassSidebarItem(
+                      value: 0,
+                      icon: SizedBox(),
+                      label: Text('Inbox'),
+                    ),
+                  ],
+                ),
+              ],
+              value: 0,
+              onChanged: (_) {},
+            ),
+            detail: StatefulBuilder(
+              builder: (context, setState) {
+                set = setState;
+                return GlassInspector(
+                  open: about,
+                  onOpenChanged: (_) {},
+                  semanticLabel: 'About',
+                  inspector: const SizedBox.expand(),
+                  child: Builder(
+                    builder: (context) {
+                      inside = context;
+                      return const SizedBox.expand();
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    GlassToaster.show(
+      inside,
+      const RawToast(message: 'Saved', duration: Duration(minutes: 1)),
+    );
+    await wait(t, 900);
+    double middle() => t.getCenter(find.text('Saved')).dx;
+    double free() {
+      final safe = MediaQuery.paddingOf(inside);
+      return (safe.left + 1200 - safe.right) / 2;
+    }
+
+    expect(free(), greaterThan(680), reason: 'the sidebar is beside the page');
+    expect(middle(), closeTo(free(), 1));
+    set(() => about = true);
+    await t.pumpAndSettle();
+    await wait(t, 300);
+    expect(middle(), closeTo(free(), 1));
+  });
 }

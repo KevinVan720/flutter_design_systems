@@ -11,6 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart' show backlitChosenLamp;
 import 'common.dart';
+import 'named_ranges.dart';
 import 'well.dart';
 
 /// The days from [start] to [end], both of them in it.
@@ -68,6 +69,7 @@ class BacklitCalendar extends StatefulWidget {
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
+       namedRanges = const [],
        onRangeChanged = null,
        months = 1,
        _range = false;
@@ -83,6 +85,7 @@ class BacklitCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.months = 1,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   }) : selectedDate = null,
@@ -117,6 +120,11 @@ class BacklitCalendar extends StatefulWidget {
   /// How many months stand side by side.
   final int months;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Whether a day takes the focus when it opens.
   final bool autofocus;
 
@@ -146,6 +154,11 @@ class BacklitCalendar extends StatefulWidget {
           selectedRange,
           defaultValue: null,
         ),
+      )
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
       )
       ..add(IntProperty('months', months, defaultValue: 1))
       ..add(
@@ -213,13 +226,25 @@ class _BacklitCalendarState extends State<BacklitCalendar> {
   }
 
   @override
-  Widget build(BuildContext context) => BacklitMonths(
-    controller: _controller,
-    months: widget.months,
-    autofocus: widget.autofocus,
-    onChanged: _changed,
-    style: widget.style,
-  );
+  Widget build(BuildContext context) {
+    final calendar = BacklitMonths(
+      controller: _controller,
+      months: widget.months,
+      autofocus: widget.autofocus,
+      onChanged: _changed,
+      style: widget.style,
+    );
+    return widget.namedRanges.isEmpty
+        ? calendar
+        : BacklitNamedRanges(
+            controller: _controller,
+            ranges: widget.namedRanges,
+            months: widget.months,
+            width: BacklitMonths.widthOf(context, months: widget.months),
+            onChanged: (range) => _changed(range.end!),
+            calendar: calendar,
+          );
+  }
 }
 
 /// The months of [controller], drawn. Not exported.
@@ -250,6 +275,14 @@ class BacklitMonths extends StatelessWidget {
   final BacklitStyle? style;
 
   static const double _gap = 28;
+
+  /// How wide [months] of them are at their widest: on a phone as wide as the
+  /// page.
+  static double widthOf(BuildContext context, {int months = 1}) {
+    final window = MediaQuery.sizeOf(context).width;
+    if (window < 480) return window;
+    return months * dayOf(context) * 7 + (months - 1) * _gap;
+  }
 
   /// How wide a day is here.
   static double dayOf(BuildContext context) {
@@ -282,9 +315,7 @@ class BacklitMonths extends StatelessWidget {
     final day = dayOf(context);
     final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
     return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: months * day * 7 + (months - 1) * _gap,
-      ),
+      constraints: BoxConstraints(maxWidth: widthOf(context, months: months)),
       child: RawCalendarDatePicker(
         controller: controller,
         months: months,
@@ -315,11 +346,18 @@ class BacklitMonths extends StatelessWidget {
                     semanticLabel: words.previousMonthTooltip,
                     onPressed: header.previous,
                   ),
-                if (place >= months - 1)
-                  BacklitFieldButton(
-                    icon: const BacklitIcon(BacklitIcons.chevronEnd),
-                    semanticLabel: words.nextMonthTooltip,
-                    onPressed: header.next,
+                // A middle one keeps the room of one, so that the weeks stand level.
+                if (place > 0 || months == 1)
+                  Visibility(
+                    visible: place == months - 1,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: BacklitFieldButton(
+                      icon: const BacklitIcon(BacklitIcons.chevronEnd),
+                      semanticLabel: words.nextMonthTooltip,
+                      onPressed: header.next,
+                    ),
                   ),
               ],
             ),
@@ -391,7 +429,12 @@ class BacklitMonths extends StatelessWidget {
                   for (final through in [before, after])
                     Expanded(
                       child: through
-                          ? ColoredBox(color: c.raised.withValues(alpha: 0.6))
+                          // Its edges on whole pixels, so that a week's band
+                          // is one piece.
+                          ? ColoredBox(
+                              color: c.raised.withValues(alpha: 0.6),
+                              isAntiAlias: false,
+                            )
                           : const SizedBox.expand(),
                     ),
                 ],

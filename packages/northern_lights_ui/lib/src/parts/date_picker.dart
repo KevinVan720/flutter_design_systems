@@ -10,6 +10,7 @@ import 'calendar.dart';
 import 'chooser.dart';
 import 'date_field.dart';
 import 'field.dart';
+import 'named_ranges.dart';
 import 'select.dart';
 
 // Two days as one span: a year they share is written once, and this year's
@@ -232,6 +233,7 @@ class AuroraDateRangePicker extends StatelessWidget {
     this.required = false,
     this.currentDate,
     this.selectableDayPredicate,
+    this.namedRanges = const [],
     this.focusNode,
     this.style,
     this.calendarStyle,
@@ -269,6 +271,11 @@ class AuroraDateRangePicker extends StatelessWidget {
 
   /// Whether a day can be chosen; all can when null.
   final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// Its focus; its own when null.
   final FocusNode? focusNode;
@@ -318,10 +325,13 @@ class AuroraDateRangePicker extends StatelessWidget {
           selectedRange: span,
           currentDate: currentDate,
           selectableDayPredicate: selectableDayPredicate,
+          namedRanges: namedRanges,
           // Two months side by side where the window has room.
           months:
               MediaQuery.sizeOf(context).width >=
-                  14 * AuroraMonths.dayOf(context) + 80
+                  14 * AuroraMonths.dayOf(context) +
+                      80 +
+                      (namedRanges.isEmpty ? 0 : AuroraNamedRanges.room)
               ? 2
               : 1,
           autofocus: true,
@@ -340,6 +350,11 @@ class AuroraDateRangePicker extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<AuroraDateRange>('value', value))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(

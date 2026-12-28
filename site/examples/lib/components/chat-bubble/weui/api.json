@@ -1,0 +1,13 @@
+{
+  "widget": "WeChatBubble",
+  "parameters": {
+    "side": "Whose message it is.",
+    "text": "The message.",
+    "position": "Where it falls among those of its sender.",
+    "sender": "Who sent it, over the first of theirs.",
+    "time": "When, under the last of theirs.",
+    "status": "What became of a message of yours.",
+    "onRetry": "Sends it again, when it was not sent.",
+    "alwaysUse24HourFormat": "Whether the time counts 24 hours; as the device does when null."
+  }
+}

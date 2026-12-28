@@ -1,0 +1,11 @@
+{
+  "widget": "WeCheckbox",
+  "parameters": {
+    "value": "Whether it is on; null for neither, with `tristate`.",
+    "onChanged": "Called with the value a press asks for; null turns it off.",
+    "label": "Words beside it, part of what is pressed.",
+    "semanticLabel": "What a screen reader says in place of the words.",
+    "tristate": "Whether null is a value.",
+    "isError": "Whether what it says is wrong."
+  }
+}

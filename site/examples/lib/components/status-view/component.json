@@ -9,6 +9,9 @@
     },
     "streamline": {
       "previewHeight": 340
+    },
+    "weui": {
+      "previewHeight": 370
     }
   },
   "examples": {

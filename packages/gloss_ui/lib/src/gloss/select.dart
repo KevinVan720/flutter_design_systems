@@ -17,6 +17,7 @@ import 'parts/content.dart';
 import 'theme.dart';
 import 'parts/corners.dart';
 import 'parts/error_well.dart';
+import 'parts/own_tones.dart';
 
 /// One choice of a [GlossSelect].
 @immutable
@@ -374,9 +375,18 @@ class _SelectListState<T> extends State<_SelectList<T>> {
             radius: glossCorner(theme, RawCorner.medium),
           ).copyWith(
             lift: 1,
-            top: light ? const Color(0xFFFFFFFF) : const Color(0xFF343A41),
-            middle: light ? const Color(0xFFF8F9FA) : const Color(0xFF2C3137),
-            bottom: light ? const Color(0xFFF3F5F7) : const Color(0xFF282C32),
+            top: glossInFinish(
+              c,
+              light ? const Color(0xFFFFFFFF) : const Color(0xFF343A41),
+            ),
+            middle: glossInFinish(
+              c,
+              light ? const Color(0xFFF8F9FA) : const Color(0xFF2C3137),
+            ),
+            bottom: glossInFinish(
+              c,
+              light ? const Color(0xFFF3F5F7) : const Color(0xFF282C32),
+            ),
           ),
       child: ConstrainedBox(
         constraints: BoxConstraints(

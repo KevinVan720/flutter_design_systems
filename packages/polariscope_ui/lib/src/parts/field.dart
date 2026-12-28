@@ -413,7 +413,8 @@ class PolariscopeTextField extends StatelessWidget {
   /// The most lines it shows.
   final int? maxLines;
 
-  /// The fewest lines it shows.
+  /// The fewest lines it shows. With 1 a field for several lines begins as one
+  /// and grows; unless given, such a field has room for three from the start.
   final int? minLines;
 
   /// The most characters it takes.
@@ -521,7 +522,12 @@ class PolariscopeTextField extends StatelessWidget {
           typing: true,
           enabled: enabled,
           error: field.states.contains(WidgetState.error),
-          minHeight: heightOf(context, look, (maxLines ?? 2) > 1 ? 84 : 46),
+          // Room for several lines, unless it is told how few it begins with.
+          minHeight: heightOf(
+            context,
+            look,
+            minLines == null && (maxLines ?? 2) > 1 ? 84 : 46,
+          ),
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(kFieldNotchRoom, v, 14, v),
             child: IconTheme.merge(

@@ -119,7 +119,8 @@ class AntLayout extends StatelessWidget {
           : Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                side,
+                // A message stands in the middle of the page beside it.
+                RawToasterKeepClear(edge: RawKeepClearEdge.start, child: side),
                 Expanded(child: RawAboveKeyboard(child: column)),
               ],
             ),

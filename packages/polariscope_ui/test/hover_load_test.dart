@@ -1,8 +1,8 @@
 // A resting mouse loads the plastic softly: 0.15 of a full press at the
 // pointer, its core a little narrower than a press's, and the load follows
-// the pointer. Only the innermost part under it takes it (a key, a
-// segment's track, a menu's row, a calendar's day), never the plate behind
-// it; a press is the same load, risen. Today's mark is a dot under the number,
+// the pointer. Only the innermost part under it takes it (a key, a menu's
+// row, a calendar's day), never the plate behind it; a press is the same
+// load, risen. Names one picks between (a segment's track) take none. Today's mark is a dot under the number,
 // never a ring round the day.
 import 'dart:math' as math;
 
@@ -10,6 +10,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
+import 'package:polariscope_ui/src/material/stress.dart';
 import 'package:polariscope_ui/src/material/surface.dart';
 
 import 'support.dart';
@@ -227,14 +228,23 @@ void main() {
     }
   });
 
-  testWidgets('a segment\'s track takes it where the mouse is', (tester) async {
-    await tester.pumpWidget(host(_segmented()));
-    final track = _surfaces(tester).first;
+  // The light under each name the mouse passed read as a choice.
+  testWidgets('a segment\'s track takes none, and leaves none to the card '
+      'behind; a press loads it where it is', (tester) async {
+    await tester.pumpWidget(host(PolariscopeCard(child: _segmented())));
     final at = tester.getCenter(find.text('Custom')) + const Offset(20, 0);
-    await _rest(tester, at);
+    final mouse = await _rest(tester, at);
+    for (final s in _surfaces(tester)) {
+      expect(_loads(s), isEmpty);
+    }
+    await mouse.down(at);
+    await _frames(tester);
     final (s, l) = _loaded(tester);
-    expect(identical(s, track), isTrue);
-    _expectResting(s, l, at, _plateCore(s.size));
+    expect(l.force, closeTo(kPolariscopePress, 0.01));
+    expect((l.position - s.globalToLocal(at)).distance, lessThan(0.5));
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(_loads(s), isEmpty, reason: 'let go under the mouse');
   });
 
   testWidgets('a calendar\'s day takes it on its own plastic; a day that '
@@ -351,11 +361,11 @@ void main() {
   });
 
   testWidgets('under reduced motion it shows at once', (tester) async {
-    await tester.pumpWidget(host(_segmented(), reduce: true));
+    await tester.pumpWidget(host(_keyOnCard(), reduce: true));
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset.zero);
     addTearDown(mouse.removePointer);
-    await mouse.moveTo(tester.getCenter(find.text('Custom')));
+    await mouse.moveTo(tester.getCenter(find.text('Save')));
     await tester.pump();
     expect(_loaded(tester).$2.force, closeTo(0.15, 0.002));
   });

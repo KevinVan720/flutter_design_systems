@@ -7,6 +7,9 @@
     "backlit": {
       "previewHeight": 330,
       "phonePreviewHeight": 330
+    },
+    "weui": {
+      "phonePreviewHeight": 290
     }
   },
   "examples": {

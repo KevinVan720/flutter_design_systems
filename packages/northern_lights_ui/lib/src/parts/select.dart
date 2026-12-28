@@ -11,6 +11,8 @@ import 'field.dart';
 import 'opening.dart';
 import 'text_field.dart';
 
+export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
+
 /// How a menu, a dialog or a toast opens: quickly, and goes quicker.
 const RawMotion auroraOpeningMotion = RawMotion.timed(
   duration: Duration(milliseconds: 190),
@@ -379,6 +381,7 @@ class AuroraMenu extends StatelessWidget {
     required this.entries,
     required this.builder,
     this.semanticLabel,
+    this.align = RawPopoverAlign.start,
     this.style,
   });
 
@@ -390,6 +393,9 @@ class AuroraMenu extends StatelessWidget {
 
   /// What a screen reader calls the menu.
   final String? semanticLabel;
+
+  /// How it lines up with what opens it: with its start, its middle or its end.
+  final RawPopoverAlign align;
 
   /// Its look over [AuroraThemeData.menuStyle]: the light, the panel, the
   /// words and the icons.
@@ -407,7 +413,8 @@ class AuroraMenu extends StatelessWidget {
       motion: auroraOpeningMotion,
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
-      placement: const RawPopoverPlacement(
+      placement: RawPopoverPlacement(
+        align: align,
         gap: 8,
         matchAnchorWidth: false,
         maxWidth: 320,

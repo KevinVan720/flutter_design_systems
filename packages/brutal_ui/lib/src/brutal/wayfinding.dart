@@ -749,44 +749,48 @@ class BrutalPageDots extends StatelessWidget {
     return Semantics(
       container: true,
       label: words.positionLabel(page + 1, pageCount),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < pageCount; i++)
-            if (onPageChanged == null)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: BrutalSpacing.tight,
-                ),
-                child: ExcludeSemantics(child: dot(i)),
-              )
-            else
-              brutalTapTarget(
-                context,
-                RawStyleOf(layers, const {}),
-                child: RawButton(
-                  mouseCursor: brutalCursor(layers),
-                  onPressed: () => onPageChanged!(i),
-                  selected: i == page,
-                  semanticSelected: i == page,
-                  semanticLabel: words.positionLabel(i + 1, pageCount),
-                  builder: (context, states, _) => CustomPaint(
-                    foregroundPainter: states.contains(WidgetState.focused)
-                        ? BrutalInsetFocusPainter(c.foreground)
-                        : null,
-                    child: Padding(
-                      padding:
-                          RawStyleOf(
-                            layers,
-                            const {},
-                          ).padding(Directionality.of(context)) ??
-                          const EdgeInsets.all(BrutalSpacing.small),
-                      child: dot(i, states),
+      // Many pages in a narrow place: smaller dots, and all of them.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < pageCount; i++)
+              if (onPageChanged == null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: BrutalSpacing.tight,
+                  ),
+                  child: ExcludeSemantics(child: dot(i)),
+                )
+              else
+                brutalTapTarget(
+                  context,
+                  RawStyleOf(layers, const {}),
+                  child: RawButton(
+                    mouseCursor: brutalCursor(layers),
+                    onPressed: () => onPageChanged!(i),
+                    selected: i == page,
+                    semanticSelected: i == page,
+                    semanticLabel: words.positionLabel(i + 1, pageCount),
+                    builder: (context, states, _) => CustomPaint(
+                      foregroundPainter: states.contains(WidgetState.focused)
+                          ? BrutalInsetFocusPainter(c.foreground)
+                          : null,
+                      child: Padding(
+                        padding:
+                            RawStyleOf(
+                              layers,
+                              const {},
+                            ).padding(Directionality.of(context)) ??
+                            const EdgeInsets.all(BrutalSpacing.small),
+                        child: dot(i, states),
+                      ),
                     ),
                   ),
                 ),
-              ),
-        ],
+          ],
+        ),
       ),
     );
   }

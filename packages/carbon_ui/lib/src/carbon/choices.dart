@@ -1416,6 +1416,7 @@ class CarbonChip extends StatelessWidget {
     this.icon,
     this.avatar,
     this.semanticLabel,
+    this.focusNode,
     this.style,
   });
 
@@ -1431,6 +1432,9 @@ class CarbonChip extends StatelessWidget {
 
   /// Called with the next value; null turns it off.
   final ValueChanged<bool>? onSelected;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
 
   /// A 16 glyph before its text (Carbon's `renderIcon`).
   final Widget? icon;
@@ -1470,6 +1474,7 @@ class CarbonChip extends StatelessWidget {
       onPressed: change == null ? null : () => change(!selected),
       selected: selected,
       semanticSelected: selected,
+      focusNode: focusNode,
       semanticLabel: semanticLabel ?? said,
       excludeSemantics: true,
       mouseCursor: carbonCursor([style, theme.chipStyle]),
@@ -1584,6 +1589,13 @@ class CarbonChip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('label', carbonTextOf(label)))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'));
   }

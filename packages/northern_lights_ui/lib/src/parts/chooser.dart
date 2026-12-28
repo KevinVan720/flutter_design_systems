@@ -13,6 +13,15 @@ typedef AuroraChooserFieldBuilder = Widget Function(
   required VoidCallback open,
 });
 
+// The widest a panel stands: on a phone it ends where its field does, if a
+// month has room there.
+double _widest(RawPopoverInfo info) {
+  final field = info.anchorRect.width;
+  return info.maxSize.width < 464 && field >= 304 && field < info.maxSize.width
+      ? field
+      : info.maxSize.width;
+}
+
 /// What a field gives to choose from: beside the field in a popover, and in a
 /// sheet under a finger on a phone. Not exported.
 class AuroraChooser extends StatefulWidget {
@@ -86,7 +95,9 @@ class _AuroraChooserState extends State<AuroraChooser> {
       open: _onPhone(context) ? _showSheet : anchor.toggle,
     ),
     overlayBuilder: (context, info) => ConstrainedBox(
-      constraints: BoxConstraints.loose(info.maxSize),
+      constraints: BoxConstraints.loose(
+        Size(_widest(info), info.maxSize.height),
+      ),
       child: AuroraFloating(
         animation: info.animation,
         above: info.side == RawPopoverSide.above,

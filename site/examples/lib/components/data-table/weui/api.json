@@ -1,0 +1,12 @@
+{
+  "widget": "WeDataTable",
+  "parameters": {
+    "controller": "The rows, the columns and the table's view of them.",
+    "cellBuilder": "What stands in a cell.",
+    "selectable": "Whether rows can be chosen, with a box before each.",
+    "onActivate": "Called with a row that is opened: by Enter, or a double tap.",
+    "flexOf": "A column's share of the width; 1 for each when null.",
+    "selectAllLabel": "What a screen reader calls the box that chooses the page's rows; the localized \"Select all\" when null.",
+    "detailBuilder": "What is inside a row; null for a row with nothing inside. The arrow at the row's start, or the right and left arrow keys, open it below the row. The `controller` knows which rows are open."
+  }
+}

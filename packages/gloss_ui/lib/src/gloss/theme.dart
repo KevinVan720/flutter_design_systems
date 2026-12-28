@@ -1091,6 +1091,7 @@ class GlossThemeData with Diagnosticable {
       barTop: tint(base.barTop),
       barMiddle: tint(base.barMiddle),
       barBottom: tint(base.barBottom),
+      well: tint(base.well),
       pearlTop: tint(base.pearlTop),
       pearlBottom: tint(base.pearlBottom),
     );

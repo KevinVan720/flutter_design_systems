@@ -158,6 +158,9 @@ class _Key extends StatelessWidget {
   final String? hint;
   final VoidCallback? onPressed;
 
+  /// How far the room round a plain sign runs past it.
+  static const inset = 10.0;
+
   /// A piece of its own, for what a page is for.
   final bool raised;
 
@@ -171,6 +174,47 @@ class _Key extends StatelessWidget {
       onPressed: onPressed,
     ),
   );
+}
+
+/// A plain sign that ends a line: it ends where the words under it do, not the
+/// room round it that takes the press.
+class _AtEnd extends StatelessWidget {
+  const _AtEnd({this.past = _Key.inset, required this.child});
+
+  /// How far the room runs past what is drawn.
+  final double past;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Transform.translate(
+    offset: Offset(
+      Directionality.of(context) == TextDirection.ltr ? past : -past,
+      0,
+    ),
+    child: child,
+  );
+}
+
+/// A field with a button beside it, as high as the button: 6 less than a field
+/// alone.
+class _Beside extends StatelessWidget {
+  const _Beside({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.polar, density = theme.density;
+    return PolariscopeTheme(
+      data: theme.copyWith(
+        density: PolariscopeDensity(
+          horizontal: density.horizontal,
+          vertical: density.vertical - 1.5,
+        ),
+      ),
+      child: child,
+    );
+  }
 }
 
 /// A field that starts with [value].
@@ -366,7 +410,7 @@ class _Page extends StatelessWidget {
               child: scroll
                   ? SingleChildScrollView(
                       child: held(
-                        Padding(
+                        StintRoom(
                           padding: side.copyWith(
                             top: 22,
                             bottom: 56 + media.padding.bottom,
@@ -378,7 +422,7 @@ class _Page extends StatelessWidget {
                   : held(
                       bleeds
                           ? body
-                          : Padding(
+                          : StintRoom(
                               padding: side.copyWith(top: 22),
                               child: body,
                             ),
@@ -393,7 +437,7 @@ class _Page extends StatelessWidget {
             heightFactor: 1,
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: widest + 2 * margin),
-              child: Padding(padding: side, child: bar),
+              child: bar,
             ),
           ),
         ),
@@ -467,6 +511,13 @@ class _Bar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = context.kit.text(context), phone = context.isPhone;
+    final margin = _Page.marginOf(context);
+    // A sign without a ground ends where the page does, not the room round it.
+    // What opens a menu is one, too; what has words has a ground.
+    final plain = switch (acts.lastOrNull) {
+      _Key(:final raised) => !raised,
+      final last => last is Builder,
+    };
     final name = StintTitle(
       title,
       style: context.polar.textTheme.title.copyWith(
@@ -478,45 +529,52 @@ class _Bar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: height),
-          child: Row(
-            spacing: 12,
-            children: [
-              if (back case final back?)
-                _Key(
-                  PolariscopeIcons.back,
-                  label: RawWidgetsLocalizations.of(context).backButtonTooltip,
-                  onPressed: back,
+        Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: margin - (back == null ? 0 : _Key.inset),
+            end: margin - (plain ? _Key.inset : 0),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: height),
+            child: Row(
+              spacing: 12,
+              children: [
+                if (back case final back?)
+                  _Key(
+                    PolariscopeIcons.back,
+                    label: RawWidgetsLocalizations.of(context)
+                        .backButtonTooltip,
+                    onPressed: back,
+                  ),
+                if (!phone) ?mark,
+                Expanded(
+                  child: facts == null || largeText(context)
+                      ? name
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            name,
+                            Text(
+                              facts!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.quiet,
+                            ),
+                          ],
+                        ),
                 ),
-              if (!phone) ?mark,
-              Expanded(
-                child: facts == null || largeText(context)
-                    ? name
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          name,
-                          Text(
-                            facts!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.quiet,
-                          ),
-                        ],
-                      ),
-              ),
-              ...acts,
-            ],
+                ...acts,
+              ],
+            ),
           ),
         ),
         if (under case final under?)
           Padding(
             // On the line of the switch between the board and the list.
             padding: phone
-                ? const EdgeInsets.only(bottom: 6)
-                : const EdgeInsets.only(top: 22),
+                ? EdgeInsets.fromLTRB(margin, 0, margin, 6)
+                : EdgeInsets.fromLTRB(margin, 22, margin, 0),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               heightFactor: 1,
@@ -589,13 +647,15 @@ class _WriteField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final w = context.words;
-    final field = PolariscopeTextField(
-      controller: controller,
-      focusNode: focusNode,
-      hintText: hint,
-      semanticLabel: hint,
-      minLines: 1,
-      maxLines: 6,
+    final field = _Beside(
+      child: PolariscopeTextField(
+        controller: controller,
+        focusNode: focusNode,
+        hintText: hint,
+        semanticLabel: hint,
+        minLines: 1,
+        maxLines: 6,
+      ),
     );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -654,29 +714,4 @@ class _Appears extends StatelessWidget {
     builder: (context, v, child) => Opacity(opacity: v, child: child),
     child: child,
   );
-}
-
-/// Names that share a row. Where the widest has no room every one is set
-/// smaller, not that one alone.
-class _Evenly extends StatelessWidget {
-  const _Evenly({
-    required this.widest,
-    required this.room,
-    required this.child,
-  });
-
-  final double widest, room;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final scale = math.min(1.0, room / widest);
-    final now = MediaQuery.textScalerOf(context).scale(14) / 14;
-    return MediaQuery(
-      data: MediaQuery.of(
-        context,
-      ).copyWith(textScaler: scale < 1 ? TextScaler.linear(now * scale) : null),
-      child: child,
-    );
-  }
 }

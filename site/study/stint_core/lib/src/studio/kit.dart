@@ -671,6 +671,19 @@ abstract class StudioKit {
   /// own rows have, so that the words of a page stand on one line.
   double get markGap => 12;
 
+  /// Whether what stands under a question begins at the edge, under the mark of
+  /// who asks it, and not under the question. On a phone there is no room to
+  /// set it in.
+  bool bodyAtEdge(BuildContext context) => context.isPhone;
+
+  /// Whether a plant, its old name and its new one stand beside each other, and
+  /// not the names under the plant.
+  bool namesInColumns(BuildContext context) =>
+      MediaQuery.sizeOf(context).width >= 900;
+
+  /// [markGap] by the width of the window, for a look whose own rows change.
+  double afterMark(BuildContext context) => along(markGap);
+
   /// What stands in a question that waits: [who] asks it, the [question] itself,
   /// its [facts], the way [open] to its talk, and under them its [body] with the
   /// answers. For a look whose teammates speak in their own way.
@@ -686,7 +699,7 @@ abstract class StudioKit {
     children: [
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: along(markGap),
+        spacing: afterMark(context),
         children: [
           face(context, who),
           Expanded(
@@ -704,7 +717,7 @@ abstract class StudioKit {
       ),
       Padding(
         padding: EdgeInsetsDirectional.only(
-          start: context.isPhone ? 0 : underMark(context),
+          start: bodyAtEdge(context) ? 0 : underMark(context),
           top: down(14),
         ),
         child: body,

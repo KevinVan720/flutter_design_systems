@@ -23,13 +23,14 @@ import '../localizations.dart';
 import '../shapes.dart';
 import '../theme.dart';
 import 'button.dart';
+import 'chip.dart';
 import 'form_field.dart';
 import 'icon_button.dart';
 import 'pressable.dart';
 
 // A range of days is ui_core's, exported with the picker so a screen names
 // it without a Material import.
-export 'package:ui_core/ui_core.dart' show RawDateRange;
+export 'package:ui_core/ui_core.dart' show RawDateRange, RawNamedDateRange;
 
 const double _mark = MinimalChromeMetrics.control;
 
@@ -45,6 +46,9 @@ double _monthWidthOf(BuildContext context) => 7 * _slotOf(context);
 /// The gutter between months side by side: wider than a column step, so
 /// two months read as two grids, not one of fourteen columns.
 const double _monthGap = MinimalSpacing.s32;
+
+// The list of ranges with a name beside the months.
+const double _namedWidth = 152;
 
 /// The look of every Minimal calendar grid: a month's name over its
 /// weekdays in mono, days as 32 px marks in slots at the minimum tap target. The chosen day is
@@ -132,11 +136,14 @@ class _Grid extends StatelessWidget {
                     Expanded(
                       child: ColoredBox(
                         color: towardStart ? band : const Color(0x00000000),
+                        // On whole pixels, so that a week's band is one piece.
+                        isAntiAlias: false,
                       ),
                     ),
                     Expanded(
                       child: ColoredBox(
                         color: towardEnd ? band : const Color(0x00000000),
+                        isAntiAlias: false,
                       ),
                     ),
                   ],
@@ -492,6 +499,7 @@ class MinimalDateRangePicker extends StatefulWidget {
     this.currentDate,
     this.firstWeekday,
     this.selectable,
+    this.namedRanges = const [],
     this.style,
     this.errorText,
     this.invalid = false,
@@ -524,6 +532,11 @@ class MinimalDateRangePicker extends StatefulWidget {
 
   /// Which days can be chosen, beside the bounds; null for all.
   final bool Function(DateTime day)? selectable;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// The field's style, over `components.dateRangePicker`, for its state
   /// (`focused` while its panel is open, `disabled` without [onChanged]):
@@ -584,6 +597,11 @@ class MinimalDateRangePicker extends StatefulWidget {
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       )
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'));
   }
 }
@@ -733,11 +751,27 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
       },
       overlayBuilder: (context, info) {
         final controller = _open ??= _make();
-        final months =
-            info.maxSize.width >=
-                2 * _monthWidthOf(context) + _monthGap + 2 * MinimalSpacing.s16
-            ? 2
-            : 1;
+        void take() {
+          final r = controller.selectedRange;
+          if (r != null && r.isComplete) {
+            widget.onChanged?.call(r);
+            info.close();
+          }
+        }
+
+        final ranges = widget.namedRanges;
+        final room = info.maxSize.width - 2 * MinimalSpacing.s16;
+        final month = _monthWidthOf(context);
+        final list = ranges.isEmpty ? 0.0 : _namedWidth + MinimalSpacing.s16;
+        final months = room >= 2 * month + _monthGap + list ? 2 : 1;
+        final grid = _Grid(
+          controller: controller,
+          months: months,
+          firstWeekday: widget.firstWeekday,
+          autofocus: true,
+          styles: [t.components.calendar],
+          onChanged: (_) => take(),
+        );
         return minimalKitPresence(
           context,
           info,
@@ -746,20 +780,18 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
             maxHeight: info.maxSize.height,
             child: SingleChildScrollView(
               primary: false,
-              child: _Grid(
-                controller: controller,
-                months: months,
-                firstWeekday: widget.firstWeekday,
-                autofocus: true,
-                styles: [t.components.calendar],
-                onChanged: (_) {
-                  final r = controller.selectedRange;
-                  if (r != null && r.isComplete) {
-                    widget.onChanged?.call(r);
-                    info.close();
-                  }
-                },
-              ),
+              child: ranges.isEmpty
+                  ? grid
+                  : _NamedRanges(
+                      controller: controller,
+                      ranges: ranges,
+                      months: months,
+                      width: months * month + (months - 1) * _monthGap,
+                      beside: room >= month + list,
+                      firstWeekday: widget.firstWeekday,
+                      onChanged: take,
+                      grid: grid,
+                    ),
             ),
           ),
         );
@@ -789,4 +821,101 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
       child: field,
     );
   }
+}
+
+/// Ranges to choose by their names beside [grid], or in a row of chips over it.
+class _NamedRanges extends StatelessWidget {
+  const _NamedRanges({
+    required this.controller,
+    required this.ranges,
+    required this.months,
+    required this.width,
+    required this.beside,
+    required this.firstWeekday,
+    required this.onChanged,
+    required this.grid,
+  });
+
+  final RawCalendarController controller;
+  final List<RawNamedDateRange> ranges;
+  final int months;
+
+  /// How wide [grid]'s months are.
+  final double width;
+  final bool beside;
+  final int? firstWeekday;
+  final VoidCallback onChanged;
+  final Widget grid;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = MinimalLocalizations.of(context);
+    final list = RawNamedDateRanges(
+      controller: controller,
+      months: months,
+      ranges: ranges,
+      firstWeekday: firstWeekday ?? words.firstDayOfWeek,
+      dayLabel: words.fullDate,
+      onChanged: (_) => onChanged(),
+      direction: beside ? Axis.vertical : Axis.horizontal,
+      spacing: beside ? 0 : MinimalSpacing.s8,
+      rangeBuilder: beside ? _row : _chip,
+    );
+    return beside
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            // The first name on the line of the month's.
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            spacing: MinimalSpacing.s16,
+            children: [
+              // Long names, or large ones, take some of the months' room.
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minWidth: _namedWidth,
+                  maxWidth: 1.5 * _namedWidth,
+                ),
+                child: list,
+              ),
+              Flexible(
+                child: SizedBox(width: width, child: grid),
+              ),
+            ],
+          )
+        : SizedBox(
+            width: width,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: MinimalSpacing.s4,
+              children: [list, grid],
+            ),
+          );
+  }
+
+  Widget _row(BuildContext context, RawNamedDateRangeDetails range) =>
+      RawTapTargetPadding(
+        child: RawButton(
+          focusNode: range.focusNode,
+          onPressed: range.onPressed,
+          selected: range.selected,
+          semanticSelected: range.selected,
+          mouseCursor: SystemMouseCursors.basic,
+          builder: (context, states, _) => MinimalKitRow(
+            states: states,
+            label: Text(range.label),
+            checked: range.selected,
+            choosing: controller.selectedRange != null,
+            ring: true,
+          ),
+        ),
+      );
+
+  static Widget _chip(BuildContext context, RawNamedDateRangeDetails range) =>
+      MinimalChip(
+        Text(range.label),
+        selected: range.selected,
+        onPressed: range.onPressed,
+        focusNode: range.focusNode,
+      );
 }

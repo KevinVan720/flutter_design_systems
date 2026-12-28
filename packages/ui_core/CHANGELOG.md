@@ -16,6 +16,10 @@
   ui_core (`rawKeySignsFamily`). A browser drew boxes until it had fetched a font for them. `RawTypeface.apply` puts it
   behind a style's own fallbacks, and `rawWithKeySigns` does so where a design system builds its styles by hand. On a
   phone and a computer nothing changes.
+- `RawNamedDateRanges`: ranges with a name beside a calendar that chooses a range, "Last 7 days" or "This month". One
+  press chooses both ends, and the one with the days chosen is marked. It takes the controller of the
+  `RawCalendarDatePicker` and a list of `RawNamedDateRange`: today, yesterday, the last so many days, this or the last
+  week, month, quarter or year, or your own. `RawCalendarController.selectRange` chooses a range from code.
 - `optionsPadding` on `RawCombobox`, `RawTagInput` and `RawMentions`: room round the options inside what scrolls, so that
   a focus ring drawn outside a row is whole, at the list's ends too.
 - `RawTour.motion`: how the card and what dims the page come and go. Without it both fade in 150 ms. With it only the
@@ -29,6 +33,8 @@
   width for all. A toast with a `LayoutBuilder` in it needs one of the two. A `stackBuilder` lays its toasts out as before.
 - `RawTagInput.onChanged` may be null, which disables the field. Code that calls it from the widget writes
   `input.onChanged?.call(tags)`. Code that only builds a `RawTagInput` stays as it is.
+- Two months side by side open on ones with days to choose. With today, in December, as the last day they were December
+  and a January all in grey. Now they are November and December.
 
 ### Fixed
 
@@ -53,6 +59,8 @@
     round its button. It never got there.
 - Enter or Space held a moment longer than it takes to open a menu, a popover, a dialog, a sheet or the command palette
   presses nothing in it.
+- What scrolls in a `RawScrollingBody` goes to the edges of the dialog or the sheet, its padding inside, and so does its
+  scrollbar. It was cut at the padding.
 - `RawSplitButton`: a press on the main half closes the open menu.
 - `RawContextMenu`: a text field with `autofocus` that a command brings has the focus.
 - `RawCommandShortcut` hears its keys in a page where nothing has the focus yet. Around the app, pressing them again

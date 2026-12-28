@@ -779,11 +779,10 @@ final class LedgerThemeData with Diagnosticable {
   /// A tag's mono capitals (11 on 12, medium, tracked .06em).
   final TextStyle tag;
 
-  /// A toast's text (15 on 20, medium) and its mono action (12, tracked .06em,
-  /// capitals).
+  /// A toast's text (15 on 20, medium).
   final TextStyle toastText;
 
-  /// A toast's mono action (12, tracked .06em, capitals).
+  /// A toast's action, as large as its text (15, semibold).
   final TextStyle toastAction;
 
   /// A monogram's italic serif (16, tracked .03em).
@@ -1645,7 +1644,7 @@ final class LedgerThemeData with Diagnosticable {
     pill: _Slot(_Face.mono, 12, 12, 500, -.01),
     tag: _Slot(_Face.mono, 11, 12, 500, .06),
     toastText: _Slot(_Face.sans, 15, 20, 500, 0),
-    toastAction: _Slot(_Face.mono, 12, 36, 500, .06),
+    toastAction: _Slot(_Face.sans, 15, 36, 600, 0),
     monogram: _Slot(_Face.italic, 16, 16, 400, .03),
     initials: _Slot(_Face.italic, 15, 15, 400, .04),
     footnote: _Slot(_Face.mono, 11, 12, 500, 0),

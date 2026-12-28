@@ -45,6 +45,8 @@ class _Page extends StatelessWidget {
     this.head,
     this.headStays = false,
     this.scroll = true,
+    this.whole = false,
+    this.narrow = false,
     this.footer,
     required this.body,
   });
@@ -56,6 +58,12 @@ class _Page extends StatelessWidget {
   final Widget? head;
   final bool headStays;
   final bool scroll;
+
+  /// Whether the [body] brings the page's views along, as a task's does.
+  final bool whole;
+
+  /// Whether it is no wider than a talk, its name too.
+  final bool narrow;
   final Widget? footer;
   final Widget body;
 
@@ -65,65 +73,84 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phone = context.isPhone, side = sideOf(context);
-    final measure = _HasSide.of(context) ? 800.0 : 1200.0;
-    return _Sheet(
-      child: Builder(
-        builder: (context) => Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.viewInsetsOf(context).bottom,
-          ),
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final margins = EdgeInsets.symmetric(
-                horizontal: math.max(
-                  side,
-                  ((box.maxWidth - measure) / 2).floorToDouble(),
-                ),
-              );
-              final stays = headStays || !scroll, over = phone ? 16.0 : 32.0;
-              final foot = footer == null
-                  ? MediaQuery.paddingOf(context).bottom
-                  : 0.0;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (phone) ?bar,
-                  if (head case final head? when stays)
-                    Padding(
-                      padding: margins.copyWith(top: phone ? 0 : over),
-                      child: head,
-                    ),
-                  Expanded(
-                    child: !scroll
-                        ? Padding(
-                            padding: margins.copyWith(
-                              top: head == null ? over : 16,
-                            ),
-                            child: body,
-                          )
-                        : SingleChildScrollView(
-                            padding: margins.copyWith(
-                              top: head != null && stays ? 20 : over,
-                              bottom: 32 + foot,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              spacing: phone ? 20 : 24,
-                              children: [if (!stays) ?head, body],
-                            ),
-                          ),
+    final measure = switch (PageColumn.widthOf(context)) {
+      final talk? => talk - 2 * side,
+      null when narrow => 800.0,
+      // As its side goes with a view, the page begins where it did.
+      null when _HasSide.of(context) => 1200 - _Workbench.width,
+      null => 1200.0,
+    };
+    return StintEdgeSigns(
+      child: _Sheet(
+        child: Builder(
+          builder: (context) => Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(context).bottom,
+            ),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final margins = EdgeInsets.symmetric(
+                  horizontal: math.max(
+                    side,
+                    ((box.maxWidth - measure) / 2).floorToDouble(),
                   ),
-                  if (footer case final footer?)
-                    Padding(
-                      padding: margins.copyWith(
-                        top: 12,
-                        bottom: 16 + MediaQuery.paddingOf(context).bottom,
+                );
+                final stays = headStays || !scroll;
+                // A phone's views stand as far under the bar on every page.
+                final over = !phone
+                    ? 32.0
+                    : whole
+                    ? 8.0
+                    : 16.0;
+                final foot = footer == null
+                    ? MediaQuery.paddingOf(context).bottom
+                    : 0.0;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (phone) ?bar,
+                    if (head case final head? when stays)
+                      Padding(
+                        padding: margins.copyWith(top: phone ? 8 : over),
+                        child: head,
                       ),
-                      child: footer,
+                    Expanded(
+                      child: !scroll
+                          ? Padding(
+                              // As far under the head as what scrolls with it.
+                              padding: margins.copyWith(
+                                top: head == null
+                                    ? over
+                                    : phone
+                                    ? 16
+                                    : 24,
+                              ),
+                              child: body,
+                            )
+                          : SingleChildScrollView(
+                              padding: margins.copyWith(
+                                top: head != null && stays ? 20 : over,
+                                bottom: 32 + foot,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                spacing: phone ? 20 : 24,
+                                children: [if (!stays) ?head, body],
+                              ),
+                            ),
                     ),
-                ],
-              );
-            },
+                    if (footer case final footer?)
+                      Padding(
+                        padding: margins.copyWith(
+                          top: 12,
+                          bottom: 16 + MediaQuery.paddingOf(context).bottom,
+                        ),
+                        child: footer,
+                      ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -176,11 +203,15 @@ class _Head extends StatelessWidget {
           spacing: 8,
           children: [
             if (back case final back?)
-              context.kit.signButton(
-                context,
-                StudioSign.back,
-                context.words.back,
-                back,
+              StintEdgeSign(
+                sign: 8,
+                atStart: true,
+                child: context.kit.signButton(
+                  context,
+                  StudioSign.back,
+                  context.words.back,
+                  back,
+                ),
               ),
             if (mark case final mark?)
               Padding(
@@ -205,7 +236,11 @@ class _Head extends StatelessWidget {
                 ],
               ),
             ),
-            ...acts,
+            for (final act in acts)
+              if (act == acts.last && act is _Tool)
+                StintEdgeSign(sign: 14, child: act)
+              else
+                act,
           ],
         ),
       );
@@ -282,11 +317,13 @@ class _Workbench extends StatelessWidget {
         SizedBox(
           width: width,
           child: StintPane.side(
-            child: _Sheet(
-              child: PagePart(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
-                  child: side,
+            child: StintEdgeSigns(
+              child: _Sheet(
+                child: PagePart(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
+                    child: side,
+                  ),
                 ),
               ),
             ),

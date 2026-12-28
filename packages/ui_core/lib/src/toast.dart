@@ -232,6 +232,11 @@ typedef RawToastStackBuilder = Widget Function(
 /// edge to edge (an app with one for its middle and one for its foot) keeps
 /// the same parts clear in both.
 ///
+/// A toast is as wide as its words and its action need, on a phone and on a
+/// computer, and wraps its words at the greatest width. Only a design system
+/// that follows another one keeps that one's rule, such as a snackbar across
+/// Material's phone; [constraints] says so.
+///
 /// ```dart
 /// RawToaster(
 ///   toastBuilder: (context, details) => Text(details.toast.message),

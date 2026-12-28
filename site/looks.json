@@ -3998,6 +3998,153 @@
       "modern_tui": "modern_tui.dart"
     }
   },
+  "weui": {
+    "name": "WeUI",
+    "group": "general",
+    "package": "we_design_ui",
+    "swatch": "#07c160",
+    "fontLoader": "loadWeDesignSiteFonts",
+    "theme": "WeThemeData",
+    "sheetOnBar": true,
+    "toEdges": [
+      "accordion",
+      "animated-rows",
+      "app-bar",
+      "app-shell",
+      "card",
+      "checkbox-group",
+      "data-table",
+      "description-list",
+      "disclosure",
+      "grouped-list",
+      "list-row",
+      "navigation-bar",
+      "radio-group",
+      "reorderable-list",
+      "section-header",
+      "swipe-actions",
+      "table",
+      "tabs",
+      "timeline",
+      "tree-view"
+    ],
+    "stintDensity": false,
+    "note": "An independent Flutter version of the open-source WeUI, not affiliated with or endorsed by Tencent.",
+    "version": "0.1.0",
+    "styles": {
+      "default": "Default",
+      "care": "Care mode"
+    },
+    "styleLines": {
+      "care": "WeUI’s care mode: stronger colours and heavier words, for people who read with difficulty."
+    },
+    "shipsPalettes": true,
+    "paletteOptions": [
+      {
+        "id": "green",
+        "name": "Green",
+        "day": [
+          "#07c160",
+          "#ededed",
+          "#ffffff"
+        ],
+        "night": [
+          "#07c160",
+          "#111111",
+          "#191919"
+        ]
+      },
+      {
+        "id": "blue",
+        "name": "Blue",
+        "day": [
+          "#10aeff",
+          "#ededed",
+          "#ffffff"
+        ],
+        "night": [
+          "#10aeff",
+          "#111111",
+          "#191919"
+        ]
+      },
+      {
+        "id": "indigo",
+        "name": "Indigo",
+        "day": [
+          "#1485ee",
+          "#ededed",
+          "#ffffff"
+        ],
+        "night": [
+          "#1196ff",
+          "#111111",
+          "#191919"
+        ]
+      },
+      {
+        "id": "purple",
+        "name": "Purple",
+        "day": [
+          "#6467f0",
+          "#ededed",
+          "#ffffff"
+        ],
+        "night": [
+          "#8183ff",
+          "#111111",
+          "#191919"
+        ]
+      },
+      {
+        "id": "orange",
+        "name": "Orange",
+        "day": [
+          "#fa9d3b",
+          "#ededed",
+          "#ffffff"
+        ],
+        "night": [
+          "#c87d2f",
+          "#111111",
+          "#191919"
+        ]
+      },
+      {
+        "id": "red",
+        "name": "Red",
+        "day": [
+          "#fa5151",
+          "#ededed",
+          "#ffffff"
+        ],
+        "night": [
+          "#fa5151",
+          "#111111",
+          "#191919"
+        ]
+      }
+    ],
+    "settings": {
+      "accent": "the main colour: the one button a page is for, the open place and what is on. Green by default.",
+      "care": "WeUI’s care mode, for people who read with difficulty: stronger colours and heavier words. A reader whose device asks for more contrast gets it anyway.",
+      "corners": "how round each kind of part is: controls, blocks, sheets, menus and the rest.",
+      "typeface": "the typeface of every word. The device’s own by default.",
+      "glyphs": "the small icons that the parts draw themselves: arrows, ticks, crosses.",
+      "buttonStyle": "the colours, corners, edge, padding and text of every button. Each other kind of part has such a style too, such as cardStyle and menuStyle."
+    },
+    "parts": {
+      "WeHost": "we_design_ui/WeHost-class.html",
+      "WeIcon": "we_design_ui/WeIcon-class.html",
+      "WePage": "we_design_ui/WePage-class.html",
+      "WeRadio": "we_design_ui/WeRadio-class.html",
+      "WeSliverAppBar": "we_design_ui/WeSliverAppBar-class.html",
+      "WeSliverListGroup": "we_design_ui/WeSliverListGroup-class.html",
+      "WeSliverPage": "we_design_ui/WeSliverPage-class.html",
+      "WeStyle": "we_design_ui/WeStyle-class.html"
+    },
+    "recipeSources": {}
+  },
   "material": {
     "name": "Material (Flutter)",
     "package": "material_ui",

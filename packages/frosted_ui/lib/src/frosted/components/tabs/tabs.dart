@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../chrome_metrics.dart';
 import '../../localizations.dart';
 import '../../parts/bleed.dart';
+import '../../parts/own_pointer.dart';
 import '../../parts/cap.dart';
 import '../../parts/chosen_plate.dart';
 import '../../parts/dim.dart';
@@ -244,8 +245,8 @@ class _FrostedTabBarState extends State<FrostedTabBar>
     final corner = FrostedStyleLayers.radiusOf(cut, height, height / 2);
     final inert = widget.onChanged == null;
 
-    // How wide [name]'s words stand chosen, to the whole pixel.
-    double chosenWords(String name) {
+    // How wide [name]'s words stand chosen, to the [whole] pixel or as they are.
+    double chosenWords(String name, {bool whole = true}) {
       final s = layers.at(const {WidgetState.selected});
       var words = DefaultTextStyle.of(context).style
           .merge(s.resolveTextStyle(t.textTheme.labelLarge.line(_line)));
@@ -259,9 +260,9 @@ class _FrostedTabBarState extends State<FrostedTabBar>
         locale: Localizations.maybeLocaleOf(context),
         maxLines: 1,
       )..layout();
-      final width = painter.width.ceilToDouble();
+      final width = painter.width;
       painter.dispose();
-      return width;
+      return whole ? width.ceilToDouble() : width;
     }
 
     // The chosen tab's edge, which a badged tab keeps room for unchosen.
@@ -274,9 +275,9 @@ class _FrostedTabBarState extends State<FrostedTabBar>
 
     // How wide [name]'s tab stands chosen: its words, the room round them
     // and its edge.
-    double chosenWidth(String name) {
+    double chosenWidth(String name, {required bool whole}) {
       final s = layers.at(const {WidgetState.selected});
-      return chosenWords(name) +
+      return chosenWords(name, whole: whole) +
           (s.padding?.horizontal ?? 2 * FrostedChromeMetrics.tabInset) +
           chosenEdges().horizontal;
     }
@@ -348,7 +349,14 @@ class _FrostedTabBarState extends State<FrostedTabBar>
                         ? t.textTheme.labelLarge
                               .line(_line)
                               .c(FrostedChosenPlate.foregroundOf(t))
-                        : t.textTheme.link.line(_line),
+                        : t.textTheme.link
+                              .line(_line)
+                              .c(
+                                // Under a mouse in full ink.
+                                states.contains(WidgetState.hovered)
+                                    ? t.colorScheme.textPrimary
+                                    : t.textTheme.link.color!,
+                              ),
                   ),
                   lerp: FrostedEase.textStyle,
                   // In the ink of where the word stands: the page's off the
@@ -399,25 +407,33 @@ class _FrostedTabBarState extends State<FrostedTabBar>
       // nor moves the others.
       tabBuilder: (context, tab, details) => ConstrainedBox(
         key: _keys[details.index],
-        constraints: BoxConstraints.tightFor(
-          height: math.max(height, FrostedBreakpoints.hitTargetOf(context)),
-        ).copyWith(minWidth: chosenWidth(names[details.index])),
+        constraints:
+            BoxConstraints.tightFor(
+              height: math.max(height, FrostedBreakpoints.hitTargetOf(context)),
+            ).copyWith(
+              // A row that scrolls has the tab as wide as it lies: the first on its
+              // edge, to a part of a pixel.
+              minWidth: chosenWidth(names[details.index], whole: widget.expand),
+            ),
         child: Center(
           widthFactor: 1,
-          child: frostedRingFor(
-            details.states,
-            // Held, the glass fades as a pressable's does under a finger.
-            FrostedFade(
-              opacity: details.states.contains(WidgetState.pressed) ? 0.7 : 1,
-              // An inert row shows its choice as it stands, undimmed.
-              child: draw(
-                names[details.index],
-                {...details.states}..remove(WidgetState.disabled),
-                widget.badges[details.index],
+          // A mouse lays no light under a name.
+          child: FrostedOwnPointer(
+            child: frostedRingFor(
+              details.states,
+              // Held, the glass fades as a pressable's does under a finger.
+              FrostedFade(
+                opacity: details.states.contains(WidgetState.pressed) ? 0.7 : 1,
+                // An inert row shows its choice as it stands, undimmed.
+                child: draw(
+                  names[details.index],
+                  {...details.states}..remove(WidgetState.disabled),
+                  widget.badges[details.index],
+                ),
               ),
+              radius: corner,
+              shape: cut,
             ),
-            radius: corner,
-            shape: cut,
           ),
         ),
       ),

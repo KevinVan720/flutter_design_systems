@@ -1,0 +1,14 @@
+{
+  "widget": "WeChip",
+  "parameters": {
+    "label": "Its words.",
+    "selected": "Whether it is on.",
+    "onSelected": "Called with the value a press asks for. Without it and `onPressed` the chip only says something.",
+    "icon": "An icon before the words.",
+    "enabled": "Whether it can be used.",
+    "count": "How many it finds, small after its words.",
+    "onPressed": "Called on a press, for a chip that acts.",
+    "onDeleted": "Called by the cross at its end; without it there is no cross.",
+    "deleteLabel": "What a screen reader says for the cross; the localized \"Delete\" and the chip's words when null."
+  }
+}

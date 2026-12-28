@@ -1,491 +1,290 @@
 part of '../stint_ledger.dart';
 
-extension _Projects on _BookState {
-  /// Projects: the projects by client and, side by side on a wide window,
-  /// the one open; or the team.
-  Widget projectsPlace() => NavigatorPopHandler<void>(
-    onPopWithResult: (_) => projectNavigator.currentState?.maybePop(),
-    child: Semantics(
-      explicitChildNodes: true,
-      child: Navigator(
-        key: projectNavigator,
-        onGenerateRoute: (_) => PageRouteBuilder<void>(
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-          pageBuilder: (ctx, _, _) => ListenableBuilder(
-            listenable: c,
-            builder: (ctx, _) => LayoutBuilder(
-              builder: (_, panes) {
-                if (c.projectView == ProjectView.team) {
-                  return _teamPage(panes.maxWidth);
-                }
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
-                return RawListDetail<String>(
-                  sideBySide: sideBySide,
-                  selectedItem: c.openedProject,
-                  onSelectedItemChanged: (id) {
-                    if (id == null) c.openProject(null);
-                  },
-                  listWidth: 400,
-                  listBuilder: (_) => _listPane(
-                    sideBySide,
-                    sideBySide
-                        ? StintPane.list(child: _projectList(tree: false))
-                        : _projectList(tree: false),
-                  ),
-                  detailRouteBuilder: (builder) =>
-                      LedgerPageRoute<void>(builder: builder),
-                  detailBuilder: (_, id) => sideBySide
-                      ? StintPane.detail(child: _projectPage(id, pushed: false))
-                      : _projectPage(id, pushed: true),
-                  emptyDetailBuilder: (_) => _Page(
-                    topBar: null,
-                    scrollable: false,
-                    body: _centred(
-                      Visibility(
-                        visible: c.state == DataState.ready,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 22,
-                          children: [
-                            DefaultTextStyle.merge(
-                              style: ink.title,
-                              child: Text(w.chooseProject),
-                            ),
-                            DefaultTextStyle.merge(
-                              style: ink.body,
-                              child: Text(w.chooseProjectHelp),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
+extension _Projects on _WorkspaceState {
+  /// The studio's accounts, a line for each project, or the team.
+  Widget overview() => _Page(
+    title: w.projects,
+    folded: c.projectView == ProjectView.team && _Facing.roomIn(context),
+    turns: _Facing.roomIn(context),
+    acts: [
+      if (context.isPhone)
+        _IconAct(icon: LucideIcons.plus, label: w.newProject, act: newProject)
+      else
+        LedgerButton(
+          Text(w.newProject),
+          icon: const Icon(LucideIcons.plus),
+          size: LedgerButtonSize.medium,
+          onPressed: newProject,
         ),
-      ),
+      ?searchAct,
+    ],
+    views: _Tabs(
+      key: projectTabs,
+      open: c.projectView.index,
+      onChanged: (i) => c.showProjects(ProjectView.values[i]),
+      names: [w.projects, w.team],
+    ),
+    body: WhenReady(
+      this,
+      builder: (_) => c.projectView == ProjectView.team
+          ? const TeamList()
+          : const _Accounts(),
     ),
   );
+}
 
-  /// The place's two views, under its bar.
-  Widget get _projectTabs => LedgerTabs(
-    key: projectTabs,
-    selectedIndex: c.projectView.index,
-    onSelected: (i) => c.showProjects(ProjectView.values[i]),
-    tabs: [Text(w.projects), Text(w.team)],
-  );
+/// The projects under way as the accounts of a book: whose each is and how far,
+/// and in ruled columns the hours used, the hours agreed and the hours left,
+/// which add up at the foot. The ones delivered stand under them.
+class _Accounts extends StatelessWidget {
+  const _Accounts();
 
-  /// The place's bar.
-  Widget get _projectsBar => bar(w.projects);
-
-  /// The list pane: Ledger's panes stand side by side with no seam.
-  Widget _listPane(bool sideBySide, Widget child) => child;
-
-  /// [child] at most [width] wide, at the page's start.
-  Widget _measured(double width, Widget child) => Align(
-    alignment: AlignmentDirectional.topStart,
-    child: ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: width),
-      child: child,
-    ),
-  );
-
-  Widget _centred(Widget child) => child;
-
-  /// The hours to date against the budget, week by week: Ledger's goal
-  /// chart, the budget its target's double rule.
-  Widget _hoursChart(
-    BuildContext ctx,
-    ({List<String> labels, List<double> hours, List<double> budget}) chart,
-    double budget,
-  ) {
-    final say = RawWidgetsLocalizations.of(ctx);
-    String hours(double value) => w.wholeHoursFormat.format(value, say);
-    final top = math.max(budget, chart.hours.lastOrNull ?? 0) * 1.15;
-    final step = top <= 60
-        ? 20.0
-        : top <= 150
-        ? 50.0
-        : 100.0;
-    final high = (top / step).ceilToDouble() * step;
-    final narrow = MediaQuery.sizeOf(ctx).width < 600;
-    final last = chart.labels.length - 1;
-    return LedgerGoalChart(
-      history: [for (final (i, h) in chart.hours.indexed) (i, h)],
-      months: chart.labels.length,
-      target: budget,
-      low: 0,
-      high: high,
-      grid: [
-        for (var v = 0.0; v <= high; v += step) LedgerGridLine(v, hours(v)),
-      ],
-      targetLabel: Text('${w.budget} ${hours(budget)}'),
-      // A phone keys every other week, and the last.
-      keys: [
-        for (final (i, label) in chart.labels.indexed)
-          narrow && i.isOdd && i != last ? '' : label,
-      ],
-      now: last,
-      semanticLabel: w.hoursToDate,
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, kit = context.kit;
+    final plans = [
+      for (final project in c.everyProject) ?c.data.plans[project.id],
+    ];
+    if (plans.isEmpty) {
+      return kit.empty(
+        context,
+        title: w.nothingHere,
+        act: w.newProject,
+        sign: StudioSign.project,
+        onAct: context.host.newProject,
+      );
+    }
+    final under = plans.where((plan) => !plan.delivered).toList();
+    final delivered = plans.where((plan) => plan.delivered).toList();
+    return LayoutBuilder(
+      builder: (context, box) {
+        final columns =
+            box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 860;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: LedgerSpacing.s40,
+          children: [
+            if (columns)
+              _AccountsTable(under)
+            else
+              kit.list(
+                context,
+                rows: [for (final plan in under) ProjectRow(plan)],
+              ),
+            if (delivered.isNotEmpty && columns)
+              _AccountsTable(
+                delivered,
+                title: w.stageName(ProjectStage.delivered),
+              )
+            else if (delivered.isNotEmpty)
+              kit.list(
+                context,
+                title: w.stageName(ProjectStage.delivered),
+                rows: [for (final plan in delivered) ProjectRow(plan)],
+              ),
+          ],
+        );
+      },
     );
   }
+}
 
-  /// The projects under their clients: a group of rows for each client.
-  Widget _projectList({required bool tree}) => _Page(
-    topBar: _projectsBar,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16.0,
-      children: [
-        _projectTabs,
-        load(
-          () => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 28.0,
-            children: [
-              for (final client in c.clientsWithWork)
-                _clientGroup(client.id, [
-                  for (final plan in c.projectsFor(client.id))
-                    _PressRow(
-                      LedgerRow(
-                        title: Text(c.projectName(plan.project)),
-                        subtitle: Text(_projectLine(plan)),
-                        // In large text the row is its words'; the project's
-                        // page shows its people.
-                        trailing: largeText(context)
-                            ? null
-                            : _people(plan, most: 3),
-                      ),
-                      semanticLabel: [
-                        c.projectName(plan.project),
-                        _projectLine(plan),
-                        w.peopleOn(c.peopleOn(plan.project)),
-                      ].join(', '),
-                      onTap: () => c.openProject(plan.project),
-                      chosen: plan.project == c.openedProject,
-                    ),
-                ]),
-            ],
+class _AccountsTable extends StatelessWidget {
+  const _AccountsTable(this.plans, {this.title});
+
+  final List<ProjectPlan> plans;
+
+  /// What the projects have in common, over their names.
+  final String? title;
+
+  static double _columnOf(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(92).ceilToDouble();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.ledgerTheme, c = context.crew.c, w = c.words;
+    final quiet = t.bodySmall.copyWith(color: t.textSecondary);
+    // The lines show whole hours, and what they come to is the sum of those.
+    final used = plans.fold(
+      0,
+      (sum, plan) => sum + _whole(c.minutesOn(plan.project)),
+    );
+    final agreed = plans.fold(0, (sum, plan) => sum + plan.budget);
+    final column = _columnOf(context);
+    return _ColumnRules(
+      [column, 2 * column, 3 * column, 3 * column + 3],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const _Rule(strong: true),
+          ExcludeSemantics(
+            child: _AccountCells(
+              pad: 9,
+              cells: [
+                if (title case final title?)
+                  Text(_capitals(context, title), style: t.label)
+                else
+                  Text(w.name, maxLines: 1, style: quiet),
+                for (final name in [w.stage, w.due, w.team])
+                  Text(title == null ? name : '', maxLines: 1, style: quiet),
+              ],
+              figures: [
+                for (final name in [w.hoursSeries, w.budget, w.leftOver])
+                  Text(name, maxLines: 1, style: quiet),
+              ],
+            ),
           ),
-        ),
-      ],
-    ),
-  );
-
-  /// A client's projects under its name.
-  Widget _clientGroup(String client, List<Widget> rows) => LedgerSection(
-    head: LedgerHead(Text(c.clientName(client))),
-    child: LedgerRows(children: rows),
-  );
-
-  /// The line under a project's name: its stage and its hours of the budget.
-  String _projectLine(ProjectPlan plan) => w.metaLine([
-    w.stageName(plan.stage),
-    w.usedOfBudget(c.minutesOn(plan.project), plan.budget),
-  ]);
-
-  /// The people on [plan], their avatars overlapping, the lead first.
-  Widget _people(ProjectPlan plan, {int most = 4}) => Semantics(
-    label: w.peopleOn(c.peopleOn(plan.project)),
-    child: ExcludeSemantics(
-      child: LedgerAvatarStack(
-        names: [
-          for (final person in plan.members) w.avatarName(c.personName(person)),
-        ],
-        max: most,
-        size: 28,
-      ),
-    ),
-  );
-
-  /// [child], with [person]'s facts named in a tooltip as a pointer rests
-  /// on it (the Team tab has the rest).
-  Widget _personCard(String person, Widget child) => KeyedSubtree(
-    key: ValueKey('person-$person'),
-    child: LedgerTooltip(message: c.personName(person), child: child),
-  );
-
-  /// A section's name on a project's page.
-  Widget _heading(String text) => LedgerHead(Text(text));
-
-  /// A project's page: its client and stage, its budget against the hours
-  /// used, its dates, its hours week by week, its people and its tasks.
-  /// [pushed]: a page over the list, with a key back to it.
-  Widget _projectPage(String id, {required bool pushed}) => ListenableBuilder(
-    listenable: budget,
-    builder: (ctx, _) {
-      if (c.data.plans[id] == null) return const SizedBox.shrink();
-      final plan = c.planOf(id), used = c.minutesOn(id);
-      final t = ctx.ledgerTheme;
-      final next = plan.stage.next;
-      final chart = c.chartOf(id);
-      final wide = MediaQuery.sizeOf(ctx).width >= 600;
-      final budgetField = LedgerInputGroup(
-        controller: budget.showing(id),
-        labelText: w.budget,
-        after: Text(w.hoursUnit),
-        keyboardType: TextInputType.number,
-        errorText: budget.error,
-        onChanged: budget.changed,
-      );
-      final meter = LedgerField(
-        labelText: w.hoursUsed,
-        note: Text(w.usedOfBudget(used, plan.budget)),
-        // The budget stands at four fifths, room left for going over.
-        child: LedgerGauge(
-          ratio: used / plan.budget,
-          budgetAt: 0.8,
-          semanticLabel: w.hoursUsed,
-        ),
-      );
-      final dates = LedgerDateRangeField(
-        labelText: w.dates,
-        value: LedgerDateRange(plan.start, plan.end),
-        firstDate: DateTime(2026),
-        lastDate: DateTime(2027, 12, 31),
-        currentDate: studyToday,
-        spanLabel: (nights) => w.spanDays(nights + 1),
-        onChanged: (span) {
-          if (span.end case final end?) c.setDates(id, span.start, end);
-        },
-      );
-      return StintBack(
-        onBack: () => c.openProject(null),
-        child: _Page(
-          topBar: LedgerTopBar(
-            title: Text(c.projectName(id)),
-            leading: pushed
-                ? LedgerBack(
-                    label: Text(w.projects),
-                    onPressed: () => c.openProject(null),
-                  )
-                : null,
-            // Beside the list the title stands on the list's own line, under
-            // the client's name as that one under the studio's.
-            meta: pushed ? null : Text(c.clientName(plan.client)),
-            actions: [if (!pushed) _people(plan)],
-          ),
-          body: _measured(
-            720,
-            Column(
+          for (final plan in plans) ...[const _Rule(), _AccountLine(plan)],
+          MergeSemantics(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 28.0,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 16.0,
-                  children: [
-                    if (pushed)
-                      Row(
-                        spacing: 16.0,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              c.clientName(plan.client),
-                              style: t.meta.colored(t.textSecondary),
-                            ),
-                          ),
-                          _people(plan),
-                        ],
-                      ),
-                    LayoutBuilder(
-                      builder: (ctx, strip) {
-                        final names = [
-                          for (final stage in ProjectStage.values)
-                            w.stageName(stage),
-                        ];
-                        // The size that keeps the longest name (Spanish's
-                        // "Planificación") whole in its part of the strip.
-                        final each = strip.maxWidth / names.length - 2;
-                        final longest = names
-                            .map(
-                              (name) => textWidth(
-                                ctx,
-                                name.toUpperCase(),
-                                t.meta.medium,
-                              ),
-                            )
-                            .reduce(math.max);
-                        return LedgerStepProgress(
-                          steps: [for (final name in names) Text(name)],
-                          currentStep: plan.stage.index,
-                          style: longest <= each
-                              ? null
-                              : LedgerStyle(
-                                  textStyle: WidgetStatePropertyAll(
-                                    TextStyle(
-                                      fontSize:
-                                          t.meta.fontSize! * each / longest,
-                                    ),
-                                  ),
-                                ),
-                        );
-                      },
-                    ),
-                    if (next != null)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: LedgerButton(
-                          Text(w.moveTo(next)),
-                          icon: Icon(LucideIcons.arrowRight),
-                          onPressed: () => c.advanceStage(id),
+                const _Rule(strong: true),
+                if (t.marks.rules.totals == LedgerTotalRule.double) ...[
+                  const SizedBox(height: 2),
+                  const _Rule(strong: true),
+                ],
+                _AccountCells(
+                  cells: [
+                    Text(w.total, style: t.rowTitle.semibold),
+                    const SizedBox.shrink(),
+                    const SizedBox.shrink(),
+                    const SizedBox.shrink(),
+                  ],
+                  figures: [
+                    for (final minutes in [used, agreed, agreed - used])
+                      Text(
+                        w.wholeHours(minutes),
+                        style: t.amount.semibold.copyWith(
+                          color: minutes < 0 ? t.over : null,
                         ),
                       ),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 8,
-                  children: [
-                    _heading(w.brief),
-                    Text(c.briefOf(id), style: ink.body),
-                  ],
-                ),
-                if (wide)
-                  // Budget and Dates side by side, level, and the hours used under
-                  // them across the whole width: nothing stands alone in a half.
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 16.0,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 28.0,
-                        children: [
-                          Expanded(child: budgetField),
-                          Expanded(child: dates),
-                        ],
-                      ),
-                      meter,
-                    ],
-                  )
-                else
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 16.0,
-                    children: [budgetField, dates, meter],
-                  ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 16.0,
-                  children: [
-                    _heading(w.hoursToDate),
-                    _hoursChart(ctx, chart, plan.budget / 60),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 16.0,
-                  children: [
-                    _heading(w.team),
-                    Wrap(
-                      spacing: 28.0,
-                      runSpacing: 8.0,
-                      children: [
-                        for (final (i, person) in plan.members.indexed)
-                          _personCard(
-                            person,
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              spacing: 8.0,
-                              children: [
-                                ExcludeSemantics(
-                                  child: LedgerAvatar(
-                                    initials: _initials(c.personName(person)),
-                                  ),
-                                ),
-                                Flexible(
-                                  child: Text(
-                                    i == 0
-                                        ? w.metaLine([
-                                            c.personName(person),
-                                            w.lead,
-                                          ])
-                                        : c.personName(person),
-                                    style: t.body,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 16.0,
-                  children: [
-                    _heading(w.tasks),
-                    Text(w.openTaskCount(c.openTasksIn(id)), style: t.body),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: LedgerButton(
-                        Text(w.showTasks),
-                        icon: Icon(LucideIcons.listChecks),
-                        onPressed: () => c.showProjectTasks(id),
-                      ),
-                    ),
                   ],
                 ),
               ],
             ),
           ),
-        ),
-      );
-    },
-  );
-
-  /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage(double place) => LedgerScreen(
-    topBar: _projectsBar,
-    body: TabbedPage(
-      place: place,
-      spacing: 16.0,
-      measure: 720,
-      tabs: _projectTabs,
-      body: load(
-        () => LedgerRows(
-          children: [
-            for (final person in team)
-              LedgerRow(
-                leading: ExcludeSemantics(
-                  child: LedgerAvatar(
-                    initials: _initials(c.personName(person.id)),
-                  ),
-                ),
-                title: Text(c.personName(person.id)),
-                subtitle: Text(
-                  [
-                    w.metaLine([
-                      c.roleOf(person.id),
-                      w.weekHours(c.weekMinutesOf(person.id)),
-                    ]),
-                    _nowOf(person.id),
-                  ].join('\n'),
-                ),
-              ),
-          ],
-        ),
+        ],
       ),
-    ),
-  );
-
-  /// What [person] is on now.
-  String _nowOf(String person) => switch (c.currentTask(person)) {
-    final task? => w.nowOn(w.text(task.title)),
-    null => w.noTimerRunning,
-  };
+    );
+  }
 }
 
-/// A person's initials, as the look's avatar groups draw them: the first
-/// letters of their first two names.
-String _initials(String name) => name
-    .split(' ')
-    .where((part) => part.isNotEmpty)
-    .take(2)
-    .map((part) => String.fromCharCode(part.runes.first).toUpperCase())
-    .join();
+/// The cells of a line: what it is about, then its figures in their columns.
+class _AccountCells extends StatelessWidget {
+  const _AccountCells({
+    required this.cells,
+    required this.figures,
+    this.pad = 14,
+  });
+
+  final List<Widget> cells, figures;
+  final double pad;
+
+  static const _flex = [28, 14, 12, 30];
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(vertical: pad),
+    child: Row(
+      children: [
+        for (final (i, cell) in cells.indexed)
+          Expanded(
+            flex: _flex[i],
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(end: 16),
+                child: cell,
+              ),
+            ),
+          ),
+        for (final figure in figures)
+          SizedBox(
+            width: _AccountsTable._columnOf(context),
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(end: 12),
+                child: figure,
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+/// A project as a line of the accounts, and what waits for Maya in it.
+class _AccountLine extends StatelessWidget {
+  const _AccountLine(this.plan);
+
+  final ProjectPlan plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.ledgerTheme, crew = context.crew, c = crew.c;
+    final w = c.words, id = plan.project;
+    final used = _whole(c.minutesOn(id)), left = plan.budget - used;
+    final needs = crew.needsIn(id);
+    return StintRow(
+      reach: const EdgeInsets.symmetric(horizontal: _Line.reach, vertical: 1),
+      row: LedgerPressable(
+        role: LedgerPressRole.link,
+        borderRadius: _Line.cornersOf(t),
+        onTap: () => context.host.openRoom(id),
+        semanticLabel: [
+          c.projectName(id),
+          w.stageName(plan.stage),
+          w.usedOfBudget(used, plan.budget),
+          if (needs > 0) w.waitingForYou(needs),
+        ].join(w.listSeparator),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: _Line.reach,
+            vertical: 1,
+          ),
+          child: _AccountCells(
+            cells: [
+              Row(
+                spacing: LedgerSpacing.s12,
+                children: [
+                  _ProjectMark(id, small: true),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: LedgerSpacing.s2,
+                      children: [
+                        Text(c.projectName(id), style: t.rowTitle),
+                        Facts([c.clientName(plan.client)]),
+                      ],
+                    ),
+                  ),
+                  if (needs > 0) context.kit.badge(needs, ''),
+                ],
+              ),
+              Text(w.stageName(plan.stage), style: t.body),
+              Text(w.shortDate(plan.end), style: t.body),
+              Wrap(
+                spacing: LedgerSpacing.s4,
+                runSpacing: LedgerSpacing.s4,
+                children: [
+                  for (final who in ['maya', ...crew.roomOf(id).members])
+                    _Face(who, size: _markWidth),
+                ],
+              ),
+            ],
+            figures: [
+              Text(w.wholeHours(used), style: t.amount),
+              Text(w.wholeHours(plan.budget), style: t.amount),
+              Text(
+                w.wholeHours(left),
+                style: t.amount.copyWith(color: left < 0 ? t.over : null),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

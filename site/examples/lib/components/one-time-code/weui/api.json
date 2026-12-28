@@ -1,0 +1,17 @@
+{
+  "widget": "WeOtpField",
+  "parameters": {
+    "length": "How many characters the code has.",
+    "controller": "Its text; its own when null.",
+    "focusNode": "Its focus; its own when null.",
+    "onChanged": "Called with the code so far as it changes.",
+    "onCompleted": "Called with the code once it is whole.",
+    "labelText": "Its name, over it.",
+    "helperText": "A line of help under it.",
+    "errorText": "What is wrong, in place of `helperText`.",
+    "obscureText": "Whether dots stand for the characters.",
+    "enabled": "Whether it can be used.",
+    "autofocus": "Whether it takes the focus when the page opens.",
+    "semanticLabel": "Its name for a screen reader, where no `labelText` shows one."
+  }
+}

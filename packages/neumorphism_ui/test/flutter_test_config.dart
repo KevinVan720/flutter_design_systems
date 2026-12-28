@@ -11,6 +11,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
+import 'package:ui_core_test/text_actions.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   if (!kIsWeb) {
@@ -20,6 +21,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
       createdByTestHelpers: true,
     );
   }
+  answerTextActions();
   await testMain();
 }
 

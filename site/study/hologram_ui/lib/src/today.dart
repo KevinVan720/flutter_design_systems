@@ -238,7 +238,9 @@ class _Plan extends StatelessWidget {
                     cursor: SystemMouseCursors.grab,
                     child: SizedBox.square(
                       dimension: 40,
-                      child: Center(
+                      child: Align(
+                        // Its dots end where the words over the list do.
+                        alignment: const AlignmentDirectional(1.8, 0),
                         child: Icon(
                           LucideIcons.gripVertical,
                           size: 22,

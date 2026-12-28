@@ -13,10 +13,10 @@ String? applianceTextOf(Widget? slot) => switch (slot) {
 };
 
 /// [slot] in a part's words: a [Text] of plain words is drawn by [words] in
-/// [style] (its own style merged over it), so it takes Appliance's lettering
-/// (cap-centred, printed in capitals where the part prints a legend); any
-/// other widget is laid out as given, in [style] and in an icon theme of
-/// [style]'s colour.
+/// [style] (its own style merged over it, and its own lines, overflow and
+/// alignment), so it takes Appliance's lettering (cap-centred, printed in
+/// capitals where the part prints a legend); any other widget is laid out as
+/// given, in [style] and in an icon theme of [style]'s colour.
 Widget applianceSlot(
   Widget slot,
   TextStyle style,
@@ -26,7 +26,19 @@ Widget applianceSlot(
   double? iconSize,
 }) {
   if (slot case Text(:final String data, style: final own)) {
-    return words(data, own == null ? style : style.merge(own));
+    final drawn = words(data, own == null ? style : style.merge(own));
+    return slot.maxLines == null &&
+            slot.overflow == null &&
+            slot.softWrap == null &&
+            slot.textAlign == null
+        ? drawn
+        : DefaultTextStyle.merge(
+            maxLines: slot.maxLines,
+            overflow: slot.overflow,
+            softWrap: slot.softWrap,
+            textAlign: slot.textAlign,
+            child: drawn,
+          );
   }
   return DefaultTextStyle.merge(
     style: style,

@@ -157,7 +157,11 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _SideList(),
+          // What is said at the foot stands in the middle of the page.
+          const RawToasterKeepClear(
+            edge: RawKeepClearEdge.start,
+            child: _SideList(),
+          ),
           Expanded(child: page),
         ],
       );
@@ -185,11 +189,14 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (!opened)
-            NeumorphicNavigationRail(
-              leading: _startNew,
-              items: items,
-              selectedIndex: open,
-              onDestinationSelected: (i) => go(places[i]),
+            RawToasterKeepClear(
+              edge: RawKeepClearEdge.start,
+              child: NeumorphicNavigationRail(
+                leading: _startNew,
+                items: items,
+                selectedIndex: open,
+                onDestinationSelected: (i) => go(places[i]),
+              ),
             ),
           Expanded(child: page),
         ],

@@ -1,0 +1,10 @@
+{
+  "widget": "WeAvatarGroup",
+  "parameters": {
+    "children": "The avatars, each `size` wide.",
+    "max": "The most that are shown; the rest are counted in one more. All when null.",
+    "size": "How wide each is.",
+    "overlap": "How much of each lies under the one before it. When null a seventh of `size`, and less for all of them where that would cover the initials of a `WeAvatar`.",
+    "semanticLabel": "Who they are, for a screen reader; each says its own when null."
+  }
+}

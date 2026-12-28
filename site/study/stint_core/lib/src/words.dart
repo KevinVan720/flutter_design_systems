@@ -607,6 +607,17 @@ class StintWords {
   String get density => _w('Density', 'الكثافة', '显示密度', 'Densidad');
   String get standard => _w('Standard', 'قياسية', '标准', 'Estándar');
   String get compact => _w('Compact', 'مدمجة', '紧凑', 'Compacta');
+
+  /// Larger words and stronger colours for whoever reads with difficulty, which
+  /// some looks offer.
+  String get careMode =>
+      _w('Care mode', 'وضع العناية', '关怀模式', 'Modo de cuidado');
+  String get careModeNote => _w(
+    'Larger words, stronger colours',
+    'كلمات أكبر وألوان أوضح',
+    '更大的文字，更清晰的色彩',
+    'Letras más grandes, colores más nítidos',
+  );
   String get about =>
       _w('About Stint', 'حول ستنت', '关于 Stint', 'Acerca de Stint');
   String get aboutDetail => _w(

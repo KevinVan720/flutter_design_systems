@@ -164,6 +164,7 @@ class _SegmentedState<T> extends State<PolariscopeSegmentedButton<T>> {
             height: h,
             child: Moulding(
               kind: PolariscopeSegmentedButton,
+              hoverLoads: false,
               mould: Mould(
                 ground: ground,
                 radius: radius,
@@ -402,6 +403,7 @@ class _TabBarState extends State<PolariscopeTabBar>
         height: heightOf(context, look, 44),
         child: Moulding(
           kind: PolariscopeTabBar,
+          hoverLoads: false,
           mould: Mould(ground: groundOf(context), radius: radius),
           focused: keyboard,
           child: RawTabBar(
@@ -606,6 +608,7 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
               height: h,
               child: Moulding(
                 kind: PolariscopeNavigationBar,
+                hoverLoads: false,
                 mould: Mould(ground: c.plate, radius: radius, plate: true),
                 focused: keyboard && _focused != null,
                 focusBox: _focused == null ? null : at(_focused!),
@@ -732,6 +735,7 @@ class PolariscopeChip extends StatelessWidget {
     this.onSelected,
     this.onDeleted,
     this.icon,
+    this.focusNode,
     this.style,
   });
 
@@ -749,6 +753,9 @@ class PolariscopeChip extends StatelessWidget {
 
   /// An icon before the words.
   final Widget? icon;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
 
   /// Its style over [PolariscopeThemeData.chipStyle]: `backgroundColor` (its
   /// ink when on), `foregroundColor`, `textStyle`, `borderRadius`, `padding`,
@@ -769,6 +776,7 @@ class PolariscopeChip extends StatelessWidget {
     final toggle = onSelected;
     final layers = [style, PolariscopeTheme.of(context).chipStyle];
     return RawButton(
+      focusNode: focusNode,
       onPressed: toggle == null ? null : () => toggle(!on),
       selected: on,
       semanticSelected: selected,

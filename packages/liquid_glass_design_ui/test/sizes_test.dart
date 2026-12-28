@@ -179,7 +179,7 @@ void main() {
         ),
       ),
       const Size(400, 109.8),
-      const Size(400, 80),
+      const Size(400, 86),
     ),
     'a chip': (
       GlassChip(label: const Text('Review'), selected: true, onSelected: no),

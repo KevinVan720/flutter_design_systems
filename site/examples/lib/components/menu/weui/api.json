@@ -1,0 +1,9 @@
+{
+  "widget": "WeMenu",
+  "parameters": {
+    "entries": "The rows, in order.",
+    "builder": "Draws what opens it.",
+    "semanticLabel": "What a screen reader calls the menu."
+  },
+  "keyboardNote": "Move through the items with the arrow keys, press Enter to choose one and Escape to close the menu."
+}

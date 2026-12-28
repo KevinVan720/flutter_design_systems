@@ -4,6 +4,7 @@ import 'package:stint_hologram/design/theme.dart';
 import 'package:stint_hologram/stint_hologram.dart';
 import 'package:stint_core/stint_core.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Hologram's own on the pages: a pane's outline is what is planned, and
@@ -27,6 +28,9 @@ void main() {
     );
     return (found.done as double, found.tone as HologramTone?);
   }
+
+  checkEnds(studio);
+  checkOneSize(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

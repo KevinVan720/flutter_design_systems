@@ -1,0 +1,44 @@
+import 'package:we_design_ui/we_design_ui.dart';
+
+class TrackParcel extends StatefulWidget {
+  const TrackParcel({super.key});
+
+  @override
+  State<TrackParcel> createState() => _TrackParcelState();
+}
+
+class _TrackParcelState extends State<TrackParcel> {
+  bool delivered = false;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          WeCard(
+            child: WeTimeline(
+              entries: [
+                const WeTimelineEntry(
+                  title: Text('Packed'),
+                  time: Text('10 am'),
+                ),
+                if (delivered)
+                  const WeTimelineEntry(
+                    title: Text('Delivered'),
+                    time: Text('2 pm'),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          WeButton(
+            onPressed: () => setState(() => delivered = !delivered),
+            child: Text(delivered ? 'Reset' : 'Record delivery'),
+          ),
+        ],
+      ),
+    ),
+  );
+}

@@ -4,6 +4,8 @@
 // file lacks. The checks take a tester, so their examples are functions the
 // checks' own tests run in their shapes.
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/action_sheet.dart';
@@ -13,10 +15,12 @@ import 'package:ui_core_test/guidelines.dart';
 import 'package:ui_core_test/hint.dart';
 import 'package:ui_core_test/key_signs.dart';
 import 'package:ui_core_test/large_parts.dart';
+import 'package:ui_core_test/named_date_ranges.dart';
 import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/status_bar.dart';
 import 'package:ui_core_test/swipe_back.dart';
+import 'package:ui_core_test/text_actions.dart';
 import 'package:ui_core_test/toast.dart';
 import 'package:ui_core_test/tooltip.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -640,6 +644,53 @@ void _avatarGroup() {
   );
 }
 
+/// A calendar that chooses a range.
+class PlannerRangeCalendar extends StatelessWidget {
+  /// A calendar with [value] chosen.
+  const PlannerRangeCalendar({
+    super.key,
+    required this.firstDate,
+    required this.lastDate,
+    required this.currentDate,
+    required this.value,
+    required this.onChanged,
+    required this.namedRanges,
+  });
+
+  /// The first and the last day on offer, and today.
+  final DateTime firstDate, lastDate, currentDate;
+
+  /// The range chosen.
+  final RawDateRange? value;
+
+  /// Told the range chosen.
+  final ValueChanged<RawDateRange> onChanged;
+
+  /// The ranges with a name.
+  final List<RawNamedDateRange> namedRanges;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
+void _namedDateRanges() {
+  testNamedDateRanges(
+    app: (child, direction) => PlannerApp(
+      home: child,
+      builder: (context, app) =>
+          Directionality(textDirection: direction, child: app!),
+    ),
+    calendar: (tested) => PlannerRangeCalendar(
+      firstDate: tested.firstDate,
+      lastDate: tested.lastDate,
+      currentDate: tested.currentDate,
+      value: tested.value,
+      onChanged: tested.onChanged,
+      namedRanges: tested.namedRanges,
+    ),
+  );
+}
+
 /// A full part of a line.
 class PlannerMeter extends StatelessWidget {
   /// A meter that is [value] full, from 0 to 1.
@@ -990,6 +1041,12 @@ void _keySigns() {
   );
 }
 
+/// [answerTextActions]'s example, a package's flutter_test_config.dart.
+Future<void> testExecutable(FutureOr<void> Function() testMain) async {
+  answerTextActions();
+  await testMain();
+}
+
 /// The guidelines library's example.
 Future<void> _guideline(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(checkableRoleGuideline));
@@ -1027,6 +1084,7 @@ void main() {
     expect(_smallParts, isNotNull);
     expect(_largeParts, isNotNull);
     expect(_avatarGroup, isNotNull);
+    expect(_namedDateRanges, isNotNull);
     expect(_statusBar, isNotNull);
     expect(_figures, isNotNull);
     expect(_pageKeyboard, isNotNull);
@@ -1038,6 +1096,7 @@ void main() {
     expect(_hint, isNotNull);
     expect(_tooltip, isNotNull);
     expect(_keySigns, isNotNull);
+    expect(testExecutable, isNotNull);
     expect(_testerChecks, isNotNull);
   });
 

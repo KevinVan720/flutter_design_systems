@@ -1631,10 +1631,10 @@ class _PartsLegend extends StatelessWidget {
         // Two to a line where a name and its amount have the room.
         final two = box.maxWidth >= MediaQuery.textScalerOf(context).scale(380);
         final width = two
-            ? (box.maxWidth - StudioSpacing.small) / 2
+            ? (box.maxWidth - StudioSpacing.large) / 2
             : box.maxWidth;
         return Wrap(
-          spacing: StudioSpacing.small,
+          spacing: StudioSpacing.large,
           children: [
             for (final (i, part) in all.indexed)
               SizedBox(width: width, child: _row(context, i, part)),
@@ -1654,67 +1654,86 @@ class _PartsLegend extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     return RawPartsMeterItem(
       index: i,
-      child: AnimatedStudioSurface(
-        motion: theme.motion.lamp,
-        decoration: c.recessDecoration.copyWith(
-          radius: theme.radiusSmall,
-          presence: picked ? 1 : 0,
-          focus: keyed ? c.focusRing : c.focusRing.withValues(alpha: 0),
-        ),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: math.max(32, RawTapTargets.of(context).sizeOn().height),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: StudioSpacing.small,
-              vertical: StudioSpacing.tight,
+      // Its lamp and its amount stand on the meter's own edges; the recess that
+      // opens under them reaches past.
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: -StudioSpacing.small,
+            right: -StudioSpacing.small,
+            top: 0,
+            bottom: 0,
+            child: AnimatedStudioSurface(
+              motion: theme.motion.lamp,
+              decoration: c.recessDecoration.copyWith(
+                radius: theme.radiusSmall,
+                presence: picked ? 1 : 0,
+                focus: keyed ? c.focusRing : c.focusRing.withValues(alpha: 0),
+              ),
+              child: const SizedBox.expand(),
             ),
-            child: Row(
-              spacing: StudioSpacing.small,
-              children: [
-                SizedBox(
-                  width: scaler.scale(16),
-                  height: scaler.scale(14),
-                  child: StudioSurface(
-                    decoration: c.readoutDecoration.copyWith(
-                      radius: theme.radiusCap,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(3),
-                      child: CustomPaint(
-                        painter: _LampRow(
-                          free
-                              ? Color.lerp(c.readout, c.readoutLit, 0.18)!
-                              : studioPartLight(c, part.color, i),
-                          form: free ? _Lamp.whole : _Lamp.of(i),
-                          glows: false,
+          ),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: math.max(
+                32,
+                RawTapTargets.of(context).sizeOn().height,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: StudioSpacing.tight,
+              ),
+              child: Row(
+                spacing: StudioSpacing.small,
+                children: [
+                  SizedBox(
+                    width: scaler.scale(16),
+                    height: scaler.scale(14),
+                    child: StudioSurface(
+                      decoration: c.readoutDecoration.copyWith(
+                        radius: theme.radiusCap,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(3),
+                        child: CustomPaint(
+                          painter: _LampRow(
+                            free
+                                ? Color.lerp(c.readout, c.readoutLit, 0.18)!
+                                : studioPartLight(c, part.color, i),
+                            form: free ? _Lamp.whole : _Lamp.of(i),
+                            glows: false,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                // The amount goes under its name where both have no room.
-                Expanded(
-                  child: Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    spacing: StudioSpacing.small,
-                    children: [
-                      Text(part.label, style: words.copyWith(color: c.legend)),
-                      Text(
-                        part.valueText,
-                        style: words.copyWith(
-                          color: picked ? c.legend : c.legendMuted,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                  // The amount goes under its name where both have no room.
+                  Expanded(
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: StudioSpacing.small,
+                      children: [
+                        Text(
+                          part.label,
+                          style: words.copyWith(color: c.legend),
                         ),
-                      ),
-                    ],
+                        Text(
+                          part.valueText,
+                          style: words.copyWith(
+                            color: picked ? c.legend : c.legendMuted,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

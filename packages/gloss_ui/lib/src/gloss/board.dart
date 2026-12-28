@@ -296,8 +296,9 @@ class _Heading extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: theme.controlHeight),
       child: Padding(
+        // Its name stands over the words of its tiles.
         padding: const EdgeInsetsDirectional.fromSTEB(
-          GlossSpacing.regular,
+          GlossBoard._side + GlossSpacing.medium,
           GlossSpacing.tight,
           GlossSpacing.small,
           GlossSpacing.tight,

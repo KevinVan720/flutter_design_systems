@@ -235,7 +235,18 @@ class _LedgerTextAreaState extends State<LedgerTextArea> {
   ) {
     final t = context.ledgerTheme;
     final enabled = widget.enabled;
-    final words = LedgerTextField.textStyleOf(t).line(_lineHeight);
+    final so = LedgerStyleOf(
+      [widget.style, t.components.textField],
+      {
+        if (!enabled) WidgetState.disabled,
+        if (errorText != null || RawInputDecorator.isErrorOf(context))
+          WidgetState.error,
+      },
+    );
+    final words = so.textStyleIn(
+      LedgerTextField.textStyleOf(t).line(_lineHeight),
+      so.foregroundColor ?? (enabled ? t.textPrimary : t.textTertiary),
+    );
     // A rule a line apart: the line as the text size sets it.
     final step =
         MediaQuery.textScalerOf(context).scale(words.fontSize!) * words.height!;
@@ -261,24 +272,11 @@ class _LedgerTextAreaState extends State<LedgerTextArea> {
               );
             },
           );
-    final so = LedgerStyleOf(
-      [widget.style, t.components.textField],
-      {
-        if (!enabled) WidgetState.disabled,
-        if (errorText != null || RawInputDecorator.isErrorOf(context))
-          WidgetState.error,
-      },
-    );
     return RawTextField(
       controller: _controller,
       focusNode: _focus,
       // What Material's field laid under the look's words, the words winning.
-      style: _materialBody.merge(
-        so.textStyleIn(
-          words,
-          so.foregroundColor ?? (enabled ? t.textPrimary : t.textTertiary),
-        ),
-      ),
+      style: _materialBody.merge(words),
       cursorColor: t.textPrimary,
       cursorWidth: 1.5,
       enabled: enabled,

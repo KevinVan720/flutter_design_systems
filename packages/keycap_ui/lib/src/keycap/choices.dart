@@ -1040,12 +1040,24 @@ class KeycapRowKey extends StatelessWidget {
                     const SizedBox(width: KeycapSpacing.small),
                   ],
                   Flexible(
-                    child: RawCapCenter(
-                      child: keycapText(
-                        segment.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: words,
+                    // As wide as the heavier legend of a key held down, so that
+                    // a press moves neither it nor the keys beside it.
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minWidth:
+                            _legendWidth(context, segment.label, words) ?? 0,
+                      ),
+                      child: Center(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: RawCapCenter(
+                          child: keycapText(
+                            segment.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: words,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -1091,6 +1103,33 @@ List<int> _balancedRows(List<double> need, double width, bool share) {
   return split(n);
 }
 
+// How wide the words of [legend] are as bold as on a key held down, or null for
+// a legend that is no [Text].
+double? _legendWidth(BuildContext context, Widget legend, TextStyle style) {
+  final bold = style.copyWith(fontWeight: FontWeight.w600);
+  final span = switch (legend) {
+    Text(:final String data, style: final own) => TextSpan(
+      text: data,
+      style: bold.merge(own),
+    ),
+    Text(:final InlineSpan textSpan) => TextSpan(
+      style: bold,
+      children: [textSpan],
+    ),
+    _ => null,
+  };
+  if (span == null) return null;
+  final words = TextPainter(
+    text: span,
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = words.width;
+  words.dispose();
+  return width;
+}
+
 double _rowKeyWidth(
   BuildContext context,
   KeycapThemeData theme,
@@ -1104,7 +1143,11 @@ double _rowKeyWidth(
       const EdgeInsets.symmetric(horizontal: KeycapSpacing.regular);
   // A legend that is not a [Text] is taken at a wide key's width (its words
   // unknown before it lays out): a row of them scrolls sooner than it must.
-  final legend = keycapTextOf(segment.label);
+  final legend = _legendWidth(
+    context,
+    segment.label,
+    theme.textTheme.label.merge(layered.textStyle),
+  );
   final glyph = segment.icon != null
       ? (layered.iconSize ?? 18) + KeycapSpacing.small
       : 0.0;
@@ -1112,21 +1155,8 @@ double _rowKeyWidth(
   if (fixed != null && fixed.isFinite) return fixed;
   final most = layered.maximumSize?.width ?? double.infinity;
   if (legend == null) return math.min(96 + pad.horizontal + glyph, most);
-  final words = TextPainter(
-    text: TextSpan(
-      text: legend,
-      style: theme.textTheme.label
-          .merge(layered.textStyle)
-          .copyWith(fontWeight: FontWeight.w600),
-    ),
-    textDirection: direction,
-    textScaler: MediaQuery.textScalerOf(context),
-    maxLines: 1,
-  )..layout();
-  final width = words.width.ceilToDouble();
-  words.dispose();
   return math.min(
-    width +
+    legend.ceilToDouble() +
         pad.horizontal +
         2 * theme.profile.walls(math.max(theme.controlHeight, 50)).side +
         glyph,

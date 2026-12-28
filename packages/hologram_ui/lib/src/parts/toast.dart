@@ -57,6 +57,10 @@ class _Toast extends StatelessWidget {
       [style, theme.toastStyle],
       {if (details.focused) WidgetState.focused},
     );
+    final said =
+        (title == null ? theme.textTheme.body : theme.textTheme.secondary)
+            .copyWith(color: title == null ? c.ink : c.inkMuted)
+            .merge(look.textStyle);
     final glyph = switch (tone) {
       HologramTone.success => RawGlyph.success,
       HologramTone.warning => RawGlyph.warning,
@@ -95,14 +99,7 @@ class _Toast extends StatelessWidget {
                         child: title,
                       ),
                     DefaultTextStyle(
-                      style:
-                          (title == null
-                                  ? theme.textTheme.body
-                                  : theme.textTheme.secondary)
-                              .copyWith(
-                                color: title == null ? c.ink : c.inkMuted,
-                              )
-                              .merge(look.textStyle),
+                      style: said,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       child: t.messageWidget ?? Text(t.message),
@@ -112,7 +109,16 @@ class _Toast extends StatelessWidget {
               ),
               if (action != null && run != null) ...[
                 const SizedBox(width: 8),
-                HologramButton.text(onPressed: run, child: action),
+                // On one line with the words, and as large as they are.
+                HologramButton.text(
+                  style: RawStyle(
+                    textStyle: WidgetStatePropertyAll(
+                      TextStyle(fontSize: said.fontSize, height: said.height),
+                    ),
+                  ),
+                  onPressed: run,
+                  child: action,
+                ),
               ],
               HologramIconButton(
                 icon: HologramTheme.glyph(context, RawGlyph.close),

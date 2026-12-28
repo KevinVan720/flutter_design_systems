@@ -222,6 +222,7 @@ class TermChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onSelected,
+    this.focusNode,
     this.style,
   });
 
@@ -243,6 +244,9 @@ class TermChip extends StatelessWidget {
   /// Called with the new choice; null disables it.
   final ValueChanged<bool>? onSelected;
 
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
+
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
@@ -251,6 +255,7 @@ class TermChip extends StatelessWidget {
     return TermTapTarget(
       size: RawStyleOf([style, theme.components.chip], const {}).tapTargetSize,
       child: RawButton(
+        focusNode: focusNode,
         onPressed: enabled ? () => onSelected!(!selected) : null,
         selected: selected,
         // One of many: a toggle button, selected or not, as
@@ -376,6 +381,13 @@ class TermChip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'));
   }

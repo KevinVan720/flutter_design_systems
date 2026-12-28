@@ -1392,7 +1392,7 @@ class _GlassMeterState extends State<GlassMeter>
 /// ```dart
 /// GlassStepProgress(
 ///   steps: const ['Cart', 'Address', 'Payment', 'Done'],
-///   current: 2,
+///   index: index,
 ///   onStepPressed: (step) => setState(() => index = step),
 /// )
 /// ```

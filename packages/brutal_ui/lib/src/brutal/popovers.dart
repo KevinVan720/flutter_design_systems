@@ -78,6 +78,7 @@ class BrutalPopover extends StatelessWidget {
     required this.content,
     this.width = 320,
     this.semanticLabel,
+    this.alignEnd = false,
     this.style,
   });
 
@@ -94,6 +95,10 @@ class BrutalPopover extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  /// Whether its end lines up with the button's end (a button at a page's end)
+  /// instead of its start with the start.
+  final bool alignEnd;
+
   /// Its box's style, over [BrutalThemeData.popoverStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
@@ -109,7 +114,8 @@ class BrutalPopover extends StatelessWidget {
       stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
     ),
     semanticLabel: semanticLabel,
-    placement: const RawPopoverPlacement(
+    placement: RawPopoverPlacement(
+      align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
       gap: BrutalSpacing.small,
       margin: BrutalSpacing.small,
       matchAnchorWidth: false,

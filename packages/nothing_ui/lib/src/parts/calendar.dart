@@ -11,6 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'well.dart';
+import 'named_ranges.dart';
 
 /// The days from [start] to [end], both of them in it.
 ///
@@ -68,6 +69,7 @@ class NothingCalendar extends StatefulWidget {
     this.style,
   }) : selectedRange = null,
        onRangeChanged = null,
+       namedRanges = const [],
        months = 1,
        _range = false;
 
@@ -82,6 +84,7 @@ class NothingCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.months = 1,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   }) : selectedDate = null,
@@ -116,6 +119,11 @@ class NothingCalendar extends StatefulWidget {
   /// How many months stand side by side.
   final int months;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Whether a day takes the focus when it opens.
   final bool autofocus;
 
@@ -147,6 +155,11 @@ class NothingCalendar extends StatefulWidget {
         ),
       )
       ..add(IntProperty('months', months, defaultValue: 1))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(
         DiagnosticsProperty<NothingStyle>('style', style, defaultValue: null),
       );
@@ -212,13 +225,25 @@ class _NothingCalendarState extends State<NothingCalendar> {
   }
 
   @override
-  Widget build(BuildContext context) => NothingMonths(
-    controller: _controller,
-    months: widget.months,
-    autofocus: widget.autofocus,
-    onChanged: _changed,
-    style: widget.style,
-  );
+  Widget build(BuildContext context) {
+    final calendar = NothingMonths(
+      controller: _controller,
+      months: widget.months,
+      autofocus: widget.autofocus,
+      onChanged: _changed,
+      style: widget.style,
+    );
+    return widget.namedRanges.isEmpty
+        ? calendar
+        : NothingNamedRanges(
+            controller: _controller,
+            ranges: widget.namedRanges,
+            months: widget.months,
+            width: NothingMonths.widthOf(context, months: widget.months),
+            onChanged: (range) => _changed(range.end!),
+            calendar: calendar,
+          );
+  }
 }
 
 /// Round months that take all the width they are given, their days spread over
@@ -268,6 +293,14 @@ class NothingMonths extends StatelessWidget {
 
   static const double _gap = 24;
 
+  /// How wide [months] of them are at their widest: on a phone as wide as the
+  /// page.
+  static double widthOf(BuildContext context, {int months = 1}) {
+    final window = MediaQuery.sizeOf(context).width;
+    if (window < 480) return window;
+    return months * dayOf(context) * 7 + (months - 1) * _gap;
+  }
+
   /// How wide a day is here.
   static double dayOf(BuildContext context, {bool dense = false}) {
     // Seven days have to fit a phone, so past 130 % the figures stay as they
@@ -302,11 +335,12 @@ class NothingMonths extends StatelessWidget {
     final text = part.type;
     final words = RawWidgetsLocalizations.of(context);
     final day = dayOf(context, dense: dense);
+    final widest = dense
+        ? months * day * 7 + (months - 1) * _gap
+        : widthOf(context, months: months);
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: NothingSpread.of(context)
-            ? double.infinity
-            : months * day * 7 + (months - 1) * _gap,
+        maxWidth: NothingSpread.of(context) ? double.infinity : widest,
       ),
       child: RawCalendarDatePicker(
         controller: controller,
@@ -342,11 +376,18 @@ class NothingMonths extends StatelessWidget {
                         onPressed: header.previous,
                       ),
                     const Spacer(),
-                    if (place >= months - 1)
-                      NothingFieldButton(
-                        icon: const NothingIcon(NothingIcons.chevronEnd),
-                        semanticLabel: words.nextMonthTooltip,
-                        onPressed: header.next,
+                    // A middle one keeps the room of one, so that the weeks stand level.
+                    if (place > 0 || months == 1)
+                      Visibility(
+                        visible: place == months - 1,
+                        maintainState: true,
+                        maintainAnimation: true,
+                        maintainSize: true,
+                        child: NothingFieldButton(
+                          icon: const NothingIcon(NothingIcons.chevronEnd),
+                          semanticLabel: words.nextMonthTooltip,
+                          onPressed: header.next,
+                        ),
                       ),
                   ],
                 ),

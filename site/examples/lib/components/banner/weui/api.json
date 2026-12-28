@@ -1,0 +1,12 @@
+{
+  "widget": "WeBanner",
+  "parameters": {
+    "message": "What it says.",
+    "title": "Its heading.",
+    "tone": "What it says about its words: its icon and the icon's colour.",
+    "icon": "An icon in place of the tone's.",
+    "actions": "Buttons under the words.",
+    "onDismiss": "Closes it: a button at its end when given.",
+    "strong": "Whether the tone fills the whole banner, with white words: for what stops the reader."
+  }
+}

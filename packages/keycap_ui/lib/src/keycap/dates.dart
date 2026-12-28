@@ -15,6 +15,7 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'cap.dart';
 import 'parts/backlight.dart';
+import 'parts/named_ranges.dart';
 import 'choices.dart';
 import 'parts/small_key.dart';
 import 'overlays.dart' show KeycapSheet, showKeycapSheet;
@@ -22,6 +23,8 @@ import 'select.dart';
 import 'sliders.dart';
 import 'fields.dart' show KeycapField;
 import 'theme.dart';
+
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 // The ui_core types these parts' APIs take, through the look's barrel.
 export 'package:ui_core/ui_core.dart'
@@ -93,18 +96,34 @@ double _dayHeightOf(BuildContext context) {
 
 /// A month's header: its name, and small keys to the month before and
 /// after.
-Widget _header(BuildContext context, RawCalendarHeaderDetails header) {
+Widget _header(
+  BuildContext context,
+  RawCalendarHeaderDetails header, {
+  required int place,
+  required int months,
+}) {
   final theme = KeycapTheme.of(context);
   return Padding(
     padding: const EdgeInsets.only(bottom: KeycapSpacing.small),
     child: Row(
       children: [
-        KeycapSmallKey(
-          icon: keycapGlyph(context, RawGlyph.chevronStart),
-          semanticLabel: RawWidgetsLocalizations.of(context)
-              .previousMonthTooltip,
-          onPressed: header.previous,
-          side: 36,
+        // Months side by side share a pair of keys: back over the first, on
+        // over the last. The others keep the room, so that each name is in
+        // the middle, and it alone is the line that a list beside it stands on.
+        IgnoreBaseline(
+          child: Visibility(
+            visible: place == 0,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainSize: true,
+            child: KeycapSmallKey(
+              icon: keycapGlyph(context, RawGlyph.chevronStart),
+              semanticLabel: RawWidgetsLocalizations.of(context)
+                  .previousMonthTooltip,
+              onPressed: header.previous,
+              side: 36,
+            ),
+          ),
         ),
         Expanded(
           child: Text(
@@ -113,11 +132,20 @@ Widget _header(BuildContext context, RawCalendarHeaderDetails header) {
             style: theme.textTheme.label.copyWith(color: theme.colors.text),
           ),
         ),
-        KeycapSmallKey(
-          icon: keycapGlyph(context, RawGlyph.chevronEnd),
-          semanticLabel: RawWidgetsLocalizations.of(context).nextMonthTooltip,
-          onPressed: header.next,
-          side: 36,
+        IgnoreBaseline(
+          child: Visibility(
+            visible: place == months - 1,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainSize: true,
+            child: KeycapSmallKey(
+              icon: keycapGlyph(context, RawGlyph.chevronEnd),
+              semanticLabel: RawWidgetsLocalizations.of(context)
+                  .nextMonthTooltip,
+              onPressed: header.next,
+              side: 36,
+            ),
+          ),
         ),
       ],
     ),
@@ -166,6 +194,8 @@ Widget _day(
   // key), the range band's ends rounded to match it.
   final outline = keycapStyledOutline(theme, layered, RawCorner.extraSmall);
   final direction = Directionality.of(context);
+  final rtl = direction == TextDirection.rtl;
+  final endCap = day.isRangeEnd || previewEnd;
   final radius = outline == null
       ? theme.radius(RawCorner.extraSmall)
       : keycapRadii(outline, direction).topLeft.x;
@@ -279,17 +309,12 @@ Widget _day(
             Positioned.fill(
               top: 1,
               bottom: 1,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
+              child: CustomPaint(
+                painter: _WellPainter(
                   color: day.inRange ? c.well : c.well.withValues(alpha: 0.6),
-                  borderRadius: BorderRadiusDirectional.horizontal(
-                    start: day.isRangeStart
-                        ? Radius.circular(radius)
-                        : Radius.zero,
-                    end: day.isRangeEnd || previewEnd
-                        ? Radius.circular(radius)
-                        : Radius.zero,
-                  ).resolve(Directionality.of(context)),
+                  radius: radius,
+                  left: rtl ? endCap : day.isRangeStart,
+                  right: rtl ? day.isRangeStart : endCap,
                 ),
               ),
             ),
@@ -298,6 +323,46 @@ Widget _day(
       ),
     ),
   );
+}
+
+// A day's length of a range's well, round where the range ends. Its open sides
+// are cut on whole pixels, so that a week's well is one piece.
+class _WellPainter extends CustomPainter {
+  const _WellPainter({
+    required this.color,
+    required this.radius,
+    required this.left,
+    required this.right,
+  });
+
+  final Color color;
+  final double radius;
+
+  // Whether the range ends on that side.
+  final bool left, right;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas
+      ..clipRect(Offset.zero & size, doAntiAlias: false)
+      ..drawRRect(
+        RRect.fromLTRBR(
+          left ? 0 : -radius,
+          0,
+          size.width + (right ? 0 : radius),
+          size.height,
+          Radius.circular(radius),
+        ),
+        Paint()..color = color,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_WellPainter old) =>
+      old.color != color ||
+      old.radius != radius ||
+      old.left != left ||
+      old.right != right;
 }
 
 /// A month of days printed on the case, with keys to the months either side:
@@ -315,6 +380,7 @@ class KeycapCalendar extends StatelessWidget {
     required this.controller,
     this.onChanged,
     this.months = 1,
+    this.namedRanges = const [],
     this.focusNode,
     this.autofocus = false,
     this.style,
@@ -334,6 +400,11 @@ class KeycapCalendar extends StatelessWidget {
   /// How many months show side by side.
   final int months;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default. They need a [controller] that chooses a range.
+  final List<RawNamedDateRange> namedRanges;
+
   /// The grid's focus node.
   final FocusNode? focusNode;
 
@@ -348,7 +419,26 @@ class KeycapCalendar extends StatelessWidget {
   final KeycapStyle? style;
 
   @override
-  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+  Widget build(BuildContext context) => namedRanges.isEmpty
+      ? _months(context)
+      : KeycapNamedRanges(
+          controller: controller,
+          ranges: namedRanges,
+          months: months,
+          width:
+              months * 7 * _dayExtent(context) +
+              (months - 1) * KeycapSpacing.large,
+          onChanged: (range) => onChanged?.call(range.end!),
+          calendar: _months(context),
+        );
+
+  // The place of [month] among those that show.
+  int _placeOf(DateTime month) {
+    final first = controller.month;
+    return (month.year - first.year) * 12 + month.month - first.month;
+  }
+
+  Widget _months(BuildContext context) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: maxTextScale ?? double.infinity,
     child: Builder(
       builder: (context) => RawCalendarDatePicker(
@@ -358,7 +448,12 @@ class KeycapCalendar extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         minDayWidth: _dayExtent(context),
-        headerBuilder: _header,
+        headerBuilder: (context, header) => _header(
+          context,
+          header,
+          place: _placeOf(header.month),
+          months: months,
+        ),
         weekdayBuilder: _weekday,
         dayBuilder: (context, day, states) => _day(context, day, states, style),
         monthsBuilder: (context, grids) => Row(
@@ -377,7 +472,13 @@ class KeycapCalendar extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(IntProperty('months', months, defaultValue: 1));
+    properties
+      ..add(IntProperty('months', months, defaultValue: 1))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      );
   }
 }
 
@@ -583,8 +684,16 @@ class _PickerKeyState extends State<_PickerKey> {
                             KeycapSpacing.medium +
                             theme.density.paddingDelta / 2,
                         end: KeycapSpacing.medium,
-                        top: KeycapSpacing.tight,
-                        bottom: KeycapSpacing.tight,
+                        // Less in a close density, or the words would make the
+                        // key higher than a field beside it.
+                        top: math.max(
+                          0,
+                          KeycapSpacing.tight + theme.density.heightDelta / 4,
+                        ),
+                        bottom: math.max(
+                          0,
+                          KeycapSpacing.tight + theme.density.heightDelta / 4,
+                        ),
                       ),
                   child: Row(
                     children: [
@@ -657,7 +766,13 @@ class _PickerKeyState extends State<_PickerKey> {
 }
 
 class _CalendarPanel extends StatefulWidget {
-  const _CalendarPanel({required this.make, required this.onChanged});
+  const _CalendarPanel({
+    required this.make,
+    this.namedRanges = const [],
+    required this.onChanged,
+  });
+
+  final List<RawNamedDateRange> namedRanges;
 
   final RawCalendarController Function() make;
   final void Function(RawCalendarController controller) onChanged;
@@ -679,6 +794,7 @@ class _CalendarPanelState extends State<_CalendarPanel> {
   Widget build(BuildContext context) {
     final calendar = KeycapCalendar(
       controller: _controller,
+      namedRanges: widget.namedRanges,
       autofocus: true,
       onChanged: (_) => widget.onChanged(_controller),
     );
@@ -686,7 +802,12 @@ class _CalendarPanelState extends State<_CalendarPanel> {
     // the sheet's width.
     return MediaQuery.widthOf(context) < 600
         ? calendar
-        : SizedBox(width: 7 * _dayExtent(context), child: calendar);
+        : SizedBox(
+            width:
+                7 * _dayExtent(context) +
+                (widget.namedRanges.isEmpty ? 0 : KeycapNamedRanges.room),
+            child: calendar,
+          );
   }
 }
 
@@ -1435,6 +1556,7 @@ class KeycapDateRangePicker extends StatelessWidget {
     this.errorText,
     this.semanticLabel,
     this.currentDate,
+    this.namedRanges = const [],
     this.style,
   });
 
@@ -1477,6 +1599,11 @@ class KeycapDateRangePicker extends StatelessWidget {
 
   /// Today; the clock's when null.
   final DateTime? currentDate;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// Overrides for the key, over [KeycapThemeData.selectStyle].
   ///
@@ -1536,6 +1663,7 @@ class KeycapDateRangePicker extends StatelessWidget {
               ),
         style: style,
         panel: (context, close) => _CalendarPanel(
+          namedRanges: namedRanges,
           make: () => RawCalendarController(
             firstDate: firstDate,
             lastDate: lastDate,
@@ -1557,7 +1685,13 @@ class KeycapDateRangePicker extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('labelText', labelText, defaultValue: null));
+    properties
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      );
   }
 }
 

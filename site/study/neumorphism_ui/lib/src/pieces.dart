@@ -30,7 +30,7 @@ class _Shaped extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (relief) {
-    _Relief.level => Padding(padding: padding, child: child),
+    _Relief.level => StintRoom(padding: padding, child: child),
     _Relief.out => NeumorphicSurface(
       cast: high ? NeumorphicSurfaceLevel.casting : NeumorphicSurfaceLevel.slab,
       radius: radius,
@@ -39,15 +39,15 @@ class _Shaped extends StatelessWidget {
       style: low && !high
           ? const NeumorphicReliefStyle(distance: .55, blur: .8).asStyle()
           : null,
-      padding: padding,
-      child: child,
+      padding: EdgeInsets.zero,
+      child: StintRoom(padding: padding, child: child),
     ),
     _Relief.hollow => NeumorphicSurface(
       cast: NeumorphicSurfaceLevel.well,
       radius: radius,
       states: states,
-      padding: padding,
-      child: child,
+      padding: EdgeInsets.zero,
+      child: StintRoom(padding: padding, child: child),
     ),
   };
 }
@@ -203,8 +203,14 @@ class _Line extends StatelessWidget {
     );
   }
 
-  Widget _whole(Widget row) =>
-      act == null ? row : StintRow(row: row, control: act);
+  Widget _whole(Widget row) => act == null
+      ? row
+      : StintRow(
+          row: row,
+          control: act,
+          // A row's dots end where the words over the list do.
+          past: act is Row ? _Key.inset : 0,
+        );
 }
 
 /// The board as one relief: what is to do lies level, what is in work stands

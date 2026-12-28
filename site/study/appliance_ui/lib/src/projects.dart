@@ -1,452 +1,318 @@
 part of '../stint_appliance.dart';
 
-extension _Projects on _WorkspaceState {
-  /// Projects: the projects by client and, side by side on a wide window,
-  /// the one open; or the team.
-  Widget projectsPlace() => NavigatorPopHandler<void>(
-    onPopWithResult: (_) => projectNavigator.currentState?.maybePop(),
-    child: Semantics(
-      explicitChildNodes: true,
-      child: Navigator(
-        key: projectNavigator,
-        onGenerateRoute: (_) => PageRouteBuilder<void>(
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-          pageBuilder: (ctx, _, _) => ListenableBuilder(
-            listenable: c,
-            builder: (ctx, _) => LayoutBuilder(
-              builder: (_, panes) {
-                if (c.projectView == ProjectView.team) {
-                  return _teamPage(panes.maxWidth);
-                }
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
-                return RawListDetail<String>(
-                  sideBySide: sideBySide,
-                  selectedItem: c.openedProject,
-                  onSelectedItemChanged: (id) {
-                    if (id == null) c.openProject(null);
-                  },
-                  listWidth: 400,
-                  listBuilder: (_) => _listPane(
-                    sideBySide,
-                    sideBySide
-                        ? StintPane.list(child: _projectList(tree: true))
-                        : _projectList(tree: false),
-                  ),
-                  detailRouteBuilder: (builder) =>
-                      AppliancePageRoute<void>(builder: builder),
-                  detailBuilder: (_, id) => sideBySide
-                      ? StintPane.detail(child: _projectPage(id, pushed: false))
-                      : _projectPage(id, pushed: true),
-                  emptyDetailBuilder: (_) => _Page(
-                    topBar: ApplianceAppBar(title: Text(w.projectDetail)),
-                    scroll: false,
-                    body: _centred(
-                      Visibility(
-                        visible: c.state == DataState.ready,
-                        child: ApplianceEmptyState(
-                          title: Text(w.chooseProject),
-                          message: Text(w.chooseProjectHelp),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
+extension _ProjectPages on _WorkspaceState {
+  /// The studio's projects, each a dial with its hours on the scale of its
+  /// budget, or the team.
+  Widget overview() => _Page(
+    title: w.projects,
+    acts: [
+      if (context.isPhone)
+        kit.signButton(context, StudioSign.add, w.newProject, newProject)
+      else
+        kit.button(
+          context,
+          w.newProject,
+          newProject,
+          sign: kit.sign(StudioSign.add),
         ),
-      ),
+      ?searchAct,
+    ],
+    views: _ViewTabs(
+      key: projectTabs,
+      label: w.projects,
+      open: c.projectView.index,
+      onChanged: (i) => c.showProjects(ProjectView.values[i]),
+      names: [w.projects, w.team],
+    ),
+    body: WhenReady(
+      this,
+      builder: (_) =>
+          c.projectView == ProjectView.team ? const TeamList() : const _Dials(),
     ),
   );
+}
 
-  /// The place's two views, under its bar.
-  Widget get _projectTabs => ApplianceTabBar<ProjectView>(
-    key: projectTabs,
-    semanticLabel: w.projects,
-    value: c.projectView,
-    onChanged: c.showProjects,
-    tabs: [
-      ApplianceSegment(value: ProjectView.projects, label: Text(w.projects)),
-      ApplianceSegment(value: ProjectView.team, label: Text(w.team)),
-    ],
-  );
+class _Dials extends StatelessWidget {
+  const _Dials();
 
-  /// The place's bar.
-  Widget get _projectsBar =>
-      ApplianceAppBar(title: Text(w.projects), actions: [command]);
-
-  /// The list pane, as the task list's stands.
-  Widget _listPane(bool sideBySide, Widget child) => child;
-
-  /// The commands key, as a page's bar has it.
-  Widget get command => commandKey;
-
-  /// The projects under their clients: a tree on a wide window, a group of
-  /// rows for each client on a phone.
-  Widget _projectList({required bool tree}) => _Page(
-    topBar: _projectsBar,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: ApplianceSpacing.regular,
-      children: [
-        _projectTabs,
-        dataBody(
-          () => tree
-              ? ApplianceTree<String>(
-                  controller: projectTree.controller,
-                  labelOf: projectTree.labelOf,
-                  onActivate: projectTree.activate,
-                  semanticLabel: w.projectsByClient,
-                )
-              : Column(
+  @override
+  Widget build(BuildContext context) {
+    final kit = context.kit, c = context.crew.c, w = c.words;
+    final plans = [
+      for (final project in c.everyProject) ?c.data.plans[project.id],
+    ];
+    if (plans.isEmpty) {
+      return kit.empty(
+        context,
+        title: w.nothingHere,
+        act: w.newProject,
+        sign: StudioSign.project,
+        onAct: context.host.newProject,
+      );
+    }
+    final running = plans.where((plan) => !plan.delivered).toList();
+    final delivered = plans.where((plan) => plan.delivered).toList();
+    return LayoutBuilder(
+      builder: (context, box) {
+        final room = box.maxWidth / MediaQuery.textScalerOf(context).scale(1);
+        // Three in a row, or one under the other: two would leave a hole.
+        final across = room >= 880 ? 3 : 1;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: ApplianceSpacing.large,
+          children: [
+            // Every dial as high as the highest beside it.
+            for (var i = 0; i < running.length; i += across)
+              IntrinsicHeight(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: ApplianceSpacing.large,
+                  spacing: ApplianceSpacing.regular,
                   children: [
-                    for (final client in c.clientsWithWork)
-                      _clientGroup(client.id, [
-                        for (final plan in c.projectsFor(client.id))
-                          ApplianceListTile(
-                            title: Text(
-                              c.projectName(plan.project),
-                              maxLines: 2,
-                            ),
-                            subtitle: Text(_projectLine(plan)),
-                            // In large text the row is its words'; the project's page
-                            // shows its people.
-                            trailing: largeText(context)
-                                ? null
-                                : _people(plan, most: 3),
-                            onTap: () => c.openProject(plan.project),
-                          ),
-                      ]),
+                    for (var j = i; j < i + across; j++)
+                      Expanded(
+                        child: j < running.length
+                            ? _ProjectDial(running[j], flat: across == 1)
+                            : const SizedBox.shrink(),
+                      ),
                   ],
                 ),
-        ),
-      ],
-    ),
-  );
+              ),
+            if (delivered.isNotEmpty)
+              kit.list(
+                context,
+                title: w.stageName(ProjectStage.delivered),
+                rows: [for (final plan in delivered) ProjectRow(plan)],
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
 
-  /// A client's projects under its name.
-  Widget _clientGroup(String client, List<Widget> rows) =>
-      ApplianceListGroup(header: Text(c.clientName(client)), children: rows);
+/// A project on a plate of its own: the dial with the hours it has used of its
+/// budget, who is on it and when it is due.
+class _ProjectDial extends StatelessWidget {
+  const _ProjectDial(this.plan, {required this.flat});
 
-  /// The line under a project's name: its stage and its hours of the budget.
-  String _projectLine(ProjectPlan plan) => w.metaLine([
-    w.stageName(plan.stage),
-    w.usedOfBudget(c.minutesOn(plan.project), plan.budget),
-  ]);
+  final ProjectPlan plan;
 
-  /// The people on [plan], their avatars overlapping, the lead first.
-  Widget _people(ProjectPlan plan, {int most = 4}) => Semantics(
-    label: w.peopleOn(c.peopleOn(plan.project)),
-    child: ExcludeSemantics(
-      child: ApplianceAvatarGroup(
-        max: most,
-        names: [for (final person in plan.members) c.personName(person)],
-      ),
-    ),
-  );
+  /// Whether the dial stands beside the words, over the width of a phone.
+  final bool flat;
 
-  /// [child], with [person]'s facts in a card as a pointer rests on it.
-  Widget _personCard(String person, Widget child) => KeyedSubtree(
-    key: ValueKey('person-$person'),
-    child: ApplianceHoverCard(card: (_) => _personFacts(person), child: child),
-  );
-
-  /// Who [person] is, what they are on now and their week so far.
-  Widget _personFacts(String person) {
-    final theme = ApplianceTheme.of(context);
-    final type = theme.textTheme, colors = theme.colors;
-    final task = c.currentTask(person);
-    return Column(
+  @override
+  Widget build(BuildContext context) {
+    final kit = context.kit, crew = context.crew, c = crew.c, w = c.words;
+    final t = context.applianceTheme, text = kit.text(context);
+    final id = plan.project, used = c.minutesOn(id), unread = crew.needsIn(id);
+    final over = used > plan.budget;
+    final wide = !context.isPhone && !largeText(context);
+    final dial = applianceGlass(
+      t,
+      padding: const EdgeInsets.all(12),
+      child: Center(child: _Dial(used, plan.budget, width: flat ? 104 : 196)),
+    );
+    final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      spacing: ApplianceSpacing.tight,
+      spacing: 2,
       children: [
-        Text(c.personName(person), style: type.body),
-        Text(
-          c.roleOf(person),
-          style: type.secondary.copyWith(color: colors.textMuted),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: Text(c.projectName(id), style: text.name)),
+            if (unread > 0) kit.badge(unread, w.waitingForYou(unread)),
+          ],
         ),
         Text(
-          task == null ? w.noTimerRunning : w.nowOn(w.text(task.title)),
-          style: type.body,
+          [c.clientName(plan.client), w.stageName(plan.stage)].join(w.dot),
+          style: text.quiet,
         ),
         Text(
-          w.weekHours(c.weekMinutesOf(person)),
-          style: type.secondary.copyWith(color: colors.textMuted),
+          w.usedOfBudget(used, plan.budget),
+          style: text.quiet.copyWith(
+            color: over ? t.colors.danger : t.colors.text,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
         ),
       ],
     );
-  }
-
-  /// A section's name on a project's page.
-  Widget _heading(String text) => Semantics(
-    header: true,
-    child: Text(text, style: ApplianceTheme.of(context).textTheme.heading),
-  );
-
-  /// A project's page: its client and stage, its budget against the hours
-  /// used, its dates, its hours week by week, its people and its tasks.
-  /// [pushed]: a page over the list, with a key back to it.
-  Widget _projectPage(String id, {required bool pushed}) => ListenableBuilder(
-    listenable: budget,
-    builder: (ctx, _) {
-      if (c.data.plans[id] == null) return const SizedBox.shrink();
-      final plan = c.planOf(id), used = c.minutesOn(id);
-      final theme = ApplianceTheme.of(ctx);
-      final type = theme.textTheme, colors = theme.colors;
-      final next = plan.stage.next;
-      final chart = c.chartOf(id);
-      final wide = MediaQuery.sizeOf(ctx).width >= 600;
-      final budgetField = ApplianceInputGroup(
-        controller: budget.showing(id),
-        labelText: w.budget,
-        suffix: w.hoursUnit,
-        keyboardType: TextInputType.number,
-        errorText: budget.error,
-        onChanged: budget.changed,
-      );
-      // The dial at the column's start, its name and figure beside it, as a
-      // field's label and value read.
-      final meter = Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: ApplianceMeter(
-          direction: Axis.horizontal,
-          label: Text(
-            w.hoursUsed,
-            style: type.secondary.copyWith(
-              fontWeight: FontWeight.w500,
-              letterSpacing: type.secondary.letterSpacing ?? 0,
-              color: colors.text,
+    final foot = Row(
+      children: [
+        Expanded(
+          child: ExcludeSemantics(
+            child: Wrap(
+              spacing: 4,
+              runSpacing: 4,
+              children: [
+                for (final who in ['maya', ...crew.roomOf(id).members])
+                  _Face(who, size: 26),
+              ],
             ),
           ),
-          // The needle stops at the end of its scale past the budget; the
-          // figure says by how much.
-          value: (used / plan.budget).clamp(0, 1).toDouble(),
-          valueText: w.usedOfBudget(used, plan.budget),
         ),
-      );
-      final dates = ApplianceDateRangePicker(
-        labelText: w.dates,
-        value: RawDateRange(plan.start, plan.end),
-        firstDate: DateTime(2026),
-        lastDate: DateTime(2027, 12, 31),
-        currentDate: studyToday,
-        // A range half chosen waits for its end.
-        onChanged: (range) {
-          if (range.end case final end?) c.setDates(id, range.start, end);
-        },
-      );
-      return StintBack(
-        onBack: () => c.openProject(null),
-        child: _Page(
-          topBar: ApplianceAppBar(
-            title: Text(c.projectName(id)),
-            onBack: pushed ? () => c.openProject(null) : null,
-            actions: [if (pushed) command],
-          ),
-          maxWidth: 720,
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: ApplianceSpacing.large,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: ApplianceSpacing.regular,
-                children: [
-                  Row(
-                    spacing: ApplianceSpacing.regular,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          c.clientName(plan.client),
-                          style: type.legend.copyWith(color: colors.textMuted),
-                        ),
-                      ),
-                      _people(plan),
-                    ],
-                  ),
-                  ApplianceStepProgress(
-                    steps: [
-                      for (final stage in ProjectStage.values)
-                        Text(w.stageName(stage)),
-                    ],
-                    current: plan.stage.index,
-                  ),
-                  if (next != null)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: ApplianceButton(
-                        icon: const Icon(LucideIcons.arrowRightDir),
-                        onPressed: () => c.advanceStage(id),
-                        child: Text(w.moveTo(next)),
-                      ),
-                    ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: ApplianceSpacing.regular,
-                children: [
-                  _heading(w.brief),
-                  Text(c.briefOf(id), style: type.body),
-                ],
-              ),
-              if (wide)
-                // Budget and Dates side by side, level, and the hours used under
-                // them across the whole width: nothing stands alone in a half.
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: ApplianceSpacing.regular,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: ApplianceSpacing.large,
+        Text('${w.due} ${w.shortDate(plan.end)}', style: text.small),
+      ],
+    );
+    return MergeSemantics(
+      child: RawButton(
+        role: RawButtonRole.link,
+        onPressed: () => context.host.openRoom(id),
+        builder: (context, states, _) => AppliancePanel(
+          padding: const EdgeInsets.all(6),
+          child: AnimatedApplianceSurface(
+            decoration: _slot(t, states, radius: t.radiusPanel - 6),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: flat
+                  ? Row(
+                      spacing: 14,
                       children: [
-                        Expanded(child: budgetField),
-                        Expanded(child: dates),
+                        SizedBox(width: 128, child: dial),
+                        Expanded(child: words),
+                        if (wide) SizedBox(width: 280, child: foot),
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        dial,
+                        const SizedBox(height: 14),
+                        words,
+                        const Spacer(),
+                        const SizedBox(height: 14),
+                        foot,
                       ],
                     ),
-                    meter,
-                  ],
-                )
-              else
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: ApplianceSpacing.regular,
-                  children: [budgetField, dates, meter],
-                ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: ApplianceSpacing.regular,
-                children: [
-                  _heading(w.hoursToDate),
-                  ApplianceAreaChart(
-                    height: 220,
-                    labels: chart.labels,
-                    series: [
-                      // The budget behind, the hours to date in front of it.
-                      ApplianceChartSeries(
-                        w.budget,
-                        chart.budget,
-                        color: colors.onDisplay.withValues(alpha: .7),
-                      ),
-                      ApplianceChartSeries(
-                        w.hoursSeries,
-                        chart.hours,
-                        color: colors.displaySignal,
-                      ),
-                    ],
-                    valueText: (hours) => w.wholeHours((hours * 60).round()),
-                    semanticLabel: w.hoursToDate,
-                  ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: ApplianceSpacing.regular,
-                children: [
-                  _heading(w.team),
-                  Wrap(
-                    spacing: ApplianceSpacing.large,
-                    runSpacing: ApplianceSpacing.small,
-                    children: [
-                      for (final (i, person) in plan.members.indexed)
-                        _personCard(
-                          person,
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            spacing: ApplianceSpacing.small,
-                            children: [
-                              ExcludeSemantics(
-                                child: ApplianceAvatar(
-                                  name: c.personName(person),
-                                  size: 32,
-                                ),
-                              ),
-                              Flexible(
-                                child: Text(
-                                  i == 0
-                                      ? w.metaLine([
-                                          c.personName(person),
-                                          w.lead,
-                                        ])
-                                      : c.personName(person),
-                                  style: type.body,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: ApplianceSpacing.regular,
-                children: [
-                  _heading(w.tasks),
-                  Text(w.openTaskCount(c.openTasksIn(id)), style: type.body),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: ApplianceButton(
-                      icon: const Icon(LucideIcons.listChecks),
-                      onPressed: () => c.showProjectTasks(id),
-                      child: Text(w.showTasks),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
         ),
-      );
-    },
-  );
+      ),
+    );
+  }
+}
 
-  /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage(double place) => ApplianceScreen(
-    topBar: _projectsBar,
-    maxWidth: place,
-    body: TabbedPage(
-      place: place,
-      spacing: ApplianceSpacing.regular,
-      measure: 1080,
-      tabs: _projectTabs,
-      body: dataBody(
-        () => ApplianceListGroup(
-          children: [
-            for (final person in team)
-              ApplianceListTile(
-                leading: ExcludeSemantics(
-                  child: ApplianceAvatar(
-                    name: c.personName(person.id),
-                    size: 36,
+/// A dial on the glass: [used] of [budget] minutes round an arc open at its
+/// foot, a needle at the end of them. Past the budget it is red.
+class _Dial extends StatelessWidget {
+  const _Dial(this.used, this.budget, {required this.width});
+
+  final int used, budget;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.applianceTheme, c = t.colors, w = context.words;
+    String hours(int minutes) => w.duration((minutes / 60).round() * 60);
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: width,
+        height: width / 1.18,
+        child: CustomPaint(
+          painter: _DialPainter(
+            share: used / math.max(1, budget),
+            ink: c.onDisplay,
+            slot: applianceDisplaySlot(c),
+            over: c.danger,
+            rtl: Directionality.of(context) == TextDirection.rtl,
+          ),
+          // In a small one there is no room for the hours.
+          child: width > 150
+              ? MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.2,
+                  child: Align(
+                    alignment: const Alignment(0, .34),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          hours(used),
+                          style: t.textTheme.display.copyWith(
+                            height: 1.1,
+                            color: c.onDisplay,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        Text(hours(budget), style: _faint(t)),
+                      ],
+                    ),
                   ),
-                ),
-                title: Text(c.personName(person.id)),
-                subtitle: Text(
-                  [
-                    w.metaLine([
-                      c.roleOf(person.id),
-                      w.weekHours(c.weekMinutesOf(person.id)),
-                    ]),
-                    _nowOf(person.id),
-                  ].join('\n'),
-                ),
-              ),
-          ],
+                )
+              : null,
         ),
       ),
-    ),
-  );
+    );
+  }
+}
 
-  /// What [person] is on now.
-  String _nowOf(String person) => switch (c.currentTask(person)) {
-    final task? => w.nowOn(w.text(task.title)),
-    null => w.noTimerRunning,
-  };
+class _DialPainter extends CustomPainter {
+  const _DialPainter({
+    required this.share,
+    required this.ink,
+    required this.slot,
+    required this.over,
+    required this.rtl,
+  });
+
+  final double share;
+  final Color ink, slot, over;
+  final bool rtl;
+
+  // From the lower left round to the lower right.
+  static const _from = math.pi * .8, _round = math.pi * 1.4;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (rtl) {
+      canvas
+        ..translate(size.width, 0)
+        ..scale(-1, 1);
+    }
+    final thick = size.width * .075;
+    final center = Offset(size.width / 2, size.width / 2);
+    final arc = Rect.fromCircle(
+      center: center,
+      radius: size.width / 2 - thick / 2,
+    );
+    Paint line(Color color) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = thick
+      ..color = color;
+    canvas.drawArc(arc, _from, _round, false, line(slot));
+    final full = share > 1;
+    final end = share.clamp(0, 1).toDouble();
+    // Past the budget the arc keeps the budget's share in ink, the rest in red.
+    final planned = full ? 1 / share : end;
+    canvas.drawArc(arc, _from, _round * planned, false, line(ink));
+    if (full) {
+      canvas.drawArc(
+        arc,
+        _from + _round * planned,
+        _round * (1 - planned),
+        false,
+        line(over),
+      );
+    }
+    // The marks of the scale, inside the arc.
+    final mark = Paint()
+      ..color = ink.withValues(alpha: .5)
+      ..strokeWidth = 1.5;
+    for (var i = 0; i <= 10; i++) {
+      final angle = _from + _round * i / 10;
+      final way = Offset(math.cos(angle), math.sin(angle));
+      final outer = size.width / 2 - thick - 5;
+      canvas.drawLine(
+        center + way * outer,
+        center + way * (outer - (i % 5 == 0 ? 8 : 4)),
+        mark,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DialPainter old) =>
+      old.share != share ||
+      old.ink != ink ||
+      old.slot != slot ||
+      old.over != over ||
+      old.rtl != rtl;
 }

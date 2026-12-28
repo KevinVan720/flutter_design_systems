@@ -19,8 +19,8 @@ import '../parts/content.dart';
 /// A short confirmation over the page, as Ledger raises one (Moved to
 /// Groceries, Card number copied): the toast rising 12 clear of the tab bar
 /// on a tab's page (96 over its foot), 24 over the bottom edge elsewhere,
-/// 16 in from either side; at desktop width 380 wide at the window's bottom
-/// right, 32 in. It stays 4 seconds, 10 with its one inline action (Undo),
+/// in the middle, at least 16 in from either side. It is as wide as its words
+/// and its action need, from a tablet on at most 380. It stays 4 seconds, 10 with its one inline action (Undo),
 /// and a new toast replaces the one still showing. Its time stops
 /// while a pointer rests on it or the keyboard is in it; F6 takes the
 /// keyboard to it, Escape dismisses it, and a screen reader hears it. The
@@ -128,8 +128,8 @@ _LedgerToasterState? _rootToaster(BuildContext context) {
 
 /// Hosts Ledger's toasts over [child]: [LedgerHost] installs one above the
 /// app's navigator, so a page needs nothing of its own. One shows at a
-/// time, where [LedgerToast.show] says (over the tab bar on a phone, at the
-/// bottom right from desk width). The behaviour is ui_core's
+/// time, where [LedgerToast.show] says (over the tab bar on a phone, in
+/// the middle at the foot from desk width). The behaviour is ui_core's
 /// ([RawToaster]); Ledger paints each toast as a [LedgerToastCard].
 ///
 /// ```dart
@@ -209,15 +209,15 @@ class _LedgerToasterState extends State<LedgerToaster> {
     return RawToaster(
       key: _toaster,
       maxVisible: 1,
-      alignment: _place.wide
-          ? AlignmentDirectional.bottomEnd
-          : AlignmentDirectional.bottomCenter,
+      alignment: AlignmentDirectional.bottomCenter,
       padding: _place.wide
           ? EdgeInsetsDirectional.fromSTEB(edge, edge, edge, bottom)
           : EdgeInsetsDirectional.fromSTEB(side, side, side, bottom),
-      constraints: _place.wide
-          ? const BoxConstraints.tightFor(width: LedgerChromeMetrics.toastWidth)
-          : const BoxConstraints(minWidth: double.infinity),
+      // As wide as its words and its action need, on a phone at most from side to
+      // side.
+      constraints: LedgerLayout.keepsMeasure(context)
+          ? const BoxConstraints(maxWidth: LedgerChromeMetrics.toastWidth)
+          : const BoxConstraints(),
       swipeDirection: DismissDirection.horizontal,
       toastBuilder: _toast,
       child: widget.child,
@@ -228,8 +228,7 @@ class _LedgerToasterState extends State<LedgerToaster> {
 /// The toast's surface, drawn in place (a still of a toast on a showcase or a
 /// walkthrough frame): the text colour slip, 6 at its corners, its deep drop under
 /// it; the [icon] in a 28 ring, the [message] in the raised paper's colour,
-/// and the one action's word ([actionLabel]) in pale green mono capitals at
-/// its end. A page confirms through [LedgerToast.show], never by standing
+/// and the one action's word ([actionLabel]) in pale green at its end. A page confirms through [LedgerToast.show], never by standing
 /// this in its body.
 ///
 /// ```dart
@@ -359,12 +358,11 @@ class LedgerToastCard extends StatelessWidget {
                       heightFactor: larger ? 1 : null,
                       child: ledgerText(
                         actionLabel!,
-                        upper: true,
                         maxLines: 1,
                         softWrap: false,
                         // The word's line is the act's 36; grown, it sets
-                        // on the mono's own 16.
-                        style: (larger ? t.toastAction.line(16) : t.toastAction)
+                        // on its own 20.
+                        style: (larger ? t.toastAction.line(20) : t.toastAction)
                             .colored(t.onToastAction),
                       ),
                     ),

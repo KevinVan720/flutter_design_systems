@@ -815,17 +815,27 @@ void paintApplianceSurface(
     );
   }
 
-  // The plastic.
+  // The panel's edge shades the top of a well.
+  final wall = shade.withValues(
+    alpha: ((night ? 0.6 : 0.22) * sunk).clamp(0.0, 1.0),
+  );
+  final solid = decoration.top.a == 1 && decoration.bottom.a == 1;
+
+  // The plastic: a well's as deep in the shade as it is at its edge, and
+  // lighter from there on.
+  Paint plastic(Color Function(Color color) at) => Paint()
+    ..shader = decoration.top == decoration.bottom
+        ? null
+        : ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
+            at(decoration.top),
+            at(decoration.bottom),
+          ])
+    ..color = at(decoration.top);
   canvas.drawRRect(
     r,
-    Paint()
-      ..shader = decoration.top == decoration.bottom
-          ? null
-          : ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
-              decoration.top,
-              decoration.bottom,
-            ])
-      ..color = decoration.top,
+    plastic(
+      (color) => sunk > 0 && solid ? Color.alphaBlend(wall, color) : color,
+    ),
   );
 
   canvas
@@ -845,14 +855,21 @@ void paintApplianceSurface(
         Paint()..color = shade.withValues(alpha: (night ? 0.2 : 0.08) * raised),
       );
   }
-  if (sunk > 0) {
-    // The panel's edge shades the top of the well: a blurred ring round the
-    // well's shape dropped a little, clipped to the well.
+  if (sunk > 0 && solid) {
+    // The well's own shape dropped a little, soft at its edge, in the light. It
+    // looks as the shade alone does, a ring round that shape, but a ring that is
+    // blurred is drawn on the processor for every frame.
+    canvas.drawRRect(
+      r.shift(const Offset(0, 1.2)),
+      plastic((color) => color)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
+    );
+  } else if (sunk > 0) {
     canvas.drawDRRect(
       r.inflate(8),
       r.shift(const Offset(0, 1.2)),
       Paint()
-        ..color = shade.withValues(alpha: (night ? 0.6 : 0.22) * sunk)
+        ..color = wall
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
     );
   }

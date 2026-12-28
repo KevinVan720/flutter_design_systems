@@ -4,65 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
 import 'screen.dart';
-
-/// A word, a sign or a field on the page: where it stands, what draws it, and the
-/// list it scrolls in.
-typedef _Thing = (Rect place, Element element, RenderObject? list);
-
-// What the page shows, by its words. What belongs to a page, in a pane of its own
-// at the end, is none of its head's.
-Map<String, List<_Thing>> _drawn(WidgetTester tester) {
-  final all = <String, List<_Thing>>{};
-  void add(
-    String said,
-    RenderBox box,
-    Element element,
-    Rect shown,
-    RenderObject? list,
-  ) {
-    final place = MatrixUtils.transformRect(
-      box.getTransformTo(null),
-      Offset.zero & box.size,
-    );
-    if (shown.overlaps(place)) (all[said] ??= []).add((place, element, list));
-  }
-
-  void visit(Element element, Rect shown, RenderObject? list) {
-    if (element.widget case StintPane(kind: StintPaneKind.side)) return;
-    if (element is RenderObjectElement) {
-      switch (element.renderObject) {
-        case final RenderAbstractViewport view:
-          final box = view as RenderBox;
-          if (!box.hasSize) return;
-          shown = shown.intersect(
-            MatrixUtils.transformRect(
-              box.getTransformTo(null),
-              Offset.zero & box.size,
-            ),
-          );
-          list = box;
-        case final RenderParagraph text when text.hasSize:
-          final said = text.text.toPlainText().trim();
-          if (said.isNotEmpty) add(said, text, element, shown, list);
-        case final RenderEditable field when field.hasSize:
-          add('the field', field, element, shown, list);
-        case _:
-      }
-    }
-    element.debugVisitOnstageChildren((child) => visit(child, shown, list));
-  }
-
-  final body = find.byWidgetPredicate(
-    (pane) => pane is StintPane && pane.kind == StintPaneKind.body,
-  );
-  final from = body.evaluate().isEmpty
-      ? tester.binding.rootElement!
-      : body.evaluate().last;
-  from.debugVisitOnstageChildren(
-    (child) => visit(child, Offset.zero & tester.view.physicalSize, null),
-  );
-  return all;
-}
+import 'words_on.dart';
 
 // The nearest element round all of [elements].
 Element? _round(List<Element> elements) {
@@ -111,6 +53,7 @@ void checkSwitches(
   const w = StintWords();
   Pattern tab(String name) => RegExp('^${RegExp.escape(name)}(\$|[,،]|\n)');
   for (final (width, height) in [
+    (2560.0, 1100.0),
     (1440.0, 1000.0),
     (834.0, 1194.0),
     (402.0, 874.0),
@@ -185,13 +128,13 @@ void checkSwitches(
                 (name) => said.toLowerCase().startsWith(name.toLowerCase()),
               ) &&
               (at.center.dy - place.center.dy).abs() < 12;
-          final drawn = _drawn(tester);
+          final words = wordsOn(tester);
           final names = [
             for (final name in views)
               // Some looks draw it in capitals.
               for (final said in {name, name.toUpperCase()})
                 for (final (at, element, list)
-                    in drawn[said] ?? const <_Thing>[])
+                    in words[said] ?? const <Thing>[])
                   if (keys[name]!.inflate(1).contains(at.center))
                     (element, list),
           ];
@@ -199,7 +142,7 @@ void checkSwitches(
           // What stands over the switch and beside it, and doesn't scroll by
           // itself: a talk may have gone on under the head.
           final before = {
-            for (final MapEntry(key: said, value: things) in drawn.entries)
+            for (final MapEntry(key: said, value: things) in words.entries)
               if (!_figure.hasMatch(said))
                 for (final (at, _, list) in things)
                   if (at.center.dy < place.bottom &&
@@ -212,10 +155,10 @@ void checkSwitches(
           );
           for (var frame = 0; frame < 45; frame++) {
             await tester.pump(const Duration(milliseconds: 16));
-            final now = _drawn(tester);
+            final now = wordsOn(tester);
             for (final (said, was) in before) {
               final off = [
-                for (final (at, _, _) in now[said] ?? const <_Thing>[])
+                for (final (at, _, _) in now[said] ?? const <Thing>[])
                   _apart(at, was),
               ];
               if (off.isEmpty) {

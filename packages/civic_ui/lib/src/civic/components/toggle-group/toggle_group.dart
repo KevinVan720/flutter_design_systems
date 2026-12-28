@@ -334,7 +334,11 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
                             widthFactor: 1,
                             heightFactor: 1,
                             child: face(context, v, {
-                              ...radio.states,
+                              // Under a mouse a name one picks stays as it
+                              // is.
+                              ...radio.states.difference(const {
+                                WidgetState.hovered,
+                              }),
                               if (radio.downPosition != null)
                                 WidgetState.pressed,
                             }),

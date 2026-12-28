@@ -1,0 +1,12 @@
+{
+  "widget": "WeAccordion",
+  "parameters": {
+    "children": "The rows, from the top.",
+    "expanded": "Which are open; its own state when null.",
+    "initiallyExpanded": "Which are open at first, while it keeps its own state.",
+    "onExpansionChanged": "Called with those that are open once a press opens or closes one.",
+    "multiple": "Whether more than one can be open.",
+    "collapsible": "Whether the one open can be closed, where only one can be.",
+    "framed": "Whether its rows have a ground; without one they stand on what is round them, with a line between two."
+  }
+}

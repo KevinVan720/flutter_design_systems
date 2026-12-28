@@ -2,7 +2,7 @@ name: northern_lights_ui
 description: >-
   Flutter controls in neutral greys with coloured light at their edges: it follows the pointer and shows what is
   chosen, running or in use.
-version: 0.2.1
+version: 0.3.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/northern_lights/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/northern_lights/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/northern_lights_ui

@@ -232,46 +232,50 @@ class _RawScrollingBodyState extends State<RawScrollingBody> {
   }
 
   @override
-  Widget build(BuildContext context) => Scrollable(
-    controller: _together,
-    hitTestBehavior: HitTestBehavior.translucent,
-    viewportBuilder: (context, offset) => _Body(
-      key: _body,
-      offset: offset,
-      childOffset: () => _child,
-      onLess: _showTyped,
-      minChildHeight: widget.minChildHeight,
-      held: widget.childMayScroll
-          ? () => _held.currentContext?.findRenderObject() as _RenderHeld?
-          : null,
-      rowHeight: widget.childRowHeight,
-      padding: widget.padding.resolve(Directionality.of(context)),
-      expand: widget.expand,
-      top: widget.top,
-      bottom: widget.bottom,
-      child: SingleChildScrollView(
-        // A list of the child's own keeps the primary controller.
-        controller:
-            widget.controller ?? (widget.childMayScroll ? _apart : null),
-        child: Builder(
-          builder: (context) {
-            _child = Scrollable.of(context).position;
-            final held = _Held(
-              key: _held,
-              free: !widget.childMayScroll,
-              child: widget.child,
-            );
-            return widget.childMayScroll
-                ? NotificationListener<ScrollStartNotification>(
-                    onNotification: _showDragged,
-                    child: held,
-                  )
-                : held;
-          },
+  Widget build(BuildContext context) {
+    final padding = widget.padding.resolve(Directionality.of(context));
+    return Scrollable(
+      controller: _together,
+      hitTestBehavior: HitTestBehavior.translucent,
+      viewportBuilder: (context, offset) => _Body(
+        key: _body,
+        offset: offset,
+        childOffset: () => _child,
+        onLess: _showTyped,
+        minChildHeight: widget.minChildHeight,
+        held: widget.childMayScroll
+            ? () => _held.currentContext?.findRenderObject() as _RenderHeld?
+            : null,
+        rowHeight: widget.childRowHeight,
+        padding: padding,
+        expand: widget.expand,
+        top: widget.top,
+        bottom: widget.bottom,
+        child: SingleChildScrollView(
+          // A list of the child's own keeps the primary controller.
+          controller:
+              widget.controller ?? (widget.childMayScroll ? _apart : null),
+          padding: padding.copyWith(top: 0, bottom: 0),
+          child: Builder(
+            builder: (context) {
+              _child = Scrollable.of(context).position;
+              final held = _Held(
+                key: _held,
+                free: !widget.childMayScroll,
+                child: widget.child,
+              );
+              return widget.childMayScroll
+                  ? NotificationListener<ScrollStartNotification>(
+                      onNotification: _showDragged,
+                      child: held,
+                    )
+                  : held;
+            },
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 // A controller whose position is of the kind another makes (a sheet's hands a
@@ -543,14 +547,16 @@ class _RenderBody extends RenderBox
   RenderBox get _child => childForSlot(_Slot.child)!;
   RenderBox? get _bottom => childForSlot(_Slot.bottom);
 
-  // A column's width: all of it. A child alone keeps its own.
+  // A column's width: all of it. A child alone keeps its own. The child has the
+  // padding at its sides in what scrolls, so that it is cut at the body's edges.
   BoxConstraints _across(BoxConstraints box) => !box.hasBoundedWidth
       ? const BoxConstraints()
       : _top == null && _bottom == null
-      ? box.widthConstraints().deflate(_padding.copyWith(top: 0, bottom: 0))
-      : BoxConstraints.tightFor(
-          width: math.max(0, box.maxWidth - _padding.horizontal),
-        );
+      ? box.widthConstraints()
+      : BoxConstraints.tightFor(width: box.maxWidth);
+
+  BoxConstraints _within(BoxConstraints across) =>
+      across.deflate(_padding.copyWith(top: 0, bottom: 0));
 
   ({Size size, bool together, double content}) _measure(
     BoxConstraints box,
@@ -560,8 +566,9 @@ class _RenderBody extends RenderBox
   }) {
     final across = _across(box);
     final top = _top, bottom = _bottom;
-    final over = top == null ? Size.zero : layout(top, across);
-    final under = bottom == null ? Size.zero : layout(bottom, across);
+    final within = _within(across);
+    final over = top == null ? Size.zero : layout(top, within);
+    final under = bottom == null ? Size.zero : layout(bottom, within);
     final round = _padding.vertical + over.height + under.height;
     final room = math.max(0.0, box.maxHeight - round);
     hold?.call(math.max(room, _minChildHeight));
@@ -586,11 +593,12 @@ class _RenderBody extends RenderBox
       if (together) before?.call(together: true);
     }
     final content = round + middle.height;
-    final width =
-        _padding.horizontal +
-        (across.hasTightWidth
-            ? across.maxWidth
-            : math.max(middle.width, math.max(over.width, under.width)));
+    final width = across.hasTightWidth
+        ? across.maxWidth
+        : math.max(
+            middle.width,
+            _padding.horizontal + math.max(over.width, under.width),
+          );
     final size = box.constrain(
       Size(width, _expand && box.hasBoundedHeight ? box.maxHeight : content),
     );
@@ -629,7 +637,8 @@ class _RenderBody extends RenderBox
 
     var y = _padding.top;
     for (final box in [?_top, _child, ?_bottom]) {
-      (box.parentData! as BoxParentData).offset = Offset(_padding.left, y);
+      final x = box == _child ? 0.0 : _padding.left;
+      (box.parentData! as BoxParentData).offset = Offset(x, y);
       y += box.size.height;
     }
 
@@ -649,13 +658,17 @@ class _RenderBody extends RenderBox
   Size computeDryLayout(BoxConstraints constraints) =>
       _measure(constraints, ChildLayoutHelper.dryLayoutChild).size;
 
-  double _widest(double Function(RenderBox box) of) =>
-      _padding.horizontal +
-      [for (final box in children) of(box)].fold(0, math.max);
+  double _widest(double Function(RenderBox box) of) => [
+    for (final box in children)
+      of(box) + (box == _child ? 0 : _padding.horizontal),
+  ].fold(0, math.max);
 
   double _sum(double width, double Function(RenderBox box, double width) of) {
     final inner = math.max(0.0, width - _padding.horizontal);
-    return children.fold(_padding.vertical, (sum, box) => sum + of(box, inner));
+    return children.fold(
+      _padding.vertical,
+      (sum, box) => sum + of(box, box == _child ? width : inner),
+    );
   }
 
   @override

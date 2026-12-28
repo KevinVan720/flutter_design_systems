@@ -7,18 +7,22 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/error_field.dart';
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
+import '../../parts/bleed.dart';
+import '../../parts/chosen_plate.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/hit_slop.dart';
 import '../../parts/ink_on.dart';
 import '../../parts/picker_sides.dart';
 import '../../parts/shared_words.dart';
+import '../../parts/cap.dart';
+import '../../parts/words.dart';
 import '../../parts/today_ring.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../../parts/styled.dart';
 
-export 'package:ui_core/ui_core.dart' show RawDateRange;
+export 'package:ui_core/ui_core.dart' show RawDateRange, RawNamedDateRange;
 
 /// A month (or [months] side by side) laid open on the page (shadcn's
 /// Calendar, Material's CalendarDatePicker): the month's name with its
@@ -167,11 +171,28 @@ class _FrostedCalendarState extends State<FrostedCalendar> {
 /// the second the end (an earlier day starts over); between the two a band
 /// of the accent's tint joins the ends, each on the ink act, and before
 /// the second press the band follows the pointer or the keyboard as a
-/// paler preview. Two months stand side by side by default. ui_core's
-/// [RawCalendarDatePicker] (range mode) is the behaviour.
+/// paler preview. Two months stand side by side by default. With
+/// [namedRanges] it offers ranges by their names, "Last 7 days": one press
+/// chooses both ends. They stand beside the months, and where there is no room
+/// for that in a row over them that scrolls. ui_core's [RawCalendarDatePicker]
+/// (range mode) is the behaviour.
 ///
 /// ```dart
 /// FrostedDateRangePicker(firstDate: DateTime(2026), lastDate: DateTime(2027, 12, 31), value: trip, onChanged: (r) => setState(() => trip = r))
+/// ```
+///
+/// ```dart
+/// FrostedDateRangePicker(
+///   firstDate: DateTime(2026),
+///   lastDate: DateTime.now(),
+///   value: span,
+///   onChanged: (r) => setState(() => span = r),
+///   namedRanges: [
+///     const RawNamedDateRange.today('Today'),
+///     RawNamedDateRange.lastDays(7, 'Last 7 days'),
+///     const RawNamedDateRange.thisMonth('This month'),
+///   ],
+/// )
 /// ```
 class FrostedDateRangePicker extends StatefulWidget {
   /// A range picker between [firstDate] and [lastDate], [value] chosen.
@@ -182,6 +203,7 @@ class FrostedDateRangePicker extends StatefulWidget {
     this.onChanged,
     this.currentDate,
     this.months = 2,
+    this.namedRanges = const [],
     this.style,
     this.errorText,
     super.key,
@@ -205,6 +227,10 @@ class FrostedDateRangePicker extends StatefulWidget {
 
   /// How many months stand side by side (one on a narrow page).
   final int months;
+
+  /// Ranges to choose by their names, "Last 7 days", the one with the days
+  /// chosen now marked; none by default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// What is wrong with the dates chosen, said and drawn under it in the over text
   /// colour; null when nothing is. A FrostedFormField round it in error
@@ -248,7 +274,12 @@ class FrostedDateRangePicker extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(IntProperty('months', months, defaultValue: 2));
+      ..add(IntProperty('months', months, defaultValue: 2))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      );
   }
 }
 
@@ -301,6 +332,11 @@ class _FrostedDateRangePickerState extends State<FrostedDateRangePicker> {
     builder: (context, box) => _FrostedMonths(
       controller: _controller,
       months: box.maxWidth < 560 ? 1 : widget.months,
+      namedRanges: widget.namedRanges,
+      beside:
+          box.maxWidth >=
+          frostedNamedRangesRoom +
+              (box.maxWidth < 560 || widget.months == 1 ? 300 : 560),
       onChanged: widget.onChanged == null
           ? null
           : (c) {
@@ -310,6 +346,12 @@ class _FrostedDateRangePickerState extends State<FrostedDateRangePicker> {
     ),
   );
 }
+
+// The named ranges' column beside the months.
+const double _namedWidth = 168;
+
+/// The width named ranges take beside the months. Plumbing of the pickers.
+const double frostedNamedRangesRoom = _namedWidth + FrostedSpacing.s24;
 
 bool _same(DateTime a, DateTime? b) =>
     b != null && a.year == b.year && a.month == b.month && a.day == b.day;
@@ -329,9 +371,30 @@ double _weekRow(BuildContext context) =>
 
 /// The height of a [FrostedDateRangePicker] of one month: its head, and the
 /// weekdays over six weeks. Plumbing of the pickers.
-({double head, double body}) frostedRangeHeight(BuildContext context) {
+({double head, double body}) frostedRangeHeight(
+  BuildContext context, {
+  bool hasNamedRanges = false,
+}) {
   final (:row, :gap) = _headRow(context);
-  return (head: row + gap, body: _weekdayRow + 6 * _weekRow(context));
+  // Their row of chips over the head, in its touch target.
+  final named = hasNamedRanges
+      ? math.max(
+              FrostedBreakpoints.hitTargetOf(context),
+              _chipHeight(context),
+            ) +
+            FrostedSpacing.s8
+      : 0.0;
+  return (head: named + row + gap, body: _weekdayRow + 6 * _weekRow(context));
+}
+
+// A named range's chip, as tall as a filter chip.
+double _chipHeight(BuildContext context) {
+  final t = context.frostedTheme;
+  return frostedGrownHeight(
+    context,
+    t.controlHeights.atDensity(t.density).small,
+    t.textTheme.labelSmall,
+  );
 }
 
 // A seventh of a month's row: a day's piece of a range's band.
@@ -354,6 +417,8 @@ class _FrostedMonths extends StatelessWidget {
     required this.controller,
     required this.months,
     required this.onChanged,
+    this.namedRanges = const [],
+    this.beside = false,
   });
 
   /// The days, the chosen ones and the month shown.
@@ -364,6 +429,18 @@ class _FrostedMonths extends StatelessWidget {
 
   /// Called as the choice changes.
   final ValueChanged<RawCalendarController>? onChanged;
+
+  /// Ranges to choose by their names.
+  final List<RawNamedDateRange> namedRanges;
+
+  /// Whether [namedRanges] stand beside the months, not over them.
+  final bool beside;
+
+  // The place of [month] among those that show.
+  int _placeOf(DateTime month) {
+    final first = controller.month;
+    return (month.year - first.year) * 12 + month.month - first.month;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -377,6 +454,7 @@ class _FrostedMonths extends StatelessWidget {
     // In a card laid sideways six weeks share its height, down to the touch
     // target.
     final sides = FrostedPickerSides.maybeOf(context);
+    final beside = this.beside && sides == null;
     final tall = _weekRow(context);
     final row =
         sides?.weekIn(context, weekdays: _weekdayRow, most: tall) ?? tall;
@@ -410,42 +488,64 @@ class _FrostedMonths extends StatelessWidget {
     // Months side by side carry one arrow each, on the outer side: the side
     // with none keeps an arrow's room empty, so each title stands over its
     // own grid's centre.
-    Widget header(String label, VoidCallback? previous, VoidCallback? next) =>
-        SizedBox(
-          height: head,
-          child: Row(
-            children: [
-              if (previous != null || months == 1)
-                step(
-                  RawGlyph.chevronStart,
-                  RawWidgetsLocalizations.of(context).previousMonthTooltip,
-                  previous,
-                  AlignmentDirectional.centerStart,
-                )
-              else
-                SizedBox(width: head),
-              Expanded(
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: t.textTheme.labelLarge.c(t.colorScheme.textPrimary),
-                ),
-              ),
-              if (next != null || months == 1)
-                step(
-                  RawGlyph.chevronEnd,
-                  RawWidgetsLocalizations.of(context).nextMonthTooltip,
-                  next,
-                  AlignmentDirectional.centerEnd,
-                )
-              else
-                SizedBox(width: head),
-            ],
+    // One that leads nowhere is dim, and stays.
+    Widget header(
+      String label,
+      VoidCallback? previous,
+      VoidCallback? next, {
+      bool first = true,
+      bool last = true,
+    }) => SizedBox(
+      height: head,
+      child: Row(
+        children: [
+          if (first)
+            step(
+              RawGlyph.chevronStart,
+              RawWidgetsLocalizations.of(context).previousMonthTooltip,
+              previous,
+              AlignmentDirectional.centerStart,
+            )
+          else
+            SizedBox(width: head),
+          Expanded(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: t.textTheme.labelLarge.c(t.colorScheme.textPrimary),
+            ),
           ),
-        );
+          if (last)
+            step(
+              RawGlyph.chevronEnd,
+              RawWidgetsLocalizations.of(context).nextMonthTooltip,
+              next,
+              AlignmentDirectional.centerEnd,
+            )
+          else
+            SizedBox(width: head),
+        ],
+      ),
+    );
+    // In a card laid sideways, the month's name and its steps over the acts.
+    Widget aside() => ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) => Semantics(
+        header: true,
+        liveRegion: true,
+        child: header(
+          FrostedSharedLocalizations.of(context).monthYear(controller.month),
+          controller.canGoBack ? () => controller.turn(-1) : null,
+          controller.canGoForward() ? () => controller.turn(1) : null,
+        ),
+      ),
+    );
     // A month stands at most 400 wide, at the start of a wider field: on a
-    // desktop column its days keep together rather than spread 100 apart.
-    const monthMax = 400.0;
+    // desktop column its days keep together rather than spread 100 apart. On a
+    // phone it is as wide as the page.
+    final monthsMax = MediaQuery.sizeOf(context).width < 480
+        ? double.infinity
+        : months * 400.0 + (months - 1) * FrostedSpacing.s24;
     final calendar = RawCalendarDatePicker(
       controller: controller,
       months: months,
@@ -477,7 +577,13 @@ class _FrostedMonths extends StatelessWidget {
           ? const SizedBox.shrink()
           : Padding(
               padding: EdgeInsets.only(bottom: headGap),
-              child: header(shown.label, shown.previous, shown.next),
+              child: header(
+                shown.label,
+                shown.previous,
+                shown.next,
+                first: _placeOf(shown.month) == 0,
+                last: _placeOf(shown.month) == months - 1,
+              ),
             ),
       weekdayBuilder: (context, weekday, label) => SizedBox(
         height: _weekdayRow,
@@ -632,33 +738,188 @@ class _FrostedMonths extends StatelessWidget {
         );
       },
     );
+    final atWidest = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: monthsMax),
+      child: calendar,
+    );
+    final shown = Align(
+      alignment: AlignmentDirectional.centerStart,
+      heightFactor: 1,
+      child: atWidest,
+    );
+    if (namedRanges.isEmpty) {
+      return sides?.lay(context, head: aside(), days: calendar) ?? shown;
+    }
+    final ranges = RawNamedDateRanges(
+      controller: controller,
+      months: months,
+      ranges: namedRanges,
+      onChanged: (_) => onChanged?.call(controller),
+      dayLabel: FrostedSharedLocalizations.of(context).fullDate,
+      rangeBuilder: (context, range) => _NamedRange(range, beside: beside),
+      layoutBuilder: (context, ranges) => sides != null
+          ? Wrap(
+              spacing: FrostedChromeMetrics.filterChipGap,
+              runSpacing: FrostedChromeMetrics.filterChipGap,
+              children: ranges,
+            )
+          : _NamedRanges(beside: beside, children: ranges),
+    );
     if (sides != null) {
       return sides.lay(
         context,
-        head: ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) => Semantics(
-            header: true,
-            liveRegion: true,
-            child: header(
-              FrostedSharedLocalizations.of(context)
-                  .monthYear(controller.month),
-              controller.canGoBack ? () => controller.turn(-1) : null,
-              controller.canGoForward() ? () => controller.turn(1) : null,
-            ),
-          ),
+        head: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: FrostedSpacing.s8,
+          children: [aside(), ranges],
         ),
         days: calendar,
       );
     }
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: months * monthMax + (months - 1) * FrostedSpacing.s24,
+    return beside
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: FrostedSpacing.s24,
+            children: [
+              SizedBox(width: _namedWidth, child: ranges),
+              // At their widest in the middle of a wider panel.
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  heightFactor: 1,
+                  child: atWidest,
+                ),
+              ),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            spacing: FrostedSpacing.s8,
+            children: [ranges, shown],
+          );
+  }
+}
+
+/// The named ranges laid out: one under the other beside the months, or in a
+/// row over them that scrolls.
+class _NamedRanges extends StatelessWidget {
+  const _NamedRanges({required this.beside, required this.children});
+
+  final bool beside;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    if (beside) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: children,
+      );
+    }
+    // As a row of filter chips: a focus ring reaches past the line, and the
+    // chips run on to the edge of the card, or a phone's screen, they are in.
+    const reach = FrostedSpacing.s4;
+    final across =
+        FrostedPickerInset.maybeOf(context) ?? FrostedChromeMetrics.stripReach;
+    return FrostedBleed(
+      reach: reach,
+      across: across,
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: across, vertical: reach),
+          child: Row(
+            spacing: FrostedChromeMetrics.filterChipGap,
+            children: children,
+          ),
         ),
-        child: calendar,
+      ),
+    );
+  }
+}
+
+/// A range by its name: a chip of the filter chips' glass over the months, a
+/// line of the sidebar's beside them; chosen, the glass lit under it.
+class _NamedRange extends StatelessWidget {
+  const _NamedRange(this.range, {required this.beside});
+
+  final RawNamedDateRangeDetails range;
+  final bool beside;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = range.selected;
+    // A chip's words and the chosen line's stand on their glass, another
+    // line's straight on the page.
+    final t = beside && !on
+        ? FrostedTheme.pageOf(context)
+        : context.frostedTheme;
+    final words = beside ? t.textTheme.link : t.textTheme.labelSmall;
+    final height = beside
+        ? frostedGrownHeight(context, 36, words)
+        : _chipHeight(context);
+    final round = BorderRadius.circular(height / 2);
+    return FrostedPressable(
+      focusNode: range.focusNode,
+      onPressed: range.onPressed,
+      semanticLabel: range.label,
+      selected: on,
+      radius: height / 2,
+      child: FrostedDim(
+        off: range.onPressed == null,
+        child: SizedBox(
+          height: height,
+          child: Stack(
+            fit: StackFit.passthrough,
+            children: [
+              if (!beside)
+                Positioned.fill(
+                  child: FrostedFade(
+                    opacity: on ? 0 : 1,
+                    child: FrostedGlass(
+                      material: FrostedMaterial.pane,
+                      radius: round,
+                      ring: frostedLitEdge(t, t.colorScheme.border),
+                    ),
+                  ),
+                ),
+              Positioned.fill(
+                child: FrostedFade(
+                  opacity: on ? 1 : 0,
+                  child: FrostedChosenPlate(radius: round),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: beside
+                      ? FrostedChromeMetrics.navLinkInset
+                      : FrostedChromeMetrics.filterChipInset + 2,
+                ),
+                child: Align(
+                  alignment: beside
+                      ? AlignmentDirectional.centerStart
+                      : Alignment.center,
+                  widthFactor: 1,
+                  child: frostedText(
+                    context,
+                    Text(range.label),
+                    on
+                        ? words.semibold.c(t.colorScheme.textPrimary)
+                        : words.c(t.colorScheme.textSecondary),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
+                    cap: true,
+                    snapped: true,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

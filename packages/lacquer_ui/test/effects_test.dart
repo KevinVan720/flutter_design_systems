@@ -489,7 +489,9 @@ void main() {
             'wherever they land, taps 40', (tester) async {
           debugDefaultTargetPlatformOverride = TargetPlatform.android;
           addTearDown(() => debugDefaultTargetPlatformOverride = null);
-          window(tester, 390);
+          // A height at which the page's foot cuts no line: of a cut one the
+          // guideline takes a wrong ink.
+          window(tester, 390, 860);
           final handle = tester.ensureSemantics();
           Widget app(double dx) => Transform.translate(
             offset: Offset(dx, 0),

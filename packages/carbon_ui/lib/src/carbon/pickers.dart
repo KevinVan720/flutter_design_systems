@@ -15,11 +15,14 @@ import 'parts/words.dart';
 import 'parts/choice_faces.dart' show carbonChoiceOverlay;
 import 'parts/field_box.dart';
 import 'parts/menu.dart';
+import 'parts/named_ranges.dart';
 import 'parts/state_wash.dart';
 import 'parts/styled.dart';
 import 'layer.dart';
 import 'text_field.dart';
 import 'theme.dart';
+
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 /// A span of days, both ends counted.
 ///
@@ -90,6 +93,7 @@ class CarbonCalendar extends StatefulWidget {
   }) : selectedRange = null,
        onRangeChanged = null,
        months = 1,
+       namedRanges = const [],
        _range = false;
 
   /// A calendar choosing a span: a first press its start, a second its end.
@@ -102,6 +106,7 @@ class CarbonCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.months = 1,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   }) : selectedDate = null,
@@ -135,6 +140,11 @@ class CarbonCalendar extends StatefulWidget {
   /// How many months show side by side.
   final int months;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Whether it takes focus when it first appears.
   final bool autofocus;
 
@@ -166,7 +176,12 @@ class CarbonCalendar extends StatefulWidget {
       ..add(
         DiagnosticsProperty<CarbonDateRange>('selectedRange', selectedRange),
       )
-      ..add(FlagProperty('range', value: _range, ifTrue: 'range'));
+      ..add(FlagProperty('range', value: _range, ifTrue: 'range'))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      );
   }
 }
 
@@ -242,59 +257,77 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
     final layers = [widget.style, theme.calendarStyle];
     final rest = RawStyleOf(layers, const {});
     final room = rest.padding(Directionality.of(context));
+    // On a phone it is as wide as the page.
+    final window = MediaQuery.sizeOf(context).width;
+    final width = window < 480
+        ? window
+        : widget.months * 360.0 + (widget.months - 1) * CarbonSpacing.spacing06;
     final calendar = ConstrainedBox(
-      constraints: carbonConstraints(
-        rest,
-        maxWidth:
-            widget.months * 360.0 +
-            (widget.months - 1) * CarbonSpacing.spacing06,
-      ),
+      constraints: carbonConstraints(rest, maxWidth: width),
       child: RawCalendarDatePicker(
         controller: _controller,
         months: widget.months,
         autofocus: widget.autofocus,
         onChanged: _changed,
         minDayWidth: 40,
-        headerBuilder: (context, header) => Padding(
-          padding: const EdgeInsets.only(bottom: CarbonSpacing.spacing03),
-          child: Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: CarbonSpacing.spacing03,
-                  ),
-                  child: Text(
-                    header.label,
-                    style: theme.textTheme.bodyCompact01.copyWith(
-                      color: c.textPrimary,
+        headerBuilder: (context, header) {
+          final first = _controller.month;
+          final place =
+              (header.month.year - first.year) * 12 +
+              header.month.month -
+              first.month;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: CarbonSpacing.spacing03),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: CarbonSpacing.spacing03,
+                    ),
+                    child: Text(
+                      header.label,
+                      style: theme.textTheme.bodyCompact01.copyWith(
+                        color: c.textPrimary,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              CarbonIconButton(
-                onPressed: header.previous,
-                semanticLabel: words.previousMonthTooltip,
-                icon: carbonGlyph(
-                  context,
-                  RawGlyph.chevronStart,
-                  size: rest.iconSize,
-                  color: rest.iconColor,
-                ),
-              ),
-              CarbonIconButton(
-                onPressed: header.next,
-                semanticLabel: words.nextMonthTooltip,
-                icon: carbonGlyph(
-                  context,
-                  RawGlyph.chevronEnd,
-                  size: rest.iconSize,
-                  color: rest.iconColor,
-                ),
-              ),
-            ],
-          ),
-        ),
+                // Months side by side share a pair of arrows: back over the first,
+                // on over the last.
+                if (place == 0)
+                  CarbonIconButton(
+                    onPressed: header.previous,
+                    semanticLabel: words.previousMonthTooltip,
+                    icon: carbonGlyph(
+                      context,
+                      RawGlyph.chevronStart,
+                      size: rest.iconSize,
+                      color: rest.iconColor,
+                    ),
+                  ),
+                // A middle one keeps the room of one, so that the weeks stand level.
+                if (place > 0 || widget.months == 1)
+                  Visibility(
+                    visible: place == widget.months - 1,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: CarbonIconButton(
+                      onPressed: header.next,
+                      semanticLabel: words.nextMonthTooltip,
+                      icon: carbonGlyph(
+                        context,
+                        RawGlyph.chevronEnd,
+                        size: rest.iconSize,
+                        color: rest.iconColor,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
         weekdayBuilder: (context, weekday, label) => ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 28),
           child: Center(
@@ -360,7 +393,8 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
                       start: bandFrom ? dayHeight / 2 : 0,
                       end: bandTo && !bandFrom ? dayHeight / 2 : 0,
                     ),
-                    child: ColoredBox(color: wash),
+                    // Its edges on whole pixels, so that a week's band is one piece.
+                    child: ColoredBox(color: wash, isAntiAlias: false),
                   ),
                 Center(
                   child: SizedBox.fromSize(
@@ -416,7 +450,20 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
         },
       ),
     );
-    return room == null ? calendar : Padding(padding: room, child: calendar);
+    final shown = widget.namedRanges.isEmpty
+        ? calendar
+        : CarbonNamedRanges(
+            controller: _controller,
+            ranges: widget.namedRanges,
+            months: widget.months,
+            // The months give way to the list, a little.
+            width:
+                widget.months * 312.0 +
+                (widget.months - 1) * CarbonSpacing.spacing06,
+            onChanged: (range) => _changed(range.end!),
+            calendar: calendar,
+          );
+    return room == null ? shown : Padding(padding: room, child: shown);
   }
 }
 
@@ -424,7 +471,8 @@ const _calendarPlacement = RawPopoverPlacement(
   gap: CarbonSpacing.spacing02,
   margin: CarbonSpacing.spacing03,
   matchAnchorWidth: false,
-  maxWidth: 760,
+  // Two months, and ranges with a name beside them.
+  maxWidth: 1000,
   preferredExtent: 380,
 );
 
@@ -448,17 +496,29 @@ Widget _clearable(BuildContext context, Widget calendar, VoidCallback? clear) {
   );
 }
 
+// The widest a panel stands: on a phone it ends where its field does, if a
+// month has room there.
+double _widest(RawPopoverInfo info) {
+  final field = info.anchorRect.width;
+  return info.maxSize.width < 464 && field >= 304 && field < info.maxSize.width
+      ? field
+      : info.maxSize.width;
+}
+
 Widget _calendarPanel(RawPopoverInfo info, Widget calendar) => Builder(
   builder: (context) => CarbonPanelReveal(
     animation: info.animation,
     below: info.side != RawPopoverSide.above,
-    child: CarbonPanel(
-      style: RawStyleOf([CarbonTheme.of(context).popoverStyle], const {}),
-      padding: const EdgeInsets.all(CarbonSpacing.spacing04),
-      // The sheet keeps to the room the popover gives it, and the calendar
-      // scrolls past it: a day chosen brings the Clear key in while the sheet
-      // closes, and a short window can have less room than the two need.
-      child: SingleChildScrollView(child: calendar),
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: _widest(info)),
+      child: CarbonPanel(
+        style: RawStyleOf([CarbonTheme.of(context).popoverStyle], const {}),
+        padding: const EdgeInsets.all(CarbonSpacing.spacing04),
+        // The sheet keeps to the room the popover gives it, and the calendar
+        // scrolls past it: a day chosen brings the Clear key in while the sheet
+        // closes, and a short window can have less room than the two need.
+        child: SingleChildScrollView(child: calendar),
+      ),
     ),
   ),
 );
@@ -672,6 +732,7 @@ class CarbonDateRangePicker extends StatelessWidget {
     this.errorText,
     this.error,
     this.currentDate,
+    this.namedRanges = const [],
     this.clearable = false,
     this.style,
     this.calendarStyle,
@@ -722,6 +783,11 @@ class CarbonDateRangePicker extends StatelessWidget {
   /// Today; null: the clock's.
   final DateTime? currentDate;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Overrides for the field, over [CarbonThemeData.datePickerStyle] (then
   /// [CarbonThemeData.textFieldStyle]), as [CarbonSelect.style] reads them.
   ///
@@ -742,7 +808,9 @@ class CarbonDateRangePicker extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final theme = CarbonTheme.of(context);
     final enabled = onChanged != null;
-    final wide = MediaQuery.sizeOf(context).width >= 760;
+    final wide =
+        MediaQuery.sizeOf(context).width >=
+        760 + (namedRanges.isEmpty ? 0 : CarbonNamedRanges.room);
     final span = value;
     return CarbonField(
       labelText: labelText,
@@ -794,6 +862,7 @@ class CarbonDateRangePicker extends StatelessWidget {
                 selectedRange: value,
                 currentDate: currentDate,
                 months: wide ? 2 : 1,
+                namedRanges: namedRanges,
                 autofocus: true,
                 style: calendarStyle,
                 onRangeChanged: (range) {
@@ -817,7 +886,13 @@ class CarbonDateRangePicker extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<CarbonDateRange>('value', value));
+    properties
+      ..add(DiagnosticsProperty<CarbonDateRange>('value', value))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      );
   }
 }
 

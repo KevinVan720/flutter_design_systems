@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 
 import '../surface.dart';
 import '../theme.dart';
+import 'own_tones.dart';
 
 /// The inset between a floating list's panel and its rows, all round.
 const double glossPanelInset = 4;
@@ -23,9 +24,18 @@ GlossSurfaceDecoration glossPanelDecoration(
   final light = c.brightness == Brightness.light;
   return GlossSurfaceDecoration.porcelain(c, radius: radius).copyWith(
     lift: 1,
-    top: light ? const Color(0xFFFFFFFF) : const Color(0xFF343A41),
-    middle: light ? const Color(0xFFF8F9FA) : const Color(0xFF2C3137),
-    bottom: light ? const Color(0xFFF3F5F7) : const Color(0xFF282C32),
+    top: glossInFinish(
+      c,
+      light ? const Color(0xFFFFFFFF) : const Color(0xFF343A41),
+    ),
+    middle: glossInFinish(
+      c,
+      light ? const Color(0xFFF8F9FA) : const Color(0xFF2C3137),
+    ),
+    bottom: glossInFinish(
+      c,
+      light ? const Color(0xFFF3F5F7) : const Color(0xFF282C32),
+    ),
   );
 }
 
@@ -46,9 +56,18 @@ GlossSurfaceDecoration glossRowPlate(
   }
   if (highlighted) {
     return GlossSurfaceDecoration(
-      top: light ? const Color(0xFFDFE5EA) : const Color(0xFF4E545C),
-      middle: light ? const Color(0xFFDBE2E8) : const Color(0xFF4A5058),
-      bottom: light ? const Color(0xFFD7DEE4) : const Color(0xFF464C54),
+      top: glossInFinish(
+        c,
+        light ? const Color(0xFFDFE5EA) : const Color(0xFF4E545C),
+      ),
+      middle: glossInFinish(
+        c,
+        light ? const Color(0xFFDBE2E8) : const Color(0xFF4A5058),
+      ),
+      bottom: glossInFinish(
+        c,
+        light ? const Color(0xFFD7DEE4) : const Color(0xFF464C54),
+      ),
       foreground: c.text,
       radius: radius,
     );
@@ -81,7 +100,7 @@ GlossSurfaceDecoration glossRowGlaze(
   final day = c.brightness == Brightness.light;
   final rim = keyed.clamp(0.0, 1.0);
   final shown = math.max(highlight.clamp(0.0, 1.0), rim);
-  Color glazed(Color color) => color.withValues(alpha: shown);
+  Color glazed(Color color) => glossInFinish(c, color).withValues(alpha: shown);
   final glow = glossKeyedGlow(c);
   return GlossSurfaceDecoration(
     top: glazed(day ? const Color(0xFFF8FAFB) : const Color(0xFF383E45)),
@@ -112,9 +131,15 @@ GlossSurfaceDecoration glossLitFloor(
 }) {
   final day = c.brightness == Brightness.light;
   return GlossSurfaceDecoration(
-    top: day ? const Color(0xFFE5F5EE) : const Color(0xFF244639),
-    middle: day ? const Color(0xFFDDF2EA) : const Color(0xFF1F3F35),
-    bottom: day ? const Color(0xFFD4EDE2) : const Color(0xFF1A392F),
+    top: glossInGel(c, day ? const Color(0xFFE5F5EE) : const Color(0xFF244639)),
+    middle: glossInGel(
+      c,
+      day ? const Color(0xFFDDF2EA) : const Color(0xFF1F3F35),
+    ),
+    bottom: glossInGel(
+      c,
+      day ? const Color(0xFFD4EDE2) : const Color(0xFF1A392F),
+    ),
     foreground: c.text,
     radius: radius,
     corners: corners,

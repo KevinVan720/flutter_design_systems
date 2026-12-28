@@ -468,6 +468,8 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
       shape: layered.shape,
       borderRadius: layered.borderRadius,
     );
+    // The lines an empty field shows: a hint of more would run out of its box.
+    final shown = widget.minLines ?? widget.maxLines ?? 1;
     final hint =
         widget.hint ??
         (widget.hintText == null ? null : Text(widget.hintText!));
@@ -513,10 +515,8 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
             hint: hint == null
                 ? null
                 : DefaultTextStyle.merge(
-                    maxLines: oneLine ? 1 : widget.maxLines,
-                    overflow: widget.maxLines == null
-                        ? null
-                        : TextOverflow.ellipsis,
+                    maxLines: shown,
+                    overflow: TextOverflow.ellipsis,
                     style: words.copyWith(color: c.textFaint),
                     child: hint,
                   ),

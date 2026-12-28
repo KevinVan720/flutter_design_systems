@@ -15,23 +15,24 @@ final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
 
 /// Flutter's own two and Liquid Glass have a bar of their own, and so have Ant
 /// Design, Backlit, Fluent, Hologram, Material 3 Expressive, Neumorphism,
-/// Northern Lights and Spectrum, whose bar stands under the page, and Nothing
-/// and Polariscope: there it floats with the button beside it, and the two leave
-/// together.
+/// Northern Lights, Spectrum and WeUI, whose bar stands under the page, and
+/// Nothing and Polariscope: there it floats with the button beside it, and the two
+/// leave together.
 const ownBar = {
   'ant',
   'backlit',
+  'cupertino',
   'fluent2',
   'hologram',
+  'liquid_glass',
   'material',
   'material_expressive',
-  'cupertino',
-  'liquid_glass',
   'neumorphism',
   'northern_lights',
   'nothing',
   'polariscope',
   'spectrum',
+  'weui',
 };
 
 Iterable<Element> _named(RegExp name) =>

@@ -1986,9 +1986,6 @@ class CyberdeckSegmentedButton<T> extends StatelessWidget {
                               final chosen = i == index;
                               final on = chosen && mark == null;
                               final off = states.contains(WidgetState.disabled);
-                              final hovered = states.contains(
-                                WidgetState.hovered,
-                              );
                               final pressed = states.contains(
                                 WidgetState.pressed,
                               );
@@ -2013,9 +2010,7 @@ class CyberdeckSegmentedButton<T> extends StatelessWidget {
                                       color: cyberdeckOverlay(
                                         layered.at(states),
                                         states,
-                                        hovered && !on
-                                            ? c.text.withValues(alpha: 0.09)
-                                            : c.text.withValues(alpha: 0),
+                                        c.text.withValues(alpha: 0),
                                       ),
                                       shape: off
                                           ? cyberdeckAppBorder(

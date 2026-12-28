@@ -136,9 +136,12 @@ class _HologramTabsState extends State<HologramTabs>
           final look = RawStyleOf(layers, details.states);
           final chosen = details.selection;
           final words = Color.lerp(c.inkMuted, c.ink, chosen)!;
-          // Hover, press and focus light the tab itself; the chosen light
-          // is the indicator's.
-          final states = {...details.states}..remove(WidgetState.selected);
+          // A press and focus light the tab itself, a mouse only its words;
+          // the chosen light is the indicator's.
+          final states = details.states.difference(const {
+            WidgetState.selected,
+            WidgetState.hovered,
+          });
           return RawTapTargetPadding(
             child: HologramSurface(
               kind: HologramSurfaceKind.quiet,

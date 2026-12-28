@@ -5,6 +5,8 @@
 /// width.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -27,6 +29,67 @@ import 'shared/slot.dart';
 TextScaler _labelScaler(BuildContext context) =>
     MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
 
+/// The name of a place under its glyph. It takes as much width as the widest
+/// of [among], so that where that one has no room in its cell all of them
+/// shrink by the same: one row, one size.
+Widget _nameUnderGlyph(
+  BuildContext context,
+  Widget name,
+  TextStyle style, {
+  required List<BrutalDestination> among,
+}) {
+  final theme = BrutalTheme.of(context);
+  final locale = Localizations.maybeLocaleOf(context);
+  final painter = TextPainter(
+    textDirection: TextDirection.ltr,
+    textScaler: _labelScaler(context),
+  );
+  var widest = 0.0;
+  for (final place in among) {
+    painter
+      ..text = switch (place.label) {
+        Text(:final String data, style: final own) => TextSpan(
+          text: theme.letters(data, locale: locale),
+          style: style.merge(own),
+        ),
+        Text(:final InlineSpan textSpan) => TextSpan(
+          text: textSpan.toPlainText(includeSemanticsLabels: false),
+          style: style,
+        ),
+        _ => const TextSpan(),
+      }
+      ..layout();
+    widest = math.max(widest, painter.width);
+  }
+  painter.dispose();
+  return FittedBox(
+    fit: BoxFit.scaleDown,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(minWidth: widest),
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        // A name in spans is drawn as given, and grows no further either.
+        child: MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: _labelScaler(context)),
+          child: brutalSlot(
+            name,
+            style,
+            (w, s) => Text(
+              theme.letters(w, locale: locale),
+              semanticsLabel: w,
+              maxLines: 1,
+              style: s,
+            ),
+            maxLines: 1,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 /// A cell that turns over to text colour while pressed or chosen, and shows its
 /// keyboard focus as a bar along its lower edge. Every navigation cell is
 /// one.
@@ -38,7 +101,11 @@ class _Cell extends StatelessWidget {
     this.layers = const [],
     this.chosen = false,
     this.semanticLabel,
+    this.pointer = true,
   });
+
+  /// Whether a rule comes round it under a pointer.
+  final bool pointer;
 
   final VoidCallback? onPressed;
   final bool chosen;
@@ -64,6 +131,7 @@ class _Cell extends StatelessWidget {
       states: states,
       chosen: chosen,
       layers: layers,
+      pointer: pointer,
       builder: builder,
     ),
   );
@@ -78,7 +146,11 @@ class _CellFace extends StatelessWidget {
     required this.chosen,
     required this.layers,
     required this.builder,
+    required this.pointer,
   });
+
+  /// Whether a rule comes round it under a pointer: not in a bar or a rail.
+  final bool pointer;
 
   final Set<WidgetState> states;
   final bool chosen;
@@ -133,6 +205,7 @@ class _CellFace extends StatelessWidget {
             lit ? (layered.backgroundColor ?? c.foreground) : c.surface,
           ),
           ink: words,
+          pointer: pointer,
         ),
         child: builder(context, words, lit, layered),
       ),
@@ -532,6 +605,7 @@ class BrutalNavigationBar extends StatelessWidget {
       for (final (i, d) in destinations.indexed)
         _Cell(
           key: d.key,
+          pointer: false,
           onPressed: () => onDestinationSelected(i),
           chosen: i == selectedIndex,
           semanticLabel: brutalTextOf(d.label),
@@ -541,6 +615,7 @@ class BrutalNavigationBar extends StatelessWidget {
             d,
             words,
             layered,
+            among: destinations,
             chosen: i == selectedIndex,
           ),
         ),
@@ -553,6 +628,7 @@ class BrutalNavigationBar extends StatelessWidget {
     BrutalDestination d,
     Color words,
     RawStyleOf layered, {
+    required List<BrutalDestination> among,
     bool chosen = false,
   }) => Column(
     mainAxisAlignment: MainAxisAlignment.center,
@@ -566,23 +642,13 @@ class BrutalNavigationBar extends StatelessWidget {
       // A long name shrinks to its cell, a tight step clear of its sides.
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: BrutalSpacing.tight),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: brutalSlot(
-            d.label,
-            layered.text(
-              BrutalTheme.of(context).textTheme.caption.copyWith(color: words),
-            ),
-            (w, s) => Text(
-              BrutalTheme.of(context)
-                  .letters(w, locale: Localizations.maybeLocaleOf(context)),
-              semanticsLabel: w,
-              textScaler: _labelScaler(context),
-              maxLines: 1,
-              style: s,
-            ),
-            maxLines: 1,
+        child: _nameUnderGlyph(
+          context,
+          d.label,
+          layered.text(
+            BrutalTheme.of(context).textTheme.caption.copyWith(color: words),
           ),
+          among: among,
         ),
       ),
     ],
@@ -717,6 +783,7 @@ class BrutalNavigationRail extends StatelessWidget {
       for (final (i, d) in destinations.indexed)
         _Cell(
           key: d.key,
+          pointer: false,
           onPressed: () => onDestinationSelected(i),
           chosen: i == selectedIndex,
           semanticLabel: brutalTextOf(d.label),
@@ -726,6 +793,7 @@ class BrutalNavigationRail extends StatelessWidget {
             d,
             words,
             layered,
+            among: destinations,
             chosen: i == selectedIndex,
           ),
         ),
@@ -738,6 +806,7 @@ class BrutalNavigationRail extends StatelessWidget {
     BrutalDestination d,
     Color words,
     RawStyleOf layered, {
+    required List<BrutalDestination> among,
     bool chosen = false,
   }) => Column(
     mainAxisAlignment: MainAxisAlignment.center,
@@ -750,23 +819,13 @@ class BrutalNavigationRail extends StatelessWidget {
       const SizedBox(height: BrutalSpacing.tight),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: BrutalSpacing.tight),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: brutalSlot(
-            d.label,
-            layered.text(
-              BrutalTheme.of(context).textTheme.caption.copyWith(color: words),
-            ),
-            (w, s) => Text(
-              BrutalTheme.of(context)
-                  .letters(w, locale: Localizations.maybeLocaleOf(context)),
-              semanticsLabel: w,
-              textScaler: _labelScaler(context),
-              maxLines: 1,
-              style: s,
-            ),
-            maxLines: 1,
+        child: _nameUnderGlyph(
+          context,
+          d.label,
+          layered.text(
+            BrutalTheme.of(context).textTheme.caption.copyWith(color: words),
           ),
+          among: among,
         ),
       ),
     ],
@@ -1192,7 +1251,7 @@ class BrutalScaffold extends StatelessWidget {
       ],
       selectedIndex: selectedIndex,
       onDestinationSelected: onDestinationSelected!,
-      destinationBuilder: _destination,
+      destinationBuilder: _destination(destinations),
       navigationBuilder: _navigation(brand, sideFooter),
       body: column,
     );
@@ -1212,46 +1271,50 @@ class BrutalScaffold extends StatelessWidget {
     },
   ];
 
-  // A place's cell, as the bar, the rail or the side list draws it.
-  static Widget _destination(
-    BuildContext context,
-    RawNavigationDestination destination,
-    RawDestinationDetails details,
-  ) {
-    final d = destination.data! as BrutalDestination;
-    return KeyedSubtree(
-      key: d.key,
-      child: _CellFace(
-        states: details.states,
-        chosen: details.states.contains(WidgetState.selected),
-        layers: _layers(BrutalTheme.of(context), details.mode),
-        builder: (context, words, _, layered) => switch (details.mode) {
-          RawNavigationMode.bar ||
-          RawNavigationMode.top => BrutalNavigationBar._barContent(
-            context,
-            d,
-            words,
-            layered,
+  // The cell of a place [among] others, as the bar, the rail or the side list
+  // draws it.
+  static RawDestinationBuilder _destination(List<BrutalDestination> among) =>
+      (context, destination, details) {
+        final d = destination.data! as BrutalDestination;
+        return KeyedSubtree(
+          key: d.key,
+          child: _CellFace(
+            states: details.states,
+            pointer: switch (details.mode) {
+              RawNavigationMode.sidebar => true,
+              _ => false,
+            },
             chosen: details.states.contains(WidgetState.selected),
+            layers: _layers(BrutalTheme.of(context), details.mode),
+            builder: (context, words, _, layered) => switch (details.mode) {
+              RawNavigationMode.bar ||
+              RawNavigationMode.top => BrutalNavigationBar._barContent(
+                context,
+                d,
+                words,
+                layered,
+                among: among,
+                chosen: details.states.contains(WidgetState.selected),
+              ),
+              RawNavigationMode.rail => BrutalNavigationRail._railContent(
+                context,
+                d,
+                words,
+                layered,
+                among: among,
+                chosen: details.states.contains(WidgetState.selected),
+              ),
+              RawNavigationMode.sidebar => BrutalSideNavigation._sideContent(
+                context,
+                d,
+                words,
+                layered,
+                chosen: details.states.contains(WidgetState.selected),
+              ),
+            },
           ),
-          RawNavigationMode.rail => BrutalNavigationRail._railContent(
-            context,
-            d,
-            words,
-            layered,
-            chosen: details.states.contains(WidgetState.selected),
-          ),
-          RawNavigationMode.sidebar => BrutalSideNavigation._sideContent(
-            context,
-            d,
-            words,
-            layered,
-            chosen: details.states.contains(WidgetState.selected),
-          ),
-        },
-      ),
-    );
-  }
+        );
+      };
 
   // The places laid out for their mode, [brand] at the head of a rail, a
   // side list or a header, [sideFooter] at the side list's foot.
@@ -1499,7 +1562,13 @@ class _BrutalTabBarState extends State<BrutalTabBar>
     double boldRoom(int i) {
       final painter = TextPainter(
         text: TextSpan(
-          text: brutalTextOf(tabs[i]) ?? '',
+          text: switch (tabs[i]) {
+            // As it is drawn, not as it is heard.
+            Text(:final InlineSpan textSpan) => textSpan.toPlainText(
+              includeSemanticsLabels: false,
+            ),
+            final tab => brutalTextOf(tab) ?? '',
+          },
           style: base.merge(
             boldLayer.text(
               theme.textTheme.label.copyWith(fontWeight: FontWeight.w700),
@@ -1557,6 +1626,7 @@ class _BrutalTabBarState extends State<BrutalTabBar>
               details.selection > 0 ? c.foreground : c.surface,
             ),
             ink: words,
+            pointer: false,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1796,7 +1866,7 @@ class BrutalAppShell extends StatelessWidget {
           data: d,
         ),
     ];
-    const destination = BrutalScaffold._destination;
+    final destination = BrutalScaffold._destination(places);
     final navigation = BrutalScaffold._navigation(head, null);
     final branches = this.branches;
     final Widget shell;

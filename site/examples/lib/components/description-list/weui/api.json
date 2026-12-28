@@ -1,0 +1,7 @@
+{
+  "widget": "WeDescriptionList",
+  "parameters": {
+    "items": "The lines, from the top.",
+    "stacked": "Whether what is said always goes under its name."
+  }
+}

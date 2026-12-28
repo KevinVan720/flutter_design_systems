@@ -41,17 +41,10 @@ const WINDOWS = {
 // The most pictures for a step of the wheel, by look: [phone, desktop]. One is room for a word drawn at a new size. The looks named
 // here draw outlines that are no round box (a hand-drawn line, a key's side walls): lower a limit once one draws fewer.
 const MOST = {
-  appliance: [7, 8],
-  cupertino: [12, 18],
-  // On the desktop it drew nearly as many before its shades were changed: 19 only guards against more.
-  keycap: [9, 19],
-  lacquer: [18, 13],
-  ledger: [2, 1],
-  neumorphism: [5, 1],
+  appliance: [1, 3],
   pixel_art: [7, 11],
   sketch: [40, 140],
   studio: [16, 13],
-  terminal: [5, 11],
 };
 const LOAD_MS = 90000;
 // How long a step of the wheel may take to be drawn. None is, at the page's end.

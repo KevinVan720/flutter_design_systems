@@ -867,7 +867,7 @@ class LacquerNumberField extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;
-    const side = 48.0;
+    final side = theme.metrics.controlHeight;
     final height = lacquerGrownHeight(context, side);
     return RawNumberField(
       value: value,
@@ -884,8 +884,8 @@ class LacquerNumberField extends StatelessWidget {
         final layered = RawStyleOf([style, theme.textFieldStyle], field.states);
         final focused = field.states.contains(WidgetState.focused);
         final hovered = field.states.contains(WidgetState.hovered);
-        // The well: [width] by 48, taller as its figures grow, or the style's
-        // size.
+        // The well: [width] by a control's height, taller as its figures grow,
+        // or the style's size.
         final box = lacquerSizeOf(layered, Size(width, height));
         // The field's node takes its value from here; the entry's own node is
         // merged into the well, so it stands as tall as the well under a
@@ -982,8 +982,7 @@ class LacquerNumberField extends StatelessWidget {
             LacquerButtonKind.lacquer,
             off: off,
           );
-          // A key as tall as the well beside it (48, taller as its figures
-          // grow): a control-height key stood 4 short of it.
+          // A key as tall as the well beside it, taller as its figures grow.
           return SizedBox.square(
             dimension: height,
             child: Center(
@@ -1365,7 +1364,7 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
                   : LacquerSpacing.small,
             ),
             child: SizedBox(
-              height: lacquerGrownHeight(context, _tagSlot),
+              height: lacquerGrownHeight(context, _tagSlot(theme)),
               child: RawCapCenter(
                 capHeightFactor: lacquerCapHeightFactor,
                 child: LacquerEntryText(
@@ -1374,7 +1373,7 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
                   style: theme.textTheme.body.copyWith(
                     color: enabled ? c.text : c.textDisabled,
                   ),
-                  minHeight: lacquerGrownHeight(context, _tagSlot),
+                  minHeight: lacquerGrownHeight(context, _tagSlot(theme)),
                   hintText: values.isEmpty ? hintText : null,
                   semanticLabel: semanticLabel,
                   expanded: field.isOpen,
@@ -1412,8 +1411,12 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
   }
 }
 
-// A tag's slot: a finger's height, the plate in its middle.
-const double _tagSlot = 40;
+// A tag's slot, its plate in the middle: what a control's height leaves inside
+// the well.
+double _tagSlot(LacquerThemeData theme) => math.max(
+  theme.metrics.chipHeight,
+  theme.metrics.controlHeight - 2 * LacquerSpacing.tight,
+);
 
 class _TagWell extends StatefulWidget {
   const _TagWell({
@@ -1475,7 +1478,10 @@ class _TagWellState extends State<_TagWell> {
               shape: layered.shape,
               borderRadius: layered.borderRadius,
               side: lacquerStateSide(layered, theme),
-              minHeight: lacquerGrownHeight(context, 48),
+              minHeight: lacquerGrownHeight(
+                context,
+                theme.metrics.controlHeight,
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(LacquerSpacing.tight),
                 child: RawChipGroup(
@@ -1521,7 +1527,7 @@ class _Tag extends StatelessWidget {
       maxLines: 1,
     )..layout();
     final height = math.max(
-      LacquerTheme.of(context).metrics.chipHeight,
+      theme.metrics.chipHeight,
       line.height + 2 * LacquerSpacing.tight,
     );
     line.dispose();
@@ -1530,11 +1536,9 @@ class _Tag extends StatelessWidget {
       LacquerButtonKind.lacquer,
       off: !enabled,
     );
+    final slot = _tagSlot(theme);
     return SizedBox(
-      height: math.max(
-        _tagSlot,
-        height + _tagSlot - LacquerTheme.of(context).metrics.chipHeight,
-      ),
+      height: math.max(slot, height + slot - theme.metrics.chipHeight),
       child: Stack(
         alignment: AlignmentDirectional.centerStart,
         children: [
@@ -1561,9 +1565,9 @@ class _Tag extends StatelessWidget {
                 child: child,
               ),
               child: Padding(
-                padding: const EdgeInsetsDirectional.only(
+                padding: EdgeInsetsDirectional.only(
                   start: LacquerSpacing.medium,
-                  end: _tagSlot - LacquerSpacing.tight,
+                  end: slot - LacquerSpacing.tight,
                 ),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -1580,7 +1584,7 @@ class _Tag extends StatelessWidget {
             end: 0,
             top: 0,
             bottom: 0,
-            width: _tagSlot,
+            width: slot,
             child: RawButton(
               onPressed: enabled ? tag.onDeleted : null,
               semanticLabel: '${words.tagInputDeleteLabel} $label',

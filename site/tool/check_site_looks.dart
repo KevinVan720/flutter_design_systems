@@ -44,6 +44,7 @@ const designSystems = [
   'streamline',
   'studio',
   'terminal',
+  'weui',
 ];
 
 /// Fails when a look the site should show is missing: every design system in
@@ -51,7 +52,7 @@ const designSystems = [
 /// edition, preview theme and an entry in every component. Every design system
 /// is in one of the groups of look_groups.json, and the repository's README
 /// lists the same groups. No component page says a look lacks a part its
-/// package has. Given a built site (`build/site/docs`), it also
+/// package has, and no version the site asks for rules out the one here. Given a built site (`build/site/docs`), it also
 /// checks each look's page, its place in the home page's and Stint's groups,
 /// its Stint edition and its part of every component page, and that every page
 /// loads its scripts, styles and icon with the version of their content and,
@@ -124,6 +125,7 @@ void main(List<String> args) {
     }
   }
   if (problems.isEmpty) problems.addAll(wrongGaps(site, looks, components));
+  problems.addAll(wrongPins(site));
   if (args.isNotEmpty) {
     final docs = Directory(args.single).absolute.path;
     String read(String path) {
@@ -196,6 +198,49 @@ void main(List<String> args) {
   stdout.writeln(
     '${expected.length} looks: ${ours.length} design systems and Flutter’s ${references.values.join(' and ')}, each with its Stint edition and ${components.length} components${args.isEmpty ? '' : ', all in the build'}.',
   );
+}
+
+/// The packages of this repository the site asks for in a version that rules
+/// out the one they have here: `^0.2.1` takes no 0.3.0. A build on the packages
+/// in packages/ doesn't notice, and once they are released the site no longer
+/// resolves.
+List<String> wrongPins(Directory site) {
+  final version = RegExp(r'^version: (\d+)\.(\d+)\.(\d+)', multiLine: true);
+  final pin = RegExp(r'^  (\w+): \^(\d+)\.(\d+)\.(\d+)', multiLine: true);
+  List<int> numbers(RegExpMatch m, int from) => [
+    for (var i = from; i < from + 3; i++) int.parse(m[i]!),
+  ];
+  final problems = <String>[];
+  for (final path in [
+    'pubspec.yaml',
+    'examples/pubspec.yaml',
+    for (final edition in Directory.fromUri(
+      site.uri.resolve('study/'),
+    ).listSync())
+      if (edition is Directory)
+        'study/${edition.uri.pathSegments.reversed.elementAt(1)}/pubspec.yaml',
+  ]) {
+    final asks = File.fromUri(site.uri.resolve(path));
+    if (!asks.existsSync()) continue;
+    for (final m in pin.allMatches(asks.readAsStringSync())) {
+      final package = File.fromUri(
+        site.uri.resolve('../packages/${m[1]}/pubspec.yaml'),
+      );
+      if (!package.existsSync()) continue;
+      final here = numbers(version.firstMatch(package.readAsStringSync())!, 1);
+      final least = numbers(m, 2);
+      // A caret holds the first number that isn't 0, and all before it.
+      final held = least.indexWhere((n) => n > 0);
+      final next = [for (var i = 0; i < 3; i++) here[i].compareTo(least[i])]
+          .indexWhere((order) => order != 0);
+      if (next < 0 || (next > held && here[next] > least[next])) continue;
+      problems.add(
+        'site/$path asks for ${m[1]} ^${least.join('.')}, which rules out '
+        'the ${here.join('.')} here',
+      );
+    }
+  }
+  return problems;
 }
 
 /// The components a look's page says it lacks ("gap" in its api.json) although

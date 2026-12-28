@@ -19,7 +19,10 @@ import 'plate.dart';
 import 'spring_value.dart';
 import 'states.dart';
 import 'text_field.dart';
+import 'parts/named_ranges.dart';
 import 'theme.dart';
+
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -87,6 +90,7 @@ class LacquerCalendar extends StatefulWidget {
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
+       namedRanges = const [],
        onRangeChanged = null,
        months = 1,
        _range = false;
@@ -102,6 +106,7 @@ class LacquerCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.months = 1,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   }) : selectedDate = null,
@@ -135,6 +140,11 @@ class LacquerCalendar extends StatefulWidget {
   /// How many months show side by side.
   final int months;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// {@macro design.autofocus}
   final bool autofocus;
 
@@ -164,6 +174,11 @@ class LacquerCalendar extends StatefulWidget {
       ..add(DiagnosticsProperty<DateTime>('selectedDate', selectedDate))
       ..add(
         DiagnosticsProperty<LacquerDateRange>('selectedRange', selectedRange),
+      )
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
       )
       ..add(FlagProperty('range', value: _range, ifTrue: 'range'))
       ..add(
@@ -216,6 +231,12 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
     super.dispose();
   }
 
+  // The place of [month] among those that show.
+  int _placeOf(DateTime month) {
+    final first = _controller.month;
+    return (month.year - first.year) * 12 + month.month - first.month;
+  }
+
   void _changed(DateTime day) {
     if (!widget._range) {
       widget.onDateChanged?.call(day);
@@ -245,50 +266,67 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
     // A neighbouring month's day: a quiet ink of its own.
     final outside = c.textOutsideMonth;
     const turnStyle = LacquerStyle(iconSize: WidgetStatePropertyAll(18));
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth:
-            widget.months * 400.0 + (widget.months - 1) * LacquerSpacing.large,
-      ),
+    // On a phone it is as wide as the page.
+    final window = MediaQuery.sizeOf(context).width;
+    final width = window < 480
+        ? window
+        : widget.months * 400.0 + (widget.months - 1) * LacquerSpacing.large;
+    final calendar = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: width),
       child: RawCalendarDatePicker(
         controller: _controller,
         months: widget.months,
         autofocus: widget.autofocus,
         onChanged: _changed,
         minDayWidth: 40,
-        headerBuilder: (context, header) => Padding(
-          padding: const EdgeInsets.only(bottom: LacquerSpacing.small),
-          child: Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: LacquerSpacing.small,
-                  ),
-                  child: lacquerCaps(
-                    Text(
-                      header.label,
-                      style: theme.textTheme.label.copyWith(color: c.text),
+        headerBuilder: (context, header) {
+          final place = _placeOf(header.month);
+          return Padding(
+            padding: const EdgeInsets.only(bottom: LacquerSpacing.small),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: LacquerSpacing.small,
+                    ),
+                    child: lacquerCaps(
+                      Text(
+                        header.label,
+                        style: theme.textTheme.label.copyWith(color: c.text),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              LacquerIconButton(
-                onPressed: header.previous,
-                semanticLabel: words.previousMonthTooltip,
-                style: turnStyle,
-                icon: lacquerGlyph(context, RawGlyph.chevronStart),
-              ),
-              const SizedBox(width: LacquerSpacing.tight),
-              LacquerIconButton(
-                onPressed: header.next,
-                semanticLabel: words.nextMonthTooltip,
-                style: turnStyle,
-                icon: lacquerGlyph(context, RawGlyph.chevronEnd),
-              ),
-            ],
-          ),
-        ),
+                // Months side by side share a pair of arrows: back over the first,
+                // on over the last.
+                if (place == 0)
+                  LacquerIconButton(
+                    onPressed: header.previous,
+                    semanticLabel: words.previousMonthTooltip,
+                    style: turnStyle,
+                    icon: lacquerGlyph(context, RawGlyph.chevronStart),
+                  ),
+                if (widget.months == 1)
+                  const SizedBox(width: LacquerSpacing.tight),
+                // A middle one keeps the room of one, so that the weeks stand level.
+                if (place > 0 || widget.months == 1)
+                  Visibility(
+                    visible: place == widget.months - 1,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: LacquerIconButton(
+                      onPressed: header.next,
+                      semanticLabel: words.nextMonthTooltip,
+                      style: turnStyle,
+                      icon: lacquerGlyph(context, RawGlyph.chevronEnd),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
         weekdayBuilder: (context, weekday, label) => ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 28),
           child: Center(
@@ -345,15 +383,14 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
                 fit: StackFit.expand,
                 clipBehavior: Clip.none,
                 children: [
-                  // A range runs behind its days between two brass lines,
-                  // each day's piece a pixel into its neighbours so the days'
-                  // fractional edges leave no seam.
+                  // A range runs behind its days between two brass lines. The
+                  // days' pieces meet on whole pixels, so there is no seam.
                   if (within || bandFrom || bandTo)
                     PositionedDirectional(
                       top: 4,
                       bottom: 4,
-                      start: bandFrom ? 20 : -1,
-                      end: bandTo ? 20 : -1,
+                      start: bandFrom ? 20 : 0,
+                      end: bandTo ? 20 : 0,
                       child: CustomPaint(
                         painter: _BandPainter(
                           fill: c.text.withValues(alpha: 0.06),
@@ -444,6 +481,19 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
         },
       ),
     );
+    return widget.namedRanges.isEmpty
+        ? calendar
+        : LacquerNamedRanges(
+            controller: _controller,
+            ranges: widget.namedRanges,
+            months: widget.months,
+            // The months give way to the list, a little.
+            width:
+                widget.months * 312.0 +
+                (widget.months - 1) * LacquerSpacing.large,
+            onChanged: (range) => _changed(range.end!),
+            calendar: calendar,
+          );
   }
 }
 
@@ -460,9 +510,16 @@ class _BandPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = fill);
-    final paint = Paint()..color = line;
+    final paint = Paint()
+      ..color = line
+      ..isAntiAlias = false;
     canvas
+      ..drawRect(
+        Offset.zero & size,
+        Paint()
+          ..color = fill
+          ..isAntiAlias = false,
+      )
       ..drawRect(Rect.fromLTWH(0, 0, size.width, stroke), paint)
       ..drawRect(
         Rect.fromLTWH(0, size.height - stroke, size.width, stroke),
@@ -520,10 +577,11 @@ class _PickerWell extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final look = RawStyleOf([style, theme.selectStyle], const {});
-    // A well's height: 48, taller as its words grow, or the style's size.
+    // A well's height: a control's, taller as its words grow, or the style's
+    // size.
     final box = lacquerConstraints(
       look,
-      minHeight: lacquerGrownHeight(context, 48),
+      minHeight: lacquerGrownHeight(context, theme.metrics.controlHeight),
     );
     final height = box.minHeight;
     return RawButton(
@@ -629,17 +687,29 @@ class _PickerWell extends StatelessWidget {
   }
 }
 
+// The widest a panel stands: on a phone it ends where its field does, if a
+// month has room there.
+double _widest(RawPopoverInfo info) {
+  final field = info.anchorRect.width;
+  return info.maxSize.width < 464 && field >= 304 && field < info.maxSize.width
+      ? field
+      : info.maxSize.width;
+}
+
 // The panel a calendar opens in: the menu's lacquer.
 Widget _calendarPanel(RawPopoverInfo info, Widget calendar) =>
     LacquerMenuReveal(
       animation: info.animation,
       below: info.side != RawPopoverSide.above,
-      child: LacquerMenuPanel(
-        maxHeight: info.maxSize.height,
-        child: SingleChildScrollView(
-          primary: false,
-          padding: const EdgeInsets.all(LacquerSpacing.small),
-          child: calendar,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: _widest(info)),
+        child: LacquerMenuPanel(
+          maxHeight: info.maxSize.height,
+          child: SingleChildScrollView(
+            primary: false,
+            padding: const EdgeInsets.all(LacquerSpacing.small),
+            child: calendar,
+          ),
         ),
       ),
     );
@@ -820,6 +890,7 @@ class LacquerDateRangePicker extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.currentDate,
+    this.namedRanges = const [],
     this.style,
   });
 
@@ -850,6 +921,11 @@ class LacquerDateRangePicker extends StatelessWidget {
   /// Today; null: the clock's.
   final DateTime? currentDate;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Overrides, over [LacquerThemeData.selectStyle].
   ///
   /// Also `padding` the space inside it; `textStyle` over its text; `iconSize`
@@ -864,7 +940,9 @@ class LacquerDateRangePicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final enabled = onChanged != null;
-    final wide = MediaQuery.widthOf(context) >= 760;
+    final wide =
+        MediaQuery.widthOf(context) >=
+        760 + (namedRanges.isEmpty ? 0 : LacquerNamedRanges.room);
     return LacquerField(
       labelText: labelText,
       helperText: helperText,
@@ -901,6 +979,7 @@ class LacquerDateRangePicker extends StatelessWidget {
             selectedRange: value,
             currentDate: currentDate,
             months: wide ? 2 : 1,
+            namedRanges: namedRanges,
             autofocus: true,
             onRangeChanged: (range) {
               info.close();
@@ -915,7 +994,13 @@ class LacquerDateRangePicker extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<LacquerDateRange>('value', value));
+    properties
+      ..add(DiagnosticsProperty<LacquerDateRange>('value', value))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      );
   }
 }
 
@@ -1276,10 +1361,11 @@ _segmentWell(
 }) {
   final theme = LacquerTheme.of(context);
   final c = theme.colors;
-  // The field's height: 48, taller as its words grow, or the style's size.
+  // The field's height: a control's, taller as its words grow, or the style's
+  // size.
   final height = lacquerConstraints(
     RawStyleOf([style, theme.textFieldStyle], const {}),
-    minHeight: lacquerGrownHeight(context, 48),
+    minHeight: lacquerGrownHeight(context, theme.metrics.controlHeight),
   ).minHeight;
   final plaque = height - 12;
   return (

@@ -269,11 +269,15 @@ class HologramChip extends StatelessWidget {
     this.selected = false,
     this.onSelected,
     this.tone,
+    this.focusNode,
     this.style,
   });
 
   /// The words.
   final Widget label;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
 
   /// A glyph before the words.
   final Widget? icon;
@@ -345,6 +349,7 @@ class HologramChip extends StatelessWidget {
     final change = onSelected;
     if (change == null) return face(const {});
     return RawButton(
+      focusNode: focusNode,
       mouseCursor: hologramCursor(layers),
       onPressed: () => change(!selected),
       selected: selected,

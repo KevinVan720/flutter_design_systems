@@ -54,11 +54,15 @@ class Preset {
       (line as List).cast<String>(),
   ];
 
-  /// The colours a chip draws for it in light mode, and for its look.
-  late final colours = _colours(style);
-  late final lookColours = _colours((_look['styles'] as Map).keys.first);
-  List<String> _colours(String of) =>
-      (((swatches[look] as Json?)?['styles'] as Json?)?[of]?[only ?? 'day']
+  /// The colours a chip draws for it in light mode and in dark, and for its
+  /// look.
+  late final colours = _colours(style, 'day');
+  late final lookColours = _colours(_first, 'day');
+  late final darkColours = _colours(style, 'night');
+  late final darkLookColours = _colours(_first, 'night');
+  late final _first = (_look['styles'] as Map).keys.first as String;
+  List<String> _colours(String of, String mode) =>
+      (((swatches[look] as Json?)?['styles'] as Json?)?[of]?[only ?? mode]
               as List?)
           ?.cast<String>() ??
       const [];
@@ -222,15 +226,16 @@ void _presetPage(Preset preset, List<Preset> others) {
   final package = look['package'] as String;
   final app = RegExp(r'\b([A-Z]\w*App)\(').firstMatch(preset.code)![1]!;
   final stint = '${root}stint/?look=${preset.look}&amp;preset=${preset.style}';
-  String dots(List<String> colours) =>
-      '<span class="dots">${[for (final colour in colours) '<i style="background:$colour"></i>'].join()}</span>';
+  // Each in the brightness the page's switch asks for (presets.js).
+  String dots(List<String> day, List<String> night) =>
+      '<span class="dots">${[for (final (i, colour) in day.indexed) '<i style="background:$colour" data-day="$colour" data-night="${night.elementAtOrNull(i) ?? colour}"></i>'].join()}</span>';
   final repaints =
       !preset.isDefault && '${preset.colours}' != '${preset.lookColours}';
   // A preset that is a matter of colours tells them one by one.
   final told = preset.changes.any((change) => change[2].startsWith('#'));
   final changes = [
     if (repaints && !told)
-      '<div><dt>Colours</dt><dd>${dots(preset.lookColours)} <span aria-hidden="true">→</span><span class="sr-only">to</span> ${dots(preset.colours)}</dd></div>',
+      '<div><dt>Colours</dt><dd>${dots(preset.lookColours, preset.darkLookColours)} <span aria-hidden="true">→</span><span class="sr-only">to</span> ${dots(preset.colours, preset.darkColours)}</dd></div>',
     for (final [name, from, to] in preset.changes.take(
       repaints && !told ? 5 : 6,
     ))

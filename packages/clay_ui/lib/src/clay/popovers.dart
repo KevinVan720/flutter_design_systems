@@ -317,6 +317,7 @@ class ClayPopover extends StatelessWidget {
     required this.builder,
     required this.content,
     this.side = RawPopoverSide.below,
+    this.alignEnd = false,
     this.width = 280,
     this.semanticLabel,
     this.style,
@@ -331,6 +332,10 @@ class ClayPopover extends StatelessWidget {
 
   /// Which side of the key it floats on.
   final RawPopoverSide side;
+
+  /// Whether its end lines up with the button's end (a button at a page's end)
+  /// instead of its start with the start.
+  final bool alignEnd;
 
   /// Its width.
   final double width;
@@ -354,6 +359,7 @@ class ClayPopover extends StatelessWidget {
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
       side: side,
+      align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
       gap: ClaySpacing.small,
       margin: ClaySpacing.small,
       matchAnchorWidth: false,

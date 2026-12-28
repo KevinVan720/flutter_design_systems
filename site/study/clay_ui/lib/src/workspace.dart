@@ -141,7 +141,11 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const _SideList(),
+                    // What is said at the foot stands in the middle of the page.
+                    const RawToasterKeepClear(
+                      edge: RawKeepClearEdge.start,
+                      child: _SideList(),
+                    ),
                     Expanded(child: Semantics(container: true, child: body)),
                   ],
                 ),

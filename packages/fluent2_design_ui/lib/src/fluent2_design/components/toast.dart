@@ -74,10 +74,11 @@ _Overlaid? _up;
 
 /// Raises a short notice over the page, Fluent 2's Toast. Under a
 /// [Fluent2Toaster] it queues there, after any already showing; with no
-/// toaster it stands alone: a new one replaces the one still up, gutter to
-/// gutter 16 over the tab bar on a phone, 292 wide at the window's bottom
-/// end on the desktop. It stays for [duration] (four seconds, ten with
-/// its one inline action) and a tap on the action takes it down.
+/// toaster it stands alone: a new one replaces the one still up, 16 over the
+/// tab bar on a phone, from gutter to gutter, and at the window's bottom end on
+/// the desktop, as wide as its words and its action need, at most 292. It stays
+/// for [duration] (four seconds, ten with its one inline action) and a tap on
+/// the action takes it down.
 ///
 /// ```dart
 /// showFluent2Toast(context, 'File moved to Archive', actionLabel: 'Undo', onAction: undo)
@@ -131,7 +132,7 @@ Fluent2Raised showFluent2Toast(
   _up = handle;
   final timer = Timer(stays, handle.dismiss);
   final themes = InheritedTheme.capture(from: context, to: overlay.context);
-  final card = Semantics(
+  Widget card = Semantics(
     container: true,
     liveRegion: true,
     child: Fluent2Toast(
@@ -147,6 +148,17 @@ Fluent2Raised showFluent2Toast(
             },
     ),
   );
+  if (wide) {
+    // As wide as its words and its action need, as under a toaster.
+    card = IntrinsicWidth(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: Fluent2ChromeMetrics.toastWidth,
+        ),
+        child: card,
+      ),
+    );
+  }
   final entry = OverlayEntry(
     // Torn down with its overlay (the app gone while it is up), it goes
     // too, so its time never runs on past the app.
@@ -159,7 +171,6 @@ Fluent2Raised showFluent2Toast(
         bottom: bottom,
         start: wide ? null : Fluent2ChromeMetrics.gutter,
         end: wide ? Fluent2ChromeMetrics.toastGap : Fluent2ChromeMetrics.gutter,
-        width: wide ? Fluent2ChromeMetrics.toastWidth : null,
         child: themes.wrap(
           IgnorePointer(
             ignoring: actionLabel == null,
@@ -243,10 +254,10 @@ class Fluent2Toaster extends StatelessWidget {
       alignment: wide
           ? AlignmentDirectional.bottomEnd
           : AlignmentDirectional.bottomCenter,
-      // Across a phone, from gutter to gutter.
-      constraints: BoxConstraints.tightFor(
-        width: wide ? Fluent2ChromeMetrics.toastWidth : 560,
-      ),
+      // Across a phone, from gutter to gutter, as Fluent 2 has it there.
+      constraints: wide
+          ? const BoxConstraints(maxWidth: Fluent2ChromeMetrics.toastWidth)
+          : const BoxConstraints.tightFor(width: 560),
       toastBuilder: (context, v) => AnimatedBuilder(
         animation: v.animation,
         builder: (context, toast) {
@@ -403,18 +414,22 @@ class Fluent2Toast extends StatelessWidget {
                 ),
               ),
               if (label != null)
-                Fluent2Pressable(
-                  onPressed: onAction,
-                  semanticLabel: fluent2PlainText(label),
-                  radius: t.radiusSmall,
-                  builder: (context, states) => fluent2Text(
-                    label,
-                    maxLines: 1,
-                    style: t.body1Strong.c(
-                      states.press.pick(
-                        t.colors.brandForegroundLink,
-                        t.colors.brandForegroundLinkHover,
-                        t.colors.brandForegroundLinkPressed,
+                Padding(
+                  // Clear of the words, which it stands close behind.
+                  padding: EdgeInsetsDirectional.only(start: t.spacing.s),
+                  child: Fluent2Pressable(
+                    onPressed: onAction,
+                    semanticLabel: fluent2PlainText(label),
+                    radius: t.radiusSmall,
+                    builder: (context, states) => fluent2Text(
+                      label,
+                      maxLines: 1,
+                      style: t.body1Strong.c(
+                        states.press.pick(
+                          t.colors.brandForegroundLink,
+                          t.colors.brandForegroundLinkHover,
+                          t.colors.brandForegroundLinkPressed,
+                        ),
                       ),
                     ),
                   ),

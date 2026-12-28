@@ -470,6 +470,7 @@ class LacquerPopover extends StatelessWidget {
     this.side = RawPopoverSide.below,
     this.width = 280,
     this.semanticLabel,
+    this.alignEnd = false,
     this.style,
   });
 
@@ -488,6 +489,10 @@ class LacquerPopover extends StatelessWidget {
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// Whether it lines up with the key's end rather than its start: for a key at
+  /// the end of a page.
+  final bool alignEnd;
 
   /// Overrides, over [LacquerThemeData.popoverStyle]: `fill`, `side`, `shape`,
   /// `borderRadius`, `corners` and `shadows` its panel, `padding` round what it
@@ -510,6 +515,7 @@ class LacquerPopover extends StatelessWidget {
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
       side: side,
+      align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
       gap: LacquerSpacing.tight + 2,
       margin: LacquerSpacing.small,
       matchAnchorWidth: false,
@@ -536,6 +542,7 @@ class LacquerPopover extends StatelessWidget {
     properties
       ..add(EnumProperty<RawPopoverSide>('side', side))
       ..add(DoubleProperty('width', width))
+      ..add(FlagProperty('alignEnd', value: alignEnd, ifTrue: 'align end'))
       ..add(
         DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
       );

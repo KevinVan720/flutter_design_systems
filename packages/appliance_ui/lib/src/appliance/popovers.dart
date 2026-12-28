@@ -93,6 +93,7 @@ class AppliancePopover extends StatelessWidget {
     required this.content,
     this.semanticLabel,
     this.width = 300,
+    this.alignEnd = false,
     this.style,
   });
 
@@ -107,6 +108,10 @@ class AppliancePopover extends StatelessWidget {
 
   /// The plate's width.
   final double width;
+
+  /// Whether it lines up with the key's end rather than its start: for a key at
+  /// the end of a page.
+  final bool alignEnd;
 
   /// The plate's style, over [ApplianceThemeData.popoverStyle].
   ///
@@ -125,6 +130,7 @@ class AppliancePopover extends StatelessWidget {
     ),
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
+      align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
       gap: ApplianceSpacing.small,
       margin: ApplianceSpacing.small,
       matchAnchorWidth: false,
@@ -149,7 +155,9 @@ class AppliancePopover extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DoubleProperty('width', width));
+    properties
+      ..add(DoubleProperty('width', width))
+      ..add(FlagProperty('alignEnd', value: alignEnd, ifTrue: 'align end'));
   }
 }
 

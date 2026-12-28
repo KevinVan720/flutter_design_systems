@@ -63,9 +63,19 @@ class _AppState extends State<StintClay> {
       Widget home(BuildContext _) => _Workspace(key: workspace, model: model);
       ClayThemeData themed(Brightness brightness) {
         final theme = siteTheme(prefs.preset, prefs.accent, brightness);
-        return prefs.compact
-            ? theme.copyWith(density: ClayDensity.compact)
-            : theme;
+        // For a finger all that is pressed is 44 high, for a pointer 40.
+        final sized = switch (theme.density) {
+          _ when prefs.compact => theme.copyWith(density: ClayDensity.compact),
+          ClayDensity.standard => theme.copyWith(
+            density: ClayDensity.comfortable,
+          ),
+          _ => theme,
+        };
+        return sized.copyWith(
+          iconButtonStyle: ClayStyle(
+            fixedSize: WidgetStatePropertyAll(Size.square(sized.controlHeight)),
+          ).merge(sized.iconButtonStyle),
+        );
       }
 
       return ClayApp(

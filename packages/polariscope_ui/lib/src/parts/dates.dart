@@ -14,6 +14,9 @@ import '../theme/style.dart';
 import 'button.dart';
 import 'common.dart';
 import 'field.dart';
+import 'named_ranges.dart';
+
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 /// A span of days from [start] to [end], both included.
 @immutable
@@ -65,6 +68,7 @@ class PolariscopeCalendar extends StatefulWidget {
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
+       namedRanges = const [],
        onRangeChanged = null,
        months = 1,
        _range = false;
@@ -79,6 +83,7 @@ class PolariscopeCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.months = 1,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   }) : selectedDate = null,
@@ -112,6 +117,11 @@ class PolariscopeCalendar extends StatefulWidget {
 
   /// How many months show side by side.
   final int months;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// Whether it takes focus when it appears.
   final bool autofocus;
@@ -192,13 +202,27 @@ class _CalendarState extends State<PolariscopeCalendar> {
     PolariscopeTheme.of(context).calendarStyle,
   ], _build);
 
-  Widget _build(BuildContext context) => _CalendarFace(
-    controller: _controller,
-    range: widget._range,
-    months: widget.months,
-    autofocus: widget.autofocus,
-    onChanged: _changed,
-  );
+  Widget _build(BuildContext context) {
+    final calendar = _CalendarFace(
+      controller: _controller,
+      range: widget._range,
+      months: widget.months,
+      autofocus: widget.autofocus,
+      onChanged: _changed,
+    );
+    return widget.namedRanges.isEmpty
+        ? calendar
+        : PolariscopeNamedRanges(
+            controller: _controller,
+            ranges: widget.namedRanges,
+            months: widget.months,
+            width:
+                widget.months * 7 * _CalendarFace.cellOf(context) +
+                (widget.months - 1) * 24,
+            onChanged: (range) => _changed(range.end!),
+            calendar: calendar,
+          );
+  }
 }
 
 /// The calendar's face over [controller]: a [PolariscopeCalendar]'s and a
@@ -259,7 +283,10 @@ class _CalendarFace extends StatelessWidget {
     final cell = cellOf(context);
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: months * cell * 7 + (months - 1) * 24,
+        // On a phone as wide as the page.
+        maxWidth: MediaQuery.sizeOf(context).width < 480
+            ? double.infinity
+            : months * cell * 7 + (months - 1) * 24,
       ),
       child: RawCalendarDatePicker(
         controller: controller,
@@ -294,13 +321,20 @@ class _CalendarFace extends StatelessWidget {
                   icon: const PolariscopeIcon(PolariscopeIcons.chevronStart),
                 ),
               if (_isFirst(header.month) && _isLast(header.month)) const Gap(4),
-              if (_isLast(header.month))
-                PolariscopeIconButton(
-                  flat: true,
-                  small: true,
-                  onPressed: header.next,
-                  semanticLabel: words.nextMonthTooltip,
-                  icon: const PolariscopeIcon(PolariscopeIcons.chevronEnd),
+              // A middle one keeps the room of one, so that the weeks stand level.
+              if (months == 1 || !_isFirst(header.month))
+                Visibility(
+                  visible: _isLast(header.month),
+                  maintainState: true,
+                  maintainAnimation: true,
+                  maintainSize: true,
+                  child: PolariscopeIconButton(
+                    flat: true,
+                    small: true,
+                    onPressed: header.next,
+                    semanticLabel: words.nextMonthTooltip,
+                    icon: const PolariscopeIcon(PolariscopeIcons.chevronEnd),
+                  ),
                 ),
             ],
           ),
@@ -594,23 +628,33 @@ class _PickerField extends StatelessWidget {
   }
 }
 
+// The widest a panel stands: on a phone it ends where its field does, if a
+// month has room there.
+double _widest(RawPopoverInfo info) {
+  final field = info.anchorRect.width;
+  return info.maxSize.width < 464 && field >= 304 && field < info.maxSize.width
+      ? field
+      : info.maxSize.width;
+}
+
 /// The plate a picker opens on, under its field. Where neither side of
 /// the field holds it, it keeps to the room there and scrolls.
-Widget _pickerPlate(RawPopoverInfo info, Widget child) => AppContent(
-  child: PolariscopeMenuSurface(
-    animation: info.animation,
-    child: ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: info.maxSize.width,
-        maxHeight: info.maxSize.height,
+Widget _pickerPlate(RawPopoverInfo info, Widget child, {double inset = 12}) =>
+    AppContent(
+      child: PolariscopeMenuSurface(
+        animation: info.animation,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: _widest(info),
+            maxHeight: info.maxSize.height,
+          ),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(inset),
+            child: child,
+          ),
+        ),
       ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(12),
-        child: child,
-      ),
-    ),
-  ),
-);
+    );
 
 // A calendar keeps its own width (seven days, or two months of them) and
 // its whole height, taking the other side of its field when it must.
@@ -770,6 +814,7 @@ class PolariscopeDateRangePicker extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.currentDate,
+    this.namedRanges = const [],
     this.focusNode,
     this.style,
   });
@@ -800,6 +845,11 @@ class PolariscopeDateRangePicker extends StatelessWidget {
 
   /// Today; the clock's day when null.
   final DateTime? currentDate;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// Its focus.
   final FocusNode? focusNode;
@@ -855,13 +905,27 @@ class PolariscopeDateRangePicker extends StatelessWidget {
             selectedRange: v,
             currentDate: currentDate,
             // Two months side by side where the window has room.
-            months: info.maxSize.width >= 2 * 7 * 44 + 24 + 24 ? 2 : 1,
+            months:
+                info.maxSize.width >=
+                    2 * 7 * 44 +
+                        24 +
+                        24 +
+                        (namedRanges.isEmpty
+                            ? 0
+                            : 4 + PolariscopeNamedRanges.room)
+                ? 2
+                : 1,
+            namedRanges: namedRanges,
             autofocus: true,
             onRangeChanged: (r) {
               info.close();
               change?.call(r);
             },
           ),
+          // As far in as the plate's corners are round, a name keeps its own.
+          inset: namedRanges.isEmpty
+              ? 12
+              : math.max(12, PolariscopeTheme.of(context).shapes.control),
         ),
       ),
     );

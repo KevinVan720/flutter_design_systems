@@ -20,8 +20,8 @@ final siteStylePalettes = <String, List<RawNamedPalette>>{
           RawNamedPalette(
             id: palette.id,
             label: palette.name,
-            swatches: [palette.light.primary, palette.light.page],
-            darkSwatches: [palette.dark.primary, palette.dark.page],
+            swatches: _drawn(style.style(palette.theme(Brightness.light))),
+            darkSwatches: _drawn(style.style(palette.theme(Brightness.dark))),
           ),
       ],
 };
@@ -54,8 +54,10 @@ List<Color> siteSwatches(
   String? style,
   String? palette,
   Brightness brightness,
-) {
-  final theme = siteTheme(style, palette, brightness);
+) => _drawn(siteTheme(style, palette, brightness));
+
+/// The accent and the ground [theme] draws.
+List<Color> _drawn(MinimalThemeData theme) {
   // A preset may give its main button a colour of its own, as Merge does.
   final button = theme.components.primaryButton?.backgroundColor;
   return [

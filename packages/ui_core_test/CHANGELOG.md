@@ -2,10 +2,14 @@
 
 ### Added
 
+- `named_date_ranges.dart` with `testNamedDateRanges`: the ranges with a name of a date range picker, "Last 7 days",
+  stand beside the days or over them, choose both days with one press, are marked, answer the keyboard and fit a phone.
 - `key_signs.dart` with `testKeySigns`: whatever shows ⌘ and its like has a font for them in a browser, in the design
   system's own typefaces and in an app's.
 - `toast.dart` with `testToast`: a toast is as wide as its words and its action need, on a phone and on a computer, and a
   long one wraps its words at the greatest width.
+- `text_actions.dart` with `answerTextActions`, for a package's `flutter_test_config.dart`: a page with a text field is
+  let go once its test is over. Flutter kept every one to the end of the file: 4.6 GB for a file of 480 tests, now 0.8.
 - `hint.dart` with `testHint`: a hint too long for an empty text field stays inside it, in fields that grow with their
   text too.
 

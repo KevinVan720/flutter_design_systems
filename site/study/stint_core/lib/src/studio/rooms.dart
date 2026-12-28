@@ -16,8 +16,8 @@ enum RoomView { talk, tasks, files, about }
 /// The rooms of the projects, over the [overview] of them all.
 Widget roomsPlace(StudioHost host, {required Widget Function() overview}) =>
     PlaceThatOpens(
+      key: const ValueKey(Place.projects),
       host: host,
-      navigator: host.roomNavigator,
       opened: () => host.c.openedProject,
       close: () => host.c.openProject(null),
       list: overview,

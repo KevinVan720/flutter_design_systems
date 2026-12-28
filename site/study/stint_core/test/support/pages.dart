@@ -15,6 +15,7 @@ import 'rows.dart';
 import 'screen.dart';
 import 'sizes.dart';
 import 'switches.dart';
+import 'turns.dart';
 
 /// Walks the pages by themselves: the timer and the plan, the timesheet and
 /// the report, a task with its files and comments, the filters, a project's
@@ -28,6 +29,10 @@ void checkPages({
   /// without ([StudioKit.until]).
   bool sleeps = false,
 
+  /// Whether a chat stays open beside the page one goes to on a computer, as a
+  /// window on a desk does.
+  bool talkStays = false,
+
   /// The widths at which a talk's field stands further in than the talk, by
   /// how much, and why ([checkFieldEdges]).
   Map<int, (double by, String why)> fieldInset = const {},
@@ -38,6 +43,10 @@ void checkPages({
   /// Whether the look's keys are shaded without an edge, as clay is: they are
   /// measured by their place, not in the picture.
   bool soft = false,
+
+  /// How far a light round that field shines past its edges, and why
+  /// ([checkFieldEdges]).
+  (double by, String why) fieldGlow = const (0, ''),
 
   /// What a look sizes or places otherwise on purpose, and why ([checkSizes]).
   Map<String, String> sizesUnless = const {},
@@ -53,6 +62,9 @@ void checkPages({
 
   /// What moves over a switch on purpose in a look, and why ([checkSwitches]).
   Map<String, String> switchesUnless = const {},
+
+  /// What a look shows between two pages on purpose, and why ([checkTurns]).
+  Map<String, String> turnsUnless = const {},
 
   /// A look's own table of sizes at a width ([checkSizes]).
   Map<String, (double size, Set<int> weights)> Function(double width)? roles,
@@ -70,10 +82,12 @@ void checkPages({
     soft: soft,
     inset: fieldInset,
     taskInset: taskFieldInset,
+    glow: fieldGlow,
   );
   checkSizes(plain, soft: soft, unless: sizesUnless, roles: roles);
   checkColumns(studio, unless: columnsUnless, fold: fold);
   checkSwitches(studio, unless: switchesUnless);
+  checkTurns(studio, unless: turnsUnless);
 
   // What the studio holds now, as the app reads it.
   T read<T>(StintRepository kept, T Function(StintController c) of) {
@@ -403,7 +417,9 @@ void checkPages({
         await tester.enterText(field, said);
         await tester.pump();
         await goTo(w.today);
-        expect(begun(said), findsNothing, reason: page);
+        if (!talkStays || width == phone || !page.startsWith('page=chat')) {
+          expect(begun(said), findsNothing, reason: page);
+        }
         await goTo(name);
         if (width == phone && begun(said).evaluate().isEmpty) {
           await press(tester, starting(w.comments));

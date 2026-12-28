@@ -24,8 +24,10 @@ const across = {
   'ant',
   'civic',
   'fluent2',
+  'gloss',
   'retro_desktop',
   'spectrum',
+  'studio',
   'terminal',
 };
 

@@ -19,6 +19,15 @@ import 'opening.dart';
 /// {@category Inputs}
 typedef SpectrumTimeOfDay = RawTimeOfDay;
 
+// The widest a panel stands: on a phone it ends where its field does, if a
+// month has room there.
+double _widest(RawPopoverInfo info) {
+  final field = info.anchorRect.width;
+  return info.maxSize.width < 464 && field >= 304 && field < info.maxSize.width
+      ? field
+      : info.maxSize.width;
+}
+
 /// A field a date is typed in: a day, a month and a year in the reader's own
 /// order.
 ///
@@ -504,6 +513,7 @@ class SpectrumDateRangePicker extends StatefulWidget {
     required this.lastDate,
     this.currentDate,
     this.selectableDayPredicate,
+    this.namedRanges = const [],
     this.months = 1,
     this.labelText,
     this.helperText,
@@ -533,6 +543,11 @@ class SpectrumDateRangePicker extends StatefulWidget {
 
   /// Whether a day can be chosen; all can when null.
   final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// How many months stand side by side.
   final int months;
@@ -578,6 +593,11 @@ class SpectrumDateRangePicker extends StatefulWidget {
       )
       ..add(IntProperty('months', months, defaultValue: null))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(FlagProperty('required', value: required, ifTrue: 'required'))
@@ -633,6 +653,7 @@ class _SpectrumDateRangePickerState extends State<SpectrumDateRangePicker> {
         look: look,
         isError: widget.errorText != null,
         calendar: (context, close) => SpectrumCalendar.range(
+          namedRanges: widget.namedRanges,
           firstDate: widget.firstDate,
           lastDate: widget.lastDate,
           selectedRange: widget.value,
@@ -807,7 +828,9 @@ class _Opens extends StatelessWidget {
         ),
       ),
       overlayBuilder: (context, info) => ConstrainedBox(
-        constraints: BoxConstraints.loose(info.maxSize),
+        constraints: BoxConstraints.loose(
+          Size(_widest(info), info.maxSize.height),
+        ),
         child: SpectrumFloating(
           info: info,
           layers: [SpectrumTheme.of(context).popoverStyle],

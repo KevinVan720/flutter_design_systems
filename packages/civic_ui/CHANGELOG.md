@@ -1,15 +1,29 @@
-## 5.6.1
+## 5.7.0
+
+### Added
+
+- `namedRanges` on `CivicCalendar` and `CivicDateRangePicker`: ranges to choose by their names, "Last 7 days" or "This
+  month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is marked. They
+  stand beside the calendar, and on a phone in a row over it.
+- `CivicDateRangePicker.currentDate`.
 
 ### Fixed
 
+- On a phone `CivicCalendar` is as wide as the page. It left room at one side.
+- The band behind a range of days is one piece in each week. On many phones a fine seam showed between two days.
 - A screen reader hears a control's name once where its `CivicTooltip` says the same, also without
   `excludeFromSemantics`.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- `CivicAppShell` shows a place's `labelWidget` in place of its `label`, as `CivicNavigationBar` and
+  `CivicSideNavigation` do. It showed the `label`.
+- A toast's action stands on the line of its words. It stood a little over it.
 - A `CivicTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action.
+- Under a mouse a tab of a `CivicTabBar`, a choice of a `CivicSegmentedControl` and a place of a `CivicNavigationBar`
+  take no grey ground. A press shows as before.
 
 ## 5.6.0
 

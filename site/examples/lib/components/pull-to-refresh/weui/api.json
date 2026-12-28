@@ -1,0 +1,8 @@
+{
+  "widget": "WeRefreshIndicator",
+  "parameters": {
+    "onRefresh": "Reads the list again; it is busy until this completes.",
+    "child": "The scrolling list.",
+    "refreshLabel": "What a screen reader calls the action that refreshes it."
+  }
+}

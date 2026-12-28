@@ -17,7 +17,6 @@ import '../../parts/end_glyph.dart';
 import '../../parts/face.dart';
 import '../../parts/field_frame.dart';
 import '../../parts/on_cheque.dart';
-import '../../parts/pointer_wash.dart';
 import '../../parts/styled.dart';
 import '../../parts/text_input.dart';
 import '../../localizations.dart';
@@ -161,7 +160,12 @@ class LedgerSegmentedControl<T> extends StatelessWidget {
             final face = LedgerSurface(
               style: so.dress(
                 LedgerSurfaceStyle(
-                  foregroundColor: o == value ? t.surface : t.textSecondary,
+                  foregroundColor: o == value
+                      ? t.surface
+                      : states.contains(WidgetState.hovered) &&
+                            onChanged != null
+                      ? t.textPrimary
+                      : t.textSecondary,
                   decoration: BoxDecoration(
                     color: o == value ? t.textPrimary : null,
                     borderRadius: inner,
@@ -200,14 +204,13 @@ class LedgerSegmentedControl<T> extends StatelessWidget {
                 ),
               ),
             );
-            // The chosen chip keeps its ink; the others answer.
+            // The chosen chip keeps its ink. Under a mouse another one's name
+            // takes full ink, with nothing laid under it; a press shows.
             return LedgerEase(
               value: o == value
                   ? 0
                   : states.contains(WidgetState.pressed)
                   ? LedgerImpression.pressed
-                  : LedgerPointerWash.shows(states)
-                  ? LedgerPointerWash.depth
                   : 0,
               builder: (context, depth, face) => LedgerImpression(
                 color: t.textPrimary,

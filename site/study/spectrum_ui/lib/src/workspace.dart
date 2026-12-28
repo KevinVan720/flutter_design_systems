@@ -110,10 +110,16 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (beside)
-                        const _SideList()
-                      else
-                        _Rail(destinations, open: places.indexOf(c.place)),
+                      // A toast stands in the middle of the page beside it.
+                      RawToasterKeepClear(
+                        edge: RawKeepClearEdge.start,
+                        child: beside
+                            ? const _SideList()
+                            : _Rail(
+                                destinations,
+                                open: places.indexOf(c.place),
+                              ),
+                      ),
                       Expanded(child: body),
                     ],
                   ),
@@ -235,7 +241,10 @@ class _SearchPill extends StatelessWidget {
           focus: states.contains(WidgetState.focused),
         ),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 32),
+          // As high as a page's own search, by finger and by pointer.
+          constraints: BoxConstraints(
+            minHeight: 32 * context.type.scale.factor,
+          ),
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 14, 4),
             child: Row(

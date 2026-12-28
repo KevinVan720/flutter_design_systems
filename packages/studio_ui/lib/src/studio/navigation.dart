@@ -312,7 +312,11 @@ class _BankFace extends StatelessWidget {
             radius: theme.radiusBank - StudioMetrics.recessInset,
             travel: selected || pressed ? 1 : 0,
             foreground: ink,
-            focus: studioEdgeLight(c, states),
+            // A mouse lays no light round a place's name; the keyboard does.
+            focus: studioEdgeLight(
+              c,
+              states.difference(const {WidgetState.hovered}),
+            ),
           )
           .backlitIf(
             c,
@@ -1158,8 +1162,8 @@ class _StudioTabBarState extends State<StudioTabBar>
                           ? Color.lerp(c.litLegend, c.legend, 0.4)!
                           : c.litLegend;
                     } else {
-                      // An unlit legend warms under a pointer and lights with the keyboard on it, with the line
-                      // under it.
+                      // An unlit legend warms under a pointer and lights with the keyboard on it; the line under
+                      // it is the keyboard's alone.
                       ink = pressed
                           ? c.legend
                           : layered.foregroundColor ??
@@ -1201,7 +1205,11 @@ class _StudioTabBarState extends State<StudioTabBar>
                                   const Color(0xFFFFFFFF),
                                   0.5,
                                 )!,
-                                amount: studioControlLight(states),
+                                amount: studioControlLight(
+                                  states.difference(const {
+                                    WidgetState.hovered,
+                                  }),
+                                ),
                                 height: height,
                               ),
                               child: TweenAnimationBuilder<Color?>(

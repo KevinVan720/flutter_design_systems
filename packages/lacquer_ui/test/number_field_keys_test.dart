@@ -36,7 +36,7 @@ void main() {
       for (final s in painted)
         if (s.width == s.height) s,
     ];
-    expect(well.height, 48);
+    expect(well.height, LacquerMetrics.standard.controlHeight);
     expect(keys, hasLength(2));
     for (final key in keys) {
       expect(key.height, well.height);

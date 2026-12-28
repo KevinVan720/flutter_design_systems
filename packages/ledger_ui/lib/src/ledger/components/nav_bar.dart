@@ -601,13 +601,14 @@ class _Tab extends StatelessWidget {
         ],
       ),
     );
+    // A mouse lays nothing round a place's name, but the disc is a button.
     // Held, a tab's glyph and name deepen and its paper takes the ink; the
     // disc's green deepens as the primary act's does, its name under it
     // left on the bar's paper.
     final shell = states;
     if (shell != null) {
       return LedgerStateSurface(
-        states: shell,
+        states: disc ? shell : shell.difference({WidgetState.hovered}),
         borderRadius: ledgerStep(t, RawCorner.small),
         showsOverlay: !disc,
         child: face,
@@ -619,7 +620,7 @@ class _Tab extends StatelessWidget {
       semanticLabel: label,
       excludeSemantics: true,
       builder: (context, states, child) => LedgerStateSurface(
-        states: states,
+        states: disc ? states : states.difference({WidgetState.hovered}),
         borderRadius: ledgerStep(t, RawCorner.small),
         showsOverlay: !disc,
         child: child!,

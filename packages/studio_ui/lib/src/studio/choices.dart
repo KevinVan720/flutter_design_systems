@@ -1657,7 +1657,11 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
               fill: disabled ? Color.lerp(c.key, c.panelLow, 0.5) : null,
               presence: disabled ? studioUnpowered : 1,
               foreground: ink,
-              focus: studioEdgeLight(c, states),
+              // A mouse lays no light round a name; the keyboard does.
+              focus: studioEdgeLight(
+                c,
+                states.difference(const {WidgetState.hovered}),
+              ),
             )
             .backlitIf(
               c,

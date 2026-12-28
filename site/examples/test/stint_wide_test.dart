@@ -31,11 +31,9 @@ const pages = {
   'settings': 'page=settings',
 };
 
-/// Pages a look lays out in a column of its own. Liquid Glass sets a list and its
-/// detail in panes without a name here, and Hyper keeps the team in a column of
+/// Pages a look lays out in a column of its own. Hyper keeps the team in one of
 /// 1200, which begins at the list's edge.
 const own = {
-  'liquid_glass': {'projects', 'a project', 'the team'},
   'hyper': {'the team'},
 };
 
@@ -51,6 +49,19 @@ StintPaneKind? _paneOf(Element element) {
     return false;
   });
   return width > 720 ? StintPaneKind.body : kind;
+}
+
+/// The bars that a look sets over its pages along the whole window, as a Mac's
+/// toolbar is: what is on one keeps to the window's edges or its middle.
+const windowBars = {'GlassNavigationBar', '_Pill'};
+
+bool _onWindowBar(Element element) {
+  var found = false;
+  element.visitAncestorElements((above) {
+    found = windowBars.contains('${above.widget.runtimeType}');
+    return !found;
+  });
+  return found;
 }
 
 /// Where each text of a page stands, by its words and its turn among the same
@@ -90,7 +101,10 @@ Map<String, (Rect, StintPaneKind?)> _texts(WidgetTester tester) {
     });
     if (!shown) continue;
     final turn = seen[text] = (seen[text] ?? 0) + 1;
-    found['"$text"${turn > 1 ? ' ($turn)' : ''}'] = (place, _paneOf(element));
+    found['"$text"${turn > 1 ? ' ($turn)' : ''}'] = (
+      place,
+      _onWindowBar(element) ? null : _paneOf(element),
+    );
   }
   return found;
 }
@@ -197,12 +211,25 @@ void main() {
                 (pane) => pane is StintPane && pane.kind == kind,
               );
               final detail = panes(StintPaneKind.detail);
-              final room = tester.getRect(
+              var room = tester.getRect(
                 (name == 'a task' || name == 'a project') &&
                         detail.evaluate().isNotEmpty
                     ? detail.last
                     : panes(StintPaneKind.body).last,
               );
+              // What belongs to the page may stand in the room itself, at its end.
+              for (final side in panes(StintPaneKind.side).evaluate()) {
+                final box = tester.getRect(find.byWidget(side.widget));
+                if (!room.contains(box.center)) continue;
+                room = rtl
+                    ? Rect.fromLTRB(
+                        box.right,
+                        room.top,
+                        room.right,
+                        room.bottom,
+                      )
+                    : Rect.fromLTRB(room.left, room.top, box.left, room.bottom);
+              }
               // The team's rows are 720 wide, their words shorter.
               final middle = name == 'the team'
                   ? ((rtl
@@ -214,7 +241,8 @@ void main() {
               for (final MapEntry(key: text, value: by) in off.entries) {
                 // The bar over a page of forms ends where they do.
                 if (by.abs() > 60 &&
-                    (middle > 60 || by < 0 && name != 'settings')) {
+                    (middle > 60 ||
+                        by < 0 && middle > 20 && name != 'settings')) {
                   wrong.add('$text is ${by.round()} off');
                 }
               }

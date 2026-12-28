@@ -12,8 +12,8 @@ import 'talk.dart';
 
 /// The talks that belong to no project: with an agent, a teammate or a few.
 Widget chatsPlace(StudioHost host) => PlaceThatOpens(
+  key: const ValueKey(Place.chats),
   host: host,
-  navigator: host.chatNavigator,
   opened: () => host.c.openedChat,
   close: () => host.c.openChat(null),
   // Beside the look's own list, which has the chats, the place starts a new

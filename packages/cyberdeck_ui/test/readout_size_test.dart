@@ -1,6 +1,5 @@
 // A readout's name and its value have one size, with a cell round them and without.
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

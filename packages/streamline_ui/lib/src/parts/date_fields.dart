@@ -16,6 +16,7 @@ import 'common.dart';
 import 'dates.dart';
 import 'field.dart';
 import 'menus.dart';
+import 'named_ranges.dart';
 import 'pickers.dart';
 
 /// A time of day, as the time pickers take it: an hour from 0 to 23 and a
@@ -170,6 +171,15 @@ class _Opener extends StatelessWidget {
   }
 }
 
+// The widest a panel stands: on a phone it ends where its field does, if a
+// month has room there.
+double _widest(RawPopoverInfo info) {
+  final field = info.anchorRect.width;
+  return info.maxSize.width < 464 && field >= 304 && field < info.maxSize.width
+      ? field
+      : info.maxSize.width;
+}
+
 /// The enamel plate a picker opens on, under its field, with its keys at its
 /// [foot]. Where neither side of the field holds it, it keeps to the room
 /// there: what is over the keys scrolls, and the keys stay in reach.
@@ -184,7 +194,7 @@ Widget _plate(
     animation: info.animation,
     child: ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: info.maxSize.width,
+        maxWidth: _widest(info),
         maxHeight: info.maxSize.height,
       ),
       child: Column(
@@ -192,8 +202,12 @@ Widget _plate(
         children: [
           Flexible(
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(14, 12, 14, foot == null ? 14 : 10),
-              child: child,
+              // The bezel's room on its own: names in a row run on up to it.
+              padding: EdgeInsets.fromLTRB(4, 12, 4, foot == null ? 14 : 10),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: child,
+              ),
             ),
           ),
           if (foot != null)
@@ -422,6 +436,7 @@ class StreamlineDateRangePicker extends StatelessWidget {
     this.errorText,
     this.currentDate,
     this.selectableDayPredicate,
+    this.namedRanges = const [],
     this.focusNode,
     this.style,
   });
@@ -455,6 +470,11 @@ class StreamlineDateRangePicker extends StatelessWidget {
 
   /// Whether a day can be chosen.
   final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// The focus node.
   final FocusNode? focusNode;
@@ -512,9 +532,14 @@ class StreamlineDateRangePicker extends StatelessWidget {
             selectedRange: v,
             currentDate: currentDate,
             selectableDayPredicate: selectableDayPredicate,
-            months: info.maxSize.width >= 14 * CalendarFace.cellOf(context) + 60
+            months:
+                info.maxSize.width >=
+                    14 * CalendarFace.cellOf(context) +
+                        60 +
+                        (namedRanges.isEmpty ? 0 : StreamlineNamedRanges.room)
                 ? 2
                 : 1,
+            namedRanges: namedRanges,
             autofocus: true,
             onRangeChanged: (span) {
               info.close();
@@ -531,6 +556,11 @@ class StreamlineDateRangePicker extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<StreamlineDateRange>('value', value))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
       ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate));
   }

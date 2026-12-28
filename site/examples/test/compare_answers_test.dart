@@ -108,6 +108,9 @@ import 'package:design_system_examples/components/chat-bubble/studio/compare_ans
 import 'package:design_system_examples/terminal/theme.dart' as terminal_look;
 import 'package:design_system_examples/components/chat-bubble/terminal/compare_answers.dart'
     as terminal;
+import 'package:design_system_examples/weui/theme.dart' as weui_look;
+import 'package:design_system_examples/components/chat-bubble/weui/compare_answers.dart'
+    as weui;
 
 typedef _Wrap = Widget Function(
   Brightness,
@@ -181,6 +184,7 @@ final _examples = <String, (_Wrap, Widget Function())>{
   ),
   'studio': (studio_look.wrapLook, () => const studio.CompareAnswers()),
   'terminal': (terminal_look.wrapLook, () => const terminal.CompareAnswers()),
+  'weui': (weui_look.wrapLook, () => const weui.CompareAnswers()),
 };
 
 void main() {

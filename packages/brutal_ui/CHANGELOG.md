@@ -2,21 +2,38 @@
 
 ### Added
 
+- `namedRanges` on `BrutalCalendar.range` and `BrutalDateRangePicker`: ranges to choose by their names, "Last 7 days"
+  or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is
+  marked. They stand beside the calendar, and on a phone in a row over it.
+- `BrutalChip.focusNode`.
 - `BrutalIconButton`, and a `BrutalFloatingButton` without a label, show their `tooltip` over the button while a mouse
   rests on it or the keyboard is on it. Until now only a screen reader heard it. A `BrutalTooltip` you put round the
   button shows in its place.
+- `BrutalPopover.alignEnd`, as a `BrutalMenu` has it: at the end of a page a popover can end where its button does. It
+  always began with it, and ran on past the page's edge.
 
 ### Fixed
 
+- Months side by side share one pair of arrows, back over the first and on over the last. Each had its own, the second
+  always dead.
 - A screen reader hears a control's name once where its `BrutalTooltip` says the same.
 - A `BrutalTooltip` in a toast no longer fails for want of an overlay: a screen reader hears its words.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
 - An empty `BrutalTagInput` shows its whole hint. It was cut after a few letters.
+- A tab of `BrutalTabBar` is as wide as the words it shows. Where a screen reader hears more than that (`semanticsLabel`
+  of a `TextSpan`), it was as wide as those.
+- `BrutalPageDots`, and a `BrutalCarousel` with them, fit a place narrower than all the dots. They ran over its edge.
+- A plain `Text` you give a part (a list tile's title or subtitle, a button's label) keeps its own `maxLines`,
+  `overflow`, `softWrap` and `textAlign`. They were left out, so a line meant to be one ran on.
 - A `BrutalTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action.
+- With large text the names of a `BrutalNavigationBar` and of a `BrutalNavigationRail` stay one size. The widest alone
+  was made smaller, beside others that had room.
+- Under a mouse the tabs of a `BrutalTabBar`, the segments of a `BrutalSegmentedButton` and the places of a
+  `BrutalNavigationBar` and a `BrutalNavigationRail` take no rule round a name. A press shows as before.
 
 ## 5.5.0
 

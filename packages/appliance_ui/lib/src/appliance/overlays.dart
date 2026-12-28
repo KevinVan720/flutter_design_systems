@@ -834,10 +834,7 @@ class _Toast extends StatelessWidget {
                               Text(
                                 t.message,
                                 style: layered.text(
-                                  theme.textTheme.body.copyWith(
-                                    color: legend,
-                                    fontSize: 15,
-                                  ),
+                                  theme.textTheme.body.copyWith(color: legend),
                                 ),
                               ),
                             ],
@@ -849,12 +846,10 @@ class _Toast extends StatelessWidget {
                           key(
                             label: t.actionLabel!,
                             onPressed: details.runAction!,
+                            // As large as the words it answers.
                             child: (ink) => Text(
-                              upperCaseFor(
-                                t.actionLabel!,
-                                Localizations.maybeLocaleOf(context),
-                              ),
-                              style: theme.textTheme.legend.copyWith(
+                              t.actionLabel!,
+                              style: theme.textTheme.label.copyWith(
                                 color: action,
                                 fontWeight: FontWeight.w600,
                               ),

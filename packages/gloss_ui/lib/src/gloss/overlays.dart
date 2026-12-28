@@ -21,6 +21,7 @@ import 'parts/content.dart';
 import 'theme.dart';
 import 'parts/corners.dart';
 import 'parts/field_room.dart';
+import 'parts/own_tones.dart';
 
 /// One of a [GlossDialog]'s keys.
 @immutable
@@ -236,15 +237,24 @@ GlossSurfaceDecoration _panel(GlossThemeData theme, [GlossStyle? style]) {
         c,
         radius: glossCorner(theme, RawCorner.extraLarge),
       ).copyWith(
-        top: c.brightness == Brightness.light
-            ? const Color(0xFFFFFFFF)
-            : const Color(0xFF343A41),
-        middle: c.brightness == Brightness.light
-            ? const Color(0xFFF7F8FA)
-            : const Color(0xFF2B3036),
-        bottom: c.brightness == Brightness.light
-            ? const Color(0xFFF1F3F5)
-            : const Color(0xFF272B31),
+        top: glossInFinish(
+          c,
+          c.brightness == Brightness.light
+              ? const Color(0xFFFFFFFF)
+              : const Color(0xFF343A41),
+        ),
+        middle: glossInFinish(
+          c,
+          c.brightness == Brightness.light
+              ? const Color(0xFFF7F8FA)
+              : const Color(0xFF2B3036),
+        ),
+        bottom: glossInFinish(
+          c,
+          c.brightness == Brightness.light
+              ? const Color(0xFFF1F3F5)
+              : const Color(0xFF272B31),
+        ),
         lift: 1,
       );
   if (layered.backgroundColor != null) {
@@ -1558,6 +1568,10 @@ class _Toast extends StatelessWidget {
                           style: GlossStyle(
                             foregroundColor: WidgetStatePropertyAll(
                               _readableOn(face, c.jadeText),
+                            ),
+                            // The size of the words it answers.
+                            textStyle: const WidgetStatePropertyAll(
+                              TextStyle(fontSize: 15, height: 20 / 15),
                             ),
                           ),
                           child: t.actionWidget ?? Text(t.actionLabel!),

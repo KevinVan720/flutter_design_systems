@@ -427,6 +427,38 @@ void main() {
   });
 
   group('reorderable list', () {
+    for (final (name, platform) in [
+      ('finger', TargetPlatform.iOS),
+      ('mouse', TargetPlatform.macOS),
+    ]) {
+      for (final direction in TextDirection.values) {
+        testWidgets('its grips stand on the edge of its room, '
+            '$name, ${direction.name}', (tester) async {
+          await show(
+            tester,
+            SpectrumReorderableList<String>(
+              style: const SpectrumStyle(
+                padding: WidgetStatePropertyAll(EdgeInsets.zero),
+              ),
+              items: const ['One', 'Two'],
+              labelOf: (item) => item,
+              onReorder: (_, _) {},
+            ),
+            direction: direction,
+          );
+          final list = tester.getRect(
+            find.byType(SpectrumReorderableList<String>),
+          );
+          final grip = tester.getRect(find.byType(SpectrumMark).first);
+          if (direction == TextDirection.ltr) {
+            expect(grip.left, moreOrLessEquals(list.left));
+          } else {
+            expect(grip.right, moreOrLessEquals(list.right));
+          }
+        }, variant: TargetPlatformVariant.only(platform));
+      }
+    }
+
     testWidgets('moves a row by its handle', (tester) async {
       List<String>? order;
       await show(tester, _Stops(onReorder: (stops) => order = stops));

@@ -1,7 +1,19 @@
-## 5.7.1
+## 5.8.0
+
+### Added
+
+- `namedRanges` on `ApplianceCalendar` and `ApplianceDateRangePicker`: ranges to choose by their names, "Last 7 days"
+  or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is
+  marked. They stand beside the calendar, and on a phone in a row over it.
+- `ApplianceChip.focusNode`.
+- `AppliancePopover.alignEnd`: a popover whose key stands at the end of a page ends where the key does. It ran on past the
+  page's edge.
 
 ### Fixed
 
+- The band behind a range of days is one piece in each week. On many phones a fine seam showed between two days.
+- Months side by side share one pair of arrows, back over the first and on over the last. Each had its own, the second
+  always dead.
 - A screen reader hears a control's name once where its `ApplianceTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
@@ -13,6 +25,17 @@
   at once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action.
+- On the web without WebAssembly fields, displays and other wells cost no more than a plain box while something on the page
+  moves. The browser drew the shade at their edge on the processor for every frame.
+- A toast's action has the size of its words. It stood in small capitals.
+- The words in a select and in a date key begin where a text field's do. In a form they stood 4 px further in.
+- A plain `Text` you give a part (a list tile's title or subtitle, a button's label) keeps its own `maxLines`,
+  `overflow`, `softWrap` and `textAlign`. They were left out, so a line meant to be one ran on.
+- `ApplianceBoard`: a column's name and count stand over the start and the end of its cards' words. They stood a few
+  pixels to the side.
+- `ApplianceBoard`: the grip at a card's foot is a quiet groove in the card's own material, dark only under a pointer or
+  while the card is held. In light mode the empty place of a carried card is a shallow well in the board's material. Both
+  were nearly black.
 
 ## 5.7.0
 

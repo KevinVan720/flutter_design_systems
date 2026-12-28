@@ -68,3 +68,8 @@ ClaySurfaceDecoration clayMound(
   // Half a raised part's height: lower, its shadow is too soft to find.
   return up.copyWith(elevation: 0.5, lift: 1, side: edge);
 }
+
+/// [states] without the mouse. Names one picks between (tabs, segments, the
+/// places of a bar or a rail) lie still under it, and go in under a press.
+Set<WidgetState> clayStill(Set<WidgetState> states) =>
+    states.difference(const {WidgetState.hovered});

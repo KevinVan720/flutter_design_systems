@@ -1,5 +1,5 @@
 // What the audit of 5.0.0 found missing, each as a person meets it: the
-// pointer resting on a page's number and on a place of the bar, a press held
+// pointer resting on a page's number, a press held on a place of the bar and
 // on a file upload's row and on a select, and a switch whose knob stood grey
 // on its way from one ink to the other.
 import 'package:civic_ui/civic_ui.dart';
@@ -89,8 +89,10 @@ void main() {
       expect(under.since(rest).drawn, isTrue, reason: '${under.since(rest)}');
     });
 
-    testWidgets("the pointer greys a place of the bar half as far as a press, "
-        "as a list's row ($by)", (tester) async {
+    // A mouse lays nothing under a name one picks: the grey under each it
+    // passed read as a choice.
+    testWidgets('a press greys a place of the bar, a pointer does not '
+        '($by)', (tester) async {
       await _show(tester, _bar(), brightness: brightness);
       final search = find.text('Search');
       final rest = await paintOf(tester, search, around: 16);
@@ -103,15 +105,9 @@ void main() {
       final held = await paintOf(tester, search, around: 16);
       await pointer.up();
       await tester.pumpAndSettle();
-      expect(
-        under.since(rest).missing,
-        isFalse,
-        reason: '${under.since(rest)}',
-      );
-      final change = under.since(rest);
+      expect(under.since(rest).missing, isTrue, reason: '${under.since(rest)}');
+      final change = held.since(rest);
       expect(change.over8 / change.pixels, greaterThan(0.5), reason: '$change');
-      // The press goes further the same way.
-      expect(held.since(rest).mean, greaterThan(under.since(rest).mean));
     });
 
     testWidgets("a file upload's button answers the pointer and a press "
@@ -217,7 +213,7 @@ void main() {
     });
   }
 
-  testWidgets('a place of the bar under the pointer reads the same from the '
+  testWidgets('a place of the bar under a press reads the same from the '
       'right', (tester) async {
     await _show(tester, _bar(), direction: TextDirection.rtl);
     final search = find.text('Search');
@@ -230,7 +226,13 @@ void main() {
     await pointer.moveTo(tester.getCenter(search));
     await tester.pumpAndSettle();
     final under = await paintOf(tester, search, around: 16);
-    final change = under.since(rest);
+    expect(under.since(rest).missing, isTrue, reason: '${under.since(rest)}');
+    await pointer.down(tester.getCenter(search));
+    await tester.pumpAndSettle();
+    final held = await paintOf(tester, search, around: 16);
+    await pointer.up();
+    await tester.pumpAndSettle();
+    final change = held.since(rest);
     expect(change.over8 / change.pixels, greaterThan(0.5), reason: '$change');
   });
 

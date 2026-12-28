@@ -8,6 +8,7 @@ class _Page extends StatelessWidget {
     this.head,
     this.under,
     this.scroll = true,
+    this.measure = 1200,
     this.footer,
     required this.body,
   });
@@ -22,7 +23,8 @@ class _Page extends StatelessWidget {
   final Widget? footer;
   final Widget body;
 
-  static const measure = 1200.0;
+  /// The greatest width of its column.
+  final double measure;
 
   /// The room at the page's sides.
   static double sideOf(BuildContext context) => context.isPhone ? 12 : 24;
@@ -31,64 +33,66 @@ class _Page extends StatelessWidget {
   Widget build(BuildContext context) {
     final phone = context.isPhone, side = sideOf(context);
     final colors = context.colors, safe = MediaQuery.paddingOf(context).bottom;
-    return ColoredBox(
-      color: colors.layout,
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final margins = EdgeInsets.symmetric(
-            horizontal: math.max(
-              side,
-              ((box.maxWidth - measure) / 2).floorToDouble(),
-            ),
-          );
-          final head = phone ? null : this.head;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (phone) ?bar,
-              if (phone && under != null) _InCard(child: under!),
-              if (!scroll && head != null)
-                Padding(
-                  padding: margins.copyWith(top: side),
-                  child: head,
-                ),
-              Expanded(
-                child: scroll
-                    ? SingleChildScrollView(
-                        padding: margins.copyWith(
-                          top: side,
-                          bottom: side + (footer == null ? safe : 0),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: context.look.metrics.base,
-                          children: [?head, body],
-                        ),
-                      )
-                    : Padding(
-                        padding: margins.copyWith(
-                          top: head == null ? side : 16,
-                        ),
-                        child: body,
-                      ),
+    return StintEdgeSigns(
+      child: ColoredBox(
+        color: colors.layout,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final margins = EdgeInsets.symmetric(
+              horizontal: math.max(
+                side,
+                ((box.maxWidth - measure) / 2).floorToDouble(),
               ),
-              if (footer case final footer?)
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colors.container,
-                    border: Border(top: BorderSide(color: colors.split)),
+            );
+            final head = phone ? null : this.head;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (phone) ?bar,
+                if (phone && under != null) _InCard(child: under!),
+                if (!scroll && head != null)
+                  Padding(
+                    padding: margins.copyWith(top: side),
+                    child: head,
                   ),
-                  child: Padding(
-                    padding: margins.copyWith(
-                      top: phone ? 12 : 16,
-                      bottom: (phone ? 12 : 16) + safe,
-                    ),
-                    child: footer,
-                  ),
+                Expanded(
+                  child: scroll
+                      ? SingleChildScrollView(
+                          padding: margins.copyWith(
+                            top: side,
+                            bottom: side + (footer == null ? safe : 0),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: context.look.metrics.base,
+                            children: [?head, body],
+                          ),
+                        )
+                      : Padding(
+                          padding: margins.copyWith(
+                            top: head == null ? side : 16,
+                          ),
+                          child: body,
+                        ),
                 ),
-            ],
-          );
-        },
+                if (footer case final footer?)
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colors.container,
+                      border: Border(top: BorderSide(color: colors.split)),
+                    ),
+                    child: Padding(
+                      padding: margins.copyWith(
+                        top: phone ? 12 : 16,
+                        bottom: (phone ? 12 : 16) + safe,
+                      ),
+                      child: footer,
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -126,7 +130,11 @@ class _Head extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(
         minWidth: double.infinity,
-        minHeight: context.look.metrics.controlHeight,
+        // As high with a button in it as without one.
+        minHeight: math.max(
+          context.look.metrics.controlHeight,
+          RawTapTargets.of(context).sizeOn().height,
+        ),
       ),
       // What can be done goes under a name that needs the room.
       child: Wrap(
@@ -140,11 +148,15 @@ class _Head extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: 8,
               children: [
-                context.kit.signButton(
-                  context,
-                  StudioSign.back,
-                  context.words.back,
-                  back,
+                StintEdgeSign(
+                  sign: 9,
+                  atStart: true,
+                  child: context.kit.signButton(
+                    context,
+                    StudioSign.back,
+                    context.words.back,
+                    back,
+                  ),
                 ),
                 Flexible(child: name),
               ],
@@ -152,7 +164,17 @@ class _Head extends StatelessWidget {
           else
             name,
           if (acts.isNotEmpty)
-            Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: acts),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                ...acts.take(acts.length - 1),
+                if (acts.last case final _Tool sign)
+                  StintEdgeSign(sign: 10, child: sign)
+                else
+                  acts.last,
+              ],
+            ),
         ],
       ),
     );
@@ -208,8 +230,22 @@ class _Panel extends StatelessWidget {
   }
 }
 
+/// What a talk is about, for the page of the talk under it.
+class _Beside extends InheritedWidget {
+  const _Beside({required this.side, required super.child});
+
+  final Widget? side;
+
+  static Widget? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Beside>()?.side;
+
+  @override
+  bool updateShouldNotify(_Beside old) => side != old.side;
+}
+
 /// The page of a talk: a card with whose it is, its views and the one that is
-/// open. On a phone the bar and the page itself.
+/// open, and what it is about on a card of its own beside it. On a phone the bar
+/// and the page itself.
 class _TalkPage extends StatelessWidget {
   const _TalkPage({
     required this.mark,
@@ -219,7 +255,6 @@ class _TalkPage extends StatelessWidget {
     required this.act,
     required this.back,
     required this.scroll,
-    this.side,
     required this.body,
   });
 
@@ -229,22 +264,7 @@ class _TalkPage extends StatelessWidget {
   final Widget? views, act;
   final VoidCallback? back;
   final bool scroll;
-
-  /// What it is about, on a card of its own beside it.
-  final Widget? side;
   final Widget body;
-
-  _TalkPage beside(Widget? side) => _TalkPage(
-    mark: mark,
-    title: title,
-    facts: facts,
-    views: views,
-    act: act,
-    back: back,
-    scroll: scroll,
-    side: side,
-    body: body,
-  );
 
   /// The talk in its card, on a wider window.
   Widget card(BuildContext context) {
@@ -257,18 +277,22 @@ class _TalkPage extends StatelessWidget {
             padding: EdgeInsetsDirectional.fromSTEB(
               24,
               12,
-              16,
+              24,
               views == null ? 12 : 4,
             ),
             child: Row(
               spacing: 12,
               children: [
                 if (back case final back?)
-                  kit.signButton(
-                    context,
-                    StudioSign.back,
-                    context.words.back,
-                    back,
+                  StintEdgeSign(
+                    sign: 9,
+                    atStart: true,
+                    child: kit.signButton(
+                      context,
+                      StudioSign.back,
+                      context.words.back,
+                      back,
+                    ),
                   ),
                 mark,
                 Expanded(
@@ -283,7 +307,7 @@ class _TalkPage extends StatelessWidget {
                     ],
                   ),
                 ),
-                ?act,
+                if (act case final act?) StintEdgeSign(sign: 3, child: act),
               ],
             ),
           ),
@@ -322,7 +346,14 @@ class _TalkPage extends StatelessWidget {
           ),
           under: views == null
               ? null
-              : ColoredBox(color: context.colors.container, child: views),
+              // As far under the bar as on every other page.
+              : ColoredBox(
+                  color: context.colors.container,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: views,
+                  ),
+                ),
           scroll: scroll,
           body: body,
         )
@@ -336,7 +367,7 @@ class _TalkPage extends StatelessWidget {
               spacing: 24,
               children: [
                 Expanded(child: PagePart(child: card(context))),
-                if (side case final side?)
+                if (_Beside.of(context) case final side?)
                   SizedBox(
                     width: 320,
                     child: PagePart(
@@ -413,17 +444,21 @@ class _FormRow extends SingleChildRenderObjectWidget {
   const _FormRow({required super.child});
 
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderFormRow(context.colors.border, Directionality.of(context));
+  RenderObject createRenderObject(BuildContext context) => _RenderFormRow(
+    context.colors.border,
+    _InCard.sideOf(context) ?? 12,
+    Directionality.of(context),
+  );
 
   @override
   void updateRenderObject(BuildContext context, _RenderFormRow row) => row
     ..line = context.colors.border
+    ..reach = _InCard.sideOf(context) ?? 12
     ..direction = Directionality.of(context);
 }
 
 class _RenderFormRow extends RenderShiftedBox {
-  _RenderFormRow(this._line, this._direction) : super(null);
+  _RenderFormRow(this._line, this._reach, this._direction) : super(null);
 
   // What a field keeps round itself at its sides, and the part of it over and
   // under it that the form's own room makes up for.
@@ -433,6 +468,14 @@ class _RenderFormRow extends RenderShiftedBox {
   set line(Color value) {
     if (value == _line) return;
     _line = value;
+    markNeedsPaint();
+  }
+
+  // How far its line runs past the form, to the card's edge.
+  double _reach;
+  set reach(double value) {
+    if (value == _reach) return;
+    _reach = value;
     markNeedsPaint();
   }
 
@@ -465,9 +508,9 @@ class _RenderFormRow extends RenderShiftedBox {
     final y = under - _over - 1, ltr = _direction == TextDirection.ltr;
     context.canvas.drawRect(
       Rect.fromLTRB(
-        ltr ? 0 : -_side,
+        ltr ? 0 : -_reach,
         y.floorToDouble(),
-        size.width + (ltr ? _side : 0),
+        size.width + (ltr ? _reach : 0),
         y.floorToDouble() + 1,
       ).shift(offset),
       Paint()..color = _line,
@@ -510,13 +553,19 @@ class _RenderFormRow extends RenderShiftedBox {
 
 /// Marks what stands in a card already: a group in it draws none of its own.
 class _InCard extends InheritedWidget {
-  const _InCard({required super.child});
+  const _InCard({this.side = 12, required super.child});
 
-  static bool of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_InCard>() != null;
+  /// The room a phone's card has at its sides, which a line under a field runs
+  /// across.
+  final double side;
+
+  static bool of(BuildContext context) => sideOf(context) != null;
+
+  static double? sideOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_InCard>()?.side;
 
   @override
-  bool updateShouldNotify(_InCard oldWidget) => false;
+  bool updateShouldNotify(_InCard oldWidget) => side != oldWidget.side;
 }
 
 /// Marks a part of the page whose title stands on the grey, its content in cards
@@ -645,7 +694,7 @@ class _TalkFrame extends StatelessWidget {
         ? 12.0
         : onGrey
         ? 0.0
-        : 16.0;
+        : 24.0;
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

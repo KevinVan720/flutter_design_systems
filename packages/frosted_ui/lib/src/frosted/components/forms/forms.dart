@@ -3090,6 +3090,7 @@ class FrostedDateRangeField extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.currentDate,
+    this.namedRanges = const [],
     this.hintText,
     this.hint,
     this.helperText,
@@ -3128,6 +3129,10 @@ class FrostedDateRangeField extends StatelessWidget {
 
   /// The day the calendar rings as today; the clock's when null.
   final DateTime? currentDate;
+
+  /// Ranges to choose by their names in the calendar, "Last 7 days", the one
+  /// with the days chosen now marked; none by default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// What the well says before a span is chosen (ui_core's
   /// `dateRangePickerHelpText`, "Select range" in English, by default).
@@ -3190,6 +3195,7 @@ class FrostedDateRangeField extends StatelessWidget {
         firstDate: firstDate,
         lastDate: lastDate,
         currentDate: currentDate,
+        namedRanges: namedRanges,
         title: fw.labelPlainText,
       );
       if (picked != null && picked != span) change(picked);
@@ -3237,6 +3243,11 @@ class FrostedDateRangeField extends StatelessWidget {
           currentDate,
           defaultValue: null,
         ),
+      )
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
       )
       ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))

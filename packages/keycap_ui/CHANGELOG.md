@@ -1,7 +1,19 @@
-## 5.6.1
+## 5.7.0
+
+### Added
+
+- `namedRanges` on `KeycapCalendar` and `KeycapDateRangePicker`: ranges to choose by their names, "Last 7 days" or
+  "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is marked.
+  They stand beside the calendar, and on a phone in a row over it.
+- `KeycapChip.focusNode`.
+- `KeycapMenu.align` and `KeycapPopover.align`: at the end of a page they can
+  end where their button does. They always began with it, and ran on past the page's edge.
 
 ### Fixed
 
+- The band behind a range of days is one piece in each week. On many phones a fine seam showed between two days.
+- Months side by side share one pair of arrows, back over the first and on over the last. Each had its own, the second
+  always dead.
 - A screen reader hears a control's name once where its `KeycapTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
@@ -13,6 +25,13 @@
   once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action.
+- `KeycapMenu`, `KeycapContextMenu`, `KeycapMenuBar` and `KeycapCommandPalette` draw what is before the words of an entry:
+  `leading` of a `RawMenuEntry` or a `RawCommand`, such as an icon. They left it out.
+- The keys of a `KeycapDatePicker` and a `KeycapTimePicker` are as high as the other controls in the compact density, a
+  desktop's. They were 2 higher.
+- On the web a page of cards, wells and keys scrolls without a picture drawn for each of them in every frame.
+- The keys of a `KeycapTabBar` keep their places as another is held down. Its heavier legend made it wider.
+- A long `KeycapTextField` hint ends in an ellipsis inside its well. In a field that grows with its text it ran on below.
 
 ## 5.6.0
 

@@ -126,17 +126,8 @@ void main() {
     addTearDown(mouse.removePointer);
     await mouse.moveTo(tester.getCenter(find.text('13')));
     await tester.pump(const Duration(milliseconds: 300));
-    final trough = ApplianceThemeData.from(brightness: Brightness.light)
-        .colors
-        .trough;
     final bands = find.byWidgetPredicate(
-      (w) =>
-          w is Container &&
-          w.decoration is BoxDecoration &&
-          (w.decoration! as BoxDecoration).color != null &&
-          (w.decoration! as BoxDecoration).color!.r == trough.r &&
-          (w.decoration! as BoxDecoration).color!.g == trough.g &&
-          (w.decoration! as BoxDecoration).color!.b == trough.b,
+      (w) => w is CustomPaint && '${w.painter.runtimeType}' == '_TroughPainter',
     );
     final rects = [
       for (final e in bands.evaluate()) tester.getRect(find.byWidget(e.widget)),
@@ -153,10 +144,15 @@ void main() {
     final last = bands.evaluate().firstWhere(
       (e) => tester.getRect(find.byWidget(e.widget)).right == right,
     );
-    final radius =
-        ((last.widget as Container).decoration! as BoxDecoration).borderRadius!
-            as BorderRadius;
-    expect(radius.topRight.x, greaterThan(0));
+    expect(
+      last.renderObject,
+      paints..something(
+        (method, arguments) =>
+            method == #drawRRect &&
+            (arguments.first as RRect).right <= last.size!.width &&
+            (arguments.first as RRect).trRadiusX > 0,
+      ),
+    );
   });
 
   testWidgets('a sheet and a dialog half-way open and half-way closed', (

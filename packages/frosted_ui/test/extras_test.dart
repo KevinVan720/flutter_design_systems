@@ -18,8 +18,9 @@ Future<void> _pump(
   TextScaler scale = TextScaler.noScaling,
   TextDirection direction = TextDirection.ltr,
   double gutter = 20,
+  Size window = const Size(390, 844),
 }) async {
-  t.view.physicalSize = const Size(390, 844);
+  t.view.physicalSize = window;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
@@ -858,6 +859,7 @@ void main() {
       await _pump(
         t,
         SingleChildScrollView(scrollDirection: Axis.horizontal, child: column),
+        window: const Size(1200, 844),
       );
       final drawn = find.descendant(
         of: find.byWidget(column),

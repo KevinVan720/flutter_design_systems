@@ -187,6 +187,9 @@ class _From {
 /// otherwise it fades in and out. Each stays its [RawToast.duration], longer while a pointer is on it or the keyboard is in it; F6 takes the
 /// keyboard to it, Escape or a swipe down sends it away, and a screen reader hears it as it comes.
 ///
+/// A toast is as wide as its words need, up to 440 points and with a Mac's sizes 340, and stands in the middle of the page: beside the
+/// sidebar of a [GlassSplitView] and the column of a [GlassInspector], not of the window.
+///
 /// Put it inside the [GlassScope], round what the toasts float over:
 ///
 /// ```dart
@@ -485,6 +488,9 @@ class GlassToasterState extends State<GlassToaster>
     swipeDirection: widget.alignment.y < 0
         ? DismissDirection.up
         : DismissDirection.down,
+    // Each as wide as it is.
+    stackBuilder: (context, toasts) =>
+        Column(mainAxisSize: MainAxisSize.min, children: toasts),
     toastBuilder: (context, details) => _Piece(
       key: _keys[details.toast] ??= GlobalKey(),
       toaster: this,
@@ -638,14 +644,15 @@ class _Inside extends StatelessWidget {
               applyTextScaling: true,
             ),
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon case final icon?)
                   Padding(
                     padding: EdgeInsetsDirectional.only(end: desk ? 8 : 10),
                     child: icon,
                   ),
-                // The words take the room there is, so that the action lies at the end.
-                Expanded(
+                // No wider than its words, up to the most a toast may be; the action right after them.
+                Flexible(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Column(

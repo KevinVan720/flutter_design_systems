@@ -11,6 +11,8 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
@@ -21,6 +23,17 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
       createdByTestHelpers: true,
     );
   }
+  // A text field asks the device what other apps can do with a chosen text. In
+  // a test nobody answers, and the question that waits keeps the field and its
+  // page to the end of the file. A look calls ui_core_test's answerTextActions.
+  setUp(() {
+    if (BindingBase.debugBindingType() == null) return;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          SystemChannels.processText,
+          (_) async => const <String, String>{},
+        );
+  });
   await testMain();
 }
 

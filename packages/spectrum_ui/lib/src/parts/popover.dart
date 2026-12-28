@@ -50,6 +50,7 @@ class SpectrumPopover extends StatelessWidget {
     required this.content,
     this.semanticLabel,
     this.placement = SpectrumPlacement.bottom,
+    this.alignEnd = false,
     this.width = 336,
     this.showsArrow = true,
     this.padding = const EdgeInsets.all(8),
@@ -67,6 +68,10 @@ class SpectrumPopover extends StatelessWidget {
 
   /// Where it stands; across the button where there is no room.
   final SpectrumPlacement placement;
+
+  /// Whether its end stands under the end of what opened it, for a button at
+  /// the end of a row.
+  final bool alignEnd;
 
   /// How wide it is at most: 336, 416 or 576 in Spectrum, and a quarter more
   /// under a finger.
@@ -91,7 +96,11 @@ class SpectrumPopover extends StatelessWidget {
       arrow: showsArrow,
       width: width * SpectrumTheme.of(context).textTheme.scale.factor,
       side: spectrumSideOf(placement),
-      align: showsArrow ? RawPopoverAlign.center : RawPopoverAlign.start,
+      align: alignEnd
+          ? RawPopoverAlign.end
+          : showsArrow
+          ? RawPopoverAlign.center
+          : RawPopoverAlign.start,
     ),
     anchorBuilder: (context, anchor) =>
         SpectrumOpener(isOpen: anchor.isOpen, child: builder(context, anchor)),
@@ -119,6 +128,7 @@ class SpectrumPopover extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(FlagProperty('alignEnd', value: alignEnd, ifTrue: 'at the end'))
       ..add(DoubleProperty('width', width, defaultValue: 336.0))
       ..add(FlagProperty('showsArrow', value: showsArrow, ifFalse: 'no arrow'))
       ..add(

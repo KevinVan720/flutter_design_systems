@@ -1,11 +1,33 @@
-## 5.6.1
+## 5.7.0
+
+### Added
+
+- `namedRanges` on `LedgerDateRangePicker` and `LedgerDateRangeField`: ranges to choose by their names, "Last 7 days"
+  or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is
+  marked. They stand beside the calendar, and on a phone in a row over it.
+- `LedgerChip.focusNode`.
+- `LedgerPopover.alignEnd`: a popover whose control stands at the end of a page ends where the control does. It ran on past the
+  page's edge.
 
 ### Fixed
 
+- Months side by side share one pair of arrows, back over the first and on over the last. Each had its own, the second
+  always dead.
 - A screen reader hears a control's name once where its `LedgerTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - A `LedgerTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
+- A toast is as wide as its words and its action need, up to 380, and stands in the middle of the page's foot. It was
+  always 380 wide, at the end, and on a phone and a tablet as wide as the page.
+- Under a mouse a tab of `LedgerTabs` and a choice of a `LedgerSegmentedControl` show their words in full ink, and
+  nothing is laid under them; a place in a `LedgerNavBar` stays as it is. The wash reached past the words of the first
+  and the last tab at one side only.
+- The hint of a `LedgerTextField` and a `LedgerTextArea`, and the lines ruled in the second, follow the `textStyle` you
+  give the field. Only the typed words did.
+- The words of a `LedgerMultiSelect` with nothing in it stand on the line, as in a `LedgerTextField`. They hung close
+  under the label.
+- A toast's action has the size of its words (`LedgerThemeData.toastAction`: 15, semibold). It stood in small typewriter
+  capitals.
 
 ## 5.6.0
 

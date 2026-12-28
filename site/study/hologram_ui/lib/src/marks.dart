@@ -188,7 +188,11 @@ class _Tabs extends StatelessWidget {
             states,
             child: HologramSurface(
               kind: HologramSurfaceKind.segment,
-              states: {...states, if (i == open) WidgetState.selected},
+              // Under a mouse only the name lights.
+              states: {
+                ...states.difference(const {WidgetState.hovered}),
+                if (i == open) WidgetState.selected,
+              },
               radius: 8,
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: high - 6),
@@ -284,6 +288,9 @@ class _Key extends StatelessWidget {
   final String? hint;
   final VoidCallback? onPressed;
 
+  /// How far the room round a plain sign runs past it.
+  static const inset = 10.0;
+
   /// In an outline of its own, for what a page is for.
   final bool raised;
 
@@ -296,6 +303,25 @@ class _Key extends StatelessWidget {
       outlined: raised,
       onPressed: onPressed,
     ),
+  );
+}
+
+/// A plain sign that ends a line: it ends where the words under it do, not the
+/// room round it that takes the press.
+class _AtEnd extends StatelessWidget {
+  const _AtEnd({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Transform.translate(
+    offset: Offset(
+      Directionality.of(context) == TextDirection.ltr
+          ? _Key.inset
+          : -_Key.inset,
+      0,
+    ),
+    child: child,
   );
 }
 
@@ -489,7 +515,7 @@ class _Page extends StatelessWidget {
               child: scroll
                   ? SingleChildScrollView(
                       child: held(
-                        Padding(
+                        StintRoom(
                           padding: side.copyWith(
                             top: 22,
                             bottom: 56 + media.padding.bottom,
@@ -501,7 +527,7 @@ class _Page extends StatelessWidget {
                   : held(
                       bleeds
                           ? body
-                          : Padding(
+                          : StintRoom(
                               padding: side.copyWith(top: 22),
                               child: body,
                             ),
@@ -516,7 +542,7 @@ class _Page extends StatelessWidget {
             heightFactor: 1,
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: widest + 2 * margin),
-              child: Padding(padding: side, child: bar),
+              child: bar,
             ),
           ),
         ),
@@ -590,6 +616,13 @@ class _Bar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = context.kit.text(context), phone = context.isPhone;
+    final margin = _Page.marginOf(context);
+    // A sign without a ground ends where the page does, not the room round it.
+    // What opens a menu is one, too; what has words has a ground.
+    final plain = switch (acts.lastOrNull) {
+      _Key(:final raised) => !raised,
+      final last => last is Builder,
+    };
     final name = StintTitle(
       title,
       style: context.holo.textTheme.headline.copyWith(
@@ -601,45 +634,52 @@ class _Bar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: height),
-          child: Row(
-            spacing: 12,
-            children: [
-              if (back case final back?)
-                _Key(
-                  LucideIcons.arrowLeftDir,
-                  label: RawWidgetsLocalizations.of(context).backButtonTooltip,
-                  onPressed: back,
+        Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: margin - (back == null ? 0 : _Key.inset),
+            end: margin - (plain ? _Key.inset : 0),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: height),
+            child: Row(
+              spacing: 12,
+              children: [
+                if (back case final back?)
+                  _Key(
+                    LucideIcons.arrowLeftDir,
+                    label: RawWidgetsLocalizations.of(context)
+                        .backButtonTooltip,
+                    onPressed: back,
+                  ),
+                if (!phone) ?mark,
+                Expanded(
+                  child: facts == null || largeText(context)
+                      ? name
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            name,
+                            Text(
+                              facts!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.quiet,
+                            ),
+                          ],
+                        ),
                 ),
-              if (!phone) ?mark,
-              Expanded(
-                child: facts == null || largeText(context)
-                    ? name
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          name,
-                          Text(
-                            facts!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.quiet,
-                          ),
-                        ],
-                      ),
-              ),
-              ...acts,
-            ],
+                ...acts,
+              ],
+            ),
           ),
         ),
         if (under case final under?)
           Padding(
             // On the line of the switch between the board and the list.
             padding: phone
-                ? const EdgeInsets.only(bottom: 6)
-                : const EdgeInsets.only(top: 22),
+                ? EdgeInsets.fromLTRB(margin, 0, margin, 6)
+                : EdgeInsets.fromLTRB(margin, 22, margin, 0),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               heightFactor: 1,

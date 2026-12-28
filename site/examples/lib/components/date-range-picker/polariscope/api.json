@@ -10,6 +10,7 @@
     "helperText": "Help under it.",
     "errorText": "An error under it.",
     "currentDate": "Today; the clock's day when null.",
-    "focusNode": "Its focus."
+    "focusNode": "Its focus.",
+    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
   }
 }

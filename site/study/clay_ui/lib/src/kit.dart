@@ -14,6 +14,14 @@ class _ClayKit extends StudioKit {
   double get bare => ClaySpacing.tight;
   @override
   double get columnGap => ClaySpacing.regular;
+  // A mark and the words after it stand as far apart in every list.
+  @override
+  double along(double gap) => gap == 10 ? 12 : gap;
+  // In the report a teammate's face is as wide as a project's mark under it.
+  @override
+  double get faceOverMarks => 32;
+  @override
+  double get signInset => _Key.inset;
 
   // Words and marks.
 
@@ -132,6 +140,7 @@ class _ClayKit extends StudioKit {
             _barOf(context, title: title, back: back, acts: acts),
       ),
       scroll: scroll,
+      bleeds: body is _TalkFrame,
       footer: footer,
       body: body,
     ),
@@ -255,7 +264,7 @@ class _ClayKit extends StudioKit {
     Widget child, {
     EdgeInsets padding = const EdgeInsets.all(ClaySpacing.roomy),
   }) => _Piece(
-    child: Padding(
+    child: StintRoom(
       padding: padding,
       child: _On(_Ground.card, child: child),
     ),
@@ -328,12 +337,14 @@ class _ClayKit extends StudioKit {
                 child: PagePart(
                   child: SingleChildScrollView(
                     clipBehavior: Clip.none,
-                    padding: EdgeInsetsDirectional.only(
-                      top: ClaySpacing.small,
-                      end: _Page.marginOf(context),
-                      bottom: ClaySpacing.extraLarge,
+                    child: StintRoom(
+                      padding: EdgeInsetsDirectional.only(
+                        top: ClaySpacing.small,
+                        end: _Page.marginOf(context),
+                        bottom: ClaySpacing.extraLarge,
+                      ),
+                      child: side,
                     ),
-                    child: side,
                   ),
                 ),
               ),
@@ -406,6 +417,17 @@ class _ClayKit extends StudioKit {
     final end = [?trailing, if (act != null) StintRowKey(child: act)];
     final row = StintWholeRow(
       child: ClayListTile(
+        // A row's dots end where the words over the list do.
+        style: act is! Row
+            ? null
+            : const ClayStyle(
+                padding: WidgetStatePropertyAll(
+                  EdgeInsetsDirectional.only(
+                    start: ClayListTile.inset,
+                    end: ClayListTile.inset - _Key.inset,
+                  ),
+                ),
+              ),
         leading: leading,
         // What a long press does is part of the row, as its words are.
         title: switch (Text(
@@ -538,6 +560,14 @@ class _ClayKit extends StudioKit {
 
   // What a person presses.
 
+  /// The style of a button or a choice in a line of words [like] these: it is
+  /// as large as they are.
+  static ClayStyle _inLine(TextStyle like) => ClayStyle(
+    textStyle: WidgetStatePropertyAll(
+      TextStyle(fontSize: like.fontSize, height: like.height),
+    ),
+  );
+
   @override
   Widget button(
     BuildContext context,
@@ -550,12 +580,10 @@ class _ClayKit extends StudioKit {
   }) {
     final style = small
         ? ClayStyle.from(
-            minimumSize: const Size(0, 40),
             padding: const EdgeInsets.symmetric(
               horizontal: ClaySpacing.regular,
               vertical: ClaySpacing.small,
             ),
-            textStyle: const TextStyle(fontSize: 15, height: 20 / 15),
           )
         : null;
     // The words say it.
@@ -569,7 +597,7 @@ class _ClayKit extends StudioKit {
         child: words,
       ),
       StudioAct.quiet => ClayButton.text(
-        style: style,
+        style: small ? _inLine(text(context).quiet).merge(style) : null,
         icon: icon,
         onPressed: onPressed,
         child: words,
@@ -685,9 +713,7 @@ class _ClayKit extends StudioKit {
         excludeSemantics: true,
         child: ClayButton(
           style: ClayStyle.from(
-            minimumSize: const Size(0, 40),
             padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 12, 8),
-            textStyle: const TextStyle(fontSize: 15, height: 20 / 15),
           ),
           onPressed: toggle,
           child: Row(
@@ -716,6 +742,7 @@ class _ClayKit extends StudioKit {
     required ValueChanged<T?> onChanged,
   }) => clears
       ? ClayToggleGroup<T>(
+          style: _inLine(text(context).reading),
           semanticLabel: label,
           multiSelectionEnabled: false,
           selected: {?value},
@@ -1058,6 +1085,7 @@ class _ClayKit extends StudioKit {
   }) => ClayPopover(
     semanticLabel: label,
     width: 440,
+    alignEnd: true,
     // Beside an open task the list has little room: the search needs it more.
     builder: (context, toggle, _) =>
         StintPane.of(context) == StintPaneKind.list &&

@@ -1,7 +1,20 @@
-## 5.4.1
+## 5.5.0
+
+### Added
+
+- `namedRanges` on `HologramCalendar.range` and `HologramDateRangePicker`: ranges to choose by their names, "Last 7
+  days" or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is
+  marked. They stand beside the calendar, and on a phone in a row over it.
+- `HologramChip.focusNode`.
+- `HologramMenu.align` and `HologramPopover.align`: at the end of a page they can
+  end where their button does. They always began with it, and ran on past the page's edge.
 
 ### Fixed
 
+- Two months side by side keep both arrows: the one with no month to go to is dim. In `HologramCalendar` it went away,
+  and came back as you turned.
+- On a phone `HologramCalendar` is as wide as the page. It left room at one side.
+- The band behind a range of days is one piece in each week. On many phones a fine seam showed between two days.
 - The keys of a segmented button, a toggle group and a button group never break inside a word: where the longest word is
   wider than its key, the key's words are set smaller.
 - `HologramDisclosure`: a `trailing` too long to stand beside the title goes under it. In a narrow row or with large text
@@ -16,7 +29,10 @@
 - A `HologramTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone,
   at once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
-  action.
+  action. Its action is as large as its words, too.
+- Under a mouse the tabs of `HologramTabs`, the options of a `HologramSegmentedButton` and the places of a
+  `HologramNavigationBar` and a `HologramNavigationRail` light nothing round a name; an option's words take full ink. A
+  press shows as before.
 
 ## 5.4.0
 

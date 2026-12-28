@@ -113,15 +113,11 @@ class BacklitSegmentedButton<T> extends StatelessWidget {
       itemBuilder: (context, v, states) {
         final segment = byValue[v]!;
         final on = states.contains(WidgetState.selected);
-        // There is nothing to press on the chosen one: a pointer leaves it as
-        // it is.
-        final part = BacklitPart(context, layers, {
-          for (final state in states)
-            if (!on || state != WidgetState.hovered) state,
-        });
+        final part = BacklitPart(context, layers, states);
+        final still = BacklitPart(context, layers, part.still);
         return backlitRowPanel(
-          part,
-          backlitToggleFace(part, on: on, radius: part.height / 2 - 4),
+          still,
+          backlitToggleFace(still, on: on, radius: part.height / 2 - 4),
           label: segment.label,
           icon: segment.icon,
           ink: part.ink(

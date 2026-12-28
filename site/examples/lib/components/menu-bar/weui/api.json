@@ -1,0 +1,8 @@
+{
+  "widget": "WeMenuBar",
+  "parameters": {
+    "menus": "The menus, each an entry with entries of its own.",
+    "semanticLabel": "The bar's name for a screen reader."
+  },
+  "keyboardNote": "The arrow keys move along the bar and through an open menu."
+}

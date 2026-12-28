@@ -285,7 +285,9 @@ class _Plan extends StatelessWidget {
                       cursor: SystemMouseCursors.grab,
                       child: SizedBox.square(
                         dimension: 40,
-                        child: Center(
+                        child: Align(
+                          // Its dots end where the words over the list do.
+                          alignment: const AlignmentDirectional(1.8, 0),
                           child: PolariscopeIcon(
                             PolariscopeIcons.dragHandle,
                             size: 22,
@@ -320,17 +322,24 @@ class _PlanLine extends StatelessWidget {
         checked: task.done,
         child: PolariscopeListTile(
           onTap: () => c.changeTasks([task.id], done: !task.done),
-          leading: ExcludeSemantics(
-            child: IgnorePointer(
-              child: ExcludeFocus(
-                child: RawTapTargetScope(
-                  targets: const RawTapTargets(
-                    touch: Size.zero,
-                    pointer: Size.zero,
-                  ),
-                  child: PolariscopeCheckbox(
-                    value: task.done,
-                    onChanged: (_) {},
+          // The box stands under the faces over it, its words under theirs.
+          leading: SizedBox(
+            width: 34,
+            child: Center(
+              heightFactor: 1,
+              child: ExcludeSemantics(
+                child: IgnorePointer(
+                  child: ExcludeFocus(
+                    child: RawTapTargetScope(
+                      targets: const RawTapTargets(
+                        touch: Size.zero,
+                        pointer: Size.zero,
+                      ),
+                      child: PolariscopeCheckbox(
+                        value: task.done,
+                        onChanged: (_) {},
+                      ),
+                    ),
                   ),
                 ),
               ),

@@ -4,6 +4,7 @@ import 'package:stint_polariscope/design/theme.dart';
 import 'package:stint_polariscope/stint_polariscope.dart';
 import 'package:stint_core/stint_core.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Polariscope's own on the pages: the more a thing bears, the more bands
@@ -30,6 +31,9 @@ void main() {
     );
     return tester.widget<PolariscopeCard>(card.first).bands!.strength;
   }
+
+  checkEnds(studio);
+  checkOneSize(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

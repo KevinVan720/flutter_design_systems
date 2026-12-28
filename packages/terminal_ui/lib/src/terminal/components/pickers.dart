@@ -19,6 +19,7 @@ import '../primitives/box.dart';
 import '../primitives/control.dart';
 import '../primitives/field_frame.dart';
 import '../primitives/menu.dart';
+import '../primitives/named_ranges.dart';
 import '../primitives/words.dart';
 import '../primitives/style_slots.dart';
 import '../primitives/pointer.dart';
@@ -29,6 +30,8 @@ import 'button.dart';
 import 'key_hint.dart';
 import 'pane.dart';
 import 'text_field.dart';
+
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 /// [date] as a terminal writes one, `2026-11-14`: year, month and day in
 /// that order, in [localizations]' digits when given (Arabic's
@@ -63,6 +66,7 @@ class TermCalendar extends StatelessWidget {
     required this.controller,
     this.onChanged,
     this.months = 1,
+    this.namedRanges = const [],
     this.focusNode,
     this.autofocus = false,
     this.style,
@@ -77,6 +81,11 @@ class TermCalendar extends StatelessWidget {
 
   /// How many months side by side.
   final int months;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default. They need a [controller] that chooses a range.
+  final List<RawNamedDateRange> namedRanges;
 
   /// The days' focus; one given is the caller's to dispose.
   final FocusNode? focusNode;
@@ -93,7 +102,30 @@ class TermCalendar extends StatelessWidget {
   final TermStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => namedRanges.isEmpty
+      ? _months(context)
+      : TermNamedRanges(
+          controller: controller,
+          ranges: namedRanges,
+          months: months,
+          width: months * 7 * _dayWidthOf(context),
+          onChanged: (range) => onChanged?.call(range.end!),
+          calendar: _months(context),
+        );
+
+  // The narrowest a day is beside the names: its two figures, or its target.
+  static double _dayWidthOf(BuildContext context) => math.max(
+    context.termGrid.cols(4),
+    RawTapTargets.of(context).sizeOn().width,
+  );
+
+  // The place of [month] among those that show.
+  int _placeOf(DateTime month) {
+    final first = controller.month;
+    return (month.year - first.year) * 12 + month.month - first.month;
+  }
+
+  Widget _months(BuildContext context) {
     final theme = TermTheme.of(context);
     final rest = RawStyleOf([style, theme.components.calendar], const {});
     final floor = termMinTapTargetSize(context);
@@ -131,14 +163,23 @@ class TermCalendar extends StatelessWidget {
                 constraints: BoxConstraints(minHeight: floor.height),
                 child: Row(
                   children: [
-                    TermIconButton(
-                      glyph: Text(
-                        rtl
-                            ? context.termGlyphs.chevronEnd
-                            : context.termGlyphs.chevronStart,
+                    // Months side by side share a pair of arrows: back over
+                    // the first, on over the last. The others keep the room,
+                    // so that each name is in the middle.
+                    Visibility(
+                      visible: _placeOf(header.month) == 0,
+                      maintainState: true,
+                      maintainAnimation: true,
+                      maintainSize: true,
+                      child: TermIconButton(
+                        glyph: Text(
+                          rtl
+                              ? context.termGlyphs.chevronEnd
+                              : context.termGlyphs.chevronStart,
+                        ),
+                        semanticLabel: l.previousMonthTooltip.toLowerCase(),
+                        onPressed: header.previous,
                       ),
-                      semanticLabel: l.previousMonthTooltip.toLowerCase(),
-                      onPressed: header.previous,
                     ),
                     Expanded(
                       child: Center(
@@ -149,14 +190,20 @@ class TermCalendar extends StatelessWidget {
                         ),
                       ),
                     ),
-                    TermIconButton(
-                      glyph: Text(
-                        rtl
-                            ? context.termGlyphs.chevronStart
-                            : context.termGlyphs.chevronEnd,
+                    Visibility(
+                      visible: _placeOf(header.month) == months - 1,
+                      maintainState: true,
+                      maintainAnimation: true,
+                      maintainSize: true,
+                      child: TermIconButton(
+                        glyph: Text(
+                          rtl
+                              ? context.termGlyphs.chevronStart
+                              : context.termGlyphs.chevronEnd,
+                        ),
+                        semanticLabel: l.nextMonthTooltip.toLowerCase(),
+                        onPressed: header.next,
                       ),
-                      semanticLabel: l.nextMonthTooltip.toLowerCase(),
-                      onPressed: header.next,
                     ),
                   ],
                 ),
@@ -304,7 +351,13 @@ class TermCalendar extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(IntProperty('months', months, defaultValue: 1));
+    properties
+      ..add(IntProperty('months', months, defaultValue: 1))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      );
   }
 }
 
@@ -477,6 +530,7 @@ class TermDateRangePicker extends StatefulWidget {
     this.helper,
     this.error,
     this.currentDate,
+    this.namedRanges = const [],
     this.style,
   });
 
@@ -521,6 +575,11 @@ class TermDateRangePicker extends StatefulWidget {
   /// Today; null: the clock's.
   final DateTime? currentDate;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Overrides for the field, over the theme's [TermComponentThemes.select];
   /// the calendar reads [TermComponentThemes.calendar].
   ///
@@ -534,7 +593,13 @@ class TermDateRangePicker extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('labelText', labelText, defaultValue: null));
+    properties
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      );
   }
 }
 
@@ -583,8 +648,10 @@ class _TermDateRangePickerState extends State<TermDateRangePicker> {
         final start = _calendar.selectedRange?.start;
         if (start != null) _calendar.focus(start);
       },
+      beside: widget.namedRanges.isEmpty ? 0 : TermNamedRanges.roomOf(context),
       calendar: (close, days) => TermCalendar(
         controller: _calendar,
+        namedRanges: widget.namedRanges,
         focusNode: days,
         autofocus: true,
         onChanged: (_) {
@@ -614,6 +681,7 @@ class _DateField extends StatefulWidget {
     required this.enabled,
     required this.style,
     required this.calendar,
+    this.beside = 0,
     this.onOpen,
   });
 
@@ -630,6 +698,10 @@ class _DateField extends StatefulWidget {
   final TermStyle? style;
   // The calendar, on [days], its days' focus.
   final Widget Function(VoidCallback close, FocusNode days) calendar;
+
+  // The room of what stands beside the calendar's days, where there is room
+  // for it.
+  final double beside;
 
   // Called as it opens, before the calendar is built.
   final VoidCallback? onOpen;
@@ -709,6 +781,7 @@ class _DateFieldState extends State<_DateField> {
         gap: 0,
         margin: grid.cellWidth,
         fit: RawPopoverFit.whole,
+        matchAnchorWidth: widget.beside == 0,
       ),
       anchorBuilder: (context, anchor) => LayoutBuilder(
         builder: (context, constraints) {
@@ -858,18 +931,24 @@ class _DateFieldState extends State<_DateField> {
           grid.cols(2),
           RawTapTargets.of(context).sizeOn().width,
         );
+        // Beside the names a day has its two figures and room round them.
+        final least =
+            7 * math.max(dayWidth, grid.cols(4)) + grid.cols(4) + widget.beside;
         final width = math.min(
           info.maxSize.width,
-          math.max(info.anchorRect.width, 7 * dayWidth + grid.cols(2)),
+          math.max(
+            info.anchorRect.width,
+            widget.beside > 0 && least <= info.maxSize.width
+                ? least
+                : 7 * dayWidth + grid.cols(2),
+          ),
         );
         return TermMenuReveal(
           info: info,
           child: SizedBox(
             width: width,
             child: TermPane(
-              padding: width - grid.cols(4) < 7 * dayWidth
-                  ? EdgeInsets.zero
-                  : null,
+              padding: EdgeInsets.zero,
               raised: true,
               focused: true,
               // The keys on the chosen day (or today) as it opens: the
@@ -877,8 +956,14 @@ class _DateFieldState extends State<_DateField> {
               // pointer, the chosen day alone reads current until a key.
               child: TermMenuMarks(
                 quietFirst: false,
-                child: SingleChildScrollView(
-                  child: widget.calendar(info.close, _days),
+                // The names run on up to the frame, not over its line.
+                child: ClipRect(
+                  child: SingleChildScrollView(
+                    padding: width - grid.cols(4) < 7 * dayWidth
+                        ? EdgeInsets.zero
+                        : grid.cells(1),
+                    child: widget.calendar(info.close, _days),
+                  ),
                 ),
               ),
             ),
@@ -1798,7 +1883,10 @@ class _BandPainter extends CustomPainter {
     final top = (size.height - height) / 2;
     final mid = size.width / 2;
     final ltr = textDirection == TextDirection.ltr;
-    final paint = Paint()..color = color;
+    // Its edges on whole pixels, so that a week's band is one piece.
+    final paint = Paint()
+      ..color = color
+      ..isAntiAlias = false;
     void span(double a, double b) =>
         canvas.drawRect(Rect.fromLTRB(a, top, b, top + height), paint);
     if (before) ltr ? span(0, mid) : span(mid, size.width);

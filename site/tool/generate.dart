@@ -620,7 +620,10 @@ void generateRoutes([String build = 'all']) {
         "  await ${look['fontLoader']}();",
         "  return PreviewLook('${look['name']}', wrapLook, {",
         ...builders,
-        '  });',
+        if (look['toEdges'] case final List<Object?> slugs)
+          "  }, toEdges: const {${[for (final slug in slugs) "'$slug'"].join(', ')}});"
+        else
+          '  });',
         '}',
         '',
       ].join('\n'),

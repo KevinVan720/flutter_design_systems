@@ -310,8 +310,8 @@ class StreamlineSegmentedButton<T> extends StatelessWidget {
                 return _PianoKey(
                   states: {...states, if (!o.enabled) WidgetState.disabled},
                   on: states.contains(WidgetState.selected),
-                  // The key held down has nothing more to do under a pointer.
-                  reactive: !states.contains(WidgetState.selected),
+                  // A mouse lays no light under a name one picks a view by.
+                  reactive: false,
                   label: o.label,
                   icon: o.icon,
                   first: i == 0,
@@ -627,6 +627,8 @@ class _TabBarState extends State<StreamlineTabBar>
                 first: i == 0,
                 last: i == n - 1,
                 size: size,
+                // As a segmented button's keys.
+                reactive: false,
               ),
             );
           },
@@ -658,6 +660,7 @@ class StreamlineChip extends StatelessWidget {
     this.onSelected,
     this.onDeleted,
     this.icon,
+    this.focusNode,
     this.style,
   });
 
@@ -675,6 +678,9 @@ class StreamlineChip extends StatelessWidget {
 
   /// An icon before the name, for a chip that is not a choice.
   final Widget? icon;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
 
   /// Its style over [StreamlineThemeData.chipStyle]: `backgroundColor` (the
   /// catalin of its face), `foregroundColor` and `textStyle` (its words),
@@ -709,6 +715,7 @@ class StreamlineChip extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     return RawTapTargetPadding(
       child: RawButton(
+        focusNode: focusNode,
         onPressed: removes
             ? delete
             : (toggle == null ? null : () => toggle(!on)),

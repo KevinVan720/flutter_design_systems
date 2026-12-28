@@ -1,448 +1,345 @@
 part of '../stint_lacquer.dart';
 
-extension _Projects on _WorkspaceState {
-  /// Projects: the projects by client and, side by side on a wide window,
-  /// the one open; or the team.
-  Widget projectsPlace() => NavigatorPopHandler<void>(
-    onPopWithResult: (_) => projectNavigator.currentState?.maybePop(),
-    child: Semantics(
-      explicitChildNodes: true,
-      child: Navigator(
-        key: projectNavigator,
-        onGenerateRoute: (_) => PageRouteBuilder<void>(
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-          pageBuilder: (ctx, _, _) => ListenableBuilder(
-            listenable: c,
-            builder: (ctx, _) => LayoutBuilder(
-              builder: (_, panes) {
-                if (c.projectView == ProjectView.team) {
-                  return _teamPage(panes.maxWidth);
-                }
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
-                return RawListDetail<String>(
-                  sideBySide: sideBySide,
-                  selectedItem: c.openedProject,
-                  onSelectedItemChanged: (id) {
-                    if (id == null) c.openProject(null);
-                  },
-                  listWidth: 400,
-                  listBuilder: (_) => _listPane(
-                    sideBySide,
-                    sideBySide
-                        ? StintPane.list(child: _projectList(tree: true))
-                        : _projectList(tree: false),
-                  ),
-                  detailRouteBuilder: (builder) =>
-                      LacquerPageRoute<void>(builder: builder),
-                  detailBuilder: (_, id) => sideBySide
-                      ? StintPane.detail(child: _projectPage(id, pushed: false))
-                      : _projectPage(id, pushed: true),
-                  emptyDetailBuilder: (_) => _Page(
-                    topBar: LacquerAppBar(title: Text(w.projectDetail)),
-                    scroll: false,
-                    body: _centred(
-                      Visibility(
-                        visible: c.state == DataState.ready,
-                        child: LacquerStatusView(
-                          status: LacquerStatus.empty,
-                          icon: const Icon(LucideIcons.folderOpen),
-                          title: Text(w.chooseProject),
-                          message: Text(w.chooseProjectHelp),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
+extension _ProjectPages on _WorkspaceState {
+  /// The studio's projects, each behind its door, or the team.
+  Widget overview() => _Page(
+    title: w.projects,
+    acts: [
+      if (context.isPhone)
+        kit.signButton(context, StudioSign.add, w.newProject, newProject)
+      else
+        kit.button(
+          context,
+          w.newProject,
+          newProject,
+          sign: kit.sign(StudioSign.add),
         ),
-      ),
+      ?searchAct,
+    ],
+    views: _ViewTabs(
+      key: projectTabs,
+      label: w.projects,
+      open: c.projectView.index,
+      onChanged: (i) => c.showProjects(ProjectView.values[i]),
+      names: [w.projects, w.team],
+    ),
+    body: WhenReady(
+      this,
+      builder: (_) => c.projectView == ProjectView.team
+          ? const TeamList()
+          : const _Corridor(),
     ),
   );
+}
 
-  /// The place's two views, under its bar.
-  Widget get _projectTabs => LacquerTabBar<ProjectView>(
-    key: projectTabs,
-    semanticLabel: w.projects,
-    value: c.projectView,
-    onChanged: c.showProjects,
-    tabs: [
-      LacquerSegment(value: ProjectView.projects, label: Text(w.projects)),
-      LacquerSegment(value: ProjectView.team, label: Text(w.team)),
-    ],
-  );
+class _Corridor extends StatelessWidget {
+  const _Corridor();
 
-  /// The place's bar.
-  Widget get _projectsBar =>
-      LacquerAppBar(title: Text(w.projects), actions: [command]);
-
-  /// The list pane, as the task list's stands.
-  Widget _listPane(bool sideBySide, Widget child) => child;
-
-  /// The projects under their clients: a tree on a wide window, a group of
-  /// rows for each client on a phone.
-  Widget _projectList({required bool tree}) => _Page(
-    topBar: _projectsBar,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: LacquerSpacing.regular,
-      children: [
-        _projectTabs,
-        dataBody(
-          () => tree
-              ? LacquerTree<String>(
-                  controller: projectTree.controller,
-                  labelOf: projectTree.labelOf,
-                  onActivate: projectTree.activate,
-                  semanticLabel: w.projectsByClient,
-                  iconOf: (node) => Icon(
-                    projectTree.controller.hasChildren(node)
-                        ? LucideIcons.building2
-                        : LucideIcons.folder,
-                  ),
-                )
-              : Column(
+  @override
+  Widget build(BuildContext context) {
+    final kit = context.kit, c = context.crew.c, w = c.words;
+    final plans = [
+      for (final project in c.everyProject) ?c.data.plans[project.id],
+    ];
+    if (plans.isEmpty) {
+      return kit.empty(
+        context,
+        title: w.nothingHere,
+        act: w.newProject,
+        sign: StudioSign.project,
+        onAct: context.host.newProject,
+      );
+    }
+    final running = plans.where((plan) => !plan.delivered).toList();
+    final delivered = plans.where((plan) => plan.delivered).toList();
+    return LayoutBuilder(
+      builder: (context, box) {
+        final room = box.maxWidth / MediaQuery.textScalerOf(context).scale(1);
+        // Three in a row, or one under the other: two would leave a hole.
+        final across = room >= 880 ? 3 : 1;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: LacquerSpacing.large,
+          children: [
+            // Every door as high as the highest beside it.
+            for (var i = 0; i < running.length; i += across)
+              IntrinsicHeight(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: LacquerSpacing.large,
+                  spacing: LacquerSpacing.regular,
                   children: [
-                    for (final client in c.clientsWithWork)
-                      _clientGroup(client.id, [
-                        for (final plan in c.projectsFor(client.id))
-                          LacquerListTile(
-                            title: Text(c.projectName(plan.project)),
-                            subtitle: Text(_projectLine(plan)),
-                            trailing: _people(plan, most: 3),
-                            onTap: () => c.openProject(plan.project),
-                          ),
-                      ]),
+                    for (var j = i; j < i + across; j++)
+                      Expanded(
+                        child: j < running.length
+                            ? _Door(running[j], flat: across == 1)
+                            : const SizedBox.shrink(),
+                      ),
                   ],
                 ),
-        ),
-      ],
-    ),
-  );
+              ),
+            if (delivered.isNotEmpty)
+              kit.list(
+                context,
+                title: w.stageName(ProjectStage.delivered),
+                rows: [for (final plan in delivered) ProjectRow(plan)],
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
 
-  /// A client's projects under its name.
-  Widget _clientGroup(String client, List<Widget> rows) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: LacquerSpacing.small,
-    children: [
-      Semantics(
-        header: true,
-        child: Text(
-          c.clientName(client),
-          style: LacquerTheme.of(context).textTheme.label
-              .copyWith(color: LacquerTheme.of(context).colors.textMuted),
-        ),
-      ),
-      LacquerListGroup(children: rows),
-    ],
-  );
+/// A project's door. The rays of the window over it are lit as far as its budget
+/// is used; on it stands whose it is, who is on it and when it is due.
+class _Door extends StatelessWidget {
+  const _Door(this.plan, {required this.flat});
 
-  /// The line under a project's name: its stage and its hours of the budget.
-  String _projectLine(ProjectPlan plan) => w.metaLine([
-    w.stageName(plan.stage),
-    w.usedOfBudget(c.minutesOn(plan.project), plan.budget),
-  ]);
+  final ProjectPlan plan;
 
-  /// The people on [plan], their avatars overlapping, the lead first.
-  Widget _people(ProjectPlan plan, {int most = 4}) => Semantics(
-    label: w.peopleOn(c.peopleOn(plan.project)),
-    child: ExcludeSemantics(
-      child: LacquerAvatarGroup(
-        max: most,
-        avatars: [
-          for (final person in plan.members)
-            LacquerAvatar(name: c.personName(person), size: 32),
-        ],
-      ),
-    ),
-  );
+  /// Whether the window stands beside the words, over the width of a phone.
+  final bool flat;
 
-  /// [child], with [person]'s facts in a card as a pointer rests on it.
-  Widget _personCard(String person, Widget child) => KeyedSubtree(
-    key: ValueKey('person-$person'),
-    child: LacquerHoverCard(content: (_) => _personFacts(person), child: child),
-  );
-
-  /// Who [person] is, what they are on now and their week so far.
-  Widget _personFacts(String person) {
-    final theme = LacquerTheme.of(context);
-    final type = theme.textTheme, colors = theme.colors;
-    final task = c.currentTask(person);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      spacing: LacquerSpacing.tight,
+  @override
+  Widget build(BuildContext context) {
+    final kit = context.kit, crew = context.crew, c = crew.c, w = c.words;
+    final t = context.lacquerTheme, text = kit.text(context);
+    final id = plan.project, used = c.minutesOn(id), unread = crew.needsIn(id);
+    final over = used > plan.budget;
+    final wide = !context.isPhone && !largeText(context);
+    final window = _Fanlight(used, plan.budget, width: flat ? 116 : 228);
+    final align = flat ? CrossAxisAlignment.start : CrossAxisAlignment.center;
+    final lines = flat ? TextAlign.start : TextAlign.center;
+    final name = Text(
+      c.projectName(id),
+      textAlign: lines,
+      style: flat ? t.textTheme.heading : t.textTheme.title,
+    );
+    final words = Column(
+      crossAxisAlignment: align,
+      spacing: 3,
       children: [
-        Text(c.personName(person), style: type.label),
+        if (unread > 0 && flat)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: name),
+              kit.badge(unread, w.waitingForYou(unread)),
+            ],
+          )
+        else
+          name,
         Text(
-          c.roleOf(person),
-          style: type.secondary.copyWith(color: colors.textMuted),
+          [c.clientName(plan.client), w.stageName(plan.stage)].join(w.dot),
+          textAlign: lines,
+          style: text.quiet,
         ),
         Text(
-          task == null ? w.noTimerRunning : w.nowOn(w.text(task.title)),
-          style: type.body,
-        ),
-        Text(
-          w.weekHours(c.weekMinutesOf(person)),
-          style: type.secondary.copyWith(color: colors.textMuted),
+          w.usedOfBudget(used, plan.budget),
+          textAlign: lines,
+          style: text.quiet.copyWith(
+            color: over ? t.colors.danger : t.colors.text,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
         ),
       ],
     );
-  }
-
-  /// A section's name on a project's page.
-  Widget _heading(String text) => Semantics(
-    header: true,
-    child: Text(text, style: LacquerTheme.of(context).textTheme.heading),
-  );
-
-  /// A project's page: its client and stage, its budget against the hours
-  /// used, its dates, its hours week by week, its people and its tasks.
-  /// [pushed]: a page over the list, with a key back to it.
-  Widget _projectPage(String id, {required bool pushed}) => ListenableBuilder(
-    listenable: budget,
-    builder: (ctx, _) {
-      if (c.data.plans[id] == null) return const SizedBox.shrink();
-      final plan = c.planOf(id), used = c.minutesOn(id);
-      final theme = LacquerTheme.of(ctx);
-      final type = theme.textTheme, colors = theme.colors;
-      final next = plan.stage.next;
-      final chart = c.chartOf(id);
-      final wide = MediaQuery.sizeOf(ctx).width >= 600;
-      List<RawChartPoint> points(List<double> ys) => [
-        for (final (i, y) in ys.indexed) RawChartPoint(i.toDouble(), y),
-      ];
-      final budgetField = LacquerInputGroup(
-        controller: budget.showing(id),
-        labelText: w.budget,
-        suffixText: w.hoursUnit,
-        keyboardType: TextInputType.number,
-        errorText: budget.error,
-        onChanged: budget.changed,
-      );
-      // Its name in the fields' tracked capitals, heard as written.
-      final meter = Semantics(
-        label: w.hoursUsed,
-        value: w.usedOfBudget(used, plan.budget),
-        child: ExcludeSemantics(
-          child: LacquerMeter(
-            label: Text(
-              upperCaseFor(w.hoursUsed, Localizations.maybeLocaleOf(ctx)),
-              style: type.label.copyWith(color: colors.textMuted),
-            ),
-            value: used / 60,
-            max: plan.budget / 60,
-            high: plan.budget / 60,
-            valueText: w.usedOfBudget(used, plan.budget),
-          ),
-        ),
-      );
-      final dates = LacquerDateRangePicker(
-        labelText: w.dates,
-        value: LacquerDateRange(start: plan.start, end: plan.end),
-        firstDate: DateTime(2026),
-        lastDate: DateTime(2027, 12, 31),
-        currentDate: studyToday,
-        onChanged: (range) => c.setDates(id, range.start, range.end),
-      );
-      return StintBack(
-        onBack: () => c.openProject(null),
-        child: _Page(
-          topBar: LacquerAppBar(
-            title: Text(c.projectName(id)),
-            onBack: pushed ? () => c.openProject(null) : null,
-            backLabel: RawWidgetsLocalizations.of(context).backButtonTooltip,
-            actions: [if (pushed) command],
-          ),
-          maxWidth: LacquerTheme.of(context).metrics.readingWidth,
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: LacquerSpacing.large,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: LacquerSpacing.regular,
-                children: [
-                  Row(
-                    spacing: LacquerSpacing.regular,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          c.clientName(plan.client),
-                          style: type.label.copyWith(color: colors.textMuted),
-                        ),
-                      ),
-                      _people(plan),
-                    ],
-                  ),
-                  LacquerStepProgress(
-                    steps: [
-                      for (final stage in ProjectStage.values)
-                        Text(w.stageName(stage)),
-                    ],
-                    currentStep: plan.stage.index,
-                  ),
-                  if (next != null)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: LacquerButton(
-                        icon: const Icon(LucideIcons.arrowRightDir),
-                        onPressed: () => c.advanceStage(id),
-                        child: Text(w.moveTo(next)),
-                      ),
-                    ),
-                ],
-              ),
-              if (wide)
-                // Budget and Dates side by side, level, and the hours used under
-                // them across the whole width: nothing stands alone in a half.
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: LacquerSpacing.regular,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: LacquerSpacing.large,
+    final people = ExcludeSemantics(
+      child: Wrap(
+        spacing: 5,
+        runSpacing: 5,
+        alignment: flat ? WrapAlignment.start : WrapAlignment.center,
+        children: [
+          for (final who in ['maya', ...crew.roomOf(id).members])
+            _Face(who, size: 28),
+        ],
+      ),
+    );
+    final due = Text(
+      '${w.due} ${w.shortDate(plan.end)}',
+      textAlign: lines,
+      style: text.small,
+    );
+    return MergeSemantics(
+      child: RawButton(
+        role: RawButtonRole.link,
+        onPressed: () => context.host.openRoom(id),
+        builder: (context, states, _) => LacquerCard(
+          ornament: flat
+              ? LacquerCardOrnament.single
+              : LacquerCardOrnament.full,
+          padding: EdgeInsets.all(flat ? 8 : 14),
+          child: _RowFace(
+            states,
+            child: Padding(
+              padding: flat
+                  ? const EdgeInsets.all(12)
+                  : const EdgeInsets.fromLTRB(14, 20, 14, 16),
+              child: flat
+                  ? Row(
+                      spacing: 18,
                       children: [
-                        Expanded(child: budgetField),
-                        Expanded(child: dates),
+                        window,
+                        Expanded(child: words),
+                        if (wide)
+                          SizedBox(
+                            width: 268,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 8,
+                              children: [people, due],
+                            ),
+                          ),
+                      ],
+                    )
+                  : Stack(
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Center(child: window),
+                            const SizedBox(height: 20),
+                            words,
+                            const SizedBox(height: 16),
+                            const Center(
+                              child: SizedBox(width: 132, child: _TitleRule()),
+                            ),
+                            const SizedBox(height: 16),
+                            people,
+                            const SizedBox(height: 10),
+                            due,
+                          ],
+                        ),
+                        if (unread > 0)
+                          PositionedDirectional(
+                            top: 0,
+                            end: 0,
+                            child: kit.badge(unread, w.waitingForYou(unread)),
+                          ),
                       ],
                     ),
-                    meter,
-                  ],
-                )
-              else
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: LacquerSpacing.regular,
-                  children: [budgetField, dates, meter],
-                ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: LacquerSpacing.regular,
-                children: [
-                  _heading(w.hoursToDate),
-                  LacquerAreaChart(
-                    height: 220,
-                    xAxis: RawChartXAxis.band,
-                    categories: chart.labels,
-                    formatY: (hours) => w.wholeHours((hours * 60).round()),
-                    semanticLabel: w.hoursToDate,
-                    semanticSummary: w.hoursChartSummary(
-                      used,
-                      plan.budget,
-                      chart.labels.length,
-                    ),
-                    series: [
-                      RawChartSeries(
-                        label: w.hoursSeries,
-                        points: points(chart.hours),
-                      ),
-                      RawChartSeries(
-                        label: w.budget,
-                        points: points(chart.budget),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: LacquerSpacing.regular,
-                children: [
-                  _heading(w.team),
-                  Wrap(
-                    spacing: LacquerSpacing.large,
-                    runSpacing: LacquerSpacing.small,
-                    children: [
-                      for (final (i, person) in plan.members.indexed)
-                        _personCard(
-                          person,
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            spacing: LacquerSpacing.small,
-                            children: [
-                              _Avatar(id: person, name: c.personName(person)),
-                              Flexible(
-                                child: Text(
-                                  i == 0
-                                      ? w.metaLine([
-                                          c.personName(person),
-                                          w.lead,
-                                        ])
-                                      : c.personName(person),
-                                  style: type.body,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: LacquerSpacing.regular,
-                children: [
-                  _heading(w.tasks),
-                  Text(w.openTaskCount(c.openTasksIn(id)), style: type.body),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: LacquerButton(
-                      icon: const Icon(LucideIcons.listChecks),
-                      onPressed: () => c.showProjectTasks(id),
-                      child: Text(w.showTasks),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
         ),
-      );
-    },
-  );
+      ),
+    );
+  }
+}
 
-  /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage(double place) => LacquerScreen(
-    topBar: _projectsBar,
-    maxWidth: place,
-    body: TabbedPage(
-      place: place,
-      spacing: LacquerSpacing.regular,
-      measure: _measure,
-      tabs: _projectTabs,
-      body: dataBody(
-        () => LacquerListGroup(
-          children: [
-            for (final person in team)
-              LacquerListTile(
-                leading: _Avatar(id: person.id, name: c.personName(person.id)),
-                title: Text(c.personName(person.id)),
-                subtitle: Text(
-                  [
-                    w.metaLine([
-                      c.roleOf(person.id),
-                      w.weekHours(c.weekMinutesOf(person.id)),
-                    ]),
-                    _nowOf(person.id),
-                  ].join('\n'),
-                ),
-              ),
-          ],
+/// The half-round window over a door: [used] of [budget] minutes as rays from its
+/// middle, lit from the start. Past the budget they are red.
+class _Fanlight extends StatelessWidget {
+  const _Fanlight(this.used, this.budget, {required this.width});
+
+  final int used, budget;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.lacquerTheme, c = t.colors, w = context.words;
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: width,
+        height: width / 2 + 3,
+        child: CustomPaint(
+          painter: _FanlightPainter(
+            share: used / math.max(1, budget),
+            lit: c.metal,
+            dark: c.metal.withValues(alpha: .2),
+            over: c.danger,
+            rtl: Directionality.of(context) == TextDirection.rtl,
+          ),
+          // In a small one there is no room for the hours.
+          child: width > 150
+              ? MediaQuery.withNoTextScaling(
+                  child: Align(
+                    alignment: const Alignment(0, .82),
+                    child: SizedBox(
+                      width: width * .32,
+                      child: StintTitle(
+                        w.duration((used / 60).round() * 60),
+                        alignment: Alignment.center,
+                        style: t.textTheme.title,
+                      ),
+                    ),
+                  ),
+                )
+              : null,
         ),
       ),
-    ),
-  );
+    );
+  }
+}
 
-  /// What [person] is on now.
-  String _nowOf(String person) => switch (c.currentTask(person)) {
-    final task? => w.nowOn(w.text(task.title)),
-    null => w.noTimerRunning,
-  };
+class _FanlightPainter extends CustomPainter {
+  const _FanlightPainter({
+    required this.share,
+    required this.lit,
+    required this.dark,
+    required this.over,
+    required this.rtl,
+  });
+
+  final double share;
+  final Color lit, dark, over;
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.width / 2, hub = Offset(r, r);
+    final rays = size.width > 150 ? 25 : 15, step = math.pi / rays;
+    // The whole fan is the budget, or what was used where that is more.
+    final brink = share > 1 ? 1 / share : share;
+    for (var i = 0; i < rays; i++) {
+      final at = (i + .5) / rays;
+      final color = at <= brink
+          ? lit
+          : share > 1
+          ? over
+          : dark;
+      final a = rtl ? -i * step : math.pi + i * step;
+      final b = rtl ? a - step : a + step, gap = (b - a) * .14;
+      final outer = r * (i.isEven ? .94 : .86), inner = r * .42;
+      Offset on(double angle, double radius) =>
+          hub + Offset.fromDirection(angle, radius);
+      final from = a + gap, to = b - gap;
+      canvas.drawPath(
+        Path()
+          ..moveTo(on(from, inner).dx, on(from, inner).dy)
+          ..lineTo(on(from, outer).dx, on(from, outer).dy)
+          ..lineTo(on(to, outer).dx, on(to, outer).dy)
+          ..lineTo(on(to, inner).dx, on(to, inner).dy)
+          ..close(),
+        Paint()..color = color,
+      );
+    }
+    final frame = Paint()
+      ..color = lit
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width > 150 ? 1.5 : 1;
+    canvas
+      ..drawArc(
+        Rect.fromCircle(center: hub, radius: r - 1),
+        math.pi,
+        math.pi,
+        false,
+        frame,
+      )
+      ..drawArc(
+        Rect.fromCircle(center: hub, radius: r * .36),
+        math.pi,
+        math.pi,
+        false,
+        frame,
+      )
+      ..drawLine(Offset(0, r + .75), Offset(size.width, r + .75), frame);
+  }
+
+  @override
+  bool shouldRepaint(_FanlightPainter old) =>
+      old.share != share ||
+      old.lit != lit ||
+      old.dark != dark ||
+      old.over != over ||
+      old.rtl != rtl;
 }

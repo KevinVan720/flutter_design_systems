@@ -97,7 +97,7 @@ class _Panel extends StatelessWidget {
             ? const AuroraFlare(width: .86, height: 46, strength: .8, fold: .3)
             : const AuroraFlare(width: .9, height: 104, fold: .34, curtain: 26),
       ),
-      child: Padding(padding: padding, child: child),
+      child: StintRoom(padding: padding, child: child),
     );
   }
 }
@@ -183,6 +183,8 @@ class _Line extends StatelessWidget {
       // Its words begin where the page's do.
       reach: EdgeInsets.symmetric(horizontal: runs ? 0 : 10),
       control: act,
+      // A row's dots end where the words over the list do.
+      past: act is Row ? _Key.inset : 0,
       // What stands at its end is heard with it.
       row: MergeSemantics(
         child: AuroraListTile(

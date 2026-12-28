@@ -245,9 +245,12 @@ class _Tab extends StatelessWidget {
       );
       return BacklitPressable(
         child: BacklitSurface(
-          states: part.states,
+          states: part.still,
           effects: part.effects,
-          face: backlitPlaceFace(part, open: chosen),
+          face: backlitPlaceFace(
+            BacklitPart(context, layers, part.still),
+            open: chosen,
+          ),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: part.height),
             child: Padding(

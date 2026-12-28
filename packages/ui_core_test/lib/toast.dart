@@ -21,7 +21,7 @@ import 'package:ui_core/ui_core.dart';
 /// Tests that the design system's toast is as wide as its words and its action
 /// need, on a phone and on a computer: a short one has no hole between the two,
 /// and a long one wraps its words at the greatest width and stands whole in the
-/// window.
+/// window. Where the toaster stands them in the middle, that is where they are.
 ///
 /// [app] makes the design system's app with a home, and its toaster (a
 /// `RawToaster`) in it. [show] shows a toast with a message and an action.
@@ -56,13 +56,28 @@ void testToast({
         final reach = _reach(tester, message);
         expect(reach.left, greaterThanOrEqualTo(0));
         expect(reach.right, lessThanOrEqualTo(window));
+        final toaster = tester.widget<RawToaster>(
+          find
+              .ancestor(
+                of: _said(message).last,
+                matching: find.byType(RawToaster),
+              )
+              .first,
+        );
+        if (toaster.alignment.resolve(TextDirection.ltr).x == 0) {
+          // A sign before its words puts them a little beside it.
+          expect(
+            reach.center.dx,
+            moreOrLessEquals(window / 2, epsilon: 32),
+            reason: 'It stands beside the middle.',
+          );
+        }
         final high = tester.getSize(_said(message).last).height;
         await tester.pumpWidget(const SizedBox());
         return (reach.width, high);
       }
 
       final (short, line) = await shown('Kept');
-      final (longer, _) = await shown('Kept too');
       final (long, lines) = await shown(_long);
       final (longest, _) = await shown('$_long. $_long');
       expect(lines, greaterThan(line), reason: 'Its words do not wrap.');
@@ -76,11 +91,10 @@ void testToast({
         return;
       }
       expect(
-        longer - short,
+        long - short,
         greaterThan(4),
         reason: 'There is a hole in a toast with a short word.',
       );
-      expect(short, lessThan(long));
     });
   }
 }

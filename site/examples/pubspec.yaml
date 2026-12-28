@@ -19,37 +19,38 @@ dependencies:
   ui_core: ^3.18.0
   web: ^1.1.0
   ant_design_ui: ^0.1.0
-  appliance_ui: ^5.7.1
+  appliance_ui: ^5.8.0
   brutal_ui: ^5.6.0
-  civic_ui: ^5.6.1
-  clay_ui: ^5.6.1
-  comic_ui: ^5.8.1
-  cyberdeck_ui: ^5.8.1
-  fluent2_design_ui: ^5.6.1
-  frosted_ui: ^5.9.1
+  civic_ui: ^5.7.0
+  clay_ui: ^5.7.0
+  comic_ui: ^5.9.0
+  cyberdeck_ui: ^5.9.0
+  fluent2_design_ui: ^5.7.0
+  frosted_ui: ^5.10.0
   gloss_ui: ^5.6.0
-  hologram_ui: ^5.4.1
-  hyper_design_ui: ^0.2.1
-  keycap_ui: ^5.6.1
-  lacquer_ui: ^5.7.1
-  ledger_ui: ^5.6.1
-  material_expressive_ui: ^5.5.1
-  minimal_ui: ^5.5.1
-  neumorphism_ui: ^5.8.1
-  northern_lights_ui: ^0.2.1
-  nothing_ui: ^0.2.1
-  one_design_ui: ^0.2.1
-  retro_desktop_ui: ^5.7.1
-  sketch_ui: ^5.5.1
+  hologram_ui: ^5.5.0
+  hyper_design_ui: ^0.3.0
+  keycap_ui: ^5.7.0
+  lacquer_ui: ^5.8.0
+  ledger_ui: ^5.7.0
+  material_expressive_ui: ^5.6.0
+  minimal_ui: ^5.6.0
+  neumorphism_ui: ^5.9.0
+  northern_lights_ui: ^0.3.0
+  nothing_ui: ^0.3.0
+  one_design_ui: ^0.3.0
+  retro_desktop_ui: ^5.8.0
+  sketch_ui: ^5.6.0
   spectrum_ui: ^0.1.0
-  streamline_ui: ^5.4.1
+  streamline_ui: ^5.5.0
   studio_ui: ^5.6.0
-  terminal_ui: ^5.7.1
-  carbon_ui: ^5.6.1
-  pixel_art_ui: ^5.5.1
-  polariscope_ui: ^5.4.1
-  backlit_ui: ^0.2.1
-  liquid_glass_design_ui: ^0.5.0
+  terminal_ui: ^5.8.0
+  we_design_ui: ^0.1.0
+  carbon_ui: ^5.7.0
+  pixel_art_ui: ^5.6.0
+  polariscope_ui: ^5.5.0
+  backlit_ui: ^0.3.0
+  liquid_glass_design_ui: ^0.6.0
   stint_material:
     path: ../study/material_ui
   stint_cupertino:
@@ -104,6 +105,8 @@ dependencies:
     path: ../study/studio_ui
   stint_terminal:
     path: ../study/terminal_ui
+  stint_we_design:
+    path: ../study/we_design_ui
   stint_carbon:
     path: ../study/carbon_ui
   stint_liquid_glass_design:

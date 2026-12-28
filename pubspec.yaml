@@ -75,6 +75,8 @@ workspace:
   - packages/one_design_ui/example
   - packages/ant_design_ui
   - packages/ant_design_ui/example
+  - packages/we_design_ui
+  - packages/we_design_ui/example
   - packages/spectrum_ui
   - packages/spectrum_ui/example
   # The repository's tools: the layout review, the Raw-name canary, the writer and test of the packages' agent skills,

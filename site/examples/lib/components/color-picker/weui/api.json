@@ -1,0 +1,8 @@
+{
+  "widget": "WeColorPicker",
+  "parameters": {
+    "value": "The colour picked.",
+    "onChanged": "Called with the colour as it changes.",
+    "showAlpha": "Whether a second strip sets how clear the colour is."
+  }
+}

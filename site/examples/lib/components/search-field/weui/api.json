@@ -1,0 +1,14 @@
+{
+  "widget": "WeSearchField",
+  "parameters": {
+    "controller": "Its text; its own when null.",
+    "focusNode": "Its focus; its own when null.",
+    "labelText": "Its name, over it.",
+    "hintText": "Words in the empty field.",
+    "semanticLabel": "Its name for a screen reader, where no `labelText` shows one; \"Search\" in the reader's language when null.",
+    "onChanged": "Called with the text as it changes.",
+    "onSubmitted": "Called with the text on Enter.",
+    "enabled": "Whether it can be used.",
+    "autofocus": "Whether it takes the focus when the page opens."
+  }
+}

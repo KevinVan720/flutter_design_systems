@@ -464,6 +464,19 @@ Path lacquerCutPath(
   LacquerStep step = LacquerStep.setback,
   bool foot = true,
   bool open = false,
+}) => Path()
+  ..addPolygon(
+    lacquerCutCorners(rect, cuts, step: step, foot: foot, open: open),
+    foot || !open,
+  );
+
+/// The corners of [lacquerCutPath], from one to the next.
+List<Offset> lacquerCutCorners(
+  Rect rect,
+  BorderRadius cuts, {
+  LacquerStep step = LacquerStep.setback,
+  bool foot = true,
+  bool open = false,
 }) {
   final l = rect.left, t = rect.top, r = rect.right, b = rect.bottom;
   var tl = cuts.topLeft, tr = cuts.topRight;
@@ -489,12 +502,8 @@ Path lacquerCutPath(
     br = br * k;
     bl = bl * k;
   }
-  final p = Path();
-  if (!foot && open) {
-    p.moveTo(l, b);
-  } else {
-    p.moveTo(l, b - bl.y);
-  }
+  final p = [Offset(l, !foot && open ? b : b - bl.y)];
+  void to(double x, double y) => p.add(Offset(x, y));
   // Each corner from the edge the path comes along to the one it leaves
   // by: [vertical] first when it comes along a side.
   void corner(
@@ -508,31 +517,29 @@ Path lacquerCutPath(
   }) {
     final dx = depth.x, dy = depth.y;
     if (dx == 0 || dy == 0) {
-      if (!last) p.lineTo(kx, ky);
+      if (!last) to(kx, ky);
       return;
     }
     final a = vertical ? Offset(kx, ky + sy * dy) : Offset(kx + sx * dx, ky);
     final z = vertical ? Offset(kx + sx * dx, ky) : Offset(kx, ky + sy * dy);
-    p.lineTo(a.dx, a.dy);
+    p.add(a);
     switch (step) {
       case LacquerStep.setback:
         if (vertical) {
-          p
-            ..lineTo(kx + sx * (dx / 2), ky + sy * dy)
-            ..lineTo(kx + sx * (dx / 2), ky + sy * (dy / 2))
-            ..lineTo(kx + sx * dx, ky + sy * (dy / 2));
+          to(kx + sx * (dx / 2), ky + sy * dy);
+          to(kx + sx * (dx / 2), ky + sy * (dy / 2));
+          to(kx + sx * dx, ky + sy * (dy / 2));
         } else {
-          p
-            ..lineTo(kx + sx * dx, ky + sy * (dy / 2))
-            ..lineTo(kx + sx * (dx / 2), ky + sy * (dy / 2))
-            ..lineTo(kx + sx * (dx / 2), ky + sy * dy);
+          to(kx + sx * dx, ky + sy * (dy / 2));
+          to(kx + sx * (dx / 2), ky + sy * (dy / 2));
+          to(kx + sx * (dx / 2), ky + sy * dy);
         }
       case LacquerStep.notch:
-        p.lineTo(kx + sx * dx, ky + sy * dy);
+        to(kx + sx * dx, ky + sy * dy);
       case LacquerStep.clip:
         break;
     }
-    if (!last) p.lineTo(z.dx, z.dy);
+    if (!last) p.add(z);
   }
 
   corner(l, t, 1, 1, tl, vertical: true);
@@ -540,13 +547,8 @@ Path lacquerCutPath(
   if (foot) {
     corner(r, b, -1, -1, br, vertical: true);
     corner(l, b, 1, -1, bl, vertical: false, last: true);
-    p.close();
-  } else if (open) {
-    p.lineTo(r, b);
   } else {
-    p
-      ..lineTo(r, b)
-      ..close();
+    to(r, b);
   }
   return p;
 }

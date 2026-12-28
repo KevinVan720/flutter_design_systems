@@ -1,4 +1,10 @@
-## 5.8.1
+## 5.9.0
+
+### Added
+
+- `namedRanges` on `ComicDateRangePicker` and `showComicDateRangePicker`: ranges to choose by their names, "Last 7
+  days" or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is
+  marked. They stand beside the calendar, and on a phone in a row over it.
 
 ### Changed
 
@@ -7,6 +13,7 @@
 
 ### Fixed
 
+- On a phone `ComicCalendar` is as wide as the page. It left room at one side.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
 - A `ComicTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at

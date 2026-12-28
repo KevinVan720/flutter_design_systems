@@ -1,7 +1,20 @@
-## 5.7.1
+## 5.8.0
+
+### Added
+
+- `namedRanges` on `LacquerCalendar.range` and `LacquerDateRangePicker`: ranges to choose by their names, "Last 7
+  days" or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is
+  marked. They stand beside the calendar, and on a phone in a row over it.
+- `LacquerChip.focusNode`.
+- `LacquerPopover.alignEnd`: a popover whose key stands at the end of a page ends where the key does. It ran on past the
+  page's edge.
 
 ### Fixed
 
+- On a phone wider than 432 a calendar is as wide as the page. It left room at one side.
+- The band behind a range of days is one piece in each week. On many phones a fine seam showed between two days.
+- Months side by side share one pair of arrows, back over the first and on over the last. Each had its own, the second
+  always dead.
 - A screen reader hears a control's name once where its `LacquerTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
@@ -10,6 +23,17 @@
   once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action.
+- The frame of a `LacquerToggleGroup` shows at its top and foot too. Its toggles lay over it.
+- A long `LacquerTextField` hint ends in an ellipsis inside its box. In a field that grows with its text it ran on
+  below.
+- Under a mouse a tab of `LacquerTabBar` shows its words in full ink, and nothing is laid under them. A
+  `LacquerSegmentedButton` stays as it is.
+- On the web without WebAssembly a page with cards scrolls as smoothly as one without. For each step of a scroll the
+  browser drew every card's stepped outline again on the processor, about 25 pictures; now it draws none.
+- Fields, selects, date and time pickers, number fields and tag fields are as high as `metrics.controlHeight`, as its
+  documentation says: 44, like a button beside them. They were 48, whatever you set.
+- `LacquerSegmentedButton` keeps its segments on one line in a row. Where their words measured a fraction of a pixel, it
+  put them under each other.
 
 ## 5.7.0
 

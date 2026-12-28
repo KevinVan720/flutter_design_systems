@@ -16,7 +16,7 @@ String? brutalTextOf(Widget? slot) => switch (slot) {
 ///
 /// A [Text] of plain words is drawn by [words]: the part's own line (its
 /// lettering, its capitals on the box's middle, its style), with the Text's
-/// own style merged over [style]. Any other widget (a [Text.rich], a row of
+/// own style merged over [style] and its own lines, overflow and alignment. Any other widget (a [Text.rich], a row of
 /// a glyph and words, an image) is laid out as given, under [style],
 /// [maxLines] and [overflow] as its default text style and an icon theme in
 /// [style]'s colour at [iconSize].
@@ -29,7 +29,19 @@ Widget brutalSlot(
   double? iconSize,
 }) {
   if (slot case Text(:final String data, style: final own)) {
-    return words(data, own == null ? style : style.merge(own));
+    final drawn = words(data, own == null ? style : style.merge(own));
+    return slot.maxLines == null &&
+            slot.overflow == null &&
+            slot.softWrap == null &&
+            slot.textAlign == null
+        ? drawn
+        : DefaultTextStyle.merge(
+            maxLines: slot.maxLines,
+            overflow: slot.overflow,
+            softWrap: slot.softWrap,
+            textAlign: slot.textAlign,
+            child: drawn,
+          );
   }
   return DefaultTextStyle.merge(
     style: style,

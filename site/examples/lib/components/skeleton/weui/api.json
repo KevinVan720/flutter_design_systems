@@ -1,0 +1,8 @@
+{
+  "widget": "WeSkeleton",
+  "parameters": {
+    "width": "How wide it is; null fills the room, and is 160 in a `Row`, which gives none.",
+    "height": "How high it is.",
+    "semanticLabel": "What a screen reader says for it; null, nothing."
+  }
+}

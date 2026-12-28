@@ -1,0 +1,12 @@
+{
+  "widget": "WeStatusView",
+  "parameters": {
+    "tone": "What it says has happened.",
+    "title": "What happened, in a few words. A screen reader hears it as a heading.",
+    "message": "More about it.",
+    "actions": "What can be done, the main one first.",
+    "icon": "The icon over it; the `tone`'s own when null, none for a neutral one.",
+    "compact": "Whether it stands in a small place: a card, a list.",
+    "picture": "A picture in place of the icon."
+  }
+}

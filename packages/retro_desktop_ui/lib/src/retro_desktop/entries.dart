@@ -33,6 +33,7 @@ import 'tokens.dart';
 import 'parts/glyph.dart';
 import 'parts/words.dart';
 import 'parts/face_bounds.dart';
+import 'parts/named_ranges.dart';
 
 Widget _labelled(
   BuildContext context,
@@ -488,6 +489,8 @@ class RetroDesktopDateRangeField extends StatefulWidget {
     required this.firstDate,
     required this.lastDate,
     this.onChanged,
+    this.currentDate,
+    this.namedRanges = const [],
     this.labelText,
     this.label,
     this.hintText,
@@ -513,6 +516,13 @@ class RetroDesktopDateRangeField extends StatefulWidget {
 
   /// Called with the span chosen in the dialog, both its ends set. Null: the field is disabled.
   final ValueChanged<RawDateRange>? onChanged;
+
+  /// The day the dialog marks as today; the device's when null.
+  final DateTime? currentDate;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the dialog's calendar or in a row over it, the one
+  /// with the days chosen marked. None by default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// The field's name, drawn above its box and spoken as its name. Null: no line above the box.
   final String? labelText;
@@ -576,6 +586,18 @@ class RetroDesktopDateRangeField extends StatefulWidget {
           onChanged,
         ),
       )
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
@@ -634,12 +656,18 @@ class _DateRangeFieldState extends State<RetroDesktopDateRangeField> {
           builder: (context, change) => RetroDesktopDialog(
             title: Text(title),
             // Room for the picker's two months side by side where the screen has it; a phone's takes one.
-            constraints: const BoxConstraints(maxWidth: 640),
+            constraints: BoxConstraints(
+              maxWidth: widget.namedRanges.isEmpty
+                  ? 640
+                  : 640 + RetroDesktopNamedRanges.room,
+            ),
             content: [
               RetroDesktopDateRangePicker(
                 value: span,
                 firstDate: widget.firstDate,
                 lastDate: widget.lastDate,
+                currentDate: widget.currentDate,
+                namedRanges: widget.namedRanges,
                 onChanged: (next) => change(() => span = next),
               ),
             ],

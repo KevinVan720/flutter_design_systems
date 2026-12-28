@@ -486,11 +486,10 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
               ? null
               : keycapText(
                   widget.hint ?? Text(widget.hintText!),
-                  // A text area's hint wraps over its lines, as its words do.
-                  maxLines: oneLine ? 1 : widget.maxLines,
-                  overflow: widget.maxLines == null
-                      ? null
-                      : TextOverflow.ellipsis,
+                  // A text area's hint wraps over the lines the empty field
+                  // shows: one of more would run out of its well.
+                  maxLines: widget.minLines ?? widget.maxLines ?? 1,
+                  overflow: TextOverflow.ellipsis,
                   style: words.copyWith(
                     color: widget.enabled ? c.textMuted : c.textDisabled,
                   ),

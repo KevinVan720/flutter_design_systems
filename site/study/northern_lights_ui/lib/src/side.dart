@@ -163,7 +163,12 @@ class _SearchWell extends StatelessWidget {
         states: states,
         face: AuroraFace(fill: c.well, hairline: .07, radius: 13),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          // As high as the search of a page.
+          constraints: BoxConstraints(
+            minHeight: RawTapTargets.of(context).inputOn() == RawInput.touch
+                ? 44
+                : 38,
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: Row(

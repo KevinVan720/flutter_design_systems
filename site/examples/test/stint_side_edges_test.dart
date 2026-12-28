@@ -10,7 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
 const looks = [
-  'appliance',
   'brutal',
   'cyberdeck',
   'fluent2',
@@ -84,10 +83,6 @@ void main() {
         isTrue,
         reason: 'name at ${brand.left}, glyphs $glyphs, words $words',
       );
-      if (look == 'appliance') {
-        final team = text((t) => t == 'FIELDWORK STUDIO')!;
-        expect(team.left, moreOrLessEquals(glyphs, epsilon: 0.5));
-      }
       final name = text((t) => t == 'Maya Reed');
       if (name == null) return; // No account at the foot.
       final avatar = [

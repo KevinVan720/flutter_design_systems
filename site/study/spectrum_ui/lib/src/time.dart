@@ -1,7 +1,8 @@
 part of '../stint_spectrum.dart';
 
 extension _Time on _WorkspaceState {
-  /// The week's entries on the sheet, what they come to on the one beside it.
+  /// The week's entries or its report on the sheet, what the week comes to on the
+  /// one beside it. That stays from view to view, and the page as wide as it is.
   Widget time() {
     final view = c.timeView, phone = context.isPhone;
     final tabs = SpectrumTabs(
@@ -16,7 +17,7 @@ extension _Time on _WorkspaceState {
     return LayoutBuilder(
       builder: (context, box) {
         final sheet = view == TimeView.timesheet;
-        final sided = sheet && _Workbench.fits(context, box.maxWidth);
+        final sided = _Workbench.fits(context, box.maxWidth);
         final page = _Page(
           bar: _barOf(
             context,
@@ -102,16 +103,14 @@ class _WeekLine extends StatelessWidget {
             child: Text(w.weekRange(c.week), style: context.type.title.l),
           ),
         ),
-        _Tool(
-          SpectrumIcons.chevronLeft,
-          label: w.previousWeek,
-          onPressed: () => c.shiftWeek(-1),
-        ),
-        _Tool(
-          SpectrumIcons.chevronRight,
-          label: w.nextWeek,
-          onPressed: () => c.shiftWeek(1),
-        ),
+        for (final (icon, label, by) in [
+          (SpectrumIcons.chevronLeft, w.previousWeek, -1),
+          (SpectrumIcons.chevronRight, w.nextWeek, 1),
+        ])
+          StintEdgeSign(
+            sign: 8,
+            child: _Tool(icon, label: label, onPressed: () => c.shiftWeek(by)),
+          ),
       ],
     );
   }
@@ -230,29 +229,33 @@ class _EntryDays extends StatelessWidget {
               spacing: 16,
               children: [
                 for (final entry in entries.where((e) => e.date == day))
-                  MergeSemantics(
-                    child: Row(
-                      spacing: 12,
-                      children: [
-                        kit.projectMark(context, entry.project, small: true),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 2,
-                            children: [
-                              Text(w.text(entry.note), style: text.row),
-                              Facts([
-                                w.timeRange(entry),
-                                c.projectName(entry.project),
-                              ]),
-                            ],
+                  // Its hours end where the page does, not the day's words.
+                  StintRow(
+                    reach: const EdgeInsetsDirectional.only(end: 9),
+                    row: MergeSemantics(
+                      child: Row(
+                        spacing: 12,
+                        children: [
+                          kit.projectMark(context, entry.project, small: true),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 2,
+                              children: [
+                                Text(w.text(entry.note), style: text.row),
+                                Facts([
+                                  w.timeRange(entry),
+                                  c.projectName(entry.project),
+                                ]),
+                              ],
+                            ),
                           ),
-                        ),
-                        Text(
-                          w.duration(entry.end - entry.start),
-                          style: text.row.copyWith(color: text.faint),
-                        ),
-                      ],
+                          Text(
+                            w.duration(entry.end - entry.start),
+                            style: text.row.copyWith(color: text.faint),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
               ],

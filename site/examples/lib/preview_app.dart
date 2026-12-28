@@ -171,7 +171,14 @@ class _PreviewState extends State<Preview> {
                   _navigator,
                   wrap,
                   Padding(
-                    padding: const EdgeInsets.all(20),
+                    padding: EdgeInsets.symmetric(
+                      vertical: 20,
+                      horizontal:
+                          look.toEdges.contains(path.split('/').first) &&
+                              MediaQuery.sizeOf(context).width < 640
+                          ? 0
+                          : 20,
+                    ),
                     child: Align(
                       alignment: alignment,
                       child: Semantics(

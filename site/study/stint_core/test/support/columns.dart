@@ -45,21 +45,30 @@ Rect _placed(RenderBox box) =>
 Rect _round(Iterable<Rect> places) =>
     places.reduce((a, b) => a.expandToInclude(b));
 
-// The words and the signs of a [part], and the keys one can press in it, without
-// what lies over it, a menu, a dialog, a notice, and without the panes in it.
+// The words and the signs of a [part], the picture of who a talk is with, and the
+// keys one can press in it, without what lies over it, a menu, a dialog, a notice,
+// and without the panes in it.
 List<(Rect, String?)> _things(WidgetTester tester, Element part) {
   final room = _placed(part.renderObject! as RenderBox);
   final things = <(Rect, String?)>[];
-  final sides = {
-    for (final pane in find.byType(StintPane).evaluate())
-      if (pane != part) pane.renderObject,
-  };
+  // The panes in it, and none it lies in.
+  final sides = <RenderObject?>{};
+  void inIt(Element element) {
+    if (element.widget is StintPane) sides.add(element.renderObject);
+    element.visitChildren(inIt);
+  }
+
+  part.visitChildren(inIt);
   void visit(Element element, Rect shown) {
     final name = '${element.widget.runtimeType}';
     if (name.contains('Toast') && !name.contains('Toaster') ||
         name.contains('SnackBar') ||
         element.widget is StintPane) {
       return;
+    }
+    if (element.widget is TalkFace) {
+      final place = _placed(element.renderObject! as RenderBox);
+      if (shown.contains(place.center)) things.add((place, null));
     }
     if (element is RenderObjectElement) {
       switch (element.renderObject) {

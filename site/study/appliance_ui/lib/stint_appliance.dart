@@ -1,21 +1,24 @@
 import 'dart:math' as math;
 
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:appliance_ui/appliance_parts.dart';
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/services.dart';
 import 'package:stint_core/stint_core.dart';
-import 'package:ui_core/ui_core.dart';
+import 'package:stint_core/studio.dart';
 
 import 'design/theme.dart';
 
-part 'src/assistant.dart';
 part 'src/workspace.dart';
+part 'src/side.dart';
+part 'src/page.dart';
+part 'src/kit.dart';
+part 'src/marks.dart';
+part 'src/display.dart';
+part 'src/paper.dart';
+part 'src/files.dart';
 part 'src/today.dart';
-part 'src/week_summary.dart';
-part 'src/tasks.dart';
 part 'src/projects.dart';
-part 'src/detail.dart';
-part 'src/time_settings.dart';
-part 'src/report.dart';
+part 'src/time.dart';
 
 /// Loads the bundled look typography before a host app mounts its study.
 Future<Widget> openStintAppliance(StintLaunch launch) async {
@@ -23,7 +26,9 @@ Future<Widget> openStintAppliance(StintLaunch launch) async {
   return StintAppliance(launch: launch);
 }
 
-/// Stint in Appliance. A host app can load this library deferred and mount this widget.
+/// Stint in Appliance: a device on a desk. What runs is on its display, what one
+/// decides is on its keys, and the day's plan is the slip of paper it prints. A
+/// host app can load this library deferred and mount this widget.
 class StintAppliance extends StatefulWidget {
   const StintAppliance({
     super.key,
@@ -60,8 +65,9 @@ class _AppState extends State<StintAppliance> {
       Widget home() => _Workspace(key: workspace, model: model);
       ApplianceThemeData themed(Brightness brightness) {
         final theme = siteTheme(prefs.preset, prefs.accent, brightness);
-        if (prefs.compact) return theme.copyWith(density: RawDensity.compact);
-        return theme;
+        return _sized(
+          prefs.compact ? theme.copyWith(density: RawDensity.compact) : theme,
+        );
       }
 
       return ApplianceApp(
@@ -76,6 +82,7 @@ class _AppState extends State<StintAppliance> {
         title: 'Stint',
         locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
+        localizationsDelegates: const [_WordsDelegate()],
 
         onGenerateInitialRoutes: (_) => [_rootPage((_) => home())],
         onGenerateRoute: (_) => _rootPage((_) => home()),
@@ -97,16 +104,20 @@ class _AppState extends State<StintAppliance> {
                     meta: meta,
                     control: !meta,
                   ): () =>
-                      workspace.currentState?.palette(),
+                      workspace.currentState?.openSearch(),
                   SingleActivator(
                     LogicalKeyboardKey.keyS,
                     meta: meta,
                     control: !meta,
                   ): () =>
-                      workspace.currentState?.saveShortcut(),
+                      workspace.currentState?.save(),
                 },
               },
-              child: child!,
+              child: StudioScope(
+                crew: model.crew,
+                host: workspace,
+                child: child!,
+              ),
             ),
           ),
         ),
@@ -139,3 +150,41 @@ final _stylePalettes = {
   for (final MapEntry(key: style, value: palettes) in siteStylePalettes.entries)
     style: _offered(palettes),
 };
+
+class _WordsDelegate extends LocalizationsDelegate<ApplianceLocalizations> {
+  const _WordsDelegate();
+
+  @override
+  bool isSupported(Locale locale) =>
+      StintLanguage.locales.any((l) => l.languageCode == locale.languageCode);
+
+  @override
+  Future<ApplianceLocalizations> load(Locale locale) => SynchronousFuture(
+    locale.languageCode == 'en'
+        ? const ApplianceLocalizations()
+        : _Words(
+            StintWords(StintLanguage.forCode(locale.languageCode)),
+            RawWidgetsLocalizations.forLocale(locale),
+          ),
+  );
+
+  @override
+  bool shouldReload(_WordsDelegate old) => false;
+}
+
+/// Appliance's own few words in the reader's language.
+class _Words extends ApplianceLocalizations {
+  const _Words(this.words, this.shared);
+
+  final StintWords words;
+  final RawWidgetsLocalizations shared;
+
+  @override
+  String stepOf(int step, int count) => shared.tourStepLabel(step, count);
+
+  @override
+  String get chooseFileLabel => words.addFiles;
+
+  @override
+  String get paginationLabel => words.pages;
+}

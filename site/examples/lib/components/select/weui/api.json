@@ -1,0 +1,15 @@
+{
+  "widget": "WeSelect",
+  "parameters": {
+    "items": "The choices, in order.",
+    "value": "The one chosen; null for none yet.",
+    "onChanged": "Called with the choice made; null turns it off.",
+    "labelText": "Its name, before what is chosen.",
+    "hintText": "What stands in it while nothing is chosen.",
+    "errorText": "What is wrong, in place of `helperText`.",
+    "required": "Whether a choice has to be made.",
+    "helperText": "A line of help under it.",
+    "menuStyle": "The menu's look over `WeThemeData.menuStyle`."
+  },
+  "keyboardNote": "On a phone the choices come up in a sheet, in a wide window in a menu under the field."
+}

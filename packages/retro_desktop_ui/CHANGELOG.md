@@ -1,7 +1,15 @@
-## 5.7.1
+## 5.8.0
+
+### Added
+
+- `namedRanges` on `RetroDesktopDateRangePicker` and `RetroDesktopDateRangeField`: ranges to choose by their names,
+  "Last 7 days" or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days
+  chosen is marked. They stand beside the calendar, and on a phone in a row over it.
+- `RetroDesktopDateRangePicker.currentDate` and `RetroDesktopDateRangeField.currentDate`: the day marked as today.
 
 ### Fixed
 
+- The band behind a range of days is one piece in each week. On many phones a fine seam showed between two days.
 - A screen reader hears a control's name once where its `RetroDesktopTooltip` says the same. On the web it heard it
   twice.
 - A `RetroDesktopAvatarGroup` stays on one line in an `IntrinsicWidth` or a column as wide as its content. The last
@@ -10,6 +18,7 @@
   fetched a font for them.
 - The heads and the rows of a `RetroDesktopDataTable` without boxes are 40 high under a finger, as those with boxes
   are. They were 36 and 38.
+- On a phone too, a notice is as wide as its words and its keys need. A short one spanned the screen.
 
 ## 5.7.0
 

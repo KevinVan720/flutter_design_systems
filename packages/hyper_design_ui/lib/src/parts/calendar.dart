@@ -11,6 +11,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'pickers.dart';
 import 'well.dart';
+import 'named_ranges.dart';
 
 /// The days from [start] to [end], both of them in it.
 ///
@@ -67,6 +68,7 @@ class HyperCalendar extends StatefulWidget {
     this.style,
   }) : selectedRange = null,
        onRangeChanged = null,
+       namedRanges = const [],
        months = 1,
        _range = false;
 
@@ -81,6 +83,7 @@ class HyperCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.months = 1,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   }) : selectedDate = null,
@@ -115,6 +118,11 @@ class HyperCalendar extends StatefulWidget {
   /// How many months stand side by side.
   final int months;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Whether a day takes the focus when it opens.
   final bool autofocus;
 
@@ -146,6 +154,11 @@ class HyperCalendar extends StatefulWidget {
         ),
       )
       ..add(IntProperty('months', months, defaultValue: 1))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(
         DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
       );
@@ -211,13 +224,25 @@ class _HyperCalendarState extends State<HyperCalendar> {
   }
 
   @override
-  Widget build(BuildContext context) => HyperMonths(
-    controller: _controller,
-    months: widget.months,
-    autofocus: widget.autofocus,
-    onChanged: _changed,
-    style: widget.style,
-  );
+  Widget build(BuildContext context) {
+    final calendar = HyperMonths(
+      controller: _controller,
+      months: widget.months,
+      autofocus: widget.autofocus,
+      onChanged: _changed,
+      style: widget.style,
+    );
+    return widget.namedRanges.isEmpty
+        ? calendar
+        : HyperNamedRanges(
+            controller: _controller,
+            ranges: widget.namedRanges,
+            months: widget.months,
+            width: HyperMonths.widthOf(context, months: widget.months),
+            onChanged: (range) => _changed(range.end!),
+            calendar: calendar,
+          );
+  }
 }
 
 /// The months of [controller], drawn. Not exported.
@@ -246,6 +271,16 @@ class HyperMonths extends StatefulWidget {
 
   /// Its look over [HyperThemeData.calendarStyle].
   final HyperStyle? style;
+
+  static const double _gap = 24;
+
+  /// How wide [months] of them are at their widest: on a phone as wide as the
+  /// page.
+  static double widthOf(BuildContext context, {int months = 1}) {
+    final window = MediaQuery.sizeOf(context).width;
+    if (window < 480) return window;
+    return months * dayOf(context) * 7 + (months - 1) * _gap;
+  }
 
   /// How wide a day is here.
   static double dayOf(BuildContext context) => math.max(
@@ -281,7 +316,6 @@ class HyperDayWidth extends InheritedWidget {
 }
 
 class _HyperMonthsState extends State<HyperMonths> {
-  static const double _gap = 24;
   static const double _names = 28;
 
   // How high the wheels for the month and the year are; null while the days
@@ -330,7 +364,7 @@ class _HyperMonthsState extends State<HyperMonths> {
     void turn() => _turnWheels(week, words.firstDayOfWeek);
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: months * day * 7 + (months - 1) * _gap,
+        maxWidth: HyperMonths.widthOf(context, months: months),
       ),
       child: wheels != null
           ? Column(
@@ -404,7 +438,7 @@ class _HyperMonthsState extends State<HyperMonths> {
               ),
               monthsBuilder: (context, list) => Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: _gap,
+                spacing: HyperMonths._gap,
                 children: [for (final month in list) Expanded(child: month)],
               ),
               dayBuilder: (context, details, states) => _day(

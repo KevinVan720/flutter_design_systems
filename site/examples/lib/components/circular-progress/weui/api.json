@@ -1,0 +1,7 @@
+{
+  "widget": "WeSpinner",
+  "parameters": {
+    "size": "How wide it is.",
+    "semanticLabel": "What a screen reader says; the localized \"Loading\" when null."
+  }
+}

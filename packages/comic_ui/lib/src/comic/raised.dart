@@ -2919,6 +2919,7 @@ class ComicMenuRowBox extends StatelessWidget {
     this.shape,
     this.style,
     this.foreground,
+    this.ground,
     this.textStyle,
   });
 
@@ -2939,6 +2940,9 @@ class ComicMenuRowBox extends StatelessWidget {
   /// The text's and the glyphs' colour at rest, where the row is neither chosen nor destructive: the theme's text when
   /// null.
   final Color? foreground;
+
+  /// What it stands on, for a row on a page: a menu's card when null.
+  final Color? ground;
 
   /// Merged over the text style (the body typeface); its colour stays [foreground]'s.
   final TextStyle? textStyle;
@@ -2994,7 +2998,7 @@ class ComicMenuRowBox extends StatelessWidget {
     );
     final decoration = ShapeDecoration(
       shape: side == null ? outline : outline.copyWith(side: side),
-      color: checked ? t.colors.caption : t.colors.card,
+      color: checked ? t.colors.caption : ground ?? t.colors.card,
     );
     final name = comicText(
       label,
@@ -3099,6 +3103,7 @@ class ComicMenuRowBox extends StatelessWidget {
         DiagnosticsProperty<OutlinedBorder>('shape', shape, defaultValue: null),
       )
       ..add(ColorProperty('foreground', foreground, defaultValue: null))
+      ..add(ColorProperty('ground', ground, defaultValue: null))
       ..add(
         DiagnosticsProperty<TextStyle>(
           'textStyle',

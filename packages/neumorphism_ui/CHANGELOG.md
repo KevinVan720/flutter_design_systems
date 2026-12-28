@@ -1,4 +1,14 @@
-## 5.8.1
+## 5.9.0
+
+### Added
+
+- `namedRanges` on `NeumorphicDateRangePicker` and `showNeumorphicDateRangePicker`: ranges to choose by their names,
+  "Last 7 days" or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days
+  chosen is marked. They stand beside the calendar, and on a phone in a row over it.
+- `currentDate` on `showNeumorphicDateRangePicker`.
+- `NeumorphicTap.mergeSemantics`: false lets a control inside a press keep a place of its own for a screen reader, such as
+  a button in a row.
+- `showNeumorphicMenu(align:)`: a menu can end where its key does, at the end of a page. It always began with it.
 
 ### Fixed
 
@@ -15,7 +25,14 @@
 - A `NeumorphicTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone,
   at once.
 - A snack bar is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
-  action.
+  action. Its action is as large as its words, too.
+- A screen reader hears every cell of a `NeumorphicTable`'s row that can be pressed. It passed by a cell that is a widget,
+  and a button in one could not be reached.
+- Under a mouse the tabs of a `NeumorphicTabBar`, the choices of a `NeumorphicSegmentedButton` and the places of a
+  `NeumorphicNavigationBar` and a `NeumorphicNavigationRail` lie still: the wall no longer swells round a name. A press
+  shows as before. `NeumorphicTap.hoverRelief: false` does so for a control of your own.
+- On the web a page scrolls without a picture drawn in every frame for a dial, its arc, and what the pointer or the
+  keyboard's focus is on.
 
 ## 5.8.0
 

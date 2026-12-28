@@ -384,6 +384,8 @@ class LacquerToggleGroup<T> extends StatelessWidget {
       semanticLabel: semanticLabel,
       minimumSize: const Size(44, 40),
       layoutBuilder: (context, items) => DecoratedBox(
+        // Over the toggles, as a segmented button's rim is: they fill the frame.
+        position: DecorationPosition.foreground,
         decoration: ShapeDecoration(shape: shape),
         child: ClipPath(
           // An outline the app gives keeps the toggles inside its rim, a

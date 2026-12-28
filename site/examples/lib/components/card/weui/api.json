@@ -1,0 +1,9 @@
+{
+  "widget": "WeCard",
+  "parameters": {
+    "child": "What stands on it.",
+    "onTap": "Called on a press on the card; null for one that is not pressed.",
+    "semanticLabel": "What a screen reader says in place of what is on it.",
+    "inset": "Whether it is a block with round corners rather than white from edge to edge; when null, by the window's width."
+  }
+}

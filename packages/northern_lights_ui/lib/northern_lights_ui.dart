@@ -4,7 +4,8 @@ library;
 export 'package:flutter/services.dart'
     show TextCapitalization, TextInputAction, TextInputType;
 export 'package:flutter/widgets.dart';
-export 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
+export 'package:ui_core/ui_core.dart'
+    show RawNamedDateRange, RawWidgetsLocalizations;
 
 export 'src/app.dart';
 export 'src/icons/icons.dart' show AuroraIcon, AuroraIconData, AuroraIcons;
@@ -71,7 +72,8 @@ export 'src/parts/otp_field.dart';
 export 'src/parts/pagination.dart';
 export 'src/parts/password_field.dart';
 export 'src/parts/pickers.dart';
-export 'src/parts/popover.dart' show AuroraHoverCard, AuroraPopover;
+export 'src/parts/popover.dart'
+    show AuroraHoverCard, AuroraPopover, RawPopoverAlign;
 export 'src/parts/progress.dart';
 export 'src/parts/range_slider.dart';
 export 'src/parts/rating.dart';

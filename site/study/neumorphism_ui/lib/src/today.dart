@@ -265,12 +265,16 @@ class _Plan extends StatelessWidget {
                         cursor: SystemMouseCursors.grab,
                         child: SizedBox.square(
                           dimension: 40,
-                          child: Icon(
-                            LucideIcons.gripVertical,
-                            size: 18,
-                            color: states.contains(WidgetState.focused)
-                                ? colors.accentText
-                                : colors.textSecondary,
+                          child: Align(
+                            // Its dots end where the words over the list do.
+                            alignment: const AlignmentDirectional(1.8, 0),
+                            child: Icon(
+                              LucideIcons.gripVertical,
+                              size: 18,
+                              color: states.contains(WidgetState.focused)
+                                  ? colors.accentText
+                                  : colors.textSecondary,
+                            ),
                           ),
                         ),
                       ),
@@ -314,12 +318,19 @@ class _PlanLine extends StatelessWidget {
           child: Row(
             spacing: 14,
             children: [
-              ExcludeSemantics(
-                child: IgnorePointer(
-                  child: ExcludeFocus(
-                    child: NeumorphicCheckbox.round(
-                      value: task.done,
-                      onChanged: (_) {},
+              // The box stands where the marks over and under it do.
+              SizedBox(
+                width: 36,
+                child: Center(
+                  heightFactor: 1,
+                  child: ExcludeSemantics(
+                    child: IgnorePointer(
+                      child: ExcludeFocus(
+                        child: NeumorphicCheckbox.round(
+                          value: task.done,
+                          onChanged: (_) {},
+                        ),
+                      ),
                     ),
                   ),
                 ),

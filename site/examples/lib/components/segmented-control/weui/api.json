@@ -1,0 +1,11 @@
+{
+  "widget": "WeSegmentedButton",
+  "parameters": {
+    "value": "The one chosen; null for none yet.",
+    "onChanged": "Called with the choice made; null turns it off.",
+    "expanded": "Whether it is as wide as its place, and as high as a button of a form.",
+    "semanticLabel": "What a screen reader calls it.",
+    "segments": "The choices, in order."
+  },
+  "keyboardNote": "The chosen segment is a darker grey."
+}

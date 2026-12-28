@@ -1,0 +1,10 @@
+{
+  "widget": "WeTree",
+  "parameters": {
+    "controller": "The nodes.",
+    "labelOf": "A node's words.",
+    "iconOf": "What stands before a node's words.",
+    "onActivate": "Called with a node that is opened: by Enter, or a press on one that has no others in it.",
+    "semanticLabel": "What a screen reader calls the tree."
+  }
+}

@@ -1583,12 +1583,12 @@ class _Segment<T> extends StatelessWidget {
               (
                 depth,
               ) => // The chosen segment's words ride its thumb; another's clay
-                  // comes up in the groove under the pointer and sinks under a
-                  // press, its words with it.
+                  // lies still under a mouse and sinks under a press, its words
+                  // with it.
                   AnimatedClaySurface(
                     decoration: clayMound(
                       c,
-                      chosen || disabled ? const {} : states,
+                      chosen || disabled ? const {} : clayStill(states),
                       // Between the groove's clay and the thumb's: the white thumb
                       // stays the choice.
                       color: Color.lerp(groove.color, c.risen, 0.5),

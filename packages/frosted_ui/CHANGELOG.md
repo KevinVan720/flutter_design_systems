@@ -1,4 +1,10 @@
-## 5.9.1
+## 5.10.0
+
+### Added
+
+- `namedRanges` on `FrostedDateRangePicker` and `FrostedDateRangeField`: ranges to choose by their names, "Last 7 days"
+  or "This month". One press chooses both ends, and the one with the days chosen is marked. They stand beside the
+  months, and on a phone in a row over them.
 
 ### Changed
 
@@ -7,6 +13,9 @@
 
 ### Fixed
 
+- Two months side by side keep both arrows: the one with no month to go to is dim. In `FrostedDateRangePicker` it went
+  away, and came back as you turned.
+- On a phone wider than 432 a calendar is as wide as the page. It left room at one side.
 - A screen reader no longer finds the words of a `FrostedTooltip` a second time while it shows. The control says them.
 - A toast is as wide as its words need, up to 440, and stands in the middle of the page. It was always 380 wide in the
   corner of a wide window, with a hole between its words and its action.
@@ -22,6 +31,8 @@
   fetched a font for them.
 - A `FrostedTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
+- Under a mouse a tab of `FrostedTabBar` and a segment of `FrostedSegmentedButton` show their names in full ink, and no
+  light is laid under them; the places of a `FrostedNavigationBar` and a `FrostedNavigationRail` stay as they are.
 
 ## 5.9.0
 

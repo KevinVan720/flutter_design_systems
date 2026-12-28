@@ -13,6 +13,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show imageCache;
 import 'package:flutter_test/flutter_test.dart' show tearDown;
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
+import 'package:ui_core_test/text_actions.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   if (!kIsWeb) {
@@ -27,5 +28,6 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   tearDown(() {
     if (BindingBase.debugBindingType() != null) imageCache.clear();
   });
+  answerTextActions();
   await testMain();
 }

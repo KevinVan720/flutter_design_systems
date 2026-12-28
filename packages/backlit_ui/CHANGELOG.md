@@ -1,5 +1,8 @@
-## 0.2.1
+## 0.3.0
 
+- `namedRanges` on `BacklitCalendar.range` and `BacklitDateRangePicker`: ranges to choose by their names, "Last 7
+  days" or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is
+  marked. They stand beside the calendar, and on a phone in a row over it.
 - `BacklitSlider.semanticFormatterCallback`: what a screen reader says for a value. It heard “38%” of a week's 20 hours.
 - A screen reader hears the name of any control once where its `BacklitTooltip` says the same, not only an icon
   button's.
@@ -8,6 +11,12 @@
   fetched a font for them.
 - A `BacklitTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
+- On a phone `BacklitCalendar` is as wide as the page. It left room at one side.
+- The band behind a range of days is one piece in each week. On many phones a fine seam showed between two days.
+- `BacklitMenu.align` and `BacklitPopover.align`: at the end of a page they can
+  end where their button does. They always began with it, and ran on past the page's edge.
+- Under a mouse a tab of a `BacklitTabBar`, a segment of a `BacklitSegmentedButton` and a place of a
+  `BacklitNavigationBar` or a `BacklitNavigationRail` shows its name in full ink, and no panel comes under it.
 
 ## 0.2.0
 

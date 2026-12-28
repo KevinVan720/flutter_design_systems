@@ -248,7 +248,7 @@ class _EntryDays extends StatelessWidget {
     if (entries.isEmpty) return kit.empty(context, title: w.noEntries);
     String hours(DateTime day) =>
         w.duration(c.dailyMinutes(week)[day.weekday - 1]);
-    return AntCollapse<DateTime>(
+    final days = AntCollapse<DateTime>(
       expanded: c.openDays(week, all: !context.isPhone),
       onExpansionChanged: (days) => c.unfoldDays(week, days),
       style: AntStyle(
@@ -272,6 +272,7 @@ class _EntryDays extends StatelessWidget {
                 // A phone's title ends with its arrow.
                 if (context.isPhone) hours(day),
               ].join(w.dot),
+              style: context.isPhone ? text.row : null,
             ),
             extra: context.isPhone ? null : Text(hours(day), style: text.small),
             child: Column(
@@ -281,7 +282,8 @@ class _EntryDays extends StatelessWidget {
                 for (final entry in entries.where((e) => e.date == day))
                   MergeSemantics(
                     child: Row(
-                      spacing: 12,
+                      // Its words stand under those of the day.
+                      spacing: context.isPhone ? 12 : 8,
                       children: [
                         kit.projectMark(context, entry.project, small: true),
                         Expanded(
@@ -308,5 +310,12 @@ class _EntryDays extends StatelessWidget {
           ),
       ],
     );
+    // A phone's block has the corners of the cards over it.
+    return context.isPhone
+        ? ClipRRect(
+            borderRadius: BorderRadius.circular(context.look.corners.lg),
+            child: days,
+          )
+        : days;
   }
 }

@@ -63,10 +63,6 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
   /// The look's own lines among those of Display in Settings.
   List<Widget> get ownDisplay => const [];
 
-  final taskNavigator = GlobalKey<NavigatorState>();
-  final roomNavigator = GlobalKey<NavigatorState>();
-  final chatNavigator = GlobalKey<NavigatorState>();
-
   /// Board and List are two pages with one control over them: under this key it
   /// goes from one to the other, so its mark moves rather than starts anew.
   final taskViews = GlobalKey();
@@ -131,8 +127,8 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
   void tell(int notice, {required bool on}) =>
       setState(() => on ? told.add(notice) : told.remove(notice));
 
-  /// The project whose room the open task was opened from: closed, it leads back
-  /// there.
+  /// The project whose room the task opened last was opened from: closed, it leads
+  /// back there.
   String? cameFrom;
 
   /// Whether a question of the app's own is open.
@@ -176,12 +172,7 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
   }
 
   Future<void> go(Place place) async {
-    if (!await mayLeave() || !mounted) return;
-    if (c.draft != null) {
-      c.openTask(null);
-      await WidgetsBinding.instance.endOfFrame;
-    }
-    if (mounted) c.navigate(place);
+    if (await mayLeave() && mounted) c.navigate(place);
   }
 
   Future<void> open(Task task, {String? from}) async {
@@ -197,7 +188,6 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
     final d = c.draft;
     if (d != null && !d.isNew && d.dirty && d.errors(w).isEmpty) c.saveTask();
     final from = cameFrom;
-    cameFrom = null;
     from == null ? c.openTask(null) : c.showProject(from);
   }
 

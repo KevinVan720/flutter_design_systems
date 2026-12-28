@@ -1,0 +1,48 @@
+name: we_design_ui
+description: >-
+  An independent Flutter version of the open-source WeUI: white rows from edge to edge, one green button, sheets,
+  wheels and toasts, light, dark and care mode. Not affiliated with or endorsed by Tencent.
+version: 0.1.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/weui/
+documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/weui/
+repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/we_design_ui
+issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
+topics:
+  - design-system
+  - widgets
+  - ui
+  - theme
+  - components
+screenshots:
+  - description: "Today on a light phone: white cards on pale grey, each question with its two answers at its foot, and the running timer over a bar of five places."
+    path: screenshots/phone_light.webp
+  - description: "A project's talk on a light desktop: white bubbles on pale grey, with a rail of places and the list of projects at its side."
+    path: screenshots/desktop_light.webp
+  - description: "The same talk on a dark phone, a question with its answers in a card, and the field for a message at the foot."
+    path: screenshots/phone_dark.webp
+  - description: "The board of tasks on a dark desktop: four columns of near-black cards and one green button."
+    path: screenshots/desktop_dark.webp
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ui_core: ^3.18.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  leak_tracker_flutter_testing: any
+  ui_core_test: ^2.9.0
+
+flutter:
+  fonts:
+    - family: DejaVu Sans Mono
+      fonts:
+        - asset: assets/fonts/DejaVuSansMono.ttf

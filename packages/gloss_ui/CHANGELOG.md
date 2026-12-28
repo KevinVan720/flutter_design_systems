@@ -2,11 +2,18 @@
 
 ### Added
 
+- `namedRanges` on `GlossCalendar.range` and `GlossDateRangePicker`: ranges to choose by their names, "Last 7 days" or
+  "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is marked.
+  They stand beside the calendar, and on a phone in a row over it.
 - A `GlossIconButton` shows its `tooltip` over the bead while a mouse rests on it or the keyboard is on it. Until now
   only a screen reader heard it. A `GlossTooltip` you put round the bead shows in its place.
+- `GlossPopover.alignEnd`: a popover whose key stands at the end of a page ends where the key does. It ran on past the
+  page's edge.
 
 ### Fixed
 
+- Months side by side share one pair of arrows, back over the first and on over the last. Each had its own, the second
+  always dead.
 - A screen reader hears a control's name once where its `GlossTooltip` says the same.
 - A `GlossTooltip` in a toast no longer fails for want of an overlay: a screen reader hears its words.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
@@ -15,6 +22,17 @@
   once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action.
+- A long `GlossTextField` hint ends in an ellipsis inside its box. In a field of several lines, or one that grows with
+  its text, it ran on below.
+- Under a mouse a tab of `GlossTabBar` shows its words in full ink, without a glaze behind them. A
+  `GlossSegmentedButton`, a `GlossNavigationBar` and a `GlossNavigationRail` stay as they are.
+- `GlossThemeData.from` colours the wells, cards, menus and dialogs with your `finish` too, as light as they were. They
+  stayed a cool grey on a page of another colour. A chosen row is lit in your `gel`; it was always jade.
+- A `GlossSegmentedButton` is as wide as the words it shows need. A longer `semanticLabel` made it wider.
+- A toast's action has the size of its words, and a toast may be 480 wide.
+- The names and amounts under a `GlossMeter.parts` begin and end with its bar. They stood 8 px further in.
+- A column's name on a `GlossBoard` stands over the words of its cards. It stood 4 px before them.
+- A `GlossAvatar` stands in a row or a grid whose cards are as high as each other. It threw there while debugging.
 
 ## 5.5.0
 

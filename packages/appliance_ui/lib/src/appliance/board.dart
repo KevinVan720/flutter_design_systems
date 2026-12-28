@@ -116,11 +116,12 @@ class ApplianceBoard<T extends Object> extends StatelessWidget {
         ApplianceSpacing.small,
         ApplianceSpacing.medium,
       ),
-      // Where a drawer would go: its empty place in the bay.
+      // Where a drawer would go: its empty place, a shallow well in the bay's own
+      // material.
       slotBuilder: (context) => ApplianceSurface(
         decoration: ApplianceSurfaceDecoration.well(
           c,
-          fill: c.slot,
+          fill: c.brightness == Brightness.light ? c.keyDownTop : c.slot,
           radius: theme.radiusKey,
         ),
         child: const SizedBox.expand(),
@@ -197,12 +198,19 @@ class ApplianceBoard<T extends Object> extends StatelessWidget {
                 child: SizedBox(
                   width: 44,
                   height: 6,
-                  child: ApplianceSurface(
+                  child: AnimatedApplianceSurface(
+                    // A groove in the drawer's own material, clear while a
+                    // pointer is on the drawer or it is held.
                     decoration: ApplianceSurfaceDecoration.well(
                       c,
-                      fill: c.slot,
+                      fill:
+                          details.isDragged ||
+                              states.contains(WidgetState.hovered)
+                          ? c.slot
+                          : c.keyDownTop,
                       radius: 3,
                     ),
+                    child: const SizedBox.expand(),
                   ),
                 ),
               ),
@@ -284,9 +292,13 @@ class _Bay extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: ApplianceSpacing.regular,
-                end: ApplianceSpacing.small,
+              // Over the words of its drawers, from their start to their end; a
+              // key at its end has room of its own.
+              padding: EdgeInsetsDirectional.only(
+                start: ApplianceSpacing.small + ApplianceSpacing.medium,
+                end: column.trailing == null
+                    ? ApplianceSpacing.small + ApplianceSpacing.medium
+                    : ApplianceSpacing.small,
                 top: ApplianceSpacing.tight,
                 bottom: ApplianceSpacing.tight,
               ),

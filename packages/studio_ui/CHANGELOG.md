@@ -2,12 +2,21 @@
 
 ### Added
 
+- `namedRanges` on `StudioCalendar.range` and `StudioDateRangePicker`: ranges to choose by their names, "Last 7 days"
+  or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is
+  marked. They stand beside the calendar, and on a phone in a row over it.
+- `StudioChip.focusNode`.
 - `StudioIconButton`, `StudioTransportKey` and a round `StudioFloatingKey` show their `tooltip` over the key while a
   mouse rests on it or the keyboard is on it. Until now only a screen reader heard it. A `StudioTooltip` you put round
   the key shows in its place.
+- `StudioPopover.alignEnd`: a popover whose key stands at the end of a page ends where the key does. It ran on past the
+  page's edge.
 
 ### Fixed
 
+- The band behind a range of days is one piece in each week. On many phones a fine seam showed between two days.
+- Months side by side share one pair of arrows, back over the first and on over the last. Each had its own, the second
+  always dead.
 - A screen reader hears a control's name once where its `StudioTooltip` says the same.
 - A `StudioTooltip` in a toast no longer fails for want of an overlay: a screen reader hears its words.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
@@ -17,6 +26,12 @@
   once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action.
+- Under a mouse a tab of `StudioTabBar` shows its words brighter, without a line under them. A `StudioSegmentedButton`,
+  a `StudioNavigationBar` and a `StudioNavigationRail` stay as they are.
+- The names and amounts under a `StudioMeter.parts` begin and end with its bar. They stood 8 px further in.
+- A column's name on a `StudioBoard` stands over the words of its cards. It stood 4 px before them.
+- What stands at a `StudioSectionHeader`'s end stands at the end of the line. After a short title it stood in the
+  middle of a wide one.
 
 ## 5.5.0
 

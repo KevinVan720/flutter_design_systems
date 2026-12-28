@@ -48,6 +48,11 @@ class BacklitPart {
   /// Whether it has no light: its states show in their form without it.
   bool get isPlain => effects.light == 0;
 
+  /// Its [states] without the mouse. Names one picks between (tabs, segments,
+  /// the places of a bar or a rail) keep their face under it: only their ink
+  /// takes it.
+  Set<WidgetState> get still => states.difference(const {WidgetState.hovered});
+
   /// Under a pointer.
   bool get isHovered => states.contains(WidgetState.hovered);
 

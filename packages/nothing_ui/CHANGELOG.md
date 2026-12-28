@@ -1,17 +1,21 @@
-## 0.2.1
+## 0.3.0
 
+- `namedRanges` on `NothingCalendar.range` and `NothingDateRangePicker`: ranges to choose by their names, "Last 7
+  days" or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is
+  marked. They stand beside the calendar, and on a phone in a row over it.
 - A screen reader hears a control's name once where its `NothingTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
-- `NothingSegmentedButton` and `NothingToggleGroup` are as high as `NothingStyle.minimumSize` says, so that they can
-  stand in a row with buttons and a search field. It was passed over.
 - An empty `NothingTagInput` shows its whole hint. It was cut after a few letters.
 - A screen reader hears the name of a `NothingSelect.pill` before the choice. It heard the choice alone.
 - `NothingWorkMark`: work that waits or is paused has its ring on a card too, where nothing was to be seen of it.
 - A `NothingTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
 - A toast's action stands farther from its words. The two read as one sentence.
+- On a phone `NothingCalendar` is as wide as the page. It left room at one side.
+- `NothingSegmentedButton` and `NothingToggleGroup` are as high as `NothingStyle.minimumSize` says, so that they can
+  stand in a row with buttons and a search field. It was passed over.
 - `NothingPopover.align` and `NothingMenu.align`: what opens ends where its button does. At the end of a page it ran past
   the page.
 

@@ -163,7 +163,11 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _SideList(),
+          // What is said at the foot stands in the middle of the page.
+          const RawToasterKeepClear(
+            edge: RawKeepClearEdge.start,
+            child: _SideList(),
+          ),
           Expanded(child: page),
         ],
       );
@@ -198,16 +202,19 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (!opened)
-            SafeArea(
-              right: false,
-              left: false,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 12, 16),
-                child: PolariscopeNavigationRail(
-                  action: Center(child: _startNew),
-                  destinations: items,
-                  selectedIndex: open,
-                  onDestinationSelected: (i) => go(places[i]),
+            RawToasterKeepClear(
+              edge: RawKeepClearEdge.start,
+              child: SafeArea(
+                right: false,
+                left: false,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 12, 16),
+                  child: PolariscopeNavigationRail(
+                    action: Center(child: _startNew),
+                    destinations: items,
+                    selectedIndex: open,
+                    onDestinationSelected: (i) => go(places[i]),
+                  ),
                 ),
               ),
             ),
@@ -227,19 +234,11 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                 children: [
                   Expanded(
                     child: LayoutBuilder(
-                      builder: (context, box) => _Evenly(
-                        widest: [
-                          for (final item in items)
-                            widthOfAll(
-                              context,
-                              [TextSpan(text: item.label)],
-                              context.polar.textTheme.caption.copyWith(
-                                fontVariations: const [
-                                  FontVariation.weight(620),
-                                ],
-                              ),
-                            ),
-                        ].reduce(math.max),
+                      builder: (context, box) => StintEvenly(
+                        names: [for (final item in items) item.label],
+                        style: context.polar.textTheme.caption.copyWith(
+                          fontVariations: const [FontVariation.weight(620)],
+                        ),
                         // Within the bar's margins and its places' own.
                         room: (box.maxWidth - 36) / items.length - 12,
                         child: PolariscopeNavigationBar(
@@ -264,15 +263,17 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
             child: page,
           ),
         ),
-        if (typing || MediaQuery.disableAnimationsOf(context))
-          foot
-        else
-          AnimatedSize(
-            duration: const Duration(milliseconds: 260),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: foot,
-          ),
+        // What is said stands over the bar.
+        RawToasterKeepClear(
+          child: typing || MediaQuery.disableAnimationsOf(context)
+              ? foot
+              : AnimatedSize(
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  child: foot,
+                ),
+        ),
       ],
     );
   }

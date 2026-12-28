@@ -15,7 +15,10 @@ import 'button.dart';
 import 'common.dart';
 import 'field.dart';
 import 'focus.dart';
+import 'named_ranges.dart';
 import 'overlays.dart';
+
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 /// A time of day: an hour, a minute, a second.
 ///
@@ -93,6 +96,7 @@ class PixelCalendar extends StatefulWidget {
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
+       namedRanges = const [],
        onRangeChanged = null,
        months = 1,
        _range = false;
@@ -107,6 +111,7 @@ class PixelCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.months = 1,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   }) : selectedDate = null,
@@ -140,6 +145,11 @@ class PixelCalendar extends StatefulWidget {
   /// How many months show side by side.
   final int months;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Whether it takes focus when it first appears.
   final bool autofocus;
 
@@ -164,6 +174,11 @@ class PixelCalendar extends StatefulWidget {
     properties
       ..add(DiagnosticsProperty<DateTime>('selectedDate', selectedDate))
       ..add(DiagnosticsProperty<PixelDateRange>('selectedRange', selectedRange))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(FlagProperty('range', value: _range, ifTrue: 'range'));
   }
 }
@@ -225,14 +240,28 @@ class _PixelCalendarState extends State<PixelCalendar> {
   }
 
   @override
-  Widget build(BuildContext context) => _CalendarView(
-    controller: _controller,
-    range: widget._range,
-    months: widget.months,
-    autofocus: widget.autofocus,
-    onChanged: _changed,
-    style: widget.style,
-  );
+  Widget build(BuildContext context) {
+    final months = widget.months;
+    final calendar = _CalendarView(
+      controller: _controller,
+      range: widget._range,
+      months: months,
+      autofocus: widget.autofocus,
+      onChanged: _changed,
+      style: widget.style,
+    );
+    return widget.namedRanges.isEmpty
+        ? calendar
+        : PixelNamedRanges(
+            controller: _controller,
+            ranges: widget.namedRanges,
+            months: months,
+            width: PixelGrid.of(context)
+                .art(months * 7 * _cell(context) + (months - 1) * 12),
+            onChanged: (range) => _changed(range.end!),
+            calendar: calendar,
+          );
+  }
 }
 
 // The calendar's face over [controller]: a [PixelCalendar]'s and a
@@ -260,6 +289,12 @@ class _CalendarView extends StatelessWidget {
     child: Builder(builder: _build),
   );
 
+  // The place of [month] among those that show.
+  int _placeOf(DateTime month) {
+    final first = controller.month;
+    return (month.year - first.year) * 12 + month.month - first.month;
+  }
+
   Widget _build(BuildContext context) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
@@ -267,19 +302,17 @@ class _CalendarView extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final cell = _cell(context);
     final layers = [style, theme.calendarStyle];
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: grid.art(months * cell * 7 + (months - 1) * 12),
-      ),
-      child: RawCalendarDatePicker(
-        controller: controller,
-        months: months,
-        autofocus: autofocus,
-        onChanged: onChanged,
-        // A day overhangs its seventh only below the reach a finger or a
-        // pointer needs; above it the drawn square fits its column.
-        minDayWidth: RawTapTargets.of(context).sizeOn().width,
-        headerBuilder: (context, header) => Padding(
+    final calendar = RawCalendarDatePicker(
+      controller: controller,
+      months: months,
+      autofocus: autofocus,
+      onChanged: onChanged,
+      // A day overhangs its seventh only below the reach a finger or a
+      // pointer needs; above it the drawn square fits its column.
+      minDayWidth: RawTapTargets.of(context).sizeOn().width,
+      headerBuilder: (context, header) {
+        final place = _placeOf(header.month);
+        return Padding(
           padding: EdgeInsets.only(bottom: grid.art(4)),
           // The title stands level with the chevrons' faces, not with their
           // whole keys (a face and the band under it).
@@ -299,54 +332,89 @@ class _CalendarView extends StatelessWidget {
                   ),
                 ),
               ),
-              PixelIconButton(
-                flat: true,
-                onPressed: header.previous,
-                semanticLabel: words.previousMonthTooltip,
-                icon: const PixelIcon(PixelIcons.chevronStart),
-              ),
-              const PixelGapX(2),
-              PixelIconButton(
-                flat: true,
-                onPressed: header.next,
-                semanticLabel: words.nextMonthTooltip,
-                icon: const PixelIcon(PixelIcons.chevronEnd),
-              ),
+              // Months side by side share a pair of arrows: back over the first,
+              // on over the last.
+              if (place == 0)
+                PixelIconButton(
+                  flat: true,
+                  onPressed: header.previous,
+                  semanticLabel: words.previousMonthTooltip,
+                  icon: const PixelIcon(PixelIcons.chevronStart),
+                ),
+              if (months == 1) const PixelGapX(2),
+              // A middle one keeps the room of one, so that the weeks stand level.
+              if (place > 0 || months == 1)
+                Visibility(
+                  visible: place == months - 1,
+                  maintainState: true,
+                  maintainAnimation: true,
+                  maintainSize: true,
+                  child: PixelIconButton(
+                    flat: true,
+                    onPressed: header.next,
+                    semanticLabel: words.nextMonthTooltip,
+                    icon: const PixelIcon(PixelIcons.chevronEnd),
+                  ),
+                ),
             ],
           ),
-        ),
-        weekdayBuilder: (context, weekday, label) => SizedBox(
-          height: grid.art(12),
-          child: pixelLabel(
-            // In a column a pixel short of its name, a name loses that
-            // pixel, not the whole of itself.
-            Text(label, softWrap: false, overflow: TextOverflow.clip),
-            style: theme.textTheme.caption,
-            color: c.textMuted,
-            alignment: AlignmentDirectional.center,
-          ),
-        ),
-        monthsBuilder: (context, list) => Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final (i, m) in list.indexed) ...[
-              if (i > 0) const PixelGapX(12),
-              Expanded(child: m),
-            ],
-          ],
-        ),
-        dayBuilder: (context, day, states) => _Day(
-          day: day,
-          states: states,
-          cell: cell,
-          range: range,
-          finished: switch (controller.selectedRange) {
-            final r? => range && r.end != null && r.start != r.end,
-            null => false,
-          },
-          layers: layers,
+        );
+      },
+      weekdayBuilder: (context, weekday, label) => SizedBox(
+        height: grid.art(12),
+        child: pixelLabel(
+          // In a column a pixel short of its name, a name loses that
+          // pixel, not the whole of itself.
+          Text(label, softWrap: false, overflow: TextOverflow.clip),
+          style: theme.textTheme.caption,
+          color: c.textMuted,
+          alignment: AlignmentDirectional.center,
         ),
       ),
+      monthsBuilder: (context, list) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (i, m) in list.indexed) ...[
+            if (i > 0) const PixelGapX(12),
+            Expanded(child: m),
+          ],
+        ],
+      ),
+      dayBuilder: (context, day, states) => _Day(
+        day: day,
+        states: states,
+        cell: cell,
+        range: range,
+        finished: switch (controller.selectedRange) {
+          final r? => range && r.end != null && r.start != r.end,
+          null => false,
+        },
+        layers: layers,
+      ),
+    );
+    final month = ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: grid.art(months * cell * 7 + (months - 1) * 12),
+      ),
+      child: calendar,
+    );
+    if (months > 1 || MediaQuery.sizeOf(context).width >= 480) return month;
+    // On a phone a month is as wide as the page, less what is left of whole
+    // art pixels: its days stay on the grid.
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (!box.hasBoundedWidth) return month;
+        final page = grid.floor(box.maxWidth);
+        final wider = (page ~/ 7 - cell) ~/ 2 * 2;
+        if (wider <= 0) return month;
+        final width = (cell + wider) * 7;
+        return Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: grid.art((page - width) ~/ 2),
+          ),
+          child: SizedBox(width: grid.art(width), child: calendar),
+        );
+      },
     );
   }
 }
@@ -491,14 +559,15 @@ class _Day extends StatelessWidget {
 // Where a picker's window opens: under its field, at its start, or over the
 // field when only that side holds the whole window. Where neither does, it
 // takes the roomier side and its calendar scrolls.
-RawPopoverPlacement _placement(BuildContext context) {
+// [beside] is the room of what stands beside the months.
+RawPopoverPlacement _placement(BuildContext context, {double beside = 0}) {
   final grid = PixelGrid.of(context);
   return RawPopoverPlacement(
     gap: grid.art(2),
     margin: grid.art(4),
     fit: RawPopoverFit.whole,
     matchAnchorWidth: false,
-    maxWidth: grid.art(2 * 7 * 28 + 12 + 16),
+    maxWidth: grid.art(2 * 7 * 28 + 12 + 16) + beside,
   );
 }
 
@@ -776,30 +845,33 @@ class _PixelDatePickerState extends State<PixelDatePicker> {
               widget.errorText != null || RawInputDecorator.isErrorOf(context),
           open: anchor.isOpen,
         ),
-        overlayBuilder: (context, info) => PixelPopoverWindow(
-          animation: info.animation,
-          side: info.side,
-          child: _clearable(
-            context,
-            PixelCalendar(
-              firstDate: widget.firstDate,
-              lastDate: widget.lastDate,
-              selectedDate: value,
-              currentDate: widget.currentDate,
-              selectableDayPredicate: widget.selectableDayPredicate,
-              autofocus: true,
-              style: widget.calendarStyle,
-              onDateChanged: (day) {
-                info.close();
-                change?.call(day);
-              },
+        overlayBuilder: (context, info) => ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: _widest(info)),
+          child: PixelPopoverWindow(
+            animation: info.animation,
+            side: info.side,
+            child: _clearable(
+              context,
+              PixelCalendar(
+                firstDate: widget.firstDate,
+                lastDate: widget.lastDate,
+                selectedDate: value,
+                currentDate: widget.currentDate,
+                selectableDayPredicate: widget.selectableDayPredicate,
+                autofocus: true,
+                style: widget.calendarStyle,
+                onDateChanged: (day) {
+                  info.close();
+                  change?.call(day);
+                },
+              ),
+              value == null || !widget.clearable
+                  ? null
+                  : () {
+                      info.close();
+                      change?.call(null);
+                    },
             ),
-            value == null || !widget.clearable
-                ? null
-                : () {
-                    info.close();
-                    change?.call(null);
-                  },
           ),
         ),
       ),
@@ -854,6 +926,7 @@ class PixelDateRangePicker extends StatefulWidget {
     this.errorText,
     this.required = false,
     this.currentDate,
+    this.namedRanges = const [],
     this.clearable = false,
     this.focusNode,
     this.style,
@@ -891,6 +964,11 @@ class PixelDateRangePicker extends StatefulWidget {
   /// Today; null: the clock's.
   final DateTime? currentDate;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Whether a Clear key stands under the calendar while a span is chosen.
   final bool clearable;
 
@@ -910,7 +988,13 @@ class PixelDateRangePicker extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<PixelDateRange>('value', value));
+    properties
+      ..add(DiagnosticsProperty<PixelDateRange>('value', value))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      );
   }
 }
 
@@ -930,10 +1014,13 @@ class _PixelDateRangePickerState extends State<PixelDateRangePicker> {
     final words = RawWidgetsLocalizations.of(context);
     final change = widget.onChanged;
     final span = widget.value;
+    final beside = widget.namedRanges.isEmpty
+        ? 0.0
+        : PixelNamedRanges.roomOf(context);
     // Two months side by side when the view holds them and their window.
     final wide =
         MediaQuery.sizeOf(context).width >=
-        PixelGrid.of(context).art(2 * 7 * _cell(context) + 12 + 28);
+        PixelGrid.of(context).art(2 * 7 * _cell(context) + 12 + 28) + beside;
     return PixelField(
       labelText: widget.labelText,
       helperText: widget.helperText,
@@ -944,7 +1031,7 @@ class _PixelDateRangePickerState extends State<PixelDateRangePicker> {
       child: RawPopover(
         motion: theme.motion.travel(3),
         semanticLabel: widget.labelText,
-        placement: _placement(context),
+        placement: _placement(context, beside: beside),
         anchorBuilder: (context, anchor) => _PickerWell(
           focusNode: _focus,
           onPressed: change == null ? null : anchor.toggle,
@@ -964,35 +1051,48 @@ class _PixelDateRangePickerState extends State<PixelDateRangePicker> {
               widget.errorText != null || RawInputDecorator.isErrorOf(context),
           open: anchor.isOpen,
         ),
-        overlayBuilder: (context, info) => PixelPopoverWindow(
-          animation: info.animation,
-          side: info.side,
-          child: _clearable(
-            context,
-            PixelCalendar.range(
-              firstDate: widget.firstDate,
-              lastDate: widget.lastDate,
-              selectedRange: span,
-              currentDate: widget.currentDate,
-              months: wide ? 2 : 1,
-              autofocus: true,
-              style: widget.calendarStyle,
-              onRangeChanged: (range) {
-                info.close();
-                change?.call(range);
-              },
+        overlayBuilder: (context, info) => ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: _widest(info)),
+          child: PixelPopoverWindow(
+            animation: info.animation,
+            side: info.side,
+            child: _clearable(
+              context,
+              PixelCalendar.range(
+                firstDate: widget.firstDate,
+                lastDate: widget.lastDate,
+                selectedRange: span,
+                currentDate: widget.currentDate,
+                months: wide ? 2 : 1,
+                namedRanges: widget.namedRanges,
+                autofocus: true,
+                style: widget.calendarStyle,
+                onRangeChanged: (range) {
+                  info.close();
+                  change?.call(range);
+                },
+              ),
+              span == null || !widget.clearable
+                  ? null
+                  : () {
+                      info.close();
+                      change?.call(null);
+                    },
             ),
-            span == null || !widget.clearable
-                ? null
-                : () {
-                    info.close();
-                    change?.call(null);
-                  },
           ),
         ),
       ),
     );
   }
+}
+
+// The widest a panel stands: on a phone it ends where its field does, if a
+// month has room there.
+double _widest(RawPopoverInfo info) {
+  final field = info.anchorRect.width;
+  return info.maxSize.width < 464 && field >= 304 && field < info.maxSize.width
+      ? field
+      : info.maxSize.width;
 }
 
 // A time field's well round its [segments].

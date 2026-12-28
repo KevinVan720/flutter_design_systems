@@ -1387,15 +1387,18 @@ class GlossAvatar extends StatelessWidget {
                 // [size]): they do not grow with the reader's text size (the
                 // name is what a screen reader says). They take the ink, which
                 // reads on the bead in dark mode as well as in light mode.
-                child: LayoutBuilder(
-                  builder: (context, box) => Center(
-                    child: Text(
-                      _initials(name, Localizations.maybeLocaleOf(context)),
-                      textScaler: TextScaler.noScaling,
-                      style: _avatarLetters(
-                        theme,
-                        math.min(box.maxWidth, box.maxHeight),
-                      ).copyWith(color: layered.foregroundColor ?? c.text),
+                child: FittedBox(
+                  child: SizedBox.square(
+                    dimension: size,
+                    child: Center(
+                      child: Text(
+                        _initials(name, Localizations.maybeLocaleOf(context)),
+                        textScaler: TextScaler.noScaling,
+                        style: _avatarLetters(
+                          theme,
+                          size,
+                        ).copyWith(color: layered.foregroundColor ?? c.text),
+                      ),
                     ),
                   ),
                 ),
@@ -2584,10 +2587,10 @@ class _PartsLegend extends StatelessWidget {
         // Two to a line where a name and its amount have the room.
         final two = box.maxWidth >= MediaQuery.textScalerOf(context).scale(380);
         final width = two
-            ? (box.maxWidth - GlossSpacing.small) / 2
+            ? (box.maxWidth - GlossSpacing.large) / 2
             : box.maxWidth;
         return Wrap(
-          spacing: GlossSpacing.small,
+          spacing: GlossSpacing.large,
           children: [
             for (final (i, part) in all.indexed)
               SizedBox(width: width, child: _row(context, i, part)),
@@ -2610,51 +2613,64 @@ class _PartsLegend extends StatelessWidget {
         : glossGelOf(glossGelAt(c, part.color, i));
     return RawPartsMeterItem(
       index: i,
-      child: AnimatedGlossSurface(
-        decoration: glossRowGlaze(
-          c,
-          highlight: picked ? 1 : 0,
-          keyed: keyed ? 1 : 0,
-          radius: glossCorner(theme, RawCorner.small),
-        ),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: math.max(32, RawTapTargets.of(context).sizeOn().height),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: GlossSpacing.small,
-              vertical: GlossSpacing.tight,
+      // Its mark and its amount stand on the meter's own edges; the plate that
+      // lights under them reaches past.
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: -GlossSpacing.small,
+            right: -GlossSpacing.small,
+            top: 0,
+            bottom: 0,
+            child: AnimatedGlossSurface(
+              decoration: glossRowGlaze(
+                c,
+                highlight: picked ? 1 : 0,
+                keyed: keyed ? 1 : 0,
+                radius: glossCorner(theme, RawCorner.small),
+              ),
             ),
-            child: Row(
-              spacing: GlossSpacing.small,
-              children: [
-                SizedBox.square(
-                  dimension: MediaQuery.textScalerOf(context).scale(12),
-                  // What is free is an empty socket, as in the groove.
-                  child: GlossSurface(decoration: gel),
-                ),
-                // The amount goes under its name where both have no room.
-                Expanded(
-                  child: Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    spacing: GlossSpacing.small,
-                    children: [
-                      Text(part.label, style: words.copyWith(color: c.text)),
-                      Text(
-                        part.valueText,
-                        style: words.copyWith(
-                          color: c.textSecondary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
+          ),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: math.max(
+                32,
+                RawTapTargets.of(context).sizeOn().height,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: GlossSpacing.tight),
+              child: Row(
+                spacing: GlossSpacing.small,
+                children: [
+                  SizedBox.square(
+                    dimension: MediaQuery.textScalerOf(context).scale(12),
+                    // What is free is an empty socket, as in the groove.
+                    child: GlossSurface(decoration: gel),
                   ),
-                ),
-              ],
+                  // The amount goes under its name where both have no room.
+                  Expanded(
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: GlossSpacing.small,
+                      children: [
+                        Text(part.label, style: words.copyWith(color: c.text)),
+                        Text(
+                          part.valueText,
+                          style: words.copyWith(
+                            color: c.textSecondary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

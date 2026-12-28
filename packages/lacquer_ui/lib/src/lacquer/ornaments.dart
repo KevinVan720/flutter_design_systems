@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'border.dart';
 import 'paint.dart';
+import 'steps.dart';
 import 'theme.dart';
 
 /// The Deco cut: each corner cut by [step] (stepped twice by default),
@@ -91,6 +92,26 @@ class LacquerDecoBorder extends OutlinedBorder {
   @override
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
     if (side.style == BorderStyle.none || side.width == 0) return;
+    if (side.color.a == 1) {
+      final at = rect.deflate(side.width / 2);
+      final rects = lacquerLineRects(
+        lacquerCutCorners(
+          at,
+          cutsFor(at, textDirection: textDirection),
+          step: step,
+          foot: foot,
+        ),
+        side.width,
+        closed: true,
+      );
+      if (rects != null) {
+        final brass = Paint()..color = side.color;
+        for (final rect in rects) {
+          canvas.drawRect(rect, brass);
+        }
+        return;
+      }
+    }
     canvas.drawPath(
       pathFor(rect.deflate(side.width / 2), textDirection: textDirection),
       side.toPaint()..strokeJoin = StrokeJoin.miter,

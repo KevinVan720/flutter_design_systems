@@ -20,6 +20,7 @@ import 'parts/corners.dart'
     show glossCornersOutline, glossCornersOf, glossFullCorner, glossMould;
 
 export 'parts/corners.dart' show glossFullCorner;
+import 'parts/own_tones.dart';
 import 'theme.dart';
 
 const Color _clear = Color(0x00000000);
@@ -150,9 +151,14 @@ class GlossSurfaceDecoration with Diagnosticable {
     double? radius,
   }) {
     final light = colors.brightness == Brightness.light;
-    final face = light ? const Color(0xFFF8F9FA) : const Color(0xFF2A2F35);
+    final face = glossInFinish(
+      colors,
+      light ? const Color(0xFFF8F9FA) : const Color(0xFF2A2F35),
+    );
     return GlossSurfaceDecoration(
-      top: light ? const Color(0xFFFFFFFF) : const Color(0xFF30363C),
+      top: light
+          ? const Color(0xFFFFFFFF)
+          : glossInFinish(colors, const Color(0xFF30363C)),
       middle: face,
       bottom: face,
       foreground: colors.text,

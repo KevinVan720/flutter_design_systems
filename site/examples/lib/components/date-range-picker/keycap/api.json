@@ -6,7 +6,10 @@
     "lastDate": "The last.",
     "onChanged": "Called with a whole range; null turns it off.",
     "labelText": "The label above the key.",
-    "currentDate": "Today; the clock's when null."
+    "currentDate": "Today; the clock's when null.",
+    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
   },
-  "keyboardNote": "Use the calendar arrows to reach later dates."
+  "keyboardNote": {
+    "book-dates": "Use the calendar arrows to reach later dates."
+  }
 }

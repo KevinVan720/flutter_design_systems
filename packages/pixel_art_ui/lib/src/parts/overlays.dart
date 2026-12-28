@@ -96,14 +96,24 @@ class PixelPopoverWindow extends StatelessWidget {
         look.artPadding(grid, Directionality.of(context)) ??
         pixelInsetsFor(Directionality.of(context), 6, 6, 6, 6);
     final drop = look.relief(theme.relief).drop;
+    // The frame's two art pixels at the sides on their own: a row that runs out
+    // to them leaves the frame whole.
+    final left = math.min(2, room.left);
+    final right = math.min(2, room.right);
     final inside = Padding(
       padding: EdgeInsets.fromLTRB(
-        room.left * u,
+        left * u,
         room.top * u,
-        room.right * u,
+        right * u,
         (room.bottom + drop) * u,
       ),
-      child: child,
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: (room.left - left) * u,
+          right: (room.right - right) * u,
+        ),
+        child: child,
+      ),
     );
     // Over its anchor it unrolls up from the edge facing the anchor; else
     // down from its top.

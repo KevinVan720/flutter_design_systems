@@ -1,5 +1,8 @@
-## 0.2.1
+## 0.3.0
 
+- `namedRanges` on `HyperCalendar.range` and `HyperDateRangePicker`: ranges to choose by their names, "Last 7 days" or
+  "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is marked.
+  They stand beside the calendar, and on a phone in a row over it.
 - A screen reader hears the name of any control once where its `HyperTooltip` says the same, not only an icon button's.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
@@ -14,8 +17,11 @@
   once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action. The action is as large as the words, not smaller.
+- On a phone `HyperCalendar` is as wide as the page. It left room at one side.
 - A toast stands in the middle of a wide `HyperScaffold` whose list is away. It stood aside, as if the list were there.
 - `HyperPopover.align`: a panel ends where its button does. At the end of a page it ran past the page.
+- On a phone a place of a `HyperScaffold` stands still while a page opens over it or goes (`showNavigation`). It slid in
+  behind that page.
 
 ## 0.2.0
 

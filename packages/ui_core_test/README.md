@@ -133,6 +133,10 @@ with a message, with a rich message and round a button of the same name, and tha
 `package:ui_core_test/toast.dart` tests a toast: `testToast` holds that it is as wide as its words and its action need,
 with no hole between the two, and that long words wrap at the greatest width.
 
+`package:ui_core_test/text_actions.dart` keeps a test run small: call `answerTextActions()` in your package's
+`test/flutter_test_config.dart`, and a page with a text field is let go once its test is over. Without it Flutter keeps
+every such page to the end of the file, which can come to gigabytes.
+
 `package:ui_core_test/hint.dart` tests a text field's hint: `testHint` holds that one too long for an empty field stays
 inside it, on one line and on several and in fields that grow, in text of 100 % and 200 %.
 

@@ -14,6 +14,7 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'fonts.dart';
 import 'shared/glyph_slot.dart';
+import 'shared/named_ranges.dart';
 import 'shared/pointed_well.dart';
 import 'shared/corners.dart';
 import 'shared/entry_parts.dart';
@@ -26,6 +27,8 @@ import 'shared/slot.dart';
 import 'shared/mound.dart';
 import 'shared/error_rims.dart';
 import 'shared/own_size_field.dart';
+
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -119,6 +122,7 @@ class ClayCalendar extends StatefulWidget {
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
+       namedRanges = const [],
        onRangeChanged = null,
        months = 1,
        _range = false;
@@ -134,6 +138,7 @@ class ClayCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.months = 1,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   }) : selectedDate = null,
@@ -167,6 +172,11 @@ class ClayCalendar extends StatefulWidget {
   /// How many months show side by side.
   final int months;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// Whether it takes the focus once built.
   final bool autofocus;
 
@@ -189,6 +199,11 @@ class ClayCalendar extends StatefulWidget {
     properties
       ..add(DiagnosticsProperty<DateTime>('selectedDate', selectedDate))
       ..add(DiagnosticsProperty<ClayDateRange>('selectedRange', selectedRange))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(FlagProperty('range', value: _range, ifTrue: 'range'));
   }
 }
@@ -235,6 +250,12 @@ class _ClayCalendarState extends State<ClayCalendar> {
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  // The place of [month] among those that show.
+  int _placeOf(DateTime month) {
+    final first = _controller.month;
+    return (month.year - first.year) * 12 + month.month - first.month;
   }
 
   void _changed(DateTime day) {
@@ -288,50 +309,65 @@ class _ClayCalendarState extends State<ClayCalendar> {
     // days ([ClayColors.inkQuiet]).
     final outside = c.textQuiet;
     // A month is at most 420 wide (its days at 60).
-    return ConstrainedBox(
-      constraints: frame.boxOf(
-        BoxConstraints(
-          maxWidth:
-              widget.months * 420.0 + (widget.months - 1) * ClaySpacing.large,
-        ),
-      ),
+    // On a phone it is as wide as the page.
+    final window = MediaQuery.sizeOf(context).width;
+    final width = window < 480
+        ? window
+        : widget.months * 420.0 + (widget.months - 1) * ClaySpacing.large;
+    final calendar = ConstrainedBox(
+      constraints: frame.boxOf(BoxConstraints(maxWidth: width)),
       child: RawCalendarDatePicker(
         controller: _controller,
         months: widget.months,
         autofocus: widget.autofocus,
         onChanged: _changed,
         minDayWidth: 40,
-        headerBuilder: (context, header) => Padding(
-          padding: const EdgeInsets.only(bottom: ClaySpacing.small),
-          child: Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: ClaySpacing.small,
-                  ),
-                  child: Text(
-                    header.label,
-                    style: theme.textTheme.label.copyWith(color: c.text),
+        headerBuilder: (context, header) {
+          final place = _placeOf(header.month);
+          return Padding(
+            padding: const EdgeInsets.only(bottom: ClaySpacing.small),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: ClaySpacing.small,
+                    ),
+                    child: Text(
+                      header.label,
+                      style: theme.textTheme.label.copyWith(color: c.text),
+                    ),
                   ),
                 ),
-              ),
-              ClayIconButton(
-                onPressed: header.previous,
-                tooltip: words.previousMonthTooltip,
-                style: turnStyle,
-                icon: clayGlyph(context, RawGlyph.chevronStart),
-              ),
-              const SizedBox(width: ClaySpacing.small),
-              ClayIconButton(
-                onPressed: header.next,
-                tooltip: words.nextMonthTooltip,
-                style: turnStyle,
-                icon: clayGlyph(context, RawGlyph.chevronEnd),
-              ),
-            ],
-          ),
-        ),
+                // Months side by side share a pair of arrows: back over the first,
+                // on over the last.
+                if (place == 0)
+                  ClayIconButton(
+                    onPressed: header.previous,
+                    tooltip: words.previousMonthTooltip,
+                    style: turnStyle,
+                    icon: clayGlyph(context, RawGlyph.chevronStart),
+                  ),
+                if (widget.months == 1)
+                  const SizedBox(width: ClaySpacing.small),
+                // A middle one keeps the room of one, so that the weeks stand level.
+                if (place > 0 || widget.months == 1)
+                  Visibility(
+                    visible: place == widget.months - 1,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: ClayIconButton(
+                      onPressed: header.next,
+                      tooltip: words.nextMonthTooltip,
+                      style: turnStyle,
+                      icon: clayGlyph(context, RawGlyph.chevronEnd),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
         weekdayBuilder: (context, weekday, label) => ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 28),
           child: Center(
@@ -492,6 +528,18 @@ class _ClayCalendarState extends State<ClayCalendar> {
         },
       ),
     );
+    return widget.namedRanges.isEmpty
+        ? calendar
+        : ClayNamedRanges(
+            controller: _controller,
+            ranges: widget.namedRanges,
+            months: widget.months,
+            // The months give way to the list, a little.
+            width:
+                widget.months * 312.0 + (widget.months - 1) * ClaySpacing.large,
+            onChanged: (range) => _changed(range.end!),
+            calendar: calendar,
+          );
   }
 }
 
@@ -693,12 +741,28 @@ Widget _fieldColumn({
   child: box,
 );
 
-Widget _calendarPanel(BuildContext context, Widget calendar) => ClaySurface(
-  decoration: clayMenuDecoration(ClayTheme.of(context)),
-  child: SingleChildScrollView(
-    primary: false,
-    padding: const EdgeInsets.all(ClaySpacing.medium),
-    child: calendar,
+// The widest a panel stands: on a phone it ends where its field does, if a
+// month has room there.
+double _widest(RawPopoverInfo info) {
+  final field = info.anchorRect.width;
+  return info.maxSize.width < 464 && field >= 304 && field < info.maxSize.width
+      ? field
+      : info.maxSize.width;
+}
+
+Widget _calendarPanel(
+  BuildContext context,
+  RawPopoverInfo info,
+  Widget calendar,
+) => ConstrainedBox(
+  constraints: BoxConstraints(maxWidth: _widest(info)),
+  child: ClaySurface(
+    decoration: clayMenuDecoration(ClayTheme.of(context)),
+    child: SingleChildScrollView(
+      primary: false,
+      padding: const EdgeInsets.all(ClaySpacing.medium),
+      child: calendar,
+    ),
   ),
 );
 
@@ -826,6 +890,7 @@ class ClayDatePicker extends StatelessWidget {
           info: info,
           child: _calendarPanel(
             context,
+            info,
             ClayCalendar(
               firstDate: firstDate,
               lastDate: lastDate,
@@ -877,6 +942,7 @@ class ClayDateRangePicker extends StatelessWidget {
     this.errorText,
     this.error,
     this.currentDate,
+    this.namedRanges = const [],
     this.style,
   });
 
@@ -919,6 +985,11 @@ class ClayDateRangePicker extends StatelessWidget {
   /// Today; null: the clock's.
   final DateTime? currentDate;
 
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
+
   /// This field's own style, over [ClayThemeData.dateRangePickerStyle]:
   /// `fill` the well, `edge` its focus glow, `foreground` the span, `shape`
   /// its corners.
@@ -933,7 +1004,9 @@ class ClayDateRangePicker extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final enabled = onChanged != null;
     final theme = ClayTheme.of(context);
-    final wide = MediaQuery.sizeOf(context).width >= 760;
+    final wide =
+        MediaQuery.sizeOf(context).width >=
+        760 + (namedRanges.isEmpty ? 0 : ClayNamedRanges.room);
     return _fieldColumn(
       label: labelText,
       labelWidget: label,
@@ -978,12 +1051,14 @@ class ClayDateRangePicker extends StatelessWidget {
           info: info,
           child: _calendarPanel(
             context,
+            info,
             ClayCalendar.range(
               firstDate: firstDate,
               lastDate: lastDate,
               selectedRange: value,
               currentDate: currentDate,
               months: wide ? 2 : 1,
+              namedRanges: namedRanges,
               autofocus: true,
               onRangeChanged: (range) {
                 info.close();
@@ -999,7 +1074,13 @@ class ClayDateRangePicker extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<ClayDateRange>('value', value));
+    properties
+      ..add(DiagnosticsProperty<ClayDateRange>('value', value))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      );
   }
 }
 

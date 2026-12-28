@@ -22,10 +22,13 @@ import 'select.dart';
 import 'shared/control_light.dart';
 import 'shared/field_frame.dart';
 import 'shared/glyphs.dart';
+import 'shared/named_ranges.dart';
 import 'shared/slot.dart';
 import 'shared/window.dart';
 import 'text_field.dart' show ApplianceFieldLabel;
 import 'theme.dart';
+
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 // The ui_core types this part's API takes, through the look's barrel.
 export 'package:ui_core/ui_core.dart'
@@ -160,6 +163,8 @@ class _SmallKey extends StatelessWidget {
 Widget _header(
   BuildContext context,
   RawCalendarHeaderDetails header, {
+  required int place,
+  required int months,
   ApplianceStyle? style,
 }) {
   final theme = ApplianceTheme.of(context);
@@ -168,11 +173,20 @@ Widget _header(
     padding: const EdgeInsets.only(bottom: ApplianceSpacing.small),
     child: Row(
       children: [
-        _SmallKey(
-          style: style,
-          semanticLabel: words.previousMonthTooltip,
-          onPressed: header.previous,
-          glyph: (ink) => _Chevron(color: ink, back: true),
+        // Months side by side share a pair of keys: back over the first, on
+        // over the last. The others keep the room, so that each name is in
+        // the middle.
+        Visibility(
+          visible: place == 0,
+          maintainState: true,
+          maintainAnimation: true,
+          maintainSize: true,
+          child: _SmallKey(
+            style: style,
+            semanticLabel: words.previousMonthTooltip,
+            onPressed: header.previous,
+            glyph: (ink) => _Chevron(color: ink, back: true),
+          ),
         ),
         Expanded(
           child: Text(
@@ -181,11 +195,17 @@ Widget _header(
             style: theme.textTheme.label.copyWith(color: theme.colors.text),
           ),
         ),
-        _SmallKey(
-          style: style,
-          semanticLabel: words.nextMonthTooltip,
-          onPressed: header.next,
-          glyph: (ink) => _Chevron(color: ink),
+        Visibility(
+          visible: place == months - 1,
+          maintainState: true,
+          maintainAnimation: true,
+          maintainSize: true,
+          child: _SmallKey(
+            style: style,
+            semanticLabel: words.nextMonthTooltip,
+            onPressed: header.next,
+            glyph: (ink) => _Chevron(color: ink),
+          ),
         ),
       ],
     ),
@@ -284,6 +304,7 @@ Widget _day(
   }
   final startCap = day.isRangeStart;
   final endCap = day.isRangeEnd || previewEnd;
+  final rtl = Directionality.of(context) == TextDirection.rtl;
   final height = _dayHeightOf(context);
   return MouseRegion(
     cursor: day.enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
@@ -296,15 +317,14 @@ Widget _day(
             Positioned.fill(
               top: ApplianceSpacing.tight,
               bottom: ApplianceSpacing.tight,
-              child: Container(
-                decoration: BoxDecoration(
+              child: CustomPaint(
+                painter: _TroughPainter(
                   color: day.inRange
                       ? c.trough
                       : c.trough.withValues(alpha: 0.6),
-                  borderRadius: BorderRadiusDirectional.horizontal(
-                    start: startCap ? Radius.circular(radius) : Radius.zero,
-                    end: endCap ? Radius.circular(radius) : Radius.zero,
-                  ).resolve(Directionality.of(context)),
+                  radius: radius,
+                  left: rtl ? endCap : startCap,
+                  right: rtl ? startCap : endCap,
                 ),
               ),
             ),
@@ -363,6 +383,46 @@ Widget _day(
   );
 }
 
+// A day's length of a range's trough, round where the range ends. Its open
+// sides are cut on whole pixels, so that a week's trough is one piece.
+class _TroughPainter extends CustomPainter {
+  const _TroughPainter({
+    required this.color,
+    required this.radius,
+    required this.left,
+    required this.right,
+  });
+
+  final Color color;
+  final double radius;
+
+  // Whether the range ends on that side.
+  final bool left, right;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas
+      ..clipRect(Offset.zero & size, doAntiAlias: false)
+      ..drawRRect(
+        RRect.fromLTRBR(
+          left ? 0 : -radius,
+          0,
+          size.width + (right ? 0 : radius),
+          size.height,
+          Radius.circular(radius),
+        ),
+        Paint()..color = color,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_TroughPainter old) =>
+      old.color != color ||
+      old.radius != radius ||
+      old.left != left ||
+      old.right != right;
+}
+
 // A day's key: square while its column allows; in a narrower column it
 // keeps its height and takes the column's width.
 class _DayKey extends StatelessWidget {
@@ -403,6 +463,7 @@ class ApplianceCalendar extends StatefulWidget {
     this.controller,
     this.onChanged,
     this.months = 1,
+    this.namedRanges = const [],
     this.focusNode,
     this.autofocus = false,
     this.style,
@@ -417,6 +478,11 @@ class ApplianceCalendar extends StatefulWidget {
 
   /// How many months show side by side.
   final int months;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months
+  /// or in a row over them, the one with the days chosen marked. None by
+  /// default. They need a [controller] that chooses a range.
+  final List<RawNamedDateRange> namedRanges;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
@@ -439,7 +505,13 @@ class ApplianceCalendar extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(IntProperty('months', months, defaultValue: 1));
+    properties
+      ..add(IntProperty('months', months, defaultValue: 1))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      );
   }
 }
 
@@ -478,10 +550,29 @@ class _ApplianceCalendarState extends State<ApplianceCalendar> {
   // The days grow with the text up to 2x, as Material's calendar's do, and
   // their keys with them.
   @override
-  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
-    maxScaleFactor: 2,
-    child: Builder(builder: _month),
-  );
+  Widget build(BuildContext context) {
+    final calendar = MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 2,
+      child: Builder(builder: _month),
+    );
+    final months = widget.months;
+    return widget.namedRanges.isEmpty
+        ? calendar
+        : ApplianceNamedRanges(
+            controller: widget.controller ?? _own!,
+            ranges: widget.namedRanges,
+            months: months,
+            width: months * 7 * 40 + (months - 1) * ApplianceSpacing.large,
+            onChanged: (range) => widget.onChanged?.call(range.end!),
+            calendar: calendar,
+          );
+  }
+
+  // The place of [month] among those that show.
+  int _placeOf(DateTime month) {
+    final first = (widget.controller ?? _own!).month;
+    return (month.year - first.year) * 12 + month.month - first.month;
+  }
 
   Widget _month(BuildContext context) {
     final style = widget.style;
@@ -492,8 +583,13 @@ class _ApplianceCalendarState extends State<ApplianceCalendar> {
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       minDayWidth: _dayHeight,
-      headerBuilder: (context, header) =>
-          _header(context, header, style: style),
+      headerBuilder: (context, header) => _header(
+        context,
+        header,
+        place: _placeOf(header.month),
+        months: widget.months,
+        style: style,
+      ),
       weekdayBuilder: _weekday,
       dayBuilder: (context, day, states) => _day(context, day, states, style),
       monthsBuilder: (context, grids) => Row(
@@ -667,16 +763,12 @@ class _PickerKeyState extends State<_PickerKey> {
               child: AnimatedApplianceSurface(
                 decoration: f,
                 child: Padding(
-                  // A well's words start where a text field's do.
+                  // Its words start where a text field's do.
                   padding:
                       layered.padding(Directionality.of(context)) ??
-                      EdgeInsetsDirectional.only(
-                        start: widget.well
-                            ? ApplianceSpacing.medium
-                            : ApplianceSpacing.regular,
-                        end: ApplianceSpacing.medium,
-                        top: ApplianceSpacing.tight,
-                        bottom: ApplianceSpacing.tight,
+                      const EdgeInsetsDirectional.symmetric(
+                        horizontal: ApplianceSpacing.medium,
+                        vertical: ApplianceSpacing.tight,
                       ),
                   child: Row(
                     children: [
@@ -808,7 +900,13 @@ class _CalendarGlyph extends CustomPainter {
 
 /// The plate's calendar, with a controller of its own while it is open.
 class _CalendarPlate extends StatefulWidget {
-  const _CalendarPlate({required this.make, required this.onChanged});
+  const _CalendarPlate({
+    required this.make,
+    this.namedRanges = const [],
+    required this.onChanged,
+  });
+
+  final List<RawNamedDateRange> namedRanges;
 
   final RawCalendarController Function() make;
   final void Function(RawCalendarController controller) onChanged;
@@ -830,9 +928,12 @@ class _CalendarPlateState extends State<_CalendarPlate> {
   // the sheet's width.
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: MediaQuery.sizeOf(context).width < 600 ? null : 7 * 40,
+    width: MediaQuery.sizeOf(context).width < 600
+        ? null
+        : 7 * 40 + (widget.namedRanges.isEmpty ? 0 : ApplianceNamedRanges.room),
     child: ApplianceCalendar(
       controller: _controller,
+      namedRanges: widget.namedRanges,
       autofocus: true,
       onChanged: (_) => widget.onChanged(_controller),
     ),
@@ -1201,6 +1302,7 @@ class ApplianceDateRangePicker extends StatelessWidget {
     this.error,
     this.semanticLabel,
     this.currentDate,
+    this.namedRanges = const [],
     this.style,
   });
 
@@ -1252,6 +1354,11 @@ class ApplianceDateRangePicker extends StatelessWidget {
 
   /// Today, for the calendar's mark; the clock's otherwise.
   final DateTime? currentDate;
+
+  /// Ranges to choose by their names, such as "Last 7 days", beside the
+  /// calendar or in a row over it, the one with the days chosen marked. None
+  /// by default.
+  final List<RawNamedDateRange> namedRanges;
 
   /// The key's style, over [ApplianceThemeData.selectStyle].
   ///
@@ -1306,6 +1413,7 @@ class ApplianceDateRangePicker extends StatelessWidget {
               ),
         style: style,
         plate: (context, close) => _CalendarPlate(
+          namedRanges: namedRanges,
           make: () => RawCalendarController(
             firstDate: firstDate,
             lastDate: lastDate,
@@ -1329,6 +1437,11 @@ class ApplianceDateRangePicker extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
       ..add(
         DiagnosticsProperty<RawDateRange>('value', value, defaultValue: null),
       );

@@ -368,7 +368,7 @@ void main() {
         ('card', GlassCard(child: open()), ios, light, [233, 233, 235]),
         ('card', GlassCard(child: open()), ios, dark, [57, 57, 61]),
         ('row', list(padded), ios, dark, [57, 57, 61]),
-        ('card', GlassCard(child: open()), mac, dark, [46, 46, 48]),
+        ('card', GlassCard(child: open()), mac, dark, [54, 54, 54]),
         (
           'grouped page',
           GlassHost(

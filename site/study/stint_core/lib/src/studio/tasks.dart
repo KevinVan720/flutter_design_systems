@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
+import '../page_turn.dart';
 import 'faces.dart';
 import 'filters.dart';
 import 'kit.dart';
@@ -22,47 +23,44 @@ class TasksPlace extends StatelessWidget {
   final StudioHost host;
 
   @override
-  Widget build(BuildContext context) {
-    final c = host.c, navigator = host.taskNavigator;
-    return NavigatorPopHandler<void>(
-      onPopWithResult: (_) => navigator.currentState?.maybePop(),
-      // The routes keep nodes of their own, as the app's navigator's do. Under
-      // a container that merges, a route's node comes only when a list opens
-      // over it, and on the web the field's input moves into it and loses the
-      // focus the tap just gave it.
-      child: Semantics(
-        explicitChildNodes: true,
-        child: Navigator(
-          key: navigator,
-          onGenerateRoute: (settings) => PageRouteBuilder<void>(
-            settings: settings,
-            transitionDuration: Duration.zero,
-            reverseTransitionDuration: Duration.zero,
-            pageBuilder: (_, _, _) => ListenableBuilder(
-              listenable: host.crew,
-              builder: (context, _) => LayoutBuilder(
-                builder: (context, panes) {
-                  final wide = PaneNotices.sideBySideAt(panes.maxWidth);
-                  final board = c.arrangement == Arrangement.board;
-                  final phone = context.isPhone;
-                  return _Panes(
-                    host: host,
-                    width: panes.maxWidth,
-                    sideBySide: wide && !board && !phone,
-                    list: phone
-                        ? _StagesPage(host)
-                        : board
-                        ? _BoardPage(host, wide: wide)
-                        : _ListPage(host, wide: wide),
-                  );
-                },
-              ),
-            ),
+  Widget build(BuildContext context) => WhatIsOpen(
+    changes: host.crew,
+    opened: () => host.openTask,
+    builder: (context, open) => LayoutBuilder(
+      builder: (context, panes) {
+        final wide = PaneNotices.sideBySideAt(panes.maxWidth);
+        final board = host.c.arrangement == Arrangement.board;
+        final phone = context.isPhone, sideBySide = wide && !board && !phone;
+        final from = host.cameFrom;
+        return OpensOver(
+          place: this,
+          opened: sideBySide ? null : open,
+          elsewhere: sideBySide && open != null,
+          leadsBack: from == null
+              ? null
+              : () =>
+                    host.c.place == Place.projects &&
+                    host.c.openedProject == from,
+          close: host.leaveTask,
+          route: host.kit.route,
+          list: (_) => _Panes(
+            host: host,
+            open: open,
+            width: panes.maxWidth,
+            sideBySide: sideBySide,
+            list: phone
+                ? _StagesPage(host)
+                : board
+                ? _BoardPage(host, wide: wide)
+                : _ListPage(host, wide: wide),
           ),
-        ),
-      ),
-    );
-  }
+          page: (_, id) => StintPane.detail(
+            child: TaskPage(key: ValueKey(id), host: host, id: id),
+          ),
+        );
+      },
+    ),
+  );
 }
 
 /// The tasks and the open one. Side by side, the list has the whole width until
@@ -70,12 +68,16 @@ class TasksPlace extends StatelessWidget {
 class _Panes extends StatefulWidget {
   const _Panes({
     required this.host,
+    required this.open,
     required this.width,
     required this.sideBySide,
     required this.list,
   });
 
   final StudioHost host;
+
+  /// The ID of the open task, or null.
+  final String? open;
   final double width;
   final bool sideBySide;
   final Widget list;
@@ -95,7 +97,7 @@ class _PanesState extends State<_Panes> with SingleTickerProviderStateMixin {
     duration: const Duration(milliseconds: 280),
   );
 
-  bool get _isBeside => widget.sideBySide && widget.host.openTask != null;
+  bool get _isBeside => widget.sideBySide && widget.open != null;
 
   @override
   void didUpdateWidget(_Panes old) {
@@ -128,7 +130,7 @@ class _PanesState extends State<_Panes> with SingleTickerProviderStateMixin {
     return AnimatedBuilder(
       animation: _room,
       builder: (context, _) => RawListDetail<String>(
-        selectedItem: host.openTask,
+        selectedItem: sideBySide ? widget.open : null,
         onSelectedItemChanged: (id) {
           if (id == null) host.leaveTask();
         },
@@ -140,19 +142,16 @@ class _PanesState extends State<_Panes> with SingleTickerProviderStateMixin {
         ),
         detailRouteBuilder: host.kit.route,
         detailBuilder: (_, id) {
-          final page = TaskPage(key: ValueKey(id), host: host, id: id);
           return StintPane.detail(
             // It stands where it stays, and the list uncovers it.
-            child: sideBySide
-                ? ClipRect(
-                    child: OverflowBox(
-                      alignment: AlignmentDirectional.topEnd,
-                      minWidth: width - _listWidth,
-                      maxWidth: width - _listWidth,
-                      child: page,
-                    ),
-                  )
-                : page,
+            child: ClipRect(
+              child: OverflowBox(
+                alignment: AlignmentDirectional.topEnd,
+                minWidth: width - _listWidth,
+                maxWidth: width - _listWidth,
+                child: TaskPage(key: ValueKey(id), host: host, id: id),
+              ),
+            ),
           );
         },
         emptyDetailBuilder: (_) => const SizedBox.shrink(),

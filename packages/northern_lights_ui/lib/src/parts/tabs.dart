@@ -266,10 +266,11 @@ class _Tab extends StatelessWidget {
       );
       // The chosen tab has the lit piece under it: it shows no face of its
       // own.
-      final shown = !chosen && (part.isOver || part.isFocused);
+      final shown =
+          !chosen && !part.isDisabled && (part.isPressed || part.isFocused);
       return AuroraPressable(
         child: AuroraSurface(
-          states: part.states,
+          states: part.still,
           effects: part.effects,
           face: AuroraFace(
             fill: c.piece.withValues(alpha: shown ? 1 : 0),

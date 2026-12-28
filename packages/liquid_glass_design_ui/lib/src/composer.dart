@@ -13,7 +13,6 @@ import 'fields.dart' show ComposerField, GlassTextField, GlassTextFieldStyle;
 import 'glass.dart';
 import 'margin.dart';
 import 'ring.dart';
-import 'run.dart';
 import 'sizes.dart';
 import 'tones.dart';
 
@@ -26,7 +25,8 @@ import 'tones.dart';
 /// The send key, and on a hardware keyboard Return, hand the words to [onSend] and empty the field; Shift-Return and Option-Return begin a
 /// new line, and so does the Return of a keyboard on the screen. On a phone and an iPad it stands 28 points from the sides of the screen, and while
 /// the keyboard is up as far as a page's cards do, 16 points on a screen under 414 wide and 20 from there, as Messages' does; with a Mac's sizes it keeps
-/// 12 from its sides and the ring's width above and below, so that the ring round its keys and its field lies within it. Messages' stands
+/// 12 from its sides and the ring's width above and below, so that the ring round its keys and its field lies within it. On a page whose
+/// conversation has a margin of its own, set [margin] to [EdgeInsets.zero], and the two begin and end on the same lines. Messages' stands
 /// 16 over the keyboard and 28 over the foot of the screen: the page puts it there. A screen reader hears the field, "Add" and "Send".
 ///
 /// A click or tap on its keys or on a photo's leaves the cursor in the words, as a Mac's buttons leave a field its keys and a phone's
@@ -57,6 +57,7 @@ class GlassComposer extends StatefulWidget {
     this.sendLabel,
     this.semanticLabel,
     this.suggestion,
+    this.margin,
     this.brightness,
   });
 
@@ -103,6 +104,17 @@ class GlassComposer extends StatefulWidget {
   /// How the message could read, with what is written so far; Tab takes it. See [GlassTextField.suggestion].
   final String? suggestion;
 
+  /// The room round it. When null it keeps its own from the sides of the screen, as Messages' does; [EdgeInsets.zero] for a page that has
+  /// its margin already.
+  ///
+  /// ```dart
+  /// Padding(
+  ///   padding: GlassListSection.marginOf(context),
+  ///   child: GlassComposer(margin: EdgeInsets.zero, onSend: send),
+  /// )
+  /// ```
+  final EdgeInsetsGeometry? margin;
+
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
@@ -117,6 +129,13 @@ class GlassComposer extends StatefulWidget {
       ..add(IntProperty('maxLines', maxLines, defaultValue: null))
       ..add(IterableProperty<Widget>('attachments', attachments))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
+      ..add(
+        DiagnosticsProperty<EdgeInsetsGeometry>(
+          'margin',
+          margin,
+          defaultValue: null,
+        ),
+      )
       ..add(ObjectFlagProperty<VoidCallback>.has('onAdd', onAdd));
   }
 }
@@ -281,19 +300,19 @@ class _GlassComposerState extends State<GlassComposer> {
       ),
     );
     final add = widget.onAdd;
-    return Eased(
-      to: low ? 28 : sideMargin(context),
-      seconds: still ? 0 : .25,
+    return AnimatedPadding(
+      duration: still ? Duration.zero : const Duration(milliseconds: 250),
       curve: Curves.easeOut,
-      builder: (context, side, child) => Padding(
-        padding: desk
-            ? EdgeInsets.symmetric(
-                horizontal: Sizes.desktop.inset,
-                vertical: Ring.wide,
-              )
-            : EdgeInsets.symmetric(horizontal: side),
-        child: child,
-      ),
+      padding:
+          widget.margin ??
+          (desk
+              ? EdgeInsets.symmetric(
+                  horizontal: Sizes.desktop.inset,
+                  vertical: Ring.wide,
+                )
+              : EdgeInsets.symmetric(
+                  horizontal: low ? 28 : sideMargin(context),
+                )),
       child: Row(
         key: _box,
         crossAxisAlignment: CrossAxisAlignment.end,

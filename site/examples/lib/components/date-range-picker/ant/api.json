@@ -9,7 +9,8 @@
     "helperText": "A line of help under it.",
     "errorText": "What is wrong, in place of `helperText`.",
     "currentDate": "The day marked as today; the device's when null.",
-    "selectableDayPredicate": "Whether a day can be chosen; all can when null."
+    "selectableDayPredicate": "Whether a day can be chosen; all can when null.",
+    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
   },
   "keyboardNote": "Both days can be typed, or chosen in the calendar. On a phone the calendar rises from the foot of the window."
 }

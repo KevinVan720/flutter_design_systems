@@ -1,5 +1,8 @@
-## 0.2.1
+## 0.3.0
 
+- `namedRanges` on `OneCalendar.range` and `OneDateRangePicker`: ranges to choose by their names, "Last 7 days" or
+  "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is marked.
+  They stand beside the calendar, and on a phone in a row over it.
 - A screen reader hears a control's name once where its `OneTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - Under Reduce Motion a dialog, a sheet and a command list fade in and out as a whole. Their words faded, but the panel
@@ -16,6 +19,7 @@
   the whole alone.
 - A `OneTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
+- On a phone `OneCalendar` is as wide as the page. It left room at one side.
 - `OnePopover.align`: a panel ends where its button does. At the end of a page it ran past the page.
 
 ## 0.2.0

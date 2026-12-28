@@ -133,7 +133,11 @@ export 'fluent2_design/theme.dart' hide fluent2CssShadow;
 export 'package:ui_core/ui_core.dart' show RawWindowSizeClass;
 export 'package:ui_core/ui_core.dart' show RawPopoverSide, RawPopoverAlign;
 export 'package:ui_core/ui_core.dart'
-    show RawCalendarController, RawCalendarMode, RawDateRange;
+    show
+        RawCalendarController,
+        RawCalendarMode,
+        RawDateRange,
+        RawNamedDateRange;
 export 'package:ui_core/ui_core.dart' show RawColorController;
 export 'package:ui_core/ui_core.dart'
     show RawDataTableController, RawDataColumn, RawSortDirection;

@@ -1,5 +1,5 @@
-// The chosen part of a segmented button keeps its face under the pointer; the
-// others answer it.
+// A segmented button keeps its face under the pointer, its chosen part and the
+// others: it stands where tabs do, and nothing is laid under a name there.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
@@ -53,7 +53,7 @@ void main() {
       expect(listEquals(await drawn(), rest), isTrue, reason: 'the chosen');
       await mouse.moveTo(tester.getCenter(find.text('Month')));
       await tester.pumpAndSettle();
-      expect(listEquals(await drawn(), rest), isFalse, reason: 'another');
+      expect(listEquals(await drawn(), rest), isTrue, reason: 'another');
     }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
   }
 }

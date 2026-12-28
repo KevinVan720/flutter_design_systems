@@ -301,20 +301,25 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
                 ),
               ),
             ),
-      anchorBuilder: (context, _) => Listener(
-        onPointerDown: _down,
-        onPointerMove: (e) {
-          if (_heldAt case final at? when (e.position - at).distance > 4) {
-            _heldMoved = true;
-          }
-        },
-        onPointerUp: (_) {
-          if (_heldAt == null) return;
-          _heldAt = null;
-          _held.lift(moved: _heldMoved);
-        },
-        onPointerCancel: (_) => _heldAt = null,
-        child: _unfold(context, wide),
+      // A node of its own round the button: this popover and the button's each hang what they open from the node they find there, and of one
+      // node for both only the first would be found. On a sheet a screen reader then never came to the menu.
+      anchorBuilder: (context, _) => Semantics(
+        container: true,
+        child: Listener(
+          onPointerDown: _down,
+          onPointerMove: (e) {
+            if (_heldAt case final at? when (e.position - at).distance > 4) {
+              _heldMoved = true;
+            }
+          },
+          onPointerUp: (_) {
+            if (_heldAt == null) return;
+            _heldAt = null;
+            _held.lift(moved: _heldMoved);
+          },
+          onPointerCancel: (_) => _heldAt = null,
+          child: _unfold(context, wide),
+        ),
       ),
     );
   }

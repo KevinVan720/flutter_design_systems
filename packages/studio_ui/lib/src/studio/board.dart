@@ -270,8 +270,9 @@ class _Heading extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: theme.controlHeight),
       child: Padding(
+        // Its name stands over the words of its cards.
         padding: const EdgeInsetsDirectional.fromSTEB(
-          StudioSpacing.regular,
+          StudioBoard._side + StudioSpacing.medium,
           StudioSpacing.tight,
           StudioSpacing.small,
           StudioSpacing.tight,

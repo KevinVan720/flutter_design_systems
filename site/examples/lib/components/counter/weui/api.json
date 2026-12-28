@@ -1,0 +1,8 @@
+{
+  "widget": "WeCounter",
+  "parameters": {
+    "value": "The number.",
+    "format": "Writes the number, with the reader's marks and a unit; null: as Dart writes it.",
+    "textStyle": "The digits' style, over the `DefaultTextStyle`."
+  }
+}

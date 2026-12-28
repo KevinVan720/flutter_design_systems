@@ -71,6 +71,16 @@ Set<String> _runsOff(WidgetTester tester, double width) {
   final found = <String>{};
   // A ruler's scale runs on past both its ends.
   final rulers = tester.renderObjectList(find.byType(RawRulerPicker)).toSet();
+  // What scrolls sideways may run on.
+  final strips = tester
+      .renderObjectList(
+        find.byWidgetPredicate(
+          (w) =>
+              w is SingleChildScrollView &&
+              w.scrollDirection == Axis.horizontal,
+        ),
+      )
+      .toSet();
   void read(RenderObject o, Rect room) {
     if (o is RenderOffstage && o.offstage) return;
     if (o is RenderOpacity && o.opacity == 0) return;
@@ -84,8 +94,7 @@ Set<String> _runsOff(WidgetTester tester, double width) {
       if (shown != null) read(shown, room);
       return;
     }
-    if (rulers.contains(o)) return;
-    // What scrolls sideways may run on.
+    if (rulers.contains(o) || strips.contains(o)) return;
     if (o is RenderViewportBase && o.axis == Axis.horizontal) return;
     if (_room(o) case final own?) room = own;
     if (o is RenderParagraph) {

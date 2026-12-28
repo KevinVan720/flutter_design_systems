@@ -17,6 +17,8 @@ import 'button.dart';
 import 'common.dart';
 import 'field_room.dart';
 
+export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
+
 /// The plate an anchored overlay is moulded as, dropping from its anchor
 /// (or rising, above it) as it opens: it never fades, so the material keeps
 /// its one program.
@@ -166,7 +168,8 @@ class PolariscopeTooltip extends StatelessWidget {
   }
 }
 
-const RawPopoverPlacement _placement = RawPopoverPlacement(
+RawPopoverPlacement _placementOf(RawPopoverAlign align) => RawPopoverPlacement(
+  align: align,
   gap: 8,
   margin: 12,
   matchAnchorWidth: false,
@@ -197,6 +200,7 @@ class PolariscopePopover extends StatelessWidget {
     required this.builder,
     required this.content,
     this.semanticLabel,
+    this.align = RawPopoverAlign.start,
     this.width = 320,
     this.style,
   });
@@ -210,6 +214,11 @@ class PolariscopePopover extends StatelessWidget {
   /// What a screen reader calls the popover.
   final String? semanticLabel;
 
+  /// How it lines up with what opens it: with its start, its middle or its end.
+  /// At the end of a page a popover that ends with its button is
+  /// [RawPopoverAlign.end].
+  final RawPopoverAlign align;
+
   /// The plate's widest.
   final double width;
 
@@ -222,7 +231,7 @@ class PolariscopePopover extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RawPopover(
     semanticLabel: semanticLabel,
-    placement: _placement,
+    placement: _placementOf(align),
     anchorBuilder: builder,
     overlayBuilder: (context, info) => ConstrainedBox(
       constraints: BoxConstraints(
@@ -288,7 +297,7 @@ class PolariscopeHoverCard extends StatelessWidget {
   Widget build(BuildContext context) => RawPopover(
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
-    placement: _placement,
+    placement: _placementOf(RawPopoverAlign.start),
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => ConstrainedBox(
       constraints: BoxConstraints(
