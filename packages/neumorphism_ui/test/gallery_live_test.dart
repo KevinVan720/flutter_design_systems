@@ -44,6 +44,7 @@ Set<String> exportedWidgets() {
     'NeumorphicMark',
     'NeumorphicEngraved',
     'NeumorphicComing',
+    'NeumorphicNamedRanges',
   };
   final declaration = RegExp(
     r'class\s+((?:Neumorphic|AnimatedNeumorphic)\w+)\s*(?:<[^\n]*?>)?\s+extends\s+(\w+)',
