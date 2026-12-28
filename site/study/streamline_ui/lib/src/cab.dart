@@ -468,7 +468,7 @@ class _Signal extends StatelessWidget {
               ?count,
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
           child,
         ],
       ),

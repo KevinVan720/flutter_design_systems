@@ -599,6 +599,58 @@ class _StreamlineKit extends StudioKit {
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 14)),
   );
 
+  /// The sign that opens the talk stands on the middle of the question's two
+  /// lines, and what is asked begins where the question does.
+  @override
+  Widget asks(
+    BuildContext context, {
+    required String who,
+    required String question,
+    required List<String> facts,
+    required Widget open,
+    required Widget body,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: face(context, who),
+          ),
+          Expanded(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                heightFactor: 1,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 1,
+                  children: [
+                    Text(question, style: text(context).name),
+                    Facts(facts),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          open,
+        ],
+      ),
+      Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: context.isPhone ? 0 : 46,
+          top: 11,
+        ),
+        child: body,
+      ),
+    ],
+  );
+
   /// Two answers share the line of a phone, so that a thumb finds both.
   @override
   Widget answers(BuildContext context, List<(String, VoidCallback)> answers) {
