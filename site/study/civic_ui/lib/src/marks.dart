@@ -730,7 +730,7 @@ class _Page extends StatelessWidget {
             if (!scroll) ...[
               if (head != null) held(head),
               if (below != null) held(below),
-              Expanded(child: bleeds ? body : _middle(body, margin)),
+              Expanded(child: _middle(body, margin)),
             ] else
               Expanded(
                 child: SingleChildScrollView(
