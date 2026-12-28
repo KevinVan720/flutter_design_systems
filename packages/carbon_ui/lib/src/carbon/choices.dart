@@ -1589,6 +1589,13 @@ class CarbonChip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('label', carbonTextOf(label)))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'));
   }

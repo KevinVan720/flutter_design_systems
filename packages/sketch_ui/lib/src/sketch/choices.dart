@@ -1344,6 +1344,13 @@ class SketchChip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('label', sketchStringOf(label)))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'));
   }
