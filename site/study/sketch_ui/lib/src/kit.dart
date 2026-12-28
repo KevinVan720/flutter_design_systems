@@ -892,10 +892,14 @@ class _SketchKit extends StudioKit {
   /// The switch, the search and the filters stand in one row, as high as a button.
   @override
   Widget controls(BuildContext context, Widget child) {
-    final t = context.sketchTheme, high = t.metrics.buttonHeight;
+    final t = context.sketchTheme;
     return SketchTheme(
       data: t.copyWith(
-        metrics: t.metrics.copyWith(fieldHeight: high, segmentedHeight: high),
+        metrics: t.metrics.copyWith(
+          fieldHeight: t.metrics.buttonHeight,
+          // Of the three the switch alone keeps its height at every density.
+          segmentedHeight: t.controlHeight,
+        ),
       ),
       child: child,
     );

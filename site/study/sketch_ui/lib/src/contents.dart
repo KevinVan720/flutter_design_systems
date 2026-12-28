@@ -5,6 +5,9 @@ part of '../stint_sketch.dart';
 class _Contents extends StatelessWidget {
   const _Contents();
 
+  /// The paper between its lines and the rings of the binding.
+  static const _clear = 8.0;
+
   /// As wide as its longest name needs beside a count, within reason: a page
   /// takes what a window leaves it.
   static double widthOf(BuildContext context) {
@@ -22,8 +25,9 @@ class _Contents extends StatelessWidget {
     final large = MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.4);
     // The margins of the list and of a row, the mark, the gaps and a count.
     return (longest + 12 + 2 * _Line.inset + 26 + 12 + 10 + 26)
-        .clamp(224.0 * large, 300.0 * large)
-        .ceilToDouble();
+            .clamp(224.0 * large, 300.0 * large)
+            .ceilToDouble() +
+        _clear;
   }
 
   @override
@@ -52,6 +56,8 @@ class _Contents extends StatelessWidget {
       width: widthOf(context),
       child: SafeArea(
         right: false,
+        minimum: const EdgeInsetsDirectional.only(end: _clear)
+            .resolve(Directionality.of(context)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -226,7 +232,8 @@ class _SearchLine extends StatelessWidget {
           radii: _cornersOf(context),
         ),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
+          // As high as the search of a page.
+          constraints: BoxConstraints(minHeight: t.controlHeight),
           padding: const EdgeInsets.symmetric(horizontal: _Line.inset),
           child: Row(
             spacing: SketchSpacing.small,
