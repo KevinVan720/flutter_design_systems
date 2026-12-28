@@ -10,7 +10,8 @@
     "clay/compare-answers": { "previewHeight": 330, "phonePreviewHeight": 360 },
     "comic/compare-answers": { "previewHeight": 375, "phonePreviewHeight": 400 },
     "sketch/compare-answers": { "previewHeight": 320 },
-    "terminal/compare-answers": { "previewHeight": 360, "phonePreviewHeight": 390 }
+    "terminal/compare-answers": { "previewHeight": 360, "phonePreviewHeight": 400 },
+    "terminal/read-conversation": { "phonePreviewHeight": 530 }
   },
   "examples": {
     "read-conversation": "Read a conversation",

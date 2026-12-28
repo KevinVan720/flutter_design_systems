@@ -7,10 +7,9 @@
     "split-storage": "Show what uses the storage"
   },
   "examplePreviewHeights": {
-    "split-storage": { "phonePreviewHeight": 290 },
-    "appliance/split-storage": { "phonePreviewHeight": 325 },
+    "split-storage": { "phonePreviewHeight": 320 },
+    "appliance/split-storage": { "phonePreviewHeight": 330 },
     "comic/split-storage": { "previewHeight": 305, "phonePreviewHeight": 305 },
-    "keycap/split-storage": { "phonePreviewHeight": 305 },
     "nothing/split-storage": { "phonePreviewHeight": 325 }
   }
 }

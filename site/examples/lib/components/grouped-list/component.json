@@ -8,6 +8,9 @@
     },
     "liquid_glass": {
       "phonePreviewHeight": 270
+    },
+    "neumorphism": {
+      "phonePreviewHeight": 260
     }
   },
   "examples": {
