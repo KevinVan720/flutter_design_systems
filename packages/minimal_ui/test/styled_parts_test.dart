@@ -589,15 +589,14 @@ void main() {
 
   group('under a hovering pointer', () {
     // What presses takes shadcn/ui's tint (the accent fill under a bare or
-    // bordered part, a filled one at 90%); a checkbox, a field and what only
-    // shows stay as they are.
+    // bordered part, a filled one at 90%); a segmented button, a checkbox, a
+    // field and what only shows stay as they are.
     const tinted = {
       'primary button',
       'secondary button',
       'danger button',
       'icon button',
       'chip',
-      'segmented button',
       'ghost button',
       'ghost icon button',
       'tappable card',
