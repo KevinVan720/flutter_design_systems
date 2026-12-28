@@ -1427,7 +1427,8 @@ class _RenderSheetLayout extends RenderShiftedBox {
     data.offset = Offset(
       0,
       _isDialog
-          ? (room - height) / 2 + _dialogRise * (1 - shown)
+          // On whole pixels, so that its words and lines stay sharp.
+          ? ((room - height) / 2).roundToDouble() + _dialogRise * (1 - shown)
           : room - height * shown,
     );
   }
