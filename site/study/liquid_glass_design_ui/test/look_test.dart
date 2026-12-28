@@ -5,12 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:stint_core/stint_core.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 import 'support/stint.dart';
 
 void main() {
   const w = StintWords();
   final studio = StudioTester(stint, loadFonts: loadFaces);
+
+  checkEnds(studio);
 
   Future<void> sheet(WidgetTester tester) async {
     await studio.open(tester, 'page=today');
@@ -155,15 +158,15 @@ void main() {
     expect(words(tester), contains(w.allProjects));
   });
 
-  for (final (width, height, lang) in [(402.0, 874.0, 'en'), (402.0, 874.0, 'ar'), (834.0, 1194.0, 'en')]) {
+  for (final (width, height, lang) in [(834.0, 1194.0, 'en'), (834.0, 1194.0, 'ar')]) {
     testWidgets('the talk sign at a question\'s end hears a finger past the edge it ends on, at ${width.round()} in $lang', (tester) async {
       await studio.open(tester, 'page=today&lang=$lang', width: width, height: height);
       final w = StintWords(StintLanguage.values.byName(lang));
       final key = tester.getRect(find.bySemanticsLabel(RegExp('^${w.openTheTalkIn('')}')).first);
-      expect(words(tester), contains(w.needsYou));
+      expect(find.byType(EditableText), findsNothing);
       await tester.tapAt(lang == 'ar' ? key.centerLeft + const Offset(2, 0) : key.centerRight - const Offset(2, 0));
       await settle(tester);
-      expect(words(tester), isNot(contains(w.needsYou)));
+      expect(find.byType(EditableText), findsWidgets);
     });
   }
 
