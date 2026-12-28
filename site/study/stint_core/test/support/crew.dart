@@ -116,10 +116,17 @@ void checkCrew({
         ))
           line.name,
       };
-      expect(lines, isNotEmpty, reason: page);
-      for (final element in names.evaluate()) {
+      // A look with rows of its own for them: every word on the page.
+      final own = lines.isEmpty;
+      final said = own
+          ? find.byWidgetPredicate(
+              (widget) => widget is Text && widget.data != null,
+            )
+          : names;
+      expect(said, findsWidgets, reason: page);
+      for (final element in said.evaluate()) {
         final name = (element.widget as Text).data!;
-        if (!lines.contains(name)) continue;
+        if (!own && !lines.contains(name)) continue;
         final words = tester.renderObject<RenderParagraph>(
           find.descendant(
             of: find.byElementPredicate((e) => e == element),
@@ -232,6 +239,7 @@ void checkCrew({
       final kept = await studio.open(tester, 'page=today', width: width);
       final asks = w.questionOn(CardKind.names);
       expect(words(tester), contains(asks));
+      await ask(tester, asks);
       await press(tester, w.keep);
       expect(words(tester), isNot(contains(asks)));
       expect(words(tester), contains(w.newNamesStay));
@@ -262,8 +270,7 @@ void checkCrew({
       tester,
     ) async {
       await studio.open(tester, 'page=today', width: width, height: 1000);
-      await press(tester, w.startNew);
-      await press(tester, w.aChat);
+      await begin(tester, w, w.newChat, w.aChat);
       await press(tester, w.text(tally.good.first.$2));
       await letWork(tester);
       expect(words(tester), contains(w.thisWeekSoFar));
@@ -281,8 +288,7 @@ void checkCrew({
         height: 1200,
       );
       final before = kept.snapshot.tasks.length;
-      await press(tester, w.startNew);
-      await press(tester, w.aProject);
+      await begin(tester, w, w.newProject, w.aProject);
       if (sleeps) {
         // Without a name it can't be made; with one it says what is missing.
         expect(asleep(tester, w.createProject), isTrue);
@@ -433,12 +439,15 @@ void checkCrew({
       final said = words(tester);
       final order = [
         w.needsYou,
-        w.questionOn(CardKind.print),
-        w.sendNow,
-        w.questionOn(CardKind.names),
-        w.putBack,
-        w.questionOn(CardKind.entries),
-        w.saveBoth,
+        for (final (kind, answer) in [
+          (CardKind.print, w.sendNow),
+          (CardKind.names, w.putBack),
+          (CardKind.entries, w.saveBoth),
+        ]) ...[
+          w.questionOn(kind),
+          // Not those of a question that is still to be opened.
+          if (control(starting(w.questionOn(kind))).evaluate().isEmpty) answer,
+        ],
         w.atWorkNow,
       ].map(said.lastIndexOf).toList();
       expect(order, everyElement(isNonNegative));

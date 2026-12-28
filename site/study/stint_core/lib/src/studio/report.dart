@@ -35,7 +35,7 @@ class WeekReport extends StatelessWidget {
     final measured = c.measuredTasks;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: kit.between(16),
+      spacing: kit.apart(16),
       children: [
         kit.figures(context, [
           total(w.people, [for (final person in team) person.id]),
@@ -94,7 +94,7 @@ class _WhoAndWhat extends StatelessWidget {
           for (final MapEntry(key: who, value: by) in minutesOf.entries)
             kit.row(
               context,
-              leading: kit.face(context, who),
+              leading: kit.face(context, who, size: kit.faceOverMarks),
               title: c.personName(who),
               titleLines: 1,
               facts: [
@@ -102,7 +102,7 @@ class _WhoAndWhat extends StatelessWidget {
                   '${c.projectName(project)} ${w.duration(minutes)}',
               ].join('\n'),
               factLines: 6,
-              trailing: Text(
+              trailing: KitText(
                 w.duration(sum(by.values)),
                 style: _strong(context),
               ),
@@ -153,7 +153,7 @@ class _TookLonger extends StatelessWidget {
             leading: kit.projectMark(context, task.project, small: true),
             title: w.text(task.title),
             facts: w.insteadOf(c.data.tracked[task.id]!, task.estimate),
-            trailing: Text(
+            trailing: KitText(
               '+${w.duration(over(task))}',
               style: _strong(context),
             ),

@@ -133,7 +133,7 @@ Future<T?> _raise<T>(
                   16,
                   16 + MediaQuery.viewInsetsOf(context).bottom,
                 ),
-                child: _InCard(child: Builder(builder: builder)),
+                child: _InCard(side: 16, child: Builder(builder: builder)),
               ),
             ),
           ],

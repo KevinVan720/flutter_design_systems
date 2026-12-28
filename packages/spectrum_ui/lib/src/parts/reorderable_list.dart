@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -111,7 +113,7 @@ class SpectrumReorderableList<T extends Object> extends StatelessWidget {
           ),
           child: Padding(
             padding: part.padding(
-              const EdgeInsetsDirectional.fromSTEB(4, 4, 12, 4),
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             ),
             child: Row(
               children: [
@@ -119,7 +121,8 @@ class SpectrumReorderableList<T extends Object> extends StatelessWidget {
                   (context, states, _) =>
                       _handle(SpectrumPart(context, layers, states)),
                 ),
-                const SizedBox(width: 4),
+                // A finger's handle has room behind its grip already.
+                SizedBox(width: part.isMedium ? 4 : 0),
                 Expanded(
                   child: DefaultTextStyle(
                     style: part.text(part.type.body.s, part.ink(c.body)),
@@ -137,20 +140,28 @@ class SpectrumReorderableList<T extends Object> extends StatelessWidget {
 
   Widget _handle(SpectrumPart part) {
     final c = part.colors;
+    final box = part.px(32), grip = part.look.iconSize ?? part.px(10);
+    final over = math.max(0.0, (box - grip) / 2);
     return SpectrumPressable(
-      child: part.surface(
-        // The row it belongs to is what changes.
-        SpectrumFace(
-          fill: c.gray[100].withValues(alpha: 0),
-          radius: part.corners.control,
-        ),
-        child: SizedBox.square(
-          dimension: part.px(32),
-          child: Center(
-            child: SpectrumMark(
-              SpectrumMarks.dragHandle,
-              width: part.look.iconSize ?? part.px(10),
-              color: part.iconInk(part.isActive ? c.body : c.subdued),
+      alignment: AlignmentDirectional.centerStart,
+      // The grip begins where the row's room ends, on the line of what stands
+      // over the list; the ring round it runs past that.
+      child: Transform.translate(
+        offset: Offset(part.direction == TextDirection.ltr ? -over : over, 0),
+        child: part.surface(
+          // The row it belongs to is what changes.
+          SpectrumFace(
+            fill: c.gray[100].withValues(alpha: 0),
+            radius: part.corners.control,
+          ),
+          child: SizedBox.square(
+            dimension: box,
+            child: Center(
+              child: SpectrumMark(
+                SpectrumMarks.dragHandle,
+                width: grip,
+                color: part.iconInk(part.isActive ? c.body : c.subdued),
+              ),
             ),
           ),
         ),

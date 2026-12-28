@@ -16,8 +16,8 @@ enum RoomView { talk, tasks, files, about }
 /// The rooms of the projects, over the [overview] of them all.
 Widget roomsPlace(StudioHost host, {required Widget Function() overview}) =>
     PlaceThatOpens(
+      key: const ValueKey(Place.projects),
       host: host,
-      navigator: host.roomNavigator,
       opened: () => host.c.openedProject,
       close: () => host.c.openProject(null),
       list: overview,
@@ -83,7 +83,8 @@ class _RoomPageState extends State<RoomPage> {
                 () => this.view = context.host.roomViews[id] = views[i],
               ),
               badges: {
-                if (needs > 0 && view != RoomView.tasks && !context.isPhone)
+                // It stays as its view opens: what stands after it would move.
+                if (needs > 0 && !context.isPhone)
                   1: (needs, w.waitingForYou(needs)),
               },
             ),
@@ -181,7 +182,7 @@ class RoomFacts extends StatelessWidget {
             ),
           ),
           SizedBox(height: kit.down(6)),
-          Text(
+          KitText(
             brief.isEmpty ? w.noBriefYet : brief,
             style: text.quiet.copyWith(color: text.faint),
             maxLines: whole ? null : 6,
@@ -216,7 +217,7 @@ class RoomFacts extends StatelessWidget {
           if (until != null && !plan.delivered)
             Padding(
               padding: EdgeInsets.only(top: kit.down(8)),
-              child: Text(
+              child: KitText(
                 w.budgetUntil(until, short: short),
                 style: text.quiet.copyWith(color: short ? text.bad : null),
               ),
@@ -253,10 +254,10 @@ class _RoomTasks extends StatelessWidget {
         stage == Stage.done ? kit.settled(list) : list;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: kit.between(20),
+      spacing: kit.apart(20),
       children: [
         kit.over(
-          Text(
+          KitText(
             w.openTaskCount(c.openTasksIn(project)),
             style: text.small.copyWith(color: text.faint),
           ),
@@ -412,7 +413,7 @@ class _RoomFilesState extends State<_RoomFiles> {
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: kit.between(20),
+      spacing: kit.apart(20),
       children: [
         for (final folder in {for (final file in files) file.folder})
           kit.list(
@@ -484,7 +485,7 @@ class FileCard extends StatelessWidget {
         else if (file.name == introductionFile)
           kit.well(
             context,
-            Text(
+            KitText(
               introductionText(w.language),
               style: kit.open(text.reading, 1.55),
             ),
@@ -503,7 +504,7 @@ class FileCard extends StatelessWidget {
             if (!bare)
               Semantics(
                 header: true,
-                child: Text(w.text(file.name), style: text.title),
+                child: KitText(w.text(file.name), style: text.title),
               ),
             Facts([
               w.fileFrom(crew.c.personName(file.who)),

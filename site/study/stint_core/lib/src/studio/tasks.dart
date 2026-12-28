@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
+import '../page_turn.dart';
 import 'faces.dart';
 import 'filters.dart';
 import 'kit.dart';
@@ -22,104 +23,135 @@ class TasksPlace extends StatelessWidget {
   final StudioHost host;
 
   @override
-  Widget build(BuildContext context) {
-    final c = host.c, navigator = host.taskNavigator;
-    return NavigatorPopHandler<void>(
-      onPopWithResult: (_) => navigator.currentState?.maybePop(),
-      // The routes keep nodes of their own, as the app's navigator's do. Under
-      // a container that merges, a route's node comes only when a list opens
-      // over it, and on the web the field's input moves into it and loses the
-      // focus the tap just gave it.
-      child: Semantics(
-        explicitChildNodes: true,
-        child: Navigator(
-          key: navigator,
-          onGenerateRoute: (settings) => PageRouteBuilder<void>(
-            settings: settings,
-            transitionDuration: Duration.zero,
-            reverseTransitionDuration: Duration.zero,
-            pageBuilder: (_, _, _) => ListenableBuilder(
-              listenable: host.crew,
-              builder: (context, _) => LayoutBuilder(
-                builder: (context, panes) {
-                  final wide = PaneNotices.sideBySideAt(panes.maxWidth);
-                  final board = c.arrangement == Arrangement.board;
-                  final phone = context.isPhone;
-                  return _Panes(
-                    host: host,
-                    width: panes.maxWidth,
-                    sideBySide: wide && !board && !phone,
-                    list: phone
-                        ? _StagesPage(host)
-                        : board
-                        ? _BoardPage(host, wide: wide)
-                        : _ListPage(host, wide: wide),
-                  );
-                },
-              ),
-            ),
+  Widget build(BuildContext context) => WhatIsOpen(
+    changes: host.crew,
+    opened: () => host.openTask,
+    builder: (context, open) => LayoutBuilder(
+      builder: (context, panes) {
+        final wide = PaneNotices.sideBySideAt(panes.maxWidth);
+        final board = host.c.arrangement == Arrangement.board;
+        final phone = context.isPhone, sideBySide = wide && !board && !phone;
+        final from = host.cameFrom;
+        return OpensOver(
+          place: this,
+          opened: sideBySide ? null : open,
+          elsewhere: sideBySide && open != null,
+          leadsBack: from == null
+              ? null
+              : () =>
+                    host.c.place == Place.projects &&
+                    host.c.openedProject == from,
+          close: host.leaveTask,
+          route: host.kit.route,
+          list: (_) => _Panes(
+            host: host,
+            open: open,
+            width: panes.maxWidth,
+            sideBySide: sideBySide,
+            list: phone
+                ? _StagesPage(host)
+                : board
+                ? _BoardPage(host, wide: wide)
+                : _ListPage(host, wide: wide),
           ),
-        ),
-      ),
-    );
-  }
+          page: (_, id) => StintPane.detail(
+            child: TaskPage(key: ValueKey(id), host: host, id: id),
+          ),
+        );
+      },
+    ),
+  );
 }
 
 /// The tasks and the open one. Side by side, the list has the whole width until
 /// a task is opened, and then makes room for it.
-class _Panes extends StatelessWidget {
+class _Panes extends StatefulWidget {
   const _Panes({
     required this.host,
+    required this.open,
     required this.width,
     required this.sideBySide,
     required this.list,
   });
 
   final StudioHost host;
+
+  /// The ID of the open task, or null.
+  final String? open;
   final double width;
   final bool sideBySide;
   final Widget list;
 
+  @override
+  State<_Panes> createState() => _PanesState();
+}
+
+class _PanesState extends State<_Panes> with SingleTickerProviderStateMixin {
   static const _listWidth = 478.0;
+
+  /// Whether a task stands beside the list, and how much of its room is made.
+  late bool _beside = _isBeside;
+  late final _room = AnimationController(
+    vsync: this,
+    value: _beside ? 1 : 0,
+    duration: const Duration(milliseconds: 280),
+  );
+
+  bool get _isBeside => widget.sideBySide && widget.open != null;
+
+  @override
+  void didUpdateWidget(_Panes old) {
+    super.didUpdateWidget(old);
+    if (_beside == _isBeside) return;
+    _beside = _isBeside;
+    final room = _beside ? 1.0 : 0.0;
+    // The list makes room as a task opens or closes beside it. The board that
+    // takes its place, or a window that grew, finds the page as it is.
+    if (old.sideBySide != widget.sideBySide ||
+        MediaQuery.disableAnimationsOf(context)) {
+      _room.value = room;
+    } else {
+      _room.animateTo(room, curve: Curves.easeOutCubic);
+    }
+  }
+
+  @override
+  void dispose() {
+    _room.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final open = host.openTask;
+    final host = widget.host, width = widget.width;
+    final sideBySide = widget.sideBySide;
     // What a window wider than the pages leaves beside them.
     final beside = WideWindow.beside(context);
-    final list = this.list;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(end: sideBySide && open == null ? 0 : 1),
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
-      builder: (context, room, _) => RawListDetail<String>(
-        selectedItem: open,
+    return AnimatedBuilder(
+      animation: _room,
+      builder: (context, _) => RawListDetail<String>(
+        selectedItem: sideBySide ? widget.open : null,
         onSelectedItemChanged: (id) {
           if (id == null) host.leaveTask();
         },
-        listWidth: lerpDouble(width, _listWidth, room)!,
+        listWidth: lerpDouble(width, _listWidth, _room.value)!,
         sideBySide: sideBySide,
         listBuilder: (_) => StintPane.list(
-          side: sideBySide ? beside * (1 - room) : null,
-          child: list,
+          side: sideBySide ? beside * (1 - _room.value) : null,
+          child: widget.list,
         ),
         detailRouteBuilder: host.kit.route,
         detailBuilder: (_, id) {
-          final page = TaskPage(key: ValueKey(id), host: host, id: id);
           return StintPane.detail(
             // It stands where it stays, and the list uncovers it.
-            child: sideBySide
-                ? ClipRect(
-                    child: OverflowBox(
-                      alignment: AlignmentDirectional.topEnd,
-                      minWidth: width - _listWidth,
-                      maxWidth: width - _listWidth,
-                      child: page,
-                    ),
-                  )
-                : page,
+            child: ClipRect(
+              child: OverflowBox(
+                alignment: AlignmentDirectional.topEnd,
+                minWidth: width - _listWidth,
+                maxWidth: width - _listWidth,
+                child: TaskPage(key: ValueKey(id), host: host, id: id),
+              ),
+            ),
           );
         },
         emptyDetailBuilder: (_) => const SizedBox.shrink(),
@@ -281,7 +313,7 @@ class _StagesPage extends StatelessWidget {
         host,
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: kit.between(12),
+          spacing: kit.apart(12),
           children: [
             _Controls(host, wide: false, board: true),
             if (c.selecting) _Picked(host, c.selected),
@@ -314,7 +346,7 @@ class _BoardPage extends StatelessWidget {
         host,
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: kit.between(16),
+          spacing: kit.apart(16),
           children: [
             _Controls(host, wide: wide, board: true),
             Expanded(
@@ -322,7 +354,7 @@ class _BoardPage extends StatelessWidget {
                 padding: EdgeInsets.only(
                   bottom: math.max(
                     MediaQuery.paddingOf(context).bottom,
-                    kit.down(wide ? 24 : 8),
+                    kit.apart(wide ? 24 : 8),
                   ),
                 ),
                 child: kit.board(
@@ -390,7 +422,7 @@ class _ListPage extends StatelessWidget {
         host,
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: kit.between(16),
+          spacing: kit.apart(16),
           children: [
             _Controls(host, wide: wide, board: false),
             if (c.selecting) _Picked(host, c.selected),
@@ -532,7 +564,7 @@ class _Picked extends StatelessWidget {
         children: [
           Semantics(
             liveRegion: true,
-            child: Text(
+            child: KitText(
               w.selected(ids.length),
               style: kit.text(context).heading,
             ),
@@ -692,7 +724,7 @@ class TaskCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(w.text(task.title), style: text.row),
+        KitText(w.text(task.title), style: text.row),
         SizedBox(height: kit.down(2)),
         Facts([c.projectName(task.project)]),
         if (crew.doingOf(task.id) case final doing?)
@@ -708,7 +740,7 @@ class TaskCard extends StatelessWidget {
                   size: 16,
                 ),
                 Expanded(
-                  child: Text(
+                  child: KitText(
                     doing,
                     style: text.quiet.copyWith(color: text.faint),
                   ),
@@ -720,14 +752,16 @@ class TaskCard extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
+              child: KitText(
                 task.due == studyToday && !task.done
                     ? w.today
                     : w.shortDate(task.due),
                 style: text.small.copyWith(color: late ? text.bad : null),
               ),
             ),
-            still ? kit.face(context, task.assignee, size: 28) : GiveTo(task),
+            still
+                ? kit.face(context, task.assignee, size: 28)
+                : kit.toEdge(context, kit.faceInset, GiveTo(task)),
           ],
         ),
       ],

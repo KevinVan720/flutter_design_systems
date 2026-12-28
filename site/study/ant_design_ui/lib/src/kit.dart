@@ -55,10 +55,6 @@ class _AntKit extends StudioKit {
   @override
   double get fieldsWidth => 376;
 
-  /// A form begins where the page's name does.
-  @override
-  bool get columnsAtStart => true;
-
   @override
   double get columnGap => 16;
 
@@ -123,7 +119,11 @@ class _AntKit extends StudioKit {
   @override
   Widget state(RawWorkState state, {double? size, String? label}) {
     final sign = switch (state) {
-      RawWorkState.working => const AntSpin(size: AntSize.small),
+      // As large as the other marks, which stand over and under it.
+      RawWorkState.working => SizedBox.square(
+        dimension: size ?? 14,
+        child: const FittedBox(child: AntSpin(size: AntSize.small)),
+      ),
       RawWorkState.needsYou => AntIcon(
         AntIcons.questionCircleOutlined,
         size: size ?? 14,
@@ -168,6 +168,8 @@ class _AntKit extends StudioKit {
     bar: _barOf(context, title: title, back: back, acts: acts),
     head: _Head(title: title, back: back, acts: acts),
     scroll: scroll,
+    // A new chat is as wide as what one writes in it, its name too.
+    measure: body is _TalkFrame ? talkWidth : 1200,
     footer: footer,
     body: body,
   );
@@ -206,12 +208,17 @@ class _AntKit extends StudioKit {
     required Widget Function(Widget body, Widget side) together,
     required Widget body,
     required Widget? side,
-  }) => switch (page(body)) {
-    PageEdges(child: final _TalkPage talk) => PageEdges(
-      child: talk.beside(side),
-    ),
-    final alone when side == null => alone,
-    _ => page(together(body, side)),
+  }) {
+    final alone = page(body);
+    if (_isTalk(alone)) return _Beside(side: side, child: alone);
+    return side == null ? alone : page(together(body, side));
+  }
+
+  static bool _isTalk(Widget? page) => switch (page) {
+    _TalkPage() => true,
+    PageEdges(:final child) => _isTalk(child),
+    TalkRoom(:final child) => _isTalk(child),
+    _ => false,
   };
 
   @override
@@ -617,8 +624,8 @@ class _AntKit extends StudioKit {
         _ => AntButtonType.standard,
       },
       danger: act == StudioAct.danger,
-      // A computer's button is small already.
-      size: small && (phone || act == StudioAct.quiet)
+      // On a phone only a button as wide as its page is a large one.
+      size: (phone ? !wide : small && act == StudioAct.quiet)
           ? AntSize.small
           : AntSize.middle,
       // Only a phone's button is as wide as its page.
@@ -626,6 +633,14 @@ class _AntKit extends StudioKit {
       // The words say it.
       icon: sign == null ? null : ExcludeSemantics(child: sign),
       onPressed: onPressed,
+      // Quiet words stand in a line of others and have their size.
+      style: act == StudioAct.quiet && small
+          ? AntStyle(
+              textStyle: WidgetStatePropertyAll(
+                TextStyle(fontSize: text(context).body.fontSize),
+              ),
+            )
+          : null,
       child: Text(label),
     );
     return wide && !phone
@@ -670,6 +685,51 @@ class _AntKit extends StudioKit {
       _ => button,
     };
   }
+
+  @override
+  Widget rowMenu(
+    BuildContext context,
+    String label, {
+    required Future<void> Function(BuildContext anchor) open,
+  }) =>
+      StintEdgeSign(sign: 3, child: super.rowMenu(context, label, open: open));
+
+  @override
+  Widget factsHead(
+    BuildContext context,
+    String title, {
+    Widget? act,
+    bool next = false,
+  }) => super.factsHead(
+    context,
+    title,
+    act: act == null ? null : StintEdgeSign(sign: 13, child: act),
+    next: next,
+  );
+
+  @override
+  Widget asks(
+    BuildContext context, {
+    required String who,
+    required String question,
+    required List<String> facts,
+    required Widget open,
+    required Widget body,
+  }) => super.asks(
+    context,
+    who: who,
+    question: question,
+    facts: facts,
+    open: StintEdgeSign(sign: 13, child: open),
+    body: body,
+  );
+
+  /// A question begins on the line of the lists under it, as Ant Design's rows
+  /// do after their mark.
+  @override
+  double afterMark(BuildContext context) => context.isPhone ? 12 : 16;
+  @override
+  double underMark(BuildContext context) => 36 + afterMark(context);
 
   @override
   Widget ways(
@@ -718,6 +778,8 @@ class _AntKit extends StudioKit {
       semanticLabel: label,
       excludeSemantics: true,
       builder: (context, states, _) => RawTapTargetPadding(
+        // At a row's end it ends where the row does.
+        alignment: AlignmentDirectional.centerEnd,
         child: AntSurface(
           face: AntFace(
             radius: context.look.corners.base,
@@ -736,22 +798,41 @@ class _AntKit extends StudioKit {
     required T value,
     required List<(T, String)> options,
     required ValueChanged<T> onChanged,
-  }) => IntrinsicWidth(
-    child: AntSelect<int>(
+  }) {
+    final select = AntSelect<int>(
       semanticLabel: label,
       variant: context.isPhone ? AntFieldVariant.borderless : null,
       popupMatchesWidth: false,
+      // As large as the name of what it sets.
+      style: AntStyle(
+        textStyle: WidgetStatePropertyAll(
+          TextStyle(fontSize: text(context).row.fontSize),
+        ),
+      ),
       value: options.indexWhere((option) => option.$1 == value),
       options: [
         for (final (i, (_, name)) in options.indexed)
           AntSelectOption(value: i, label: name),
       ],
       onChanged: (i) => onChanged(options[i].$1),
-    ),
-  );
+    );
+    return IntrinsicWidth(
+      child: context.isPhone
+          // Without a line round it, its arrow ends where the row does.
+          ? StintRow(
+              reach: const EdgeInsetsDirectional.only(end: 16),
+              row: select,
+            )
+          : select,
+    );
+  }
 
   /// A small thing to press shows that it is one before it is on, too.
+  /// Its words have the size of those before it.
   AntStyle _outlined(BuildContext context) => AntStyle(
+    textStyle: WidgetStatePropertyAll(
+      TextStyle(fontSize: text(context).body.fontSize),
+    ),
     sideColor: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.selected)
           ? context.colors.primary.base
@@ -1179,7 +1260,7 @@ class _AntKit extends StudioKit {
 
   @override
   EdgeInsets talkPadding(BuildContext context, {required bool beside}) =>
-      EdgeInsets.symmetric(horizontal: context.isPhone ? 12 : 16, vertical: 16);
+      EdgeInsets.symmetric(horizontal: context.isPhone ? 12 : 24, vertical: 16);
 
   @override
   Widget formOverField(
@@ -1243,7 +1324,16 @@ class _AntKit extends StudioKit {
             },
       actions: [
         if (onVoice != null)
-          _Tool(AntIcons.audioOutlined, label: w.speak, onPressed: onVoice),
+          // It begins where the words over it do.
+          StintEdgeSign(
+            sign: 10,
+            atStart: true,
+            child: _Tool(
+              AntIcons.audioOutlined,
+              label: w.speak,
+              onPressed: onVoice,
+            ),
+          ),
       ],
       onSubmitted: onSend,
     );
@@ -1693,11 +1783,13 @@ class _AntKit extends StudioKit {
       );
       return chosen;
     }
+    final atEnd = standsAtEnd(anchor);
     await openAt(
       anchor,
       label: label,
       menu: (context, builder) => AntDropdown(
         semanticLabel: label,
+        alignEnd: atEnd,
         items: [
           for (final choice in choices)
             AntDropdownItem(

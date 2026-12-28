@@ -48,4 +48,59 @@ void main() {
       }
     });
   }
+
+  for (final direction in TextDirection.values) {
+    testWidgets('a message stands in the middle of the page beside the side, '
+        '${direction.name}', (tester) async {
+      tester.view
+        ..physicalSize = const Size(1200, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      late BuildContext page;
+      Future<void> pump({required bool collapsed}) async {
+        await tester.pumpWidget(
+          AntApp(
+            debugShowCheckedModeBanner: false,
+            theme: AntThemeData.light(),
+            builder: (context, child) =>
+                Directionality(textDirection: direction, child: child!),
+            home: AntLayout(
+              sider: AntSider(collapsed: collapsed, child: const SizedBox()),
+              child: Builder(
+                builder: (context) {
+                  page = context;
+                  return const Center(child: Text('The page'));
+                },
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await pump(collapsed: false);
+      showAntMessage(
+        page,
+        const SizedBox(width: 60, child: Text('Moved')),
+        semanticLabel: 'Moved',
+        persist: true,
+      );
+      await tester.pumpAndSettle();
+      double off() {
+        final box = tester.getRect(
+          find
+              .ancestor(
+                of: find.text('Moved'),
+                matching: find.byType(AntSurface),
+              )
+              .first,
+        );
+        return box.center.dx - tester.getCenter(find.text('The page')).dx;
+      }
+
+      expect(off(), moreOrLessEquals(0, epsilon: 0.5));
+      await pump(collapsed: true);
+      expect(off(), moreOrLessEquals(0, epsilon: 0.5));
+    });
+  }
 }

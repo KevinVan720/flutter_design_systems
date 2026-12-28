@@ -9,10 +9,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
 import 'dates.dart';
+import 'columns.dart';
 import 'field_edges.dart';
 import 'rows.dart';
 import 'screen.dart';
 import 'sizes.dart';
+import 'switches.dart';
+import 'turns.dart';
 
 /// Walks the pages by themselves: the timer and the plan, the timesheet and
 /// the report, a task with its files and comments, the filters, a project's
@@ -26,20 +29,65 @@ void checkPages({
   /// without ([StudioKit.until]).
   bool sleeps = false,
 
+  /// Whether a chat stays open beside the page one goes to on a computer, as a
+  /// window on a desk does.
+  bool talkStays = false,
+
   /// The widths at which a talk's field stands further in than the talk, by
   /// how much, and why ([checkFieldEdges]).
   Map<int, (double by, String why)> fieldInset = const {},
 
+  /// The same under a task; as [fieldInset] when null.
+  Map<int, (double by, String why)>? taskFieldInset,
+
+  /// Whether the look's keys are shaded without an edge, as clay is: they are
+  /// measured by their place, not in the picture.
+  bool soft = false,
+
+  /// How far a light round that field shines past its edges, and why
+  /// ([checkFieldEdges]).
+  (double by, String why) fieldGlow = const (0, ''),
+
   /// What a look sizes or places otherwise on purpose, and why ([checkSizes]).
   Map<String, String> sizesUnless = const {},
+
+  /// The app as its sizes and edges are measured, where that is not [app]: a look
+  /// whose ground has a grain draws it smooth, for edges are found in the picture.
+  Widget Function(StintLaunch launch, StintRepository repository)? measured,
+
+  /// The key that folds the side list of a window, and what a look's columns do
+  /// otherwise on purpose, and why ([checkColumns]).
+  Pattern? fold,
+  Map<String, String> columnsUnless = const {},
+
+  /// What moves over a switch on purpose in a look, and why ([checkSwitches]).
+  Map<String, String> switchesUnless = const {},
+
+  /// What a look shows between two pages on purpose, and why ([checkTurns]).
+  Map<String, String> turnsUnless = const {},
+
+  /// A look's own table of sizes at a width ([checkSizes]).
+  Map<String, (double size, Set<int> weights)> Function(double width)? roles,
 }) {
   const w = StintWords();
   final studio = StudioTester(app, loadFonts: loadFonts);
   const phone = 402.0, desktop = 1440.0;
   checkDateOrder(app: app);
   checkRows(app: app, menus: false, loadFonts: loadFonts);
-  checkFieldEdges(studio, inset: fieldInset);
-  checkSizes(studio, unless: sizesUnless);
+  final plain = measured == null
+      ? studio
+      : StudioTester(measured, loadFonts: loadFonts);
+  checkFieldEdges(
+    plain,
+    soft: soft,
+    inset: fieldInset,
+    taskInset: taskFieldInset,
+    glow: fieldGlow,
+  );
+  checkSizes(plain, soft: soft, unless: sizesUnless, roles: roles);
+  checkColumns(studio, unless: columnsUnless, fold: fold);
+  checkSwitches(studio, unless: switchesUnless);
+  checkTurns(studio, unless: turnsUnless);
 
   // What the studio holds now, as the app reads it.
   T read<T>(StintRepository kept, T Function(StintController c) of) {
@@ -164,7 +212,8 @@ void checkPages({
         row(first).centerRight - const Offset(14, 0),
       );
       await tester.pump(kLongPressTimeout);
-      final step = row(third).center.dy - row(second).center.dy;
+      // A little past the middle of the next.
+      final step = row(third).center.dy - row(second).center.dy + 4;
       for (var i = 0; i < 8; i++) {
         await drag.moveBy(Offset(0, step / 8));
         await tester.pump(const Duration(milliseconds: 16));
@@ -212,7 +261,11 @@ void checkPages({
       tester,
     ) async {
       await studio.open(tester, 'page=settings', width: width, height: 1800);
-      final target = find.semantics.byAction(SemanticsAction.decrease);
+      final target = find.semantics.byPredicate(
+        (node) =>
+            !node.isMergedIntoParent &&
+            node.getSemanticsData().hasAction(SemanticsAction.decrease),
+      );
       expect(
         target.evaluate().single.getSemanticsData().value,
         w.duration(20 * 60),
@@ -260,14 +313,30 @@ void checkPages({
           matches(RegExp('${w.people}\\D{0,4}${w.duration(total)}')),
         );
         for (final (name, sum, projects) in lines) {
-          final from = said.lastIndexOf(RegExp('^$name\$', multiLine: true));
-          expect(from, isNot(-1), reason: '$name in\n$said');
-          final line = said.substring(from).split('\n').skip(1);
+          // A look says a line cell by cell, or all of it at once.
+          // It may say the name elsewhere on the page, too.
+          final after = [
+            for (final match in RegExp(
+              '(^|: )$name(\$|,)',
+              multiLine: true,
+            ).allMatches(said))
+              said
+                  .substring(match.start)
+                  .split('\n')
+                  .take(projects.length + 3)
+                  .join('\n'),
+          ];
           // Every project of theirs, and then all of it.
-          final own = line.take(projects.length + 2).join('\n');
-          for (final minutes in [...projects, sum]) {
-            expect(own, contains(w.duration(minutes)), reason: name);
-          }
+          expect(
+            after,
+            contains(
+              allOf([
+                for (final minutes in [...projects, sum])
+                  contains(w.duration(minutes)),
+              ]),
+            ),
+            reason: '$name in\n$said',
+          );
         }
       }
 
@@ -348,7 +417,9 @@ void checkPages({
         await tester.enterText(field, said);
         await tester.pump();
         await goTo(w.today);
-        expect(begun(said), findsNothing, reason: page);
+        if (!talkStays || width == phone || !page.startsWith('page=chat')) {
+          expect(begun(said), findsNothing, reason: page);
+        }
         await goTo(name);
         if (width == phone && begun(said).evaluate().isEmpty) {
           await press(tester, starting(w.comments));
@@ -593,8 +664,9 @@ void checkPages({
   testWidgets('a phone unfolds the latest day, a wide window every day', (
     tester,
   ) async {
-    const latest = 'Check the evening lighting',
-        first = 'Edit the walking route';
+    const latest = 'Check the evening lighting';
+    // Not the task under the timer, which a look may show on every page.
+    const first = 'Edit the walking route';
     await studio.open(tester, 'page=time', height: 2400);
     expect(words(tester), contains(latest));
     expect(words(tester), isNot(contains(first)));

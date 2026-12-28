@@ -242,6 +242,65 @@ List<int> wholeParts(List<int> minutes) {
   return [for (final part in whole) part * 60];
 }
 
+/// Words on a shared page, a [Text] as the look sets it ([StudioKit.set]).
+class KitText extends StatelessWidget {
+  /// [data] in the style around it, or in [style].
+  const KitText(
+    String this.data, {
+    super.key,
+    this.style,
+    this.textAlign,
+    this.softWrap,
+    this.overflow,
+    this.maxLines,
+    this.semanticsLabel,
+  }) : span = null;
+
+  /// Words in several styles.
+  const KitText.rich(
+    InlineSpan this.span, {
+    super.key,
+    this.style,
+    this.textAlign,
+    this.softWrap,
+    this.overflow,
+    this.maxLines,
+    this.semanticsLabel,
+  }) : data = null;
+
+  final String? data;
+  final InlineSpan? span;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+  final bool? softWrap;
+  final TextOverflow? overflow;
+  final int? maxLines;
+  final String? semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) => context.kit.set(
+    span == null
+        ? Text(
+            data!,
+            style: style,
+            textAlign: textAlign,
+            softWrap: softWrap,
+            overflow: overflow,
+            maxLines: maxLines,
+            semanticsLabel: semanticsLabel,
+          )
+        : Text.rich(
+            span!,
+            style: style,
+            textAlign: textAlign,
+            softWrap: softWrap,
+            overflow: overflow,
+            maxLines: maxLines,
+            semanticsLabel: semanticsLabel,
+          ),
+  );
+}
+
 /// What Stint's pages ask of a look, in the words of the app: a page, a card, a
 /// row, a section, a question's buttons. The pages say what stands where; a look
 /// says how it looks.
@@ -250,6 +309,9 @@ List<int> wholeParts(List<int> minutes) {
 /// better idea for, it draws itself: a whole message, a card, a task.
 abstract class StudioKit {
   const StudioKit();
+
+  /// Every text the shared pages write, for a look that sets its letters itself.
+  Widget set(Text text) => text;
 
   // Room. A look on a grid rounds what a page asks for.
 
@@ -260,6 +322,10 @@ abstract class StudioKit {
   /// a row and the line under it. A look whose edges keep room themselves gives
   /// none.
   double between(double gap) => down(gap);
+
+  /// The room between two parts of a page, each in a card or a list of its own,
+  /// and under a board. A look whose parts share an edge gives none.
+  double apart(double gap) => between(gap);
 
   /// The room between two things side by side.
   double along(double gap) => gap;
@@ -316,6 +382,11 @@ abstract class StudioKit {
       ],
     ),
   );
+
+  /// How large a face is in a list that stands over one with small
+  /// [projectMark]s, as in the report. A look that gives both one width has the
+  /// words of the two lists on one line.
+  double get faceOverMarks => 36;
 
   /// A project's sign in its colour.
   Widget projectMark(
@@ -413,7 +484,7 @@ abstract class StudioKit {
     Widget? act,
     bool next = false,
   }) {
-    final name = Text(title, style: text(context).name);
+    final name = KitText(title, style: text(context).name);
     return next
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -427,7 +498,7 @@ abstract class StudioKit {
         : Row(
             children: [
               Expanded(child: Semantics(header: true, child: name)),
-              ?act,
+              if (act != null) _ending(context, act),
             ],
           );
   }
@@ -565,6 +636,50 @@ abstract class StudioKit {
     ],
   );
 
+  /// How far before the end of a small [signButton] its drawing ends. At the end
+  /// of a line the button reaches over the edge by as much, so that the sign
+  /// itself ends there with everything else.
+  double get signInset => 0;
+
+  Widget _ending(BuildContext context, Widget button) =>
+      toEdge(context, signInset, button);
+
+  /// How far the slot of a face that is pressed runs past the face ([press]). At
+  /// the foot of a board's card the face itself ends where the words do.
+  double get faceInset => 0;
+
+  /// [child] moved to the end by what it keeps free there round what is drawn.
+  Widget toEdge(BuildContext context, double by, Widget child) => by == 0
+      ? child
+      : Transform.translate(
+          offset: Offset(
+            Directionality.of(context) == TextDirection.rtl ? -by : by,
+            0,
+          ),
+          child: child,
+        );
+
+  /// Where what stands under a question begins: after the mark of who asks it
+  /// and the room behind that, as the question does.
+  double underMark(BuildContext context) => along(36 + markGap);
+
+  /// The room between a mark and its words in a question: as much as the look's
+  /// own rows have, so that the words of a page stand on one line.
+  double get markGap => 12;
+
+  /// Whether what stands under a question begins at the edge, under the mark of
+  /// who asks it, and not under the question. On a phone there is no room to
+  /// set it in.
+  bool bodyAtEdge(BuildContext context) => context.isPhone;
+
+  /// Whether a plant, its old name and its new one stand beside each other, and
+  /// not the names under the plant.
+  bool namesInColumns(BuildContext context) =>
+      MediaQuery.sizeOf(context).width >= 900;
+
+  /// [markGap] by the width of the window, for a look whose own rows change.
+  double afterMark(BuildContext context) => along(markGap);
+
   /// What stands in a question that waits: [who] asks it, the [question] itself,
   /// its [facts], the way [open] to its talk, and under them its [body] with the
   /// answers. For a look whose teammates speak in their own way.
@@ -580,7 +695,7 @@ abstract class StudioKit {
     children: [
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: along(12),
+        spacing: afterMark(context),
         children: [
           face(context, who),
           Expanded(
@@ -588,17 +703,17 @@ abstract class StudioKit {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: down(1),
               children: [
-                Text(question, style: text(context).name),
+                KitText(question, style: text(context).name),
                 Facts(facts),
               ],
             ),
           ),
-          open,
+          _ending(context, open),
         ],
       ),
       Padding(
         padding: EdgeInsetsDirectional.only(
-          start: context.isPhone ? 0 : along(48),
+          start: bodyAtEdge(context) ? 0 : underMark(context),
           top: down(14),
         ),
         child: body,
@@ -624,9 +739,16 @@ abstract class StudioKit {
     onPressed: onPressed,
   );
 
-  /// Whether a column narrower than its page stands at the page's start rather
-  /// than in its middle.
-  bool get columnsAtStart => false;
+  /// The account in Settings: whose it is by its [name] and its [facts], with the
+  /// way to [signOut]. [card] is all of it for a look that sets it on a card of its
+  /// own; one whose lists are cards may make a row of it instead.
+  Widget account(
+    BuildContext context, {
+    required String name,
+    required List<String> facts,
+    required Widget signOut,
+    required Widget card,
+  }) => card;
 
   /// Whether two lists stand beside each other, each on half of the page.
   bool halves(BuildContext context) =>
@@ -894,7 +1016,8 @@ abstract class StudioKit {
     required ValueChanged<String> onChanged,
   });
 
-  /// A button that opens a panel under itself.
+  /// A button at the end of a page, and the panel it opens under itself, which ends
+  /// where the button does.
   Widget panel(
     BuildContext context, {
     required String label,
@@ -907,6 +1030,12 @@ abstract class StudioKit {
 
   /// How wide a talk's column is.
   double get talkWidth => 800;
+
+  /// Whether the bar of a chat runs over the whole page. A chat with nothing
+  /// beside its talk is one column, as wide as the talk, from the name of the chat
+  /// to the field. A page whose bar runs on keeps its room, and holds the bar's
+  /// words and the talk to [PageColumn.widthOf] itself.
+  bool get talkBarRunsOn => false;
 
   /// The [talk] over its [field]. [beside] something it stops short at its end.
   Widget talkFrame(
@@ -966,6 +1095,11 @@ abstract class StudioKit {
     required VoidCallback onPlay,
     required ValueChanged<Duration> onSeek,
   });
+
+  /// What was written about a task, where it stands alone on its page under the
+  /// page's views and is no part of a section. A look whose pages keep no margin
+  /// gives it one.
+  Widget threadAlone(BuildContext context, Widget thread) => thread;
 
   /// A message in its bubble: the reader's own in a talk, and a comment.
   Widget bubble(

@@ -8,6 +8,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'dates.dart';
+import 'ready.dart';
 import 'rows.dart';
 
 /// Something an edition's library has no part for.
@@ -97,7 +98,7 @@ void checkParts({
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = Size(width, height);
     addTearDown(tester.view.reset);
-    if (loadFonts != null) await tester.runAsync(loadFonts);
+    await makeReady(tester, loadFonts);
     final launch = StintLaunch.fromUri(
       Uri.parse('https://stint.example/?$query'),
     );

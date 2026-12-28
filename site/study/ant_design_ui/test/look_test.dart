@@ -2,11 +2,12 @@ import 'package:ant_design_ui/ant_design_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_ant_design/design/theme.dart';
-import 'package:stint_ant_design/fonts.dart';
 import 'package:stint_ant_design/stint_ant_design.dart';
 import 'package:stint_core/stint_core.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
+import 'fonts.dart';
 
 // What is Ant Design's own on the pages: a dark list of places beside cards on
 // grey, antd-mobile's parts on a phone, and the compact sizes.
@@ -15,8 +16,10 @@ void main() {
   final studio = StudioTester(
     (launch, repository) =>
         StintAntDesign(launch: launch, repository: repository),
-    loadFonts: loadAntDesignSiteFonts,
+    loadFonts: loadTestFonts,
   );
+
+  checkEnds(studio);
 
   testWidgets('the places stand beside the page, and are drawn in', (
     tester,

@@ -1,12 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui' show Tristate;
+import 'dart:ui' show SemanticsRole, Tristate;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:ui_core/ui_core.dart' show RawBoard;
 
 import 'screen.dart';
 
@@ -20,6 +21,9 @@ class DrawnWords {
     this.box,
     this.part, {
     required this.floats,
+    required this.layer,
+    required this.pane,
+    required this.card,
   });
 
   final String words;
@@ -34,6 +38,15 @@ class DrawnWords {
 
   /// Whether they are on something that floats over what scrolls.
   final bool floats;
+
+  /// What they are drawn on: the page, or what is open over it.
+  final Element? layer;
+
+  /// The pane of the page they are in; null in the side list and the bars.
+  final Element? pane;
+
+  /// The question, the message or the task they are a part of.
+  final Element? card;
 }
 
 /// What is pressed or written in, and is no row of a list.
@@ -45,6 +58,8 @@ class DrawnKey {
     this.face,
     this.words, {
     required this.choice,
+    required this.grows,
+    required this.floats,
   });
 
   final String label;
@@ -62,11 +77,18 @@ class DrawnKey {
   /// drawn round it says which is chosen.
   final bool choice;
 
+  /// Whether it is a field that grows with what is written in it.
+  final bool grows;
+
+  /// Whether it is on something that floats over what scrolls.
+  final bool floats;
+
   double? get height => face == null ? null : face!.$2 - face!.$1;
 }
 
 /// A row of a list: where it lies, where its words begin, from where to where
-/// the mark before them is drawn, and the edges of the card it is on, if any.
+/// the mark before them is drawn, and where a card it is on may begin and end:
+/// its own ground may do so too, or what lies under an open panel.
 class DrawnRow {
   const DrawnRow(this.label, this.box, this.words, this.mark, this.card);
 
@@ -74,7 +96,7 @@ class DrawnRow {
   final Rect box;
   final double words;
   final (double, double)? mark;
-  final (double?, double?) card;
+  final (List<double>, List<double>) card;
 }
 
 /// The picture of the window.
@@ -114,13 +136,46 @@ class _Picture {
     return false;
   }
 
-  /// The first change on the way from [from] to [to], across the line [y].
-  double? edge(double y, double from, double to) {
+  /// Whether the pixels at [a] and [b] on the line [y] have one colour.
+  bool alike(int a, int b, double y) {
+    if (a < 0 || b < 0 || a >= width || b >= width) return false;
+    final line = y.round() * width;
+    return [
+      for (var i = 0; i < 3; i++)
+        (pixels[(line + a) * 4 + i] - pixels[(line + b) * 4 + i]).abs(),
+    ].every((step) => step < 6);
+  }
+
+  /// The changes on the way from [from] to [to], across the line [y].
+  List<double> edges(double y, double from, double to) {
     final step = from < to ? 1 : -1;
-    for (var x = from.round(); x != to.round(); x += step) {
-      if (changes(x, y.round(), across: true)) return x + 1;
+    return [
+      for (var x = from.round(); x != to.round(); x += step)
+        if (changes(x, y.round(), across: true)) x + 1,
+    ];
+  }
+
+  /// How high the face of a key in [box] is drawn: its first and its last edge. A
+  /// line that goes on beside the key is its row's.
+  (double, double)? faceOf(Rect box) {
+    final at = box.center.dx.clamp(0, width - 2).round();
+    final beside = box.left.round() - 6;
+    int? first, end, ownFirst, ownEnd;
+    for (var y = box.top.round() - 1; y < box.bottom.round() + 1; y++) {
+      if (!changes(at, y)) continue;
+      first ??= y + 1;
+      end = y + 1;
+      if (changes(beside, y)) continue;
+      ownFirst ??= y + 1;
+      ownEnd = y + 1;
     }
-    return null;
+    // Buttons beside each other begin and end on one line, too.
+    if (ownFirst != null && ownEnd! - ownFirst >= 20) {
+      (first, end) = (ownFirst, ownEnd);
+    }
+    return first == null || end == first
+        ? null
+        : (first.toDouble(), end!.toDouble());
   }
 
   /// The first and the last change between [from] and [to], down the line [at]
@@ -147,18 +202,35 @@ class _Picture {
 
 /// What is drawn on the page.
 class DrawnPage {
-  const DrawnPage(this.words, this.keys, this.rows);
+  const DrawnPage(this.words, this.keys, this.rows, this.middles);
 
   final List<DrawnWords> words;
   final List<DrawnKey> keys;
   final List<DrawnRow> rows;
 
-  static Future<DrawnPage> of(WidgetTester tester) async {
+  /// The words in the middle of a wide button.
+  final List<DrawnWords> middles;
+
+  /// With [soft] faces nothing is drawn where they end: a key is as high as its
+  /// place.
+  static Future<DrawnPage> of(WidgetTester tester, {bool soft = false}) async {
     final view = tester.binding.renderViews.first;
     final window = Offset.zero & view.size;
     final picture = await _Picture.of(tester);
-    final signs = <Rect>[], words = _wordsOn(tester, signs);
-    final keys = <DrawnKey>[], rows = <DrawnRow>[];
+    final signs = <Rect>[], words = wordsOn(tester, signs);
+    final keys = <DrawnKey>[], rows = <DrawnRow>[], middles = <DrawnWords>[];
+    final pressed = [
+      for (final node in heard(tester))
+        if (node.getSemanticsData() case final data
+            when data.hasAction(SemanticsAction.tap) ||
+                data.flagsCollection.isTextField)
+          placeOf(node),
+    ];
+    // Whether the edge at [x], [y] is of something beside the row [box].
+    bool others(Rect box, double x, double y) => [
+      ...pressed,
+      for (final said in words) said.box,
+    ].any((other) => !other.overlaps(box) && other.contains(Offset(x, y)));
     for (final node in heard(tester)) {
       final data = node.getSemanticsData(), box = placeOf(node);
       final field = data.flagsCollection.isTextField;
@@ -166,9 +238,16 @@ class DrawnPage {
       if (box.isEmpty || !window.overlaps(box)) continue;
       final under = _under(tester, box.center);
       if (under.isEmpty) continue;
+      // Wider words over it are a notice's.
+      final covered = words.any(
+        (said) =>
+            said.box.contains(box.center) && said.box.width > box.width + 2,
+      );
       final inside = [
         for (final said in words)
-          if (box.inflate(1).contains(said.box.center)) said,
+          if (box.inflate(1).contains(said.box.center) &&
+              said.box.width <= box.width + 2)
+            said,
       ];
       final label = (data.label.isEmpty ? data.tooltip : data.label)
           .split('\n')
@@ -181,13 +260,17 @@ class DrawnPage {
       final hugs =
           names.length <= 1 &&
           (names.isEmpty || box.width - names.first.box.width <= 96);
-      if (box.height <= 64 && (field || hugs)) {
+      if (names case [final own]
+          when !hugs && (own.box.center.dx - box.center.dx).abs() < 4) {
+        middles.add(own);
+      }
+      // A wide key that says one can search looks like a field, and is as high as
+      // the page's own.
+      final searches = box.width >= 120 && _searches.hasMatch(label);
+      final key = box.height <= 64 && (field || hugs);
+      if (key || box.height <= 64 && searches) {
         final own = names.firstOrNull;
-        var face = picture.drawn(
-          box.center.dx.clamp(0, window.width - 2),
-          box.top - 1,
-          box.bottom + 1,
-        );
+        var face = picture.faceOf(box);
         // Its own letters are no face, and neither is its sign.
         if (face case final drawn?) {
           final alone = own == null
@@ -199,28 +282,43 @@ class DrawnPage {
                           drawn.$2 <= sign.bottom + 1,
                     )
               : drawn.$1 > own.box.top - 2;
-          if (alone) face = null;
+          if (alone || covered) face = null;
+          if (soft && face != null) face = (box.top, box.bottom);
         }
         keys.add(
           DrawnKey(
             label,
-            under
-                .map(_kindOf)
-                .firstWhere((k) => k.isNotEmpty, orElse: () => ''),
+            searches
+                ? 'Search'
+                : under
+                      .map(_kindOf)
+                      .firstWhere((k) => k.isNotEmpty, orElse: () => ''),
             box,
             face,
             own,
+            // So is a row of a menu, whose ground says where one is.
             choice:
                 data.flagsCollection.isSelected != Tristate.none ||
-                data.flagsCollection.isInMutuallyExclusiveGroup,
+                data.flagsCollection.isInMutuallyExclusiveGroup ||
+                const {
+                  SemanticsRole.menuItem,
+                  SemanticsRole.menuItemCheckbox,
+                  SemanticsRole.menuItemRadio,
+                }.contains(data.role),
+            grows: data.flagsCollection.isMultiline,
+            floats: !_scrolls(node),
           ),
         );
-      } else if (!field &&
+      }
+      if (!key &&
+          !field &&
           names.isNotEmpty &&
           box.width >= 200 &&
           box.height <= 160 &&
-          // What floats over the page is no part of its columns.
-          !names.first.floats) {
+          // What floats over the page is no part of its columns, and neither
+          // are the cards of a board, whose columns are cards themselves.
+          !names.first.floats &&
+          !_onBoard(under.first)) {
         // Words in the middle of a button have no edge.
         final own = names.first.box;
         if (names.length == 1 && (own.center.dx - box.center.dx).abs() < 4) {
@@ -236,17 +334,30 @@ class DrawnPage {
             box,
             start,
             _mark(picture, box, start),
-            // A card may reach a little further than its row.
+            // A card may reach a little further than its row, though not to what
+            // stands beside it.
             (
-              picture.edge(y, box.left - 14, box.left + 2),
-              picture.edge(y, box.right + 14, box.right - 2),
+              [
+                for (final x in picture.edges(y, box.left - 14, box.left + 2))
+                  if (!others(box, x, y)) x,
+              ],
+              [
+                for (final x in picture.edges(y, box.right + 14, box.right - 2))
+                  if (!others(box, x, y)) x,
+              ],
             ),
           ),
         );
       }
     }
-    return DrawnPage(words, keys, rows);
+    return DrawnPage(words, keys, rows, middles);
   }
+}
+
+bool _onBoard(Element element) {
+  var board = false;
+  element.visitAncestorElements((up) => !(board = up.widget is RawBoard));
+  return board;
 }
 
 // The mark before the words of the row [box], over all its height: two faces
@@ -255,7 +366,12 @@ class DrawnPage {
   double? from, to;
   for (var y = box.center.dy - 12; y <= box.center.dy + 12; y += 3) {
     if (y < box.top + 2 || y > box.bottom - 2) continue;
-    final drawn = picture.drawn(y, box.left + 2, words - 2, across: true);
+    // A chosen row has a ground of its own, which may begin with a round end.
+    var start = box.left.round() - 1;
+    while (start < words - 3 && !picture.alike(start, words.round() - 3, y)) {
+      start++;
+    }
+    final drawn = picture.drawn(y, start.toDouble(), words - 2, across: true);
     if (drawn == null) continue;
     from = from == null || drawn.$1 < from ? drawn.$1 : from;
     to = to == null || drawn.$2 > to ? drawn.$2 : to;
@@ -263,13 +379,18 @@ class DrawnPage {
   return from == null ? null : (from, to!);
 }
 
-// A teammate's initials in their picture, and a count or a time.
-final _initials = RegExp(r'^\p{Lu}{1,2}$', unicode: true);
+// A teammate's initials in their picture, which a look may letter as [MR] or Qu,
+// a file's kind in its mark, and a count or a time.
+final _initials = RegExp(
+  r'^(\p{Lu}{1,2}|\[\p{Lu}{1,2}\]|\p{Lu}\p{Ll}|[A-Z]{3,4})$',
+  unicode: true,
+);
 final _figure = RegExp(r'^[\d\s.,:/+%hm–-]+$');
+final _searches = RegExp(r'^(Search\b|Find a task)');
 // What a look's parts to press are called.
 final _parts = RegExp(
   r'(Button|Chip|Field|SegmentedControl|Switch|Checkbox|Picker|Select|'
-  r'Dropdown|Link|Toggle|Stepper|Composer|Slider|Radio|Tag|Tabs?|Group)$',
+  r'Dropdown|Link|Toggle|Stepper|Composer|Slider|Radio|Tag|Tabs?)$',
 );
 
 String _nameOf(Widget widget) => '${widget.runtimeType}'.split('<').first;
@@ -282,6 +403,7 @@ String _kindOf(Element element) {
         name.startsWith('Raw') ||
         name.startsWith('Stint') ||
         name.startsWith('Focus') ||
+        name.contains('Semantics') ||
         !_parts.hasMatch(name)) {
       return true;
     }
@@ -291,8 +413,27 @@ String _kindOf(Element element) {
   return kind;
 }
 
+// The nearest of [names] over [element]. A route is an _OverlayEntryWidget, what
+// an overlay portal shows a _DeferredLayout.
+Element? _above(Element element, Set<String> names) {
+  Element? found;
+  element.visitAncestorElements((up) {
+    if (names.contains(_nameOf(up.widget))) found = up;
+    return found == null;
+  });
+  return found;
+}
+
 Rect _placed(RenderBox box) =>
     MatrixUtils.transformRect(box.getTransformTo(null), Offset.zero & box.size);
+
+// Whether [node] is in something that scrolls.
+bool _scrolls(SemanticsNode node) {
+  for (SemanticsNode? up = node.parent; up != null; up = up.parent) {
+    if (up.getSemanticsData().scrollPosition != null) return true;
+  }
+  return false;
+}
 
 // What is drawn at [place], the uppermost first.
 List<Element> _under(WidgetTester tester, Offset place) => [
@@ -301,8 +442,8 @@ List<Element> _under(WidgetTester tester, Offset place) => [
       if (target.debugCreator case final DebugCreator creator) creator.element,
 ];
 
-// The words on the page; where its signs are drawn goes to [signs].
-List<DrawnWords> _wordsOn(WidgetTester tester, List<Rect> signs) {
+/// The words on the page; where its signs are drawn goes to [signs].
+List<DrawnWords> wordsOn(WidgetTester tester, List<Rect> signs) {
   final all = <DrawnWords>[];
   void add(
     Element element,
@@ -338,6 +479,12 @@ List<DrawnWords> _wordsOn(WidgetTester tester, List<Rect> signs) {
         box,
         part,
         floats: Scrollable.maybeOf(element) == null,
+        layer: _above(element, const {
+          '_OverlayEntryWidget',
+          '_DeferredLayout',
+        }),
+        pane: _above(element, const {'StintPane'}),
+        card: _above(element, const {'_NeedRow', 'MessageLine', 'TaskCard'}),
       ),
     );
   }
@@ -421,16 +568,27 @@ List<(String name, String query, List<Pattern> presses)> statesOf(
 ///   a page;
 /// - the lists of one column share their edges, their marks a line and their
 ///   words another;
-/// - a notice is no wider than its words need, and stands in the middle of the
-///   page.
+/// - words under each other begin on one line, or clearly on two;
+/// - a notice is no wider than its words need, stands in the middle of the
+///   page, and lies over no key.
 ///
 /// [unless] holds what a look does otherwise on purpose: a piece of the line
 /// that says it, and the reason.
 ///
+/// [soft] is for a look whose keys are shaded without an edge, as clay is.
+///
+/// With [roles], a look's own table of sizes at a width, every word on a page
+/// has the size and the weight of one of them.
+///
 /// With `--dart-define=SHEET=<folder>` it writes down what it read there, a
 /// file for each width: every word with its size, weight and line and the parts
 /// it is in, every key with its height, and every row with its edges.
-void checkSizes(StudioTester studio, {Map<String, String> unless = const {}}) {
+void checkSizes(
+  StudioTester studio, {
+  bool soft = false,
+  Map<String, String> unless = const {},
+  Map<String, (double size, Set<int> weights)> Function(double width)? roles,
+}) {
   const w = StintWords();
   const sheet = String.fromEnvironment('SHEET');
   final used = <String>{};
@@ -441,6 +599,7 @@ void checkSizes(StudioTester studio, {Map<String, String> unless = const {}}) {
     (1440.0, 1400.0),
   ]) {
     testWidgets('sizes and edges agree at ${width.round()}', (tester) async {
+      await mouseOn(tester, width);
       // Each fault once, with the states it is in.
       final faults = <String, List<String>>{};
       final written = <Map<String, Object?>>[];
@@ -467,6 +626,9 @@ void checkSizes(StudioTester studio, {Map<String, String> unless = const {}}) {
           );
           var there = true;
           for (final label in presses) {
+            if (query == 'today' && label == w.keep) {
+              await ask(tester, w.questionOn(CardKind.names));
+            }
             if (control(label).evaluate().isEmpty) {
               there = false;
               break;
@@ -474,13 +636,15 @@ void checkSizes(StudioTester studio, {Map<String, String> unless = const {}}) {
             await press(tester, label);
           }
           if (!there) continue;
-          final page = await DrawnPage.of(tester);
+          final page = await DrawnPage.of(tester, soft: soft);
           final at = '$name${empty ? ', with nothing in it' : ''}';
           for (final fault in [
             ..._lines(page),
             ..._heights(page),
+            ..._starts(page),
             ..._edges(page),
             ..._notice(tester, page, w),
+            if (roles != null) ..._strays(page, roles(width)),
           ]) {
             final why = unless.keys.where(fault.contains);
             used.addAll(why);
@@ -502,7 +666,7 @@ void checkSizes(StudioTester studio, {Map<String, String> unless = const {}}) {
                 '${states.length > 3 ? ' and ${states.length - 3} more' : ''})',
         ].join('\n'),
       );
-    });
+    }, variant: deviceAt(width));
   }
 
   tearDownAll(() {
@@ -520,6 +684,25 @@ bool _onOneLine(Rect a, Rect b) => (a.center.dy - b.center.dy).abs() <= 3;
 double _between(Rect a, Rect b) =>
     a.left > b.left ? a.left - b.right : b.left - a.right;
 
+// Words that have no role of the look's.
+Iterable<String> _strays(
+  DrawnPage page,
+  Map<String, (double size, Set<int> weights)> roles,
+) sync* {
+  final said = <String>{};
+  for (final word in page.words) {
+    if (_initials.hasMatch(word.words) ||
+        roles.values.any(
+          (role) =>
+              (role.$1 - word.size).abs() < .1 && role.$2.contains(word.weight),
+        )) {
+      continue;
+    }
+    final size = '${_n(word.size)} in weight ${word.weight}';
+    if (said.add(size)) yield 'role: none has $size, as "${word.words}" does';
+  }
+}
+
 // A key in a line of words.
 Iterable<String> _lines(DrawnPage page) sync* {
   for (final key in page.keys) {
@@ -529,7 +712,11 @@ Iterable<String> _lines(DrawnPage page) sync* {
       if (page.keys.any((k) => k.box.inflate(1).contains(said.box.center)) ||
           _initials.hasMatch(said.words) ||
           _figure.hasMatch(said.words) ||
-          !_onOneLine(own.box, said.box)) {
+          !_onOneLine(own.box, said.box) ||
+          // What is open over the page is in no line with it, nor is the list
+          // beside it.
+          own.layer != said.layer ||
+          own.pane != said.pane) {
         continue;
       }
       final gap = _between(own.box, said.box);
@@ -546,7 +733,14 @@ Iterable<String> _lines(DrawnPage page) sync* {
 Iterable<String> _heights(DrawnPage page) sync* {
   final faced = [
     for (final key in page.keys)
-      if (key.height case final height? when !key.choice) (key, height),
+      if (key.height case final height? when !key.choice && !key.grows)
+        // A round button over the page may lie on it.
+        if (!page.keys.any(
+          (over) =>
+              over.floats && !key.floats && over.box.contains(key.box.center),
+        ))
+          // An edge found in the picture is a pixel to either side of its own.
+          (key, (height - key.box.height).abs() <= 1 ? key.box.height : height),
   ];
   for (final (i, (a, high)) in faced.indexed) {
     for (final (b, other) in faced.skip(i + 1)) {
@@ -560,7 +754,8 @@ Iterable<String> _heights(DrawnPage page) sync* {
   final kinds = <String, Map<int, DrawnKey>>{};
   for (final (key, height) in faced) {
     if (key.kind.isEmpty) continue;
-    final sort = '${key.kind}${key.words == null ? ' with a sign' : ''}';
+    final signed = key.words == null && key.kind != 'Search';
+    final sort = '${key.kind}${signed ? ' with a sign' : ''}';
     (kinds[sort] ??= {}).putIfAbsent(height.round(), () => key);
   }
   for (final MapEntry(key: kind, value: heights) in kinds.entries) {
@@ -568,6 +763,52 @@ Iterable<String> _heights(DrawnPage page) sync* {
     if (sorted.last - sorted.first <= 1) continue;
     yield 'kind: $kind is '
         '${sorted.map((h) => '$h ("${heights[h]!.label}")').join(' and ')} high';
+  }
+}
+
+// Words of one card under each other that miss each other by a hair.
+Iterable<String> _starts(DrawnPage page) sync* {
+  bool first(DrawnWords word) => !page.words.any(
+    (other) =>
+        other != word &&
+        _onOneLine(other.box, word.box) &&
+        other.box.left < word.box.left &&
+        _between(other.box, word.box) < 24,
+  );
+  final said = [
+    for (final word in page.words)
+      if (word.card != null &&
+          first(word) &&
+          !page.middles.contains(word) &&
+          !_initials.hasMatch(word.words) &&
+          !page.keys.any(
+            (key) =>
+                key.face != null &&
+                key.box.inflate(1).contains(word.box.center),
+          ))
+        word,
+  ];
+  for (final over in said) {
+    DrawnWords? under;
+    for (final word in said) {
+      final gap = word.box.top - over.box.bottom;
+      if (word.card != over.card || gap < -2 || gap > 40) continue;
+      if (word.box.left > over.box.right || word.box.right < over.box.left) {
+        continue;
+      }
+      if (under == null || word.box.top < under.box.top) under = word;
+    }
+    if (under == null) continue;
+    final off = (under.box.left - over.box.left).abs();
+    // Words in the middle and words at the end have no start to share.
+    if (off <= .5 ||
+        off > 6 ||
+        (under.box.center.dx - over.box.center.dx).abs() <= 1 ||
+        (under.box.right - over.box.right).abs() <= .5) {
+      continue;
+    }
+    yield 'words: "${under.words}" begins at ${_n(under.box.left)} under '
+        '"${over.words}" at ${_n(over.box.left)}';
   }
 }
 
@@ -589,6 +830,23 @@ String? _missing(Iterable<(double?, String)> places) {
       ? null
       : [for (final place in missed) '${_n(place)} ("${at[place]}")']
             .join(', ');
+}
+
+// The same for cards: they agree where one of their edges is common to all.
+String? _apart(List<(List<double>, String)> cards) {
+  cards = [
+    for (final card in cards)
+      if (card.$1.isNotEmpty) card,
+  ];
+  if (cards.isEmpty) return null;
+  final shared = cards.first.$1.any(
+    (edge) => cards.every(
+      (card) => card.$1.any((other) => (other - edge).abs() <= 1),
+    ),
+  );
+  return shared
+      ? null
+      : _missing([for (final (edges, label) in cards) (edges.first, label)]);
 }
 
 // Lists under each other.
@@ -617,12 +875,9 @@ Iterable<String> _edges(DrawnPage page) sync* {
     for (final (edge, missed) in [
       (
         'cards begin',
-        _missing([for (final row in rows) (row.card.$1, row.label)]),
+        _apart([for (final row in rows) (row.card.$1, row.label)]),
       ),
-      (
-        'cards end',
-        _missing([for (final row in rows) (row.card.$2, row.label)]),
-      ),
+      ('cards end', _apart([for (final row in rows) (row.card.$2, row.label)])),
       (
         'words after a mark begin',
         _missing([for (final row in marked) (row.words, row.label)]),
@@ -676,6 +931,13 @@ Iterable<String> _notice(
         : panes.first.center.dx;
     final from = said.box.left < act.box.left ? said.box.left : act.box.left;
     final to = said.box.right > act.box.right ? said.box.right : act.box.right;
+    // What floats at the page's foot stays free.
+    final place = Rect.fromLTRB(from, act.box.top - 6, to, act.box.bottom + 6);
+    for (final key in page.keys) {
+      if (key.floats && key.label != act.words && key.box.overlaps(place)) {
+        yield 'notice: "${said.words}" lies over "${key.label}"';
+      }
+    }
     final off = (from + to) / 2 - middle;
     if (off.abs() > 12) {
       yield 'notice: "${said.words}" stands ${_n(off)} beside the middle of '
@@ -719,7 +981,7 @@ Map<String, Object?> _written(String at, DrawnPage page) {
           'box': box(row.box),
           'words': row.words,
           'mark': row.mark == null ? null : [row.mark!.$1, row.mark!.$2],
-          'card': [row.card.$1, row.card.$2],
+          'card': [row.card.$1.firstOrNull, row.card.$2.firstOrNull],
         },
     ],
   };

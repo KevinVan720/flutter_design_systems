@@ -91,7 +91,7 @@ class Facts extends StatelessWidget {
   final int? maxLines;
 
   @override
-  Widget build(BuildContext context) => Text(
+  Widget build(BuildContext context) => KitText(
     facts.where((f) => f.isNotEmpty).join(context.words.dot),
     maxLines: maxLines,
     overflow: maxLines == null ? null : TextOverflow.ellipsis,
@@ -115,7 +115,7 @@ class Settled extends StatelessWidget {
         spacing: kit.along(8),
         children: [
           kit.state(RawWorkState.done, size: 18),
-          Flexible(child: Text(text, style: kit.text(context).quiet)),
+          Flexible(child: KitText(text, style: kit.text(context).quiet)),
           if (onUndo != null)
             kit.button(
               context,
@@ -162,7 +162,7 @@ class StepLine extends StatelessWidget {
       spacing: kit.along(8),
       children: [
         kit.sign(StudioSign.check, size: 14, color: kit.text(context).faint),
-        Expanded(child: Text(text, style: style)),
+        Expanded(child: KitText(text, style: style)),
       ],
     );
   }
@@ -176,9 +176,7 @@ class Measured extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Align(
-    alignment: context.kit.columnsAtStart
-        ? AlignmentDirectional.topStart
-        : Alignment.topCenter,
+    alignment: Alignment.topCenter,
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 760),
       child: child,
@@ -198,10 +196,10 @@ class TwoColumns extends StatelessWidget {
       final kit = context.kit;
       Widget column(List<Widget> children) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: kit.between(context.isPhone ? 14 : 20),
+        spacing: kit.apart(context.isPhone ? 14 : 20),
         children: children,
       );
-      if (box.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 760) {
+      if (box.maxWidth / StintTextSize.of(context) < 760) {
         return column([...first, ...second]);
       }
       return kit.beside(column(first), column(second));
@@ -263,3 +261,44 @@ double widthOfAll(
         textScaler: MediaQuery.textScalerOf(context),
       ),
 );
+
+/// Names that share a row, each with as much room as the others. Where one has
+/// too little, all of them are set smaller, not that one alone.
+class StintEvenly extends StatelessWidget {
+  const StintEvenly({
+    super.key,
+    required this.names,
+    required this.style,
+    required this.room,
+    this.beside = const {},
+    required this.child,
+  });
+
+  final List<String> names;
+
+  /// As the widest of them is drawn.
+  final TextStyle style;
+
+  /// For each name, with what stands beside it.
+  final double room;
+
+  /// How wide what stands beside some of them is, such as how many wait there.
+  final Map<int, double> beside;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final least = [
+      for (final (i, name) in names.indexed)
+        (room - (beside[i] ?? 0)) /
+            widthOfAll(context, [TextSpan(text: name)], style),
+    ].fold(1.0, math.min);
+    if (least >= 1) return child;
+    final now = MediaQuery.textScalerOf(context).scale(14) / 14;
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: math.max(.5, now * least),
+      child: child,
+    );
+  }
+}

@@ -136,9 +136,7 @@ class _TaskPageState extends State<TaskPage> {
             wide: kit.hasRoomBeside(
               context,
               box.maxWidth,
-              fits:
-                  box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >=
-                  860,
+              fits: box.maxWidth / StintTextSize.of(context) >= 860,
             ),
           ),
         ),
@@ -154,9 +152,28 @@ class _TaskPageState extends State<TaskPage> {
     final unread = c.unread(task.id);
     Widget column(List<Widget> children) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: kit.between(16),
+      spacing: kit.apart(16),
       children: children,
     );
+    // At a phone's foot, under the thumb. A window may be far higher than the
+    // form: there it stands under it, at its end.
+    final create = !d.isNew
+        ? null
+        : kit.button(
+            context,
+            w.createTask,
+            d.dirty ? _create : null,
+            act: StudioAct.main,
+            sign: kit.sign(StudioSign.check),
+            wide: phone,
+          );
+    final under = phone || create == null
+        ? null
+        : Align(
+            alignment: AlignmentDirectional.centerEnd,
+            heightFactor: 1,
+            child: create,
+          );
     Widget page(Widget body) => kit.page(
       context,
       title: d.isNew ? w.newTask : w.taskDetail,
@@ -185,15 +202,8 @@ class _TaskPageState extends State<TaskPage> {
       ],
       footer: commenting
           ? _writeComment(context)
-          : d.isNew
-          ? kit.button(
-              context,
-              w.createTask,
-              d.dirty ? _create : null,
-              act: StudioAct.main,
-              sign: kit.sign(StudioSign.check),
-              wide: true,
-            )
+          : phone
+          ? create
           : null,
       body: body,
     );
@@ -220,7 +230,7 @@ class _TaskPageState extends State<TaskPage> {
                 ..._work(context, d),
                 if (!d.isNew) _talk(context),
               ]),
-              side: column(_about(context, d)),
+              side: column([..._about(context, d), ?under]),
             )
           : page(
               column([
@@ -239,9 +249,10 @@ class _TaskPageState extends State<TaskPage> {
                     wide: true,
                   ),
                 if (commenting)
-                  _comments(context)
+                  kit.threadAlone(context, _comments(context))
                 else
                   ..._work(context, d, facts: _about(context, d)),
+                ?under,
               ]),
             ),
     );
@@ -357,7 +368,7 @@ class _TaskPageState extends State<TaskPage> {
       spacing: kit.between(16),
       children: [
         if (c.thread(widget.id).isEmpty)
-          Text(w.noComments, style: kit.text(context).quiet)
+          KitText(w.noComments, style: kit.text(context).quiet)
         else
           _comments(context),
         _writeComment(context),
@@ -373,7 +384,7 @@ class _TaskPageState extends State<TaskPage> {
       model: c,
       task: widget.id,
       gaps: (run: kit.down(4), turn: kit.down(12), day: kit.down(20)),
-      day: (context, name) => Text(
+      day: (context, name) => KitText(
         name,
         textAlign: TextAlign.center,
         style: kit.text(context).small,
@@ -586,7 +597,7 @@ class _AgentOnIt extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    KitText(
                       asks ? w.hasAQuestion(agent.name) : w.isOnIt(agent.name),
                       style: kit.text(context).name,
                     ),

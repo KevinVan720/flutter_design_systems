@@ -246,6 +246,12 @@ class _Plan extends StatelessWidget {
           // Tab walks the whole list before what is under it.
           FocusTraversalGroup(
             child: SpectrumReorderableList<Task>(
+              // Its grips stand where the words over it begin.
+              style: const SpectrumStyle(
+                padding: WidgetStatePropertyAll(
+                  EdgeInsets.symmetric(vertical: 4),
+                ),
+              ),
               items: tasks,
               keyOf: (task) => task.id,
               labelOf: (task) => w.text(task.title),

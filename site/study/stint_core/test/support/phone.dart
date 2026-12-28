@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
+import 'ready.dart';
 import 'screen.dart' show letWork, settle;
 
 /// Holds an edition's Stint against an iPhone: 402 by 874, 62 of it under the
@@ -57,7 +58,7 @@ void checkPhone({
       ..padding = FakeViewPadding(top: status, bottom: home)
       ..viewPadding = FakeViewPadding(top: status, bottom: home);
     addTearDown(tester.view.reset);
-    if (loadFonts != null) await tester.runAsync(loadFonts);
+    await makeReady(tester, loadFonts);
     final launch = StintLaunch.fromUri(
       Uri.parse('https://stint.example/?page=$page'),
     );
@@ -255,7 +256,9 @@ void checkPhone({
       expect(
         drawn(tester).where(
           (words) =>
-              words.$1.contains(name) && words.$2.bottom < place.top - 20,
+              // Some looks set a button in capitals.
+              words.$1.toLowerCase().contains(name.toLowerCase()) &&
+              words.$2.bottom < place.top - 20,
         ),
         isNotEmpty,
         reason: 'Pressed at $at, "$name" is asked.',

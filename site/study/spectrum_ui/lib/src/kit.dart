@@ -54,10 +54,6 @@ class _SpectrumKit extends StudioKit {
   @override
   double get bare => 0;
 
-  /// A form and a talk begin where the page's name does.
-  @override
-  bool get columnsAtStart => true;
-
   @override
   double get columnGap => 16;
 
@@ -149,8 +145,10 @@ class _SpectrumKit extends StudioKit {
     Widget? footer,
     required Widget body,
   }) => _Page(
+    whole: whole,
     bar: _barOf(context, title: title, back: back, acts: acts),
     head: context.isPhone ? null : _Head(title: title, back: back, acts: acts),
+    narrow: body is _TalkFrame,
     scroll: scroll,
     footer: footer,
     body: body,
@@ -354,8 +352,15 @@ class _SpectrumKit extends StudioKit {
     VoidCallback? onHold,
   }) {
     final end = [?trailing, if (act != null) StintRowKey(child: act)];
+    final side = 12 * context.type.scale.factor;
     final row = StintWholeRow(
       child: SpectrumListTile(
+        // The same room at both ends, whatever stands there.
+        style: SpectrumStyle(
+          padding: WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: side, vertical: 8),
+          ),
+        ),
         // Part of the row to a screen reader, as its words are.
         leading: onHold == null
             ? leading
@@ -388,7 +393,7 @@ class _SpectrumKit extends StudioKit {
           // On its own its words begin where the page's do, and its highlight
           // runs past them.
           : StintRow(
-              reach: const EdgeInsets.symmetric(horizontal: 12),
+              reach: EdgeInsets.symmetric(horizontal: side),
               row: row,
             ),
     );
@@ -526,6 +531,21 @@ class _SpectrumKit extends StudioKit {
     bool small = false,
     bool wide = false,
   }) {
+    // In a line of words it is as large as they are.
+    if (small && act == StudioAct.quiet && !wide) {
+      final line = text(context).quiet;
+      return RawTapTargetPadding(
+        child: SpectrumLink(
+          onPressed: onPressed,
+          style: SpectrumStyle(
+            textStyle: WidgetStatePropertyAll(
+              TextStyle(fontSize: line.fontSize, height: line.height),
+            ),
+          ),
+          child: Text(label),
+        ),
+      );
+    }
     final button = SpectrumButton(
       variant: switch (act) {
         StudioAct.main => SpectrumButtonVariant.accent,
@@ -535,7 +555,8 @@ class _SpectrumKit extends StudioKit {
       fillStyle: act == StudioAct.quiet
           ? SpectrumFillStyle.outline
           : SpectrumFillStyle.fill,
-      size: small ? SpectrumSize.s : SpectrumSize.m,
+      // One height for all of them on a page.
+      size: SpectrumSize.m,
       // The words say it.
       icon: sign == null ? null : ExcludeSemantics(child: sign),
       onPressed: onPressed,
@@ -578,6 +599,44 @@ class _SpectrumKit extends StudioKit {
       _ => button,
     };
   }
+
+  @override
+  Widget rowMenu(
+    BuildContext context,
+    String label, {
+    required Future<void> Function(BuildContext anchor) open,
+  }) =>
+      StintEdgeSign(sign: 4, child: super.rowMenu(context, label, open: open));
+
+  @override
+  Widget factsHead(
+    BuildContext context,
+    String title, {
+    Widget? act,
+    bool next = false,
+  }) => super.factsHead(
+    context,
+    title,
+    act: act == null ? null : StintEdgeSign(sign: 17, child: act),
+    next: next,
+  );
+
+  @override
+  Widget asks(
+    BuildContext context, {
+    required String who,
+    required String question,
+    required List<String> facts,
+    required Widget open,
+    required Widget body,
+  }) => super.asks(
+    context,
+    who: who,
+    question: question,
+    facts: facts,
+    open: StintEdgeSign(sign: 17, child: open),
+    body: body,
+  );
 
   @override
   Widget ways(
@@ -626,6 +685,8 @@ class _SpectrumKit extends StudioKit {
       semanticLabel: label,
       excludeSemantics: true,
       builder: (context, states, _) => RawTapTargetPadding(
+        // At a row's end it ends where the row does.
+        alignment: AlignmentDirectional.centerEnd,
         child: SpectrumSurface(
           face: SpectrumFace(
             radius: double.infinity,
@@ -669,7 +730,6 @@ class _SpectrumKit extends StudioKit {
   }) => clears
       ? SpectrumToggleButtonGroup<T>(
           semanticLabel: label,
-          size: SpectrumSize.s,
           density: SpectrumGroupDensity.compact,
           multiSelectionEnabled: false,
           selected: {?value},
@@ -715,10 +775,13 @@ class _SpectrumKit extends StudioKit {
               ],
             ),
           ),
-          SpectrumSwitch(
-            semanticLabel: label,
-            value: value,
-            onChanged: onChanged,
+          StintEdgeSign(
+            sign: context.type.scale.fontSize * 26 / 14,
+            child: SpectrumSwitch(
+              semanticLabel: label,
+              value: value,
+              onChanged: onChanged,
+            ),
           ),
         ],
       ),
@@ -982,6 +1045,7 @@ class _SpectrumKit extends StudioKit {
   }) => SpectrumPopover(
     semanticLabel: label,
     width: 440,
+    alignEnd: true,
     padding: const EdgeInsets.all(16),
     builder: (context, anchor) =>
         this.button(context, button, anchor.toggle, sign: this.sign(sign)),
@@ -989,6 +1053,10 @@ class _SpectrumKit extends StudioKit {
   );
 
   // A talk.
+
+  /// The sheet runs over the whole page, its column stands in the middle.
+  @override
+  bool get talkBarRunsOn => true;
 
   @override
   Widget talkFrame(
@@ -1071,9 +1139,13 @@ class _SpectrumKit extends StudioKit {
       ],
       onSubmitted: onSend,
     );
-    return triggers.isEmpty
+    final row = triggers.isEmpty
         ? field
         : SpectrumMentions(triggers: triggers, child: field);
+    // The field ends where the talk does; the ring of light round it goes past.
+    return heard
+        ? StintRow(reach: const EdgeInsets.symmetric(horizontal: 6), row: row)
+        : row;
   }
 
   @override
@@ -1375,7 +1447,6 @@ class _SpectrumKit extends StudioKit {
       message: Text(takesDrops ? context.words.dropFiles : hint),
       actions: [
         SpectrumButton(
-          size: SpectrumSize.s,
           variant: SpectrumButtonVariant.secondary,
           onPressed: onPressed,
           child: Text(context.words.addFiles),
@@ -1523,11 +1594,13 @@ class _SpectrumKit extends StudioKit {
     required List<StudioChoice<T>> choices,
   }) async {
     T? chosen;
+    final atEnd = standsAtEnd(anchor);
     await openAt(
       anchor,
       label: label,
       menu: (context, builder) => SpectrumMenu(
         semanticLabel: label,
+        alignEnd: atEnd,
         entries: [
           for (final choice in choices)
             SpectrumMenuEntry(

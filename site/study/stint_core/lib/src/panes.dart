@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+
+import 'page_turn.dart';
 
 /// Where a list and its detail show their notices. Side by side, each pane
 /// has a toaster of its own, so a notice stands in the pane it is about and
@@ -140,7 +143,7 @@ class StintPane extends StatelessWidget {
     child: switch (kind) {
       StintPaneKind.body => WideWindow._(
         side: centred ? 0 : WideWindow.sideOf(context),
-        child: child,
+        child: PageTurn(child: child),
       ),
       // A list on its own, as a table is, is the page.
       StintPaneKind.list => LayoutBuilder(
@@ -197,6 +200,116 @@ class WideWindow extends InheritedWidget {
 
   @override
   bool updateShouldNotify(WideWindow oldWidget) => side != oldWidget.side;
+}
+
+/// A page that is one column, its bar and all, [width] wide with its margins and
+/// in the middle of its room.
+///
+/// The page then finds nothing beside it ([WideWindow]). What a wheel or a finger
+/// does in the room it leaves is done at its margin, so a talk scrolls from there,
+/// too.
+class PageColumn extends StatelessWidget {
+  /// [child] at most as wide as [width] says.
+  const PageColumn({
+    super.key,
+    this.runsOn = false,
+    required this.width,
+    required this.child,
+  });
+
+  /// Whether the page keeps its room and sets its column itself, as wide as
+  /// [widthOf] says: its bar runs over the whole of it.
+  final bool runsOn;
+
+  /// How wide the page is at most, asked where nothing is left beside it. When
+  /// null the page keeps its room and what is beside it.
+  final double Function(BuildContext context)? width;
+
+  /// The page.
+  final Widget child;
+
+  /// How wide the column of the page round [context] is at most, with its
+  /// margins, or null where the page is as wide as any.
+  static double? widthOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ColumnWidth>()?.width;
+
+  @override
+  Widget build(BuildContext context) => WideWindow._(
+    side: width == null ? WideWindow.beside(context) : 0,
+    child: Builder(
+      builder: (context) {
+        final width = this.width?.call(context);
+        return _Column(
+          width: runsOn || width == null ? double.infinity : width,
+          child: _ColumnWidth(width: width, child: child),
+        );
+      },
+    ),
+  );
+}
+
+class _ColumnWidth extends InheritedWidget {
+  const _ColumnWidth({required this.width, required super.child});
+
+  final double? width;
+
+  @override
+  bool updateShouldNotify(_ColumnWidth old) => width != old.width;
+}
+
+class _Column extends SingleChildRenderObjectWidget {
+  const _Column({required this.width, super.child});
+
+  final double width;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderColumn(width);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderColumn column) =>
+      column.width = width;
+}
+
+class _RenderColumn extends RenderShiftedBox {
+  _RenderColumn(this._width) : super(null);
+
+  double _width;
+  set width(double value) {
+    if (value == _width) return;
+    _width = value;
+    markNeedsLayout();
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  void performLayout() {
+    size = constraints.biggest;
+    final width = math.min(_width, size.width);
+    child!.layout(BoxConstraints.tightFor(width: width, height: size.height));
+    // On a whole pixel, so the lines of the page stay sharp.
+    (child!.parentData! as BoxParentData).offset = Offset(
+      ((size.width - width) / 2).floorToDouble(),
+      0,
+    );
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    final start = (child!.parentData! as BoxParentData).offset.dx;
+    final end = start + child!.size.width;
+    final at = position.dx < start
+        ? start + 1
+        : position.dx >= end
+        ? end - 1
+        : position.dx;
+    return result.addWithPaintOffset(
+      offset: Offset(start + position.dx - at, 0),
+      position: position,
+      hitTest: (result, place) => child!.hitTest(result, position: place),
+    );
+  }
 }
 
 /// A page laid out by its look, in the middle of its room in a wide window.

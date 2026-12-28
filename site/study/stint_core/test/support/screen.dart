@@ -1,9 +1,12 @@
 import 'dart:ui' show Tristate;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
+
+import 'ready.dart';
 
 /// Opens an edition's pages. What is on them is found by what a screen reader
 /// hears, so that a check reads the same for every look.
@@ -26,7 +29,7 @@ class StudioTester {
   }) async {
     resize(tester, width, height);
     addTearDown(tester.view.reset);
-    await tester.runAsync(loadFonts);
+    await makeReady(tester, loadFonts);
     final launch = StintLaunch.fromUri(
       Uri.parse('https://stint.example/?$query'),
     );
@@ -47,6 +50,20 @@ class StudioTester {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = Size(width, height);
   }
+}
+
+/// What a window [width] wide is used on: a phone and a tablet by finger, a wider
+/// one is a computer's, with a mouse ([mouseOn]).
+TestVariant<Object?> deviceAt(double width) => width < 1000
+    ? const DefaultTestVariant()
+    : TargetPlatformVariant.only(TargetPlatform.macOS);
+
+/// Gives a window [width] wide the mouse of a computer, at rest in the corner.
+Future<void> mouseOn(WidgetTester tester, double width) async {
+  if (width < 1000) return;
+  final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+  await mouse.addPointer(location: Offset.zero);
+  addTearDown(mouse.removePointer);
 }
 
 /// Lets a page come to rest. An agent's mark turns for as long as it works,
@@ -120,6 +137,13 @@ Future<void> press(WidgetTester tester, Pattern label) async {
   expect(found, findsAtLeast(1), reason: '$label in\n${words(tester)}');
   tester.semantics.tap(found.last);
   await settle(tester);
+}
+
+/// Opens the question [asks] on Today, where a look shows the ones that wait
+/// their turn by their names alone; in the others it is open already.
+Future<void> ask(WidgetTester tester, String asks) async {
+  if (control(starting(asks)).evaluate().isEmpty) return;
+  await press(tester, starting(asks));
 }
 
 /// Begins a [thing] from its page: from the page's head, or, where a phone has the

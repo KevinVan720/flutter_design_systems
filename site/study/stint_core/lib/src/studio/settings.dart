@@ -78,38 +78,50 @@ class SettingsPage extends StatelessWidget {
     final account = kit.section(
       context,
       title: w.account,
-      child: Padding(
-        padding: EdgeInsets.only(top: kit.down(6)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: kit.down(12),
-          children: [
-            Row(
-              spacing: kit.along(12),
-              children: [
-                kit.face(context, 'maya', size: 44),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(c.personName('maya'), style: text.name),
-                      Facts([c.roleOf('maya'), w.teamName]),
-                    ],
-                  ),
+      child: kit.account(
+        context,
+        name: c.personName('maya'),
+        facts: [c.roleOf('maya'), w.teamName],
+        signOut: signOut,
+        card: Padding(
+          padding: EdgeInsets.only(top: kit.down(6)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: kit.down(12),
+            children: [
+              // The button goes under the words where it would break them.
+              RawBesideOrUnder(
+                spacing: kit.along(12),
+                underSpacing: kit.down(12),
+                end: largeText(context) ? null : signOut,
+                // On one line with the agents' faces and names.
+                child: Row(
+                  spacing: kit.along(kit.markGap),
+                  children: [
+                    kit.face(context, 'maya'),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          KitText(c.personName('maya'), style: text.name),
+                          Facts([c.roleOf('maya'), w.teamName]),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                if (!largeText(context)) signOut,
-              ],
-            ),
-            // Enlarged, the two have no room beside each other.
-            if (largeText(context)) signOut,
-          ],
+              ),
+              // Enlarged, the two have no room beside each other.
+              if (largeText(context)) signOut,
+            ],
+          ),
         ),
       ),
     );
     final target = kit.section(
       context,
       title: w.weekTarget,
-      trailing: Text(
+      trailing: KitText(
         w.duration(s.weekTarget),
         style: text.name.copyWith(
           fontFeatures: const [FontFeature.tabularFigures()],
@@ -142,7 +154,8 @@ class SettingsPage extends StatelessWidget {
               for (final (what, rule) in crew.rules[agent.id]!)
                 if (rule == Rule.ask) w.text(what),
             ]),
-            factLines: 3,
+            // Large text needs more lines to say it all.
+            factLines: largeText(context) ? 8 : 3,
             onPressed: () => host.showAgent(agent.id),
           ),
       ]),
@@ -154,7 +167,7 @@ class SettingsPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: kit.down(14),
         children: [
-          Text(w.aboutDemo, style: text.quiet),
+          KitText(w.aboutDemo, style: text.quiet),
           kit.button(
             context,
             w.takeTour,
@@ -223,7 +236,7 @@ class NameAndControl extends StatelessWidget {
       spacing: kit.along(12),
       underSpacing: kit.down(8),
       end: control,
-      child: Text(name, style: kit.text(context).row),
+      child: KitText(name, style: kit.text(context).row),
     );
   }
 }

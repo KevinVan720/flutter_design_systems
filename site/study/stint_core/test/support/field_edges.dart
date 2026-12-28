@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/rendering.dart';
@@ -71,18 +72,27 @@ Rect talkColumn(WidgetTester tester) {
 
 /// The field begins and ends where what is said over it does: in a chat, in a
 /// project's room and under a task. [inset] holds the widths at which a look's
-/// stands further in, by how much, and why.
+/// stands further in, by how much, and why; [taskInset] the same under a task,
+/// where the field may stand in a frame of its own. [soft] is for a look whose
+/// keys are shaded without an edge. A light round the field may shine past its
+/// edges as far as [glow], with the reason.
 void checkFieldEdges(
   StudioTester studio, {
+  bool soft = false,
   Map<int, (double by, String why)> inset = const {},
+  Map<int, (double by, String why)>? taskInset,
+  (double by, String why) glow = const (0, ''),
 }) {
   const w = StintWords();
-  testWidgets('a field is as wide as what is said over it', (tester) async {
-    final faults = <String>[];
-    for (final width in [402.0, 834.0, 1440.0, 1920.0]) {
-      final (by, why) = inset[width.round()] ?? (0.0, '');
+  for (final width in [402.0, 834.0, 1440.0, 1920.0]) {
+    testWidgets('a field is as wide as what is said over it at '
+        '${width.round()}', (tester) async {
+      final faults = <String>[];
+      await mouseOn(tester, width);
       for (final page in ['chat&id=quill', 'project&id=guide', 'comments']) {
         final task = page == 'comments';
+        final insets = task ? taskInset ?? inset : inset;
+        final (by, why) = insets[width.round()] ?? (0.0, '');
         await studio.open(
           tester,
           'page=$page',
@@ -103,7 +113,36 @@ void checkFieldEdges(
           tester.getRect(field),
           column,
         );
-        final (before, after) = (left - column.left, column.right - right);
+        // Where nothing is drawn at its ends, its own place begins its line, and
+        // the key beside it ends it.
+        final starts = !soft
+            ? left
+            : [
+                left,
+                for (final node in heard(tester))
+                  if (node.getSemanticsData().flagsCollection.isTextField)
+                    if (placeOf(node) case final own
+                        when own
+                            .inflate(1)
+                            .contains(tester.getRect(field).center))
+                      own.left,
+              ].reduce(math.min);
+        final ends = !soft
+            ? right
+            : [
+                right,
+                for (final node in heard(tester))
+                  if (placeOf(node) case final key
+                      when key.width < 80 &&
+                          (key.center.dy - tester.getRect(field).center.dy)
+                                  .abs() <
+                              12)
+                    key.right,
+              ].reduce(math.max);
+        // Half a pixel can't be painted, and a light is no edge.
+        double edge(double at) => at < 0 && at >= -glow.$1 ? 0 : at;
+        final before = edge(starts - column.left.round());
+        final after = edge(column.right.round() - ends);
         if ((before - by).abs() > 1 || (after - by).abs() > 1) {
           faults.add(
             '$page at ${width.round()}: $before in at its start and $after at '
@@ -111,7 +150,7 @@ void checkFieldEdges(
           );
         }
       }
-    }
-    expect(faults, isEmpty, reason: faults.join('\n'));
-  });
+      expect(faults, isEmpty, reason: faults.join('\n'));
+    }, variant: deviceAt(width));
+  }
 }
