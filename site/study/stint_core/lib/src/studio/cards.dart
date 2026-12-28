@@ -350,9 +350,19 @@ class _PrintCardState extends State<_PrintCard> {
           spacing: kit.down(12),
           children: [
             Row(
-              spacing: kit.along(10),
               children: [
-                kit.signMark(context, StudioSign.printer, who: 'pin'),
+                // Its words begin where those of the question over them do.
+                SizedBox(
+                  width: kit.underMark(context),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: kit.signMark(
+                      context,
+                      StudioSign.printer,
+                      who: 'pin',
+                    ),
+                  ),
+                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

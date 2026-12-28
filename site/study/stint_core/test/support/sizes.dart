@@ -498,6 +498,7 @@ List<(String name, String query, List<Pattern> presses)> statesOf(
 ///   a page;
 /// - the lists of one column share their edges, their marks a line and their
 ///   words another;
+/// - words under each other begin on one line, or clearly on two;
 /// - a notice is no wider than its words need, stands in the middle of the
 ///   page, and lies over no key.
 ///
@@ -563,6 +564,7 @@ void checkSizes(
           for (final fault in [
             ..._lines(page),
             ..._heights(page),
+            ..._starts(page),
             ..._edges(page),
             ..._notice(tester, page, w),
             if (roles != null) ..._strays(page, roles(width)),
@@ -680,6 +682,43 @@ Iterable<String> _heights(DrawnPage page) sync* {
     if (sorted.last - sorted.first <= 1) continue;
     yield 'kind: $kind is '
         '${sorted.map((h) => '$h ("${heights[h]!.label}")').join(' and ')} high';
+  }
+}
+
+// Words under each other that miss each other by a hair, whatever they lie on.
+Iterable<String> _starts(DrawnPage page) sync* {
+  final said = [
+    for (final word in page.words)
+      if (!_initials.hasMatch(word.words) &&
+          !page.keys.any(
+            (key) =>
+                key.face != null &&
+                key.box.inflate(1).contains(word.box.center) &&
+                key.box.height > 0,
+          ))
+        word,
+  ];
+  for (final over in said) {
+    DrawnWords? under;
+    for (final word in said) {
+      final gap = word.box.top - over.box.bottom;
+      if (word.layer != over.layer || gap < -2 || gap > 40) continue;
+      if (word.box.left > over.box.right || word.box.right < over.box.left) {
+        continue;
+      }
+      if (under == null || word.box.top < under.box.top) under = word;
+    }
+    if (under == null) continue;
+    final off = (under.box.left - over.box.left).abs();
+    // Words in the middle and words at the end have no start to share.
+    if (off <= .5 ||
+        off > 6 ||
+        (under.box.center.dx - over.box.center.dx).abs() <= 1 ||
+        (under.box.right - over.box.right).abs() <= .5) {
+      continue;
+    }
+    yield 'words: "${under.words}" begins at ${_n(under.box.left)} under '
+        '"${over.words}" at ${_n(over.box.left)}';
   }
 }
 
