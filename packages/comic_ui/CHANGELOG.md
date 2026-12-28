@@ -5,9 +5,6 @@
 - `namedRanges` on `ComicDateRangePicker` and `showComicDateRangePicker`: ranges to choose by their names, "Last 7
   days" or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is
   marked. They stand beside the calendar, and on a phone in a row over it.
-
-### Added
-
 - `showComicMenu` takes an `align`: the menu of a control at the end of a page may end where the control does. It ran
   past the page's edge.
 

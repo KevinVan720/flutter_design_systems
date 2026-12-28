@@ -5,9 +5,6 @@
 - `namedRanges` on `MinimalDateRangePicker`: ranges to choose by their names, "Last 7 days" or "This month", each a
   `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is marked. They stand beside the
   calendar, and on a phone in a row over it.
-
-### Added
-
 - `MinimalPressable` takes `hovers`: false, nothing is laid under it before a press.
 - `MinimalPopover` takes an `align`: a popover whose button stands at the end of a page may end where the button does. It ran
   past the page's edge.

@@ -6,9 +6,6 @@
   or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is
   marked. They stand beside the calendar, and on a phone in a row over it.
 - `SketchChip.focusNode`.
-
-### Added
-
 - `SketchPopover.alignEnd`: what a key at the end of a page opens may end where the key does, as a `SketchMenu` may. It
   ran past the page's edge.
 

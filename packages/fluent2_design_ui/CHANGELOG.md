@@ -6,9 +6,6 @@
   `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is marked. They stand beside the
   calendar, and on a phone in a row over it.
 - `showFluent2DateRangePicker` takes `namedRanges` too, and `currentDate`, the day marked as today.
-
-### Added
-
 - `showFluent2Menu` and `Fluent2Menu.show` take an `align`: the menu of a control at the end of a page may end where
   the control does. It ran past the page's edge.
 
