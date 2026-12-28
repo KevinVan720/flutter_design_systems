@@ -715,28 +715,3 @@ class _Appears extends StatelessWidget {
     child: child,
   );
 }
-
-/// Names that share a row. Where the widest has no room every one is set
-/// smaller, not that one alone.
-class _Evenly extends StatelessWidget {
-  const _Evenly({
-    required this.widest,
-    required this.room,
-    required this.child,
-  });
-
-  final double widest, room;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final scale = math.min(1.0, room / widest);
-    final now = MediaQuery.textScalerOf(context).scale(14) / 14;
-    return MediaQuery(
-      data: MediaQuery.of(
-        context,
-      ).copyWith(textScaler: scale < 1 ? TextScaler.linear(now * scale) : null),
-      child: child,
-    );
-  }
-}

@@ -216,9 +216,14 @@ class _ModelKit extends StudioKit {
           final share = (width - 6) / names.length;
           final tabs = SizedBox(
             width: width,
-            child: _Evenly(
-              widest: widest,
+            child: StintEvenly(
+              names: names,
+              style: label,
               room: share - 12,
+              beside: {
+                for (final MapEntry(:key, :value) in views.badges.entries)
+                  if (value.$1 > 0) key: 28,
+              },
               child: PolariscopeTabBar(
                 style: widest > share - 32
                     ? const PolariscopeStyle(

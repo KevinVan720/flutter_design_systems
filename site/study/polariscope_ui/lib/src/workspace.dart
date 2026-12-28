@@ -234,19 +234,11 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                 children: [
                   Expanded(
                     child: LayoutBuilder(
-                      builder: (context, box) => _Evenly(
-                        widest: [
-                          for (final item in items)
-                            widthOfAll(
-                              context,
-                              [TextSpan(text: item.label)],
-                              context.polar.textTheme.caption.copyWith(
-                                fontVariations: const [
-                                  FontVariation.weight(620),
-                                ],
-                              ),
-                            ),
-                        ].reduce(math.max),
+                      builder: (context, box) => StintEvenly(
+                        names: [for (final item in items) item.label],
+                        style: context.polar.textTheme.caption.copyWith(
+                          fontVariations: const [FontVariation.weight(620)],
+                        ),
                         // Within the bar's margins and its places' own.
                         room: (box.maxWidth - 36) / items.length - 12,
                         child: PolariscopeNavigationBar(
