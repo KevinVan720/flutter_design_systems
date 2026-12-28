@@ -23,6 +23,8 @@ final _raisedRoute = find.byWidgetPredicate(
   (w) => w is AnimatedModalBarrier || (w is ModalBarrier && w.color != null),
 );
 
+const _fade = Duration(milliseconds: 160);
+
 /// One interactive part: [build] wires its main callback to `hit`, or none when `hit` is null.
 class LawPart {
   const LawPart(
@@ -31,6 +33,7 @@ class LawPart {
     this.focus = true,
     this.pressable = true,
     this.disables = true,
+    this.fades = false,
   });
   final Widget Function(VoidCallback? hit) build;
 
@@ -45,6 +48,9 @@ class LawPart {
 
   /// With no callback it takes no focus (a text field still takes text).
   final bool disables;
+
+  /// It fades in and out (a tour) for 150 ms under Reduce Motion, and moves nothing.
+  final bool fades;
 }
 
 /// [hit] as a value callback that ignores its value.
@@ -241,6 +247,7 @@ void behaviourLaw(
               _host(part.build(() => hits++), still: true),
             );
             await tester.pump();
+            if (part.fades) await tester.pump(_fade);
             FocusManager.instance.highlightStrategy =
                 FocusHighlightStrategy.alwaysTraditional;
             addTearDown(
@@ -335,6 +342,7 @@ void behaviourLaw(
         }
         await tester.pump();
         await tester.pump();
+        if (part.fades) await tester.pump(_fade);
         if (tester.hasRunningAnimations) {
           // Only a route the press raised may still move: ui_core's routes
           // fade under Reduce Motion, on a spring that settles within 300 ms.
