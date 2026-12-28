@@ -1,45 +1,48 @@
-import 'dart:math' show max;
+import 'dart:math' as math;
 
+import 'package:carbon_ui/carbon_parts.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:carbon_ui/carbon_parts.dart'
-    show CarbonChoiceTick, carbonSeriesColor;
-import 'package:carbon_ui/carbon_ui.dart';
 import 'package:stint_core/stint_core.dart';
-import 'package:ui_core/ui_core.dart';
+import 'package:stint_core/studio.dart';
 
 import 'design/theme.dart';
 
 part 'src/workspace.dart';
+part 'src/header.dart';
+part 'src/side.dart';
+part 'src/page.dart';
+part 'src/table.dart';
+part 'src/kit.dart';
+part 'src/marks.dart';
+part 'src/field.dart';
+part 'src/files.dart';
 part 'src/today.dart';
-part 'src/tasks.dart';
 part 'src/projects.dart';
-part 'src/detail.dart';
-part 'src/time_settings.dart';
-part 'src/report.dart';
-part 'src/assistant.dart';
+part 'src/time.dart';
 
-/// Opens the standalone app and the documentation site's embed with the same
-/// bundled faces.
+/// Opens the app and the documentation site's embed with the same bundled faces.
 Future<Widget> openStintCarbon(StintLaunch launch) async {
   await carbonLoadFonts();
   return StintCarbon(launch: launch);
 }
 
+/// Stint in IBM Carbon. A host app can load this library deferred and mount this
+/// widget.
 class StintCarbon extends StatefulWidget {
   const StintCarbon({
     super.key,
     this.launch = const StintLaunch(),
     this.repository,
   });
-
   final StintLaunch launch;
   final StintRepository? repository;
 
   @override
-  State<StintCarbon> createState() => _StintCarbonState();
+  State<StintCarbon> createState() => _AppState();
 }
 
-class _StintCarbonState extends State<StintCarbon> {
+class _AppState extends State<StintCarbon> {
   late final model = StintController(
     widget.repository ?? widget.launch.createRepository(),
     launch: widget.launch,
@@ -57,56 +60,55 @@ class _StintCarbonState extends State<StintCarbon> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: model.settings,
     builder: (context, _) {
-      final settings = model.settings;
-      Widget page(BuildContext _) => _Workspace(key: workspace, model: model);
-      CarbonThemeData themed(Brightness brightness) {
-        final theme = siteTheme(settings.preset, settings.accent, brightness);
-        if (settings.compact) {
-          return theme.copyWith(density: RawDensity.compact);
-        }
-        return theme;
-      }
-
+      final prefs = model.settings;
+      CarbonThemeData themed(Brightness brightness) =>
+          siteTheme(prefs.preset, prefs.accent, brightness);
       return CarbonApp(
         theme: themed(Brightness.light),
         darkTheme: themed(Brightness.dark),
-        brightness: switch (settings.appearance) {
+        brightness: switch (prefs.appearance) {
           Appearance.system => null,
           Appearance.light => Brightness.light,
           Appearance.dark => Brightness.dark,
         },
         title: 'Stint',
         debugShowCheckedModeBanner: false,
-        locale: settings.language.locale,
+        locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
-        // A pushed page (a task on a phone) comes in as Carbon turns its
-        // pages.
-
-        onGenerateInitialRoutes: (_) => [_root(page)],
-        onGenerateRoute: (_) => _root(page),
-        builder: (ctx, child) => StintTapTargets(
-          settings: settings,
+        home: _Workspace(key: workspace, model: model),
+        builder: (context, child) => StintTapTargets(
+          settings: prefs,
           child: MediaQuery(
-            data: MediaQuery.of(ctx).copyWith(
+            data: MediaQuery.of(context).copyWith(
               // Stint writes its times on the 24-hour clock.
               alwaysUse24HourFormat: true,
-              textScaler: settings.scale == null
-                  ? MediaQuery.textScalerOf(ctx)
-                  : TextScaler.linear(settings.scale!),
+              textScaler: prefs.scale == null
+                  ? MediaQuery.textScalerOf(context)
+                  : TextScaler.linear(prefs.scale!),
             ),
-            child: RawCommandShortcut(
-              onOpen: () => workspace.currentState?.palette(),
+            child: _OneHeight(
               child: CallbackShortcuts(
                 bindings: {
-                  for (final meta in [false, true])
+                  for (final meta in [false, true]) ...{
+                    SingleActivator(
+                      LogicalKeyboardKey.keyK,
+                      meta: meta,
+                      control: !meta,
+                    ): () =>
+                        workspace.currentState?.openSearch(),
                     SingleActivator(
                       LogicalKeyboardKey.keyS,
                       meta: meta,
                       control: !meta,
                     ): () =>
                         workspace.currentState?.save(),
+                  },
                 },
-                child: child!,
+                child: StudioScope(
+                  crew: model.crew,
+                  host: workspace,
+                  child: child!,
+                ),
               ),
             ),
           ),
@@ -116,11 +118,24 @@ class _StintCarbonState extends State<StintCarbon> {
   );
 }
 
-Route<void> _root(WidgetBuilder builder) => PageRouteBuilder<void>(
-  transitionDuration: Duration.zero,
-  reverseTransitionDuration: Duration.zero,
-  pageBuilder: (ctx, _, _) => builder(ctx),
-);
+/// Carbon's buttons at the size of its fields, so that a line of both has one
+/// height: 40 at a desk, 48 under a finger.
+class _OneHeight extends StatelessWidget {
+  const _OneHeight({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = CarbonTheme.of(context);
+    return CarbonTheme(
+      data: look.copyWith(
+        metrics: look.metrics.copyWith(buttonHeight: look.fieldHeight),
+      ),
+      child: child,
+    );
+  }
+}
 
 class _Workspace extends StatefulWidget {
   const _Workspace({super.key, required this.model});
