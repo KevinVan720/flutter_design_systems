@@ -196,7 +196,10 @@ class _SearchCell extends StatelessWidget {
               children: [
                 const SizedBox(
                   width: 24,
-                  child: Icon(LucideIcons.search, size: 20),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Icon(LucideIcons.search, size: 20),
+                  ),
                 ),
                 Expanded(
                   child: Text(
@@ -285,7 +288,14 @@ class _SideRow extends StatelessWidget {
               child: Row(
                 spacing: BrutalSpacing.medium,
                 children: [
-                  SizedBox(width: 24, child: Center(child: mark)),
+                  // It begins where the names over it do.
+                  SizedBox(
+                    width: 24,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: mark,
+                    ),
+                  ),
                   Expanded(
                     child: Text(
                       label,

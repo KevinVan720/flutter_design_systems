@@ -189,9 +189,11 @@ class _Board extends StatelessWidget {
   final ValueChanged<Task> onOpen;
   final Widget Function(Task task) card;
 
-  /// How narrow a column gets; enlarged, its words need more.
+  /// How narrow a column gets; enlarged, its words need more. Beside the side
+  /// list all four have their place in the window.
   static double _leastOf(BuildContext context) =>
-      252 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5);
+      (context.desk.beside ? 196 : 252) *
+      MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5);
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(

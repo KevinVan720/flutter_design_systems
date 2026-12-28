@@ -1372,8 +1372,8 @@ class _BrutalKit extends StudioKit {
 
   // On the whole sheet a page has no margin of its own.
   @override
-  Widget comments(BuildContext context, Widget comments) =>
-      cut ? comments : _Cell(child: comments);
+  Widget threadAlone(BuildContext context, Widget thread) =>
+      cut ? thread : _Cell(child: thread);
 
   @override
   Widget bubble(
