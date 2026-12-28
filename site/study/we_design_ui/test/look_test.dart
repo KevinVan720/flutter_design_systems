@@ -87,6 +87,13 @@ void main() {
       left('Frame the entryway prints'),
       closeTo(left('Two entries without a project'), .5),
     );
+    // One line in each column: the timer over the plan, those at work.
+    final names = find.text('Proof the studio map');
+    expect({
+      for (final name in names.evaluate())
+        tester.getRect(find.byWidget(name.widget)).left.round(),
+    }, hasLength(2));
+    expect(names, findsNWidgets(3));
   });
 
   testWidgets("time over the estimate is red, and a plan's tick and grip stand "
