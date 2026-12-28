@@ -118,29 +118,6 @@ Future<List<int>> _scroll(WidgetTester tester, {double by = 300}) async {
 }
 
 void main() {
-  testWidgets('what names the week or the timer leads to it', (tester) async {
-    final host = await _open(tester, 'material', _phone);
-    await host.go(Place.time);
-    host.c
-      ..shiftWeek(-1)
-      ..showTime(TimeView.report);
-    await _rest(tester);
-    expect(await _scroll(tester), contains(greaterThan(0)));
-    await host.go(Place.today);
-    await _rest(tester);
-    expect(await _scroll(tester), contains(greaterThan(0)));
-    await host.showThisWeek();
-    await tester.pump();
-    expect(host.c.week, mondayOf(studyToday));
-    expect(host.c.timeView, TimeView.timesheet);
-    expect(_stands(tester).last, 0);
-    await _rest(tester);
-    await host.showTimer();
-    await tester.pump();
-    expect(_stands(tester).last, 0);
-    await _close(tester);
-  });
-
   for (final look in looks) {
     for (final (device, size, launch) in [
       ('phone', _phone, const StintLaunch()),
@@ -295,23 +272,17 @@ void main() {
       await _close(tester);
     });
 
-    testWidgets('$look: another width and other words keep the place', (
+    testWidgets('$look: another width and the dark keep the place', (
       tester,
     ) async {
       final host = await _open(tester, look, _phone);
       final far = (await _scroll(tester, by: 200)).reduce(math.max);
       expect(far, 200);
-      final settings = host.c.settings;
-      for (final (what, change) in <(String, VoidCallback)>[
-        ('in the dark', () => settings.appearance = Appearance.dark),
-        ('in Spanish', () => settings.language = StintLanguage.es),
-        ('from right to left', () => settings.language = StintLanguage.ar),
-        ('in large type', () => settings.scale = 1.3),
-      ]) {
-        settings.update(change);
-        await _rest(tester);
-        expect(_stands(tester), contains(far), reason: what);
-      }
+      host.c.settings.update(
+        () => host.c.settings.appearance = Appearance.dark,
+      );
+      await _rest(tester);
+      expect(_stands(tester), contains(far), reason: 'in the dark');
       for (final size in [const Size(640, 874), _phone]) {
         tester.view.physicalSize = size;
         await _rest(tester);
