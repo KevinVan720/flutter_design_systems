@@ -3,8 +3,16 @@ import 'package:stint_spectrum/stint_spectrum.dart';
 
 import '../../stint_core/test/support/pages.dart';
 
-void main() => checkPages(
-  app: (launch, repository) =>
-      StintSpectrum(launch: launch, repository: repository),
-  loadFonts: spectrumLoadFonts,
-);
+void main() {
+  const toast = "a toast's parts stand as far apart as the original's";
+  checkPages(
+    app: (launch, repository) =>
+        StintSpectrum(launch: launch, repository: repository),
+    loadFonts: spectrumLoadFonts,
+    sizesUnless: const {
+      '46 between "The new names stay" and "Undo"': toast,
+      '"The new names stay" stands -': toast,
+    },
+    fieldGlow: (6, 'the ring of light round the field an agent is asked in'),
+  );
+}

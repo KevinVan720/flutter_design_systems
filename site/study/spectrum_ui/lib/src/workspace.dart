@@ -110,10 +110,16 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (beside)
-                        const _SideList()
-                      else
-                        _Rail(destinations, open: places.indexOf(c.place)),
+                      // A toast stands in the middle of the page beside it.
+                      RawToasterKeepClear(
+                        edge: RawKeepClearEdge.start,
+                        child: beside
+                            ? const _SideList()
+                            : _Rail(
+                                destinations,
+                                open: places.indexOf(c.place),
+                              ),
+                      ),
                       Expanded(child: body),
                     ],
                   ),

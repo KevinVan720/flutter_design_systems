@@ -5,6 +5,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_spectrum/design/theme.dart';
 import 'package:stint_spectrum/stint_spectrum.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Spectrum's own on the pages: white sheets on a grey workspace, what
@@ -17,6 +18,8 @@ void main() {
         StintSpectrum(launch: launch, repository: repository),
     loadFonts: spectrumLoadFonts,
   );
+
+  checkEnds(studio);
 
   Finder pane(StintPaneKind kind) =>
       find.byWidgetPredicate((pane) => pane is StintPane && pane.kind == kind);
