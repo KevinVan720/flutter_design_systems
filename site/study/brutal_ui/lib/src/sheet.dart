@@ -109,7 +109,7 @@ class _Cell extends StatelessWidget {
         !rows,
         child: rows
             ? child
-            : Padding(padding: padding ?? kit.room(context), child: child),
+            : StintRoom(padding: padding ?? kit.room(context), child: child),
       ),
     );
     if (kit.cut) {

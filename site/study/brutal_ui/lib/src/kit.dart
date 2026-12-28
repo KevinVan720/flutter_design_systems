@@ -328,7 +328,7 @@ class _BrutalKit extends StudioKit {
             const BrutalRule(),
             _InCell(
               true,
-              child: Padding(padding: room(context), child: child),
+              child: StintRoom(padding: room(context), child: child),
             ),
           ],
         );
@@ -493,9 +493,12 @@ class _BrutalKit extends StudioKit {
           child: BrutalListTile(
             style: BrutalStyle(
               padding: WidgetStatePropertyAll(
-                EdgeInsets.symmetric(
-                  horizontal: side,
-                  vertical: BrutalSpacing.medium,
+                EdgeInsetsDirectional.fromSTEB(
+                  side,
+                  BrutalSpacing.medium,
+                  // A row's dots end where its words over the list do.
+                  side - (act is Row ? _AtEnd.inset : 0),
+                  BrutalSpacing.medium,
                 ),
               ),
               minimumSize: const WidgetStatePropertyAll(Size(0, 64)),
@@ -575,17 +578,7 @@ class _BrutalKit extends StudioKit {
   }
 
   @override
-  Widget factsHead(
-    BuildContext context,
-    String title, {
-    Widget? act,
-    bool next = false,
-  }) => super.factsHead(
-    context,
-    title,
-    act: act == null ? null : _AtEnd(child: act),
-    next: next,
-  );
+  double get signInset => _AtEnd.inset;
 
   @override
   Widget line(BuildContext context) => const BrutalRule();
@@ -768,6 +761,8 @@ class _BrutalKit extends StudioKit {
           ),
         ],
       ),
+      // It ends the line of the search.
+      _ when sign == StudioSign.filters => _AtEnd(child: button),
       _ => button,
     };
   }

@@ -4,6 +4,7 @@ import 'package:stint_brutal/design/theme.dart';
 import 'package:stint_brutal/stint_brutal.dart';
 import 'package:stint_core/stint_core.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Brutalism's own on the pages: one ruled sheet to the window's edges,
@@ -30,6 +31,8 @@ void main() {
         tester.getRect(find.byElementPredicate((e) => e == part)),
     ];
   }
+
+  checkEnds(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

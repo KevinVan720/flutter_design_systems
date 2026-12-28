@@ -374,12 +374,15 @@ class _Sign extends StatelessWidget {
 class _AtEnd extends StatelessWidget {
   const _AtEnd({required this.child});
 
+  /// How far that room runs past the sign.
+  static const inset = 11.0;
+
   final Widget child;
 
   @override
   Widget build(BuildContext context) => Transform.translate(
     offset: Offset(
-      Directionality.of(context) == TextDirection.ltr ? 11 : -11,
+      Directionality.of(context) == TextDirection.ltr ? inset : -inset,
       0,
     ),
     child: child,
@@ -582,7 +585,7 @@ class _Page extends StatelessWidget {
           ),
         );
         final body = kit.cut && !bleeds
-            ? Padding(
+            ? StintRoom(
                 padding: EdgeInsets.fromLTRB(
                   kit.margin,
                   BrutalSpacing.large,
