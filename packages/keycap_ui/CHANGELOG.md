@@ -17,6 +17,7 @@
   action.
 - The keys of a `KeycapDatePicker` and a `KeycapTimePicker` are as high as the other controls in the compact density, a
   desktop's. They were 2 higher.
+- On the web a page of cards, wells and keys scrolls without a picture drawn for each of them in every frame.
 
 ## 5.6.0
 
