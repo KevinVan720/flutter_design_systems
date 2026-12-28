@@ -97,7 +97,11 @@ class HologramTooltip extends StatelessWidget {
   }
 }
 
-RawPopoverPlacement _cardPlacement(double width) => RawPopoverPlacement(
+RawPopoverPlacement _cardPlacement(
+  double width, [
+  RawPopoverAlign align = RawPopoverAlign.start,
+]) => RawPopoverPlacement(
+  align: align,
   gap: 8,
   margin: 12,
   matchAnchorWidth: false,
@@ -172,6 +176,7 @@ class HologramPopover extends StatelessWidget {
     required this.builder,
     required this.content,
     this.semanticLabel,
+    this.align = RawPopoverAlign.start,
     this.width = 300,
     this.style,
   });
@@ -184,6 +189,11 @@ class HologramPopover extends StatelessWidget {
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// How it lines up with what opens it: with its start, its middle or its end.
+  /// At the end of a page a popover that ends with its button is
+  /// [RawPopoverAlign.end].
+  final RawPopoverAlign align;
 
   /// Its widest; a narrow window takes it in.
   final double width;
@@ -198,7 +208,7 @@ class HologramPopover extends StatelessWidget {
     return RawPopover(
       motion: theme.motion.materialize,
       semanticLabel: semanticLabel,
-      placement: _cardPlacement(width),
+      placement: _cardPlacement(width, align),
       anchorBuilder: builder,
       overlayBuilder: (context, info) => _OverlayCard(
         info: info,

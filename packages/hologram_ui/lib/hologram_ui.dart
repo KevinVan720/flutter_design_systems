@@ -25,6 +25,7 @@ export 'package:ui_core/ui_core.dart'
         RawNavigationModeForWidth,
         RawOtpController,
         RawOverlayAnchor,
+        RawPopoverAlign,
         RawPopoverSide,
         RawSheetEdge,
         RawStyle,

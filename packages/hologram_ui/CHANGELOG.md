@@ -17,6 +17,8 @@
   at once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action. Its action is as large as its words, too.
+- `HologramMenu.align` and `HologramPopover.align`: at the end of a page they can
+  end where their button does. They always began with it, and ran on past the page's edge.
 
 ## 5.4.0
 
