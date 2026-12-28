@@ -52,6 +52,29 @@ Widget kitCalendarDemo(Brightness brightness) => kitScreen(
         ),
       ],
     ),
+    kitSection(
+      'A span by its name',
+      children: [
+        KitHeld<RawDateRange?>(
+          RawDateRange(DateTime(2026, 11, 4), kitToday),
+          (span, set) => FrostedDateRangePicker(
+            firstDate: DateTime(2024),
+            lastDate: kitToday,
+            currentDate: kitToday,
+            value: span,
+            onChanged: set,
+            namedRanges: [
+              const RawNamedDateRange.today('Today'),
+              RawNamedDateRange.lastDays(7, 'Last 7 days'),
+              RawNamedDateRange.lastDays(30, 'Last 30 days'),
+              const RawNamedDateRange.thisMonth('This month'),
+              const RawNamedDateRange.lastMonth('Last month'),
+              const RawNamedDateRange.thisQuarter('This quarter'),
+            ],
+          ),
+        ),
+      ],
+    ),
   ],
 );
 

@@ -264,6 +264,7 @@ class OneMenuRow extends StatelessWidget {
     this.leading,
     this.trailing,
     this.isDestructiveAction = false,
+    this.isFree = false,
     this.style,
   });
 
@@ -284,6 +285,10 @@ class OneMenuRow extends StatelessWidget {
 
   /// Whether it destroys something.
   final bool isDestructiveAction;
+
+  /// Whether it stands free in a list on a page or a panel, not from side to side
+  /// of a menu: its corners are round.
+  final bool isFree;
 
   /// Its look over [OneThemeData.menuStyle].
   final OneStyle? style;
@@ -315,7 +320,7 @@ class OneMenuRow extends StatelessWidget {
       child: part.surface(
         OneFace(
           fill: c.menu.withValues(alpha: 0),
-          radius: part.isFocused ? 14 : 0,
+          radius: isFree || part.isFocused ? 14 : 0,
           lineGap: -3,
         ),
         child: ConstrainedBox(

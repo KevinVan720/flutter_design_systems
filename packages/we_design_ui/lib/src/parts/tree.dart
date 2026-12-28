@@ -1,0 +1,173 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../icons/icon_data.dart';
+import '../icons/icons.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'common.dart';
+import 'row_face.dart';
+
+/// The nodes of a [WeTree], which of them are open and which are chosen.
+///
+/// {@category Containers}
+typedef WeTreeController<T extends Object> = RawTreeController<T>;
+
+/// Rows inside rows: folders, chapters, the parts of a plan. The one chosen
+/// is grey.
+///
+/// The arrow keys go through the rows, and open and close them; a letter goes
+/// to the next row that begins with it.
+///
+/// ```dart
+/// WeTree<Folder>(
+///   controller: folders,
+///   labelOf: (folder) => folder.name,
+///   iconOf: (folder, {required expanded}) =>
+///       const WeIcon(WeIcons.folder),
+///   onActivate: open,
+/// )
+/// ```
+///
+/// {@category Containers}
+class WeTree<T extends Object> extends StatelessWidget {
+  /// The tree of [controller]'s nodes, each named by [labelOf].
+  const WeTree({
+    super.key,
+    required this.controller,
+    required this.labelOf,
+    this.iconOf,
+    this.onActivate,
+    this.semanticLabel,
+    this.style,
+  });
+
+  /// The nodes.
+  final WeTreeController<T> controller;
+
+  /// A node's words.
+  final String Function(T node) labelOf;
+
+  /// What stands before a node's words.
+  final Widget? Function(T node, {required bool expanded})? iconOf;
+
+  /// Called with a node that is opened: by Enter, or a press on one that has
+  /// no others in it.
+  final ValueChanged<T>? onActivate;
+
+  /// What a screen reader calls the tree.
+  final String? semanticLabel;
+
+  /// Its look over [WeThemeData.treeStyle]: the rows' ground, the
+  /// words, the icons, the corner, the least height and the cursor.
+  final WeStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, WeTheme.of(context).treeStyle];
+    return RawTree<T>(
+      controller: controller,
+      labelOf: labelOf,
+      onActivate: onActivate,
+      semanticLabel: semanticLabel,
+      mouseCursor: WePart.cursor(layers),
+      rowBuilder: (context, item) =>
+          _row(context, WePart(context, layers, item.states), item),
+    );
+  }
+
+  Widget _row(BuildContext context, WePart part, RawTreeItem<T> item) {
+    final c = part.colors;
+    final icon = iconOf?.call(item.row.node, expanded: item.expanded);
+    final quiet = part.iconInk(c.inkMuted);
+    // Room for the arrow, which grows with the words.
+    final room = math.max(24.0, MediaQuery.textScalerOf(context).scale(24));
+    final into = weSide + item.row.depth * 24;
+    final row = part.surface(
+      weRowFace(part, selected: item.selected, radius: 0),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: part.look.minimumSize?.height ?? part.rowHeight,
+        ),
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(into - 4, 12, weSide, 12),
+          child: Row(
+            children: [
+              SizedBox(
+                width: room,
+                child: item.hasChildren
+                    ? _arrow(item, part.iconInk(c.inkFaint), room)
+                    : null,
+              ),
+              const SizedBox(width: 4),
+              if (icon != null) ...[
+                IconTheme.merge(
+                  data: IconThemeData(
+                    color: quiet,
+                    size: part.look.iconSize ?? part.iconSize,
+                  ),
+                  child: icon,
+                ),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: Text(
+                  labelOf(item.row.node),
+                  style: part.text(part.type.body, part.ink(c.ink)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return Stack(
+      children: [
+        row,
+        PositionedDirectional(
+          start: into + room,
+          end: 0,
+          bottom: 0,
+          child: const WeHairline(),
+        ),
+      ],
+    );
+  }
+
+  // Points to the reading end, and down once its row is open.
+  Widget _arrow(RawTreeItem<T> item, Color color, double room) =>
+      GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: item.toggle,
+        child: SizedBox.square(
+          dimension: room,
+          child: Builder(
+            builder: (context) => AnimatedRotation(
+              turns: !item.expanded
+                  ? 0
+                  : Directionality.of(context) == TextDirection.rtl
+                  ? -0.25
+                  : 0.25,
+              duration: rawReduceMotionOf(context) ? Duration.zero : weSlow,
+              curve: weEase,
+              child: Center(
+                child: WeIcon(WeIcons.arrow, size: 24, color: color),
+              ),
+            ),
+          ),
+        ),
+      );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<WeTreeController<T>>('controller', controller))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(DiagnosticsProperty<WeStyle>('style', style, defaultValue: null));
+  }
+}

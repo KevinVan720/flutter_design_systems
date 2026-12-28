@@ -1,5 +1,8 @@
-## 0.2.1
+## 0.3.0
 
+- `namedRanges` on `OneCalendar.range` and `OneDateRangePicker`: ranges to choose by their names, "Last 7 days" or
+  "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is marked.
+  They stand beside the calendar, and on a phone in a row over it.
 - A screen reader hears a control's name once where its `OneTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - Under Reduce Motion a dialog, a sheet and a command list fade in and out as a whole. Their words faded, but the panel
