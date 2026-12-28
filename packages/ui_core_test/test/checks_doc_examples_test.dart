@@ -17,6 +17,7 @@ import 'package:ui_core_test/key_signs.dart';
 import 'package:ui_core_test/large_parts.dart';
 import 'package:ui_core_test/named_date_ranges.dart';
 import 'package:ui_core_test/page_keyboard.dart';
+import 'package:ui_core_test/sheet.dart';
 import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/status_bar.dart';
 import 'package:ui_core_test/swipe_back.dart';
@@ -789,10 +790,21 @@ class PlannerShell extends StatelessWidget {
 /// A text field.
 class PlannerField extends StatelessWidget {
   /// A field.
-  const PlannerField({super.key, required this.labelText});
+  const PlannerField({
+    super.key,
+    this.labelText = '',
+    this.controller,
+    this.focusNode,
+  });
 
   /// Its name.
   final String labelText;
+
+  /// Its words.
+  final TextEditingController? controller;
+
+  /// Its focus.
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) => Text(labelText);
@@ -813,7 +825,28 @@ Future<T?> showPlannerSheet<T>({
   required BuildContext context,
   required Widget title,
   required WidgetBuilder builder,
+  double? dialogFrom = 600,
 }) async => null;
+
+/// The sheet library's example.
+void _sheetPlace() {
+  testSheetPlace(
+    app: (home) => PlannerApp(home: home),
+    open: (context, builder) => showPlannerSheet<void>(
+      context: context,
+      title: const Text('New task'),
+      builder: builder,
+    ),
+    openAtFoot: (context, builder) => showPlannerSheet<void>(
+      context: context,
+      title: const Text('New task'),
+      dialogFrom: null,
+      builder: builder,
+    ),
+    field: (controller, focusNode) =>
+        PlannerField(controller: controller, focusNode: focusNode),
+  );
+}
 
 /// testSheetKeyboard's example.
 void _sheetKeyboard() {
@@ -1088,6 +1121,7 @@ void main() {
     expect(_statusBar, isNotNull);
     expect(_figures, isNotNull);
     expect(_pageKeyboard, isNotNull);
+    expect(_sheetPlace, isNotNull);
     expect(_sheetKeyboard, isNotNull);
     expect(_swipeBack, isNotNull);
     expect(_actionSheet, isNotNull);
