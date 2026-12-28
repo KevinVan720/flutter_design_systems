@@ -45,6 +45,7 @@ dependencies:
   streamline_ui: ^5.4.1
   studio_ui: ^5.6.0
   terminal_ui: ^5.7.1
+  we_design_ui: ^0.1.0
   carbon_ui: ^5.6.1
   pixel_art_ui: ^5.5.1
   polariscope_ui: ^5.4.1
@@ -104,6 +105,8 @@ dependencies:
     path: ../study/studio_ui
   stint_terminal:
     path: ../study/terminal_ui
+  stint_we_design:
+    path: ../study/we_design_ui
   stint_carbon:
     path: ../study/carbon_ui
   stint_liquid_glass_design:

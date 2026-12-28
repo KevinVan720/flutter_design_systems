@@ -44,6 +44,7 @@ const designSystems = [
   'streamline',
   'studio',
   'terminal',
+  'weui',
 ];
 
 /// Fails when a look the site should show is missing: every design system in

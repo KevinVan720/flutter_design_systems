@@ -1,0 +1,16 @@
+{
+  "widget": "WeDisclosure",
+  "parameters": {
+    "title": "The row's words.",
+    "child": "What it opens.",
+    "leading": "What stands before the words.",
+    "trailing": "What stands after them, before the arrow.",
+    "value": "What the accordion round it calls it.",
+    "expanded": "Whether it is open; its own state when null.",
+    "initiallyExpanded": "Whether it is open at first, while it keeps its own state.",
+    "onExpansionChanged": "Called with whether it opens or closes.",
+    "enabled": "Whether it can be used.",
+    "maintainState": "Whether what it opens keeps its state while it is closed.",
+    "headingLevel": "The level of the heading its row is, from 1 to 6; none is said when null."
+  }
+}

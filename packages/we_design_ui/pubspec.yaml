@@ -4,7 +4,7 @@ description: >-
   wheels and toasts, light, dark and care mode. Not affiliated with or endorsed by Tencent.
 version: 0.1.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/we_design/
-documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/we_design/
+documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/weui/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/we_design_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
 topics:

@@ -1,0 +1,15 @@
+{
+  "widget": "WeFileUpload",
+  "parameters": {
+    "onPressed": "Opens the chooser; null turns it off.",
+    "buttonLabel": "The words beside the square.",
+    "files": "The names of the files chosen.",
+    "onRemoved": "Called with the place of a file whose cross is pressed; null: they stay.",
+    "labelText": "Its name, over it.",
+    "message": "More words under them.",
+    "helperText": "A line of help under it.",
+    "errorText": "What is wrong, in place of `helperText`.",
+    "required": "Whether it has to be filled in.",
+    "dragging": "Whether a file is held over it."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "widget": "WeFollowEnd",
+  "parameters": {
+    "controller": "The controller `child` scrolls on.",
+    "child": "Any vertical scroll view on `controller`, its newest row last.",
+    "keepInView": "The key of the row that following doesn't push out of the view, the last question of a chat; the next question's key follows anew. Null: the list always follows its end, as a log or a feed does.",
+    "alignment": "Where the button stands over the list, as far from every edge. At `AlignmentDirectional.bottomEnd` it leaves the middle free, for rows with buttons of their own.",
+    "newCount": "How many rows came since the reader let go of the end (`onFollowingChanged`); 0 shows no count.",
+    "onFollowingChanged": "Told when the list lets go of its end, and when it follows again.",
+    "newLabel": "The words on the button for a count of new rows; null: `RawWidgetsLocalizations.newCountLabel`.",
+    "semanticLabel": "What a screen reader calls the button; null: `RawWidgetsLocalizations.followEndLabel`, in the reader's language."
+  },
+  "keyboardNote": "The block over the foot of the list says how many rows are new, and goes back to the newest."
+}

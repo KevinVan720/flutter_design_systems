@@ -1,0 +1,19 @@
+{
+  "widget": "WeDateRangePicker",
+  "parameters": {
+    "value": "The days; null while there are none.",
+    "onChanged": "Called with the days once both ends are chosen; null turns the field off.",
+    "firstDate": "The first day that can be chosen.",
+    "lastDate": "The last day that can be chosen.",
+    "labelText": "Its name, before the value.",
+    "hintText": "Words in the empty field.",
+    "helperText": "A line of help under it.",
+    "errorText": "What is wrong, in place of `helperText`.",
+    "currentDate": "The day marked as today; the device's when null.",
+    "focusNode": "Its focus; its own when null.",
+    "required": "Whether it has to be filled in.",
+    "selectableDayPredicate": "Whether a day can be chosen; all can when null.",
+    "namedRanges": "Ranges to choose by their names, such as \"Last 7 days\", beside the calendar or in a row over it, the one with the days chosen marked. None by default.",
+    "calendarStyle": "The calendar's look over `WeThemeData.calendarStyle`."
+  }
+}

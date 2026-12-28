@@ -1,0 +1,16 @@
+{
+  "widget": "WeGauge",
+  "parameters": {
+    "value": "The reading.",
+    "min": "The least of the scale.",
+    "max": "The most of the scale.",
+    "low": "Under this the reading is low.",
+    "high": "Over this the reading is high.",
+    "optimum": "The best reading: it says which end of the scale is the good one.",
+    "label": "What stands under the reading.",
+    "valueFormat": "How the reading is written; null, as a share of the scale.",
+    "size": "How wide it is.",
+    "semanticLabel": "Its name for a screen reader.",
+    "semanticValue": "The reading for a screen reader, where the words on it are not enough."
+  }
+}

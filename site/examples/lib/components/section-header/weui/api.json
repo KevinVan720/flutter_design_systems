@@ -1,0 +1,7 @@
+{
+  "widget": "WeSectionHeader",
+  "parameters": {
+    "title": "The section's name.",
+    "trailing": "What stands at its end."
+  }
+}

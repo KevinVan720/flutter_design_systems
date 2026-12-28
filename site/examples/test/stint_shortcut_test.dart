@@ -19,8 +19,9 @@ final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
 /// Flutter's own two keep their own tests (study_test).
 const references = {'material', 'cupertino'};
 
-/// Frosted names its keys only in its command button's hover label.
-const keysOnHover = {'frosted'};
+/// Frosted and WeUI name their keys only in the hover label of the button that
+/// opens the search.
+const keysOnHover = {'frosted', 'weui'};
 
 /// Terminal shows no key hints on touch input (`termKeysShown`).
 const noKeysOnTouch = {'terminal'};

@@ -1,0 +1,10 @@
+{
+  "widget": "WeAppBar",
+  "parameters": {
+    "title": "The page's name.",
+    "leading": "What stands before it, in place of the button back.",
+    "actions": "Buttons at its end.",
+    "automaticallyImplyLeading": "Whether a page that can be left gets a button back.",
+    "maxWidth": "How far its name and its buttons stand apart at most: as wide as what the page holds, in the middle of the bar. `double.infinity` puts them at the bar's ends."
+  }
+}

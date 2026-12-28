@@ -1,0 +1,14 @@
+{
+  "widget": "WeRating",
+  "parameters": {
+    "value": "How many stars are filled; a part of one shows too, as in an average.",
+    "onChanged": "Called with the new number; null turns it off.",
+    "count": "How many stars there are.",
+    "allowHalf": "Whether half a star can be given.",
+    "readOnly": "Whether it only shows `value`, as an average does.",
+    "size": "How wide a star is.",
+    "semanticLabel": "Its name for a screen reader; \"Rating\" in the reader's language when null.",
+    "focusNode": "Its focus; its own when null.",
+    "autofocus": "Whether it takes the focus when the page opens."
+  }
+}

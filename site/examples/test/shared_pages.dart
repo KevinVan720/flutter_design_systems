@@ -14,4 +14,5 @@ const sharedPages = {
   'polariscope',
   'spectrum',
   'terminal',
+  'weui',
 };

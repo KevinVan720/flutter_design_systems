@@ -1,0 +1,11 @@
+{
+  "widget": "showWeDialog",
+  "parameters": {
+    "context": "A context under the app's navigator.",
+    "builder": "Builds the dialog: usually a `WeDialog` with a title, content and actions.",
+    "barrierDismissible": "Whether a tap outside closes it; null: yes, unless `isAlert`.",
+    "isAlert": "Whether it is an alert a person must answer.",
+    "semanticLabel": "Names the dialog for a screen reader."
+  },
+  "keyboardNote": "Its buttons are the cells at its foot. Escape closes it, and the focus returns to the button that opened it."
+}

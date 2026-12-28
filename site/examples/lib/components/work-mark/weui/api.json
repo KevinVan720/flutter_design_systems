@@ -1,0 +1,9 @@
+{
+  "widget": "WeWorkMark",
+  "parameters": {
+    "state": "Where the work stands.",
+    "size": "Its side, at the reader's normal text size; it grows with the text.",
+    "semanticLabel": "What a screen reader hears; null: the state in words; empty: nothing."
+  },
+  "keyboardNote": "The states are told apart by their shape and not only by colour."
+}

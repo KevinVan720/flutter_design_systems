@@ -5,8 +5,8 @@ dialogs, wheels and a dark toast. A phone gets WeUI's own sizes; a wide window g
 
 An independent Flutter version of the open-source WeUI, not affiliated with or endorsed by Tencent.
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/we_design/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=we_design) · [API
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/weui/) · [Try it in
+Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=weui) · [API
 reference](https://pub.dev/documentation/we_design_ui/latest/)
 
 ## Install
