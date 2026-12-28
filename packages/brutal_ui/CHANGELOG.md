@@ -22,6 +22,8 @@
   once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action.
+- With large text the names of a `BrutalNavigationBar` and of a `BrutalNavigationRail` stay one size. The widest alone
+  was made smaller, beside others that had room.
 
 ## 5.5.0
 
