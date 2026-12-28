@@ -1,9 +1,11 @@
 // What opens and how, the wheels, and the edge that bends a picture.
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 import 'package:hyper_design_ui/src/face/bend.dart';
+import 'package:hyper_design_ui/src/parts/popover.dart' show HyperFloating;
 import 'package:hyper_design_ui/src/parts/select.dart' show HyperMenuPanel;
 
 import 'support.dart';
@@ -30,7 +32,72 @@ Widget _menu(void Function(String) chosen) => SizedBox(
   ),
 );
 
+class _Toured extends StatefulWidget {
+  const _Toured();
+
+  @override
+  State<_Toured> createState() => _TouredState();
+}
+
+class _TouredState extends State<_Toured> {
+  final _target = GlobalKey();
+  int? _step;
+
+  @override
+  Widget build(BuildContext context) => HyperTour(
+    steps: [HyperTourStep(target: _target, title: const Text('Search'))],
+    step: _step,
+    onStepChanged: (step) => setState(() => _step = step),
+    child: HyperButton(
+      key: _target,
+      onPressed: () => setState(() => _step = 0),
+      child: const Text('Show me'),
+    ),
+  );
+}
+
 void main() {
+  for (final still in const [false, true]) {
+    testWidgets(
+      still
+          ? "with less motion a tour's card only fades in"
+          : "a tour's card grows out of its target, and goes back",
+      (tester) async {
+        await show(tester, const _Toured(), still: still);
+        final words = find.text('Search');
+        await tester.tap(find.text('Show me'));
+        // The card is measured before it comes.
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 80));
+        final early = tester.getRect(words);
+        // The glass fades by itself: under a fade it would blur nothing.
+        for (final fade in tester.widgetList<FadeTransition>(
+          find.ancestor(
+            of: find.byType(HyperFloating),
+            matching: find.byType(FadeTransition),
+          ),
+        )) {
+          expect(fade.opacity.value, 1);
+        }
+        await wait(tester);
+        final there = tester.getRect(words);
+        expect(early.width, still ? there.width : lessThan(there.width));
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 80));
+        expect(
+          tester.getRect(words).width,
+          still ? there.width : lessThan(there.width),
+        );
+        await wait(tester);
+        expect(words, findsNothing);
+        await clear(tester);
+      },
+    );
+  }
+
   testWidgets('a button turns into its menu', (tester) async {
     String? chosen;
     await show(tester, _menu((name) => chosen = name));

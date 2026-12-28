@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawTooltipFocusTrigger;
+import 'package:ui_core/ui_core.dart'
+    show RawTooltipFocusTrigger, RawTooltipSemantics;
 
 import 'hover.dart' show presentsAsPhone;
 import 'over_all.dart' show DrawnOver;
@@ -33,7 +34,7 @@ const _words = Tones(
 /// screen has no resting pointer). It is a plain plate, not glass: light grey on a light page, dark grey on a dark one, the same over a
 /// photograph. Its leading edge is at the pointer and its top 26 under it; from the keys it shows under the control. It keeps to the screen,
 /// above the pointer where there is no room under it, and mirrors in right to left. Escape hides it. A screen reader hears [message] with the
-/// control.
+/// control, and once where the control already says it.
 ///
 /// ```dart
 /// GlassTooltip(
@@ -110,11 +111,11 @@ class _GlassTooltipState extends State<GlassTooltip> {
   Widget build(BuildContext context) {
     // An iPhone shows no tips: it has no pointer to rest on a part.
     if (!widget.enabled || presentsAsPhone(context)) {
-      return MergeSemantics(
+      return RawTooltipSemantics(
         child: Semantics(tooltip: widget.message, child: widget.child),
       );
     }
-    return MergeSemantics(
+    return RawTooltipSemantics(
       child: RawTooltip(
         semanticsTooltip: widget.message,
         hoverDelay: GlassTooltip.wait,
@@ -127,12 +128,14 @@ class _GlassTooltipState extends State<GlassTooltip> {
           reverseDuration: Duration(milliseconds: 100),
         ),
         positionDelegate: _place,
-        tooltipBuilder: (context, animation) => DrawnOver(
-          child: FadeTransition(
-            opacity: animation,
-            child: _Plate(
-              message: widget.message,
-              brightness: widget.brightness,
+        tooltipBuilder: (context, animation) => ExcludeSemantics(
+          child: DrawnOver(
+            child: FadeTransition(
+              opacity: animation,
+              child: _Plate(
+                message: widget.message,
+                brightness: widget.brightness,
+              ),
             ),
           ),
         ),

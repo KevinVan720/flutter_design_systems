@@ -192,9 +192,8 @@ void main() {
           await tester.pumpWidget(_app(part, brightness: brightness));
           await tester.pumpAndSettle();
           await expectMeetsGuidelines(tester);
-          // Text contrast reads the drawn pixels, the rasterizer's as a
-          // golden's are: macOS runs it.
-        }, tags: const ['goldens']);
+          // Text contrast reads the drawn pixels.
+        });
       }
     });
   }

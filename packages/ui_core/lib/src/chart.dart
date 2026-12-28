@@ -18,6 +18,7 @@ import 'chart_scale.dart';
 import 'date_field.dart' show RawTimeOfDay;
 import 'focus_shown.dart';
 import 'internal/announce.dart';
+import 'internal/key_owner.dart';
 import 'internal/range_cursor.dart';
 import 'localizations.dart';
 import 'motion.dart';
@@ -29,21 +30,30 @@ part 'parts_meter.dart';
 /// A point of a [RawChartSeries]: [x] and [y], or a gap where [y] is
 /// null.
 ///
+/// A number that is none (an average of nothing, `0 / 0`) or is infinite is a
+/// gap too.
+///
 /// {@category Data display}
 @immutable
 class RawChartPoint {
   /// A point at [x] (a number, or on a band axis a category's index).
-  const RawChartPoint(this.x, this.y);
+  const RawChartPoint(this.x, double? y) : _y = y;
 
   /// A point at a time: [x] holds its milliseconds since the epoch.
-  RawChartPoint.time(DateTime x, this.y)
-    : x = x.millisecondsSinceEpoch.toDouble();
+  RawChartPoint.time(DateTime x, double? y)
+    : x = x.millisecondsSinceEpoch.toDouble(),
+      _y = y;
 
   /// Where it stands along x.
   final double x;
 
+  final double? _y;
+
   /// Its value; null, a gap.
-  final double? y;
+  double? get y => switch (_y) {
+    final y? when y.isFinite && x.isFinite => y,
+    _ => null,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -247,6 +257,12 @@ class RawChartDetails {
         : Offset(across, along);
   }
 }
+
+// A number an app has none for (an average of nothing) is no value.
+double? _finite(double? value) =>
+    value != null && value.isFinite ? value : null;
+
+double _sliceValue(RawPieSlice slice) => math.max(0, _finite(slice.value) ?? 0);
 
 /// Draws a chart from its details.
 ///
@@ -761,6 +777,7 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
     required VoidCallback? onShowTable,
     required RawChartInteraction interaction,
     Axis dragAxis = Axis.horizontal,
+    bool controlHome = false,
   }) {
     final l = RawWidgetsLocalizations.of(context);
     final taps =
@@ -803,10 +820,18 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
         child: Focus(
           focusNode: _node,
           autofocus: autofocus,
-          onKeyEvent: (_, event) =>
-              event is KeyDownEvent || event is KeyRepeatEvent
-              ? onKey(event.logicalKey)
-              : KeyEventResult.ignored,
+          onKeyEvent: (_, event) {
+            final key = event.logicalKey;
+            // Control+Home, where the chart has a use for it.
+            final ends =
+                controlHome &&
+                (key == LogicalKeyboardKey.home ||
+                    key == LogicalKeyboardKey.end);
+            if (event is KeyUpEvent || (isShortcutHeld && !ends)) {
+              return KeyEventResult.ignored;
+            }
+            return onKey(key);
+          },
           child: TapRegion(
             onTapOutside: (_) {
               if (!_held) return;
@@ -963,6 +988,7 @@ class _RawChartState extends State<RawChart>
     var yMax = double.negativeInfinity;
     for (final s in w.series) {
       for (final p in s.points) {
+        if (!p.x.isFinite) continue;
         xMin = math.min(xMin, p.x);
         xMax = math.max(xMax, p.x);
         final y = p.y;
@@ -1859,20 +1885,18 @@ class _RawPieChartState extends State<RawPieChart>
     super.dispose();
   }
 
-  static double _value(RawPieSlice s) => math.max(0, s.value);
-
   bool _live(int i) =>
-      i >= 0 && i < widget.slices.length && _value(widget.slices[i]) > 0;
+      i >= 0 && i < widget.slices.length && _sliceValue(widget.slices[i]) > 0;
 
   // The values as drawn at [t] of the spring towards [w]'s; a new slice
   // grows from nothing.
   List<double> _drawn(double t, RawPieChart w) => [
     for (var i = 0; i < w.slices.length; i++)
       t >= 1
-          ? _value(w.slices[i])
+          ? _sliceValue(w.slices[i])
           : lerpDouble(
               i < _from.length ? _from[i] : 0,
-              _value(w.slices[i]),
+              _sliceValue(w.slices[i]),
               t,
             )!,
   ];
@@ -1885,12 +1909,12 @@ class _RawPieChartState extends State<RawPieChart>
       l.formatDecimal(v);
 
   String _sliceLabel(int i, RawWidgetsLocalizations l) {
-    final total = widget.slices.fold(0.0, (sum, s) => sum + _value(s));
+    final total = widget.slices.fold(0.0, (sum, s) => sum + _sliceValue(s));
     final s = widget.slices[i];
     return l.chartPointLabel(
-      l.formatPercent(total == 0 ? 0 : _value(s) / total),
+      l.formatPercent(total == 0 ? 0 : _sliceValue(s) / total),
       s.label,
-      _valueLabel(_value(s), l),
+      _valueLabel(_sliceValue(s), l),
     );
   }
 
@@ -1899,7 +1923,7 @@ class _RawPieChartState extends State<RawPieChart>
     if (given != null) return given;
     final parts = [l.chartSliceCountLabel(widget.slices.length)];
     if (widget.slices.isNotEmpty) {
-      final values = widget.slices.map(_value);
+      final values = widget.slices.map(_sliceValue);
       parts.add(
         l.chartExtremesLabel(
           _valueLabel(values.reduce(math.min), l),
@@ -2200,7 +2224,7 @@ class RawChartTable extends StatelessWidget {
         formatY?.call(v) ?? valueFormat?.format(v, l) ?? l.formatDecimal(v);
     final slices = this.slices;
     if (slices != null) {
-      final total = slices.fold(0.0, (sum, s) => sum + math.max(0, s.value));
+      final total = slices.fold(0.0, (sum, s) => sum + _sliceValue(s));
       return [
         [
           xHeader,
@@ -2210,35 +2234,50 @@ class RawChartTable extends StatelessWidget {
         for (final s in slices)
           [
             s.label,
-            y(s.value),
-            l.formatPercent(total == 0 ? 0 : math.max(0, s.value) / total),
+            s.value.isFinite ? y(s.value) : '',
+            l.formatPercent(total == 0 ? 0 : _sliceValue(s) / total),
           ],
       ];
     }
     final series = this.series!;
     final xs = {
       for (final s in series)
-        for (final p in s.points) p.x,
+        for (final p in s.points)
+          if (p.x.isFinite) p.x,
     }.toList()..sort();
     final gap = _xGapOf(series);
+    // Each series' points by where they stand: a scatter has several at one x,
+    // each in a row of its own.
+    final byX = [
+      for (final s in series)
+        s.points.fold(<double, List<RawChartPoint>>{}, (all, p) {
+          (all[p.x] ??= []).add(p);
+          return all;
+        }),
+    ];
     return [
       [xHeader, for (final s in series) s.label],
       for (final x in xs)
-        [
-          _xText(
-            x,
-            l,
-            axis: xAxis,
-            categories: categories,
-            format: formatX,
-            gap: gap,
-          ),
-          for (final s in series)
-            switch (s.points.where((p) => p.x == x).firstOrNull?.y) {
-              final double v => y(v),
-              null => '',
-            },
-        ],
+        for (
+          var i = 0;
+          i < byX.fold(1, (n, points) => math.max(n, points[x]?.length ?? 0));
+          i++
+        )
+          [
+            _xText(
+              x,
+              l,
+              axis: xAxis,
+              categories: categories,
+              format: formatX,
+              gap: gap,
+            ),
+            for (final points in byX)
+              switch (points[x]?.elementAtOrNull(i)?.y) {
+                final double v => y(v),
+                null => '',
+              },
+          ],
     ];
   }
 
@@ -2403,13 +2442,14 @@ class RawHeatmapDetails {
 
   /// The value of [cell]; null when it has none.
   double? valueAt(RawHeatmapCell cell) => cell.column < values[cell.row].length
-      ? values[cell.row][cell.column]
+      ? _finite(values[cell.row][cell.column])
       : null;
 
   /// Where [value] stands between [min] and [max], 0 to 1: the colour
-  /// scale's place.
+  /// scale's place. Where all values are equal, none is the least or the
+  /// greatest: the middle.
   double fractionOf(double value) =>
-      max <= min ? 1 : ((value - min) / (max - min)).clamp(0.0, 1.0);
+      max <= min ? 0.5 : ((value - min) / (max - min)).clamp(0.0, 1.0);
 
   /// Where [cell] stands: its column counted from the reading start.
   Rect cellRect(RawHeatmapCell cell) {
@@ -2694,7 +2734,7 @@ class _RawHeatmapState extends State<RawHeatmap> with _Picking<RawHeatmap> {
           c.row < widget.values.length &&
           c.column >= 0 &&
           c.column < widget.values[c.row].length
-      ? widget.values[c.row][c.column]
+      ? _finite(widget.values[c.row][c.column])
       : null;
 
   String _valueText(double v, RawWidgetsLocalizations l) =>
@@ -2717,7 +2757,7 @@ class _RawHeatmapState extends State<RawHeatmap> with _Picking<RawHeatmap> {
     var hi = double.negativeInfinity;
     for (final row in widget.values) {
       for (final v in row) {
-        if (v == null) continue;
+        if (v == null || !v.isFinite) continue;
         lo = math.min(lo, v);
         hi = math.max(hi, v);
       }
@@ -2730,7 +2770,7 @@ class _RawHeatmapState extends State<RawHeatmap> with _Picking<RawHeatmap> {
     if (given != null) return given;
     final count = widget.values.fold(
       0,
-      (n, row) => n + row.where((v) => v != null).length,
+      (n, row) => n + row.where((v) => _finite(v) != null).length,
     );
     final extent = _extent();
     return [
@@ -2866,7 +2906,12 @@ class _RawHeatmapState extends State<RawHeatmap> with _Picking<RawHeatmap> {
     return RawHeatmapDetails(
       size: size,
       grid: grid,
-      values: widget.values,
+      values: [
+        for (final row in widget.values)
+          row.every((v) => v == null || v.isFinite)
+              ? row
+              : [for (final v in row) _finite(v)],
+      ],
       columns: _columns,
       min: widget.min ?? extent.$1,
       max: widget.max ?? extent.$2,
@@ -2897,6 +2942,7 @@ class _RawHeatmapState extends State<RawHeatmap> with _Picking<RawHeatmap> {
       previousValue: previous == null ? null : _cellLabel(previous, l),
       onShowTable: widget.onShowTable,
       interaction: widget.interaction,
+      controlHome: true,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth.isFinite

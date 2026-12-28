@@ -879,10 +879,17 @@ class ApplianceTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: RawMotion.spring(
+        dampingRatio: applianceSpringOf(theme.motion.lid).dampingRatio,
+        stiffness: applianceSpringOf(theme.motion.lid).stiffness,
+      ),
       barrierBuilder: (context, hole, radius) =>
           RawTourBarrier(hole: hole, radius: radius, color: c.scrim),
-      cardBuilder: (context, tour) =>
-          _TourCard(step: steps[tour.step], tour: tour),
+      cardBuilder: (context, tour) => ApplianceMenuReveal(
+        animation: tour.animation,
+        below: tour.side != RawPopoverSide.above,
+        child: _TourCard(step: steps[tour.step], tour: tour),
+      ),
       child: child,
     );
   }

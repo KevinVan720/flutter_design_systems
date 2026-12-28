@@ -602,6 +602,7 @@ class ComicTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
       barrierBuilder: (context, hole, radius) => Stack(
         fit: StackFit.expand,
         children: [
@@ -619,8 +620,11 @@ class ComicTour extends StatelessWidget {
             ),
         ],
       ),
-      cardBuilder: (context, tour) =>
-          _TourCard(step: steps[tour.step], tour: tour),
+      cardBuilder: (context, tour) => ScaleTransition(
+        scale: Tween<double>(begin: .92, end: 1).animate(tour.animation),
+        alignment: Alignment.topCenter,
+        child: _TourCard(step: steps[tour.step], tour: tour),
+      ),
       child: child,
     );
   }

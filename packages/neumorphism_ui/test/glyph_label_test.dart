@@ -299,6 +299,6 @@ void main() {
             say(p),
       ];
       expect(off, isEmpty, reason: off.join('\n'));
-    }, tags: ['goldens']);
+    });
   }
 }

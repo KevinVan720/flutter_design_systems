@@ -69,9 +69,6 @@ class FrostedToaster extends StatelessWidget {
       constraints: const BoxConstraints(
         maxWidth: FrostedChromeMetrics.toastWideWidth,
       ),
-      // As wide as its own words, not as the widest there is room for.
-      stackBuilder: (context, toasts) =>
-          Column(mainAxisSize: MainAxisSize.min, children: toasts),
       regionLabel: FrostedLocalizations.of(context).notifications,
       toastBuilder: _paint,
       child: child,

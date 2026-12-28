@@ -17,6 +17,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'anchored_overlay.dart' show RawPopoverTapRegion;
+import 'internal/focus_leaving.dart';
 import 'internal/focus_visible.dart';
 import 'internal/list_side.dart';
 import 'internal/option_list.dart';
@@ -488,6 +489,7 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
   void dispose() {
     _keys.dispose();
     _hearing.release();
+    _leaving.dispose();
     _focus.removeListener(_focusChanged);
     _run.dispose();
     _ownController?.dispose();
@@ -495,8 +497,17 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
     super.dispose();
   }
 
+  late final RawFocusLeaving _leaving = RawFocusLeaving(
+    hasFocus: () => !mounted || _focus.hasFocus,
+    left: _settleWords,
+  );
+
   void _focusChanged() {
-    if (_focus.hasFocus || !widget.requireSelection) return;
+    if (!_focus.hasFocus) _leaving.lost();
+  }
+
+  void _settleWords() {
+    if (!widget.requireSelection) return;
     final value = widget.value;
     final text = value == null ? '' : widget.displayStringForOption(value);
     if (_controller.text != text) _controller.text = text;

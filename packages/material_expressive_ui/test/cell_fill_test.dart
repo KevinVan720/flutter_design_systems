@@ -1,6 +1,5 @@
 // Checks that a held press covers the visible face of each segment, tab and
 // disclosure header without filling unused touch-target space.
-@Tags(['goldens'])
 library;
 
 import 'dart:typed_data';

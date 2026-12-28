@@ -9,6 +9,9 @@
 - An empty `NothingTagInput` shows its whole hint. It was cut after a few letters.
 - A screen reader hears the name of a `NothingSelect.pill` before the choice. It heard the choice alone.
 - `NothingWorkMark`: work that waits or is paused has its ring on a card too, where nothing was to be seen of it.
+- A `NothingTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
+  once.
+- A toast's action stands farther from its words. The two read as one sentence.
 
 ## 0.2.0
 

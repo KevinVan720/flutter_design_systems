@@ -655,4 +655,132 @@ void main() {
     final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
     expect(box.right, greaterThan(width - 20));
   });
+
+  testWidgets('its animation says that it closes', (tester) async {
+    Animation<double>? animation;
+    await tester.pumpWidget(
+      _app(
+        toastBuilder: (context, details) {
+          animation = details.animation;
+          return Text(details.toast.message);
+        },
+      ),
+    );
+    final toast = _toaster.show(const RawToast(message: 'Saved'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(animation!.status, AnimationStatus.forward);
+    await tester.pumpAndSettle();
+    expect(animation!.status, AnimationStatus.completed);
+    toast.dismiss();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(animation!.status, AnimationStatus.reverse);
+    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsNothing);
+  });
+
+  group('its width', () {
+    Rect face(WidgetTester tester, String message) =>
+        tester.getRect(find.byKey(ValueKey('toast-$message')));
+
+    const long =
+        'Two hundred photographs were moved to the album of the summer';
+
+    for (final direction in TextDirection.values) {
+      testWidgets('is that of its words, up to the greatest '
+          '(${direction.name})', (tester) async {
+        await tester.pumpWidget(_app(textDirection: direction));
+        void show(String message) => _toaster.show(
+          RawToast(
+            message: message,
+            actionLabel: 'Undo',
+            onAction: () {},
+            duration: null,
+          ),
+        );
+        show('Moved');
+        await tester.pumpAndSettle();
+        final alone = face(tester, 'Moved');
+        final words = tester.getRect(find.text('Moved'));
+        final action = tester.getRect(find.byType(RawButton));
+        // Nothing between its words and its action, and nothing beside them.
+        expect(
+          words.width,
+          tester
+              .renderObject<RenderBox>(find.text('Moved'))
+              .getMaxIntrinsicWidth(double.infinity),
+        );
+        expect(
+          direction == TextDirection.ltr
+              ? action.left - words.right
+              : words.left - action.right,
+          moreOrLessEquals(0),
+        );
+        expect(alone.width, moreOrLessEquals(words.width + action.width + 16));
+        expect(alone.center.dx, moreOrLessEquals(400));
+
+        // Another beside it leaves it as wide as it is, under its action the
+        // same finger.
+        show(long);
+        await tester.pumpAndSettle();
+        final wide = face(tester, long);
+        expect(wide.width, 300);
+        expect(tester.getSize(find.text(long)).height, greaterThan(14));
+        final moved = face(tester, 'Moved');
+        expect(moved.left, moreOrLessEquals(alone.left));
+        expect(moved.width, moreOrLessEquals(alone.width));
+        expect(moved.bottom, moreOrLessEquals(wide.top));
+      });
+    }
+
+    testWidgets('a stack keeps the side it stands on', (tester) async {
+      for (final (alignment, edge) in [
+        (AlignmentDirectional.bottomEnd, (Rect r) => r.right),
+        (AlignmentDirectional.topStart, (Rect r) => r.left),
+      ]) {
+        await tester.pumpWidget(_app(alignment: alignment));
+        for (final message in ['Moved', long]) {
+          _toaster.show(RawToast(message: message, duration: null));
+        }
+        await tester.pumpAndSettle();
+        expect(edge(face(tester, 'Moved')), edge(face(tester, long)));
+        expect(face(tester, 'Moved').width, lessThan(face(tester, long).width));
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('is the one it is given, across the screen too, and a toast '
+        'may then hold a LayoutBuilder', (tester) async {
+      for (final (constraints, width) in const [
+        (BoxConstraints.tightFor(width: 360), 360.0),
+        (BoxConstraints(minWidth: 200, maxWidth: 560), 200.0),
+        (BoxConstraints(minWidth: double.infinity), 768.0),
+      ]) {
+        final toaster = GlobalKey<RawToasterState>();
+        await tester.pumpWidget(
+          harness(
+            const SizedBox.expand(),
+            wrap: (context, navigator) => RawToaster(
+              key: toaster,
+              constraints: constraints,
+              toastBuilder: (context, details) => constraints.minWidth == 200
+                  ? _paint(context, details)
+                  : LayoutBuilder(
+                      builder: (context, _) => _paint(context, details),
+                    ),
+              child: navigator!,
+            ),
+          ),
+        );
+        toaster.currentState!.show(
+          const RawToast(message: 'Saved', duration: null),
+        );
+        await tester.pumpAndSettle();
+        expect(face(tester, 'Saved').width, width);
+        expect(face(tester, 'Saved').center.dx, 400);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+  });
 }

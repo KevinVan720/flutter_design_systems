@@ -1550,7 +1550,7 @@ class _Toast extends StatelessWidget {
                       ),
                       if (t.actionLabel != null &&
                           details.runAction != null) ...[
-                        const SizedBox(width: GlossSpacing.small),
+                        const SizedBox(width: GlossSpacing.regular),
                         GlossButton.text(
                           onPressed: details.runAction,
                           // Jade on the pearl, as light as it must be in

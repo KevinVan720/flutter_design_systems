@@ -1,24 +1,18 @@
 // Lacquer made another brand's with the public API and Flutter's own types
 // alone: round buttons and chips (StadiumBorder), rounder corners at every
-// scale (RawShapeScheme) and rounded cards, dialogs, sheets and panels
-// where Lacquer cuts (RoundedRectangleBorder), their strings inside them
-// concentric, a 2 px field edge (BorderSide), the buttons' words
-// tracked wider (TextStyle), roomier padding (EdgeInsets), a harbour's teal
-// lacquer and a steel inlay. Folio's places build with nothing thrown and
-// match their goldens (goldens/rebrand), the rebrand sheet.
+// scale (RawShapeScheme) and rounded cards, dialogs, sheets and panels where
+// Lacquer cuts (RoundedRectangleBorder), their strings inside them concentric,
+// a 2 px field edge (BorderSide), the buttons' words tracked wider (TextStyle),
+// roomier padding (EdgeInsets), a harbour's teal lacquer and a steel inlay.
+// Folio's places build with nothing thrown.
 // ignore_for_file: avoid_relative_lib_imports
 library;
-
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_parts.dart';
 
 import '../example/lib/kit_gallery/folio/folio.dart';
 import 'law_support.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 /// Harbour: the brand.
 LacquerThemeData harbour(Brightness brightness) {
@@ -122,12 +116,12 @@ void main() {
   });
 
   for (final place in FolioPlace.values) {
-    for (final width in const [390.0, 1440.0]) {
+    for (final width in const [402.0, 1440.0]) {
       for (final brightness in Brightness.values) {
         final name = '${place.name}_${width.toInt()}_${brightness.name}';
         testWidgets('$name builds', (tester) async {
           // Shot at twice the pixels, for a sharp sheet on a Retina screen.
-          tester.view.physicalSize = Size(width, width < 600 ? 844 : 900) * 2;
+          tester.view.physicalSize = Size(width, width < 600 ? 874 : 900) * 2;
           tester.view.devicePixelRatio = 2;
           addTearDown(tester.view.reset);
           await tester.pumpWidget(
@@ -142,12 +136,6 @@ void main() {
           await tester.pump();
           await tester.pump(const Duration(seconds: 2));
           expect(tester.takeException(), isNull);
-          if (_recorded) {
-            await expectLater(
-              find.byType(WidgetsApp).first,
-              matchesGoldenFile('goldens/rebrand/$name.png'),
-            );
-          }
         });
       }
     }

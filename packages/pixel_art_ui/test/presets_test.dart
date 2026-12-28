@@ -113,41 +113,48 @@ void main() {
 
   for (final p in pixelPresets) {
     for (final b in Brightness.values) {
-      testWidgets('${p.name} draws in ${b.name} mode', (tester) async {
-        await tester.pumpWidget(
-          PixelApp(
-            brightness: b,
-            theme: p.theme(Brightness.light),
-            darkTheme: p.theme(Brightness.dark),
-            home: Center(
-              child: SizedBox(
-                width: 320,
-                child: PixelCard(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      PixelButton.primary(
-                        onPressed: () {},
-                        child: const Text('Save'),
-                      ),
-                      PixelButton(
-                        onPressed: () {},
-                        child: const Text('Cancel'),
-                      ),
-                      PixelCheckbox(value: true, onChanged: (_) {}),
-                      PixelSwitch(value: true, onChanged: (_) {}),
-                    ],
+      for (final width in const [402.0, 1440.0]) {
+        testWidgets('${p.name} at ${width.toInt()} by ${b.name} builds', (
+          tester,
+        ) async {
+          tester.view.physicalSize = Size(width, 900);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(
+            PixelApp(
+              brightness: b,
+              theme: p.theme(Brightness.light),
+              darkTheme: p.theme(Brightness.dark),
+              home: Center(
+                child: SizedBox(
+                  width: 320,
+                  child: PixelCard(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        PixelButton.primary(
+                          onPressed: () {},
+                          child: const Text('Save'),
+                        ),
+                        PixelButton(
+                          onPressed: () {},
+                          child: const Text('Cancel'),
+                        ),
+                        PixelCheckbox(value: true, onChanged: (_) {}),
+                        PixelSwitch(value: true, onChanged: (_) {}),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
-        await tester.pump(const Duration(seconds: 1));
-        expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump(const Duration(seconds: 1));
-      });
+          );
+          await tester.pump(const Duration(seconds: 1));
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump(const Duration(seconds: 1));
+        });
+      }
     }
   }
 }

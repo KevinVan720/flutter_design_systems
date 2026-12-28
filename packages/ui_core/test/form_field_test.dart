@@ -684,4 +684,44 @@ void main() {
     expect(submitted, 1);
     expect(saved, ['Name=Ada', 'Email=ada@x.io']);
   });
+
+  testWidgets('a submit that fails focuses the first wrong field, given a node '
+      'or not', (tester) async {
+    final form = GlobalKey<RawFormState>();
+    final own = [FocusNode(), FocusNode()];
+    for (final node in own) {
+      addTearDown(node.dispose);
+    }
+    var firstIsWrong = true;
+    Widget field(int i, {FocusNode? given}) => RawFormField<String>(
+      focusNode: given,
+      initialValue: '',
+      validator: (_) => i == 0 && !firstIsWrong ? null : 'Needed',
+      builder: (state) => RawButton(
+        focusNode: own[i],
+        onPressed: () {},
+        builder: (context, states, _) => Text('field $i'),
+      ),
+    );
+    await tester.pumpWidget(
+      harness(
+        RawForm(
+          key: form,
+          child: Column(
+            children: [
+              field(0),
+              field(1, given: own[1]),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(form.currentState!.submit(), isFalse);
+    await tester.pump();
+    expect(own[0].hasPrimaryFocus, isTrue);
+    firstIsWrong = false;
+    expect(form.currentState!.submit(), isFalse);
+    await tester.pump();
+    expect(own[1].hasPrimaryFocus, isTrue);
+  });
 }

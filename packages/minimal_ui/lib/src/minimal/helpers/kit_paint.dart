@@ -410,16 +410,24 @@ Widget minimalKitPresence(
   BuildContext context,
   RawPopoverInfo info,
   Widget child,
+) => minimalKitArrival(context, info.animation, info.side, child);
+
+/// [child] coming in by [animation] on [side] of what it belongs to.
+Widget minimalKitArrival(
+  BuildContext context,
+  Animation<double> animation,
+  RawPopoverSide side,
+  Widget child,
 ) {
   final still = context.minimalStill;
   final rtl = Directionality.of(context) == TextDirection.rtl;
   return AnimatedBuilder(
-    animation: info.animation,
+    animation: animation,
     child: child,
     builder: (context, child) {
-      final p = info.animation.value;
+      final p = animation.value;
       final double shift = still ? 0.0 : (1.0 - math.min<double>(p, 1.0)) * 4.0;
-      final offset = switch (info.side) {
+      final offset = switch (side) {
         RawPopoverSide.below => Offset(0, -shift),
         RawPopoverSide.above => Offset(0, shift),
         RawPopoverSide.start => Offset(rtl ? -shift : shift, 0),

@@ -4,6 +4,8 @@
 
 - `key_signs.dart` with `testKeySigns`: whatever shows ⌘ and its like has a font for them in a browser, in the design
   system's own typefaces and in an app's.
+- `toast.dart` with `testToast`: a toast is as wide as its words and its action need, on a phone and on a computer, and a
+  long one wraps its words at the greatest width.
 
 ### Changed
 
@@ -11,6 +13,13 @@
   hears the name once. `iconButtonShowsName` for a button that shows its name by itself, and `menu` for a menu on such
   a button, whose tooltip has to go as the menu opens. It needs ui_core 3.18.0.
 - `testAvatarGroup` checks that a group is as wide as it asks for, and takes a group built on a `Wrap`.
+
+## 2.8.1
+
+### Fixed
+
+- `DesignListContentCheck` is right with Flutter 3.52 too, where a list builds ahead by a share of its height: it said that
+  a dialog or a sheet nearly as high as the screen builds every row. Its lists say themselves how far they build ahead.
 
 ## 2.8.0
 

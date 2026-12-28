@@ -478,13 +478,21 @@ class _TabBarState extends State<PolariscopeTabBar>
 @immutable
 class PolariscopeDestination {
   /// A place reading [label] under [icon].
-  const PolariscopeDestination({required this.icon, required this.label});
+  const PolariscopeDestination({
+    required this.icon,
+    required this.label,
+    this.semanticLabel,
+  });
 
   /// Its icon.
   final Widget icon;
 
   /// Its name.
   final String label;
+
+  /// What a screen reader says for it, where the icon says more than the name
+  /// does: "Today, 3 questions" for one with a badge.
+  final String? semanticLabel;
 }
 
 /// How far a bar's label keeps from its place's edges.
@@ -626,7 +634,9 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
                                     widget.onDestinationSelected(i),
                                 selected: i == widget.selectedIndex,
                                 semanticSelected: i == widget.selectedIndex,
-                                semanticLabel: widget.destinations[i].label,
+                                semanticLabel:
+                                    widget.destinations[i].semanticLabel ??
+                                    widget.destinations[i].label,
                                 excludeSemantics: true,
                                 builder: (context, states, _) {
                                   _focus(i, focusedIn(states));

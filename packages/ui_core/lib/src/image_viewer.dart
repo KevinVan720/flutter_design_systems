@@ -1172,6 +1172,7 @@ class _ViewerState extends State<_Viewer> with TickerProviderStateMixin {
         ?name,
         words.positionLabel(_index + 1, _images.length),
       ].join(words.listSeparator),
+      ownRegion: true,
     );
   }
 
@@ -1299,8 +1300,11 @@ class _ViewerState extends State<_Viewer> with TickerProviderStateMixin {
           velocity: speed / (_screen.width + _route.spacing),
         );
       case _Drag.pull:
-        if ((_last.dy - _from.dy).abs() > _screen.height * _route.closesPast ||
-            velocity.dy.abs() > _closesAt) {
+        // Under a route that came over it meanwhile it stays: that one is on
+        // top.
+        if (_route.isCurrent &&
+            ((_last.dy - _from.dy).abs() > _screen.height * _route.closesPast ||
+                velocity.dy.abs() > _closesAt)) {
           unawaited(_close());
         } else {
           setState(() => _busy = false);

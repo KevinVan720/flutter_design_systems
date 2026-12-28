@@ -8,6 +8,15 @@ String? clayTextOf(Widget? slot) => switch (slot) {
   _ => null,
 };
 
+/// The words [slot] draws, where a screen reader may hear others
+/// ([TextSpan.semanticsLabel]): what a part measures.
+String? clayDrawnTextOf(Widget? slot) => switch (slot) {
+  Text(:final InlineSpan textSpan) => textSpan.toPlainText(
+    includeSemanticsLabels: false,
+  ),
+  _ => clayTextOf(slot),
+};
+
 /// [slot] in a part's words: a [Text] with a plain string is drawn by
 /// [words] in [style] (its own style merged over it), so it takes Clay's
 /// lettering and cap centring; any other widget is laid out as given, in

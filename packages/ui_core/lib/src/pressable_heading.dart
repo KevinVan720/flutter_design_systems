@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'internal/browser_menu.dart';
+import 'internal/heading_level.dart';
 
 /// Tells a screen reader that [child], a control, is a heading too: an
 /// accordion's header, a table's sortable column, a list section that folds.
@@ -49,8 +50,9 @@ class RawPressableHeading extends StatelessWidget {
         'a heading level is 1 to 6',
       );
 
-  /// The heading's level in the page's outline, 1 to 6. Null: a heading with
-  /// no level, which is an `<h2>` on the web.
+  /// The heading's level in the page's outline, 1 to 6. Null: 2 on the web,
+  /// an `<h2>`, and on Android, where TalkBack goes from heading to heading
+  /// only where they have a level; elsewhere a heading with no level.
   final int? level;
 
   /// The control: a [RawButton], or another one that is pressed.
@@ -68,7 +70,11 @@ class RawPressableHeading extends StatelessWidget {
           child: MergeSemantics(child: child),
         )
       : MergeSemantics(
-          child: Semantics(header: true, headingLevel: level, child: child),
+          child: Semantics(
+            header: true,
+            headingLevel: level ?? rawHeadingLevel,
+            child: child,
+          ),
         );
 
   @override

@@ -75,9 +75,14 @@ String frameButtons(String label, {required bool desktopPressed}) =>
     '</div>';
 
 /// A labelled row of one-choice chips, which a script fills: hidden until it does.
-String chipRow(String id, String label, String set) =>
+String chipRow(String id, String label, String set, {String link = ''}) =>
     '<div class="prow" hidden><span class="prow-label" id="$id">$label</span>'
-    '<div class="chips" role="radiogroup" aria-labelledby="$id" data-set="$set"></div></div>';
+    '<div class="chips" role="radiogroup" aria-labelledby="$id" data-set="$set"></div>$link</div>';
+
+/// The link beside the Style chips to the chosen style's own page, which the
+/// page's script keeps to the choice (showPresetLink in navigation.js).
+String presetLink(String root) =>
+    '<a class="preset-link" href="${root}presets/">About this style</a>';
 
 /// A segmented one-choice control. Each option is its value, its label and, optionally, an icon
 /// class and the language of its label.
@@ -132,7 +137,14 @@ void pageFile(
       'description': escape(description),
       'firstLook': looks.keys.first,
       'fixedLook': fixedLook ?? '',
-      'inDocs': slug == 'stint' ? '' : ' aria-current="true"',
+      'inDocs': slug == 'stint' || slug.startsWith('presets')
+          ? ''
+          : ' aria-current="true"',
+      'inPresets': switch (slug) {
+        'presets' => ' aria-current="page"',
+        _ when slug.startsWith('presets/') => ' aria-current="true"',
+        _ => '',
+      },
       'inStint': slug == 'stint' ? ' aria-current="page"' : '',
       'repository': repository,
       'nav': nav(slug, root),
@@ -308,10 +320,10 @@ String listed(List<String> names) => names.length < 2
 
 /// Whose kit each style is after, one line a style: its name, the kit with a
 /// link, and the kit's licence. Empty where a look's styles are all its own.
-String styleCreditsHtml(Json look) {
+String styleCreditsHtml(String id, Json look) {
   final credits = (look['styleCredits'] as Json?) ?? const {};
   if (credits.isEmpty) return '';
-  return '<ul class="style-credits">${[for (final MapEntry(key: style, value: credit) in credits.entries) '<li>${escape(look['styles'][style])}, after ${external(credit['url'], credit['after'])} (${escape(credit['licence'])})</li>'].join()}</ul>\n';
+  return '<ul class="style-credits">${[for (final MapEntry(key: style, value: credit) in credits.entries) '<li><a href="../../presets/$id/$style/">${escape(look['styles'][style])}</a>, after ${external(credit['url'], credit['after'])} (${escape(credit['licence'])})</li>'].join()}</ul>\n';
 }
 
 String lookFacts(String id, Json look) {
@@ -447,12 +459,12 @@ String lookFacts(String id, Json look) {
   return '''
 <section class="look-facts" id="styles"><h2>${presets ? 'Style presets' : 'Palettes'}</h2>
 <p>${presets ? 'Compare the same Stint workspace in $name’s default style and a preset. ${own.isEmpty ? 'Choose a palette for both, or keep each preset’s own colours.' : 'Choose a palette, or keep each preset’s own colours.'}' : 'The Stint workspace in $name. Choose a palette and a brightness.'}</p>
-$stylesPicture<div class="rows gallery-rows">${chipRow('label-gallery-style', 'Style', 'preset')}${chipRow('label-gallery-palette', 'Palette', 'palette')}<div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div>${segment('brightness', 'label-brightness', [
+$stylesPicture<div class="rows gallery-rows">${chipRow('label-gallery-style', 'Style', 'preset', link: presetLink('../../'))}${chipRow('label-gallery-palette', 'Palette', 'palette')}<div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div>${segment('brightness', 'label-brightness', [
     ['day', 'Light'],
     ['night', 'Dark'],
   ])}</div></div></div>
 <div class="preset-pair">${presets ? '<figure><figcaption>Default</figcaption><div class="mini-app"$opensOn aria-busy="true"><iframe title="Default Stint workspace"></iframe></div></figure>\n' : ''}<figure><figcaption id="preset-name"${presets ? '' : ' hidden'}></figcaption><div class="mini-app"$opensOn aria-busy="true"><iframe title="${presets ? 'Selected preset in Stint' : 'Stint workspace'}"></iframe></div></figure></div>
-${styleCreditsHtml(look)}<p><a class="second-link" id="gallery-stint" href="../../stint/?look=$id">Open this ${presets ? 'style' : 'palette'} in Stint →</a></p>
+${styleCreditsHtml(id, look)}<p><a class="second-link" id="gallery-stint" href="../../stint/?look=$id">Open this ${presets ? 'style' : 'palette'} in Stint →</a></p>
 <h3>Use this ${presets ? 'preset' : 'palette'}</h3><pre tabindex="0"><code id="preset-code"></code></pre>$sampleTemplates
 <details id="style-recipe"><summary>See the selected style’s Dart recipe</summary><pre tabindex="0"><code id="selected-recipe"></code></pre></details>$recipeTemplates
 ${shipped ? '' : '<details><summary>Download the Dart recipes</summary><ul>$recipeLinks</ul>$fontDownloads</details>'}

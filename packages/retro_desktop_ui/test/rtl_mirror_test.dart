@@ -127,7 +127,7 @@ void main() {
       expect((ltrStart - ltrEnd).abs(), greaterThan(4));
       expect(rtlEnd, moreOrLessEquals(ltrStart, epsilon: 6));
       expect(rtlStart, moreOrLessEquals(ltrEnd, epsilon: 6));
-    }, tags: const ['goldens']);
+    });
   }
 
   testWidgets('a month\'s marks and a bar chart\'s plot mirror', (

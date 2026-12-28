@@ -1635,6 +1635,12 @@ class PixelTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      // In three frames, as a popover: no blend between them.
+      motion: RawMotion.timed(
+        duration: theme.motion.frames(3),
+        curve: const PixelSteps(3),
+        exact: true,
+      ),
       barrierBuilder: (context, hole, radius) =>
           _TourScrim(hole: hole, theme: theme),
       cardBuilder: (context, details) => PixelTheme(
@@ -1673,6 +1679,8 @@ class _TourCard extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: grid.art(150)),
       child: PixelPopoverWindow(
+        animation: details.animation,
+        side: details.side ?? RawPopoverSide.below,
         style: style,
         child: Column(
           mainAxisSize: MainAxisSize.min,

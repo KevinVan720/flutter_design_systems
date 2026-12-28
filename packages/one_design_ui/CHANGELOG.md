@@ -14,6 +14,8 @@
 - A menu opens where all of its rows have room. With a little too little under it, its last row was cut.
 - `OneSlider.semanticFormatterCallback` says a slider's value in your words: "20 h". A screen reader heard its share of
   the whole alone.
+- A `OneTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
+  once.
 
 ## 0.2.0
 

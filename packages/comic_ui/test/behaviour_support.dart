@@ -742,6 +742,7 @@ final _parts = <String, _Part>{
       child: const SizedBox(),
     ),
     disables: false,
+    fades: true,
   ),
   'ComicPopover': _Part(
     (hit) => ComicPopover(

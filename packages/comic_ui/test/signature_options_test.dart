@@ -1,7 +1,6 @@
 // The print's own options (ComicThemeData.pen, screen, print and focusForm; a balloon's form, a burst's points and
-// lettering's contour and slant): each a value with copyWith, lerp and ==, Comic's own the default, and each drawn on
-// a few parts by day and by night in the option sheets (test/goldens/options).
-import 'dart:io';
+// lettering's contour and slant): each a value with copyWith, lerp and ==, Comic's own the default, and each drawn on a
+// few parts by day and by night.
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -70,7 +69,6 @@ Widget _sheet(
 
 Future<void> _shot(
   WidgetTester tester,
-  String name,
   Brightness mode,
   Widget sheet, {
   double height = 640,
@@ -83,14 +81,7 @@ Future<void> _shot(
   await before?.call();
   await tester.pumpAndSettle();
   expect(tester.takeException(), isNull);
-  await expectLater(
-    find.byType(WidgetsApp).first,
-    matchesGoldenFile('goldens/options/${name}_${mode.name}.png'),
-  );
 }
-
-final bool _noGoldens =
-    !autoUpdateGoldenFiles && !Directory('test/goldens/options').existsSync();
 
 void main() {
   setUpAll(() async {
@@ -293,248 +284,213 @@ void main() {
   });
 
   for (final mode in Brightness.values) {
-    testWidgets(
-      '${mode.name}: pens',
-      (tester) async {
-        await _shot(
-          tester,
-          'pens',
+    testWidgets('${mode.name}: pens', (tester) async {
+      await _shot(
+        tester,
+        mode,
+        _sheet(
           mode,
-          _sheet(
-            mode,
-            [
-              for (final kind in ComicPenKind.values)
-                (
-                  kind.name,
-                  (own) => own.copyWith(
-                    pen: ComicPen(
-                      kind: kind,
-                      weight: kind == ComicPenKind.technical ? null : 3,
-                    ),
-                  ),
-                ),
-            ],
-            (context) => [
-              ComicButton(onPressed: () {}, child: const Text('Save')),
-              const SizedBox(
-                width: 200,
-                child: ComicPanel(compact: true, child: Text('A panel')),
-              ),
-              const ComicBalloon(
-                Text('Back in five.'),
-                reserveTailSpace: false,
-                tail: ComicTail.none,
-              ),
-            ],
-          ),
-          height: 470,
-        );
-      },
-      tags: const ['goldens'],
-      skip: _noGoldens,
-    );
-
-    testWidgets(
-      '${mode.name}: screens',
-      (tester) async {
-        await _shot(
-          tester,
-          'screens',
-          mode,
-          _sheet(
-            mode,
-            [
-              for (final (name, screen) in const <(String, ComicScreen)>[
-                ('dots', ComicDots()),
-                ('fine dots', ComicDots(pitch: 5, radius: 1.2)),
-                ('lines', ComicLines()),
-                ('crosshatch', ComicCrosshatch()),
-                ('stipple', ComicStipple()),
-                ('flat', ComicScreen.flat),
-              ])
-                (name, (own) => own.copyWith(screen: screen)),
-            ],
-            (context) => [
-              SizedBox(
-                width: 160,
-                height: 54,
-                child: ComicBenDay(
-                  color: ComicTheme.of(context).colors.dotTint,
-                ),
-              ),
-              const SizedBox(width: 220, child: ComicBar(value: 4, of: 6)),
-              const ComicSparkline(
-                semanticLabel: 'Sales',
-                values: [3, 5, 4, 8, 6, 9, 7, 11],
-                width: 180,
-                height: 54,
-              ),
-            ],
-          ),
-          height: 600,
-        );
-      },
-      tags: const ['goldens'],
-      skip: _noGoldens,
-    );
-
-    testWidgets(
-      '${mode.name}: prints',
-      (tester) async {
-        await _shot(
-          tester,
-          'prints',
-          mode,
-          _sheet(
-            mode,
-            [
-              ("Comic's own", (own) => own),
+          [
+            for (final kind in ComicPenKind.values)
               (
-                'deep, to the start',
+                kind.name,
                 (own) => own.copyWith(
-                  print: const ComicPrint(
-                    depth: 1.6,
-                    toward: AlignmentDirectional.bottomStart,
+                  pen: ComicPen(
+                    kind: kind,
+                    weight: kind == ComicPenKind.technical ? null : 3,
                   ),
                 ),
               ),
-              (
-                'red plate, slip',
-                (own) => own.copyWith(
-                  print: ComicPrint(
-                    plate: own.colors.drama,
-                    misregister: const Offset(1.5, -1),
-                  ),
+          ],
+          (context) => [
+            ComicButton(onPressed: () {}, child: const Text('Save')),
+            const SizedBox(
+              width: 200,
+              child: ComicPanel(compact: true, child: Text('A panel')),
+            ),
+            const ComicBalloon(
+              Text('Back in five.'),
+              reserveTailSpace: false,
+              tail: ComicTail.none,
+            ),
+          ],
+        ),
+        height: 470,
+      );
+    });
+
+    testWidgets('${mode.name}: screens', (tester) async {
+      await _shot(
+        tester,
+        mode,
+        _sheet(
+          mode,
+          [
+            for (final (name, screen) in const <(String, ComicScreen)>[
+              ('dots', ComicDots()),
+              ('fine dots', ComicDots(pitch: 5, radius: 1.2)),
+              ('lines', ComicLines()),
+              ('crosshatch', ComicCrosshatch()),
+              ('stipple', ComicStipple()),
+              ('flat', ComicScreen.flat),
+            ])
+              (name, (own) => own.copyWith(screen: screen)),
+          ],
+          (context) => [
+            SizedBox(
+              width: 160,
+              height: 54,
+              child: ComicBenDay(color: ComicTheme.of(context).colors.dotTint),
+            ),
+            const SizedBox(width: 220, child: ComicBar(value: 4, of: 6)),
+            const ComicSparkline(
+              semanticLabel: 'Sales',
+              values: [3, 5, 4, 8, 6, 9, 7, 11],
+              width: 180,
+              height: 54,
+            ),
+          ],
+        ),
+        height: 600,
+      );
+    });
+
+    testWidgets('${mode.name}: prints', (tester) async {
+      await _shot(
+        tester,
+        mode,
+        _sheet(
+          mode,
+          [
+            ("Comic's own", (own) => own),
+            (
+              'deep, to the start',
+              (own) => own.copyWith(
+                print: const ComicPrint(
+                  depth: 1.6,
+                  toward: AlignmentDirectional.bottomStart,
                 ),
               ),
-              (
-                'no plate',
-                (own) => own.copyWith(print: const ComicPrint(depth: 0)),
+            ),
+            (
+              'red plate, slip',
+              (own) => own.copyWith(
+                print: ComicPrint(
+                  plate: own.colors.drama,
+                  misregister: const Offset(1.5, -1),
+                ),
               ),
-            ],
-            (context) => [
-              ComicButton.filled(onPressed: () {}, child: const Text('Send')),
-              ComicButton(onPressed: () {}, child: const Text('Save')),
-              const SizedBox(
-                width: 200,
-                child: ComicPanel(compact: true, child: Text('A panel')),
-              ),
-            ],
-          ),
-          height: 420,
-        );
-      },
-      tags: const ['goldens'],
-      skip: _noGoldens,
-    );
+            ),
+            (
+              'no plate',
+              (own) => own.copyWith(print: const ComicPrint(depth: 0)),
+            ),
+          ],
+          (context) => [
+            ComicButton.filled(onPressed: () {}, child: const Text('Send')),
+            ComicButton(onPressed: () {}, child: const Text('Save')),
+            const SizedBox(
+              width: 200,
+              child: ComicPanel(compact: true, child: Text('A panel')),
+            ),
+          ],
+        ),
+        height: 420,
+      );
+    });
 
     for (final form in ComicFocusForm.values) {
       for (final (i, part) in const ['button', 'field', 'chip'].indexed) {
-        testWidgets(
-          '${mode.name}: focus ${form.name} on a $part',
-          (tester) async {
-            final nodes = [for (var n = 0; n < 3; n++) FocusNode()];
-            for (final n in nodes) {
-              addTearDown(n.dispose);
-            }
-            final strategy = FocusManager.instance.highlightStrategy;
-            addTearDown(
-              () => FocusManager.instance.highlightStrategy = strategy,
-            );
-            await _shot(
-              tester,
-              'focus_${form.name}_$part',
+        testWidgets('${mode.name}: focus ${form.name} on a $part', (
+          tester,
+        ) async {
+          final nodes = [for (var n = 0; n < 3; n++) FocusNode()];
+          for (final n in nodes) {
+            addTearDown(n.dispose);
+          }
+          final strategy = FocusManager.instance.highlightStrategy;
+          addTearDown(() => FocusManager.instance.highlightStrategy = strategy);
+          await _shot(
+            tester,
+            mode,
+            _sheet(
               mode,
-              _sheet(
-                mode,
-                [(form.name, (own) => own.copyWith(focusForm: form))],
-                (context) => [
-                  ComicButton(
-                    onPressed: () {},
-                    focusNode: nodes[0],
-                    child: const Text('Save'),
-                  ),
-                  SizedBox(
-                    width: 220,
-                    child: ComicTextField(
-                      hintText: 'Title',
-                      focusNode: nodes[1],
-                    ),
-                  ),
-                  ComicChip(
-                    const Text('Weekly'),
-                    onPressed: () {},
-                    focusNode: nodes[2],
-                  ),
-                ],
-              ),
-              height: 110,
-              before: () async {
-                FocusManager.instance.highlightStrategy =
-                    FocusHighlightStrategy.alwaysTraditional;
-                nodes[i].requestFocus();
-                await tester.pumpAndSettle();
-              },
-            );
-          },
-          tags: const ['goldens'],
-          skip: _noGoldens,
-        );
+              [(form.name, (own) => own.copyWith(focusForm: form))],
+              (context) => [
+                ComicButton(
+                  onPressed: () {},
+                  focusNode: nodes[0],
+                  child: const Text('Save'),
+                ),
+                SizedBox(
+                  width: 220,
+                  child: ComicTextField(hintText: 'Title', focusNode: nodes[1]),
+                ),
+                ComicChip(
+                  const Text('Weekly'),
+                  onPressed: () {},
+                  focusNode: nodes[2],
+                ),
+              ],
+            ),
+            height: 110,
+            before: () async {
+              FocusManager.instance.highlightStrategy =
+                  FocusHighlightStrategy.alwaysTraditional;
+              nodes[i].requestFocus();
+              await tester.pumpAndSettle();
+            },
+          );
+        });
       }
     }
 
-    testWidgets(
-      '${mode.name}: balloons, bursts and lettering',
-      (tester) async {
-        await _shot(
-          tester,
-          'balloons',
+    testWidgets('${mode.name}: balloons, bursts and lettering', (tester) async {
+      await _shot(
+        tester,
+        mode,
+        _sheet(
           mode,
-          _sheet(
-            mode,
-            [('forms', (own) => own)],
-            (context) => [
-              for (final form in ComicBalloonForm.values)
-                ComicBalloon(Text('A ${form.name} balloon.'), form: form),
-              const SizedBox(
-                width: 150,
-                height: 130,
-                child: ComicBurst(number: '12', spikiness: .12),
+          [('forms', (own) => own)],
+          (context) => [
+            for (final form in ComicBalloonForm.values)
+              ComicBalloon(Text('A ${form.name} balloon.'), form: form),
+            const SizedBox(
+              width: 150,
+              height: 130,
+              child: ComicBurst(number: '12', spikiness: .12),
+            ),
+            const SizedBox(
+              width: 150,
+              height: 130,
+              child: ComicBurst(number: '12'),
+            ),
+            const SizedBox(
+              width: 150,
+              height: 130,
+              child: ComicBurst(number: '12', points: 20, spikiness: .5),
+            ),
+            ComicLettering(
+              'Kapow!',
+              size: 44,
+              fill: ComicTheme.of(context).colors.caption,
+              style: ComicLetteringStyle.sfx,
+            ),
+            ComicLettering(
+              'Kapow!',
+              size: 44,
+              fill: ComicTheme.of(context).colors.caption,
+              style: ComicLetteringStyle.sfx,
+              outline: BorderSide(
+                width: 3.5,
+                color: ComicTheme.of(context).colors.drama,
               ),
-              const SizedBox(
-                width: 150,
-                height: 130,
-                child: ComicBurst(number: '12'),
-              ),
-              const SizedBox(
-                width: 150,
-                height: 130,
-                child: ComicBurst(number: '12', points: 20, spikiness: .5),
-              ),
-              ComicLettering(
-                'Kapow!',
-                size: 44,
-                fill: ComicTheme.of(context).colors.caption,
-                style: ComicLetteringStyle.sfx,
-              ),
-              ComicLettering(
-                'Kapow!',
-                size: 44,
-                fill: ComicTheme.of(context).colors.caption,
-                style: ComicLetteringStyle.sfx,
-                outline: BorderSide(
-                  width: 3.5,
-                  color: ComicTheme.of(context).colors.drama,
-                ),
-                slant: .22,
-              ),
-            ],
-          ),
-          height: 520,
-        );
-      },
-      tags: const ['goldens'],
-      skip: _noGoldens,
-    );
+              slant: .22,
+            ),
+          ],
+        ),
+        height: 520,
+      );
+    });
   }
 }

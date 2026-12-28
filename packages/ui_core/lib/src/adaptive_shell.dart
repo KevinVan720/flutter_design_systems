@@ -17,6 +17,7 @@ import 'package:flutter/widgets.dart';
 
 import 'above_keyboard.dart';
 import 'internal/kept_clear.dart';
+import 'internal/key_owner.dart';
 import 'internal/panes.dart';
 import 'internal/roving_focus.dart';
 import 'list_detail.dart' show RawListDetail;
@@ -879,6 +880,8 @@ class RawAdaptiveShell extends StatefulWidget {
 class _RawAdaptiveShellState extends State<RawAdaptiveShell>
     with TickerProviderStateMixin {
   final RovingFocus _focus = RovingFocus('RawAdaptiveShell');
+  // Whether the navigation was built hidden last, out of the focus' reach.
+  bool _wasHidden = false;
 
   // The body keeps its state as the mode changes and the frame with it.
   final GlobalKey _body = GlobalKey(debugLabel: 'RawAdaptiveShell body');
@@ -1134,6 +1137,7 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
   }
 
   KeyEventResult _key(int i, KeyEvent event, RawNavigationMode mode) {
+    if (isShortcutHeld) return KeyEventResult.ignored;
     final to = RovingFocus.target(
       event,
       from: i,
@@ -1349,6 +1353,12 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
     final top = mode == RawNavigationMode.top;
     final side = !mode.isHorizontal;
     final hidden = bar && !_barShown;
+    if (hidden != _wasHidden) {
+      _wasHidden = hidden;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus.askAgain();
+      });
+    }
     Widget navigation = widget.navigationBuilder(
       context,
       RawNavigationDetails(

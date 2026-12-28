@@ -8,6 +8,7 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'popover.dart' show OneFloating;
+import 'select.dart' show oneOpeningMotion;
 
 /// One stop of an [OneTour]: a part of the page and words about it.
 ///
@@ -127,6 +128,7 @@ class OneTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: oneOpeningMotion,
       barrierBuilder: (context, hole, radius) => OneTheme(
         data: theme,
         child: _Dim(hole: hole, radius: radius, style: style),
@@ -226,6 +228,8 @@ class _Card extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 340),
       child: OneFloating(
+        animation: details.animation,
+        side: details.side,
         style: style,
         child: RawScrollingBody(
           minChildHeight: oneFieldRoom(context),

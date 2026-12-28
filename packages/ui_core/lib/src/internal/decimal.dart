@@ -297,6 +297,11 @@ double roundTo(double value, int digits) {
   return value < 0 ? -rounded : rounded;
 }
 
+/// [value] between [min] and [max]; [min] where it is no number (none done of
+/// none, `0 / 0`), which `clamp` makes [max].
+double heldBetween(double value, double min, double max) =>
+    value.isNaN ? min : value.clamp(min, max);
+
 /// The value [count] steps of [step] from [value] ([count] negative: back):
 /// the next multiple of [step] counted from [min] (or 0) that way, then on,
 /// clamped to [min] and [max]. Exact in decimals: it counts in integers
@@ -329,6 +334,11 @@ double stepDecimal(
   final v = (value * scale).round();
   final b = (base * scale).round();
   final s = (step * scale).round();
+  if (s == 0) {
+    // A step finer than a number this large can hold: as near as a double is.
+    final next = value + count * step;
+    return next.clamp(min ?? next, max ?? next);
+  }
   final offset = v - b;
   // Floor division, for an offset below the base too.
   var q = offset ~/ s;

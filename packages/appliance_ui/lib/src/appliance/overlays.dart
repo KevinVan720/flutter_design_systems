@@ -843,7 +843,9 @@ class _Toast extends StatelessWidget {
                             ],
                           ),
                         ),
-                        if (t.actionLabel != null && details.runAction != null)
+                        if (t.actionLabel != null &&
+                            details.runAction != null) ...[
+                          const SizedBox(width: ApplianceSpacing.small),
                           key(
                             label: t.actionLabel!,
                             onPressed: details.runAction!,
@@ -858,6 +860,7 @@ class _Toast extends StatelessWidget {
                               ),
                             ),
                           ),
+                        ],
                         key(
                           label: words.closeButtonLabel,
                           onPressed: details.dismiss,

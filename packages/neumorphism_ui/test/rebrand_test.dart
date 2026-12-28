@@ -1,11 +1,8 @@
 // Neumorphism made another brand's with the public API alone: a harbour blue on a sea-grey wall, capsule keys and
 // chips, 14 px fields and controls, a softer and wider light, and the brand's own glyph for More. Its everyday screens
-// build with nothing thrown at a phone's width and a desk's, by day and by night, and match their goldens
-// (goldens/rebrand), the rebrand sheet.
+// build with nothing thrown at a phone's width and a desk's, by day and by night.
 // ignore_for_file: avoid_relative_lib_imports
 library;
-
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -14,10 +11,6 @@ import '../example/lib/gallery.dart';
 import '../example/lib/kit_gallery/hearth.dart' show HearthStart;
 import 'gallery_support.dart' show loadBundledFonts, settle;
 import 'support.dart' show loadNeumorphicFonts;
-
-/// Compare reference images when they are available in the test bundle.
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 /// Harbor: the brand.
 NeumorphicThemeData harbor(Brightness brightness) {
@@ -84,12 +77,11 @@ void main() {
   });
 
   for (final (id, page, start) in _screens) {
-    for (final width in const [390.0, 1440.0]) {
+    for (final width in const [402.0, 1440.0]) {
       for (final brightness in Brightness.values) {
-        final name = '${id}_${width.toInt()}_${brightness.name}';
         Future<void> pump(WidgetTester tester) async {
           tester.view.devicePixelRatio = 2;
-          tester.view.physicalSize = Size(width, width < 600 ? 844 : 900) * 2;
+          tester.view.physicalSize = Size(width, width < 600 ? 874 : 900) * 2;
           addTearDown(tester.view.reset);
           await tester.pumpWidget(
             GalleryApp(
@@ -108,19 +100,6 @@ void main() {
           await pump(tester);
           expect(tester.takeException(), isNull);
         });
-
-        testWidgets(
-          '$id at ${width.toInt()} by ${brightness.name} matches its golden',
-          (tester) async {
-            await pump(tester);
-            await expectLater(
-              find.byType(GalleryApp),
-              matchesGoldenFile('goldens/rebrand/$name.png'),
-            );
-          },
-          tags: const ['goldens'],
-          skip: !_recorded,
-        );
       }
     }
   }

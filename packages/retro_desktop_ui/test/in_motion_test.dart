@@ -222,7 +222,7 @@ void main() {
             await expectBand('the keyboard on $end', 10, end);
           }
           expect(tester.takeException(), isNull, reason: where);
-        }, tags: const ['goldens']);
+        });
 
         testWidgets('$where: a side sheet stands in one frame', (tester) async {
           await _host(

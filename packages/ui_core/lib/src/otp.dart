@@ -482,7 +482,8 @@ class RawOtpField extends StatefulWidget {
 class _RawOtpFieldState extends State<RawOtpField> {
   RawOtpController? _own;
   FocusNode? _ownFocus;
-  bool _wasComplete = false;
+  // The whole code the app was last told of; null once it is no longer whole.
+  String? _completed;
   bool _hovered = false;
   final ContextMenuController _menu = ContextMenuController();
   final GlobalKey<EditableTextState> _editable = GlobalKey<EditableTextState>();
@@ -498,7 +499,7 @@ class _RawOtpFieldState extends State<RawOtpField> {
     super.initState();
     _controller.addListener(_changed);
     _focus.addListener(_focusChanged);
-    _wasComplete = _controller.isComplete;
+    if (_controller.isComplete) _completed = _controller.value;
   }
 
   @override
@@ -567,10 +568,20 @@ class _RawOtpFieldState extends State<RawOtpField> {
     ];
     _menu.show(
       context: context,
-      contextMenuBuilder: (context) => builder(
-        context,
-        TextSelectionToolbarAnchors(primaryAnchor: position),
-        items,
+      // A press on it is a press in the field, as on Flutter's own menu: it
+      // took the focus, and the menu went before the press was over.
+      // The Stack takes a menu that is Positioned, as the overlay does.
+      contextMenuBuilder: (context) => TextFieldTapRegion(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            builder(
+              context,
+              TextSelectionToolbarAnchors(primaryAnchor: position),
+              items,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -579,9 +590,11 @@ class _RawOtpFieldState extends State<RawOtpField> {
     setState(() {});
     final value = _controller.value;
     widget.onChanged?.call(value);
-    final complete = _controller.isComplete;
-    if (complete && !_wasComplete) widget.onCompleted?.call(value);
-    _wasComplete = complete;
+    // A new code in place of a wrong one is whole again without having been
+    // anything else.
+    final last = _completed;
+    _completed = _controller.isComplete ? value : null;
+    if (_completed != null && value != last) widget.onCompleted?.call(value);
   }
 
   @override

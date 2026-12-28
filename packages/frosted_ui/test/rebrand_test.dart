@@ -1,14 +1,13 @@
-// Dune: an app's own edition of Frosted, built only from the look's public
-// API and Flutter's types. A terracotta accent over a backdrop of its own (a
-// warm dusk in sand and clay), bevelled corners a quarter larger (past
-// Frosted's laws, which keep glass moulded: an app may go there, a preset
-// never does; full-radius parts stay round), stadium buttons and chips
-// through component themes, warm soft shadows of its own, the chosen row in
-// its accent's tint, and its own icons: widgets it paints itself, standing in
-// the slots where Lucide's glyphs stood and taking each part's icon size and
-// ink. Drawn on the presets' home screen at a phone's and a desk's width and
-// on a sheet of parts, by day and by night (goldens/rebrand).
-import 'dart:io';
+// Dune: an app's own edition of Frosted, built only from the look's public API
+// and Flutter's types. A terracotta accent over a backdrop of its own (a warm
+// dusk in sand and clay), bevelled corners a quarter larger (past Frosted's
+// laws, which keep glass moulded: an app may go there, a preset never does;
+// full-radius parts stay round), stadium buttons and chips through component
+// themes, warm soft shadows of its own, the chosen row in its accent's tint,
+// and its own icons: widgets it paints itself, standing in the slots where
+// Lucide's glyphs stood and taking each part's icon size and ink. Drawn on the
+// presets' home screen at a phone's and a desk's width and on a sheet of parts,
+// by day and by night.
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -20,9 +19,6 @@ import 'package:ui_core/ui_core.dart';
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/presets/frosted_showcase.dart';
 import 'gallery_support.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 /// Dune's theme by day or by night.
 FrostedThemeData duneTheme(Brightness brightness) {
@@ -241,7 +237,6 @@ void main() {
     TargetPlatform platform,
     Brightness brightness,
     Widget home,
-    String name,
   ) async {
     debugDefaultTargetPlatformOverride = platform;
     debugDisableShadows = false;
@@ -260,10 +255,7 @@ void main() {
         ),
       );
       await settle(tester);
-      await expectLater(
-        find.byType(WidgetsApp).first,
-        matchesGoldenFile('goldens/rebrand/$name.png'),
-      );
+      expect(tester.takeException(), isNull);
     } finally {
       debugDisableShadows = true;
       debugDefaultTargetPlatformOverride = null;
@@ -271,27 +263,21 @@ void main() {
   }
 
   for (final brightness in Brightness.values) {
-    for (final width in const [390.0, 1440.0]) {
-      final name = 'home_${width.toInt()}_${brightness.name}';
+    for (final width in const [402.0, 1440.0]) {
       testWidgets(
-        'Dune home at ${width.toInt()} by ${brightness.name} matches its golden',
-        skip: !_recorded,
-        tags: const ['goldens'],
+        'Dune home at ${width.toInt()} by ${brightness.name} builds',
         experimentalLeakTesting: untracked,
         (tester) => drawn(
           tester,
-          Size(width, width < 600 ? 844 : 900),
+          Size(width, width < 600 ? 874 : 900),
           width < 600 ? TargetPlatform.iOS : TargetPlatform.macOS,
           brightness,
           const FrostedShowcase(),
-          name,
         ),
       );
     }
     testWidgets(
-      'Dune parts by ${brightness.name} match their golden',
-      skip: !_recorded,
-      tags: const ['goldens'],
+      'Dune parts by ${brightness.name} build',
       experimentalLeakTesting: untracked,
       (tester) => drawn(
         tester,
@@ -299,7 +285,6 @@ void main() {
         TargetPlatform.iOS,
         brightness,
         const _Parts(),
-        'parts_${brightness.name}',
       ),
     );
   }

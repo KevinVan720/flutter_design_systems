@@ -397,8 +397,6 @@ void main() {
           _near(own),
         );
       },
-      // The fill is read from the drawn pixels: the rasterizer's, as a golden's (Linux CI leaves it to macOS).
-      tags: 'goldens',
     );
   }
   for (final name in ['act', 'line', 'chip', 'option']) {
@@ -423,7 +421,7 @@ void main() {
       await gesture.up();
       await tester.pumpAndSettle();
       expect(await _pixel(tester, part.face(), part.at), _near(_green));
-    }, tags: 'goldens'); // the drawn fill
+    }); // the drawn fill
   }
   testWidgets(
     'a state shape animates then lands exactly and reduce motion cuts',

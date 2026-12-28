@@ -296,10 +296,7 @@ void main() {
           (146, 146, 146),
         ], 'under the dialog');
       });
-    }, tags: 'goldens');
-    // Both read the drawn pixels, so they depend on the rasterizer, as a
-    // golden does: tagged goldens, Linux CI skips them and the macOS goldens
-    // job runs them.
+    });
   });
 
   group('the small card face', () {});

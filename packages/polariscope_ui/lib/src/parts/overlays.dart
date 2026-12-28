@@ -1188,6 +1188,7 @@ class PolariscopeTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
       barrierBuilder: (context, hole, radius) => CustomPaint(
         size: Size.infinite,
         painter: _Scrim(theme.colors.scrim, hole, radius),
@@ -1253,6 +1254,8 @@ class _TourCard extends StatelessWidget {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 340),
     child: _Plate(
+      animation: details.animation,
+      above: details.side == RawPopoverSide.above,
       styles: styles,
       child: Builder(builder: _content),
     ),

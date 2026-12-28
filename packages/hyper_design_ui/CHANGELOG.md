@@ -10,6 +10,10 @@
   of the whole alone.
 - The words of a field on a `HyperDialog` begin at its edge. A hint, a date and a choice stood in the middle, and what
   was typed at the edge.
+- A `HyperTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
+  once.
+- A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
+  action.
 
 ## 0.2.0
 

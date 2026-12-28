@@ -13,6 +13,8 @@ import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
 import 'form_field.dart' show RawInputDecorator;
+import 'internal/drags.dart';
+import 'internal/key_owner.dart';
 import 'internal/range_cursor.dart';
 import 'localizations.dart';
 import 'value_handle.dart';
@@ -277,6 +279,7 @@ class _RawColorAreaState extends State<RawColorArea> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (isShortcutHeld) return KeyEventResult.ignored;
     final step =
         widget.step * (HardwareKeyboard.instance.isShiftPressed ? 10 : 1);
     final v = _c.value;
@@ -325,66 +328,119 @@ class _RawColorAreaState extends State<RawColorArea> {
                 '${words.formatPercent(brightness)}',
           ].join(words.listSeparator);
           final page = widget.step * 10;
-          return Semantics(
-            container: true,
-            slider: true,
-            textDirection: reading,
-            label: widget.semanticLabel ?? words.colorAreaLabel,
-            value: said(hsv.value),
-            increasedValue: said((hsv.value + page).clamp(0.0, 1.0)),
-            decreasedValue: said((hsv.value - page).clamp(0.0, 1.0)),
-            onIncrease: () => _c.brightness = hsv.value + widget.step * 10,
-            onDecrease: () => _c.brightness = hsv.value - widget.step * 10,
-            validationResult: wrong
-                ? SemanticsValidationResult.invalid
-                : SemanticsValidationResult.none,
-            child: Focus(
-              canRequestFocus: false,
-              skipTraversal: true,
-              includeSemantics: false,
-              onKeyEvent: _key,
-              child: FocusableActionDetector(
-                focusNode: widget.focusNode,
-                autofocus: widget.autofocus,
-                mouseCursor: SystemMouseCursors.precise,
-                // The focus and the hover themselves, not the detector's
-                // highlights: it reads Flutter's highlight mode as it is
-                // built, and a mouse that connects before any input turns
-                // that mode traditional without telling it.
-                onFocusChange: _focus.onFocusChange,
-                child: MouseRegion(
-                  onEnter: (_) => setState(() => _hovered = true),
-                  onExit: (_) => setState(() => _hovered = false),
-                  child: LayoutBuilder(
-                    builder: (context, box) {
-                      final size = Size(box.maxWidth, box.maxHeight);
-                      final t = widget.thumbSize;
-                      return GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onPanDown: (d) => _at(d.localPosition, size),
-                        onPanStart: (_) => setState(() => _dragging = true),
-                        onPanUpdate: (d) => _at(d.localPosition, size),
-                        onPanEnd: (_) => setState(() => _dragging = false),
-                        onPanCancel: () => setState(() => _dragging = false),
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Positioned.fill(
-                              child: widget.builder(context, area),
-                            ),
-                            Positioned(
-                              left: hsv.saturation * size.width - t.width / 2,
-                              top: (1 - hsv.value) * size.height - t.height / 2,
-                              width: t.width,
-                              height: t.height,
-                              child: Center(
-                                child: widget.thumbBuilder(context, area),
+          // A screen reader's slider goes one way: the area's own node sets
+          // the brightness, and one after it the saturation. That one is a
+          // pixel tall, so it takes no press meant for the area.
+          Widget sliders(Widget area) => Stack(
+            fit: StackFit.passthrough,
+            clipBehavior: Clip.none,
+            children: [
+              area,
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: 1,
+                child: Semantics(
+                  container: true,
+                  slider: true,
+                  textDirection: reading,
+                  label: words.colorChannelLabel(RawColorChannel.saturation),
+                  value: words.formatPercent(hsv.saturation),
+                  increasedValue: words.formatPercent(
+                    (hsv.saturation + page).clamp(0.0, 1.0),
+                  ),
+                  decreasedValue: words.formatPercent(
+                    (hsv.saturation - page).clamp(0.0, 1.0),
+                  ),
+                  onIncrease: () => _c.saturation = hsv.saturation + page,
+                  onDecrease: () => _c.saturation = hsv.saturation - page,
+                ),
+              ),
+            ],
+          );
+          return sliders(
+            Semantics(
+              container: true,
+              slider: true,
+              textDirection: reading,
+              label: widget.semanticLabel ?? words.colorAreaLabel,
+              value: said(hsv.value),
+              increasedValue: said((hsv.value + page).clamp(0.0, 1.0)),
+              decreasedValue: said((hsv.value - page).clamp(0.0, 1.0)),
+              onIncrease: () => _c.brightness = hsv.value + page,
+              onDecrease: () => _c.brightness = hsv.value - page,
+              validationResult: wrong
+                  ? SemanticsValidationResult.invalid
+                  : SemanticsValidationResult.none,
+              child: Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                includeSemantics: false,
+                onKeyEvent: _key,
+                child: FocusableActionDetector(
+                  focusNode: widget.focusNode,
+                  autofocus: widget.autofocus,
+                  mouseCursor: SystemMouseCursors.precise,
+                  // The focus and the hover themselves, not the detector's
+                  // highlights: it reads Flutter's highlight mode as it is
+                  // built, and a mouse that connects before any input turns
+                  // that mode traditional without telling it.
+                  onFocusChange: _focus.onFocusChange,
+                  child: MouseRegion(
+                    onEnter: (_) => setState(() => _hovered = true),
+                    onExit: (_) => setState(() => _hovered = false),
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        final size = Size(box.maxWidth, box.maxHeight);
+                        final t = widget.thumbSize;
+                        return RawGestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          gestures: {
+                            PressPanRecognizer:
+                                GestureRecognizerFactoryWithHandlers<
+                                  PressPanRecognizer
+                                >(
+                                  () => PressPanRecognizer(debugOwner: this),
+                                  (drag) => drag
+                                    ..onDown = ((d) =>
+                                        _at(d.localPosition, size))
+                                    ..onStart = ((_) =>
+                                        setState(() => _dragging = true))
+                                    ..onUpdate = ((d) =>
+                                        _at(d.localPosition, size))
+                                    ..onEnd = ((_) =>
+                                        setState(() => _dragging = false))
+                                    ..onCancel = (() =>
+                                        setState(() => _dragging = false))
+                                    ..gestureSettings =
+                                        MediaQuery.maybeGestureSettingsOf(
+                                          context,
+                                        ),
+                                ),
+                          },
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Positioned.fill(
+                                child: widget.builder(context, area),
                               ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
+                              Positioned(
+                                left: hsv.saturation * size.width - t.width / 2,
+                                top:
+                                    (1 - hsv.value) * size.height -
+                                    t.height / 2,
+                                width: t.width,
+                                height: t.height,
+                                child: Center(
+                                  child: widget.thumbBuilder(context, area),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
@@ -533,8 +589,15 @@ class _RawColorSliderState extends State<RawColorSlider> {
                 : SystemMouseCursors.click,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onHorizontalDragDown: (d) => at(d.localPosition.dx),
-              onHorizontalDragStart: (_) => setState(() => _dragging = true),
+              // The handle is the slider to a screen reader.
+              excludeFromSemantics: true,
+              // As RawSlider's: a finger that scrolls the page from here
+              // leaves the colour as it is.
+              onTapDown: (d) => at(d.localPosition.dx),
+              onHorizontalDragStart: (d) {
+                at(d.localPosition.dx);
+                setState(() => _dragging = true);
+              },
               onHorizontalDragUpdate: (d) => at(d.localPosition.dx),
               onHorizontalDragEnd: (_) => setState(() => _dragging = false),
               onHorizontalDragCancel: () => setState(() => _dragging = false),

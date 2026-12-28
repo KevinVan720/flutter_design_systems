@@ -141,7 +141,55 @@ Future<void> _formsAndMelts(
   await t.pumpAndSettle();
 }
 
+class _Toured extends StatefulWidget {
+  const _Toured();
+
+  @override
+  State<_Toured> createState() => _TouredState();
+}
+
+class _TouredState extends State<_Toured> {
+  final _target = GlobalKey();
+  int? _step;
+
+  @override
+  Widget build(BuildContext context) => FrostedTour(
+    steps: [
+      FrostedTourStep(target: _target, title: 'Search', body: 'By its words.'),
+    ],
+    step: _step,
+    onStepChanged: (step) => setState(() => _step = step),
+    child: Center(
+      child: FrostedButton(
+        key: _target,
+        onPressed: () => setState(() => _step = 0),
+        child: const Text('Show me'),
+      ),
+    ),
+  );
+}
+
 void main() {
+  testWidgets("a tour's card", (t) async {
+    await _app(t, const _Toured());
+    await _formsAndMelts(
+      t,
+      open: () async {
+        await t.tap(find.text('Show me'));
+        // The card is measured before it comes.
+        await t.pump();
+      },
+      panel: () => find.byType(FrostedPanel),
+      words: () => find.text('By its words.'),
+      early: const Duration(milliseconds: 50),
+      close: () async {
+        await t.sendKeyEvent(LogicalKeyboardKey.escape);
+        await t.pump();
+      },
+    );
+    expect(find.text('By its words.'), findsNothing);
+  });
+
   testWidgets('a menu', (t) async {
     await _app(t, _menuButton());
     await _formsAndMelts(

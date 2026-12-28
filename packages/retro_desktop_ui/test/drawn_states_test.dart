@@ -76,7 +76,7 @@ void main() {
         )) {
           expect(dim.opacity, 1, reason: 'a still row dims');
         }
-      }, tags: const ['goldens']);
+      });
 
       testWidgets('$name: a checkbox shows its error by its ring', (
         tester,
@@ -123,7 +123,7 @@ void main() {
         );
         expect(ringedSize, idleSize);
         expect(listEquals(idle, ringed), isFalse, reason: 'error = idle');
-      }, tags: const ['goldens']);
+      });
 
       testWidgets('$name: a disabled rating keeps its size and dims', (
         tester,
@@ -162,7 +162,7 @@ void main() {
         );
         await tester.pump();
         expect(tester.takeException(), isNull);
-      }, tags: const ['goldens']);
+      });
 
       testWidgets('$name: a stepper is as wide as its value', (tester) async {
         final widths = <double>[];
@@ -200,7 +200,7 @@ void main() {
               .first,
         );
         expect(dim.opacity, .5);
-      }, tags: const ['goldens']);
+      });
 
       testWidgets('$name: a held checkbox or radio shows it', (tester) async {
         for (final child in <Widget>[
@@ -230,7 +230,7 @@ void main() {
             reason: '${child.runtimeType} held = idle',
           );
         }
-      }, tags: const ['goldens']);
+      });
     }
   }
 }

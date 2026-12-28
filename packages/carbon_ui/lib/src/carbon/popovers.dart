@@ -1007,6 +1007,11 @@ class CarbonTour extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CarbonTheme.of(context);
     final c = theme.colors;
+    final spring =
+        carbonSpring(
+          RawStyleOf([CarbonTheme.of(context).popoverStyle], const {}),
+        ) ??
+        CarbonMotion.of(context).panelSpring;
     return RawTour(
       steps: [
         for (final s in steps)
@@ -1027,10 +1032,17 @@ class CarbonTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
       barrierBuilder: (context, hole, radius) =>
           RawTourBarrier(hole: hole, radius: radius, color: c.overlay),
-      cardBuilder: (context, tour) =>
-          _TourCard(step: steps[tour.step], tour: tour),
+      cardBuilder: (context, tour) => CarbonPanelReveal(
+        animation: tour.animation,
+        below: tour.side != RawPopoverSide.above,
+        child: _TourCard(step: steps[tour.step], tour: tour),
+      ),
       child: child,
     );
   }

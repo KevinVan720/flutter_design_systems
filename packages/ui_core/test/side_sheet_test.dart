@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -546,5 +548,37 @@ void main() {
       isTrue,
       reason: 'focus returned',
     );
+  });
+
+  testWidgets('Tab from its last stop goes to its first, in a browser too', (
+    tester,
+  ) async {
+    await tester.pumpWidget(harness(const Text('page')));
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    final nodes = [FocusNode(), FocusNode()];
+    for (final node in nodes) {
+      addTearDown(node.dispose);
+    }
+    final route = RawSideSheetRoute<void>(
+      builder: (context, sheet) => Column(
+        children: [
+          for (final node in nodes)
+            RawButton(
+              focusNode: node,
+              onPressed: () {},
+              builder: (context, states, _) => const Text('stop'),
+            ),
+        ],
+      ),
+    );
+    unawaited(navigator.push(route));
+    await tester.pumpAndSettle();
+    // Flutter's own leaves the app's view there on the web.
+    expect(route.traversalEdgeBehavior, TraversalEdgeBehavior.closedLoop);
+    nodes.last.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(nodes.first.hasPrimaryFocus, isTrue);
   });
 }

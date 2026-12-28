@@ -233,7 +233,13 @@ class _AuroraTagInputState<T extends Object> extends State<AuroraTagInput<T>> {
                     padding: EdgeInsets.symmetric(vertical: touch ? 5 : 0),
                     child: tag,
                   ),
-                IntrinsicWidth(child: field),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    // The hint of an empty field has the whole line.
+                    minWidth: tags.isEmpty ? double.infinity : 0,
+                  ),
+                  child: IntrinsicWidth(child: field),
+                ),
               ],
             ),
           ),

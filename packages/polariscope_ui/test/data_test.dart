@@ -66,6 +66,35 @@ void main() {
     expect(log, [true, false]);
   });
 
+  testWidgets('a disclosure too narrow for its trailing puts it under', (
+    tester,
+  ) async {
+    Widget at(double width) => host(
+      SizedBox(
+        width: width,
+        child: const PolariscopeDisclosure(
+          title: Text('Add up the week'),
+          trailing: Text('Fridays at 17:00, to the whole team'),
+          child: Text('Body'),
+        ),
+      ),
+    );
+    final title = find.text('Add up the week');
+    final trailing = find.text('Fridays at 17:00, to the whole team');
+    await tester.pumpWidget(at(700));
+    expect(
+      tester.getTopLeft(trailing).dx,
+      greaterThan(tester.getTopRight(title).dx),
+    );
+    await tester.pumpWidget(at(260));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(trailing).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(title).dy),
+    );
+  });
+
   testWidgets('an accordion keeps one open', (tester) async {
     await tester.pumpWidget(
       host(

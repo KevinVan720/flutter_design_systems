@@ -138,7 +138,6 @@ void main() {
         expect(tester.takeException(), isNull);
       },
       variant: TargetPlatformVariant.all(),
-      tags: ['goldens'],
     );
   }
   for (final preset in neumorphicPalettes.map((p) => p.id)) {
@@ -184,6 +183,6 @@ void main() {
       );
       expect(theme.highContrast, isFalse);
       expect(tester.takeException(), isNull);
-    }, tags: ['goldens']);
+    });
   }
 }

@@ -1,6 +1,15 @@
-## 0.5.0
+## 0.5.1
 
 It needs ui_core 3.18.
+
+- **A screen reader hears a control's name once** where its `GlassTooltip` says the same: in a browser it heard it twice. While a tooltip shows,
+  its words are no longer on the page a second time.
+- **In a browser ⌘, ⇧, ⌥ and ⌃ show from the start**, in your own typeface and in a code block too. They were empty boxes until the browser had
+  fetched a font for them.
+
+## 0.5.0
+
+It needs ui_core 3.17.
 
 - **A mouse doesn't pull a page back from its edge**: a `GlassPageRoute` goes back under a finger, a pen or a trackpad there, and for a mouse
   it has the back button. If your app lets a mouse drag its lists (`ScrollBehavior.dragDevices`), it takes the page back too.

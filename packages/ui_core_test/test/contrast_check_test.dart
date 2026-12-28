@@ -1,7 +1,6 @@
 // DesignContrastCheck: each word and icon's contrast against what is drawn
 // under it, measured as advisories; problems only under the levels a test
 // passes.
-@Tags(['goldens'])
 library;
 
 import 'dart:io';

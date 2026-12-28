@@ -1,7 +1,6 @@
 // Measures the visible edges of text, icons and controls within cards, list
 // sections and page columns at touch and pointer densities. Set
 // EXPRESSIVE_LAYOUT_REPORT_OUT to save annotated screenshots.
-@Tags(['goldens'])
 library;
 
 import 'dart:io';
