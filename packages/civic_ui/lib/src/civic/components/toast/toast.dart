@@ -174,10 +174,15 @@ class _CivicToastView extends StatelessWidget {
                 children: [
                   Flexible(child: Text(details.toast.message, style: words)),
                   if (run != null && details.toast.actionLabel != null)
-                    CivicLink(
-                      onPressed: run,
-                      textStyle: words,
-                      child: Text(details.toast.actionLabel!),
+                    // The room for its line lifts it: here it stands on the
+                    // line of the words before it.
+                    Padding(
+                      padding: const EdgeInsets.only(top: CivicMetrics.bar),
+                      child: CivicLink(
+                        onPressed: run,
+                        textStyle: words,
+                        child: Text(details.toast.actionLabel!),
+                      ),
                     ),
                   CivicIconButton(
                     icon: const CivicGlyph(RawGlyph.close),
