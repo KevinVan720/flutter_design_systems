@@ -4,6 +4,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' show Tristate;
 
 import 'package:design_system_examples/generated/studies.dart' as studies;
@@ -82,11 +83,17 @@ Future<StudioHost> _open(
   String look,
   Size size, {
   StintLaunch launch = const StintLaunch(),
+  bool still = false,
 }) async {
   tester.view
     ..physicalSize = size
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  if (still) {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  }
   final app = await tester.runAsync(() => studies.openStudy(look, launch));
   await tester.pumpWidget(app!);
   await _rest(tester);
@@ -100,6 +107,21 @@ Future<void> _rest(WidgetTester tester) async {
   for (var i = 0; i < 4; i++) {
     await tester.pump(const Duration(milliseconds: 400));
   }
+}
+
+/// The pixels of the page's first 130 rows.
+Future<Uint8List> _top(WidgetTester tester) async {
+  final page = tester.renderObject<RenderBox>(find.byType(PageTurn).last);
+  final at = page.localToGlobal(Offset.zero);
+  final view = tester.binding.renderViews.single;
+  return (await tester.runAsync(() async {
+    final image = await (view.debugLayer! as OffsetLayer).toImage(
+      Rect.fromLTWH(at.dx, 0, page.size.width, 130),
+    );
+    final bytes = await image.toByteData();
+    image.dispose();
+    return bytes!.buffer.asUint8List();
+  }))!;
 }
 
 Future<void> _close(WidgetTester tester) async {
@@ -123,6 +145,7 @@ void main() {
       ('phone', _phone, const StintLaunch()),
       ('tablet', _tablet, const StintLaunch(arrangement: Arrangement.list)),
       ('desktop', _desktop, const StintLaunch(arrangement: Arrangement.list)),
+      ('desktop with the board', _desktop, const StintLaunch()),
     ]) {
       testWidgets('$look, $device: each place stands where it was left', (
         tester,
@@ -177,6 +200,41 @@ void main() {
     }
 
     for (final (device, size) in [('phone', _phone), ('desktop', _desktop)]) {
+      testWidgets('$look, $device: the bar of a page that was left scrolled is '
+          'there from the first frame', (tester) async {
+        // Without the turn of the page, whose pictures lie over each other.
+        final host = await _open(tester, look, size, still: true);
+        await _scroll(tester);
+        await host.go(Place.projects);
+        await _rest(tester);
+        await host.go(Place.today);
+        await tester.pump();
+        final first = await _top(tester);
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        final last = await _top(tester);
+        var other = 0;
+        for (var i = 0; i < first.length; i += 4) {
+          for (var c = 0; c < 3; c++) {
+            if ((first[i + c] - last[i + c]).abs() > 24) {
+              other++;
+              break;
+            }
+          }
+        }
+        expect(other, 0, reason: 'pixels that change after the first frame');
+        expect(_stands(tester), contains(greaterThan(0)));
+        await host.go(Place.today);
+        await tester.pump();
+        expect(
+          _stands(tester),
+          everyElement(0),
+          reason: 'at its top at once, without motion',
+        );
+        await _close(tester);
+      });
+
       testWidgets('$look, $device: the tab one is on leads to the top', (
         tester,
       ) async {
