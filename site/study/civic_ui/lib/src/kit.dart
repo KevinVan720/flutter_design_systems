@@ -329,17 +329,7 @@ class _CivicKit extends StudioKit {
   );
 
   @override
-  Widget factsHead(
-    BuildContext context,
-    String title, {
-    Widget? act,
-    bool next = false,
-  }) => super.factsHead(
-    context,
-    title,
-    act: act == null ? null : _AtEnd(child: act),
-    next: next,
-  );
+  double get signInset => _AtEnd.inset;
 
   @override
   Widget atWork(
@@ -522,6 +512,8 @@ class _CivicKit extends StudioKit {
           ),
         ],
       ),
+      // It ends the line of the search.
+      _ when sign == StudioSign.filters => _AtEnd(child: button),
       _ => button,
     };
   }

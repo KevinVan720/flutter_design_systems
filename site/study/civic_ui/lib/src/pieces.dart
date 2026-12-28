@@ -42,7 +42,7 @@ class _Card extends StatelessWidget {
         !rows,
         child: rows
             ? child
-            : Padding(
+            : StintRoom(
                 padding: padding ?? EdgeInsets.all(_inset(context)),
                 child: child,
               ),
@@ -331,83 +331,140 @@ class _Days extends StatelessWidget {
           '$name ${w.duration(minutes[i])}',
       ].join(w.listSeparator),
       excludeSemantics: true,
-      child: SizedBox(
-        height:
-            height * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: LayoutBuilder(
-                builder: (_, box) => Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  spacing: CivicSpacing.s8,
-                  children: [
-                    for (final (i, minutes) in minutes.indexed)
-                      Expanded(
-                        child: minutes == 0
-                            ? const SizedBox.shrink()
-                            : Column(
-                                mainAxisSize: MainAxisSize.min,
-                                spacing: CivicSpacing.s4,
-                                children: [
-                                  FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      w.chartHours(minutes / 60),
-                                      maxLines: 1,
-                                      style: text.small,
+      child: _OneScale(
+        columns: names.length,
+        spacing: CivicSpacing.s8,
+        words: [
+          ...names,
+          for (final minutes in minutes)
+            if (minutes > 0) w.chartHours(minutes / 60),
+        ],
+        style: text.small.copyWith(fontWeight: FontWeight.w700),
+        child: SizedBox(
+          height:
+              height * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (_, box) => Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    spacing: CivicSpacing.s8,
+                    children: [
+                      for (final (i, minutes) in minutes.indexed)
+                        Expanded(
+                          child: minutes == 0
+                              ? const SizedBox.shrink()
+                              : Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  spacing: CivicSpacing.s4,
+                                  children: [
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        w.chartHours(minutes / 60),
+                                        maxLines: 1,
+                                        style: text.small,
+                                      ),
                                     ),
-                                  ),
-                                  SizedBox(
-                                    width: double.infinity,
-                                    height: math.max(
-                                      2,
-                                      (box.maxHeight - above) * minutes / scale,
+                                    SizedBox(
+                                      width: double.infinity,
+                                      height: math.max(
+                                        2,
+                                        (box.maxHeight - above) *
+                                            minutes /
+                                            scale,
+                                      ),
+                                      child: ColoredBox(
+                                        color: i == today
+                                            ? t.action
+                                            : Color.lerp(
+                                                t.action,
+                                                t.background,
+                                                .6,
+                                              )!,
+                                      ),
                                     ),
-                                    child: ColoredBox(
-                                      color: i == today
-                                          ? t.action
-                                          : Color.lerp(
-                                              t.action,
-                                              t.background,
-                                              .6,
-                                            )!,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                      ),
-                  ],
+                                  ],
+                                ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            SizedBox(height: 2, child: ColoredBox(color: t.border)),
-            const SizedBox(height: CivicSpacing.s4),
-            Row(
-              spacing: CivicSpacing.s8,
-              children: [
-                for (final (i, name) in names.indexed)
-                  Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        name,
-                        maxLines: 1,
-                        style: i == today
-                            ? text.small.copyWith(
-                                color: t.textPrimary,
-                                fontWeight: FontWeight.w700,
-                              )
-                            : text.small,
+              SizedBox(height: 2, child: ColoredBox(color: t.border)),
+              const SizedBox(height: CivicSpacing.s4),
+              Row(
+                spacing: CivicSpacing.s8,
+                children: [
+                  for (final (i, name) in names.indexed)
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          style: i == today
+                              ? text.small.copyWith(
+                                  color: t.textPrimary,
+                                  fontWeight: FontWeight.w700,
+                                )
+                              : text.small,
+                        ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// Sets the [words] in [child], each in one of [columns] beside each other, in
+/// one size: the reader's own, or as large as the widest of them has room for.
+class _OneScale extends StatelessWidget {
+  const _OneScale({
+    required this.columns,
+    required this.spacing,
+    required this.words,
+    required this.style,
+    required this.child,
+  });
+
+  final int columns;
+  final double spacing;
+  final List<String> words;
+  final TextStyle style;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final media = MediaQuery.of(context);
+      final room = (box.maxWidth - spacing * (columns - 1)) / columns;
+      final painter = TextPainter(textDirection: Directionality.of(context));
+      var widest = 0.0;
+      for (final word in words) {
+        painter
+          ..text = TextSpan(
+            text: word,
+            style: DefaultTextStyle.of(context).style.merge(style),
+          )
+          ..layout();
+        widest = math.max(widest, painter.width);
+      }
+      painter.dispose();
+      final fits = widest * media.textScaler.scale(1) <= room;
+      return MediaQuery(
+        data: fits
+            ? media
+            : media.copyWith(textScaler: TextScaler.linear(room / widest)),
+        child: child,
+      );
+    },
+  );
 }

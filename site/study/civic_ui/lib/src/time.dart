@@ -66,7 +66,16 @@ class _WeekLine extends StatelessWidget {
           (LucideIcons.chevronLeftDir, w.previousWeek, -1),
           (LucideIcons.chevronRightDir, w.nextWeek, 1),
         ])
-          _Sign(icon, label: label, onPressed: () => c.shiftWeek(by)),
+          if (by < 0)
+            _Sign(icon, label: label, onPressed: () => c.shiftWeek(by))
+          else
+            _AtEnd(
+              child: _Sign(
+                icon,
+                label: label,
+                onPressed: () => c.shiftWeek(by),
+              ),
+            ),
       ],
     );
   }
@@ -192,8 +201,14 @@ class _DayLine extends StatelessWidget {
       child: Row(
         spacing: CivicSpacing.s12,
         children: [
-          Expanded(child: Text(name, style: text.title)),
-          Text(hours, style: text.title),
+          Expanded(
+            // Enlarged, the hours stand under the day.
+            child: RawBesideOrUnder(
+              spacing: CivicSpacing.s12,
+              end: Text(hours, style: text.title),
+              child: Text(name, style: text.title),
+            ),
+          ),
           Icon(
             open ? LucideIcons.chevronUp : LucideIcons.chevronDown,
             size: 20,

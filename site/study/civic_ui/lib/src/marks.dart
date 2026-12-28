@@ -294,15 +294,30 @@ class _Sign extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => CivicTooltip(
-    message: hint ?? label,
-    excludeFromSemantics: true,
-    child: CivicIconButton(
-      icon: Icon(icon),
-      semanticLabel: label,
-      onPressed: onPressed,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final button = CivicTooltip(
+      message: hint ?? label,
+      excludeFromSemantics: true,
+      child: CivicIconButton(
+        icon: Icon(icon),
+        semanticLabel: label,
+        onPressed: onPressed,
+      ),
+    );
+    return _EndsLine.of(context) ? _AtEnd(child: button) : button;
+  }
+}
+
+/// Round the last of what can be done with a page: a sign there ends on the
+/// page's edge, as a button does.
+class _EndsLine extends InheritedWidget {
+  const _EndsLine({required super.child});
+
+  static bool of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_EndsLine>() != null;
+
+  @override
+  bool updateShouldNotify(_EndsLine old) => false;
 }
 
 /// A sign at the end of a line: it ends where the words under it do, not the
@@ -310,12 +325,15 @@ class _Sign extends StatelessWidget {
 class _AtEnd extends StatelessWidget {
   const _AtEnd({required this.child});
 
+  /// How far that room runs past the sign.
+  static const inset = 12.0;
+
   final Widget child;
 
   @override
   Widget build(BuildContext context) => Transform.translate(
     offset: Offset(
-      Directionality.of(context) == TextDirection.ltr ? 12 : -12,
+      Directionality.of(context) == TextDirection.ltr ? inset : -inset,
       0,
     ),
     child: child,
@@ -509,7 +527,7 @@ class _Fold extends StatelessWidget {
 }
 
 /// The widest a page's content grows, in the middle of a wider window.
-const _widest = 1200.0;
+const _widest = 1120.0;
 
 /// A row of a list: its mark, its name over what else there is to know, and at
 /// its end a figure or a face, and what can be done with it, which is pressed by
@@ -609,7 +627,10 @@ class _Row extends StatelessWidget {
       row: row,
       control: switch (act) {
         final act? => Padding(
-          padding: EdgeInsetsDirectional.only(end: inset),
+          // A row's dots end where the words over the list do.
+          padding: EdgeInsetsDirectional.only(
+            end: inset - (act is Row ? _AtEnd.inset : 0),
+          ),
           child: act,
         ),
         null => null,
@@ -665,7 +686,7 @@ class _Page extends StatelessWidget {
     );
     final head = !wide
         ? null
-        : Padding(
+        : StintRoom(
             padding: EdgeInsets.fromLTRB(
               margin,
               back == null ? CivicSpacing.s32 : CivicSpacing.s16,
@@ -687,7 +708,7 @@ class _Page extends StatelessWidget {
           );
     final body = bleeds
         ? this.body
-        : Padding(
+        : StintRoom(
             padding: EdgeInsets.fromLTRB(
               margin,
               wide ? CivicSpacing.s32 : CivicSpacing.s16,
@@ -811,24 +832,39 @@ class _Page extends StatelessWidget {
           CivicBackLink(onPressed: back!),
           const SizedBox(height: CivicSpacing.s8),
         ],
-        Row(
+        // Enlarged, what can be done stands under the name.
+        RawBesideOrUnder(
           spacing: CivicSpacing.s16,
-          children: [
-            ?mark,
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          underSpacing: CivicSpacing.s12,
+          end: acts.isEmpty
+              ? null
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: CivicSpacing.s16,
                   children: [
-                    Text(title, style: context.civicText.headingXL),
-                    if (facts case final facts?) Text(facts, style: text.quiet),
+                    for (final (i, act) in acts.indexed)
+                      i == acts.length - 1 ? _EndsLine(child: act) : act,
                   ],
                 ),
+          child: Row(
+            spacing: CivicSpacing.s16,
+            children: [
+              ?mark,
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: context.civicText.headingXL),
+                      if (facts case final facts?)
+                        Text(facts, style: text.quiet),
+                    ],
+                  ),
+                ),
               ),
-            ),
-            ...acts,
-          ],
+            ],
+          ),
         ),
       ],
     );
@@ -866,6 +902,20 @@ class _Tabs extends StatelessWidget {
     explicitChildNodes: true,
     label: label,
     child: CivicTabBar(
+      // Four of them have their place on a phone, in every language.
+      style: context.isPhone
+          ? CivicStyle(
+              padding: const WidgetStatePropertyAll(
+                EdgeInsets.symmetric(
+                  horizontal: CivicSpacing.s8,
+                  vertical: CivicSpacing.s12,
+                ),
+              ),
+              textStyle: WidgetStatePropertyAll(
+                context.kit.text(context).reading,
+              ),
+            )
+          : null,
       selectedIndex: open,
       onTap: onChanged,
       tabs: [

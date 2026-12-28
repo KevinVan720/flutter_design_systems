@@ -4,6 +4,7 @@ import 'package:stint_civic/design/theme.dart';
 import 'package:stint_civic/stint_civic.dart';
 import 'package:stint_core/stint_core.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Civic's own on the pages: one question at a time, with its number,
@@ -22,6 +23,8 @@ void main() {
     for (final answer in [w.sendNow, w.keep, w.saveBoth])
       if (control(answer).evaluate().isNotEmpty) answer,
   ];
+
+  checkEnds(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {
