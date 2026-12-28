@@ -53,6 +53,7 @@ void checkSwitches(
   const w = StintWords();
   Pattern tab(String name) => RegExp('^${RegExp.escape(name)}(\$|[,،]|\n)');
   for (final (width, height) in [
+    (2560.0, 1100.0),
     (1440.0, 1000.0),
     (834.0, 1194.0),
     (402.0, 874.0),
