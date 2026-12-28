@@ -18,6 +18,8 @@
   action. Its action is as large as its words, too.
 - With large text the names of a `ClayNavigationBar` and of a `ClayTabBar` stay one size. The widest alone was made
   smaller, beside others that had room.
+- `ClayPopover.alignEnd`, as a `ClayMenu` has it: at the end of a page a popover can end where its button does. It always
+  began with it, and ran on past the page's edge.
 
 ## 5.6.0
 
