@@ -268,23 +268,18 @@ class Fluent2Toaster extends StatelessWidget {
             ),
           );
         },
-        // Each toast is as wide as its own words, not as the widest one.
-        child: Align(
-          alignment: _alignment(wide: wide),
-          heightFactor: 1,
-          child: Padding(
-            padding: const EdgeInsets.only(top: Fluent2Spacing.s),
-            child: Fluent2Toast(
-              Text(v.toast.message),
-              title: v.toast.title == null ? null : Text(v.toast.title!),
-              tone: v.toast.data is Fluent2ToastIntent
-                  ? v.toast.data! as Fluent2ToastIntent
-                  : Fluent2ToastIntent.success,
-              actionLabel: v.toast.actionLabel == null
-                  ? null
-                  : Text(v.toast.actionLabel!),
-              onAction: v.runAction,
-            ),
+        child: Padding(
+          padding: const EdgeInsets.only(top: Fluent2Spacing.s),
+          child: Fluent2Toast(
+            Text(v.toast.message),
+            title: v.toast.title == null ? null : Text(v.toast.title!),
+            tone: v.toast.data is Fluent2ToastIntent
+                ? v.toast.data! as Fluent2ToastIntent
+                : Fluent2ToastIntent.success,
+            actionLabel: v.toast.actionLabel == null
+                ? null
+                : Text(v.toast.actionLabel!),
+            onAction: v.runAction,
           ),
         ),
       ),

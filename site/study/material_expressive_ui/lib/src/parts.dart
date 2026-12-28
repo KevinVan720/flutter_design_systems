@@ -130,23 +130,34 @@ class _ProjectMark extends StatelessWidget {
       null => _projectFigures[at],
     };
     final (ground, ink) = _toneOf(context, at);
-    return SizedBox.square(
-      dimension: small ? 20 : size,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: small ? _shadeOf(context, at) : ground,
-          shape: ExpressiveMaterialShapeBorder(figure),
+    final figured = ExpressiveMaterialShapeBorder(figure);
+    // As wide as a small face, so that lists of both share their edges.
+    if (small) {
+      return Padding(
+        padding: const EdgeInsets.all(2),
+        child: SizedBox.square(
+          dimension: 20,
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: _shadeOf(context, at),
+              shape: figured,
+            ),
+          ),
         ),
-        child: small
-            ? null
-            : Center(
-                child: ExpressiveIcon(
-                  icon,
-                  selected: true,
-                  size: size * .5,
-                  color: ink,
-                ),
-              ),
+      );
+    }
+    return SizedBox.square(
+      dimension: size,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(color: ground, shape: figured),
+        child: Center(
+          child: ExpressiveIcon(
+            icon,
+            selected: true,
+            size: size * .5,
+            color: ink,
+          ),
+        ),
       ),
     );
   }
@@ -227,6 +238,107 @@ class _SignAct extends StatelessWidget {
   }
 }
 
+/// A window's field to search in, as high as the buttons beside it.
+class _SearchPill extends StatefulWidget {
+  const _SearchPill({
+    required this.hint,
+    required this.clear,
+    required this.controller,
+    required this.onChanged,
+  });
+
+  final String hint, clear;
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_SearchPill> createState() => _SearchPillState();
+}
+
+class _SearchPillState extends State<_SearchPill> {
+  final focus = FocusNode();
+
+  @override
+  void dispose() {
+    focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors, style = context.type.bodyMedium;
+    return ListenableBuilder(
+      listenable: Listenable.merge([widget.controller, focus]),
+      builder: (context, _) => GestureDetector(
+        excludeFromSemantics: true,
+        behavior: HitTestBehavior.opaque,
+        onTap: focus.requestFocus,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: colors.surfaceContainerHigh,
+            shape: StadiumBorder(
+              side: focus.hasFocus
+                  ? BorderSide(color: colors.primary, width: 2)
+                  : BorderSide.none,
+            ),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 40),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: 14, end: 4),
+              child: Row(
+                spacing: 10,
+                children: [
+                  ExpressiveIcon(
+                    ExpressiveSymbols.search,
+                    size: 20,
+                    color: colors.onSurfaceVariant,
+                  ),
+                  Expanded(
+                    child: RawTextField(
+                      controller: widget.controller,
+                      focusNode: focus,
+                      hintText: widget.hint,
+                      textInputAction: TextInputAction.search,
+                      onChanged: widget.onChanged,
+                      style: style.copyWith(color: colors.onSurface),
+                      cursorColor: colors.primary,
+                      selectionColor: colors.primary.withValues(alpha: .3),
+                      builder: (context, field) => RawTextFieldHint(
+                        field: field,
+                        hint: Text(
+                          widget.hint,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: style.copyWith(color: colors.onSurfaceVariant),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (widget.controller.text.isNotEmpty)
+                    SizedBox.square(
+                      dimension: 32,
+                      child: ExpressiveIconButton(
+                        const ExpressiveIcon(ExpressiveSymbols.close),
+                        size: ExpressiveIconButtonSize.extraSmall,
+                        semanticLabel: widget.clear,
+                        tooltip: widget.clear,
+                        onPressed: () {
+                          widget.controller.clear();
+                          widget.onChanged('');
+                        },
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// What belongs together, on a round ground of its own.
 class _Group extends StatelessWidget {
   const _Group({
@@ -245,7 +357,7 @@ class _Group extends StatelessWidget {
       color: color ?? context.colors.surfaceContainer,
       shape: _round(24),
     ),
-    child: Padding(padding: padding, child: child),
+    child: StintRoom(padding: padding, child: child),
   );
 }
 
@@ -491,10 +603,14 @@ class _Row extends StatelessWidget {
     );
     return StintWholeRow(
       child: StintRow(
+        // In a window its dots end where the words of the row would.
+        past: context.isPhone ? 0 : 7,
         control: act == null
             ? null
             : Padding(
-                padding: const EdgeInsetsDirectional.only(end: 8),
+                padding: EdgeInsetsDirectional.only(
+                  end: context.isPhone ? 8 : 0,
+                ),
                 child: act,
               ),
         row: onPressed == null
@@ -744,7 +860,7 @@ class _Labelled extends StatelessWidget {
               if (aside != null)
                 TextSpan(
                   text: '\u{2002}$aside',
-                  style: context.kit.text(context).small,
+                  style: context.kit.text(context).quiet,
                 ),
             ],
           ),

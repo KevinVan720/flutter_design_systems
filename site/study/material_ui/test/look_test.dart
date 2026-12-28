@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_material/stint_material.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 import 'fonts.dart';
 
@@ -15,6 +16,7 @@ void main() {
         StintMaterial(launch: launch, repository: repository),
     loadFonts: loadRoboto,
   );
+  checkEnds(studio);
 
   testWidgets('a phone begins things with one round button', (tester) async {
     for (final (page, begins) in [

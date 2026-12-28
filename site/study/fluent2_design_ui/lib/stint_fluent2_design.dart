@@ -76,11 +76,16 @@ class _AppState extends State<StintFluent2Design> {
       Route<void> route() => Fluent2PageRoute<void>(
         builder: (_) => _Workspace(key: workspace, model: model),
       );
-      Fluent2ThemeData themed(Brightness brightness) =>
-          siteTheme(prefs.preset, prefs.accent, brightness).copyWith(
-            density: prefs.compact ? Fluent2Density.compact : null,
-            fontFamilyFallback: const [_arabic],
-          );
+      Fluent2ThemeData themed(Brightness brightness) {
+        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
+        return theme.copyWith(
+          density: prefs.compact ? Fluent2Density.compact : null,
+          typeRamp: MediaQuery.sizeOf(context).width < 600
+              ? _onPhone(theme.typeRamp)
+              : null,
+          fontFamilyFallback: const [_arabic],
+        );
+      }
 
       return Fluent2App(
         light: themed(Brightness.light),
@@ -140,6 +145,19 @@ class _AppState extends State<StintFluent2Design> {
     },
   );
 }
+
+/// Fluent's steps as a phone reads them: its words are two larger than at a desk,
+/// so that every part of the look, a field, a menu, a notice, has the pages' sizes.
+Fluent2TypeRamp _onPhone(Fluent2TypeRamp desk) => desk.copyWith(
+  caption2: desk.caption1,
+  caption2Strong: desk.caption1Strong,
+  caption1: desk.body1,
+  caption1Strong: desk.body1Strong,
+  caption1Stronger: desk.body1Stronger,
+  body1: desk.body2,
+  body1Strong: desk.subtitle2,
+  body1Stronger: desk.subtitle2Stronger,
+);
 
 class _Workspace extends StatefulWidget {
   const _Workspace({super.key, required this.model});

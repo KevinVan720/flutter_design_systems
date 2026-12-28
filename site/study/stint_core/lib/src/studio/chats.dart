@@ -40,9 +40,10 @@ class ChatList extends StatelessWidget {
       context,
       title: w.nameOf(Place.chats),
       acts: [
+        // What begins something new stands last, as on every page.
+        ?host.searchAct,
         if (!(context.isPhone && kit.newBesideBar))
           kit.signButton(context, StudioSign.write, w.newChat, host.newChat),
-        ?host.searchAct,
       ],
       body: Measured(
         child: chats.isEmpty
@@ -582,7 +583,7 @@ class TeamList extends StatelessWidget {
     if (!kit.halves(context)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: kit.between(24),
+        spacing: kit.apart(24),
         children: [people, helpers],
       );
     }

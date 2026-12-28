@@ -28,7 +28,7 @@ const _projectSigns = [
 
 /// An icon on a round tile, in one of the seed's containers.
 class _Tile extends StatelessWidget {
-  const _Tile(this.icon, {this.tone, this.size = 40});
+  const _Tile(this.icon, {this.tone, this.size = 36});
 
   final IconData icon;
   final (Color, Color)? tone;
@@ -107,8 +107,12 @@ class _ProjectMark extends StatelessWidget {
       null => _projectIcons[at],
     };
     return small
-        ? Icon(icon, size: 20, color: context.colors.onSurfaceVariant)
-        : _Tile(icon, size: 36, tone: _toneOf(context, at));
+        // As wide as a small face, so that lists of both share their edges.
+        ? SizedBox.square(
+            dimension: 24,
+            child: Icon(icon, size: 20, color: context.colors.onSurfaceVariant),
+          )
+        : _Tile(icon, tone: _toneOf(context, at));
   }
 }
 
@@ -133,12 +137,11 @@ class _State extends StatelessWidget {
             dimension: size,
             child: Padding(
               padding: EdgeInsets.all(size * .12),
-              child: context.still
-                  ? CircularProgressIndicator(
-                      value: .3,
-                      strokeWidth: size * .12,
-                    )
-                  : CircularProgressIndicator(strokeWidth: size * .12),
+              child: CircularProgressIndicator(
+                value: context.still ? .3 : null,
+                strokeWidth: size * .12,
+                backgroundColor: colors.secondaryContainer,
+              ),
             ),
           ),
           RawWorkState.needsYou => icon(Icons.help, colors.primary),
@@ -510,7 +513,7 @@ class _Labelled extends StatelessWidget {
               if (aside != null)
                 TextSpan(
                   text: '\u{2002}$aside',
-                  style: context.kit.text(context).small,
+                  style: context.kit.text(context).quiet,
                 ),
             ],
           ),
@@ -651,15 +654,17 @@ class _TalkFrame extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(child: talk),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  -over,
-                  4,
-                  -over,
-                  (context.isPhone ? 8 : 20) +
-                      MediaQuery.paddingOf(context).bottom,
+              _Foot(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    -over,
+                    4,
+                    -over,
+                    (context.isPhone ? 8 : 20) +
+                        MediaQuery.paddingOf(context).bottom,
+                  ),
+                  child: field,
                 ),
-                child: field,
               ),
             ],
           ),
@@ -667,6 +672,31 @@ class _TalkFrame extends StatelessWidget {
       ],
     );
   }
+}
+
+/// What stands at the foot of a page and stays free of a snack bar.
+class _Foot extends StatelessWidget {
+  const _Foot({required this.child});
+
+  final Widget child;
+
+  /// How high the feet reach on the page that is open.
+  static double reachOf(BuildContext context) {
+    var reach = 0.0;
+    void visit(Element element) {
+      if (element.widget is _Foot) {
+        reach = math.max(reach, element.size?.height ?? 0);
+      } else {
+        element.visitChildElements(visit);
+      }
+    }
+
+    ModalRoute.of(context)?.subtreeContext?.visitChildElements(visit);
+    return reach;
+  }
+
+  @override
+  Widget build(BuildContext context) => child;
 }
 
 /// The talk, which follows its end, and the way to it when it is out of sight.

@@ -174,20 +174,37 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                 ),
         ),
         if (!opened)
-          Fluent2NavigationBar(
-            solid: true,
-            selectedIndex: Place.tabs.indexOf(c.place.inBar),
-            onDestinationSelected: (i) => go(Place.tabs[i]),
-            items: [
-              for (final place in Place.tabs)
-                Fluent2NavItem(
-                  _badged(place, Fluent2Icon(_icons[place]!.$1), counted: true),
-                  _heard(place),
-                  null,
-                  _badged(place, Fluent2Icon(_icons[place]!.$2), counted: true),
-                  Text(w.nameOf(place)),
-                ),
-            ],
+          Fluent2Theme(
+            // The names of a bar are smaller than the words of a page.
+            data: context.t.copyWith(
+              typeRamp: context.t.typeRamp.copyWith(
+                caption1: context.t.typeRamp.caption2,
+                caption1Strong: context.t.typeRamp.caption2Strong,
+              ),
+            ),
+            child: Fluent2NavigationBar(
+              solid: true,
+              selectedIndex: Place.tabs.indexOf(c.place.inBar),
+              onDestinationSelected: (i) => go(Place.tabs[i]),
+              items: [
+                for (final place in Place.tabs)
+                  Fluent2NavItem(
+                    _badged(
+                      place,
+                      Fluent2Icon(_icons[place]!.$1),
+                      counted: true,
+                    ),
+                    _heard(place),
+                    null,
+                    _badged(
+                      place,
+                      Fluent2Icon(_icons[place]!.$2),
+                      counted: true,
+                    ),
+                    Text(w.nameOf(place)),
+                  ),
+              ],
+            ),
           ),
       ],
     ),
@@ -229,9 +246,13 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: 1.3,
-                  child: _places(),
+                // What was done is said over the page, not over the places.
+                RawToasterKeepClear(
+                  edge: RawKeepClearEdge.start,
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.3,
+                    child: _places(),
+                  ),
                 ),
                 Expanded(
                   child: _Layer(
@@ -780,13 +801,15 @@ class _Workbench extends StatelessWidget {
               color: context.colors.neutralBackground3,
               child: PagePart(
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(
-                    20,
-                    20,
-                    20,
-                    24 + MediaQuery.paddingOf(context).bottom,
+                  child: StintRoom(
+                    padding: EdgeInsets.fromLTRB(
+                      20,
+                      20,
+                      20,
+                      24 + MediaQuery.paddingOf(context).bottom,
+                    ),
+                    child: side,
                   ),
-                  child: side,
                 ),
               ),
             ),
@@ -1036,13 +1059,15 @@ class _PageState extends State<_Page> {
               child: widget.scroll
                   ? SingleChildScrollView(
                       controller: scroller,
-                      padding: edges.add(
-                        EdgeInsets.only(
-                          top: widget.views == null ? 8 : 16,
-                          bottom: 32 + foot,
+                      child: StintRoom(
+                        padding: edges.add(
+                          EdgeInsets.only(
+                            top: widget.views == null ? 8 : 16,
+                            bottom: 32 + foot,
+                          ),
                         ),
+                        child: widget.body,
                       ),
-                      child: widget.body,
                     )
                   : Padding(
                       padding: edges.add(

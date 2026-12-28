@@ -297,8 +297,8 @@ Future<T?> _openMenu<T>(
   return done.future;
 }
 
-/// Where Stint says what it did: a capsule at the head of a phone, as iOS tells
-/// what a gesture did, and at the foot of a wide window.
+/// Where Stint says what it did: a capsule at the foot of the page, over the tabs
+/// and over the field of a talk.
 class _Notices extends StatelessWidget {
   const _Notices({required this.child});
 
@@ -307,9 +307,7 @@ class _Notices extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RawToaster(
     maxVisible: 1,
-    alignment: context.isPhone
-        ? AlignmentDirectional.topCenter
-        : AlignmentDirectional.bottomCenter,
+    alignment: AlignmentDirectional.bottomCenter,
     constraints: const BoxConstraints(maxWidth: 480),
     padding: const EdgeInsets.all(16),
     toastBuilder: (context, details) {

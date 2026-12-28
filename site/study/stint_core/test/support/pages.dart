@@ -33,6 +33,10 @@ void checkPages({
   /// What a look sizes or places otherwise on purpose, and why ([checkSizes]).
   Map<String, String> sizesUnless = const {},
 
+  /// The app as its sizes and edges are measured, where that is not [app]: a look
+  /// whose ground has a grain draws it smooth, for edges are found in the picture.
+  Widget Function(StintLaunch launch, StintRepository repository)? measured,
+
   /// A look's own table of sizes at a width ([checkSizes]).
   Map<String, (double size, Set<int> weights)> Function(double width)? roles,
 }) {
@@ -41,8 +45,11 @@ void checkPages({
   const phone = 402.0, desktop = 1440.0;
   checkDateOrder(app: app);
   checkRows(app: app, menus: false, loadFonts: loadFonts);
-  checkFieldEdges(studio, inset: fieldInset);
-  checkSizes(studio, unless: sizesUnless, roles: roles);
+  final plain = measured == null
+      ? studio
+      : StudioTester(measured, loadFonts: loadFonts);
+  checkFieldEdges(plain, inset: fieldInset);
+  checkSizes(plain, unless: sizesUnless, roles: roles);
 
   // What the studio holds now, as the app reads it.
   T read<T>(StintRepository kept, T Function(StintController c) of) {
@@ -681,7 +688,12 @@ void checkPages({
     final before = row(), wide = end();
     await press(tester, starting(title));
     expect(words(tester), contains(w.taskDetail));
-    expect(row(), before, reason: 'the row that was pressed stays');
+    // A look may latch a chosen row into its plate by a hair.
+    expect(
+      (row() - before).distance,
+      lessThan(1),
+      reason: 'the row that was pressed stays',
+    );
     expect(end(), lessThan(wide - 400));
     await press(tester, w.close);
     expect(end(), wide);

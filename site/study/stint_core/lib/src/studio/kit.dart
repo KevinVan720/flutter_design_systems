@@ -323,6 +323,10 @@ abstract class StudioKit {
   /// none.
   double between(double gap) => down(gap);
 
+  /// The room between two parts of a page, each in a card or a list of its own,
+  /// and under a board. A look whose parts share an edge gives none.
+  double apart(double gap) => between(gap);
+
   /// The room between two things side by side.
   double along(double gap) => gap;
 
@@ -637,16 +641,22 @@ abstract class StudioKit {
   /// itself ends there with everything else.
   double get signInset => 0;
 
-  Widget _ending(BuildContext context, Widget button) => signInset == 0
-      ? button
+  Widget _ending(BuildContext context, Widget button) =>
+      toEdge(context, signInset, button);
+
+  /// How far the slot of a face that is pressed runs past the face ([press]). At
+  /// the foot of a board's card the face itself ends where the words do.
+  double get faceInset => 0;
+
+  /// [child] moved to the end by what it keeps free there round what is drawn.
+  Widget toEdge(BuildContext context, double by, Widget child) => by == 0
+      ? child
       : Transform.translate(
           offset: Offset(
-            Directionality.of(context) == TextDirection.rtl
-                ? -signInset
-                : signInset,
+            Directionality.of(context) == TextDirection.rtl ? -by : by,
             0,
           ),
-          child: button,
+          child: child,
         );
 
   /// Where what stands under a question begins: after the mark of who asks it
@@ -1056,7 +1066,8 @@ abstract class StudioKit {
   });
 
   /// What was written about a task, where it stands alone on its page under the
-  /// page's views.
+  /// page's views and is no part of a section. A look whose pages keep no margin
+  /// gives it one.
   Widget threadAlone(BuildContext context, Widget thread) => thread;
 
   /// A message in its bubble: the reader's own in a talk, and a comment.

@@ -29,15 +29,18 @@ class _TalkFrame extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(child: talk),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  -over,
-                  6,
-                  -over,
-                  (context.isPhone ? 8 : 20) +
-                      (keyboard ? 0 : MediaQuery.paddingOf(context).bottom),
+              // What was done is said over the field, not on it.
+              RawToasterKeepClear(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    -over,
+                    6,
+                    -over,
+                    (context.isPhone ? 8 : 20) +
+                        (keyboard ? 0 : MediaQuery.paddingOf(context).bottom),
+                  ),
+                  child: field,
                 ),
-                child: field,
               ),
             ],
           ),

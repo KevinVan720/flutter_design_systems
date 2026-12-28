@@ -152,7 +152,7 @@ class _TaskPageState extends State<TaskPage> {
     final unread = c.unread(task.id);
     Widget column(List<Widget> children) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: kit.between(16),
+      spacing: kit.apart(16),
       children: children,
     );
     Widget page(Widget body) => kit.page(

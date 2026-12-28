@@ -7,4 +7,13 @@ void main() => checkPages(
   app: (launch, repository) =>
       StintMaterial(launch: launch, repository: repository),
   loadFonts: loadRoboto,
+  roles: (width) => const {
+    'the running time': (36, {400}),
+    'a sheet, a figure': (24, {400}),
+    'a page, a part of it': (22, {400}),
+    'words, a question': (16, {400, 500}),
+    'a second line, a key': (14, {400, 500, 600}),
+    'small': (12, {500}),
+    'a count on a sign': (11, {500}),
+  },
 );

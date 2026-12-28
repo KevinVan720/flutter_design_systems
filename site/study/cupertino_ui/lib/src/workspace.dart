@@ -168,13 +168,18 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                               child: page,
                             ),
                     ),
-                    if (!opened) _TabBar(this),
+                    if (!opened) RawToasterKeepClear(child: _TabBar(this)),
                   ],
                 )
               : Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _Side(this),
+                    // What was done is said in the middle of the page, not of
+                    // the page and the list beside it.
+                    RawToasterKeepClear(
+                      edge: RawKeepClearEdge.start,
+                      child: _Side(this),
+                    ),
                     Expanded(child: page),
                   ],
                 ),
@@ -745,18 +750,21 @@ class _PageState extends State<_Page> {
                             controller: scroller,
                             child: SingleChildScrollView(
                               controller: scroller,
-                              padding: edges.add(
-                                EdgeInsets.only(
-                                  top: 8,
-                                  bottom:
-                                      32 +
-                                      math.max(
-                                        MediaQuery.paddingOf(context).bottom,
-                                        MediaQuery.viewInsetsOf(context).bottom,
-                                      ),
+                              child: StintRoom(
+                                padding: edges.add(
+                                  EdgeInsets.only(
+                                    top: 8,
+                                    bottom:
+                                        32 +
+                                        math.max(
+                                          MediaQuery.paddingOf(context).bottom,
+                                          MediaQuery.viewInsetsOf(context)
+                                              .bottom,
+                                        ),
+                                  ),
                                 ),
+                                child: widget.body,
                               ),
-                              child: widget.body,
                             ),
                           )
                         : Padding(
@@ -871,7 +879,7 @@ class _LargeBar extends StatelessWidget {
                   child: StintTitle(
                     title,
                     style: context
-                        .type(30, FontWeight.w700)
+                        .type(28, FontWeight.w700)
                         .copyWith(
                           height: 1.2,
                           color:
@@ -946,7 +954,7 @@ class _SmallBar extends StatelessWidget {
                 facts,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: context.type(12).copyWith(color: context.quiet),
+                style: context.type(13).copyWith(color: context.quiet),
               ),
           ],
         ),

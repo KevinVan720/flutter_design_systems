@@ -194,7 +194,7 @@ class _Stopwatch extends StatelessWidget {
                   w.stoppedTimer,
               ].join(w.dot),
               textAlign: TextAlign.center,
-              style: context.type(14).copyWith(color: context.quiet),
+              style: context.type(15).copyWith(color: context.quiet),
             ),
             const Duration(minutes: 1),
           ),

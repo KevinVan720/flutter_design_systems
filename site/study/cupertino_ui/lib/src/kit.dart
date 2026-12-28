@@ -63,7 +63,7 @@ class _CupertinoKit extends StudioKit {
       row: context.type(17),
       body: context.type(17),
       reading: context.type(15),
-      quiet: context.type(14).copyWith(color: quiet),
+      quiet: context.type(15).copyWith(color: quiet),
       small: context.type(13).copyWith(color: quiet),
       heading: context.type(15, FontWeight.w600),
       faint: quiet,
@@ -93,7 +93,18 @@ class _CupertinoKit extends StudioKit {
 
   @override
   Widget face(BuildContext context, String who, {double size = 36}) =>
-      _Face(who, size: size);
+      _Face(who, size: _markOf(size));
+
+  /// Faces and projects lead a row in one size, so that all words begin on one
+  /// line.
+  static double _markOf(double size) => size == 36 ? _Row.lead : size;
+
+  @override
+  Widget faces(
+    BuildContext context,
+    List<String> members, {
+    double size = 36,
+  }) => super.faces(context, members, size: _markOf(size));
 
   @override
   Widget projectMark(
@@ -343,27 +354,10 @@ class _CupertinoKit extends StudioKit {
     BuildContext context,
     List<({String title, String facts, Widget child})> folds,
   ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       for (final fold in folds)
-        CupertinoExpansionTile(
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(fold.title, style: context.type(17)),
-              Text(
-                fold.facts,
-                style: context.type(14).copyWith(color: context.quiet),
-              ),
-            ],
-          ),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: fold.child,
-            ),
-          ),
-        ),
+        _Fold(title: fold.title, facts: fold.facts, child: fold.child),
     ],
   );
 
@@ -470,13 +464,31 @@ class _CupertinoKit extends StudioKit {
     bool small = false,
     bool wide = false,
   }) {
+    // In a line of words it has their size, and begins where the line does.
+    if (small && act == StudioAct.quiet) {
+      return _Plain(
+        least: const Size(0, 34),
+        onPressed: onPressed,
+        child: Text(
+          label,
+          style: text(context).quiet.copyWith(
+            fontWeight: FontWeight.w600,
+            color: onPressed == null
+                ? context.ios(CupertinoColors.tertiaryLabel)
+                : context.accentInk,
+          ),
+        ),
+      );
+    }
     final red = context.ios(CupertinoColors.systemRed);
+    // All buttons of a page have one height: a finger's, or a pointer's.
+    final phone = context.isPhone, height = phone ? 44.0 : 36.0;
     final padding = EdgeInsets.symmetric(
-      horizontal: small ? 14 : 18,
-      vertical: small ? 6 : 8,
+      horizontal: phone && !small ? 18 : 16,
+      vertical: 6,
     );
-    final least = Size.square(small ? 34 : 44);
-    final style = context.type(small ? 15 : 17, FontWeight.w600);
+    final least = Size.square(height);
+    final style = context.type(phone ? 17 : 15, FontWeight.w600);
     Widget face(Color ink) => Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -486,7 +498,7 @@ class _CupertinoKit extends StudioKit {
         if (sign != null)
           ExcludeSemantics(
             child: IconTheme.merge(
-              data: IconThemeData(size: small ? 16 : 20, color: ink),
+              data: IconThemeData(size: phone ? 20 : 16, color: ink),
               child: sign,
             ),
           ),
@@ -500,7 +512,7 @@ class _CupertinoKit extends StudioKit {
       ],
     );
     final off = context.ios(CupertinoColors.tertiaryLabel);
-    final radius = BorderRadius.circular(small ? 17 : 22);
+    final radius = BorderRadius.circular(height / 2);
     final button = switch (act) {
       StudioAct.main => CupertinoButton(
         padding: padding,
@@ -1002,7 +1014,8 @@ class _CupertinoKit extends StudioKit {
   }) => CupertinoSearchTextField(
     controller: controller,
     placeholder: hint,
-    style: context.type(17),
+    // In a window it is as high as the buttons beside it.
+    style: context.type(context.isPhone ? 17 : 15),
     onChanged: onChanged,
   );
 
@@ -1046,6 +1059,12 @@ class _CupertinoKit extends StudioKit {
   );
 
   // A talk.
+
+  @override
+  double get signInset => 11.5;
+
+  @override
+  double underMark(BuildContext context) => _Row.lead + 12;
 
   @override
   double get talkWidth => 720;
@@ -1312,7 +1331,7 @@ class _CupertinoKit extends StudioKit {
                   Text(figure.label, style: text(context).quiet),
                   Text(
                     figure.value ?? w.duration(figure.minutes!),
-                    style: context.type(24, FontWeight.w600),
+                    style: context.type(22, FontWeight.w600),
                   ),
                   if (figure.change != 0)
                     Facts([
@@ -1474,7 +1493,7 @@ class _CupertinoKit extends StudioKit {
             maxLines: 1,
             softWrap: false,
             style: context
-                .type(14, FontWeight.w600)
+                .type(15, FontWeight.w600)
                 .copyWith(
                   color: over
                       ? context.onAccent

@@ -113,6 +113,8 @@ class _FileMark extends StatelessWidget {
 
   final Attachment file;
 
+  static const width = 52.0;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -129,7 +131,7 @@ class _FileMark extends StatelessWidget {
       ),
     );
     return SizedBox(
-      width: 52,
+      width: width,
       height: 40,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(8),
@@ -195,7 +197,13 @@ class _Upload extends StatelessWidget {
         hint: hint,
         onTap: onPressed,
         child: ListTile(
-          leading: Icon(Icons.upload_file, color: colors.primary),
+          // Its sign and its words stand over those of the files.
+          contentPadding: const EdgeInsetsDirectional.only(end: 16),
+          horizontalTitleGap: 12,
+          leading: SizedBox(
+            width: _FileMark.width,
+            child: Icon(Icons.upload_file, color: colors.primary),
+          ),
           title: Text(label, style: TextStyle(color: colors.primary)),
           subtitle: Text(hint),
         ),
