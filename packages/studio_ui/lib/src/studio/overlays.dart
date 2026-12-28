@@ -295,6 +295,9 @@ const double _leastActionWidth = 112;
 /// its finger slot and its close key are a screen reader's ways out. Focus
 /// moves in and back. It rises clear of the keyboard.
 ///
+/// In a window [dialogFrom] wide it stands in the middle, as a dialog; null
+/// keeps it at the foot there too.
+///
 /// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
 /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
 /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
@@ -308,12 +311,14 @@ Future<T?> showStudioBottomSheet<T>({
   String? title,
   bool barrierDismissible = true,
   StudioStyle? style,
+  double? dialogFrom = 600,
 }) {
   final theme = StudioTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
       useSafeArea: true,
+      dialogFrom: dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: _drawerSpring(context).dampingRatio,
         stiffness: _drawerSpring(context).stiffness,
@@ -385,8 +390,8 @@ class _AtTheFoot extends StatelessWidget {
 /// drawn out from the bottom edge as [showStudioBottomSheet] draws one (on
 /// ui_core's RawBottomSheetRoute: a drag takes it down, focus moves in
 /// and back), 90% of the screen tall, or as tall as its content when
-/// [drawer]; with [fullScreen] it rises as a whole page of metal instead (a
-/// page route). Its screen reads [RawRoutePresentation.sheet]. A go_router
+/// [drawer]; in the middle of a window [dialogFrom] wide; with [fullScreen] it
+/// rises as a whole page of metal instead (a page route). Its screen reads [RawRoutePresentation.sheet]. A go_router
 /// route's `pageBuilder` returns it with the route's `state.pageKey`.
 ///
 /// ```dart
@@ -398,6 +403,7 @@ class StudioSheetPage<T> extends Page<T> {
     required this.child,
     this.drawer = false,
     this.fullScreen = false,
+    this.dialogFrom = 600,
     super.key,
     super.name,
     super.arguments,
@@ -413,6 +419,10 @@ class StudioSheetPage<T> extends Page<T> {
 
   /// Whether it is raised as a whole page rather than a sheet.
   final bool fullScreen;
+
+  /// The window's width from which it stands in the middle as a dialog; null: it
+  /// stands at the foot of every window.
+  final double? dialogFrom;
 
   @override
   Route<T> createRoute(BuildContext context) {
@@ -479,6 +489,7 @@ class StudioSheetPage<T> extends Page<T> {
       snapSizes: drawer ? null : const [0.9],
       // Clear of a phone's status bar, however tall its content.
       useSafeArea: drawer,
+      dialogFrom: dialogFrom,
       barrierColor: theme.colors.scrim,
       builder: (context, details) => scoped(
         _AtTheFoot(
@@ -502,7 +513,8 @@ class StudioSheetPage<T> extends Page<T> {
 
 /// A sheet: a drawer of metal, its top corners machined, a finger slot cut
 /// at its top, an optional [title] printed beside a close key. On a phone
-/// it spans the screen; wider it stands 560 px wide.
+/// it spans the screen; wider it stands 560 px wide in the middle of the
+/// window, all its corners machined and no slot in it.
 ///
 /// Reads [style]'s `fill`, `foreground` and `padding`, then
 /// [StudioComponentThemes.bottomSheet].
@@ -538,17 +550,22 @@ class StudioSheet extends StatelessWidget {
     final side = size.width < StudioMetrics.tablet
         ? StudioSpacing.pageMargin(size.width)
         : StudioSpacing.regular;
-    final top = Radius.circular(theme.radiusPanel);
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
+    final corner = Radius.circular(theme.radiusPanel);
+    final own = BorderRadius.vertical(
+      top: corner,
+      bottom: dialog ? corner : Radius.zero,
+    );
     // A sheet rises from the screen's edge: an app's corners take its top
-    // ones, and its foot stays square on the edge.
+    // ones, and its foot stays square on the edge. A dialog has them all.
     final outer = studioOuterCorners(
       theme,
       layered,
       theme.radiusPanel,
       Directionality.of(context),
     );
-    final corners = outer == null
-        ? null
+    final corners = outer == null || dialog
+        ? outer
         : BorderRadiusDirectional.only(
             topStart: outer.topStart,
             topEnd: outer.topEnd,
@@ -578,7 +595,7 @@ class StudioSheet extends StatelessWidget {
         child: DecoratedBox(
           decoration: studioShadowed(
             radii: corners,
-            own: BorderRadius.vertical(top: top),
+            own: own,
             shadows: [
               BoxShadow(
                 color: c.shadow.withValues(alpha: night ? 0.55 : 0.22),
@@ -590,7 +607,7 @@ class StudioSheet extends StatelessWidget {
             clipper: corners == null
                 ? null
                 : StudioCornerClipper(corners, Directionality.of(context)),
-            borderRadius: BorderRadius.vertical(top: top),
+            borderRadius: own,
             child: StudioSurface(
               decoration: layered
                   .on(c.panelDecoration.copyWith(radius: 0))
@@ -611,7 +628,7 @@ class StudioSheet extends StatelessWidget {
                           children: [
                             // The finger slot's room (the slot itself is the
                             // handle over the top, below).
-                            const SizedBox(height: _slotHeight),
+                            if (!dialog) const SizedBox(height: _slotHeight),
                             if (title != null)
                               Padding(
                                 padding: const EdgeInsets.only(
