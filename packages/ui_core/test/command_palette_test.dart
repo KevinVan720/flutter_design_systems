@@ -119,6 +119,113 @@ void main() {
     semantics.dispose();
   });
 
+  // The text field's node as the platform gets it: not one merged into another.
+  SemanticsNode heardField() {
+    final found = <SemanticsNode>[];
+    bool visit(SemanticsNode node) {
+      if (node.getSemanticsData().flagsCollection.isTextField) found.add(node);
+      if (!node.mergeAllDescendantsIntoThisNode) node.visitChildren(visit);
+      return true;
+    }
+
+    visit(semanticsOwner().rootSemanticsNode!);
+    return found.single;
+  }
+
+  // On the web a text field's node is an input of the page, and the browser
+  // gives one it hasn't seen as empty: what is typed is lost with the node.
+  for (final (name, node) in [
+    ('merging', (Widget entry) => MergeSemantics(child: entry)),
+    (
+      'a decorator\'s',
+      (Widget entry) => RawInputDecorator(
+        labelText: 'Find',
+        builder: (context, parts) => parts.control,
+        child: entry,
+      ),
+    ),
+    ('none of its own', (Widget entry) => entry),
+  ]) {
+    testWidgets('a look\'s field keeps its node as a clear button comes beside '
+        'it (its node: $name)', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        harness(
+          RawCommandPalette(
+            commands: _commands(),
+            fieldBuilder: (context, field) => ListenableBuilder(
+              listenable: field.controller,
+              builder: (context, _) => Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  node(
+                    plainField(
+                      key: _fieldKey,
+                      controller: field.controller,
+                      focusNode: field.focusNode,
+                      onSubmitted: field.submit,
+                    ),
+                  ),
+                  if (field.controller.text.isNotEmpty)
+                    RawButton(
+                      onPressed: field.controller.clear,
+                      semanticLabel: 'Clear',
+                      builder: (context, states, _) =>
+                          const SizedBox.square(dimension: 24),
+                    ),
+                ],
+              ),
+            ),
+            itemBuilder: (context, command, states) =>
+                SizedBox(height: 44, child: Text(command.label)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final first = heardField().id;
+      for (final typed in ['z', 'zo', '']) {
+        await tester.enterText(find.byType(EditableText), typed);
+        await tester.pumpAndSettle();
+        expect(heardField().id, first, reason: 'with "$typed"');
+        expect(heardField().getSemanticsData().value, typed);
+        expect(
+          find.semantics.byLabel('Clear'),
+          typed.isEmpty ? findsNothing : findsOne,
+        );
+      }
+      semantics.dispose();
+    });
+  }
+
+  testWidgets('a field with words of its own says them once on the text field, '
+      'round a look\'s field that makes a node too', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final text = TextEditingController();
+    final focus = FocusNode();
+    addTearDown(text.dispose);
+    addTearDown(focus.dispose);
+    await tester.pumpWidget(
+      harness(
+        RawInputDecorator(
+          labelText: 'Place',
+          helperText: 'A town',
+          builder: (context, parts) => parts.control,
+          child: MergeSemantics(
+            child: plainField(
+              controller: text,
+              focusNode: focus,
+              onSubmitted: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(heardField().getSemanticsData().label, 'Place');
+    expect(heardField().getSemanticsData().hint, 'A town');
+    expect(find.semantics.byLabel('Place'), findsOne);
+    semantics.dispose();
+  });
+
   testWidgets('the field hears that its list shows: a palette\'s always '
       'does', (tester) async {
     _open = null;

@@ -1,3 +1,10 @@
+## 3.19.0
+
+### Fixed
+
+- On the web with a screen reader on, the text field of a `RawCommandPalette` keeps what is typed when a clear button
+  comes beside it. In a field that makes a semantics node of its own the first letter was lost.
+
 ## 3.18.0
 
 ### Added
