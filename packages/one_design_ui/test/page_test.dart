@@ -144,4 +144,56 @@ void main() {
     expect(name.center.dx, 960);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets(
+    'a page that comes back scrolled has its bar from its first frame '
+    'as it stays',
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(402, 874)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      for (final down in [120.0, 270.0, 320.0, 700.0]) {
+        final scroll = ScrollController(initialScrollOffset: down);
+        await tester.pumpWidget(
+          OneApp(
+            key: UniqueKey(),
+            debugShowCheckedModeBanner: false,
+            home: OnePage(
+              controller: scroll,
+              appBar: OneSliverAppBar(
+                title: const Text('Tasks'),
+                subtitle: const Text('4 left'),
+                actions: [
+                  OneIconButton.plain(
+                    icon: const OneIcon(OneIcons.more),
+                    semanticLabel: 'More',
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+              slivers: [
+                for (var i = 0; i < 30; i++)
+                  SliverToBoxAdapter(
+                    child: SizedBox(height: 60, child: Text('Row $i')),
+                  ),
+              ],
+            ),
+          ),
+        );
+        final page = find.byType(OnePage);
+        final first = await tester.runAsync(
+          () => captureImage(tester.element(page)),
+        );
+        // The bar's own time, and not yet that of a page let go of half way.
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(scroll.offset, down);
+        await expectLater(page, matchesReferenceImage(first!), reason: '$down');
+        first.dispose();
+        await tester.pumpWidget(const SizedBox());
+        scroll.dispose();
+      }
+    },
+  );
 }

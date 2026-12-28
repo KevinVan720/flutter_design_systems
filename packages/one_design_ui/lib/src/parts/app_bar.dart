@@ -349,8 +349,10 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
   ScrollPosition? _page;
   // How far the page has gone.
   final ValueNotifier<double> _gone = ValueNotifier(0);
-  // How high the empty part is, as it was laid out.
+  // How high the empty part is, as it was laid out: before that, as the design has
+  // it.
   double _room = 0;
+  bool _isLaid = false;
   bool _isLarge = false;
   bool _isOver = false;
   Timer? _rests;
@@ -364,7 +366,9 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
     _page = page
       ?..addListener(_scrolled)
       ..isScrollingNotifier.addListener(_moves);
-    // A page may open where it was left.
+    // A page may open where it was left. It may have got too short for that place
+    // meanwhile, which shows as it is laid out.
+    if (page != null && page.hasPixels) _gone.value = page.pixels;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _scrolled();
     });
@@ -384,6 +388,7 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
   }
 
   void _laid(double room) {
+    _isLaid = true;
     if (room == _room) return;
     _room = room;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -393,10 +398,13 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
     });
   }
 
+  // How far the page goes until its buttons stand over it.
+  double get _overFrom => _room + 12;
+
   void _scrolled() {
     final page = _page;
     if (page == null || !page.hasPixels) return;
-    final over = page.pixels > _room + 12;
+    final over = page.pixels > _overFrom;
     void change() {
       if (!mounted) return;
       _gone.value = page.pixels;
@@ -481,6 +489,10 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
         : wide
         ? math.min(size.height * 0.294, 130) * share / 0.294
         : size.height * share;
+    if (!_isLaid) {
+      _room = tall;
+      _isOver = _gone.value > _overFrom;
+    }
     final top = _TopOfPage(
       tall: tall,
       wide: wide,

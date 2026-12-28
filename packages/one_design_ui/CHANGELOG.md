@@ -1,3 +1,10 @@
+## 0.3.1
+
+### Fixed
+
+- A page that comes back as far down as it was left, on the page of a tab for example, has its bar right from the first
+  frame. For one frame the end of the large title lay over the page, and the face behind the buttons came in after it.
+
 ## 0.3.0
 
 - `namedRanges` on `OneCalendar.range` and `OneDateRangePicker`: ranges to choose by their names, "Last 7 days" or
