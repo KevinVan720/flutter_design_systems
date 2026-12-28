@@ -30,6 +30,8 @@
 - In a `CyberdeckStatusStrip` the name of a readout and its value have one size. The name was smaller.
 - Under a mouse a tab of `CyberdeckTabBar` and a place in a `CyberdeckScaffold`'s bar or rail show their names in full
   ink, and nothing is laid under or drawn round them; a `CyberdeckSegmentedButton` stays as it is. A press shows as before.
+- A hint too long for an empty `CyberdeckTextField` that grows (`minLines: 1`) ends in an ellipsis. It ran out of the
+  field.
 
 ## 5.8.0
 
