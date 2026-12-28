@@ -22,6 +22,10 @@ Both builds load Flutter's drawing engine from one folder, `docs/canvaskit/`. Th
 some 1800 small parts; `tool/join_parts.dart` joins them, so that a preview asks the server for about ten files of code.
 `serve.py` serves `build/site/` the way a static host does, missing pages included; `--port` picks another port.
 
+`bash site/tool/build.sh --pages` writes the pages, their scripts and styles again and keeps the apps of the build
+before, in about half the time. That is enough for a change to the generator, a template, a script or a text. A change
+to an example, a look or Stint needs the whole build.
+
 The looks' versions are the ones in `examples/pubspec.yaml` and `study/*/pubspec.yaml`. To see a change to a package
 before it is released, point the site at it in a `site/pubspec_overrides.yaml` of your own (git ignores it), for
 example `dependency_overrides: {minimal_ui: {path: ../packages/minimal_ui}}`, with every look it needs on the same
