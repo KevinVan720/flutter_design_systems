@@ -5,6 +5,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_frosted/stint_frosted.dart';
 import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Frosted's own on the pages: where things stand and how they look.
@@ -16,6 +17,8 @@ void main() {
         StintFrosted(launch: launch, repository: repository),
     loadFonts: frostedLoadFonts,
   );
+
+  checkFacesAtEnds(studio);
 
   Rect key(WidgetTester tester, String label) => tester.getRect(
     find.byWidgetPredicate(

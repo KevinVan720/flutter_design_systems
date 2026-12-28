@@ -539,7 +539,11 @@ class _Page extends StatelessWidget {
     ];
     return LayoutBuilder(
       builder: (context, box) {
-        final most = math.min(widest, _Panes.widestOf(context) ?? widest);
+        // A chat on its own is as wide as its talk, its bar's words too.
+        final column = PageColumn.widthOf(context);
+        final most = column == null
+            ? math.min(widest, _Panes.widestOf(context) ?? widest)
+            : column - 2 * margin;
         final centred = math.max(
           margin,
           ((box.maxWidth - most) / 2).floorToDouble(),
@@ -561,7 +565,9 @@ class _Page extends StatelessWidget {
               MediaQuery.textScalerOf(context).scale(phone ? 48 : 52),
             ),
             centerTitle: false,
-            titleSpacing: back == null ? start : 4,
+            // The page's edge is the title's own room: as spacing it would go off
+            // the title's end, too.
+            titleSpacing: back == null ? 0 : 4,
             leadingWidth: 56 + start - margin,
             leading: back == null
                 ? null
@@ -569,7 +575,13 @@ class _Page extends StatelessWidget {
                     padding: EdgeInsetsDirectional.only(start: start - margin),
                     child: BackButton(onPressed: back),
                   ),
-            title: _title(context),
+            title: Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: back == null ? start : 0,
+                end: 8,
+              ),
+              child: _title(context),
+            ),
             actionsPadding: EdgeInsetsDirectional.only(end: phone ? 4 : end),
             actions: [
               for (final (i, act) in acts.indexed)

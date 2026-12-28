@@ -337,6 +337,7 @@ class MinimalPopover extends StatelessWidget {
     required this.anchor,
     required this.content,
     this.side = MinimalSide.bottom,
+    this.align = RawPopoverAlign.start,
     this.width = 280,
     this.semanticLabel,
     this.style,
@@ -351,6 +352,10 @@ class MinimalPopover extends StatelessWidget {
 
   /// Where it opens.
   final MinimalSide side;
+
+  /// How it lines up with the button along that side: at the end for a button at
+  /// the end of a page.
+  final RawPopoverAlign align;
 
   /// The card's width.
   final double width;
@@ -369,6 +374,7 @@ class MinimalPopover extends StatelessWidget {
     // The card keeps its own [width], whatever opens it.
     placement: RawPopoverPlacement(
       side: _side(side),
+      align: align,
       gap: 6,
       matchAnchorWidth: false,
     ),
@@ -401,6 +407,13 @@ class MinimalPopover extends StatelessWidget {
           'side',
           side,
           defaultValue: MinimalSide.bottom,
+        ),
+      )
+      ..add(
+        EnumProperty<RawPopoverAlign>(
+          'align',
+          align,
+          defaultValue: RawPopoverAlign.start,
         ),
       )
       ..add(DoubleProperty('width', width, defaultValue: 280))

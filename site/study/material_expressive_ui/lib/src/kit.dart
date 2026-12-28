@@ -248,11 +248,7 @@ class _ExpressiveKit extends StudioKit {
       switch (child) {
         Lines(:final lines) => _Rows(lines, inset: true),
         // What Settings and a teammate's page say stands on a ground too.
-        _
-            when const {
-              Place.settings,
-              Place.chats,
-            }.contains(context.crew.c.place) =>
+        _ when const {Place.settings, Place.chats}.contains(context.place) =>
           _Group(padding: const EdgeInsets.all(20), child: child),
         _ => child,
       },
@@ -928,25 +924,40 @@ class _ExpressiveKit extends StudioKit {
     required String button,
     required StudioSign sign,
     required WidgetBuilder builder,
-  }) => ExpressivePopover(
-    label: label,
-    padding: const EdgeInsets.all(20),
-    builder: (context, popover) =>
-        this.button(context, button, popover.toggle, sign: this.sign(sign)),
-    content: (context) => SizedBox(
-      width: math.min(
-        480 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.3),
+  }) => Builder(
+    builder: (context) => this.button(context, button, () {
+      final width = math.min(
+        480 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.3),
         MediaQuery.sizeOf(context).width - 72,
-      ),
-      // The panel takes the focus: a choice in it would look chosen.
-      child: Focus(autofocus: true, child: Builder(builder: builder)),
-    ),
+      );
+      final box = context.findRenderObject()! as RenderBox;
+      final at = box.localToGlobal(Offset.zero) & box.size;
+      const padding = 20.0;
+      // Its button stands at the end of the page, and so does the panel.
+      final start = Directionality.of(context) == TextDirection.rtl
+          ? at.left
+          : at.right - width - 2 * padding;
+      showExpressivePopover(
+        context,
+        label: label,
+        padding: const EdgeInsets.all(padding),
+        anchor: Rect.fromLTWH(start, at.top, width + 2 * padding, at.height),
+        builder: (context) => SizedBox(
+          width: width,
+          // The panel takes the focus: a choice in it would look chosen.
+          child: Focus(autofocus: true, child: Builder(builder: builder)),
+        ),
+      );
+    }, sign: this.sign(sign)),
   );
 
   // A talk.
 
   @override
   double get talkWidth => 760;
+
+  @override
+  bool get talkBarRunsOn => true;
 
   @override
   Widget talkFrame(
@@ -1505,10 +1516,27 @@ class _ExpressiveKit extends StudioKit {
     required String label,
     required List<StudioChoice<T>> choices,
   }) async {
+    final box = anchor.findRenderObject()! as RenderBox;
+    final at = box.localToGlobal(Offset.zero) & box.size;
+    // A sign stands at the end of its line, and its menu ends there, too.
+    final sign = at.width < 64 && standsAtEnd(anchor);
+    final widest = [
+      for (final choice in choices)
+        widthOfAll(anchor, [
+              TextSpan(text: choice.label),
+            ], anchor.type.bodyLarge) +
+            88,
+    ].reduce(math.max);
     T? chosen;
     await showExpressiveMenu(
       anchor,
       label: label,
+      anchor: !sign
+          ? null
+          : Directionality.of(anchor) == TextDirection.rtl
+          ? Rect.fromLTWH(at.left, at.top, widest, at.height)
+          : Rect.fromLTWH(at.right - widest, at.top, widest, at.height),
+      matchAnchorWidth: sign,
       entries: [
         for (final choice in choices)
           if (choice.chosen)

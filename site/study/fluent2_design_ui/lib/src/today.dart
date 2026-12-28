@@ -132,7 +132,8 @@ class _Timer extends StatelessWidget {
     );
 
     return _Plate(
-      padding: const EdgeInsets.all(20),
+      // On a phone as much as the questions' cards have.
+      padding: EdgeInsets.all(context.isPhone ? 16 : 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

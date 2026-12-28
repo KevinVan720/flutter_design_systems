@@ -31,6 +31,7 @@ void main() {
       .elevation;
 
   checkEnds(studio);
+  checkFacesAtEnds(studio);
   checkOneSize(studio);
 
   for (final style in siteStyles.keys) {

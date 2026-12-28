@@ -25,6 +25,7 @@ void main() {
   ];
 
   checkEnds(studio);
+  checkFacesAtEnds(studio);
   checkOneSize(studio);
 
   for (final style in siteStyles.keys) {

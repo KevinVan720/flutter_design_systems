@@ -20,6 +20,7 @@ void main() {
     loadFonts: loadTestFonts,
   );
   checkEnds(studio);
+  checkFacesAtEnds(studio);
 
   testWidgets('a phone has the places at its foot, until a page is opened', (
     tester,

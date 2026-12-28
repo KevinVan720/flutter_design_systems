@@ -922,6 +922,8 @@ class _TerminalKit extends StudioKit {
   }) => TermPopover(
     semanticLabel: label,
     title: Text(label),
+    // Its button stands at the end of the page.
+    align: RawPopoverAlign.end,
     cols: 52,
     anchorBuilder: (context, anchor) =>
         this.button(context, button, anchor.toggle),
@@ -932,6 +934,9 @@ class _TerminalKit extends StudioKit {
 
   @override
   double get talkWidth => grid.cols(96);
+
+  @override
+  bool get talkBarRunsOn => true;
 
   @override
   Widget talkFrame(
@@ -1412,6 +1417,9 @@ class _TerminalKit extends StudioKit {
       label: label,
       menu: (context, builder) => TermMenu(
         semanticLabel: label,
+        align: standsAtEnd(anchor)
+            ? RawPopoverAlign.end
+            : RawPopoverAlign.start,
         anchorBuilder: builder,
         items: [
           for (final choice in choices)

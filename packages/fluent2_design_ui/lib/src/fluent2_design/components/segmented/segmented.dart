@@ -258,6 +258,18 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
                         c.neutralForeground2Hover,
                         c.neutralForeground2Pressed,
                       ));
+            TextStyle inked(TextStyle base) => base
+                .copyWith(fontSize: type.fontSize, height: type.height)
+                .merge(look.textStyle)
+                .copyWith(color: ink);
+            // Every name has the room it takes in bold, so that the control is
+            // as wide whichever one is chosen.
+            final words = s.labelWidget == null
+                ? s.label
+                : fluent2PlainText(s.labelWidget);
+            final room = words == null
+                ? 0.0
+                : fluent2TextWidth(context, [words], inked(t.body1Strong));
             return fluent2EasedColors([fill, ink], (context, inks) {
               final [fill, ink] = inks;
               final wash = look.overlayColor?.resolve(look.states);
@@ -285,18 +297,16 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
                       Flexible(
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: fluent2CapCentred(
-                            fluent2Text(
-                              s.labelWidget ?? Text(s.label),
-                              maxLines: 1,
-                              textAlign: TextAlign.center,
-                              style: (chosen ? t.body1Strong : type)
-                                  .copyWith(
-                                    fontSize: type.fontSize,
-                                    height: type.height,
-                                  )
-                                  .merge(look.textStyle)
-                                  .copyWith(color: ink),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(minWidth: room),
+                            child: fluent2CapCentred(
+                              fluent2Text(
+                                s.labelWidget ?? Text(s.label),
+                                maxLines: 1,
+                                textAlign: TextAlign.center,
+                                style: inked(chosen ? t.body1Strong : type)
+                                    .copyWith(color: ink),
+                              ),
                             ),
                           ),
                         ),

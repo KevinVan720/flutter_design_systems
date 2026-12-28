@@ -609,7 +609,12 @@ class _Page extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         // Whole cells, so that all frames on it end on one edge.
-        final cols = math.min(grid.colsIn(box.maxWidth), _measure);
+        // A chat on its own is as wide as its talk, its bar's words too.
+        final column = PageColumn.widthOf(context);
+        final cols = math.min(
+          grid.colsIn(box.maxWidth),
+          column == null ? _measure : grid.colsIn(column),
+        );
         final rest = box.maxWidth - grid.cols(cols);
         final left = (rest / 2).floorToDouble();
         final beside = EdgeInsets.only(left: left, right: rest - left);
@@ -665,8 +670,9 @@ class _Page extends StatelessWidget {
                 if (footer != null)
                   RawToasterKeepClear(
                     child: Padding(
+                      // On the line of the page's frames.
                       padding:
-                          sides +
+                          beside +
                           EdgeInsets.only(
                             bottom: math.max(
                               grid.lineHeight / 2,

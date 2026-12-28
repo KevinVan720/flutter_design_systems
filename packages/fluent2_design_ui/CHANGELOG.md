@@ -7,6 +7,11 @@
   calendar, and on a phone in a row over it.
 - `showFluent2DateRangePicker` takes `namedRanges` too, and `currentDate`, the day marked as today.
 
+### Added
+
+- `showFluent2Menu` and `Fluent2Menu.show` take an `align`: the menu of a control at the end of a page may end where
+  the control does. It ran past the page's edge.
+
 ### Fixed
 
 - Months side by side share one pair of arrows, back over the first and on over the last. Each had its own, the second
@@ -19,6 +24,9 @@
 - The names of a phone's bar have their size where a `labelWidget` shows less than the `label` says, such as "Today"
   for "Today, 3 questions". They shrank until the longer words would have fitted.
 - A toast is as wide as its words, and its action stands beside them. A short one was as wide as a long one.
+- A `Fluent2SegmentedButton` keeps its width when another segment is chosen. It grew and shrank with the bold name, and
+  what stood beside it moved.
+- A long `Fluent2TextArea` hint in large text ends in an ellipsis inside its box. It ran on below.
 - A `Fluent2Tour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
 - On a computer a toast is as wide as its words and its action need, at most 292. A short one was as wide as a long one,

@@ -1,5 +1,9 @@
 import 'package:flutter/widgets.dart';
 
+import 'closes_with_escape.dart';
+import 'models.dart' show Place;
+import 'studio/studio.dart' show StudioScope;
+
 /// The page in the app's body, and how the next one takes its place.
 ///
 /// From one page to the next there is no third. What is opened from a page comes
@@ -108,13 +112,48 @@ class _PageTurnState extends State<PageTurn> {
   Widget build(BuildContext context) => _kept(_page);
 }
 
-class _Kept extends StatelessWidget {
+class _Kept extends StatefulWidget {
   const _Kept({super.key, required this.page});
 
   final Widget page;
 
   @override
-  Widget build(BuildContext context) => page;
+  State<_Kept> createState() => _KeptState();
+}
+
+class _KeptState extends State<_Kept> {
+  Place? _place;
+
+  @override
+  Widget build(BuildContext context) {
+    final turn = PageTurn._of(context)!;
+    final next = turn._goesBack ? turn._under! : turn._page;
+    if (_place == null || Widget.canUpdate(next, widget.page)) {
+      _place = context
+          .getInheritedWidgetOfExactType<StudioScope>()
+          ?.notifier!
+          .c
+          .place;
+    }
+    return PlaceOfPage(_place, child: widget.page);
+  }
+}
+
+/// The place the page round it belongs to. On its way out a page is still of its
+/// own, where the app is at the next one.
+class PlaceOfPage extends InheritedWidget {
+  /// [child] belongs to [place].
+  const PlaceOfPage(this.place, {super.key, required super.child});
+
+  /// The place; null outside the studio.
+  final Place? place;
+
+  /// The place of the page round [context], or null where there is none.
+  static Place? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PlaceOfPage>()?.place;
+
+  @override
+  bool updateShouldNotify(PlaceOfPage old) => place != old.place;
 }
 
 /// Builds with the ID of what is open in a place, again with every change of
@@ -289,8 +328,13 @@ class _OpensOverState extends State<OpensOver> {
     final route = _route = widget.route(
       (_) => ListenableBuilder(
         listenable: _changes,
-        builder: (context, _) =>
-            KeyedSubtree(key: ValueKey(_id), child: widget.page(context, _id!)),
+        builder: (context, _) => ClosesWithEscape(
+          close: () => _navigator.currentState?.maybePop(),
+          child: KeyedSubtree(
+            key: ValueKey(_id),
+            child: widget.page(context, _id!),
+          ),
+        ),
       ),
     );
     route.popped.whenComplete(() {

@@ -673,7 +673,11 @@ class _PageState extends State<_Page> {
   Widget build(BuildContext context) {
     final margin = _Page.marginOf(context), phone = context.isPhone;
     final large = widget.back == null;
-    final widest = _Page.widestOf(context);
+    // A chat on its own is as wide as its talk, its bar's words too.
+    final column = PageColumn.widthOf(context);
+    final widest = column == null
+        ? _Page.widestOf(context)
+        : column - 2 * margin;
     return LayoutBuilder(
       builder: (context, box) {
         final centred = math.max(
@@ -843,7 +847,7 @@ class _LargeBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hue = _hues[context.crew.c.place]!;
+    final hue = _hues[context.place]!;
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: context.isPhone ? 64 : 72),
       child: Row(

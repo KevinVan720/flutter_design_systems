@@ -103,6 +103,7 @@ void main() {
   }
 
   checkEnds(studio);
+  checkFacesAtEnds(studio);
 
   testWidgets('a companion in the status bar opens their talk', (tester) async {
     await studio.open(tester, 'page=tasks', width: 1440);

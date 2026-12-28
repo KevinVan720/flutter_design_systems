@@ -5,6 +5,7 @@ import 'package:stint_terminal/design/theme.dart';
 import 'package:stint_terminal/stint_terminal.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Terminal's own on the pages: panes on one grid, a talk that is a log,
@@ -16,6 +17,8 @@ void main() {
         StintTerminal(launch: launch, repository: repository),
     loadFonts: termLoadFonts,
   );
+
+  checkFacesAtEnds(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

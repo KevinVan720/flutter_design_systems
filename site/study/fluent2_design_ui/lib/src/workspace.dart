@@ -972,17 +972,21 @@ class _Page extends StatefulWidget {
   static double marginOf(BuildContext context) => context.isPhone ? 16 : 24;
 
   /// How wide a page gets: as wide as it is where the window is as wide as the
-  /// pages are drawn for.
-  static double widestOf(BuildContext context) {
+  /// pages are drawn for. With [alone] the pane beside it is left out.
+  static double widestOf(BuildContext context, {bool alone = false}) {
     final bench = context.findAncestorWidgetOfExactType<_Workbench>();
     final panes = context.findAncestorWidgetOfExactType<_Panes>();
-    return math.min(
-      1200,
-      WideWindow.widest -
-          (context.host as _WorkspaceState).placesWidth -
-          (panes == null ? 0 : _Panes.widthOf(context)) -
-          (bench?.side == null ? 0 : _Workbench.width) -
-          2 * marginOf(context),
+    // Between two panes a talk may still be as wide as on its own.
+    return math.max(
+      context.kit.talkWidth,
+      math.min(
+        1200,
+        WideWindow.widest -
+            (context.host as _WorkspaceState).placesWidth -
+            (panes == null ? 0 : _Panes.widthOf(context)) -
+            (alone || bench?.side == null ? 0 : _Workbench.width) -
+            2 * marginOf(context),
+      ),
     );
   }
 
@@ -1011,7 +1015,11 @@ class _PageState extends State<_Page> {
 
   Widget _layOut(BuildContext context, BoxConstraints box) {
     final margin = _Page.marginOf(context), phone = context.isPhone;
-    final widest = _Page.widestOf(context);
+    // A chat on its own is as wide as its talk, its bar's words too.
+    final column = PageColumn.widthOf(context);
+    final widest = column == null
+        ? _Page.widestOf(context)
+        : column - 2 * margin;
     final centred = math.max(
       margin,
       ((box.maxWidth - widest) / 2).floorToDouble(),
@@ -1019,8 +1027,25 @@ class _PageState extends State<_Page> {
     // A list that makes room for the task that opens beside it keeps its start,
     // so its rows stay where they were pressed.
     final list = StintPane.of(context) == StintPaneKind.list && !phone;
-    final start = list ? _listStart(context, margin) : centred;
-    final end = list
+    // The other views of a project have no pane beside them: its name stands
+    // here where it does over those.
+    final project =
+        context.findAncestorWidgetOfExactType<_Panes>() != null &&
+        context.findAncestorWidgetOfExactType<_Workbench>()?.side != null;
+    final alone =
+        (box.maxWidth +
+            _Workbench.width -
+            _Page.widestOf(context, alone: true)) /
+        2;
+    final start = list
+        ? _listStart(context, margin)
+        : project
+        ? math.max(
+            margin,
+            math.min(alone, box.maxWidth - widest - margin).floorToDouble(),
+          )
+        : centred;
+    final end = list || project
         ? math.max(margin, box.maxWidth - start - widest)
         : centred;
     final edges = EdgeInsetsDirectional.only(start: start, end: end);

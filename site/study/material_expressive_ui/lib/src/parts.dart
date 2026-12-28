@@ -603,13 +603,18 @@ class _Row extends StatelessWidget {
     );
     return StintWholeRow(
       child: StintRow(
-        // In a window its dots end where the words of the row would.
-        past: context.isPhone ? 0 : 7,
+        // In a window its dots end where the words of the row would, their button
+        // past them; a face is all there is of it.
+        past: context.isPhone || act is GiveTo ? 0 : 7,
         control: act == null
             ? null
             : Padding(
                 padding: EdgeInsetsDirectional.only(
-                  end: context.isPhone ? 8 : 0,
+                  end: act is GiveTo
+                      ? 16
+                      : context.isPhone
+                      ? 8
+                      : 0,
                 ),
                 child: act,
               ),

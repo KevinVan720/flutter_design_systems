@@ -19,6 +19,7 @@ void main() {
   );
 
   checkEnds(studio);
+  checkFacesAtEnds(studio);
 
   // Until all is still an agent would be through with its work.
   Future<void> moment(WidgetTester tester) async {

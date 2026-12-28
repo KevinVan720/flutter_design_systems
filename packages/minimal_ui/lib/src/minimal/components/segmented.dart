@@ -11,10 +11,10 @@ import '../component_themes.dart';
 import '../helpers/cap_label.dart';
 import '../helpers/controls.dart';
 import '../helpers/face.dart';
+import '../helpers/slots.dart';
 import '../helpers/styled.dart';
 import '../helpers/kit_paint.dart';
 import '../shapes.dart';
-import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
@@ -292,19 +292,25 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
               ),
           builder: (context, lerped) {
             final ink = lerped ?? inkTo;
-            final text = minimalCapLabel(
-              minimalText(
-                segment.label,
-                // The chosen words at medium weight, the rest regular.
-                style: so.text(
-                  strong
-                      ? (widget.small ? t.caption : t.bodySmall).medium
-                      : (widget.small ? t.caption : t.bodySmall),
-                  ink,
+            final type = widget.small ? t.caption : t.bodySmall;
+            final words = minimalSlotText(segment.label);
+            // Every name has the room it takes at medium weight, so that the
+            // strip is as wide whichever one is chosen.
+            final text = ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: words == null
+                    ? 0
+                    : _widthOf(context, words, so.text(type.medium, ink)),
+              ),
+              child: minimalCapLabel(
+                minimalText(
+                  segment.label,
+                  // The chosen words at medium weight, the rest regular.
+                  style: so.text(strong ? type.medium : type, ink),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
               ),
             );
             return icon == null
@@ -352,6 +358,7 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
         checked: selected,
         inMutuallyExclusiveGroup: true,
         focusable: false,
+        hovers: false,
         tapTarget: false,
         builder: (context, states) => content(states),
       );
@@ -421,4 +428,18 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
       ),
     );
   }
+}
+
+// How wide [words] are on one line at the reader's text size.
+double _widthOf(BuildContext context, String words, TextStyle style) {
+  final ambient = DefaultTextStyle.of(context);
+  final painter = TextPainter(
+    text: TextSpan(text: words, style: ambient.style.merge(style)),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width.ceilToDouble();
+  painter.dispose();
+  return width;
 }

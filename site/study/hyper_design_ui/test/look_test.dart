@@ -17,6 +17,7 @@ void main() {
     loadFonts: hyperLoadFonts,
   );
   checkEnds(studio);
+  checkFacesAtEnds(studio);
 
   Finder timer() => find.bySemanticsLabel(
     [w.runningTimer, 'Open studio'].join(w.listSeparator),

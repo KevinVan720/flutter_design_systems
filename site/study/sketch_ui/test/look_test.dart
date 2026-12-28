@@ -65,4 +65,5 @@ void main() {
   });
 
   checkEnds(studio);
+  checkFacesAtEnds(studio);
 }

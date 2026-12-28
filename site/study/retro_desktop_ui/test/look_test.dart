@@ -6,6 +6,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_retro_desktop/design/theme.dart';
 import 'package:stint_retro_desktop/stint_retro_desktop.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Retro Desktop's own: a page and a talk stand on the desk at once, each
@@ -17,6 +18,8 @@ void main() {
         StintRetroDesktop(launch: launch, repository: repository),
     loadFonts: retroDesktopLoadFonts,
   );
+
+  checkFacesAtEnds(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawMentionsController;
 
 import '../../stint_core.dart';
+import '../page_turn.dart' show PlaceOfPage;
 import 'entry.dart';
 import 'faces.dart';
 import 'kit.dart';
@@ -34,6 +35,11 @@ extension StudioContext on BuildContext {
   StintWords get words => crew.c.words;
   StudioKit get kit => host.kit;
   bool get isPhone => MediaQuery.sizeOf(this).width < 600;
+
+  /// The place the page belongs to: what a page is drawn by that differs from
+  /// place to place. On its way out it is still of its own, where
+  /// [StintController.place] is the next one's.
+  Place get place => PlaceOfPage.of(this) ?? crew.c.place;
 }
 
 /// What the pages ask of the app round them: the ways from one to another, and

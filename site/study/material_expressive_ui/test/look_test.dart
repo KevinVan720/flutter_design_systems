@@ -16,6 +16,7 @@ void main() {
     loadFonts: expressiveLoadFonts,
   );
   checkEnds(studio);
+  checkFacesAtEnds(studio);
 
   // The figures the page has, or is on its way to, the largest first.
   List<ExpressiveMaterialShape> figures(WidgetTester tester) {

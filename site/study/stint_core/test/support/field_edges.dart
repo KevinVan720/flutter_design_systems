@@ -39,14 +39,21 @@ Future<(double, double)> paintedRound(
     ].any((step) => step >= 6);
   }
 
-  // Further out may stand what divides the talk from its neighbour. A field
-  // known to be [wider] begins there.
+  // Further out may stand what divides the talk from its neighbour, and outside
+  // the page what stands beside it. A field known to be [wider] begins there.
   final beyond = 10 + wider.round();
-  var left = column.left.round() - beyond;
+  final page = tester.getRect(
+    find
+        .byWidgetPredicate(
+          (pane) => pane is StintPane && pane.kind == StintPaneKind.body,
+        )
+        .last,
+  );
+  var left = math.max(column.left.round() - beyond, page.left.round() + 1);
   while (left < words.left && !changes(left)) {
     left++;
   }
-  var right = column.right.round() + beyond;
+  var right = math.min(column.right.round() + beyond, page.right.round() - 1);
   while (right > words.right && !changes(right)) {
     right--;
   }

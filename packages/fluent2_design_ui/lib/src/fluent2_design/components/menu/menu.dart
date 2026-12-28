@@ -134,14 +134,16 @@ class Fluent2Menu<T> extends StatefulWidget {
 
   /// Opens a menu under the control [context] belongs to, over the whole
   /// app: the context of a [Builder] round that control, never the page's.
-  /// [anchor] widens the box it drops from. Completes with the value
-  /// chosen, or null when it is dismissed.
+  /// [anchor] widens the box it drops from, and [align] says which of its
+  /// edges the menu keeps to: the end for a control at the end of a page.
+  /// Completes with the value chosen, or null when it is dismissed.
   static Future<T?> show<T>(
     BuildContext context, {
     required List<Fluent2MenuItem<T>> items,
     String? title,
     String? semanticLabel,
     BuildContext? anchor,
+    RawPopoverAlign align = RawPopoverAlign.start,
     Fluent2Style? style,
   }) {
     final navigator = Fluent2Host.navigatorOf(context);
@@ -164,6 +166,7 @@ class Fluent2Menu<T> extends StatefulWidget {
       navigator.push(
         _MenuRoute<T>(
           anchor: rect,
+          align: align,
           keys: fluent2KeysLed(),
           label: RawWidgetsLocalizations.of(context).modalBarrierDismissLabel,
           builder: (menuContext) => themes.wrap(
@@ -686,12 +689,14 @@ class Fluent2MenuRowSurface extends StatelessWidget {
 class _MenuRoute<T> extends PopupRoute<T> {
   _MenuRoute({
     required this.anchor,
+    required this.align,
     required this.keys,
     required this.label,
     required this.builder,
   });
 
   final Rect anchor;
+  final RawPopoverAlign align;
 
   // Whether a key opened it: its focused row shows at once.
   final bool keys;
@@ -725,16 +730,17 @@ class _MenuRoute<T> extends PopupRoute<T> {
       CurveTween(curve: Fluent2Theme.of(context).motion.decelerateMid),
     ),
     child: CustomSingleChildLayout(
-      delegate: _Below(anchor, Directionality.of(context)),
+      delegate: _Below(anchor, align, Directionality.of(context)),
       child: builder(context),
     ),
   );
 }
 
 class _Below extends SingleChildLayoutDelegate {
-  const _Below(this.anchor, this.direction);
+  const _Below(this.anchor, this.align, this.direction);
 
   final Rect anchor;
+  final RawPopoverAlign align;
   final TextDirection direction;
 
   @override
@@ -747,10 +753,14 @@ class _Below extends SingleChildLayoutDelegate {
   Offset getPositionForChild(Size size, Size child) {
     const edge = Fluent2ChromeMetrics.gutter / 2;
     // Its start on the control's start, 4 under it (Fluent's
-    // `below-start`); near the foot it rises above the control instead.
-    final x = direction == TextDirection.rtl
-        ? anchor.right - child.width
-        : anchor.left;
+    // `below-start`), or as [align] says; near the foot it rises above the
+    // control instead.
+    final rtl = direction == TextDirection.rtl;
+    final x = switch (align) {
+      RawPopoverAlign.center => anchor.center.dx - child.width / 2,
+      RawPopoverAlign.start => rtl ? anchor.right - child.width : anchor.left,
+      RawPopoverAlign.end => rtl ? anchor.left : anchor.right - child.width,
+    };
     final below = anchor.bottom + Fluent2Spacing.xs;
     final y = below + child.height > size.height - edge
         ? anchor.top - Fluent2Spacing.xs - child.height
@@ -763,5 +773,5 @@ class _Below extends SingleChildLayoutDelegate {
 
   @override
   bool shouldRelayout(_Below old) =>
-      old.anchor != anchor || old.direction != direction;
+      old.anchor != anchor || old.align != align || old.direction != direction;
 }

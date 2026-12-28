@@ -701,9 +701,14 @@ class _Row extends StatelessWidget {
       control: act == null
           ? null
           : Padding(
-              // In a window its dots end where the words would.
+              // Dots end where the words would, their button past them; a face
+              // is all there is of it.
               padding: EdgeInsetsDirectional.only(
-                end: context.isPhone ? 10 : .5,
+                end: act is GiveTo
+                    ? 16
+                    : context.isPhone
+                    ? 10
+                    : .5,
               ),
               child: act,
             ),

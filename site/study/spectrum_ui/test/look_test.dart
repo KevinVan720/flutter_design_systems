@@ -20,6 +20,7 @@ void main() {
   );
 
   checkEnds(studio);
+  checkFacesAtEnds(studio);
 
   Finder pane(StintPaneKind kind) =>
       find.byWidgetPredicate((pane) => pane is StintPane && pane.kind == kind);

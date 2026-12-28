@@ -7,6 +7,11 @@
   stand beside the calendar, and on a phone in a row over it.
 - `TermChip.focusNode`.
 
+### Added
+
+- `TermPopover` and `TermMenu` take an `align`: what a button at the end of a page opens may end where the button does.
+  It ran past the page's edge.
+
 ### Fixed
 
 - The band behind a range of days is one piece in each week. On many phones a fine seam showed between two days.

@@ -421,13 +421,31 @@ class _MinimalKit extends StudioKit {
     String? act,
     StudioSign? sign,
     VoidCallback? onAct,
-  }) => MinimalEmptyState(
-    icon: sign == null ? const Icon(LucideIcons.inbox) : this.sign(sign),
-    title: Text(title),
-    body: stintText(body),
-    actionLabel: stintText(act),
-    onAction: onAct,
-  );
+  }) {
+    final gutter = MinimalInsets.gutter.left;
+    final state = MinimalEmptyState(
+      icon: sign == null ? const Icon(LucideIcons.inbox) : this.sign(sign),
+      title: Text(title),
+      body: stintText(body),
+      style: act == null
+          ? null
+          : MinimalStyle(
+              padding: WidgetStatePropertyAll(
+                EdgeInsets.fromLTRB(gutter, gutter, gutter, 12),
+              ),
+            ),
+    );
+    if (act == null) return state;
+    // As high as the page's other buttons; its own would be lower.
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        state,
+        button(context, act, onAct),
+        SizedBox(height: gutter),
+      ],
+    );
+  }
 
   @override
   Widget loading(BuildContext context, String label) => Semantics(
@@ -461,13 +479,23 @@ class _MinimalKit extends StudioKit {
     bool small = false,
     bool wide = false,
   }) => MinimalButton(
+    // A key in a line of words has their size; every other one has one height.
+    style: small && act == StudioAct.quiet
+        ? MinimalStyle(
+            textStyle: WidgetStatePropertyAll(
+              context.minimalTheme.caption.medium,
+            ),
+          )
+        : null,
     variant: switch (act) {
       StudioAct.main => MinimalButtonVariant.primary,
       StudioAct.plain => MinimalButtonVariant.secondary,
       StudioAct.quiet => MinimalButtonVariant.ghost,
       StudioAct.danger => MinimalButtonVariant.destructive,
     },
-    size: small ? MinimalButtonSize.small : MinimalButtonSize.medium,
+    size: small && act == StudioAct.quiet
+        ? MinimalButtonSize.small
+        : MinimalButtonSize.medium,
     icon: switch (sign) {
       null || Icon() => sign,
       // The words say it.
@@ -651,6 +679,10 @@ class _MinimalKit extends StudioKit {
   }) => clears
       ? MinimalToggleGroup<T>(
           semanticLabel: label,
+          // It stands after a word of the text's size.
+          style: MinimalStyle(
+            textStyle: WidgetStatePropertyAll(context.minimalTheme.body),
+          ),
           emptySelectionAllowed: true,
           selected: {?value},
           onSelectionChanged: (chosen) => onChanged(chosen.firstOrNull),
@@ -963,6 +995,8 @@ class _MinimalKit extends StudioKit {
     required WidgetBuilder builder,
   }) => MinimalPopover(
     semanticLabel: label,
+    // Its button stands at the end of the page.
+    align: RawPopoverAlign.end,
     width: 440,
     anchor: (context, toggle, _) =>
         this.button(context, button, toggle, sign: this.sign(sign)),
@@ -974,6 +1008,9 @@ class _MinimalKit extends StudioKit {
   /// A line of a message is as long as a line of a book.
   @override
   double get talkWidth => 720;
+
+  @override
+  bool get talkBarRunsOn => true;
 
   @override
   Widget talkFrame(
@@ -1494,10 +1531,19 @@ class _MinimalKit extends StudioKit {
     required List<StudioChoice<T>> choices,
   }) async {
     final box = anchor.findRenderObject()! as RenderBox;
+    final at = box.localToGlobal(Offset.zero) & box.size;
+    // A sign stands at the end of its line, and its menu ends there, too.
+    const width = 232.0;
+    final under = !standsAtEnd(anchor) || at.width >= width
+        ? at
+        : Directionality.of(anchor) == TextDirection.rtl
+        ? Rect.fromLTWH(at.left, at.top, width, at.height)
+        : Rect.fromLTWH(at.right - width, at.top, width, at.height);
     T? chosen;
     await showMinimalMenu(
       anchor,
-      anchor: box.localToGlobal(Offset.zero) & box.size,
+      anchor: under,
+      width: width,
       semanticLabel: label,
       items: [
         for (final choice in choices)

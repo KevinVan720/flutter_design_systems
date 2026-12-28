@@ -167,9 +167,9 @@ class _OneKit extends StudioKit {
 
   /// What a place's large name has under it: how much there waits for Maya.
   Widget? _countOf(BuildContext context, String title) {
-    final host = context.host, crew = context.crew, w = context.words;
-    if (title != w.nameOf(host.c.place)) return null;
-    final waits = switch (host.c.place) {
+    final crew = context.crew, w = context.words;
+    if (title != w.nameOf(context.place)) return null;
+    final waits = switch (context.place) {
       Place.tasks => w.waitingForYou(crew.inStage(Stage.needsYou).length),
       Place.chats => w.unreadCount(
         crew.chats.fold(0, (sum, talk) => sum + talk.unread),

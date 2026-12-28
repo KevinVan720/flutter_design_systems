@@ -18,6 +18,7 @@ void main() {
   );
 
   checkEnds(studio);
+  checkFacesAtEnds(studio);
 
   // The glyphs in sight, by whether they play.
   Iterable<bool> glyphs(WidgetTester tester) => [

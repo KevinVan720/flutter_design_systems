@@ -5,6 +5,7 @@ import 'package:stint_minimal/design/theme.dart';
 import 'package:stint_minimal/fonts.dart';
 import 'package:stint_minimal/stint_minimal.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Minimal's own on the pages: one sheet whose lines begin on one edge,
@@ -16,6 +17,8 @@ void main() {
         StintMinimal(launch: launch, repository: repository),
     loadFonts: loadMinimalSiteFonts,
   );
+
+  checkFacesAtEnds(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

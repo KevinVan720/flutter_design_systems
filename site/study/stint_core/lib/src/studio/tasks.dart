@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
+import '../closes_with_escape.dart';
 import '../page_turn.dart';
 import 'faces.dart';
 import 'filters.dart';
@@ -149,7 +150,12 @@ class _PanesState extends State<_Panes> with SingleTickerProviderStateMixin {
                 alignment: AlignmentDirectional.topEnd,
                 minWidth: width - _listWidth,
                 maxWidth: width - _listWidth,
-                child: TaskPage(key: ValueKey(id), host: host, id: id),
+                child: ClosesWithEscape(
+                  close: () async {
+                    if (await host.mayLeave() && mounted) host.leaveTask();
+                  },
+                  child: TaskPage(key: ValueKey(id), host: host, id: id),
+                ),
               ),
             ),
           );

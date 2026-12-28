@@ -20,6 +20,7 @@ void main() {
     loadFonts: lacquerLoadFonts,
   );
   checkEnds(studio);
+  checkFacesAtEnds(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

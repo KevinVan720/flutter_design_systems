@@ -125,7 +125,12 @@ export 'minimal/knobs.dart';
 export 'minimal/localizations.dart';
 
 export 'package:ui_core/ui_core.dart'
-    show RawCodeLine, RawLineChange, RawNamedPalette, RawWorkState;
+    show
+        RawCodeLine,
+        RawLineChange,
+        RawNamedPalette,
+        RawPopoverAlign,
+        RawWorkState;
 
 export 'minimal/shapes.dart';
 export 'minimal/theme.dart';

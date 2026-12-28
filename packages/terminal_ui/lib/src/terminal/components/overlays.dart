@@ -22,6 +22,8 @@ import 'dialog.dart';
 import 'key_hint.dart';
 import 'pane.dart';
 
+export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
+
 /// A side sheet's surface: a raised pane the screen's height, [title] cut
 /// into its top line, the keys that work in its bottom one.
 ///
@@ -296,9 +298,13 @@ class TermActionSheet<T> extends StatelessWidget {
   }
 }
 
-RawPopoverPlacement _placement(BuildContext context) {
+RawPopoverPlacement _placement(
+  BuildContext context, {
+  RawPopoverAlign align = RawPopoverAlign.start,
+}) {
   final grid = context.termGrid;
   return RawPopoverPlacement(
+    align: align,
     gap: 0,
     margin: grid.cellWidth,
     preferredExtent: grid.lines(6),
@@ -354,6 +360,7 @@ class TermPopover extends StatelessWidget {
     required this.builder,
     this.title,
     this.cols = 36,
+    this.align = RawPopoverAlign.start,
     this.semanticLabel,
     this.style,
   });
@@ -369,6 +376,10 @@ class TermPopover extends StatelessWidget {
 
   /// The most cells across it takes.
   final int cols;
+
+  /// How it lines up with what opened it: at the end for a button at the end of
+  /// a page.
+  final RawPopoverAlign align;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
@@ -389,7 +400,7 @@ class TermPopover extends StatelessWidget {
       dampingRatio: context.termTheme.motion.reveal.dampingRatio,
       stiffness: context.termTheme.motion.reveal.stiffness,
     ),
-    placement: _placement(context),
+    placement: _placement(context, align: align),
     semanticLabel: semanticLabel ?? termTextOf(title),
     anchorBuilder: (context, anchor) =>
         _AnchorOpen(open: anchor.isOpen, child: anchorBuilder(context, anchor)),
@@ -788,6 +799,7 @@ class TermMenu extends StatelessWidget {
     required this.anchorBuilder,
     required this.items,
     this.cols = 28,
+    this.align = RawPopoverAlign.start,
     this.semanticLabel,
     this.style,
   });
@@ -800,6 +812,10 @@ class TermMenu extends StatelessWidget {
 
   /// Its width in cells.
   final int cols;
+
+  /// How it lines up with what opened it: at the end for a button at the end of
+  /// a page.
+  final RawPopoverAlign align;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
@@ -825,7 +841,7 @@ class TermMenu extends StatelessWidget {
         dampingRatio: context.termTheme.motion.reveal.dampingRatio,
         stiffness: context.termTheme.motion.reveal.stiffness,
       ),
-      placement: _placement(context),
+      placement: _placement(context, align: align),
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
       anchorBuilder: (context, anchor) => _AnchorOpen(

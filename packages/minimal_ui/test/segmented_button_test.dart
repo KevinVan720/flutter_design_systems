@@ -10,6 +10,44 @@ import 'support/value_owner.dart';
 
 void main() {
   group('MinimalSegmentedButton', () {
+    testWidgets(
+      'it is as wide whichever segment is chosen, for the chosen name '
+      'is heavier',
+      (tester) async {
+        await tester.pumpWidget(
+          paddedHost(
+            Row(
+              children: [
+                ValueOwner<int>(
+                  initial: 0,
+                  builder: (v, set) => MinimalSegmentedButton(
+                    expand: false,
+                    segments: const [
+                      MinimalButtonSegment(0, Text('Board')),
+                      MinimalButtonSegment(1, Text('Timeline')),
+                      MinimalButtonSegment(2, Text('List')),
+                    ],
+                    value: v,
+                    semanticLabel: 'View',
+                    onChanged: set,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+        final control = find.byType(MinimalSegmentedButton<int>);
+        final width = tester.getSize(control).width;
+        for (final name in ['Timeline', 'List', 'Board']) {
+          await tester.tap(find.text(name));
+          for (var frame = 0; frame < 20; frame++) {
+            await tester.pump(const Duration(milliseconds: 16));
+            expect(tester.getSize(control).width, width, reason: name);
+          }
+        }
+      },
+    );
+
     testWidgets('a tap picks a segment, which announces itself checked, '
         'one of a radio group', (tester) async {
       final handle = tester.ensureSemantics();

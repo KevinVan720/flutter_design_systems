@@ -244,11 +244,7 @@ class _CupertinoKit extends StudioKit {
       switch (child) {
         Lines(:final lines) => _Rows(lines, inset: true),
         // What Settings and a teammate's page say stands in groups too.
-        _
-            when const {
-              Place.settings,
-              Place.chats,
-            }.contains(context.crew.c.place) =>
+        _ when const {Place.settings, Place.chats}.contains(context.place) =>
           _Group(padding: const EdgeInsets.all(16), child: child),
         _ => child,
       },
@@ -735,7 +731,14 @@ class _CupertinoKit extends StudioKit {
             ],
           ),
         ),
-        CupertinoSwitch(value: value, onChanged: onChanged),
+        // It has 4 round its track, and ends where the line does.
+        Transform.translate(
+          offset: Offset(
+            Directionality.of(context) == TextDirection.rtl ? -4 : 4,
+            0,
+          ),
+          child: CupertinoSwitch(value: value, onChanged: onChanged),
+        ),
       ],
     ),
   );
@@ -1032,7 +1035,9 @@ class _CupertinoKit extends StudioKit {
       duration: Duration(milliseconds: 200),
       curve: Curves.easeOut,
     ),
+    // Its button stands at the end of the page.
     placement: const RawPopoverPlacement(
+      align: RawPopoverAlign.end,
       matchAnchorWidth: false,
       gap: 8,
       margin: 16,
@@ -1068,6 +1073,9 @@ class _CupertinoKit extends StudioKit {
 
   @override
   double get talkWidth => 720;
+
+  @override
+  bool get talkBarRunsOn => true;
 
   @override
   Widget talkFrame(

@@ -4,6 +4,7 @@ import 'package:stint_comic/design/theme.dart';
 import 'package:stint_comic/stint_comic.dart';
 import 'package:stint_core/stint_core.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Comic's own on the pages: who speaks has a balloon, an agent at work a
@@ -14,6 +15,8 @@ void main() {
     (launch, repository) => StintComic(launch: launch, repository: repository),
     loadFonts: comicLoadFonts,
   );
+
+  checkFacesAtEnds(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

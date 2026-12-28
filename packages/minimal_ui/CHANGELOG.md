@@ -6,12 +6,22 @@
   `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is marked. They stand beside the
   calendar, and on a phone in a row over it.
 
+### Added
+
+- `MinimalPressable` takes `hovers`: false, nothing is laid under it before a press.
+- `MinimalPopover` takes an `align`: a popover whose button stands at the end of a page may end where the button does. It ran
+  past the page's edge.
+
 ### Fixed
 
 - The band behind a range of days is one piece in each week. On many phones a fine seam showed between two days.
 - A screen reader hears a control's name once where its `MinimalTooltip` says the same. On the web it heard it twice.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- A `MinimalSegmentedButton` keeps its width when another segment is chosen. It grew and shrank with the heavier name,
+  and what stood beside it moved.
+- A pointer lays nothing under a name in a `MinimalSegmentedButton`, a `MinimalNavigationBar` or a
+  `MinimalNavigationRail`, as in a `MinimalTabBar`. A press shows as before.
 - A `MinimalTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its

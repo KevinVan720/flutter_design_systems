@@ -17,6 +17,7 @@ void main() {
     loadFonts: loadRoboto,
   );
   checkEnds(studio);
+  checkFacesAtEnds(studio);
 
   testWidgets('a phone begins things with one round button', (tester) async {
     for (final (page, begins) in [
