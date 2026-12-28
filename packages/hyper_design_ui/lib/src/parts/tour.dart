@@ -8,6 +8,7 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'popover.dart' show HyperFloating;
+import 'select.dart' show hyperOpeningMotion;
 
 /// One stop of a [HyperTour]: a part of the page and words about it.
 ///
@@ -127,6 +128,7 @@ class HyperTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: hyperOpeningMotion,
       barrierBuilder: (context, hole, radius) => HyperTheme(
         data: theme,
         child: _Dim(hole: hole, radius: radius, style: style),
@@ -228,6 +230,8 @@ class _Card extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 340),
       child: HyperFloating(
+        animation: details.animation,
+        side: details.side,
         style: style,
         child: RawScrollingBody(
           minChildHeight: hyperFieldRoom(context),

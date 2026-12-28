@@ -200,7 +200,11 @@ class SpectrumOpening extends StatelessWidget {
 
 /// Where a piece that stands at [info]'s side of what opened it comes from.
 Offset spectrumOpensFrom(RawPopoverInfo info, TextDirection direction) =>
-    switch (info.side) {
+    spectrumOpensAt(info.side, direction);
+
+/// The way what stands on [side] comes in. Not exported.
+Offset spectrumOpensAt(RawPopoverSide side, TextDirection direction) =>
+    switch (side) {
       RawPopoverSide.below => const Offset(0, -4),
       RawPopoverSide.above => const Offset(0, 4),
       RawPopoverSide.start => Offset(

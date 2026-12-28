@@ -1,5 +1,4 @@
-// One app style given through the theme (README "Make it yours"), as the
-// presets sheet draws it beside the presets.
+// One app style given through the theme (README "Make it yours"), as the presets test draws it beside the presets.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 /// One app style over [base]: choices 28 square, controls 40 tall, a 12

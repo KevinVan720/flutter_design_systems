@@ -4,13 +4,16 @@
 
 - Fields, selects, date and time pickers, number fields and tag fields are as high as `metrics.controlHeight`, as its
   documentation says: 44, like a button beside them. They were 48, whatever you set.
-- A toast is as wide as its words, up to 440.
 - `LacquerSegmentedButton` keeps its segments on one line in a row. Where their words measured a fraction of a pixel, it
   put them under each other.
 - A screen reader hears a control's name once where its `LacquerTooltip` says the same. On the web it heard it twice.
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- A `LacquerTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
+  once.
+- A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
+  action.
 
 ## 5.7.0
 

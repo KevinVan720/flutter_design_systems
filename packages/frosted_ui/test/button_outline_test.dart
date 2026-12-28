@@ -182,7 +182,7 @@ void main() {
           ),
         );
         await _expectOneRow(tester, _act('Keep'), _act('Freeze'), ends: true);
-      }, tags: const ['goldens']);
+      });
     }
 
     testWidgets('a dialog\'s Cancel beside its danger act under compact by '
@@ -218,7 +218,7 @@ void main() {
       await tester.pumpAndSettle();
       // The stage is the view's height here.
       await _expectOneRowTall(tester, _act('Keep it'), _act('Close'));
-    }, tags: const ['goldens']);
+    });
   }
 }
 

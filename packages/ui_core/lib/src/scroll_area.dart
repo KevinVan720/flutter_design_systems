@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
+import 'internal/key_owner.dart';
 import 'motion.dart';
 
 /// When a [RawScrollArea]'s scrollbar shows.
@@ -320,6 +321,7 @@ class _RawScrollAreaState extends State<RawScrollArea> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (isShortcutHeld) return KeyEventResult.ignored;
     final vertical = widget.axis == Axis.vertical;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final key = event.logicalKey;

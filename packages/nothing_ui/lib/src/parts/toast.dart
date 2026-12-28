@@ -110,7 +110,8 @@ class _Toast extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (action != null && run != null)
+                if (action != null && run != null) ...[
+                  const SizedBox(width: 6),
                   _press(
                     context,
                     run,
@@ -126,8 +127,8 @@ class _Toast extends StatelessWidget {
                       ),
                       child: action,
                     ),
-                  )
-                else if (toast.duration == null)
+                  ),
+                ] else if (toast.duration == null)
                   _press(
                     context,
                     details.dismiss,

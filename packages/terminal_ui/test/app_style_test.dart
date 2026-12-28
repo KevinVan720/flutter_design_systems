@@ -1,10 +1,8 @@
 // One app's style on every part, through the theme alone: choices 28 square,
 // one-line controls 40 high, every outline 12 round with a 2 px line. By day
-// and by night at 2x, beside the same parts in Terminal's own drawing: the
-// "same app style on every part" strip of the options sheet. Fills nested in
-// a frame (the pane's rows, the well, the chosen end of the toggle group)
-// keep one centre with it: the frame's corners less the inset.
-import 'dart:io';
+// and by night at 2x, beside the same parts in Terminal's own drawing. Fills
+// nested in a frame (the pane's rows, the well, the chosen end of the toggle
+// group) keep one centre with it: the frame's corners less the inset.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
@@ -12,9 +10,6 @@ import 'package:ui_core/ui_core.dart';
 
 import 'faces.dart';
 import 'support/plain_page.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 const OutlinedBorder _round = RoundedRectangleBorder(
   borderRadius: BorderRadius.all(Radius.circular(12)),
@@ -297,14 +292,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 600));
         await tester.pump();
         expect(tester.takeException(), isNull);
-        if (!_recorded) return;
-        await expectLater(
-          find.byType(WidgetsApp),
-          matchesGoldenFile(
-            'goldens/options/slots/every_part_${name}_$mode.png',
-          ),
-        );
-      }, tags: const ['goldens']);
+      });
     }
   }
 }

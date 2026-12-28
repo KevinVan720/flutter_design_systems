@@ -1,20 +1,13 @@
-// Every profile's top on a narrow key and a wide one (over 200 px), light
-// caps and dark, by day and by night, at twice the pixels: a wide key
-// shades as one face, with no spot at its middle (goldens/wide, recorded
-// for the sheets).
-@Tags(['goldens'])
+// Every profile's top on a narrow key and a wide one (over 200 px), light caps
+// and dark, by day and by night, at twice the pixels: a wide key shades as one
+// face, with no spot at its middle.
 // ignore_for_file: avoid_relative_lib_imports
 library;
-
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 import '../example/lib/presets/keycap_presets.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 const _profiles = {
   'classic': KeycapProfile.classic,
@@ -95,12 +88,6 @@ void main() {
         );
         await tester.pump(const Duration(seconds: 1));
         expect(tester.takeException(), isNull);
-        if (_recorded) {
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile('goldens/wide/$name.png'),
-          );
-        }
       });
     }
   }

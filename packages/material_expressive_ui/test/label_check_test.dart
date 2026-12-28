@@ -1,6 +1,5 @@
 // Checks each example and trip planner screen for labels or icons off the
 // center of their visible controls at standard and compact densities.
-@Tags(['goldens'])
 library;
 
 import 'package:flutter/foundation.dart';
@@ -42,15 +41,15 @@ String? _misread(String what, String problem) {
         'own (every component built on it centres its label; the press '
         'morph shows real buttons)';
   }
-  // ui_core 0e25289dfd's chosen-fill rule reads a toggle group's buttons
-  // and a row of filter chips as cells in a trough: their unchosen faces
-  // (Compose's connected buttons, surfaceContainer and secondaryContainer;
-  // a chip's outline) are under its contrast floor on the page. Each is a
-  // control of its own face, 32dp (24 for the smallest at compact density)
-  // inside its 48dp touch target; the 48 is the target, not a cell drawn.
-  // 4.x read fewer: the transparent Material each pressable stood in carried
-  // a border painter (drawing nothing), which the check took for the
-  // unchosen controls' faces. The drawn pixels are the same (the goldens).
+  // ui_core 0e25289dfd's chosen-fill rule reads a toggle group's buttons and a
+  // row of filter chips as cells in a trough: their unchosen faces (Compose's
+  // connected buttons, surfaceContainer and secondaryContainer; a chip's
+  // outline) are under its contrast floor on the page. Each is a control of its
+  // own face, 32dp (24 for the smallest at compact density) inside its 48dp
+  // touch target; the 48 is the target, not a cell drawn. 4.x read fewer: the
+  // transparent Material each pressable stood in carried a border painter
+  // (drawing nothing), which the check took for the unchosen controls' faces.
+  // The drawn pixels are the same.
   if (RegExp(
     r'^\w+ · a (checkbox|switch|button) "[^"]*": its chosen fill is [\d.]+ by '
     r'(24|32) px in its cell of [\d.]+ by 48;',

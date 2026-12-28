@@ -1057,10 +1057,17 @@ class GlossTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: RawMotion.spring(
+        dampingRatio: theme.motion.panelSpring.dampingRatio,
+        stiffness: theme.motion.panelSpring.stiffness,
+      ),
       barrierBuilder: (context, hole, radius) =>
           RawTourBarrier(hole: hole, radius: radius, color: c.scrim),
-      cardBuilder: (context, tour) =>
-          _TourCard(step: steps[tour.step], tour: tour),
+      cardBuilder: (context, tour) => _arrival(
+        tour.animation,
+        tour.side ?? RawPopoverSide.below,
+        _TourCard(step: steps[tour.step], tour: tour),
+      ),
       child: child,
     );
   }

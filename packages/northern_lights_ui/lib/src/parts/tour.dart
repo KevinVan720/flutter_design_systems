@@ -8,6 +8,7 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'popover.dart' show AuroraFloating;
+import 'select.dart' show auroraOpeningMotion;
 
 /// One stop of an [AuroraTour]: a part of the page and words about it.
 ///
@@ -129,6 +130,7 @@ class AuroraTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
+      motion: auroraOpeningMotion,
       barrierBuilder: (context, hole, radius) => AuroraTheme(
         data: theme,
         child: _Dim(hole: hole, radius: radius, style: style),
@@ -237,6 +239,8 @@ class _Card extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 340),
       child: AuroraFloating(
+        animation: details.animation,
+        above: details.side == RawPopoverSide.above,
         style: style,
         child: RawScrollingBody(
           // Each step begins at its top.

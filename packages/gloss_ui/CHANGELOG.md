@@ -9,7 +9,7 @@
 
 - `GlossThemeData.from` colours the wells, cards, menus and dialogs with your `finish` too, as light as they were. They
   stayed a cool grey on a page of another colour. A chosen row is lit in your `gel`; it was always jade.
-- A toast is as wide as its words, up to 480, and its action has the size of the words.
+- A toast's action has the size of its words, and a toast may be 480 wide.
 - The names and amounts under a `GlossMeter.parts` begin and end with its bar. They stood 8 px further in.
 - A column's name on a `GlossBoard` stands over the words of its cards. It stood 4 px before them.
 - A `GlossAvatar` stands in a row or a grid whose cards are as high as each other. It threw there while debugging.
@@ -17,6 +17,10 @@
 - A `GlossTooltip` in a toast no longer fails for want of an overlay: a screen reader hears its words.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- A `GlossTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
+  once.
+- A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
+  action.
 
 ## 5.5.0
 

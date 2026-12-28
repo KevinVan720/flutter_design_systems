@@ -2359,7 +2359,7 @@ class RetroDesktopSnackBar extends StatelessWidget {
               message: RetroDesktopSlotText(message),
               keys: actionLabel == null && onDismissed == null
                   ? null
-                  : Wrap(
+                  : RawWrap(
                       alignment: WrapAlignment.end,
                       spacing: RetroDesktopSpacing.s8,
                       runSpacing: RetroDesktopSpacing.s8,
@@ -2776,17 +2776,13 @@ class _RetroDesktopToasterState extends State<RetroDesktopToaster> {
       dismissLabel: look is _NoticeLook ? look.dismissLabel : null,
       style: look is _NoticeLook ? look.style : null,
     );
-    // On a desk a notice as wide as its words stands on the room's middle.
-    final face = RetroDesktopTheme.of(context).desk && v.toast.title == null
-        ? Center(heightFactor: 1, child: notice)
-        : notice;
-    if (look is! _NoticeLook) return face;
+    if (look is! _NoticeLook) return notice;
     // The look's motion: instant, as the period was, unless the theme gives a notice's rise or fall a time.
     final motion = look.carried.motion;
     if (v.exiting && motion.leave == Duration.zero) {
       return const SizedBox.shrink();
     }
-    final shown = look.carried.wrap(face);
+    final shown = look.carried.wrap(notice);
     if (!v.exiting && motion.raise == Duration.zero) return shown;
     return AnimatedBuilder(
       animation: v.animation,
@@ -2813,7 +2809,10 @@ class _RetroDesktopToasterState extends State<RetroDesktopToaster> {
         RetroDesktopSpacing.s16 +
             math.max(media.viewInsets.bottom - media.padding.bottom, 0.0),
       ),
-      constraints: const BoxConstraints(maxWidth: 520),
+      constraints: BoxConstraints(
+        minWidth: RetroDesktopTheme.of(context).desk ? 0 : 520,
+        maxWidth: 520,
+      ),
       toastBuilder: _notice,
       child: widget.child,
     );

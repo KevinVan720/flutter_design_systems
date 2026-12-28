@@ -62,12 +62,25 @@ npx --prefix site/tool playwright-core install chromium
 node site/tool/stint_pictures.mjs --looks liquid_glass
 ```
 
+The Presets pages show every style of every look (`styles` in `looks.json`) on one screen, from a picture of each in
+light and dark mode: `assets/presets/<look>-<style>-<day or night>.webp`. A new style, or a look or Stint that changed,
+needs its pictures taken from the served build, then one more build:
+
+```sh
+node site/tool/preset_pictures.mjs --looks minimal
+```
+
+It says which pictures hardly differ from their look's default. A preset's page gets its sentence from the
+`description` in its recipe, or from `styleLines` in `looks.json`; its code from the recipe, cut to that preset alone
+(`tool/whole_preset.dart`); and what it changes from its theme, by the list in `examples/tool/site_presets.dart`.
+
 ## Links
 
 Look, component and Stint links retain the selected look, preset, palette and brightness. A documentation link such as `/docs/dialog/?look=ledger` opens the component in that look. A standalone link such as
 `/docs/examples/#/ledger/dialog/draft-details?theme=night&dir=rtl&scale=2&width=390` also carries its preview settings.
 
-Open `/docs/looks/minimal/` to browse one design system. Open `/docs/stint/?look=minimal` for the framed team planner or
+Open `/docs/looks/minimal/` to browse one design system, `/docs/presets/?q=minimal` for its styles and
+`/docs/presets/minimal/bento/` for one of them. Open `/docs/stint/?look=minimal` for the framed team planner or
 `/docs/examples/?stint=minimal&page=tasks` for its full-window Tasks screen (Liquid Glass's is in
 `/docs/examples-wasm/`). Resizing the frame keeps the running workspace. [Stint apps and launch parameters](study/README.md)
 

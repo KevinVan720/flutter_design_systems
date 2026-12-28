@@ -232,7 +232,7 @@ void main() {
               final thin = _inner(line).where((n) => n < hair);
               expect(thin, isEmpty, reason: '$what: ${_runs(line)}');
             }
-          }, tags: const ['goldens']);
+          });
 
           testWidgets('scroll thumb $where', (tester) async {
             final s = await _shoot(
@@ -252,7 +252,7 @@ void main() {
               isEmpty,
               reason: _runs(line),
             );
-          }, tags: const ['goldens']);
+          });
 
           testWidgets('gauge $where', (tester) async {
             final s = await _shoot(
@@ -271,7 +271,7 @@ void main() {
               isEmpty,
               reason: _runs(line),
             );
-          }, tags: const ['goldens']);
+          });
         }
       }
     }
@@ -314,7 +314,7 @@ void main() {
             fromInk(off.across(60, -2, 20)),
             fromInk(whole.across(60, -2, 20)),
           );
-        }, tags: const ['goldens']);
+        });
       }
     }
   }
@@ -369,7 +369,6 @@ void main() {
       expect(ink(moved.down(40, -2, 40)), ink(whole.down(40, -2, 40)));
       expect(ink(moved.across(60, -2, 20)), ink(whole.across(60, -2, 20)));
     },
-    tags: const ['goldens'],
   );
 
   // A law nothing else reaches: a stripe at the foot of the rect, cut by the rect, is a thinner line than its neighbours.
@@ -384,6 +383,6 @@ void main() {
       );
       final lines = _inner(s.down(20, -1, 13));
       expect(lines.toSet().length, 1, reason: '$lines');
-    }, tags: const ['goldens']);
+    });
   }
 }

@@ -1486,8 +1486,6 @@ class _Toast extends StatelessWidget {
 
   final RawToastDetails details;
 
-  static const double _size = 15;
-
   @override
   Widget build(BuildContext context) {
     final theme = GlossTheme.of(context);
@@ -1516,82 +1514,76 @@ class _Toast extends StatelessWidget {
           offset: Offset(0, (1 - details.animation.value) * 16),
           child: child,
         ),
-        // The toaster gives every toast its whole width.
-        child: Center(
-          heightFactor: 1,
-          child: Semantics(
-            liveRegion: true,
-            container: true,
-            child: GlossGlazePointerSurface(
-              enabled: true,
-              decoration: face,
-              child: GlossGroundScope(
-                ground: GlossGround.glaze,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 52),
-                  child: Padding(
-                    padding:
-                        layered.padding(Directionality.of(context)) ??
-                        const EdgeInsetsDirectional.only(
-                          start: GlossSpacing.large - 4,
-                          end: GlossSpacing.small - 2,
-                        ),
-                    // As wide as its words, up to the most it may be.
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: GlossSpacing.medium,
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (t.title != null)
-                                  glossContent(
-                                    t.titleWidget ?? Text(t.title!),
-                                    style: theme.textTheme.label,
-                                  ),
-                                Text(
-                                  t.message,
-                                  style: theme.textTheme.body.copyWith(
-                                    fontSize: _size,
-                                    height: 20 / _size,
-                                  ),
+        child: Semantics(
+          liveRegion: true,
+          container: true,
+          child: GlossGlazePointerSurface(
+            enabled: true,
+            decoration: face,
+            child: GlossGroundScope(
+              ground: GlossGround.glaze,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 52),
+                child: Padding(
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      const EdgeInsetsDirectional.only(
+                        start: GlossSpacing.large - 4,
+                        end: GlossSpacing.small - 2,
+                      ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: GlossSpacing.medium,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (t.title != null)
+                                glossContent(
+                                  t.titleWidget ?? Text(t.title!),
+                                  style: theme.textTheme.label,
                                 ),
-                              ],
-                            ),
+                              Text(
+                                t.message,
+                                style: theme.textTheme.body.copyWith(
+                                  fontSize: 15,
+                                  height: 20 / 15,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        if (t.actionLabel != null &&
-                            details.runAction != null) ...[
-                          const SizedBox(width: GlossSpacing.small),
-                          GlossButton.text(
-                            onPressed: details.runAction,
-                            // Jade on the pearl, as light as it must be in
-                            // dark mode to read there.
-                            style: GlossStyle(
-                              foregroundColor: WidgetStatePropertyAll(
-                                _readableOn(face, c.jadeText),
-                              ),
-                              // The size of the words it answers.
-                              textStyle: const WidgetStatePropertyAll(
-                                TextStyle(fontSize: _size, height: 20 / _size),
-                              ),
+                      ),
+                      if (t.actionLabel != null &&
+                          details.runAction != null) ...[
+                        const SizedBox(width: GlossSpacing.regular),
+                        GlossButton.text(
+                          onPressed: details.runAction,
+                          // Jade on the pearl, as light as it must be in
+                          // dark mode to read there.
+                          style: GlossStyle(
+                            foregroundColor: WidgetStatePropertyAll(
+                              _readableOn(face, c.jadeText),
                             ),
-                            child: t.actionWidget ?? Text(t.actionLabel!),
+                            // The size of the words it answers.
+                            textStyle: const WidgetStatePropertyAll(
+                              TextStyle(fontSize: 15, height: 20 / 15),
+                            ),
                           ),
-                          const SizedBox(width: GlossSpacing.tight),
-                        ],
-                        GlossIconButton.plain(
-                          onPressed: details.dismiss,
-                          tooltip: words.closeButtonLabel,
-                          icon: const GlossRoleIcon(LucideIcons.x, size: 18),
+                          child: t.actionWidget ?? Text(t.actionLabel!),
                         ),
+                        const SizedBox(width: GlossSpacing.tight),
                       ],
-                    ),
+                      GlossIconButton.plain(
+                        onPressed: details.dismiss,
+                        tooltip: words.closeButtonLabel,
+                        icon: const GlossRoleIcon(LucideIcons.x, size: 18),
+                      ),
+                    ],
                   ),
                 ),
               ),

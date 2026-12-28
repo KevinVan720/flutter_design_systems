@@ -345,6 +345,36 @@ void main() {
       expect(find.byType(RawImage), findsNWidgets(5));
     });
 
+    testWidgets('pulled as a route comes over it, that route stays', (
+      tester,
+    ) async {
+      await tester.pumpWidget(page());
+      await open(tester, 1);
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(RawGestureDetector).last),
+      );
+      await gesture.moveBy(const Offset(0, 20));
+      await gesture.moveBy(const Offset(0, 200));
+      await tester.pump();
+      final navigator = route.navigator!;
+      unawaited(
+        navigator.push(
+          PageRouteBuilder<void>(
+            opaque: false,
+            pageBuilder: (context, _, _) => const Text('alert'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(find.text('alert'), findsOne);
+      navigator.pop();
+      await tester.pumpAndSettle();
+      expect(route.isCurrent, isTrue);
+      expect(picture(tester), whole);
+    });
+
     testWidgets('zooms with two, and with two taps', (tester) async {
       await tester.pumpWidget(page());
       await open(tester, 1);

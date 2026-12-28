@@ -65,7 +65,6 @@ void main() {
             expect(on, greaterThan(8), reason: 'latched');
             expect(off, 0, reason: 'unlatched');
           },
-          tags: ['goldens'],
         );
 
         testWidgets('$name a latch with no icon still carries an LED', (
@@ -87,7 +86,7 @@ void main() {
             ),
           );
           expect(on, greaterThan(8));
-        }, tags: ['goldens']);
+        });
 
         testWidgets('$name a switch, a push, a selected box, likewise', (
           tester,
@@ -163,7 +162,7 @@ void main() {
             ),
             0,
           );
-        }, tags: ['goldens']);
+        });
 
         testWidgets('$name high contrast gives a field a printed edge at 3:1', (
           tester,
@@ -196,7 +195,7 @@ void main() {
             if (ratio > best) best = ratio;
           }
           expect(best, greaterThanOrEqualTo(2.9));
-        }, tags: ['goldens']);
+        });
       }
     }
   });

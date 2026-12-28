@@ -250,11 +250,39 @@ class _RenderActionBar extends RenderBox
       _layout(constraints, dry: true);
 
   @override
-  void performLayout() {
-    size = _layout(constraints, dry: false);
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    double? highest;
+    _layout(
+      constraints,
+      dry: true,
+      place: (child, given, offset) {
+        final at = child.getDryBaseline(given, baseline);
+        if (at == null) return;
+        highest = math.min(highest ?? double.infinity, at + offset.dy);
+      },
+    );
+    return highest;
   }
 
-  Size _layout(BoxConstraints constraints, {required bool dry}) {
+  @override
+  void performLayout() {
+    size = _layout(
+      constraints,
+      dry: false,
+      place: (child, _, offset) =>
+          (child.parentData! as _ActionBarParentData).offset = offset,
+    );
+  }
+
+  // [place] hears the constraints and the place of each action.
+  Size _layout(
+    BoxConstraints constraints, {
+    required bool dry,
+    void Function(RenderBox child, BoxConstraints given, Offset offset)? place,
+  }) {
     final children = _children;
     if (children.isEmpty) return constraints.smallest;
     final room = constraints.maxWidth;
@@ -270,20 +298,13 @@ class _RenderActionBar extends RenderBox
       final share = _expanded
           ? (width - _gaps(children.length, _spacing)) / children.length
           : null;
-      final sizes = [
-        for (final c in children)
-          lay(
-            c,
-            share != null
-                ? BoxConstraints.tightFor(width: share)
-                : BoxConstraints(
-                    maxWidth: c.getMaxIntrinsicWidth(double.infinity),
-                  ),
-          ),
-      ];
+      BoxConstraints given(RenderBox c) => share != null
+          ? BoxConstraints.tightFor(width: share)
+          : BoxConstraints(maxWidth: c.getMaxIntrinsicWidth(double.infinity));
+      final sizes = [for (final c in children) lay(c, given(c))];
       final height = sizes.fold(0.0, (h, s) => math.max(h, s.height));
       size = constraints.constrain(Size(width, height));
-      if (!dry) {
+      if (place != null) {
         final used =
             sizes.fold(0.0, (w, s) => w + s.width) +
             _gaps(children.length, _spacing);
@@ -311,9 +332,13 @@ class _RenderActionBar extends RenderBox
         var along = lead;
         for (final (i, c) in children.indexed) {
           final s = sizes[i];
-          (c.parentData! as _ActionBarParentData).offset = Offset(
-            rtl ? size.width - along - s.width : along,
-            (size.height - s.height) / 2,
+          place(
+            c,
+            given(c),
+            Offset(
+              rtl ? size.width - along - s.width : along,
+              (size.height - s.height) / 2,
+            ),
           );
           along += s.width + between;
         }
@@ -325,9 +350,7 @@ class _RenderActionBar extends RenderBox
       var y = 0.0;
       for (final c in children.reversed) {
         final s = lay(c, tight);
-        if (!dry) {
-          (c.parentData! as _ActionBarParentData).offset = Offset(0, y);
-        }
+        place?.call(c, tight, Offset(0, y));
         y += s.height + _overflowSpacing;
       }
       size = constraints.constrain(Size(width, y - _overflowSpacing));

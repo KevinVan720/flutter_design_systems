@@ -1,47 +1,44 @@
-// An empty tag input's hint has the whole window to stand in; with tags in it
-// the entry keeps to what is left of the line.
-import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:appliance_ui/appliance_ui.dart';
 
-const _hint = 'An agent, a teammate or several';
-
-Widget _input(List<String> values) => ApplianceApp(
-  home: ApplianceScreen(
-    body: Center(
-      child: SizedBox(
-        width: 600,
-        child: ApplianceTagInput<String>(
-          values: values,
-          displayStringForOption: (value) => value,
-          hintText: _hint,
-          onChanged: (_) {},
+// The hint of an empty tag field has the field's whole width; it was cut to the
+// least width of the line that is typed after the tags.
+void main() {
+  testWidgets('an empty tag field shows its whole hint', (tester) async {
+    const hint = 'Agents, a teammate';
+    var values = <String>[];
+    await tester.pumpWidget(
+      ApplianceApp(
+        home: Center(
+          child: SizedBox(
+            width: 640,
+            child: StatefulBuilder(
+              builder: (context, set) => ApplianceTagInput<String>(
+                values: values,
+                options: const ['Quill', 'Tally'],
+                hintText: hint,
+                onChanged: (next) => set(() => values = next),
+              ),
+            ),
+          ),
         ),
       ),
-    ),
-  ),
-);
-
-void main() {
-  testWidgets('the hint of an empty tag input is whole', (tester) async {
-    await tester.pumpWidget(_input(const []));
-    final said = tester.renderObject<RenderParagraph>(
-      find.descendant(
-        of: find.text(_hint),
-        matching: find.byType(RichText),
-        matchRoot: true,
-      ),
     );
+    final words = tester.renderObject<RenderBox>(find.text(hint));
     expect(
-      said.size.width,
-      greaterThanOrEqualTo(said.getMaxIntrinsicWidth(double.infinity)),
+      words.size.width,
+      greaterThanOrEqualTo(words.getMaxIntrinsicWidth(double.infinity)),
     );
-  });
 
-  testWidgets('beside tags the entry keeps to the line', (tester) async {
-    await tester.pumpWidget(_input(const ['Quill', 'Tally']));
-    expect(tester.takeException(), isNull);
-    final entry = tester.getRect(find.byType(EditableText));
-    expect(entry.left, greaterThan(tester.getRect(find.text('Tally')).right));
+    // The line stays the one that is typed in as the first tag comes.
+    await tester.tap(find.byType(EditableText));
+    await tester.enterText(find.byType(EditableText), 'Quill');
+    await tester.pumpAndSettle();
+    final line = tester.state(find.byType(EditableText));
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(values, ['Quill']);
+    expect(tester.state(find.byType(EditableText)), same(line));
+    expect(find.text(hint), findsNothing);
   });
 }

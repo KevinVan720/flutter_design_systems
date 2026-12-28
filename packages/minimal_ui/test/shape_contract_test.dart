@@ -1520,7 +1520,7 @@ void main() {
               reason: 'the part itself looks wrong, not just its message',
             );
           }
-        }, tags: 'goldens');
+        });
       }
     }
   });

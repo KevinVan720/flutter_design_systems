@@ -148,12 +148,15 @@ typedef RawChatMessageBuilder = Widget Function(
 ///
 /// One node: the sender ([sender], or "You" for an outgoing message), the
 /// message ([text]), the time and the status in words ("You, See you at
-/// six, 9:41 AM, Read"); [semanticLabel] says it in other words. Nothing else
-/// the builder paints is read, but for a failed message's retry button: the
-/// [RawButton] whose `onPressed` is [RawChatMessageDetails.retry], or a button
-/// named [RawWidgetsLocalizations.retryButtonLabel], keeps its own node inside
-/// the message's, so a screen reader finds and presses it on every platform,
-/// the web too, and it says when it has the focus.
+/// six, 9:41 AM, Read"); [semanticLabel] says it in other words. The words the
+/// builder paints are not read a second time. What a person can press in the
+/// message keeps its own node inside the message's (a link, a picture that
+/// opens, a reaction), so a screen reader finds and presses it on every
+/// platform, the web too, and it says when it has the focus.
+///
+/// A failed message's retry button is one of them: the [RawButton] whose
+/// `onPressed` is [RawChatMessageDetails.retry], or a button named
+/// [RawWidgetsLocalizations.retryButtonLabel].
 ///
 /// A failed message with [onRetry] whose builder draws no such button offers
 /// "Try again" ([RawWidgetsLocalizations.retryButtonLabel]) itself: as an

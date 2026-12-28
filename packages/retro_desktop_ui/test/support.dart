@@ -10,10 +10,9 @@ import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'palettes.dart';
 import 'support/plain_page.dart';
 
-/// The tag of a matrix's other cases (dart_test.yaml), beside `goldens`. Every day the tests run
-/// `flutter test --exclude-tags goldens,sweep`: each matrix keeps its representative cases there (each size, each mode,
-/// each direction and each platform family at least once), so a fault of every kind is still caught on every run. The
-/// whole matrix runs at READY and release (`--exclude-tags goldens` on Linux, every tag on macOS).
+/// The tag of a matrix's other cases (dart_test.yaml). Every day the tests run `flutter test --exclude-tags sweep`:
+/// each matrix keeps its representative cases there (each size, each mode, each direction and each platform family at
+/// least once), so a fault of every kind is still caught on every run. The whole matrix runs at READY and release.
 const sweep = 'sweep';
 
 /// A matrix case's tags: none when it is one of the [everyday] representatives, else [sweep].

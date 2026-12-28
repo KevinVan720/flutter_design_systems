@@ -137,7 +137,6 @@ void main() {
           image.dispose();
           expect(tester.takeException(), isNull);
         },
-        tags: ['goldens'],
       );
     }
   }

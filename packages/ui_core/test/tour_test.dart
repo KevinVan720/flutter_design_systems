@@ -491,4 +491,305 @@ void main() {
     final card = tester.getRect(find.byType(Column).last);
     expect(card.right, lessThanOrEqualTo(800 - 8));
   });
+
+  group('from step to step,', () {
+    final top = GlobalKey(), bottom = GlobalKey();
+    late ScrollController scroll;
+    Rect? hole;
+    setUp(() => scroll = ScrollController());
+    tearDown(() => scroll.dispose());
+
+    Widget tour(int step, {bool reduceMotion = false}) => harness(
+      RawTour(
+        steps: [
+          RawTourStep(target: top),
+          RawTourStep(target: bottom),
+          const RawTourStep(),
+        ],
+        step: step,
+        onStepChanged: (_) {},
+        barrierBuilder: (context, now, radius) {
+          hole = now;
+          return const SizedBox.expand();
+        },
+        cardBuilder: (context, details) =>
+            const SizedBox(width: 200, height: 100, child: Text('card')),
+        child: SingleChildScrollView(
+          controller: scroll,
+          child: Column(
+            children: [
+              const SizedBox(height: 120),
+              SizedBox(key: top, width: 100, height: 40),
+              const SizedBox(height: 360),
+              SizedBox(key: bottom, width: 100, height: 40),
+              const SizedBox(height: 900),
+            ],
+          ),
+        ),
+      ),
+      reduceMotion: reduceMotion,
+    );
+
+    Offset card(WidgetTester tester) => tester.getCenter(find.text('card'));
+
+    // The longest way of the card within a frame, and all of it.
+    Future<(double, double)> way(WidgetTester tester, Widget to) async {
+      final start = card(tester);
+      var longest = 0.0, last = start;
+      await tester.pumpWidget(to);
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        final now = card(tester);
+        longest = longest < (now - last).distance
+            ? (now - last).distance
+            : longest;
+        last = now;
+      }
+      return (longest, (last - start).distance);
+    }
+
+    testWidgets('the spotlight stays round a target that scrolls', (
+      tester,
+    ) async {
+      await tester.pumpWidget(tour(0));
+      await tester.pumpAndSettle();
+      for (final to in [30.0, 60.0, 100.0]) {
+        scroll.jumpTo(to);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(hole!.center, tester.getCenter(find.byKey(top)));
+      }
+    });
+
+    testWidgets('the card goes over to another side, and to the middle where '
+        'a step has no target', (tester) async {
+      await tester.pumpWidget(tour(0));
+      await tester.pumpAndSettle();
+      for (final step in [1, 2, 0]) {
+        final (longest, whole) = await way(tester, tour(step));
+        expect(whole, greaterThan(60), reason: 'step $step');
+        expect(longest, lessThan(whole / 5), reason: 'step $step');
+      }
+    });
+
+    testWidgets('a step that comes on the way sets out from there', (
+      tester,
+    ) async {
+      await tester.pumpWidget(tour(0));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(tour(1));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      final (longest, _) = await way(tester, tour(0));
+      expect(longest, lessThan(80));
+    });
+
+    testWidgets('with Reduce Motion they are there at once', (tester) async {
+      await tester.pumpWidget(tour(0, reduceMotion: true));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(tour(1, reduceMotion: true));
+      await tester.pump();
+      await tester.pump();
+      final at = card(tester);
+      expect(hole!.center, tester.getCenter(find.byKey(bottom)));
+      await tester.pumpAndSettle();
+      expect(card(tester), at);
+    });
+  });
+
+  group('it fades:', () {
+    double opacity(WidgetTester tester) => tester
+        .widget<FadeTransition>(
+          find
+              .ancestor(
+                of: find.byType(RawTourBarrier),
+                matching: find.byType(FadeTransition),
+              )
+              .first,
+        )
+        .opacity
+        .value;
+
+    testWidgets('ended, it goes out as it stood, and the screen is free at '
+        'once', (tester) async {
+      await tester.pumpWidget(harness(const _Host()));
+      _host(tester).start.requestFocus();
+      await tester.pump();
+      await _startAt(tester, 0);
+      expect(opacity(tester), 1);
+      final hole = tester
+          .widget<RawTourBarrier>(find.byType(RawTourBarrier))
+          .hole;
+      final card = tester.getRect(find.text('Step 1 of 3'));
+      _host(tester).setStep(null);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(opacity(tester), inExclusiveRange(0, 1));
+      expect(tester.getRect(find.text('Step 1 of 3')), card);
+      expect(
+        tester.widget<RawTourBarrier>(find.byType(RawTourBarrier)).hole,
+        hole,
+      );
+      expect(_host(tester).start.hasFocus, isTrue);
+      expect(find.semantics.byLabel('Save'), findsOne);
+      expect(find.semantics.byLabel(RegExp('Step 1')), findsNothing);
+      await tester.tap(find.byKey(_search));
+      expect(_host(tester).pressed, 1);
+      await tester.pumpAndSettle();
+      expect(find.text('Step 1 of 3'), findsNothing);
+    });
+
+    testWidgets('begun again on its way out, it comes back, and the focus goes '
+        'back in the end', (tester) async {
+      await tester.pumpWidget(harness(const _Host()));
+      _host(tester).start.requestFocus();
+      await tester.pump();
+      await _startAt(tester, 0);
+      _host(tester).setStep(null);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      await _startAt(tester, 1);
+      expect(opacity(tester), 1);
+      expect(find.text('Step 2 of 3'), findsOneWidget);
+      expect(_focusedLabel(), isNotNull);
+      await _startAt(tester, 0);
+      _host(tester).setStep(null);
+      await tester.pumpAndSettle();
+      expect(find.byType(RawTourBarrier), findsNothing);
+      expect(_host(tester).start.hasFocus, isTrue);
+    });
+
+    testWidgets('with motion off, and in a tab that gets hidden, it goes at '
+        'once', (tester) async {
+      Widget page({bool shown = true, bool off = false}) => harness(
+        RawMotionScope(
+          mode: off ? RawMotionMode.off : RawMotionMode.full,
+          child: Visibility(
+            visible: shown,
+            maintainState: true,
+            child: const _Host(),
+          ),
+        ),
+      );
+      await tester.pumpWidget(page(off: true));
+      _host(tester).setStep(0);
+      await tester.pump();
+      await tester.pump();
+      expect(opacity(tester), 1);
+      _host(tester).setStep(null);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(RawTourBarrier), findsNothing);
+
+      await tester.pumpWidget(page());
+      await _startAt(tester, 0);
+      _host(tester).setStep(null);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.byType(RawTourBarrier), findsOneWidget);
+      await tester.pumpWidget(page(shown: false));
+      await tester.pump();
+      expect(find.byType(RawTourBarrier), findsNothing);
+    });
+  });
+
+  testWidgets('on a motion of its own, the barrier fades and the card is the '
+      'builder\'s to move', (tester) async {
+    late Animation<double> animation;
+    Widget tour(int? step, RawMotion? motion) => harness(
+      RawTour(
+        steps: const [RawTourStep(), RawTourStep()],
+        step: step,
+        onStepChanged: (_) {},
+        motion: motion,
+        cardBuilder: (context, details) {
+          animation = details.animation;
+          return Text('card ${details.step}');
+        },
+        child: const SizedBox.expand(),
+      ),
+    );
+    final fades = find.ancestor(
+      of: find.textContaining('card'),
+      matching: find.byType(FadeTransition),
+    );
+    const slow = RawMotion.timed(duration: Duration(milliseconds: 400));
+    await tester.pumpWidget(tour(0, slow));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(animation.value, inExclusiveRange(0, 1));
+    expect(animation.status, AnimationStatus.forward);
+    expect(fades, findsNothing);
+    final barrier = tester.widget<FadeTransition>(
+      find.ancestor(
+        of: find.byType(RawTourBarrier),
+        matching: find.byType(FadeTransition),
+      ),
+    );
+    expect(barrier.opacity, same(animation));
+    await tester.pumpAndSettle();
+    expect(animation.value, 1);
+    // From step to step it is there.
+    await tester.pumpWidget(tour(1, slow));
+    await tester.pump();
+    expect(animation.value, 1);
+    expect(animation.status, AnimationStatus.completed);
+    await tester.pumpWidget(tour(null, slow));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(animation.status, AnimationStatus.reverse);
+    expect(find.text('card 1'), findsOne);
+    await tester.pumpAndSettle();
+    expect(find.text('card 1'), findsNothing);
+
+    // None: there at once, and gone.
+    await tester.pumpWidget(tour(0, RawMotion.none));
+    await tester.pump();
+    expect(animation.value, 1);
+    await tester.pumpWidget(tour(null, RawMotion.none));
+    await tester.pump();
+    expect(find.text('card 0'), findsNothing);
+
+    // Without a motion the card fades with the barrier.
+    await tester.pumpWidget(tour(0, null));
+    await tester.pump();
+    expect(fades, findsOne);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('under reduced motion it is a short fade, whatever its motion', (
+    tester,
+  ) async {
+    late Animation<double> animation;
+    Widget tour(int? step) => harness(
+      RawMotionScope(
+        mode: RawMotionMode.reduced,
+        child: RawTour(
+          steps: const [RawTourStep()],
+          step: step,
+          onStepChanged: (_) {},
+          motion: const RawMotion.spring(dampingRatio: 0.7, stiffness: 300),
+          cardBuilder: (context, details) {
+            animation = details.animation;
+            return const Text('card');
+          },
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+    await tester.pumpWidget(tour(0));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(animation.value, inExclusiveRange(0, 1));
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(animation.value, 1);
+    expect(tester.hasRunningAnimations, isFalse);
+    await tester.pumpWidget(tour(null));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 160));
+    await tester.pump();
+    expect(find.text('card'), findsNothing);
+  });
 }

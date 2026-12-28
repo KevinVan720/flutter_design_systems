@@ -597,8 +597,7 @@ class _ApplianceTagInputState<T extends Object>
                       children: [
                         ...tags,
                         ConstrainedBox(
-                          // Alone in its window, the entry has all of it: its
-                          // hint says what to write there.
+                          // The hint of an empty field has the whole line.
                           constraints: tags.isEmpty
                               ? const BoxConstraints(minWidth: double.infinity)
                               : const BoxConstraints(

@@ -66,41 +66,48 @@ void main() {
 
   for (final p in streamlinePresets) {
     for (final b in Brightness.values) {
-      testWidgets('${p.name} draws in ${b.name} mode', (tester) async {
-        await tester.pumpWidget(
-          StreamlineApp(
-            brightness: b,
-            theme: p.theme(Brightness.light),
-            darkTheme: p.theme(Brightness.dark),
-            home: Center(
-              child: SizedBox(
-                width: 320,
-                child: StreamlineCard(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      StreamlineButton.primary(
-                        onPressed: () {},
-                        child: const Text('Save'),
-                      ),
-                      StreamlineButton(
-                        onPressed: () {},
-                        child: const Text('Cancel'),
-                      ),
-                      StreamlineCheckbox(value: true, onChanged: (_) {}),
-                      StreamlineSwitch(value: true, onChanged: (_) {}),
-                    ],
+      for (final width in const [402.0, 1440.0]) {
+        testWidgets('${p.name} at ${width.toInt()} by ${b.name} builds', (
+          tester,
+        ) async {
+          tester.view.physicalSize = Size(width, 900);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(
+            StreamlineApp(
+              brightness: b,
+              theme: p.theme(Brightness.light),
+              darkTheme: p.theme(Brightness.dark),
+              home: Center(
+                child: SizedBox(
+                  width: 320,
+                  child: StreamlineCard(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        StreamlineButton.primary(
+                          onPressed: () {},
+                          child: const Text('Save'),
+                        ),
+                        StreamlineButton(
+                          onPressed: () {},
+                          child: const Text('Cancel'),
+                        ),
+                        StreamlineCheckbox(value: true, onChanged: (_) {}),
+                        StreamlineSwitch(value: true, onChanged: (_) {}),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
-        await tester.pump(const Duration(seconds: 1));
-        expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump(const Duration(seconds: 1));
-      });
+          );
+          await tester.pump(const Duration(seconds: 1));
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump(const Duration(seconds: 1));
+        });
+      }
     }
   }
 }

@@ -776,102 +776,97 @@ class _Toast extends StatelessWidget {
     );
     return FadeTransition(
       opacity: opacity,
-      // The toaster gives every toast its whole width; it is as wide as its words.
-      child: Center(
-        heightFactor: 1,
-        child: Semantics(
-          liveRegion: true,
-          container: true,
-          child: _Lid(
-            look: layered,
-            child: Padding(
-              padding:
-                  layered.padding(Directionality.of(context)) ??
-                  const EdgeInsets.all(ApplianceMetrics.windowInset),
-              child: ApplianceSurface(
-                decoration: applianceWindowDecoration(
-                  theme,
-                  ApplianceSurfaceDecoration.well(
-                    c,
-                    fill: glass,
-                    radius: glassRadius,
-                  ).copyWith(
-                    focus: details.focused ? c.focus : _none(c.focus),
-                    borderRadius: outer == null
-                        ? null
-                        : applianceNestedCorners(
-                            outer,
-                            inset: ApplianceMetrics.windowInset,
-                          ),
-                  ),
+      child: Semantics(
+        liveRegion: true,
+        container: true,
+        child: _Lid(
+          look: layered,
+          child: Padding(
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.all(ApplianceMetrics.windowInset),
+            child: ApplianceSurface(
+              decoration: applianceWindowDecoration(
+                theme,
+                ApplianceSurfaceDecoration.well(
+                  c,
+                  fill: glass,
+                  radius: glassRadius,
+                ).copyWith(
+                  focus: details.focused ? c.focus : _none(c.focus),
+                  borderRadius: outer == null
+                      ? null
+                      : applianceNestedCorners(
+                          outer,
+                          inset: ApplianceMetrics.windowInset,
+                        ),
                 ),
-                child: applianceWindowFigures(
-                  theme,
-                  Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      ApplianceSpacing.medium,
-                      keyInset,
-                      keyInset,
-                      keyInset,
-                    ),
-                    child: IntrinsicHeight(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Center(child: ApplianceLamp(lit: true, color: glow)),
-                          const SizedBox(width: ApplianceSpacing.medium),
-                          Flexible(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (t.title != null)
-                                  Text(
-                                    t.title!,
-                                    style: theme.textTheme.label.copyWith(
-                                      color: legend,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
+              ),
+              child: applianceWindowFigures(
+                theme,
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    ApplianceSpacing.medium,
+                    keyInset,
+                    keyInset,
+                    keyInset,
+                  ),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(child: ApplianceLamp(lit: true, color: glow)),
+                        const SizedBox(width: ApplianceSpacing.medium),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (t.title != null)
                                 Text(
-                                  t.message,
-                                  style: layered.text(
-                                    theme.textTheme.body.copyWith(
-                                      color: legend,
-                                    ),
+                                  t.title!,
+                                  style: theme.textTheme.label.copyWith(
+                                    color: legend,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                          if (t.actionLabel != null &&
-                              details.runAction != null)
-                            key(
-                              label: t.actionLabel!,
-                              onPressed: details.runAction!,
-                              // As large as the words it answers.
-                              child: (ink) => Text(
-                                t.actionLabel!,
-                                style: theme.textTheme.label.copyWith(
-                                  color: action,
-                                  fontWeight: FontWeight.w600,
+                              Text(
+                                t.message,
+                                style: layered.text(
+                                  theme.textTheme.body.copyWith(color: legend),
                                 ),
                               ),
-                            ),
+                            ],
+                          ),
+                        ),
+                        if (t.actionLabel != null &&
+                            details.runAction != null) ...[
+                          const SizedBox(width: ApplianceSpacing.small),
                           key(
-                            label: words.closeButtonLabel,
-                            onPressed: details.dismiss,
-                            child: (ink) => applianceGlyph(
-                              context,
-                              RawGlyph.close,
-                              size: 18,
-                              color: ink,
+                            label: t.actionLabel!,
+                            onPressed: details.runAction!,
+                            // As large as the words it answers.
+                            child: (ink) => Text(
+                              t.actionLabel!,
+                              style: theme.textTheme.label.copyWith(
+                                color: action,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ],
-                      ),
+                        key(
+                          label: words.closeButtonLabel,
+                          onPressed: details.dismiss,
+                          child: (ink) => applianceGlyph(
+                            context,
+                            RawGlyph.close,
+                            size: 18,
+                            color: ink,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

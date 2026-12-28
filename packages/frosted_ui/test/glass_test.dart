@@ -366,7 +366,7 @@ void main() {
         lessThanOrEqualTo(.04),
         reason: 'over the button $over, clear of it $clear',
       );
-    }, tags: const ['goldens']);
+    });
   }
 
   testWidgets('with transparency off every glass is its opaque colour', (
@@ -404,5 +404,5 @@ void main() {
         }
       }
     }
-  }, tags: const ['goldens']);
+  });
 }

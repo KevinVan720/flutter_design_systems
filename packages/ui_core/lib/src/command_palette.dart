@@ -15,6 +15,7 @@ import 'barrier.dart';
 import 'combobox.dart';
 import 'form_field.dart';
 import 'internal/announce.dart';
+import 'internal/heading_level.dart';
 import 'internal/option_list.dart';
 import 'internal/painted_barrier.dart';
 import 'localizations.dart';
@@ -307,6 +308,23 @@ class _RunIntent extends Intent {
   const _RunIntent();
 }
 
+// A key of the palette's field: the input method's while that composes a word.
+class _FieldAction<T extends Intent> extends Action<T> {
+  _FieldAction(this._palette, this._run);
+
+  final _RawCommandPaletteState _palette;
+  final void Function(T intent) _run;
+
+  @override
+  bool isEnabled(T intent) => !_palette._composes;
+
+  @override
+  Object? invoke(T intent) {
+    _run(intent);
+    return null;
+  }
+}
+
 class _RawCommandPaletteState extends State<RawCommandPalette> {
   TextEditingController? _ownText;
   FocusNode? _ownFocus;
@@ -344,8 +362,33 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
       (oldWidget.controller ?? _ownText)?.removeListener(_changed);
       _text.addListener(_changed);
     }
+    final lit = _highlight < _shown.length ? _shown[_highlight] : null;
     _shown = _filter(_query);
+    _keepHighlight(lit);
   }
+
+  // The app gave other commands: the highlight stays on the command it was on,
+  // or near where that was.
+  void _keepHighlight(RawCommand? lit) {
+    if (lit != null) {
+      final at = _shown.indexWhere(
+        (c) => c.enabled && c.label == lit.label && c.group == lit.group,
+      );
+      if (at >= 0) {
+        _highlight = at;
+        return;
+      }
+    }
+    if (_shown.isEmpty) {
+      _highlight = 0;
+      return;
+    }
+    final near = _highlight.clamp(0, _shown.length - 1);
+    _highlight = _firstEnabled(near, near < _highlight ? -1 : 1) ?? near;
+  }
+
+  // An input method is still at a word: the arrows and Enter are its own.
+  bool get _composes => !_text.value.composing.isCollapsed;
 
   @override
   void dispose() {
@@ -449,17 +492,21 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
       shortcuts: const {
         SingleActivator(LogicalKeyboardKey.arrowDown): _MoveIntent(1),
         SingleActivator(LogicalKeyboardKey.arrowUp): _MoveIntent(-1),
-        SingleActivator(LogicalKeyboardKey.enter): _RunIntent(),
-        SingleActivator(LogicalKeyboardKey.numpadEnter): _RunIntent(),
+        // Not as it repeats: Enter may still be down from opening the palette.
+        SingleActivator(LogicalKeyboardKey.enter, includeRepeats: false):
+            _RunIntent(),
+        SingleActivator(LogicalKeyboardKey.numpadEnter, includeRepeats: false):
+            _RunIntent(),
       },
       // The keys alone: no semantics node of its own.
       includeSemantics: false,
       child: Actions(
         actions: {
-          _MoveIntent: CallbackAction<_MoveIntent>(
-            onInvoke: (intent) => _move(intent.by),
+          _MoveIntent: _FieldAction<_MoveIntent>(
+            this,
+            (intent) => _move(intent.by),
           ),
-          _RunIntent: CallbackAction<_RunIntent>(onInvoke: (_) => _run()),
+          _RunIntent: _FieldAction<_RunIntent>(this, (_) => _run()),
         },
         // A field's node, as a RawInputDecorator's: the words the look draws
         // beside its text field (a "Search" before it) name the text field
@@ -489,6 +536,7 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
         items.add(
           Semantics(
             header: true,
+            headingLevel: rawHeadingLevel,
             child: widget.groupBuilder?.call(context, heading) ?? Text(heading),
           ),
         );
@@ -645,9 +693,9 @@ class _PaletteRoute<T> extends RawDialogRoute<T> {
 /// ```
 ///
 /// {@category Overlays & routes}
-class RawCommandShortcut extends StatelessWidget {
+class RawCommandShortcut extends StatefulWidget {
   /// Runs [onOpen] when one of [activators] is pressed while focus is in
-  /// [child].
+  /// [child], or nothing on its page has it yet.
   const RawCommandShortcut({
     super.key,
     required this.onOpen,
@@ -668,26 +716,8 @@ class RawCommandShortcut extends StatelessWidget {
   /// default.
   final List<ShortcutActivator> activators;
 
-  // CallbackShortcuts' keys, on a Focus that adds no semantics node of its
-  // own: CallbackShortcuts' would merge the nodes of the app under it (a
-  // heading and the text under it) into one.
   @override
-  Widget build(BuildContext context) => Focus(
-    canRequestFocus: false,
-    skipTraversal: true,
-    includeSemantics: false,
-    onKeyEvent: (node, event) {
-      var handled = false;
-      for (final activator in activators) {
-        if (activator.accepts(event, HardwareKeyboard.instance)) {
-          onOpen();
-          handled = true;
-        }
-      }
-      return handled ? KeyEventResult.handled : KeyEventResult.ignored;
-    },
-    child: child,
-  );
+  State<RawCommandShortcut> createState() => _RawCommandShortcutState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -705,4 +735,70 @@ class RawCommandShortcut extends StatelessWidget {
         ),
       );
   }
+}
+
+class _RawCommandShortcutState extends State<RawCommandShortcut> {
+  final FocusNode _node = FocusNode(
+    debugLabel: 'RawCommandShortcut',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+  ModalRoute<Object?>? _route;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addLateKeyEventHandler(_unfocusedKey);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeLateKeyEventHandler(_unfocusedKey);
+    _node.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _key(FocusNode? _, KeyEvent event) {
+    for (final activator in widget.activators) {
+      if (!activator.accepts(event, HardwareKeyboard.instance)) continue;
+      // Held down, or with the palette open already: one palette is enough.
+      if (event is! KeyRepeatEvent && !_paletteIsOpen) widget.onOpen();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  // A key that nothing took, with nothing in the page focused: the focus
+  // rests on the page's scope, or further out, above this.
+  KeyEventResult _unfocusedKey(KeyEvent event) {
+    final focus = FocusManager.instance.primaryFocus;
+    if (focus == null ||
+        !(_route?.isCurrent ?? true) ||
+        !_node.ancestors.contains(focus)) {
+      return KeyEventResult.ignored;
+    }
+    return _key(null, event);
+  }
+
+  static bool get _paletteIsOpen {
+    final context = FocusManager.instance.primaryFocus?.context;
+    return context != null && ModalRoute.of(context) is _PaletteRoute<Object?>;
+  }
+
+  // The keys on a Focus that adds no semantics node of its own:
+  // CallbackShortcuts' would merge the nodes of the app under it (a heading
+  // and the text under it) into one.
+  @override
+  Widget build(BuildContext context) => Focus(
+    focusNode: _node,
+    includeSemantics: false,
+    onKeyEvent: _key,
+    child: widget.child,
+  );
 }

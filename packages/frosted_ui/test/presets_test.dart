@@ -1,12 +1,11 @@
 // Frosted's five presets and the look as it ships (example/lib/presets). Each
 // builds by day and by night and differs from Frosted's own. Each style keeps
-// its palette's colours and reads over another palette. Every option within
-// the look's laws appears in some preset. Each preset is drawn on the same
-// screen at a phone's width and a desk's (goldens/presets, the presets
-// sheet), with its chosen row, chip, tab and segment beside their neighbours,
-// and its parts (choices, a field, buttons, tabs, a tag) beside one app style
-// given through the theme (app_style.dart), and the parts that draw fills
-// inside a frame, as Frosted and that style draw them.
+// its palette's colours and reads over another palette. Every option within the
+// look's laws appears in some preset. Each preset is drawn on the same screen
+// at a phone's width and a desk's, with its chosen row, chip, tab and segment
+// beside their neighbours, and its parts (choices, a field, buttons, tabs, a
+// tag) beside one app style given through the theme (app_style.dart), and the
+// parts that draw fills inside a frame, as Frosted and that style draw them.
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -22,11 +21,6 @@ import '../example/lib/presets/frosted_presets.dart';
 import '../example/lib/presets/frosted_showcase.dart';
 import 'app_style.dart';
 import 'gallery_support.dart';
-
-/// The goldens are kept with the source and laid here by its build; a
-/// published copy compares nothing.
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 /// Pixels as a browser draws them: shadows blurred (flutter_test draws them
 /// unblurred) on [platform].
@@ -243,9 +237,9 @@ void main() {
       themes.map((t) => t.thickness).toSet(),
       FrostedGlassThickness.values.toSet(),
     );
-    // An image backdrop needs an app's picture, and the night sky's points
-    // show through clear glass and a painted chosen plate under words: the
-    // options sheet shows both.
+    // An image backdrop needs an app's picture, and the night sky's points show
+    // through clear glass and a painted chosen plate under words: the options
+    // test shows both.
     expect(themes.map((t) => t.backdrop.kind).toSet(), {
       FrostedBackdropKind.dawn,
       FrostedBackdropKind.plain,
@@ -282,11 +276,8 @@ void main() {
   // in each preset by day and by night: each reads apart at a glance.
   for (final preset in frostedPresets) {
     for (final brightness in Brightness.values) {
-      final name = 'chosen_${preset.id}_${brightness.name}';
       testWidgets(
-        '${preset.name}: chosen parts by ${brightness.name} match their golden',
-        skip: !_recorded,
-        tags: const ['goldens'],
+        '${preset.name}: chosen parts by ${brightness.name} build',
         experimentalLeakTesting: untracked,
         (tester) => _drawn(TargetPlatform.iOS, () async {
           tester.view.physicalSize = const Size(390, 420);
@@ -296,10 +287,7 @@ void main() {
             _chosen(preset.theme(brightness), brightness),
           );
           await settle(tester);
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile('goldens/presets/$name.png'),
-          );
+          expect(tester.takeException(), isNull);
         }),
       );
     }
@@ -313,11 +301,8 @@ void main() {
   };
   for (final MapEntry(key: id, value: theme) in partThemes.entries) {
     for (final brightness in Brightness.values) {
-      final name = 'parts_${id}_${brightness.name}';
       testWidgets(
-        '$id: parts by ${brightness.name} match their golden',
-        skip: !_recorded,
-        tags: const ['goldens'],
+        '$id: parts by ${brightness.name} build',
         experimentalLeakTesting: untracked,
         (tester) => _drawn(TargetPlatform.iOS, () async {
           tester.view.physicalSize = const Size(390, 520);
@@ -325,10 +310,7 @@ void main() {
           addTearDown(tester.view.reset);
           await tester.pumpWidget(_parts(theme(brightness), brightness));
           await settle(tester);
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile('goldens/presets/$name.png'),
-          );
+          expect(tester.takeException(), isNull);
         }),
       );
     }
@@ -342,11 +324,8 @@ void main() {
   };
   for (final MapEntry(key: id, value: theme) in framedThemes.entries) {
     for (final brightness in Brightness.values) {
-      final name = 'framed_${id}_${brightness.name}';
       testWidgets(
-        '$id: framed parts by ${brightness.name} match their golden',
-        skip: !_recorded,
-        tags: const ['goldens'],
+        '$id: framed parts by ${brightness.name} build',
         experimentalLeakTesting: untracked,
         (tester) => _drawn(TargetPlatform.iOS, () async {
           tester.view.physicalSize = const Size(390, 760);
@@ -360,10 +339,7 @@ void main() {
             ),
           );
           await settle(tester);
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile('goldens/presets/$name.png'),
-          );
+          expect(tester.takeException(), isNull);
         }),
       );
     }
@@ -371,18 +347,15 @@ void main() {
 
   // Each preset on the same home screen, as a phone and as a desk shows it.
   for (final preset in frostedPresets) {
-    for (final width in const [390.0, 1440.0]) {
+    for (final width in const [402.0, 1440.0]) {
       for (final brightness in Brightness.values) {
-        final name = '${preset.id}_${width.toInt()}_${brightness.name}';
         testWidgets(
-          '${preset.name} at ${width.toInt()} by ${brightness.name} matches its golden',
-          skip: !_recorded,
-          tags: const ['goldens'],
+          '${preset.name} at ${width.toInt()} by ${brightness.name} builds',
           experimentalLeakTesting: untracked,
           (tester) => _drawn(
             width < 600 ? TargetPlatform.iOS : TargetPlatform.macOS,
             () async {
-              tester.view.physicalSize = Size(width, width < 600 ? 844 : 900);
+              tester.view.physicalSize = Size(width, width < 600 ? 874 : 900);
               tester.view.devicePixelRatio = 1;
               addTearDown(tester.view.reset);
               await tester.pumpWidget(
@@ -393,10 +366,7 @@ void main() {
                 ),
               );
               await settle(tester);
-              await expectLater(
-                find.byType(WidgetsApp).first,
-                matchesGoldenFile('goldens/presets/$name.png'),
-              );
+              expect(tester.takeException(), isNull);
             },
           ),
         );

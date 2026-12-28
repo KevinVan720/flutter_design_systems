@@ -1259,100 +1259,95 @@ class _Toast extends StatelessWidget {
     );
     return FadeTransition(
       opacity: opacity,
-      // The toaster gives every toast its whole width; it is as wide as its words.
-      child: Center(
-        heightFactor: 1,
-        child: Semantics(
-          liveRegion: true,
-          container: true,
-          child: LacquerSpringValue(
-            value: details.focused ? 1 : 0,
-            spring: LacquerMotion.of(context).focusSpring,
-            spatial: false,
-            builder: (context, f, child) => CustomPaint(
-              foregroundPainter: _EndLines(c.accent, f),
-              child: CustomPaint(
-                foregroundPainter: LacquerTrimPainter(
-                  theme.trim,
-                  c.metal,
-                  outline: shape,
-                  direction: Directionality.of(context),
-                  stroke: theme.stroke,
-                ),
-                child: child,
+      child: Semantics(
+        liveRegion: true,
+        container: true,
+        child: LacquerSpringValue(
+          value: details.focused ? 1 : 0,
+          spring: LacquerMotion.of(context).focusSpring,
+          spatial: false,
+          builder: (context, f, child) => CustomPaint(
+            foregroundPainter: _EndLines(c.accent, f),
+            child: CustomPaint(
+              foregroundPainter: LacquerTrimPainter(
+                theme.trim,
+                c.metal,
+                outline: shape,
+                direction: Directionality.of(context),
+                stroke: theme.stroke,
               ),
+              child: child,
             ),
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: layered.backgroundColor ?? c.raised,
-                shape: shape,
-                shadows: lacquerShadows(layered, [
-                  BoxShadow(
-                    color: const Color(0xFF000000).withValues(
-                      alpha: c.brightness == Brightness.dark ? 0.5 : 0.2,
+          ),
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: layered.backgroundColor ?? c.raised,
+              shape: shape,
+              shadows: lacquerShadows(layered, [
+                BoxShadow(
+                  color: const Color(0xFF000000).withValues(
+                    alpha: c.brightness == Brightness.dark ? 0.5 : 0.2,
+                  ),
+                  // In light mode one close shadow: a lacquer panel lies near
+                  // the page.
+                  blurRadius: c.brightness == Brightness.dark ? 18 : 10,
+                  offset: Offset(0, c.brightness == Brightness.dark ? 8 : 4),
+                ),
+              ]),
+            ),
+            child: Padding(
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsetsDirectional.fromSTEB(18, 4, 4, 4),
+              child: ConstrainedBox(
+                constraints: lacquerConstraints(layered, minHeight: 52),
+                child: Row(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 12),
+                      child: LacquerLozenge(size: 7, color: c.metal),
                     ),
-                    // In light mode one close shadow: a lacquer panel lies near
-                    // the page.
-                    blurRadius: c.brightness == Brightness.dark ? 18 : 10,
-                    offset: Offset(0, c.brightness == Brightness.dark ? 8 : 4),
-                  ),
-                ]),
-              ),
-              child: Padding(
-                padding:
-                    layered.padding(Directionality.of(context)) ??
-                    const EdgeInsetsDirectional.fromSTEB(18, 4, 4, 4),
-                child: ConstrainedBox(
-                  constraints: lacquerConstraints(layered, minHeight: 52),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 12),
-                        child: LacquerLozenge(size: 7, color: c.metal),
-                      ),
-                      Flexible(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: LacquerSpacing.small,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (t.title != null)
-                                Text(
-                                  upperCaseFor(
-                                    t.title!,
-                                    Localizations.maybeLocaleOf(context),
-                                  ),
-                                  semanticsLabel: t.title,
-                                  style: theme.textTheme.label.copyWith(
-                                    color: c.accent,
-                                  ),
-                                ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: LacquerSpacing.small,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (t.title != null)
                               Text(
-                                t.message,
-                                style: theme.textTheme.body
-                                    .copyWith(color: ink)
-                                    .merge(layered.textStyle),
+                                upperCaseFor(
+                                  t.title!,
+                                  Localizations.maybeLocaleOf(context),
+                                ),
+                                semanticsLabel: t.title,
+                                style: theme.textTheme.label.copyWith(
+                                  color: c.accent,
+                                ),
                               ),
-                            ],
-                          ),
+                            Text(
+                              t.message,
+                              style: theme.textTheme.body
+                                  .copyWith(color: ink)
+                                  .merge(layered.textStyle),
+                            ),
+                          ],
                         ),
                       ),
-                      if (t.actionLabel != null && details.runAction != null)
-                        LacquerButton.text(
-                          onPressed: details.runAction,
-                          child: Text(t.actionLabel!),
-                        ),
-                      LacquerIconButton(
-                        icon: lacquerGlyph(context, RawGlyph.close),
-                        semanticLabel: words.closeButtonLabel,
-                        onPressed: details.dismiss,
+                    ),
+                    if (t.actionLabel != null && details.runAction != null)
+                      LacquerButton.text(
+                        onPressed: details.runAction,
+                        child: Text(t.actionLabel!),
                       ),
-                    ],
-                  ),
+                    LacquerIconButton(
+                      icon: lacquerGlyph(context, RawGlyph.close),
+                      semanticLabel: words.closeButtonLabel,
+                      onPressed: details.dismiss,
+                    ),
+                  ],
                 ),
               ),
             ),

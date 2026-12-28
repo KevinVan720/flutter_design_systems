@@ -4,6 +4,7 @@
 // page is held to the same at 390.
 import 'dart:io';
 
+import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -96,6 +97,11 @@ List<(String, Rect)> _reaches(
             (off || onPressed != null || onLongPress != null),
       // A radio of a group: Flutter's RawRadio, its whole option the press.
       RawRadio(:final enabled) => off || enabled,
+      // The dial tells a press from a page that scrolls by recognisers of its own.
+      RawGestureDetector(gestures: final own) when gestures =>
+        own.containsKey(TapGestureRecognizer) &&
+            e.findAncestorWidgetOfExactType<GestureDetector>() == null &&
+            !held(),
       GestureDetector() when gestures =>
         !held() &&
             (w.onTap != null ||

@@ -14,6 +14,8 @@ import 'package:flutter/widgets.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'internal/decimal.dart' as decimal;
 import 'internal/field_words.dart';
+import 'internal/focus_leaving.dart';
+import 'internal/key_owner.dart';
 import 'localizations.dart';
 import 'tap_target.dart' show RawTapTargetPadding;
 
@@ -399,7 +401,9 @@ class _RawNumberFieldState extends State<RawNumberField> {
     }
     if (widget.value != _value) {
       _value = widget.value;
-      if (!_node.hasFocus) _show(_value);
+      // Text the reader is changing stays theirs; what the field shows itself
+      // follows the app, also while it has the focus.
+      if (!_node.hasFocus || _controller.text == _shown) _show(_value);
     } else if (oldWidget.fractionDigits != widget.fractionDigits ||
         oldWidget.controller != widget.controller) {
       if (!_node.hasFocus) _show(_value);
@@ -409,6 +413,7 @@ class _RawNumberFieldState extends State<RawNumberField> {
 
   @override
   void dispose() {
+    _leaving.dispose();
     _node.removeListener(_focusChanged);
     _controller.removeListener(_textChanged);
     _ownController?.dispose();
@@ -417,9 +422,14 @@ class _RawNumberFieldState extends State<RawNumberField> {
   }
 
   void _focusChanged() {
-    if (!_node.hasFocus) _commit();
+    if (!_node.hasFocus) _leaving.lost();
     setState(() {});
   }
+
+  late final RawFocusLeaving _leaving = RawFocusLeaving(
+    hasFocus: () => !mounted || _node.hasFocus,
+    left: _commit,
+  );
 
   void _textChanged() {
     if (_controller.text.isEmpty != _wasEmpty || _unread != _wasUnread) {
@@ -434,9 +444,16 @@ class _RawNumberFieldState extends State<RawNumberField> {
     return RawWidgetsLocalizations.of(context).parseDecimal(text) == null;
   }
 
-  String _format(double value) =>
-      RawWidgetsLocalizations.of(context)
-          .formatDecimal(decimal.roundTo(value, _places));
+  // With as many decimals as it has, up to those it keeps.
+  String _format(double value) {
+    final rounded = decimal.roundTo(value, _places);
+    final written = rounded.toStringAsFixed(_places.clamp(0, 20));
+    final has = written.contains('.')
+        ? written.replaceFirst(RegExp(r'0+$'), '').split('.').last.length
+        : 0;
+    return RawWidgetsLocalizations.of(context)
+        .formatDecimal(rounded, fractionDigits: has);
+  }
 
   void _show(double? value) {
     final text = value == null ? '' : _format(value);
@@ -516,6 +533,7 @@ class _RawNumberFieldState extends State<RawNumberField> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (isShortcutHeld) return KeyEventResult.ignored;
     if (!_enabled) return KeyEventResult.ignored;
     final key = event.logicalKey;
     final page = widget.pageStep ?? widget.step * 10;

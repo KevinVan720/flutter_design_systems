@@ -228,7 +228,9 @@ typedef RawToastStackBuilder = Widget Function(
 /// clear ([RawToasterKeepClear] keeps a part clear of the nearest toaster),
 /// rather than centred on the window over both panes. [RawToaster.of] from
 /// inside the pane finds the pane's; the rest of the app keeps the app's,
-/// which the pane's kept parts do not lift.
+/// which the pane's kept parts do not lift. A toaster that fills another from
+/// edge to edge (an app with one for its middle and one for its foot) keeps
+/// the same parts clear in both.
 ///
 /// ```dart
 /// RawToaster(
@@ -272,7 +274,9 @@ class RawToaster extends StatefulWidget {
   /// Paints one toast.
   final RawToastBuilder toastBuilder;
 
-  /// Lays out the shown toasts; null stacks them in a column, oldest first.
+  /// Lays out the shown toasts, in the room [constraints] leave. Null: a
+  /// column, oldest first, each toast as wide as [constraints] say and all on
+  /// the side of [alignment].
   final RawToastStackBuilder? stackBuilder;
 
   /// How many show at once; 1 is a snackbar's queue.
@@ -285,7 +289,15 @@ class RawToaster extends StatefulWidget {
   /// or a bar along that edge that a [RawToasterKeepClear] keeps clear.
   final EdgeInsetsGeometry padding;
 
-  /// The stack's size limits.
+  /// How wide a toast may be. It is as wide as what it holds, a `Row` with an
+  /// `Expanded` too, and wraps its words at the greatest width. A least width
+  /// makes a short one wider: `BoxConstraints.tightFor(width: 360)` for toasts
+  /// all of one width, `BoxConstraints(minWidth: double.infinity)` for a bar
+  /// across the screen.
+  ///
+  /// The width is what the toast asks for, as an [IntrinsicWidth] reads it. A
+  /// toast that holds a [LayoutBuilder] can't say, and needs a width that is
+  /// given; a [Wrap] leaves its gaps out, a `RawWrap` counts them.
   final BoxConstraints constraints;
 
   /// Whether a pointer moved over the stack pauses every shown toast's time.
@@ -491,6 +503,21 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
     if (_kept.remove(part) != null) _clearChanged();
   }
 
+  // The toaster this one fills from edge to edge, whose toasts keep clear of
+  // the same parts.
+  RawToasterState? get _filled {
+    final around = context.findAncestorStateOfType<RawToasterState>();
+    final own = context.findRenderObject();
+    final area = around?.context.findRenderObject();
+    if (own is! RenderBox || !own.hasSize) return null;
+    if (area is! RenderBox || !area.hasSize) return null;
+    final place = MatrixUtils.transformRect(
+      own.getTransformTo(area),
+      Offset.zero & own.size,
+    );
+    return place == Offset.zero & area.size ? around : null;
+  }
+
   void _clearChanged() {
     final parts = _kept.values.toList();
     final clear = _keptBands(parts, _keptSize);
@@ -667,15 +694,18 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
     }
   }
 
-  TickerFuture _run(AnimationController presence, double target) =>
-      presence.animateWith(
-        RawMotionPolicy.of(context).simulationOf(
-          widget._token,
-          from: presence.value,
-          to: target,
-          velocity: presence.velocity,
-        ),
-      );
+  // Back to 0, its status says so, as a route's animation does.
+  TickerFuture _run(AnimationController presence, double target) {
+    final simulation = RawMotionPolicy.of(context).simulationOf(
+      widget._token,
+      from: presence.value,
+      to: target,
+      velocity: presence.velocity,
+    );
+    return target == 0
+        ? presence.animateBackWith(simulation)
+        : presence.animateWith(simulation);
+  }
 
   bool _held(_ToastRecord record) {
     final duration = record.toast.duration;
@@ -900,6 +930,8 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    final direction = Directionality.maybeOf(context);
+    final alignment = widget.alignment.resolve(direction);
     final toasts = [
       for (var i = 0; i < _shown.length; i++) _toast(context, _shown[i], i),
     ];
@@ -907,8 +939,23 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
         widget.stackBuilder?.call(context, toasts) ??
         Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: toasts,
+          crossAxisAlignment: switch (alignment.x) {
+            < 0 => CrossAxisAlignment.start,
+            > 0 => CrossAxisAlignment.end,
+            _ => CrossAxisAlignment.center,
+          },
+          // The alignment is resolved: its start is the left.
+          textDirection: TextDirection.ltr,
+          children: [
+            for (final toast in toasts)
+              ConstrainedBox(
+                key: toast.key,
+                constraints: BoxConstraints(
+                  minWidth: widget.constraints.minWidth,
+                ),
+                child: IntrinsicWidth(child: toast),
+              ),
+          ],
         );
     stack = Semantics(
       container: true,
@@ -973,7 +1020,6 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
     // Where the stack's box starts in the toaster, as the SafeArea and the
     // padding below inset it, so the parts kept clear (measured in the
     // toaster) read in the box's own space.
-    final direction = Directionality.maybeOf(context);
     final view = MediaQuery.paddingOf(context);
     final padding = widget.padding.resolve(direction);
     final origin = Offset(
@@ -992,7 +1038,7 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
             child: Padding(
               padding: widget.padding,
               child: _ToastPlace(
-                alignment: widget.alignment.resolve(direction),
+                alignment: alignment,
                 floating: [for (final r in _floating) r.shift(-origin)],
                 padding: padding,
                 child: ConstrainedBox(
@@ -1093,6 +1139,10 @@ class RawToasterKeepClear extends SingleChildRenderObjectWidget {
 
   /// The edge it stands along; null: the top or the bottom, read from where
   /// it stands.
+  ///
+  /// A list beside its page keeps the toasts on the page with
+  /// [RawKeepClearEdge.start]: they stand in the middle of what the list
+  /// leaves, not of the window.
   final RawKeepClearEdge? edge;
 
   @override
@@ -1173,10 +1223,20 @@ class _RenderKeepClear extends RenderProxyBox {
     this._over,
   );
 
+  // Those that keep it clear: the nearest, and each that one fills.
+  final Set<RawToasterState> _told = {};
+
+  void _letGo() {
+    for (final toaster in _told) {
+      toaster._letGo(this);
+    }
+    _told.clear();
+  }
+
   RawToasterState? _toaster;
   set toaster(RawToasterState? value) {
     if (identical(value, _toaster)) return;
-    _toaster?._letGo(this);
+    _letGo();
     _toaster = value;
     _measure();
   }
@@ -1191,7 +1251,7 @@ class _RenderKeepClear extends RenderProxyBox {
     if (value) {
       _measure();
     } else {
-      _toaster?._letGo(this);
+      _letGo();
     }
   }
 
@@ -1301,9 +1361,23 @@ class _RenderKeepClear extends RenderProxyBox {
   }
 
   void _report() {
-    final toaster = _toaster;
-    if (!_onstage) return;
-    if (toaster == null || !toaster.mounted || !attached || !hasSize) return;
+    if (!_onstage || !attached || !hasSize) return;
+    final before = {..._told};
+    _told.clear();
+    for (
+      var toaster = _toaster;
+      toaster != null && toaster.mounted;
+      toaster = toaster._filled
+    ) {
+      _tell(toaster);
+      _told.add(toaster);
+    }
+    for (final toaster in before.difference(_told)) {
+      toaster._letGo(this);
+    }
+  }
+
+  void _tell(RawToasterState toaster) {
     final area = toaster.context.findRenderObject();
     if (area is! RenderBox || !area.hasSize || !area.attached) return;
     final rect = MatrixUtils.transformRect(
@@ -1353,7 +1427,7 @@ class _RenderKeepClear extends RenderProxyBox {
   void detach() {
     _over?.removeListener(_ride);
     _listen(_route, false);
-    _toaster?._letGo(this);
+    _letGo();
     super.detach();
   }
 }
