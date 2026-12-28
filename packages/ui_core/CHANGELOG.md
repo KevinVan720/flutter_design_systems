@@ -32,6 +32,9 @@
 
 ### Fixed
 
+- `RawToaster`: where one fills another from edge to edge (an app with one for its middle and one for its foot), the
+  toasts of both keep clear of the same parts. The outer one's stood in the middle of the window beside a side bar, not
+  of the page.
 - A tooltip in a `RawTooltipPlacement` or round a `RawTooltipFocusTrigger` stays down while the menu or panel of its
   control is open, also where a screen reader pressed the control. It lay over the menu and took the first Escape.
 - A field in a `RawTextEntryBox` stays the same field as its `hint` comes or goes. It was built anew, so a tag field lost
