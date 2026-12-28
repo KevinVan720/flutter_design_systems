@@ -285,19 +285,78 @@ class _Wires {
     return cost;
   }
 
-  Path pathOf(_End end) {
-    final path = Path()..moveTo(0, end.from);
+  _Way wayOf(_End end) {
     final down = end.to - end.from;
-    if (down.abs() < 1) return path..lineTo(gap, end.to);
+    if (down.abs() < 1) return _Way([Offset(0, end.from), Offset(gap, end.to)]);
     final lane = _lanes[end.project]!;
     final cut = math.min(down.abs() / 2, gap / (_lanes.length + 1) * .8);
     final way = down.sign * cut;
-    return path
-      ..lineTo(lane - cut, end.from)
-      ..lineTo(lane, end.from + way)
-      ..lineTo(lane, end.to - way)
-      ..lineTo(lane + cut, end.to)
-      ..lineTo(gap, end.to);
+    return _Way([
+      Offset(0, end.from),
+      Offset(lane - cut, end.from),
+      Offset(lane, end.from + way),
+      Offset(lane, end.to - way),
+      Offset(lane + cut, end.to),
+      Offset(gap, end.to),
+    ]);
+  }
+}
+
+/// A way of straight pieces. It is drawn in lines and dots: a path the browser
+/// would draw on the processor, anew for every place it is scrolled to.
+class _Way {
+  const _Way(this.corners);
+
+  final List<Offset> corners;
+
+  double get length {
+    var length = 0.0;
+    for (var i = 1; i < corners.length; i++) {
+      length += (corners[i] - corners[i - 1]).distance;
+    }
+    return length;
+  }
+
+  /// The place [along] it.
+  Offset placeOf(double along) {
+    for (var i = 1; i < corners.length; i++) {
+      final piece = corners[i] - corners[i - 1];
+      if (along <= piece.distance && piece.distance > 0) {
+        return corners[i - 1] + piece * (along / piece.distance);
+      }
+      along -= piece.distance;
+    }
+    return corners.last;
+  }
+
+  /// Draws it [from] one place along it [to] another.
+  void draw(
+    Canvas canvas,
+    Color color,
+    double width, {
+    double from = 0,
+    double to = double.infinity,
+  }) {
+    final line = Paint()
+      ..color = color
+      ..strokeWidth = width;
+    var gone = 0.0;
+    for (var i = 1; i < corners.length; i++) {
+      final piece = corners[i] - corners[i - 1], long = piece.distance;
+      final start = math.max(from - gone, 0.0), end = math.min(to - gone, long);
+      if (long > 0 && end > start) {
+        canvas.drawLine(
+          corners[i - 1] + piece * (start / long),
+          corners[i - 1] + piece * (end / long),
+          line,
+        );
+        // The corner to the next piece.
+        if (end == long && i < corners.length - 1 && to > gone + long) {
+          canvas.drawCircle(corners[i], width / 2, Paint()..color = color);
+        }
+      }
+      gone += long;
+    }
   }
 }
 
@@ -342,7 +401,7 @@ class _NetPainter extends CustomPainter {
     }
     for (final MapEntry(key: project, value: ends) in others.entries) {
       for (final end in ends) {
-        _clear(canvas, wires.pathOf(end), 6);
+        wires.wayOf(end).draw(canvas, ground, 6);
       }
       for (final end in ends) {
         _wire(canvas, end, colors[project]!);
@@ -353,67 +412,69 @@ class _NetPainter extends CustomPainter {
     }
     for (final end in wires.ends) {
       if (sending.contains(end.who) && packet.value < 1) {
-        final metric = wires.pathOf(end).computeMetrics().first;
-        final at = metric.length * packet.value;
-        canvas.drawPath(
-          metric.extractPath(math.max(0, at - 18), at),
-          _line(packetColor, 4),
-        );
+        final way = wires.wayOf(end), at = way.length * packet.value;
+        way.draw(canvas, packetColor, 4, from: at - 18, to: at);
       }
     }
   }
 
-  static Paint _line(Color color, double width) => Paint()
-    ..style = PaintingStyle.stroke
-    ..color = color
-    ..strokeWidth = width;
-
-  void _clear(Canvas canvas, Path path, double width) =>
-      canvas.drawPath(path, _line(ground, width));
-
   /// A teammate's wire, whole, or an agent's in dashes. These are counted from
   /// the project, so that those of two in one lane fall together.
   void _wire(Canvas canvas, _End end, Color color) {
-    var path = wires.pathOf(end);
+    final way = wires.wayOf(end);
     if (isAgent(end.who)) {
-      final metric = path.computeMetrics().first;
-      path = Path();
-      for (var at = metric.length; at > 0; at -= 9) {
-        path.addPath(metric.extractPath(math.max(0, at - 5), at), Offset.zero);
+      for (var at = way.length; at > 0; at -= 9) {
+        way.draw(canvas, color, 2, from: at - 5, to: at);
       }
+    } else {
+      way.draw(canvas, color, 2);
     }
-    canvas.drawPath(path, _line(color, 2));
     _diamond(canvas, Offset(2, end.from), 4, color);
     _diamond(canvas, Offset(wires.gap - 2, end.to), 4.5, color);
   }
 
   /// Maya's own wire as far as it is plugged in, over those it [meets].
   void _own(Canvas canvas, _End end, List<_End> meets) {
-    final metric = wires.pathOf(end).computeMetrics().first;
-    final until = metric.length * Curves.easeInOutCubic.transform(plug.value);
+    final way = wires.wayOf(end);
+    final until = way.length * Curves.easeInOutCubic.transform(plug.value);
     if (until > 0) {
-      final path = metric.extractPath(0, until);
-      _clear(canvas, path, 8);
+      way.draw(canvas, ground, 8, to: until);
       for (final other in meets) {
         _wire(canvas, other, colors[other.project]!);
       }
       if (glows) {
-        canvas.drawPath(
-          path,
-          _line(mine.withValues(alpha: .4), 7)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+        canvas.saveLayer(
+          Rect.fromLTRB(
+            0,
+            math.min(end.from, end.to),
+            wires.gap,
+            math.max(end.from, end.to),
+          ).inflate(20),
+          Paint()
+            ..color = const Color(0x66000000)
+            ..imageFilter = ImageFilter.blur(
+              sigmaX: 5,
+              sigmaY: 5,
+              tileMode: TileMode.decal,
+            ),
         );
+        way.draw(canvas, mine, 7, to: until);
+        canvas.restore();
       }
-      canvas.drawPath(path, _line(mine, 3));
+      way.draw(canvas, mine, 3, to: until);
     }
     if (plug.value < 1) {
       // The plug, at the end of what has run so far.
       final short = until < 14;
-      final at = short
-          ? Offset(14, end.from)
-          : metric.getTangentForOffset(until)!.position;
+      final at = short ? Offset(14, end.from) : way.placeOf(until);
       if (short) {
-        canvas.drawLine(Offset(0, end.from), at, _line(loose, 2));
+        canvas.drawLine(
+          Offset(0, end.from),
+          at,
+          Paint()
+            ..color = loose
+            ..strokeWidth = 2,
+        );
       }
       _diamond(canvas, at, 5, short ? loose : mine, hollow: true);
     } else {
@@ -422,6 +483,7 @@ class _NetPainter extends CustomPainter {
     _diamond(canvas, Offset(2, end.from), 4, plug.value == 0 ? loose : mine);
   }
 
+  /// A square on its corner, [r] from its middle to each.
   void _diamond(
     Canvas canvas,
     Offset at,
@@ -429,22 +491,18 @@ class _NetPainter extends CustomPainter {
     Color color, {
     bool hollow = false,
   }) {
-    final path = Path()
-      ..moveTo(at.dx - r, at.dy)
-      ..lineTo(at.dx, at.dy - r)
-      ..lineTo(at.dx + r, at.dy)
-      ..lineTo(at.dx, at.dy + r)
-      ..close();
-    canvas.drawPath(path, Paint()..color = hollow ? ground : color);
-    if (hollow) {
-      canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = color,
-      );
-    }
+    void square(double r, Color color) => canvas.drawRect(
+      Rect.fromCircle(center: Offset.zero, radius: r * math.sqrt1_2),
+      Paint()..color = color,
+    );
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy)
+      ..rotate(math.pi / 4);
+    // Its line is 2 wide, half of it outside.
+    square(hollow ? r + math.sqrt2 : r, color);
+    if (hollow) square(r - math.sqrt2, ground);
+    canvas.restore();
   }
 
   @override
