@@ -33,7 +33,7 @@ These have an answer already. Replace one only where the look has a better idea.
 - **Questions.** `need` wraps each question that waits, for a look whose questions are cards of their own.
 - **Who asks, who is at work.** `asks` is given who asks, the question, its facts and its body; with `signInset` the sign at the end of its head ends on the edge, not the button round it; `atWork` who is at which task, and for how long.
 - **Speech.** `says` is given the words of a message, `thinks` what an agent does for its answer: for a look whose teammates speak in balloons.
-- **Rows.** `rule`, `ends`, `over`, `rowMenu`, `swipe`.
+- **Rows.** `rule`, `ends`, `over`, `rowMenu`, `swipe`. A sign without a face that ends a line ends on the edge itself: `StintRow.past` lets its slot run over it, and a `StintRoom` instead of the card's or the page's padding hears a press there. `checkEnds` in [`ends.dart`](test/support/ends.dart) tries both ends of such a slot; call it from the look's `look_test.dart`.
 - **What is done.** `settled` is given each list of finished tasks, for a look that tells them apart from the ones still to do.
 - **People.** `faces`; `faceOverMarks` is a face's size in a list over one with small project marks, for a look that gives both one width.
 - **Answers.** `run`, `answers`. Only an answer that waits for the reader takes the accent.

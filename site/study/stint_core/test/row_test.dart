@@ -14,7 +14,7 @@ void main() {
       late Set<WidgetState> row, control;
       late List<String> presses;
 
-      Future<void> show(WidgetTester tester) async {
+      Future<void> show(WidgetTester tester, {double past = 0}) async {
         row = {};
         control = {};
         presses = [];
@@ -35,11 +35,12 @@ void main() {
             textDirection: direction,
             child: Align(
               alignment: Alignment.topLeft,
-              child: Padding(
+              child: StintRoom(
                 padding: const EdgeInsets.all(20),
                 child: SizedBox(
                   width: 300,
                   child: StintRow(
+                    past: past,
                     reach: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 1,
@@ -74,6 +75,23 @@ void main() {
           tester.getRect(named('Menu')),
           Rect.fromLTWH(direction == TextDirection.ltr ? 280 : 20, 20, 40, 40),
         );
+      });
+
+      testWidgets('A control may run past the edge, and hears a press there', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        await show(tester, past: 9);
+        final menu = tester.getRect(find.bySemanticsLabel('Menu'));
+        final ltr = direction == TextDirection.ltr;
+        expect(ltr ? menu.right : menu.left, ltr ? 320 + 9 : 20 - 9);
+        for (final beyond in [-2.0, 2.0, 8.0]) {
+          await tester.tapAt(
+            Offset(ltr ? 320 + beyond : 20 - beyond, menu.center.dy),
+          );
+        }
+        expect(presses, ['Menu', 'Menu', 'Menu']);
+        handle.dispose();
       });
 
       testWidgets('A pointer on the control rests on the row too', (
