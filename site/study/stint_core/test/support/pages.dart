@@ -174,7 +174,8 @@ void checkPages({
         row(first).centerRight - const Offset(14, 0),
       );
       await tester.pump(kLongPressTimeout);
-      final step = row(third).center.dy - row(second).center.dy;
+      // A little past the middle of the next.
+      final step = row(third).center.dy - row(second).center.dy + 4;
       for (var i = 0; i < 8; i++) {
         await drag.moveBy(Offset(0, step / 8));
         await tester.pump(const Duration(milliseconds: 16));
@@ -275,19 +276,29 @@ void checkPages({
         );
         for (final (name, sum, projects) in lines) {
           // A look says a line cell by cell, or all of it at once.
-          final from = said.lastIndexOf(
-            RegExp('(^|: )$name(\$|,)', multiLine: true),
-          );
-          expect(from, isNot(-1), reason: '$name in\n$said');
+          // It may say the name elsewhere on the page, too.
+          final after = [
+            for (final match in RegExp(
+              '(^|: )$name(\$|,)',
+              multiLine: true,
+            ).allMatches(said))
+              said
+                  .substring(match.start)
+                  .split('\n')
+                  .take(projects.length + 3)
+                  .join('\n'),
+          ];
           // Every project of theirs, and then all of it.
-          final own = said
-              .substring(from)
-              .split('\n')
-              .take(projects.length + 3)
-              .join('\n');
-          for (final minutes in [...projects, sum]) {
-            expect(own, contains(w.duration(minutes)), reason: name);
-          }
+          expect(
+            after,
+            contains(
+              allOf([
+                for (final minutes in [...projects, sum])
+                  contains(w.duration(minutes)),
+              ]),
+            ),
+            reason: '$name in\n$said',
+          );
         }
       }
 
@@ -613,8 +624,9 @@ void checkPages({
   testWidgets('a phone unfolds the latest day, a wide window every day', (
     tester,
   ) async {
-    const latest = 'Check the evening lighting',
-        first = 'Edit the walking route';
+    const latest = 'Check the evening lighting';
+    // Not the task under the timer, which a look may show on every page.
+    const first = 'Edit the walking route';
     await studio.open(tester, 'page=time', height: 2400);
     expect(words(tester), contains(latest));
     expect(words(tester), isNot(contains(first)));
@@ -676,7 +688,12 @@ void checkPages({
     final before = row(), wide = end();
     await press(tester, starting(title));
     expect(words(tester), contains(w.taskDetail));
-    expect(row(), before, reason: 'the row that was pressed stays');
+    // A look may latch a chosen row into its plate by a hair.
+    expect(
+      (row() - before).distance,
+      lessThan(1),
+      reason: 'the row that was pressed stays',
+    );
     expect(end(), lessThan(wide - 400));
     await press(tester, w.close);
     expect(end(), wide);
