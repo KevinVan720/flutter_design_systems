@@ -81,6 +81,47 @@ void main() {
     });
   }
 
+  testWidgets("A row's own key hears the press past the row's edge", (
+    tester,
+  ) async {
+    final pressed = <String>[];
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 300,
+            child: StintEdgeSigns(
+              child: StintWholeRow(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      StintEdgeSign(
+                        sign: 14,
+                        child: StintRowKey(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => pressed.add('key'),
+                            child: const SizedBox.square(dimension: 44),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tapAt(const Offset(290, 42));
+    expect(pressed, ['key']);
+  });
+
   testWidgets('What lies over the edge takes the press there', (tester) async {
     final pressed = <String>[];
     await tester.pumpWidget(
