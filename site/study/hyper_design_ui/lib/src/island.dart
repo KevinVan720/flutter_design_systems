@@ -1,118 +1,137 @@
 part of '../stint_hyper_design.dart';
 
-/// What runs, on every page but Today, which says it itself: black pieces at the
-/// top, as the phone's own island shows them. The timer has the long one, the
-/// agents at work the short one beside it, and a press opens what it holds.
-class _Island extends StatelessWidget {
-  const _Island({this.short = false});
+/// The island of the phone that the documentation draws round the app
+/// ([StintIsland]), grown to hold what runs, on every page but Today, which
+/// says it itself: a black piece round it, on the line of the phone's signs,
+/// with the agents' mark before it and the timer behind it. The page keeps no
+/// room for it. A press opens the timer and the agents on one card.
+///
+/// Where no phone is drawn there is none, and nothing in its place.
+class _Island extends StatefulWidget {
+  const _Island({required this.place, required this.shows});
 
-  /// Whether there is room for one piece alone.
-  final bool short;
+  /// Where the phone's own island stands.
+  final Rect place;
 
-  static const double _height = 34;
+  /// Whether something runs that the page doesn't say.
+  final bool shows;
 
-  /// The room it takes over a phone's page.
-  static const double room = _height + 14;
+  /// Whether something runs that [host]'s page doesn't say itself.
+  static bool hasFor(_WorkspaceState host) =>
+      host.c.place != Place.today &&
+      host.c.state == DataState.ready &&
+      (host.timer.task != null && host.c.data.timer != null ||
+          agents(host.crew).isNotEmpty);
 
   /// The agents at work.
-  static List<AtWork> _agents(StintCrew crew) => [
+  static List<AtWork> agents(StintCrew crew) => [
     for (final now in crew.atWork)
       if (_agentSigns.containsKey(now.who)) now,
   ];
 
-  /// Whether something runs that [host]'s page doesn't say itself.
-  static bool shows(_WorkspaceState host) =>
-      host.c.place != Place.today &&
-      host.c.state == DataState.ready &&
-      (host.timer.task != null && host.c.data.timer != null ||
-          _agents(host.crew).isNotEmpty);
-
   @override
-  Widget build(BuildContext context) {
-    final host = context.host, crew = context.crew, c = crew.c, w = c.words;
-    final task = c.data.timer == null ? null : host.timer.task;
-    final agents = _agents(crew);
-    return _Grows(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 6,
-        children: [
-          if (task != null)
-            _Piece(
-              // Its picture is the project's.
-              label: [
-                w.runningTimer,
-                c.projectName(task.project),
-              ].join(w.listSeparator),
-              // As long as the phone's own; a tablet's has the line of the places.
-              least: context.workspace.phone || host.beside ? 146 : 0,
-              content: (context, close) => _TimerCard(task, close: close),
-              children: [
-                _ProjectTile(task.project, size: 22),
-                const Spacer(),
-                const _Elapsed(small: true),
-              ],
-            ),
-          if (agents.isNotEmpty && !(short && task != null))
-            _Piece(
-              label: [
-                w.atWorkNow,
-                for (final now in agents) crew.shortName(now.who),
-              ].join(w.listSeparator),
-              content: (context, close) => _AgentsCard(close: close),
-              children: [
-                const HyperWorkMark(state: HyperWorkState.working, size: 18),
-                Text(w.number(agents.length)),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
+  State<_Island> createState() => _IslandState();
 }
 
-/// Comes out of the window's edge.
-class _Grows extends StatelessWidget {
-  const _Grows({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: 1),
-    duration: rawReduceMotionOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 420),
-    curve: Curves.easeOutBack,
-    builder: (context, t, child) => Transform.scale(
-      scale: .5 + .5 * t,
-      alignment: Alignment.topCenter,
-      child: Opacity(opacity: t.clamp(0, 1), child: child),
-    ),
-    child: child,
-  );
-}
-
-/// A black piece that opens a card of what it holds.
-class _Piece extends StatelessWidget {
-  const _Piece({
-    required this.label,
-    required this.children,
-    required this.content,
-    this.least = 0,
-  });
-
-  final String label;
-  final List<Widget> children;
-  final Widget Function(BuildContext context, VoidCallback close) content;
-  final double least;
+class _IslandState extends State<_Island> with SingleTickerProviderStateMixin {
+  /// How far it reaches beside the phone's own: not to the clock, and not to
+  /// the battery.
+  static const double _before = 36, _after = 66;
 
   static const _black = Color(0xFF000000), _lifted = Color(0xFF202022);
 
+  late final _grown = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
+    // Whether to glide is asked where it starts.
+    animationBehavior: AnimationBehavior.preserve,
+  );
+  late final _reach = CurvedAnimation(
+    parent: _grown,
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeInCubic,
+  );
+  late final _signs = CurvedAnimation(
+    parent: _grown,
+    curve: const Interval(.35, 1),
+  );
+
+  /// The piece, kept while it goes back into the phone's.
+  Widget? _piece;
+  ValueChanged<bool>? _tell;
+  var _told = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _tell = StintIsland.maybeOf(context)?.onGrown;
+    _follow();
+  }
+
+  @override
+  void didUpdateWidget(_Island oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _follow();
+  }
+
+  void _follow() {
+    if (widget.shows == _told) return;
+    _told = widget.shows;
+    _tell?.call(_told);
+    if (rawReduceMotionOf(context)) {
+      _grown.value = _told ? 1 : 0;
+    } else {
+      (_told ? _grown.forward() : _grown.reverse()).ignore();
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_told) _tell?.call(false);
+    _signs.dispose();
+    _reach.dispose();
+    _grown.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Black on a black page wouldn't be seen.
-    final fill = context.colors.isDark ? _lifted : _black;
+    if (widget.shows) _piece = _grownPiece(context);
+    final place = widget.place;
+    // As far to both sides, so that the card opens in the middle of the screen.
+    return Positioned(
+      left: place.left - _after,
+      width: place.width + 2 * _after,
+      top: place.top,
+      child: IgnorePointer(
+        ignoring: !widget.shows,
+        child: ExcludeSemantics(
+          excluding: !widget.shows,
+          child: ExcludeFocus(
+            excluding: !widget.shows,
+            child: AnimatedBuilder(
+              animation: _grown,
+              builder: (context, piece) =>
+                  _grown.isDismissed ? const SizedBox() : piece!,
+              child: _piece,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _grownPiece(BuildContext context) {
+    final host = context.host, crew = context.crew, c = crew.c, w = c.words;
+    final task = c.data.timer == null ? null : host.timer.task;
+    final agents = _Island.agents(crew);
+    final label = [
+      if (task != null) ...[w.runningTimer, c.projectName(task.project)],
+      if (agents.isNotEmpty) ...[
+        w.atWorkNow,
+        for (final now in agents) crew.shortName(now.who),
+      ],
+    ].join(w.listSeparator);
     final night = HyperThemeData.dark(
       feel: context.look.feel,
       density: context.look.density,
@@ -120,53 +139,70 @@ class _Piece extends StatelessWidget {
     return HyperPopover(
       semanticLabel: label,
       width: 344,
-      style: HyperStyle(backgroundColor: WidgetStatePropertyAll(fill)),
+      align: RawPopoverAlign.center,
+      style: HyperStyle(
+        // A black card on a black page wouldn't be seen.
+        backgroundColor: WidgetStatePropertyAll(
+          context.colors.isDark ? _lifted : _black,
+        ),
+      ),
       content: (context, close) => HyperTheme(
         data: night,
         child: Builder(
           builder: (context) => DefaultTextStyle.merge(
             style: TextStyle(color: night.colors.ink),
-            child: _On(_Ground.card, child: content(context, close)),
+            child: _On(
+              _Ground.card,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 22,
+                children: [
+                  if (task != null) _TimerCard(task, close: close),
+                  if (agents.isNotEmpty) _AgentsCard(close: close),
+                ],
+              ),
+            ),
           ),
         ),
       ),
-      builder: (context, anchor) => RawButton(
-        onPressed: anchor.toggle,
-        expanded: anchor.isOpen,
-        semanticLabel: label,
-        excludeSemantics: true,
-        builder: (context, states, _) => RawTapTargetPadding(
-          child: HyperSurface(
-            states: states,
-            face: HyperFace(
-              fill: fill,
-              radius: 100,
-              line: states.contains(WidgetState.focused) ? 1 : 0,
-            ),
-            child: HyperTheme(
-              data: night,
-              // It is as high as the phone's own, whatever the text.
-              child: MediaQuery.withClampedTextScaling(
-                maxScaleFactor: 1.3,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth: least,
-                    minHeight: _Island._height,
-                    maxHeight: _Island._height,
-                  ),
-                  child: IntrinsicWidth(
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        8,
-                        0,
-                        12,
-                        0,
-                      ),
-                      child: DefaultTextStyle(
+      builder: (context, anchor) => Align(
+        alignment: Alignment.centerRight,
+        heightFactor: 1,
+        child: RawButton(
+          onPressed: anchor.toggle,
+          expanded: anchor.isOpen,
+          semanticLabel: label,
+          excludeSemantics: true,
+          builder: (context, states, _) => RawTapTargetPadding(
+            alignment: AlignmentDirectional.topCenter,
+            child: ClipRRect(
+              clipper: _FromIsland(_reach, widget.place.size, _before),
+              child: HyperSurface(
+                states: states,
+                face: HyperFace(
+                  fill: _black,
+                  radius: 100,
+                  line: states.contains(WidgetState.focused) ? 1 : 0,
+                ),
+                child: HyperTheme(
+                  data: night,
+                  child: FadeTransition(
+                    opacity: _signs,
+                    child: _beside(
+                      agents.isNotEmpty
+                          ? const HyperWorkMark(
+                              state: HyperWorkState.working,
+                              size: 20,
+                            )
+                          : _ProjectTile(task!.project, size: 22),
+                      DefaultTextStyle(
                         style: night.textTheme.control.copyWith(
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
-                        child: Row(spacing: 7, children: children),
+                        child: task != null
+                            ? const _Elapsed(small: true)
+                            : Text(w.number(agents.length)),
                       ),
                     ),
                   ),
@@ -178,6 +214,56 @@ class _Piece extends StatelessWidget {
       ),
     );
   }
+
+  /// [before] and [after] beside the phone's own island. The phone's signs
+  /// stand in one order in every language, and so do these.
+  Widget _beside(Widget before, Widget after) => SizedBox(
+    width: _before + widget.place.width + _after,
+    height: widget.place.height,
+    child: Stack(
+      children: [
+        Positioned(
+          left: 8,
+          top: 0,
+          bottom: 0,
+          width: _before - 8,
+          child: Align(alignment: Alignment.centerLeft, child: before),
+        ),
+        Positioned(
+          right: 12,
+          top: 0,
+          bottom: 0,
+          width: _after - 12,
+          // It is as large as there is room for, whatever the text.
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: FittedBox(fit: BoxFit.scaleDown, child: after),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// What is to be seen of the grown piece: from the phone's own [island], which
+/// begins [before] its left end, to all of it.
+class _FromIsland extends CustomClipper<RRect> {
+  const _FromIsland(this.reach, this.island, this.before)
+    : super(reclip: reach);
+
+  final Animation<double> reach;
+  final Size island;
+  final double before;
+
+  @override
+  RRect getClip(Size size) => RRect.fromRectAndRadius(
+    Rect.lerp(Offset(before, 0) & island, Offset.zero & size, reach.value)!,
+    Radius.circular(size.height / 2),
+  );
+
+  @override
+  bool shouldReclip(_FromIsland oldClipper) =>
+      oldClipper.reach != reach || oldClipper.island != island;
 }
 
 /// The running timer, opened from the island: what it runs on, how long, and
@@ -265,7 +351,7 @@ class _AgentsCard extends StatelessWidget {
             child: Text(w.atWorkNow, style: kit.text(context).heading),
           ),
           const SizedBox(height: 4),
-          for (final now in _Island._agents(crew))
+          for (final now in _Island.agents(crew))
             if (c.data.tasks.where((t) => t.id == now.task).firstOrNull
                 case final task?)
               kit.atWork(

@@ -16,7 +16,8 @@ extension _Look on BuildContext {
 
 /// Today is the phone's weather page: the running time stands in the sky as its
 /// one large figure, and what the day holds lies on glass under it. Every other
-/// place is white groups on grey, with what runs in the island over them.
+/// place is white groups on grey. On the documentation's drawn phone the island
+/// says there what runs.
 class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   @override
   StintController get c => widget.model;
@@ -116,43 +117,17 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     _ => chatsPlace(this),
   };
 
-  /// The open page with the island over it, which has a line of its own, or the
-  /// end of the line that the places have at the top of a tablet.
+  /// The open page, and over it the grown island where the documentation draws a
+  /// phone round the app. Every other window has none, and no room for it.
   Widget _under(Widget page) => Builder(
     builder: (context) {
-      final media = MediaQuery.of(context);
-      final shows = _Island.shows(this);
-      // Where the list at the side is away, the places stand at the top.
-      final top = MediaQuery.paddingOf(this.context).top;
-      final along =
-          !phone && media.padding.top > top + 40 && !largeText(context);
-      final line = !shows || along
-          ? 0.0
-          : phone
-          ? _Island.room
-          : _Island.room - 14;
+      final island = StintIsland.maybeOf(context)?.place;
       return Stack(
         fit: StackFit.expand,
         children: [
-          MediaQuery(
-            data: media.copyWith(
-              padding: media.padding.copyWith(top: media.padding.top + line),
-            ),
-            child: page,
-          ),
-          if (shows)
-            Positioned(
-              top: along ? top + 21 : media.padding.top + 8,
-              left: 16,
-              right: 16,
-              child: Align(
-                alignment: along
-                    ? AlignmentDirectional.centerEnd
-                    : Alignment.center,
-                heightFactor: 1,
-                child: _Island(short: along && _width < 900),
-              ),
-            ),
+          page,
+          if (island != null)
+            _Island(place: island, shows: _Island.hasFor(this)),
         ],
       );
     },

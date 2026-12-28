@@ -18,6 +18,7 @@ export 'src/fit.dart';
 export 'src/focus.dart';
 export 'src/fixtures.dart';
 export 'src/forms.dart';
+export 'src/island.dart';
 export 'src/models.dart';
 export 'src/page_turn.dart' show PageTurn;
 export 'src/panes.dart';
