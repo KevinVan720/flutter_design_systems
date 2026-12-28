@@ -158,9 +158,11 @@ class PixelSlideToConfirm extends StatelessWidget {
           top: 4 * u,
           bottom: 4 * u,
         );
-        // What is filled: up to the middle of the key, and all of it once the
-        // key is at its end.
-        final to = settled ? wide : (at == 0 ? 0 : at + knob ~/ 2);
+        // What is filled goes round the key, to its far side; it grows from the
+        // start as the key leaves it.
+        final to = settled
+            ? wide
+            : at + (knob * math.min(1, details.progress / .08)).round();
         return Align(
           alignment: AlignmentDirectional.topStart,
           heightFactor: 1,
