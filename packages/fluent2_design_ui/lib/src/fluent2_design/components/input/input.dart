@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -40,6 +42,7 @@ class _Editor extends StatelessWidget {
     this.autofocus = false,
     this.appearance = Fluent2InputAppearance.outline,
     this.invalid = false,
+    this.placeholderLines,
   });
 
   final TextEditingController controller;
@@ -49,6 +52,9 @@ class _Editor extends StatelessWidget {
   final String? label;
   final String? placeholder;
   final Widget? placeholderWidget;
+
+  /// The most lines of the placeholder; as many as it takes when null.
+  final int? placeholderLines;
   final String? suggestion;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -90,6 +96,7 @@ class _Editor extends StatelessWidget {
         style: style.c(ink),
         hint: placeholder,
         hintWidget: placeholderWidget,
+        hintMaxLines: placeholderLines,
         hintStyle: style.c(hint),
         suggestion: suggestion,
         isError: invalid,
@@ -620,6 +627,12 @@ class _Fluent2TextareaState extends State<Fluent2TextArea>
       Fluent2InputSize.medium => (52.0, 260.0, 6.0, 12.0),
       Fluent2InputSize.large => (64.0, 320.0, 8.0, 14.0),
     };
+    final type = Fluent2FieldMetrics.typeOf(t, widget.size).merge(
+      Fluent2StyleOf([widget.style, t.textFieldTheme], const {}).textStyle,
+    );
+    final line =
+        MediaQuery.textScalerOf(context).scale(type.fontSize!) *
+        (type.height ?? 1.2);
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: max + 2 + t.strokes.thick),
       child: Fluent2FieldFrame(
@@ -637,17 +650,14 @@ class _Fluent2TextareaState extends State<Fluent2TextArea>
           controller: fieldController,
           focusNode: fieldFocus,
           autofocus: widget.autofocus,
-          style: Fluent2FieldMetrics.typeOf(t, widget.size).merge(
-            Fluent2StyleOf([
-              widget.style,
-              t.textFieldTheme,
-            ], const {}).textStyle,
-          ),
+          style: type,
           enabled: enabled,
           label: widget.semanticLabel ?? scope?.label,
           placeholder: widget.hintText,
           suggestion: widget.suggestion,
           placeholderWidget: widget.hint,
+          // The box ends here, so the hint does.
+          placeholderLines: math.max(1, (max - 2 * v) ~/ line),
           onChanged: widget.onChanged,
           readOnly: widget.readOnly,
           multiline: true,

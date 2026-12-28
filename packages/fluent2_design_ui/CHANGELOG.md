@@ -17,6 +17,7 @@
 - A toast is as wide as its words, and its action stands beside them. A short one was as wide as a long one.
 - A `Fluent2SegmentedButton` keeps its width when another segment is chosen. It grew and shrank with the bold name, and
   what stood beside it moved.
+- A long `Fluent2TextArea` hint in large text ends in an ellipsis inside its box. It ran on below.
 - A `Fluent2Tour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
 
