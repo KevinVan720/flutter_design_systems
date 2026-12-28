@@ -6,6 +6,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
+import 'ready.dart';
+
 /// Opens an edition's pages. What is on them is found by what a screen reader
 /// hears, so that a check reads the same for every look.
 class StudioTester {
@@ -27,7 +29,7 @@ class StudioTester {
   }) async {
     resize(tester, width, height);
     addTearDown(tester.view.reset);
-    await tester.runAsync(loadFonts);
+    await makeReady(tester, loadFonts);
     final launch = StintLaunch.fromUri(
       Uri.parse('https://stint.example/?$query'),
     );
