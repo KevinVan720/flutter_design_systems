@@ -739,7 +739,8 @@ Iterable<String> _heights(DrawnPage page) sync* {
           (over) =>
               over.floats && !key.floats && over.box.contains(key.box.center),
         ))
-          (key, height),
+          // An edge found in the picture is a pixel to either side of its own.
+          (key, (height - key.box.height).abs() <= 1 ? key.box.height : height),
   ];
   for (final (i, (a, high)) in faced.indexed) {
     for (final (b, other) in faced.skip(i + 1)) {
