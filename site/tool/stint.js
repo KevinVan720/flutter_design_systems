@@ -16,11 +16,12 @@ const presetGroup = settings.querySelector('[data-set="preset"]');
 // desktop.
 const DEVICES = ['1440', '820', '390'];
 const narrowWindow = matchMedia('(max-width: 699px)');
-// The settings stand beside the app, and there is room for a drawn phone (phone.js).
-const beside = matchMedia('(min-width: 1200px)');
-const onPhone = () => beside.matches && shownWidth() === '390';
 // Under a finger a field brings up the reader's own keyboard, and the drawn one stays away.
 const mouse = matchMedia('(any-hover: hover)');
+// The phone is a drawn one (phone.js) wherever it has room. A narrow window without a mouse is a phone itself, and there
+// the app needs no other round it.
+const onPhone = () => shownWidth() === '390' && (!narrowWindow.matches || mouse.matches) &&
+  phone.fits(stage.clientWidth, stage.clientHeight);
 const chosenWidth = {
   narrow: history.state?.narrowWidth,
   wide: DEVICES.includes(params.get('width')) ? params.get('width') : undefined,
@@ -28,7 +29,7 @@ const chosenWidth = {
 const shownWidth = () => narrowWindow.matches ? chosenWidth.narrow ?? '390' : chosenWidth.wide ?? '1440';
 // The device the app draws for: the reader's own where they sit at one of its kind.
 const deviceName = () => ({1440: 'desktop', 820: 'tablet', 390: 'phone'})[shownWidth()];
-// A narrow window's phone is as wide as the window, up to this.
+// Without a drawn phone the app is as wide as a narrow window, up to this.
 const WIDEST_PHONE = 520;
 // The narrowest window every edition shows its desktop layout in. In less room than this the app is drawn smaller.
 const DESKTOP = 1024;
@@ -57,9 +58,9 @@ function frameUrl(id) {
   return url;
 }
 
-// The app takes all the stage, which is the room the page leaves it: the desktop always, the phone in a narrow window.
-// In a wider one a phone stands in the middle, as tall as one or as there is room for, and so does a tablet, which is
-// drawn smaller where the stage is narrower than it. Beside the settings the phone is a drawn one, as large as fits.
+// The app takes all the stage, which is the room the page leaves it: the desktop always. A phone stands in the middle, a
+// drawn one as large as fits; where none does, the app has a phone's width, or a narrow window's. A tablet stands there
+// too, drawn smaller where the stage is narrower than it.
 function sizeStudy() {
   if (study.hidden || !stage.clientWidth) return;
   const device = shownWidth();
@@ -380,6 +381,7 @@ for (const button of settings.querySelectorAll('[data-toggle]')) {
 const scrim = document.querySelector('#scrim');
 const customise = document.querySelector('#customise');
 const lookMenu = selector.closest('.look-select');
+const beside = matchMedia('(min-width: 1200px)');
 const outside = document.querySelectorAll('.skip, .mast, #sidebar, .stint-app');
 
 function placeSettings() {

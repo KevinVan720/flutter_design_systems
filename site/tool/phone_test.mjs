@@ -1,14 +1,16 @@
 // The phone on the Stint page and its keyboard: what the page draws and what the app makes of it. page_layout_test.mjs
 // runs these checks under the name phone. The app's own side is in site/examples/test/stint_phone_test.dart.
 //
-// - At four widths of the window the phone stands in the middle of its place, whole, never over full size, in the
-//   phone's proportions.
+// - Wherever its place has room the phone stands in the middle of it, whole, never over full size and never under half
+//   of it, in the phone's proportions: from a wide screen to a narrow window with a mouse, and on a tablet.
+// - Where there is no room, on a phone itself, on a component's page and in the full app there is none. The place keeps its
+//   size from the one to the other, and the app goes on running.
 // - The app keeps clear of the status bar, and of the home bar and the keyboard.
 // - A press on a field brings the keyboard up; its keys type, shift is for one letter, delete takes one away, return is
 //   the field's own, and leaving the field takes the keyboard down.
 // - The Keyboard switch works while a field has the focus, and the address keeps it.
 // - The phone's signs make room for the island that HyperOS grows, and have their place back on Today.
-// - A narrower window, another device, the full app and a component's page have no phone.
+// - In a narrow window the switch is in the drawer, under Device. Without a mouse there is neither it nor the keyboard.
 const SCREEN = {width: 402, height: 874};
 const KEYS_TOP = 546;
 const LOOK = 'frosted';
@@ -32,9 +34,14 @@ const settled = (page, up) => page.waitForFunction(at => window.keyboardAt === a
 // The parts of the check, each with what it finds wrong told to [wrong].
 const parts = {
   size: async (open, wrong) => {
-    for (const width of [1200, 1440, 1920, 2560]) {
-      const page = await open(width, 'width=390&page=tasks&a11y=1');
+    for (const [width, height, touch] of [[2560, 1300], [1920, 1080], [1440, 900], [1366, 650], [1200, 900], [1190, 900], [1000, 900],
+      [820, 1000], [700, 900], [640, 900], [520, 900], [820, 1180, true]]) {
+      const page = await open(width, 'width=390&page=tasks&a11y=1', {height, touch});
       await ready(page);
+      if (!await page.locator('.phone-body').isVisible()) {
+        wrong('at ' + width + ' there is none');
+        continue;
+      }
       const {place, body, screen} = await page.evaluate(() => {
         const box = element => {
           const {left, top, width, height} = document.querySelector(element).getBoundingClientRect();
@@ -121,7 +128,7 @@ const parts = {
   },
 
   island: async (open, wrong) => {
-    const page = await open(1440, 'width=390&page=tasks&a11y=1', 'stint/', 'hyper');
+    const page = await open(1440, 'width=390&page=tasks&a11y=1', {look: 'hyper'});
     await ready(page);
     const signal = async seen => page.waitForFunction(seen => getComputedStyle(document.querySelector('.phone-signal')).opacity === seen,
       seen ? '1' : '0').then(() => true, () => false);
@@ -130,16 +137,67 @@ const parts = {
     if (!await signal(true)) wrong('on Today the signal doesn\'t come back');
   },
 
+  narrow: async (open, wrong) => {
+    const page = await open(640, 'page=chat&a11y=1');
+    await ready(page);
+    const press = async () => {
+      const box = await app(page).locator('textarea, input').last().boundingBox();
+      await page.mouse.click(box.x + box.width / 3, box.y + box.height / 2);
+    };
+    await press();
+    if (!await settled(page, true)) wrong('a press on the field does not bring the keyboard up');
+    const toggle = page.locator('[data-toggle="keyboard"]');
+    if (await toggle.isVisible()) wrong('the switch is outside the drawer');
+    await page.click('#customise');
+    await page.waitForTimeout(350);
+    const [device, row] = await Promise.all([page.locator('[data-set="width"]').boundingBox(), toggle.boundingBox()]);
+    if (!row || row.y < device.y + device.height || row.y > device.y + device.height + 12) wrong('the switch is not under Device');
+    await toggle.click();
+    await page.keyboard.press('Escape');
+    await settled(page, false);
+    await press();
+    await page.waitForTimeout(600);
+    if (await page.evaluate(() => window.keyboardAt)) wrong('switched off, it comes');
+  },
+
+  edge: async (open, wrong) => {
+    const page = await open(520, 'page=tasks&a11y=1');
+    await ready(page);
+    await page.evaluate(() => { document.querySelector('#study iframe').contentWindow.sameApp = true; });
+    const at = async width => {
+      await page.setViewportSize({width, height: 900});
+      await page.waitForTimeout(300);
+      const {y, height} = await page.locator('#study .stage').boundingBox();
+      return [await page.locator('.phone-body').isVisible(), y, height];
+    };
+    const [there, gone, back] = [await at(462), await at(461), await at(462)];
+    if (!there[0] || gone[0] || !back[0]) wrong('it does not come and go at its own width');
+    if (String(there.slice(1)) !== String(gone.slice(1))) wrong('its place is ' + there.slice(1) + ' with it and ' + gone.slice(1) + ' without');
+    if (!await page.evaluate(() => document.querySelector('#study iframe').contentWindow.sameApp)) wrong('the app starts again');
+  },
+
   elsewhere: async (open, wrong) => {
-    for (const [name, width, path] of [['a narrower window', 1100, 'stint/'], ['a component\'s page', 1440, 'button/']]) {
-      const page = await open(width, 'width=390', path);
+    for (const [name, width, options] of [
+      ['a window with no room beside it', 402, {}], ['a low window', 1280, {height: 560}],
+      ['a phone', 402, {touch: true}], ['an unfolded phone', 640, {touch: true}],
+      ['a phone on its side', 844, {height: 390, touch: true}], ['a component\'s page', 1440, {path: 'button/'}],
+    ]) {
+      const page = await open(width, 'width=390', options);
       await page.locator('iframe').first().waitFor();
       await page.waitForTimeout(500);
       if (await page.locator('.phone-body').isVisible()) wrong(name + ' has the phone');
-      if (path !== 'stint/') continue;
+      if (options.path) continue;
       const links = await page.evaluate(() => [...document.querySelectorAll('a')].filter(a => /examples/.test(a.href)).map(a => a.href));
       if (links.some(href => /[?&](phone|keyboard|device)=/.test(href))) wrong('the full app opens with the phone\'s settings');
     }
+    // A tablet has the phone, and its own keyboard.
+    const page = await open(820, 'width=390&page=chat&a11y=1', {height: 1180, touch: true});
+    await ready(page);
+    await app(page).locator('textarea, input').last().tap();
+    await page.waitForTimeout(800);
+    if (await page.evaluate(() => window.keyboardAt)) wrong('the drawn keyboard comes under a finger');
+    await page.click('#customise');
+    if (await page.locator('#phone-keyboard').isVisible()) wrong('its switch is there without a mouse');
   },
 };
 
@@ -148,8 +206,8 @@ export async function checkPhone(browser, base, told) {
   for (const [name, part] of Object.entries(parts)) {
     const problems = [];
     const contexts = [];
-    const open = async (width, query, path = 'stint/', look = LOOK) => {
-      const context = await browser.newContext({viewport: {width, height: 900}});
+    const open = async (width, query, {height = 900, touch = false, path = 'stint/', look = LOOK} = {}) => {
+      const context = await browser.newContext({viewport: {width, height}, hasTouch: touch, isMobile: touch});
       contexts.push(context);
       const page = await context.newPage();
       page.setDefaultTimeout(20000);

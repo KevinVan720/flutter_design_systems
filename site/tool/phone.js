@@ -1,5 +1,5 @@
-// The phone on the Stint page: an iPhone 17 Pro's measures, drawn here, with the app on its screen. It stands in a wide
-// window, where there is room for it beside the settings; stint.js says when.
+// The phone on the Stint page: an iPhone 17 Pro's measures, drawn here, with the app on its screen. It stands wherever
+// there is room for it (fits); stint.js says when it is asked for.
 //
 // The app hears of the phone through its address and its options (phone, keyboard) and does the rest itself
 // (examples/lib/phone.dart): safe areas, the mouse as a finger, the room the keyboard takes. It answers with
@@ -56,6 +56,10 @@ const phone = (() => {
     return '<rect x="' + x + '" y="' + top + '" width="' + 2 * BUTTON + '" height="' + height + '" rx="1"/>';
   };
   const margin = BODY + BUTTON;
+  // The room round it, both sides together, and the smallest it is drawn: its words can still be read.
+  const ROUND = 24;
+  const LEAST = .5;
+  const scaleIn = depth => Math.min(1, (depth - ROUND) / (SCREEN.height + 2 * BODY));
 
   function draw() {
     const box = [-margin, -margin, SCREEN.width + 2 * margin, SCREEN.height + 2 * margin].join(' ');
@@ -116,14 +120,16 @@ const phone = (() => {
     outline,
     get shown() { return shown; },
 
+    // Whether a place of [room] by [depth] has room for the phone.
+    fits: (room, depth) => room >= SCREEN.width + 2 * margin + ROUND && scaleIn(depth) >= LEAST,
+
     // Shows the phone in a place of [room] by [depth], as large as fits, and answers with its scale. Its screen covers
     // whole pixels: half a pixel off, the browser would soften the picture Flutter drew for them.
     show(room, depth) {
       if (!viewport.querySelector('.phone-body')) draw();
       const ratio = devicePixelRatio;
       const whole = n => Math.floor(n * ratio + .01) / ratio;
-      const fits = Math.min(1, (room - 24) / (SCREEN.width + 2 * margin), (depth - 24) / (SCREEN.height + 2 * BODY));
-      const height = whole(SCREEN.height * fits);
+      const height = whole(SCREEN.height * scaleIn(depth));
       const scale = height / SCREEN.height;
       app.style.cssText = viewport.style.cssText = '';
       viewport.style.left = whole((room - SCREEN.width * scale) / 2) + 'px';

@@ -233,7 +233,7 @@ function readRows() {
     if (seen(label) !== Math.abs(scale - 1) > .005) problems.push(`Stint: drawn at ${Math.round(scale * 100)}%, and the label is ${seen(label) ? 'shown' : 'hidden'}`);
     if (innerWidth < 700) {
       if (device !== 'Phone') problems.push(`Stint: ${device} in a narrow window`);
-      if (app.top > 160) problems.push(`Stint: the app starts at ${Math.round(app.top)} px`);
+      if (place.top > 160) problems.push(`Stint: the app starts at ${Math.round(place.top)} px`);
       if (Math.abs(innerHeight - place.bottom) > 1 || place.left > .5 || place.right < wide - .5) problems.push('Stint: the app doesn\'t reach the window\'s edges');
     } else {
       const [room, depth] = [stage.clientWidth, stage.clientHeight];
@@ -241,7 +241,7 @@ function readRows() {
       const [across, down] = {
         Desktop: [room, depth],
         Tablet: [820 * drawn, Math.min(1180 * drawn, drawn === 1 ? depth - 32 : depth)],
-        Phone: [390, Math.min(844, depth - 32)],
+        Phone: stage.querySelector('.drawn-phone') ? [402 * scale, 874 * scale] : [390, Math.min(844, depth - 32)],
       }[device];
       if (Math.abs(app.width - across) > 2 || Math.abs(app.height - down) > 2) {
         problems.push(`Stint: ${device} is ${Math.round(app.width)} × ${Math.round(app.height)} px, not ${Math.round(across)} × ${Math.round(down)}`);
