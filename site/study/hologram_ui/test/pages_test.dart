@@ -7,4 +7,13 @@ void main() => checkPages(
   app: (launch, repository) =>
       StintHologram(launch: launch, repository: repository),
   loadFonts: hologramLoadFonts,
+  fieldInset: {
+    for (final width in [402, 834, 1440, 1920])
+      width: (-2, 'the light round its line'),
+  },
+  sizesUnless: {
+    'HologramField with a sign is':
+        'the tags in a field are measured, not the field',
+    'HologramSwitch with a sign is 28': 'one that is on has light round it',
+  },
 );
