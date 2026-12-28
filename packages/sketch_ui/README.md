@@ -129,8 +129,8 @@ Start from a preset below, or from Sketch's own theme, and change what you need.
   no setup.
 - **The shell.** `SketchScaffold` puts its destinations (`SketchDestination`s) at a phone's foot, in a rail from 600
   and in a side column from 1024.
-- **Pages and rows.** A `SketchScreen` holds its top bar, its body (held to `maxWidth` from the start edge) and its
-  `footer`.
+- **Pages and rows.** A `SketchScreen` holds its top bar, its body and its `footer` on one column, `maxWidth` wide, in
+  the middle of a wide window; `alignment` stands it elsewhere.
 - **Row actions.** `SketchSwipeRow` holds a row's actions behind it; in a `SketchListGroup` it slides inside the
   group's line, which stays whole.
 - **Forms.** `SketchTextField` (one line or many) and `SketchPasswordField` are form fields themselves and validate

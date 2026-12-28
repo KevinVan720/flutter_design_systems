@@ -18,7 +18,7 @@ import 'icons.dart';
 import 'parts/words.dart';
 import 'parts/page_column.dart';
 import 'parts/styled.dart';
-import 'paper.dart' show SketchPaperKind;
+import 'paper.dart' show SketchPaper, SketchPaperKind;
 import 'pencil.dart';
 import 'popovers.dart' show SketchTooltip;
 import 'theme.dart';
@@ -144,7 +144,7 @@ class SketchAppBar extends StatelessWidget {
     final wide = media.size.width >= 600;
     final margin = SketchSpacing.pageMargin(media.size.width);
     final start = onBack != null ? backKey(context, onBack!) : leading;
-    final column = SketchPageColumn.maybeOf(context);
+    final page = SketchPageColumn.maybeOf(context);
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -158,7 +158,8 @@ class SketchAppBar extends StatelessWidget {
           child: ColoredBox(
             color: layered.backgroundColor ?? c.paper,
             child: _OnColumn(
-              maxWidth: column == null ? null : column + 2 * margin,
+              maxWidth: page == null ? null : page.maxWidth + 2 * margin,
+              alignment: page?.alignment,
               child: Padding(
                 padding:
                     layered.padding(Directionality.of(context)) ??
@@ -243,12 +244,17 @@ class SketchAppBar extends StatelessWidget {
   }
 }
 
-// [child] held to [maxWidth] at the start of the width it is given; all of
-// it with no [maxWidth].
+// [child] held to [maxWidth] where [alignment] stands in the width it is
+// given; all of it with no [maxWidth].
 class _OnColumn extends StatelessWidget {
-  const _OnColumn({required this.maxWidth, required this.child});
+  const _OnColumn({
+    required this.maxWidth,
+    required this.alignment,
+    required this.child,
+  });
 
   final double? maxWidth;
+  final AlignmentGeometry? alignment;
   final Widget child;
 
   @override
@@ -256,7 +262,7 @@ class _OnColumn extends StatelessWidget {
     final most = maxWidth;
     if (most == null) return child;
     return Align(
-      alignment: AlignmentDirectional.topStart,
+      alignment: alignment ?? Alignment.topCenter,
       heightFactor: 1,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: most),
@@ -1275,8 +1281,8 @@ class SketchScaffold extends StatelessWidget {
 
 /// A page on the notebook: its [topBar], its [body] inside the page margin
 /// (16 on a phone, 24 on a tablet, 32 on a desktop) and at most [maxWidth]
-/// wide on its start edge, scrolling, and a [footer] of keys under a pencil
-/// line. A [SketchAppBar] in [topBar] keeps its title and its keys to the
+/// wide in the middle of a wider window ([alignment]), scrolling, and a
+/// [footer] of keys under a pencil line. A [SketchAppBar] in [topBar] keeps its title and its keys to the
 /// same column.
 ///
 /// On a phone (under 600 wide) the footer stands fixed at the window's foot,
@@ -1305,6 +1311,7 @@ class SketchScreen extends StatelessWidget {
     this.scroll = true,
     this.fullBleed = false,
     this.maxWidth,
+    this.alignment = Alignment.topCenter,
     this.scrollController,
     this.style,
   });
@@ -1349,6 +1356,11 @@ class SketchScreen extends StatelessWidget {
   /// width, else [pageWidth].
   final double? maxWidth;
 
+  /// Where the page's column stands in a window wider than it, its top bar's
+  /// title and keys and its footer with it: in the middle by default,
+  /// [AlignmentDirectional.topStart] at the start.
+  final AlignmentGeometry alignment;
+
   /// The body's scroll controller.
   final ScrollController? scrollController;
 
@@ -1376,15 +1388,12 @@ class SketchScreen extends StatelessWidget {
     final paper = layered.backgroundColor ?? theme.colors.paper;
     final widest = maxWidth ?? layered.maximumSize?.width ?? pageWidth;
     final topBar = this.topBar;
-    final bar = topBar == null || fullBleed
-        ? topBar
-        : SketchPageColumn(maxWidth: widest, child: topBar);
     final foot = footer;
     // From 600 wide a scrolling page's footer follows its body: right under
     // it while the body is shorter than the window, at the window's foot
     // once it is taller.
     final follows = foot != null && scroll && media.size.width >= 600;
-    final top = bar == null ? media.padding.top : 0.0;
+    final top = topBar == null ? media.padding.top : 0.0;
     final bottom = foot == null ? media.padding.bottom : 0.0;
     final room = layered.padding(Directionality.of(context));
     // The sheet (SketchThemeData.paper). A ruled sheet's margin line stands
@@ -1395,6 +1404,15 @@ class SketchScreen extends StatelessWidget {
     final start = ruled == null
         ? margin
         : math.max(margin, ruled + SketchSpacing.medium);
+    // The bar, the body and the footer stand on one column, as wide for all.
+    final column = room == null ? widest + (start - margin) : widest;
+    final bar = topBar == null || fullBleed
+        ? topBar
+        : SketchPageColumn(
+            maxWidth: column,
+            alignment: alignment,
+            child: topBar,
+          );
     final Widget page = fullBleed
         ? body
         : Padding(
@@ -1409,14 +1427,14 @@ class SketchScreen extends StatelessWidget {
                 : room + EdgeInsets.only(top: top, bottom: bottom),
             child: body,
           );
-    final Widget column = fullBleed
+    final Widget held = fullBleed
         ? page
         : Align(
-            alignment: AlignmentDirectional.topStart,
+            alignment: alignment,
             heightFactor: scroll ? 1 : null,
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxWidth: widest + (room?.horizontal ?? start + margin),
+                maxWidth: column + (room?.horizontal ?? 2 * margin),
               ),
               child: page,
             ),
@@ -1425,9 +1443,9 @@ class SketchScreen extends StatelessWidget {
         ? SingleChildScrollView(
             controller: scrollController,
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            child: column,
+            child: held,
           )
-        : column;
+        : held;
     // The sheet stands still behind a scrolling page, as a pad on a desk
     // does.
     final Widget sheetBody = Padding(
@@ -1449,12 +1467,12 @@ class SketchScreen extends StatelessWidget {
                 child: ColoredBox(
                   color: paper,
                   child: Align(
-                    alignment: AlignmentDirectional.topStart,
+                    alignment: alignment,
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         maxWidth: fullBleed
                             ? double.infinity
-                            : widest + (room?.horizontal ?? 2 * margin),
+                            : column + (room?.horizontal ?? 2 * margin),
                       ),
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(
@@ -1476,18 +1494,42 @@ class SketchScreen extends StatelessWidget {
         ],
       ),
     );
-    return sheet.isPlain
-        ? ColoredBox(color: paper, child: sheetBody)
-        : DecoratedBox(
-            decoration: sheet.resolve(
-              paper: paper,
-              line: theme.colors.hairline,
-              margin: theme.colors.danger.withValues(
-                alpha: theme.colors.danger.a * 0.5,
-              ),
-            ),
-            child: sheetBody,
-          );
+    if (sheet.isPlain) return ColoredBox(color: paper, child: sheetBody);
+    Widget on(SketchPaper sheet) => DecoratedBox(
+      decoration: sheet.resolve(
+        paper: paper,
+        line: theme.colors.hairline,
+        margin: theme.colors.danger.withValues(
+          alpha: theme.colors.danger.a * 0.5,
+        ),
+      ),
+      child: sheetBody,
+    );
+    if (ruled == null || fullBleed) return on(sheet);
+    // The margin line is the words': it stands before the column wherever
+    // that stands in the window.
+    return LayoutBuilder(
+      builder: (context, window) {
+        final direction = Directionality.of(context);
+        final x = alignment.resolve(direction).x;
+        final spare = math.max(
+          0.0,
+          window.maxWidth - column - (room?.horizontal ?? 2 * margin),
+        );
+        return on(
+          SketchPaper.ruled(
+            gap: sheet.gap,
+            margin:
+                ruled +
+                spare * (1 + (direction == TextDirection.ltr ? x : -x)) / 2,
+            lineWidth: sheet.lineWidth,
+            color: sheet.color,
+            lineColor: sheet.lineColor,
+            marginColor: sheet.marginColor,
+          ),
+        );
+      },
+    );
   }
 
   @override
