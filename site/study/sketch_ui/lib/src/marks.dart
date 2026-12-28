@@ -487,6 +487,11 @@ class _Section extends StatelessWidget {
   );
 }
 
+/// The corners of a sheet, a card's in the style that is on.
+BorderRadiusDirectional _sheetCornersOf(BuildContext context) => context
+    .sketchTheme
+    .radiiFor(const RawCorners.all(RawCorner.medium), const Size(320, 120));
+
 /// A sheet with an edge: in pen, or [pencilled] in dashes while it only is a
 /// suggestion. [kept], somebody has gone over it.
 class _Sheet extends StatelessWidget {
@@ -518,6 +523,7 @@ class _Sheet extends StatelessWidget {
           roughness: t.effects.line,
           fill: c.surface,
           seed: seed,
+          radii: _sheetCornersOf(context),
         ),
         child: body,
       );
@@ -530,6 +536,7 @@ class _Sheet extends StatelessWidget {
         emphasis: kept ? 1 : 0,
         stroke: t.stroke,
         wobbleScale: 1.1,
+        radii: _sheetCornersOf(context),
       ),
       child: body,
     );

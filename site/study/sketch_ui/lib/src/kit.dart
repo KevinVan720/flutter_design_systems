@@ -1331,6 +1331,7 @@ class _SketchKit extends StudioKit {
         stroke: t.stroke,
         roughness: t.effects.line,
         fill: over ? SketchColors.mix(c.accent, .15, c.surface) : c.surface,
+        radii: _sheetCornersOf(context),
       ),
       child: Center(
         child: Text(
