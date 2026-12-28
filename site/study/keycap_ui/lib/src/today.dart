@@ -33,7 +33,10 @@ extension _Today on _WorkspaceState {
             // Together the questions are higher than the window: the tour points
             // at the first.
             final needs = NeedsYou(spot: needsSpot);
-            final timer = KeyedSubtree(key: timerSpot, child: const _Timer());
+            final timer = KeyedSubtree(
+              key: timerSpot,
+              child: _Timer(titled: wide),
+            );
             final plan = KeyedSubtree(key: planSpot, child: const _Plan());
             Widget column(List<Widget> children) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -68,7 +71,10 @@ extension _Today on _WorkspaceState {
 /// Maya's timer: a small display and under it a space bar, held down and lit
 /// from under while the time runs.
 class _Timer extends StatelessWidget {
-  const _Timer();
+  const _Timer({this.titled = false});
+
+  /// Whether its name stands over it, as the names of the lists beside it do.
+  final bool titled;
 
   @override
   Widget build(BuildContext context) {
@@ -117,13 +123,14 @@ class _Timer extends StatelessWidget {
       );
     }
 
+    final name = active ? w.runningTimer : w.stoppedTimer;
     final display = KeycapWell(
       child: Padding(
         padding: const EdgeInsets.all(KeycapSpacing.regular),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(active ? w.runningTimer : w.stoppedTimer, style: text.quiet),
+            if (!titled) Text(name, style: text.quiet),
             if (running == null)
               clock(c.repository.now())
             else
@@ -171,7 +178,7 @@ class _Timer extends StatelessWidget {
       onPressed: choices.isEmpty ? null : pick,
       child: Text(w.switchTask),
     );
-    return Column(
+    final timer = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: KeycapSpacing.small,
       children: [
@@ -189,6 +196,13 @@ class _Timer extends StatelessWidget {
           ),
       ],
     );
+    return titled
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: KeycapSpacing.medium,
+            children: [_Heading(name), timer],
+          )
+        : timer;
   }
 }
 

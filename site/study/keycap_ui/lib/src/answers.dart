@@ -150,48 +150,50 @@ class _AnswerKey extends StatelessWidget {
         );
         final words = theme.textTheme.label.copyWith(color: face.legend);
         return RawTapTargetPadding(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: 64,
-              minHeight: KeycapMetrics.grown(context, 44, words),
-            ),
-            child: AnimatedKeycapCap(
-              decoration: face,
-              walls: theme.profile.walls(44),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  if (number != null)
-                    PositionedDirectional(
-                      top: 1,
-                      start: 6,
-                      child: AnimatedOpacity(
-                        opacity: numbered ? 1 : 0,
-                        duration: quick,
-                        child: Text(
-                          context.words.number(number),
-                          style: theme.textTheme.legend.copyWith(
-                            color: face.legend,
-                            fontSize: 11,
-                            height: 14 / 11,
-                            letterSpacing: 0,
+          child: _Socket(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: 64,
+                minHeight: KeycapMetrics.grown(context, 44, words),
+              ),
+              child: AnimatedKeycapCap(
+                decoration: face,
+                walls: theme.profile.walls(44),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (number != null)
+                      PositionedDirectional(
+                        top: 1,
+                        start: 6,
+                        child: AnimatedOpacity(
+                          opacity: numbered ? 1 : 0,
+                          duration: quick,
+                          child: Text(
+                            context.words.number(number),
+                            style: theme.textTheme.legend.copyWith(
+                              color: face.legend,
+                              fontSize: 11,
+                              height: 14 / 11,
+                              letterSpacing: 0,
+                            ),
                           ),
                         ),
                       ),
+                    AnimatedPadding(
+                      duration: quick,
+                      padding: EdgeInsetsDirectional.only(
+                        start: numbered ? 20 : 14,
+                        end: 14,
+                      ),
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        style: words,
+                      ),
                     ),
-                  AnimatedPadding(
-                    duration: quick,
-                    padding: EdgeInsetsDirectional.only(
-                      start: numbered ? 20 : 14,
-                      end: 14,
-                    ),
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: words,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

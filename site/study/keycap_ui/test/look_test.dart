@@ -5,6 +5,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_keycap/design/theme.dart';
 import 'package:stint_keycap/stint_keycap.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Keycap's own on the pages: the answers one reaches from the keyboard,
@@ -23,6 +24,8 @@ void main() {
       )
       .decoration
       .travel;
+
+  checkEnds(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

@@ -235,6 +235,11 @@ class _PrintedKey extends StatelessWidget {
   final String? hint;
   final VoidCallback? onPressed;
 
+  static const _sign = 18.0, _room = 40.0;
+
+  /// How far the room round its sign runs past it.
+  static const inset = (_room - _sign) / 2;
+
   @override
   Widget build(BuildContext context) => KeycapTooltip(
     message: hint ?? label,
@@ -248,7 +253,7 @@ class _PrintedKey extends StatelessWidget {
         final pressed = states.contains(WidgetState.pressed);
         return RawTapTargetPadding(
           child: SizedBox.square(
-            dimension: 36,
+            dimension: _room,
             child: KeycapLit(
               lit: states.contains(WidgetState.focused),
               light: KeycapLight.floor,
@@ -260,7 +265,7 @@ class _PrintedKey extends StatelessWidget {
                 ),
                 child: Icon(
                   icon,
-                  size: 18,
+                  size: _sign,
                   color: states.contains(WidgetState.disabled)
                       ? c.textDisabled
                       : c.textMuted,
@@ -462,7 +467,10 @@ class _Page extends StatelessWidget {
                 : Padding(
                     padding: EdgeInsets.fromLTRB(
                       margin,
-                      KeycapSpacing.medium,
+                      // Beside the side list a page's name has room under it.
+                      context.desk.beside
+                          ? KeycapSpacing.large
+                          : KeycapSpacing.medium,
                       margin,
                       scroll
                           ? KeycapSpacing.huge +

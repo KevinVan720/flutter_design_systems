@@ -15,6 +15,11 @@ class _KeycapKit extends StudioKit {
   double get bare => KeycapSpacing.tight;
   @override
   double get columnGap => KeycapSpacing.regular;
+  // A mark and the words after it stand as far apart in every list.
+  @override
+  double along(double gap) => gap == 10 ? KeycapSpacing.medium : gap;
+  @override
+  double get signInset => _PrintedKey.inset;
 
   // Words and marks.
 
@@ -210,7 +215,7 @@ class _KeycapKit extends StudioKit {
     EdgeInsets padding = const EdgeInsets.all(KeycapSpacing.regular),
   }) => KeycapWell(
     page: true,
-    child: Padding(
+    child: StintRoom(
       padding: padding,
       child: _On(_Ground.card, child: child),
     ),
@@ -378,6 +383,19 @@ class _KeycapKit extends StudioKit {
     final end = [?trailing, if (act != null) StintRowKey(child: act)];
     final row = StintWholeRow(
       child: KeycapListTile(
+        // A row's dots end where the words over the list do.
+        style: act is! Row
+            ? null
+            : const KeycapStyle(
+                padding: WidgetStatePropertyAll(
+                  EdgeInsetsDirectional.only(
+                    start: KeycapSpacing.regular,
+                    top: KeycapSpacing.small,
+                    end: KeycapSpacing.regular - _PrintedKey.inset,
+                    bottom: KeycapSpacing.small,
+                  ),
+                ),
+              ),
         leading: leading,
         // What a long press does is part of the row, as its words are.
         title: switch (Text(title)) {
@@ -536,7 +554,9 @@ class _KeycapKit extends StudioKit {
         child: words,
       ),
     };
-    return wide ? SizedBox(width: double.infinity, child: button) : button;
+    return _Socket(
+      child: wide ? SizedBox(width: double.infinity, child: button) : button,
+    );
   }
 
   /// A key among a card's words.
@@ -655,18 +675,24 @@ class _KeycapKit extends StudioKit {
         label: '$label: $name',
         onTap: anchor.toggle,
         excludeSemantics: true,
-        child: KeycapButton(
-          style: _smallKey,
-          onPressed: anchor.toggle,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: KeycapSpacing.small,
-            children: [
-              Flexible(
-                child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
-              ),
-              const Icon(LucideIcons.chevronDown, size: 16),
-            ],
+        child: _Socket(
+          child: KeycapButton(
+            style: _smallKey,
+            onPressed: anchor.toggle,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: KeycapSpacing.small,
+              children: [
+                Flexible(
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const Icon(LucideIcons.chevronDown, size: 16),
+              ],
+            ),
           ),
         ),
       ),
