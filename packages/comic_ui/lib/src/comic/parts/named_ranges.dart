@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../controls.dart';
+import '../knobs.dart';
+import '../pickers.dart' show ComicMonthsAbreast;
 import '../raised.dart';
 
 /// A calendar with ranges to choose by their names, "Last 7 days": in a list
@@ -15,6 +17,7 @@ class ComicNamedRanges extends StatelessWidget {
     required this.ranges,
     required this.months,
     required this.width,
+    required this.widest,
     required this.onChanged,
     required this.calendar,
   });
@@ -30,6 +33,9 @@ class ComicNamedRanges extends StatelessWidget {
 
   /// How wide they are at the least beside the list.
   final double width;
+
+  /// How wide they are at the most there.
+  final double widest;
 
   /// Called with the range that is pressed.
   final ValueChanged<RawDateRange> onChanged;
@@ -70,14 +76,22 @@ class ComicNamedRanges extends StatelessWidget {
                   ),
                   child: list,
                 ),
-                Flexible(child: calendar),
+                Flexible(
+                  child: ComicMonthsAbreast(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: widest),
+                      child: calendar,
+                    ),
+                  ),
+                ),
               ],
             )
           // The row runs on past the months where there is room for it.
           : Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
+              // Clear of the arrows' plates.
+              spacing: ComicSpace.gap,
               children: [list, calendar],
             );
     },

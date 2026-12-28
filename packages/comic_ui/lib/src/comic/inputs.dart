@@ -2146,12 +2146,14 @@ class _ComicDateRangePickerState extends State<ComicDateRangePicker> {
               controller: _calendar,
               ranges: widget.namedRanges,
               months: widget.months,
+              // The months give way to the list, a little.
               width:
-                  widget.months *
-                      (ComicMonthsAbreast.of(context)
-                          ? 7 * 40
-                          : ComicDatePicker.maxWidth) +
+                  widget.months * 7 * 40 +
                   (widget.months - 1) * ComicSpace.room,
+              widest: ComicMonthsAbreast.of(context)
+                  ? double.infinity
+                  : widget.months * ComicDatePicker.maxWidth +
+                        (widget.months - 1) * ComicSpace.room,
               onChanged: _changed,
               calendar: calendar,
             ),
