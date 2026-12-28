@@ -7,6 +7,7 @@
 
 ### Fixed
 
+- The frame of a `LacquerToggleGroup` shows at its top and foot too. Its toggles lay over it.
 - A long `LacquerTextField` hint ends in an ellipsis inside its box. In a field that grows with its text it ran on
   below.
 - Under a mouse a tab of `LacquerTabBar` shows its words in full ink, and nothing is laid under them. A

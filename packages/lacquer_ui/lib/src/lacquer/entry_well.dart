@@ -123,7 +123,6 @@ class LacquerEntryText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = LacquerTheme.of(context).colors;
-    final oneLine = maxLines == 1;
     final frame = LacquerTextFieldFrame.of(context, focusNode);
     return RawTextField(
       controller: controller,
