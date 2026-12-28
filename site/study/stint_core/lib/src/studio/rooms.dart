@@ -126,7 +126,9 @@ class _RoomPageState extends State<RoomPage> {
             RoomView.files => _RoomFiles(id),
             RoomView.about => Measured(child: RoomFacts(id, whole: true)),
           },
-          side: beside && view == RoomView.talk ? RoomFacts(id) : null,
+          side: beside && (view == RoomView.talk || kit.sideStays)
+              ? RoomFacts(id)
+              : null,
         );
       },
     );
