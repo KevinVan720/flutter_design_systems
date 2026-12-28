@@ -28,9 +28,6 @@ class _TaskPageState extends State<TaskPage> {
   StudioKit get kit => host.kit;
   final title = TextEditingController(), notes = TextEditingController();
 
-  /// Saves what was changed, a moment after the last change.
-  Timer? _saves;
-
   // Now, while the task is open: a page that shows its comments first may leave
   // before it has shown them.
   @override
@@ -44,7 +41,6 @@ class _TaskPageState extends State<TaskPage> {
 
   @override
   void dispose() {
-    _saves?.cancel();
     title.dispose();
     notes.dispose();
     super.dispose();
@@ -56,20 +52,7 @@ class _TaskPageState extends State<TaskPage> {
   }
 
   void _keep(TaskDraft d) {
-    if (d.isNew) return;
-    _saves?.cancel();
-    _saves = Timer(const Duration(milliseconds: 600), () {
-      final open = c.draft;
-      if (open?.task.id == widget.id && open!.dirty && open.errors(w).isEmpty) {
-        c.saveTask();
-      }
-    });
-  }
-
-  /// Keeps what was changed at once, before something else changes the task.
-  void _keepNow(TaskDraft d) {
-    _saves?.cancel();
-    if (d.dirty && d.errors(w).isEmpty) c.saveTask();
+    if (!d.isNew) c.keepSoon();
   }
 
   Future<void> _close() async {
@@ -86,7 +69,6 @@ class _TaskPageState extends State<TaskPage> {
   /// Marks the task as done, or takes that back.
   void _finish(TaskDraft d) {
     final done = !d.task.done;
-    _keepNow(d);
     c.changeTasks([d.task.id], done: done);
     if (!done) return;
     kit.notice(
@@ -101,7 +83,6 @@ class _TaskPageState extends State<TaskPage> {
     if (d.isNew) {
       d.edit(d.task.copyWith(assignee: who));
     } else if (who != d.task.assignee) {
-      _saves?.cancel();
       d.edit(d.task.copyWith(assignee: who));
       if (d.errors(w).isEmpty && c.saveTask()) {
         host.crew.give(c.draft!.task, who);
@@ -438,7 +419,7 @@ class _TaskPageState extends State<TaskPage> {
                     (stage, w.taskStage(stage)),
               ],
               onChanged: (stage) {
-                _keepNow(d);
+                c.keepNow();
                 host.moveTo(c.draft!.task, stage);
               },
             ),

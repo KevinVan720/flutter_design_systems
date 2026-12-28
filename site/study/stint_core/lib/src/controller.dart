@@ -989,7 +989,26 @@ class StintController extends ChangeNotifier {
     return null;
   }
 
+  // Saves what was changed on the open task, a moment after the last change.
+  Timer? _saves;
+
+  /// Keeps what was changed on the open task a moment after the last change, also
+  /// when its page is laid out anew meanwhile.
+  void keepSoon() {
+    _saves?.cancel();
+    _saves = Timer(const Duration(milliseconds: 600), keepNow);
+  }
+
+  /// Keeps what was changed on the open task at once. A new task waits for its
+  /// button, and what can't be kept, an empty title, is left as it is.
+  void keepNow() {
+    _saves?.cancel();
+    final d = draft;
+    if (d != null && !d.isNew && d.dirty && d.errors(words).isEmpty) saveTask();
+  }
+
   void _setDraft(Task? task) {
+    _saves?.cancel();
     if (draft != null) {
       _closed?.dispose();
       _closed = draft;
@@ -1007,6 +1026,7 @@ class StintController extends ChangeNotifier {
 
   void changeTasks(Iterable<String> ids, {bool? done, String? project}) {
     final changing = ids.toSet();
+    if (changing.contains(draft?.task.id)) keepNow();
     for (final t in data.tasks.where((t) => changing.contains(t.id))) {
       final updated = repository.put(t.copyWith(done: done, project: project));
       if (t.id == draft?.task.id) _setDraft(updated);
