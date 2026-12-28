@@ -19,7 +19,8 @@ waiting=""
 for dir in "$root"/packages/*/; do
   package=$(basename "$dir")
   version=$(sed -nE 's/^version: *//p' "$dir/pubspec.yaml")
-  status=$(curl -sS --retry 3 -o "$listing" -w '%{http_code}' \
+  # Asked again after a connection that broke or hung, too: one of many jobs meets one now and then.
+  status=$(curl -sS --retry 5 --retry-all-errors --connect-timeout 10 --max-time 30 -o "$listing" -w '%{http_code}' \
     -H 'Accept: application/vnd.pub.v2+json' "https://pub.dev/api/packages/$package")
   case "$status" in
     200) grep -qF "\"version\":\"$version\"" "$listing" || waiting="$waiting, $package $version" ;;
