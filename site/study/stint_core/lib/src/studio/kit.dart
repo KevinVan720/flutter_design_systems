@@ -398,6 +398,10 @@ abstract class StudioKit {
   /// The colour of a teammate's name in a message; null for the words' own.
   Color? nameColor(BuildContext context, String who);
 
+  /// The [name] of [who] wrote a message, over its words: for a look that marks
+  /// what an agent has written.
+  Widget wrote(BuildContext context, String who, Widget name) => name;
+
   /// The colour a teammate has in a bar, as a dot beside the name.
   Widget dot(BuildContext context, String who);
 

@@ -502,7 +502,7 @@ class MessageLine extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (!follows)
-                  _NameAndStamp(crew.shortName(m.who), crew.stamp(m.at)),
+                  _NameAndStamp(m.who, crew.stamp(m.at)),
                 MessageBody(m, follows: follows),
               ],
             ),
@@ -516,14 +516,18 @@ class MessageLine extends StatelessWidget {
 /// Who says it, and when: the time under the name where it is so long that it
 /// would leave the name no room.
 class _NameAndStamp extends StatelessWidget {
-  const _NameAndStamp(this.name, this.stamp);
+  const _NameAndStamp(this.who, this.stamp);
 
-  final String name, stamp;
+  final String who, stamp;
 
   @override
   Widget build(BuildContext context) {
     final kit = context.kit, text = kit.text(context);
-    final said = KitText(name, style: text.name);
+    final said = kit.wrote(
+      context,
+      who,
+      KitText(context.crew.shortName(who), style: text.name),
+    );
     final at = KitText(stamp, style: text.small);
     return LayoutBuilder(
       builder: (context, box) =>
