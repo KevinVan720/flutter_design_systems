@@ -6,6 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const names = ['Day', 'Projects', 'Chats', 'Needs you', 'Time'];
 
+  // A screen reader hears more in one of them: its words are in a span.
+  Text said(String name) => name == 'Chats'
+      ? const Text.rich(TextSpan(text: 'Chats', semanticsLabel: 'Chats, 2 new'))
+      : Text(name);
+
   Future<void> show(WidgetTester tester, double scale, Widget child) async {
     tester.view
       ..physicalSize = const Size(402, 874)
@@ -29,7 +34,7 @@ void main() {
         ClayNavigationBar(
           destinations: [
             for (final name in names)
-              ClayDestination(icon: const SizedBox(), label: Text(name)),
+              ClayDestination(icon: const SizedBox(), label: said(name)),
           ],
           selectedIndex: 1,
           onDestinationSelected: (_) {},
@@ -41,7 +46,7 @@ void main() {
           expand: true,
           selectedIndex: 1,
           onTap: (_) {},
-          tabs: [for (final name in names) Text(name)],
+          tabs: [for (final name in names) said(name)],
         ),
       ),
     ]) {
@@ -49,7 +54,11 @@ void main() {
         await show(tester, scale, child);
         final heights = {
           for (final name in names)
-            name: tester.getRect(find.text(name)).height,
+            name: tester
+                .getRect(
+                  find.textContaining(RegExp('^$name', caseSensitive: false)),
+                )
+                .height,
         };
         for (final MapEntry(:key, :value) in heights.entries) {
           expect(
