@@ -6,6 +6,11 @@
   far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on `showBrutalSheet`,
   `showBrutalActionSheet` and `BrutalSheetPage` sets the width; null keeps them at the foot of every window.
 
+### Fixed
+
+- `BrutalSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
+  fill stopped half-way under the knob.
+
 ## 5.6.0
 
 ### Added
