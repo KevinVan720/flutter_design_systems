@@ -79,6 +79,35 @@ void main() {
     expect(front(tester, w.tasks), isTrue);
   });
 
+  testWidgets('a title takes a second line as its words come to it', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=detail', width: 360);
+    final field = find.byType(RetroDesktopTextField).first;
+    final one = tester.getSize(field).height;
+    await tester.showKeyboard(
+      find.descendant(of: field, matching: find.byType(EditableText)),
+    );
+    tester.testTextInput.enterText(
+      'Proof the studio map and the walking route with Sam',
+    );
+    await tester.pump();
+    expect(tester.getSize(field).height, greaterThan(one + 12));
+    // The keyboard stays with it.
+    expect(tester.testTextInput.hasAnyClients, isTrue);
+    expect(
+      tester
+          .state<EditableTextState>(
+            find.descendant(of: field, matching: find.byType(EditableText)),
+          )
+          .widget
+          .focusNode
+          .hasFocus,
+      isTrue,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a talk opens beside the page on a wide desk', (tester) async {
     await studio.open(tester, 'page=tasks', width: 2560, height: 1300);
     await press(tester, 'Noor Haddad');
