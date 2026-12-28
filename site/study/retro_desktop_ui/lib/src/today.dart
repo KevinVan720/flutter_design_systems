@@ -285,9 +285,10 @@ class _PlanRow extends StatelessWidget {
           child: Padding(
             padding: reach.add(const EdgeInsets.symmetric(vertical: 8)),
             child: Row(
-              spacing: 11,
+              spacing: 12,
               children: [
-                _Tick(task.done),
+                // As wide as the faces of the list under it.
+                SizedBox(width: 32, child: Center(child: _Tick(task.done))),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

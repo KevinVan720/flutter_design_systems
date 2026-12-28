@@ -146,16 +146,22 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const _DeskIcons(),
+                        // Notices stand in the middle of the window.
+                        const RawToasterKeepClear(
+                          edge: RawKeepClearEdge.start,
+                          child: _DeskIcons(),
+                        ),
                         Expanded(
                           child: Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              top: _Desk.edge,
-                              end: _Desk.edge,
-                              bottom: _Desk.edge,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: _Desk.edge,
                             ),
                             child: page,
                           ),
+                        ),
+                        const RawToasterKeepClear(
+                          edge: RawKeepClearEdge.end,
+                          child: SizedBox(width: _Desk.edge),
                         ),
                       ],
                     ),

@@ -83,6 +83,24 @@ class _DeskState extends State<_Desk> {
         );
         return Stack(
           children: [
+            // Notices stand in the middle of the page.
+            for (final (edge, room) in [
+              (RawKeepClearEdge.start, pageOpens.left),
+              (RawKeepClearEdge.end, desk.width - pageOpens.right),
+            ])
+              PositionedDirectional(
+                start: edge == RawKeepClearEdge.start ? 0 : null,
+                end: edge == RawKeepClearEdge.end ? 0 : null,
+                top: 0,
+                bottom: 0,
+                width: room,
+                child: IgnorePointer(
+                  child: RawToasterKeepClear(
+                    edge: edge,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
             PositionedDirectional(
               start: start,
               top: edge,

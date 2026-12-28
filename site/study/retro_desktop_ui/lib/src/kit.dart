@@ -84,6 +84,10 @@ class _DeskKit extends StudioKit {
   Widget face(BuildContext context, String who, {double size = 36}) =>
       _Face(who, size: size);
 
+  /// As wide as a folder.
+  @override
+  double get faceOverMarks => 24;
+
   @override
   Widget projectMark(
     BuildContext context,
@@ -132,6 +136,8 @@ class _DeskKit extends StudioKit {
     final beside = !context.inHand && title == context.words.tasks;
     return _Page(
       title: title,
+      // The board keeps the empty scroll bar of the list: it is the same window.
+      track: beside && !scroll,
       back: back,
       acts: beside ? const [] : acts,
       scroll: scroll,
@@ -204,6 +210,7 @@ class _DeskKit extends StudioKit {
     // One view is no choice.
     views: views.names.length < 2 ? null : this.views(context, views),
     scroll: scroll,
+    talk: !scroll,
     body: body,
   );
 
@@ -369,6 +376,9 @@ class _DeskKit extends StudioKit {
     ),
   );
 
+  @override
+  bool get sideStays => true;
+
   /// What belongs to a page stands in a window of its own beside it.
   @override
   Widget sided(
@@ -464,9 +474,8 @@ class _DeskKit extends StudioKit {
     bool small = false,
     bool wide = false,
   }) {
-    final size = small
-        ? RetroDesktopButtonSize.small
-        : RetroDesktopButtonSize.medium;
+    // All keys have one height.
+    const size = RetroDesktopButtonSize.medium;
     // The words say it.
     final icon = sign == null ? null : ExcludeSemantics(child: sign);
     final button = act == StudioAct.quiet
@@ -941,6 +950,8 @@ class _DeskKit extends StudioKit {
   }) => RetroDesktopPopover(
     semanticLabel: label,
     width: 460,
+    // Its button stands at the end of the page.
+    align: RawPopoverAlign.end,
     anchorBuilder: (context, toggle, _) =>
         this.button(context, button, toggle, sign: this.sign(sign)),
     content: (context) => _InWindow(child: Builder(builder: builder)),
@@ -985,10 +996,10 @@ class _DeskKit extends StudioKit {
     required int newCount,
     required ValueChanged<bool> onFollowing,
     required Widget child,
-  }) => RetroDesktopFollowEnd(
+  }) => _Followed(
     controller: controller,
     newCount: newCount,
-    onFollowingChanged: onFollowing,
+    onFollowing: onFollowing,
     child: child,
   );
 
@@ -1400,6 +1411,8 @@ class _DeskKit extends StudioKit {
     return showRetroDesktopMenu<T>(
       anchor,
       anchor: box.localToGlobal(Offset.zero) & box.size,
+      // What opens one stands at the end of its line.
+      align: RawPopoverAlign.end,
       items: [
         for (final choice in choices)
           RetroDesktopMenuItem(

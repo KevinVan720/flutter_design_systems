@@ -27,6 +27,8 @@ class _Page extends StatelessWidget {
     this.acts = const [],
     this.views,
     this.scroll = true,
+    this.track = false,
+    this.talk = false,
     this.footer,
     required this.body,
   });
@@ -41,6 +43,13 @@ class _Page extends StatelessWidget {
   /// The page's views, which stay while it scrolls.
   final Widget? views;
   final bool scroll;
+
+  /// Whether a page that does not scroll has the scroll bar all the same.
+  final bool track;
+
+  /// Whether it holds a talk, which scrolls by itself: the window's bar is the
+  /// talk's then ([_TalkFrame]).
+  final bool talk;
   final Widget? footer;
   final Widget body;
 
@@ -54,14 +63,20 @@ class _Page extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.desk, inset = marginsOf(context);
     final frame = _Frame.of(context);
+    final windowed = context.host.beside;
     // The window itself keeps the room at its sides, for the strip under its
     // title too; the scroll bar stands at its very end.
-    final bar = scroll && context.host.beside ? _Page.bar : 0.0;
+    final edge = context.inHand
+        ? inset
+        : t.density.apply(inset, Directionality.of(context));
+    final bar = (scroll || track || talk) && windowed ? _Page.bar : 0.0;
+    // From the window's end to that of what it holds.
+    final end = bar == 0 ? 0.0 : bar + edge.right;
     final around = context.inHand
         ? inset
         : EdgeInsetsDirectional.only(
             top: inset.top,
-            end: bar == 0 ? 0 : bar + inset.right,
+            end: talk ? 0 : end,
             bottom: inset.bottom,
           );
     final Widget inside = Column(
@@ -70,18 +85,26 @@ class _Page extends StatelessWidget {
         Expanded(
           child: scroll
               ? _Scrolls(padding: around, child: body)
-              : Padding(padding: around, child: body),
+              : bar > 0 && !talk
+              ? LayoutBuilder(
+                  builder: (context, box) => _Scrolls(
+                    padding: around,
+                    child: SizedBox(
+                      height: math.max(0, box.maxHeight - around.vertical),
+                      child: body,
+                    ),
+                  ),
+                )
+              : Padding(
+                  padding: around,
+                  child: _BarRoom(end, child: body),
+                ),
         ),
         if (footer case final footer?)
           Padding(
             padding: context.inHand
                 ? inset.copyWith(top: 10)
-                : EdgeInsetsDirectional.fromSTEB(
-                    0,
-                    10,
-                    bar == 0 ? 0 : bar + inset.right,
-                    inset.bottom,
-                  ),
+                : EdgeInsetsDirectional.fromSTEB(0, 10, end, inset.bottom),
             child: SafeArea(
               top: false,
               left: false,
@@ -120,10 +143,19 @@ class _Page extends StatelessWidget {
                 info: facts.isEmpty ? null : Text(facts.first),
                 infoEnd: facts.length < 2
                     ? null
-                    : Text(facts.skip(1).join(context.words.dot)),
+                    : Padding(
+                        padding: EdgeInsetsDirectional.only(end: end),
+                        child: Text(facts.skip(1).join(context.words.dot)),
+                      ),
                 toolbar: back == null && acts.isEmpty && views == null
                     ? null
-                    : _Tools(back: back, views: views, acts: acts, bar: bar),
+                    : _Tools(
+                        back: back,
+                        views: views,
+                        acts: acts,
+                        start: edge.left,
+                        end: bar + edge.right,
+                      ),
                 fills: true,
                 padding: EdgeInsetsDirectional.only(
                   start: inset.left,
@@ -134,6 +166,19 @@ class _Page extends StatelessWidget {
             ),
     );
   }
+}
+
+/// The room a talk leaves at its window's end, for the scroll bar and the margin.
+class _BarRoom extends InheritedWidget {
+  const _BarRoom(this.end, {required super.child});
+
+  final double end;
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_BarRoom>()?.end ?? 0;
+
+  @override
+  bool updateShouldNotify(_BarRoom old) => end != old.end;
 }
 
 /// What a page can do, for the line of its controls.
@@ -206,26 +251,62 @@ class _ScrollsState extends State<_Scrolls> {
       ),
     );
     return context.host.beside
-        ? RetroDesktopScrollArea(controller: controller, child: view)
+        ? _Barred(controller: controller, child: view)
         : view;
   }
+}
+
+/// What scrolls in a window on the desk, over the channel of its scroll bar, which
+/// stays where there is nothing to scroll.
+class _Barred extends StatelessWidget {
+  const _Barred({required this.controller, required this.child});
+
+  final ScrollController controller;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.passthrough,
+    children: [
+      PositionedDirectional(
+        top: 0,
+        end: 0,
+        bottom: 0,
+        width: _Page.bar,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: context.desk.colors.platinumLight,
+            border: BorderDirectional(
+              start: BorderSide(color: context.desk.colors.bevelDark),
+            ),
+          ),
+        ),
+      ),
+      RetroDesktopScrollArea(controller: controller, child: child),
+    ],
+  );
 }
 
 /// A window's tools on one line, or the views on a line of their own where they
 /// need it.
 class _Tools extends StatelessWidget {
-  const _Tools({this.back, this.views, required this.acts, this.bar = 0});
+  const _Tools({
+    this.back,
+    this.views,
+    required this.acts,
+    required this.start,
+    required this.end,
+  });
 
   final VoidCallback? back;
   final Widget? views;
   final List<Widget> acts;
 
-  /// The scroll bar under them: they end where the page does.
-  final double bar;
+  /// How far in they begin and end: where the page does.
+  final double start, end;
 
   @override
   Widget build(BuildContext context) {
-    final inset = _Page.marginsOf(context).left;
     final way = back == null
         ? null
         : _IconAct(
@@ -234,7 +315,7 @@ class _Tools extends StatelessWidget {
             act: back,
           );
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(inset, 10, inset + bar, 0),
+      padding: EdgeInsetsDirectional.fromSTEB(start, 10, end, 0),
       child: context.isPhone
           // The views of a small window are as wide as it.
           ? Row(

@@ -153,7 +153,8 @@ class _TalkFrame extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Expanded(
-        child: paper
+        // On a desk the window's scroll bar stands beside the box ([_Followed]).
+        child: paper && _BarRoom.of(context) == 0
             ? RetroDesktopWell(padding: EdgeInsets.zero, child: talk)
             : talk,
       ),
@@ -164,11 +165,9 @@ class _TalkFrame extends StatelessWidget {
           left: false,
           right: false,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              0,
-              10,
-              0,
-              _Page.marginsOf(context).bottom,
+            padding: EdgeInsetsDirectional.only(
+              top: 10,
+              end: _BarRoom.of(context),
             ),
             // What Maya could ask goes on past a small window's edge: the mouse
             // pulls it along too.
@@ -182,6 +181,42 @@ class _TalkFrame extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// A talk that follows its end. In a window on the desk it has the window's scroll
+/// bar, as a page has.
+class _Followed extends StatelessWidget {
+  const _Followed({
+    required this.controller,
+    required this.newCount,
+    required this.onFollowing,
+    required this.child,
+  });
+
+  final ScrollController controller;
+  final int newCount;
+  final ValueChanged<bool> onFollowing;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final end = _BarRoom.of(context);
+    final talk = RetroDesktopFollowEnd(
+      controller: controller,
+      newCount: newCount,
+      onFollowingChanged: onFollowing,
+      child: child,
+    );
+    return end == 0
+        ? talk
+        : _Barred(
+            controller: controller,
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(end: end),
+              child: RetroDesktopWell(padding: EdgeInsets.zero, child: talk),
+            ),
+          );
+  }
 }
 
 /// The field of a talk and the one key after it: to speak while it is empty, to
