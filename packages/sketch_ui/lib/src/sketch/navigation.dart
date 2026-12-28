@@ -10,13 +10,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'actions.dart' show SketchButtonGroup, SketchSplitButton;
 import 'button.dart';
+import 'choices.dart' show SketchSegmentedButton;
+import 'feedback.dart' show SketchTag;
 import 'icons.dart';
 import 'parts/words.dart';
 import 'parts/page_column.dart';
 import 'parts/styled.dart';
 import 'paper.dart' show SketchPaperKind;
 import 'pencil.dart';
+import 'popovers.dart' show SketchTooltip;
 import 'theme.dart';
 
 // A desk's app bar's height (from 600 wide): the side column's header
@@ -30,6 +34,22 @@ const double _deskBarHeight = 68;
 const EdgeInsets _titleRoom = EdgeInsets.symmetric(
   vertical: SketchSpacing.small,
 );
+
+// The clear paper an icon key keeps round its glyph. At a bar's ends it
+// stands in the page's margin, so the glyph itself ends where the page does.
+const double _clearRound = 8;
+
+// Whether [key] is drawn out to its own edge, as a key with words is: at a
+// bar's ends its line stands on the page's margin, with no paper to give.
+bool _reachesItsEdge(Widget key) => switch (key) {
+  SketchButton(:final isDrawnRound) => isDrawnRound,
+  SketchButtonGroup() ||
+  SketchSplitButton() ||
+  SketchSegmentedButton() ||
+  SketchTag() => true,
+  SketchTooltip(:final child) => _reachesItsEdge(child),
+  _ => false,
+};
 
 /// A page's top bar: a back key (or [leading]), the page's [title] in the
 /// hand and its [actions], over a pencil line. On a [SketchScreen] its
@@ -143,9 +163,13 @@ class SketchAppBar extends StatelessWidget {
                 padding:
                     layered.padding(Directionality.of(context)) ??
                     EdgeInsetsDirectional.fromSTEB(
-                      start == null ? margin : margin - 8,
+                      start == null || _reachesItsEdge(start)
+                          ? margin
+                          : margin - _clearRound,
                       media.padding.top,
-                      actions.isEmpty ? margin : margin - 8,
+                      actions.isEmpty || _reachesItsEdge(actions.last)
+                          ? margin
+                          : margin - _clearRound,
                       0,
                     ),
                 child: Column(
