@@ -899,6 +899,9 @@ class _FluentKit extends StudioKit {
   double get talkWidth => 760;
 
   @override
+  bool get talkBarRunsOn => true;
+
+  @override
   Widget talkFrame(
     BuildContext context, {
     required bool beside,
@@ -1476,6 +1479,10 @@ class _FluentKit extends StudioKit {
     required List<StudioChoice<T>> choices,
   }) => showFluent2Menu<T>(
     anchor,
+    // A sign stands at the end of its line, and its menu ends there, too.
+    align: (anchor.findRenderObject()! as RenderBox).size.width < 64
+        ? RawPopoverAlign.end
+        : RawPopoverAlign.start,
     semanticLabel: label,
     items: [
       for (final choice in choices)

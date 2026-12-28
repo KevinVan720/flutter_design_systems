@@ -976,13 +976,17 @@ class _Page extends StatefulWidget {
   static double widestOf(BuildContext context) {
     final bench = context.findAncestorWidgetOfExactType<_Workbench>();
     final panes = context.findAncestorWidgetOfExactType<_Panes>();
-    return math.min(
-      1200,
-      WideWindow.widest -
-          (context.host as _WorkspaceState).placesWidth -
-          (panes == null ? 0 : _Panes.widthOf(context)) -
-          (bench?.side == null ? 0 : _Workbench.width) -
-          2 * marginOf(context),
+    // Between two panes a talk may still be as wide as on its own.
+    return math.max(
+      context.kit.talkWidth,
+      math.min(
+        1200,
+        WideWindow.widest -
+            (context.host as _WorkspaceState).placesWidth -
+            (panes == null ? 0 : _Panes.widthOf(context)) -
+            (bench?.side == null ? 0 : _Workbench.width) -
+            2 * marginOf(context),
+      ),
     );
   }
 
@@ -1011,7 +1015,11 @@ class _PageState extends State<_Page> {
 
   Widget _layOut(BuildContext context, BoxConstraints box) {
     final margin = _Page.marginOf(context), phone = context.isPhone;
-    final widest = _Page.widestOf(context);
+    // A chat on its own is as wide as its talk, its bar's words too.
+    final column = PageColumn.widthOf(context);
+    final widest = column == null
+        ? _Page.widestOf(context)
+        : column - 2 * margin;
     final centred = math.max(
       margin,
       ((box.maxWidth - widest) / 2).floorToDouble(),

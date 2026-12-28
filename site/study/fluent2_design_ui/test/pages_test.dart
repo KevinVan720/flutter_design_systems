@@ -12,6 +12,7 @@ void main() => checkPages(
     'beside "Projects" of 20': "a page's views stand in the line of its name",
     'beside "Time" of 20': "a page's views stand in the line of its name",
   },
+  fold: 'Collapse navigation',
   roles: (width) => {
     'the running time': const (40, {600}),
     'a sum': const (32, {600}),
