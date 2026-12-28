@@ -88,6 +88,7 @@ void checkPages({
   checkColumns(studio, unless: columnsUnless, fold: fold);
   checkSwitches(studio, unless: switchesUnless);
   checkTurns(studio, unless: turnsUnless);
+  checkEscape(studio);
 
   // What the studio holds now, as the app reads it.
   T read<T>(StintRepository kept, T Function(StintController c) of) {

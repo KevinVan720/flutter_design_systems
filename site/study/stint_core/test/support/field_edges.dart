@@ -38,13 +38,21 @@ Future<(double, double)> paintedRound(
     ].any((step) => step >= 6);
   }
 
-  // Further out may stand what divides the talk from its neighbour.
+  // Further out may stand what divides the talk from its neighbour, and outside
+  // the page what stands beside it.
   const beyond = 10;
-  var left = column.left.round() - beyond;
+  final page = tester.getRect(
+    find
+        .byWidgetPredicate(
+          (pane) => pane is StintPane && pane.kind == StintPaneKind.body,
+        )
+        .last,
+  );
+  var left = math.max(column.left.round() - beyond, page.left.round() + 1);
   while (left < words.left && !changes(left)) {
     left++;
   }
-  var right = column.right.round() + beyond;
+  var right = math.min(column.right.round() + beyond, page.right.round() - 1);
   while (right > words.right && !changes(right)) {
     right--;
   }

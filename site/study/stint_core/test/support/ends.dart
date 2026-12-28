@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart';
 
 import 'screen.dart';
 
@@ -63,6 +64,42 @@ void checkEnds(StudioTester studio) {
         }
       });
     }
+  }
+}
+
+/// A face one presses at the end of a row ends as far from the edge as the row
+/// begins: dots may reach over the edge with their slot, a face is all drawn.
+void checkFacesAtEnds(StudioTester studio) {
+  const w = StintWords();
+  for (final width in [402.0, 834.0, 1440.0]) {
+    testWidgets('a face at the end of a row keeps off the edge at '
+        '${width.round()}', (tester) async {
+      await studio.open(tester, 'page=today', width: width);
+      tester
+            .widget<StudioScope>(find.byType(StudioScope).first)
+            .host
+            .currentState!
+        ..roomViews['guide'] = RoomView.tasks
+        ..openRoom('guide');
+      await settle(tester);
+      final face = tester.getRect(find.byType(GiveTo).first);
+      final edge = placeOf(control(starting(w.newTask)).evaluate().last).right;
+      final start = tester
+          .getRect(find.textContaining(w.openTaskCount(0).substring(2)).first)
+          .left;
+      final marks = [
+        for (final box in tester.allRenderObjects.whereType<RenderBox>())
+          if (box.attached && box.hasSize && box.size.width <= 48)
+            if (box.localToGlobal(Offset.zero) & box.size case final at
+                when at.width >= 8 &&
+                    at.right < face.left &&
+                    at.left >= start - 1 &&
+                    (at.center.dy - face.center.dy).abs() <= 3)
+              at.left,
+      ];
+      final inset = marks.reduce(math.min) - start;
+      expect(edge - face.right, greaterThan(inset - 8));
+    }, variant: deviceAt(width));
   }
 }
 

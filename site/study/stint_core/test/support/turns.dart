@@ -1,3 +1,6 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
@@ -8,9 +11,15 @@ import 'words_on.dart';
 // A figure on the page goes on by itself.
 String _said(String words) => words.replaceAll(RegExp(r'\d'), '#');
 
-Set<String> _words(WidgetTester tester, {bool all = false}) => {
-  for (final said in wordsOn(tester, all: all).keys) _said(said),
-};
+// Every word on the page, with the list it scrolls in.
+List<(String, RenderObject?)> _words(WidgetTester tester, {bool all = false}) =>
+    [
+      for (final MapEntry(key: said, value: things) in wordsOn(
+        tester,
+        all: all,
+      ).entries)
+        for (final (_, _, list) in things) (_said(said), list),
+    ];
 
 /// From one page to the next there is no third: a task, a chat or a project opened
 /// from any page, closed again, and a place chosen while one is open. In every
@@ -43,16 +52,21 @@ void checkTurns(StudioTester studio, {Map<String, String> unless = const {}}) {
         Future<void> go(String way, void Function() press) async {
           final before = _words(tester, all: true);
           press();
-          final frames = <Set<String>>[];
+          final frames = <List<(String, RenderObject?)>>[];
           for (var frame = 0; frame < 45; frame++) {
             await tester.pump(const Duration(milliseconds: 16));
             frames.add(_words(tester));
           }
           await settle(tester);
           final after = _words(tester, all: true);
+          // A list that grows with its page has more rows ready.
+          final own = {
+            for (final (said, list) in [...before, ...after]) ...[said, ?list],
+          };
           final between = {
             for (final frame in frames)
-              ...frame.difference(before).difference(after),
+              for (final (said, list) in frame)
+                if (!own.contains(said) && !own.contains(list)) said,
           };
           void found(String fault) {
             final whole = '$way: $fault';
@@ -136,5 +150,81 @@ void checkTurns(StudioTester studio, {Map<String, String> unless = const {}}) {
         expect(faults, isEmpty, reason: faults.join('\n'));
       }, variant: deviceAt(width));
     }
+  }
+}
+
+/// Escape closes the task one has opened with the mouse, over the project it was
+/// opened from, over the board and beside the list, and wherever the focus stands.
+/// A menu on the page has the key first.
+void checkEscape(StudioTester studio) {
+  const w = StintWords();
+  for (final (page, layout) in [
+    ('project', Arrangement.board),
+    ('tasks', Arrangement.board),
+    ('tasks', Arrangement.list),
+  ]) {
+    testWidgets('Escape closes a task opened with the mouse from '
+        '$page, ${layout.name}', (tester) async {
+      await studio.open(
+        tester,
+        'page=${page == 'project' ? 'today' : page}&layout=${layout.name}',
+        width: 1440,
+        height: 1000,
+      );
+      StudioHost host() => tester
+          .widget<StudioScope>(find.byType(StudioScope).first)
+          .host
+          .currentState!;
+      StintController read() => host().c;
+      Future<void> click(Pattern name) async {
+        final found = control(name);
+        expect(found, findsAtLeast(1), reason: '$name');
+        await tester.tapAt(
+          placeOf(found.evaluate().last).center,
+          kind: PointerDeviceKind.mouse,
+        );
+        await settle(tester);
+      }
+
+      Future<void> escape() async {
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await settle(tester);
+      }
+
+      if (page == 'project') {
+        host().roomViews['guide'] = RoomView.tasks;
+        host().openRoom('guide');
+        await settle(tester);
+      }
+      final from = read().place;
+      final task =
+          [
+            for (final task in read().openTasks)
+              // Some looks say its state first.
+              if (task.project == 'guide')
+                RegExp(RegExp.escape(w.text(task.title))),
+          ].firstWhere(
+            (name) => control(name).evaluate().any(
+              (node) => const Rect.fromLTWH(
+                300,
+                0,
+                1140,
+                1000,
+              ).contains(placeOf(node).center),
+            ),
+            orElse: () => fail('no task to press in\n${words(tester)}'),
+          );
+      await click(task);
+      expect(read().draft, isNotNull);
+      await escape();
+      expect(read().draft, isNull);
+      expect(read().place, from);
+      // The key goes to what the focus is in, a place in the list at the side.
+      await click(task);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      await escape();
+      expect(read().draft, isNull);
+    }, variant: deviceAt(1440));
   }
 }

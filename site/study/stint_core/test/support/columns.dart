@@ -200,7 +200,11 @@ Iterable<String> columnFaults(WidgetTester tester) sync* {
             thing.$2 == null &&
             thing.$1.center.dy < top &&
             thing.$1.width < 64 &&
-            thing.$1.right > head.right - 1,
+            thing.$1.right > head.right - 1 &&
+            // A view's name is none.
+            !things.any(
+              (said) => said.$2 != null && thing.$1.contains(said.$1.center),
+            ),
       );
       if ((whole.left - head.left).abs() > 24 ||
           head.right > whole.right + 28 ||
