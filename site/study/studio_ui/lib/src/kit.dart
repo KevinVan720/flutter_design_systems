@@ -46,9 +46,8 @@ const _signs = {
 class _DeskKit extends StudioKit {
   const _DeskKit();
 
-  /// A key beside words rather than under a page.
+  /// A key beside words: as high as every other, with less beside its own.
   static const small = StudioStyle(
-    minimumSize: WidgetStatePropertyAll(Size(0, 38)),
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 14)),
   );
 
@@ -74,23 +73,14 @@ class _DeskKit extends StudioKit {
     return StudioText(
       title: type.headline.copyWith(
         color: ink,
-        fontSize: 22,
-        height: 28 / 22,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
-      name: type.title.copyWith(color: ink, fontSize: 16, height: 22 / 16),
+      name: type.title.copyWith(color: ink),
       row: type.label.copyWith(color: ink),
-      body: type.body.copyWith(color: ink, fontSize: 15, height: 22 / 15),
-      reading: type.body.copyWith(color: ink, fontSize: 15, height: 22 / 15),
-      quiet: type.secondary.copyWith(
-        color: muted,
-        fontSize: 13.5,
-        height: 19 / 13.5,
-      ),
-      small: type.caption.copyWith(
-        color: muted,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
+      body: type.body.copyWith(color: ink),
+      reading: type.body.copyWith(color: ink),
+      quiet: type.secondary.copyWith(color: muted),
+      small: _small(t).copyWith(color: muted),
       heading: type.label.copyWith(color: ink, fontWeight: FontWeight.w600),
       faint: muted,
       good: c.litLegend,
@@ -107,7 +97,8 @@ class _DeskKit extends StudioKit {
   Widget signMark(BuildContext context, StudioSign sign, {String? who}) {
     final t = context.studioTheme;
     return SizedBox.square(
-      dimension: 40,
+      // As wide as the face over it: the words after both begin on one line.
+      dimension: 36,
       child: StudioSurface(
         decoration: who == null
             ? t.colors.displayDecoration.copyWith(radius: t.radiusKey)
@@ -124,6 +115,19 @@ class _DeskKit extends StudioKit {
   @override
   Widget face(BuildContext context, String who, {double size = 36}) =>
       _Face(who, size: size);
+
+  @override
+  double get faceOverMarks => _markWidth;
+
+  @override
+  double get faceInset => 4;
+
+  @override
+  double get signInset => _SignAct.over;
+
+  /// What stands on the metal itself begins with the heads there.
+  @override
+  double get bare => 0;
 
   @override
   Widget projectMark(
@@ -178,7 +182,8 @@ class _DeskKit extends StudioKit {
   Widget count(BuildContext context, int value) => StudioCounter(
     value: value,
     format: (value) => context.words.number(value.toInt()),
-    textStyle: context.studioTheme.textTheme.label.copyWith(
+    // The size of what else is said at the end of a head.
+    textStyle: _small(context.studioTheme).copyWith(
       color: context.studioTheme.colors.litLegend,
       fontWeight: FontWeight.w600,
     ),
@@ -246,12 +251,18 @@ class _DeskKit extends StudioKit {
             children: [
               Expanded(child: PagePart(child: body)),
               const SizedBox(width: 20),
-              SizedBox(
-                width: 372,
-                child: PagePart(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(4, 0, 4, 32),
-                    child: side,
+              // Round what it holds is room for a shadow; it ends where the page
+              // does.
+              toEdge(
+                context,
+                4,
+                SizedBox(
+                  width: 376,
+                  child: PagePart(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 32),
+                      child: side,
+                    ),
                   ),
                 ),
               ),
@@ -290,10 +301,14 @@ class _DeskKit extends StudioKit {
     Widget child, {
     String? project,
   }) => StudioPanel(
-    padding: kind == StudioCard.picked
-        ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
-        : const EdgeInsets.all(16),
-    child: child,
+    padding: EdgeInsets.zero,
+    child: StintRoom(
+      padding: EdgeInsets.symmetric(
+        horizontal: _inset,
+        vertical: kind == StudioCard.picked ? 8 : _inset,
+      ),
+      child: child,
+    ),
   );
 
   @override
@@ -306,7 +321,10 @@ class _DeskKit extends StudioKit {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisSize: MainAxisSize.min,
     children: [
-      StudioSectionHeader(Text(title), trailing: trailing),
+      StudioSectionHeader(
+        Text(title),
+        trailing: _aside(context.studioTheme, trailing),
+      ),
       if (_OnMetal.of(context)) child else _Glass(vertical: 12, child: child),
     ],
   );
@@ -317,7 +335,10 @@ class _DeskKit extends StudioKit {
     String title, {
     Widget? act,
     bool next = false,
-  }) => StudioSectionHeader(Text(title), trailing: act);
+  }) => StudioSectionHeader(
+    Text(title),
+    trailing: act == null ? null : toEdge(context, signInset, act),
+  );
 
   @override
   Widget list(
@@ -332,9 +353,10 @@ class _DeskKit extends StudioKit {
       if (title != null)
         StudioSectionHeader(
           Text(title),
-          trailing: aside == null
-              ? null
-              : Text(aside, style: text(context).small),
+          trailing: _aside(
+            context.studioTheme,
+            aside == null ? null : Text(aside),
+          ),
         ),
       _Glass(child: _Glass.rows(context, rows)),
     ],
@@ -394,6 +416,20 @@ class _DeskKit extends StudioKit {
   @override
   Widget line(BuildContext context) => const _Rule();
 
+  @override
+  Widget rowMenu(
+    BuildContext context,
+    String label, {
+    required Future<void> Function(BuildContext anchor) open,
+  }) => StintRowMenu(
+    open: open,
+    builder: (context, isOpen, open) => StintRowDots(
+      open: isOpen,
+      dots: sign(StudioSign.more, size: 18, color: text(context).row.color),
+      child: signButton(context, StudioSign.more, label, open, small: true),
+    ),
+  );
+
   /// A question is a panel of its own; the lit edge says it waits for Maya.
   @override
   Widget need(
@@ -426,15 +462,28 @@ class _DeskKit extends StudioKit {
   Widget folds(
     BuildContext context,
     List<({String title, String facts, Widget child})> folds,
-  ) => StudioAccordion<int>(
-    children: [
-      for (final (i, fold) in folds.indexed)
-        StudioDisclosure(
-          value: i,
-          title: _FoldHead(fold.title, fold.facts),
-          child: fold.child,
-        ),
-    ],
+  ) => StintRow(
+    reach: _foldReach,
+    row: StudioAccordion<int>(
+      children: [
+        for (final (i, fold) in folds.indexed)
+          StudioDisclosure(
+            value: i,
+            title: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 1,
+                children: [
+                  Text(fold.title, style: text(context).row),
+                  Text(fold.facts, style: text(context).quiet),
+                ],
+              ),
+            ),
+            child: fold.child,
+          ),
+      ],
+    ),
   );
 
   @override
@@ -512,8 +561,14 @@ class _DeskKit extends StudioKit {
       StudioAct.quiet => StudioButton.text(
         words,
         icon: sign,
-        style: const StudioStyle(
-          padding: WidgetStatePropertyAll(EdgeInsets.zero),
+        style: StudioStyle(
+          padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+          // In a line of words it has their size.
+          textStyle: small
+              ? const WidgetStatePropertyAll(
+                  TextStyle(fontSize: 14, height: 20 / 14),
+                )
+              : null,
         ),
         onPressed: onPressed,
       ),
@@ -940,6 +995,7 @@ class _DeskKit extends StudioKit {
             label,
             style: context.studioTheme.textTheme.secondary.copyWith(
               color: context.studioTheme.colors.legend,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),
@@ -1552,8 +1608,16 @@ class _Cue extends StatelessWidget {
     return Stack(
       children: [
         StudioPanel(
-          padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 16, 16),
-          child: child,
+          padding: EdgeInsets.zero,
+          child: StintRoom(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              20,
+              _inset,
+              _inset,
+              _inset,
+            ),
+            child: child,
+          ),
         ),
         // On the metal, past the wooden cheeks of a style that has them.
         PositionedDirectional(
@@ -1619,6 +1683,10 @@ class _ClockLine extends StatelessWidget {
     );
   }
 }
+
+// What unfolds stands 8 in from its own sides; its words are to stand on the edges
+// of what holds it.
+const _foldReach = EdgeInsets.symmetric(horizontal: StudioSpacing.small);
 
 /// What a line that unfolds says: its name, and its facts at the end.
 class _FoldHead extends StatelessWidget {

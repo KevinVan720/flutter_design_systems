@@ -210,14 +210,14 @@ class _Transport extends StatelessWidget {
 
     if (tall) {
       return StudioPanel(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(_inset),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
+          spacing: 12,
           children: [
             StudioDisplay(
               readout: active,
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              padding: const EdgeInsets.fromLTRB(_inset, 12, _inset, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

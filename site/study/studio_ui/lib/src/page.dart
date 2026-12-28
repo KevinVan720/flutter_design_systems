@@ -154,11 +154,7 @@ class _Head extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.studioTheme;
-    final name = t.textTheme.headline.copyWith(
-      color: t.colors.legend,
-      fontSize: 26,
-      height: 32 / 26,
-    );
+    final name = t.textTheme.headline.copyWith(color: t.colors.legend);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: Row(
@@ -252,8 +248,6 @@ class _Strip extends StatelessWidget {
                                 title,
                                 style: t.textTheme.title.copyWith(
                                   color: t.colors.legend,
-                                  fontSize: 19,
-                                  height: 24 / 19,
                                 ),
                               ),
                             ),

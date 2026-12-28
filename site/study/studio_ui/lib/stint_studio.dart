@@ -76,9 +76,11 @@ class _StintStudioState extends State<StintStudio> {
       final settings = model.settings;
       StudioThemeData themed(Brightness brightness) {
         final theme = siteTheme(settings.preset, settings.accent, brightness);
-        return settings.compact
-            ? theme.copyWith(density: RawDensity.compact)
-            : theme;
+        return _sized(
+          settings.compact
+              ? theme.copyWith(density: RawDensity.compact)
+              : theme,
+        );
       }
 
       return StudioApp(

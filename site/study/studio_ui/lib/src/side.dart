@@ -101,14 +101,18 @@ class _PlaceKey extends StatelessWidget {
                     color: color,
                   ),
                   if (!rail)
-                    StintTitle(
-                      context.words.nameOf(place),
-                      alignment: Alignment.center,
-                      style: t.textTheme.caption.copyWith(
-                        fontSize: 11.5,
-                        height: 14 / 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: color,
+                    // They grow together, as far as the longest has room.
+                    MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.35,
+                      child: StintTitle(
+                        context.words.nameOf(place),
+                        alignment: Alignment.center,
+                        style: t.textTheme.caption.copyWith(
+                          fontSize: 12,
+                          height: 14 / 12,
+                          fontWeight: FontWeight.w600,
+                          color: color,
+                        ),
                       ),
                     ),
                 ],

@@ -232,7 +232,12 @@ class _TaskTrack extends StatelessWidget {
                       return Row(
                         spacing: StudioSpacing.medium,
                         children: [
-                          _CheckKey(done: task.done, states: states),
+                          SizedBox(
+                            width: _markWidth,
+                            child: Center(
+                              child: _CheckKey(done: task.done, states: states),
+                            ),
+                          ),
                           Expanded(
                             flex: 6,
                             child: wide
@@ -429,7 +434,7 @@ class _AtWork extends StatelessWidget {
                     ),
                   );
                   return _Track(
-                    leading: kit.face(context, now.who),
+                    leading: kit.face(context, now.who, size: _markWidth),
                     words: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 1,

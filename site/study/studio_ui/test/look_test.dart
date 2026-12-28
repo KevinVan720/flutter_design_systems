@@ -7,6 +7,7 @@ import 'package:stint_studio/design/theme.dart';
 import 'package:stint_studio/stint_studio.dart';
 import 'package:studio_ui/studio_ui.dart' show StudioMeter, studioLoadFonts;
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Studio's own on the pages: the running task on the transport, the
@@ -18,6 +19,8 @@ void main() {
     (launch, repository) => StintStudio(launch: launch, repository: repository),
     loadFonts: studioLoadFonts,
   );
+
+  checkEnds(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

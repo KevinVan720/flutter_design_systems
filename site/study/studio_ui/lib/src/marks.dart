@@ -1,5 +1,52 @@
 part of '../stint_studio.dart';
 
+/// The sizes of the words are those of Studio's own scale, the running text a step
+/// smaller; nothing on a page is outside them.
+///
+/// The clock 32, 52 on a phone; a page's title and a figure 24, its unit six tenths of
+/// that; what a recorder has 20; the name of a thing, a
+/// sheet's title and a phone's 17; a row, a key, a field and running words 15; the line
+/// under a name and the name over a field 14; what is small 13: a date, a count, a head's
+/// other end; a legend 12: the head over a list, the word under a key of the bar.
+StudioThemeData _sized(StudioThemeData theme) {
+  final type = theme.textTheme;
+  final title = StudioStyle(
+    textStyle: WidgetStatePropertyAll(
+      TextStyle(fontSize: type.title.fontSize, height: type.title.height),
+    ),
+  );
+  return theme.copyWith(
+    textTheme: type.copyWith(
+      body: type.body.copyWith(fontSize: 15, height: 22 / 15),
+    ),
+    components: theme.components.copyWith(
+      dialog: title.merge(theme.components.dialog),
+      bottomSheet: title.merge(theme.components.bottomSheet),
+    ),
+  );
+}
+
+/// What every pane and panel keeps free round what is on it.
+const _inset = 16.0;
+
+/// What the marks of a list take: the words after them begin on one line.
+const _markWidth = 28.0;
+
+/// What is small: a date, a count beside a head.
+TextStyle _small(StudioThemeData t) => t.textTheme.caption.copyWith(
+  fontFeatures: const [FontFeature.tabularFigures()],
+);
+
+/// What stands at the end of a list's head.
+Widget? _aside(StudioThemeData t, Widget? trailing) =>
+    trailing is Text && trailing.data != null
+    ? Text(
+        trailing.data!,
+        semanticsLabel: trailing.semanticsLabel,
+        style: _small(t).copyWith(color: t.colors.legendMuted),
+      )
+    : trailing;
+
 /// The cap of a key in [states], [lit] from behind where it is chosen.
 StudioDecoration _keyFace(
   StudioThemeData t,
@@ -395,7 +442,10 @@ class _ProjectMark extends StatelessWidget {
     );
     return ExcludeSemantics(
       child: small
-          ? SizedBox(width: 24, child: Center(child: sign))
+          ? SizedBox(
+              width: _markWidth,
+              child: Center(child: sign),
+            )
           : SizedBox.square(
               dimension: 40,
               child: StudioSurface(
@@ -417,6 +467,10 @@ class _SignAct extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback? act;
+
+  /// How far its slot runs past the sign. A sign that ends a line ends on the
+  /// edge, its slot over it.
+  static const over = 9.0;
 
   @override
   Widget build(BuildContext context) {
@@ -464,6 +518,14 @@ class _Track extends StatelessWidget {
 
   static const reach = 12.0;
 
+  /// How far the slot of [act] runs past what is drawn in it: a face, or the dots
+  /// of a menu. They end on the edge.
+  static double _past(Widget? act) => switch (act) {
+    GiveTo() => 4,
+    StintRowMenu() || Row(children: [..., StintRowMenu()]) => _SignAct.over + 2,
+    _ => 0,
+  };
+
   @override
   Widget build(BuildContext context) {
     final t = context.studioTheme;
@@ -488,6 +550,7 @@ class _Track extends StatelessWidget {
     return StintRow(
       reach: const EdgeInsets.symmetric(horizontal: reach),
       control: act,
+      past: _past(act),
       row: onPressed == null
           ? MergeSemantics(
               child: StudioSurface(
@@ -532,8 +595,6 @@ class _Glass extends StatelessWidget {
   /// What the pane leaves free over and under it.
   final double vertical;
 
-  static const inset = 16.0;
-
   static Widget rows(BuildContext context, List<Widget> rows) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -544,9 +605,12 @@ class _Glass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StudioDisplay(
-    padding: EdgeInsets.symmetric(horizontal: inset, vertical: vertical),
-    // A row that slides away shows no edges of its own on the pane.
-    child: StudioGroupPane(child: child),
+    padding: EdgeInsets.zero,
+    child: StintRoom(
+      padding: EdgeInsets.symmetric(horizontal: _inset, vertical: vertical),
+      // A row that slides away shows no edges of its own on the pane.
+      child: StudioGroupPane(child: child),
+    ),
   );
 }
 
@@ -763,9 +827,9 @@ class _HoursTable extends StatelessWidget {
                 cell(
                   end: false,
                   Row(
-                    spacing: 10,
+                    spacing: StudioSpacing.medium,
                     children: [
-                      ExcludeSemantics(child: _Face(who, size: 28)),
+                      ExcludeSemantics(child: _Face(who, size: _markWidth)),
                       Flexible(
                         child: Text(
                           c.personName(who),

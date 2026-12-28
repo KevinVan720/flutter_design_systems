@@ -130,14 +130,19 @@ class _WeekTape extends StatelessWidget {
     );
 
     return StudioPanel(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(_inset),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
           StudioDisplay(
             readout: true,
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+            padding: EdgeInsets.fromLTRB(
+              context.isPhone ? 6 : 12,
+              12,
+              context.isPhone ? 6 : 12,
+              14,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 10,
@@ -158,7 +163,7 @@ class _WeekTape extends StatelessWidget {
                                 excludeSemantics: true,
                                 child: Padding(
                                   padding: const EdgeInsetsDirectional.only(
-                                    start: 5,
+                                    start: 3,
                                   ),
                                   child: Column(
                                     crossAxisAlignment:
@@ -203,7 +208,7 @@ class _WeekTape extends StatelessWidget {
                           children: [
                             Padding(
                               padding: const EdgeInsetsDirectional.only(
-                                start: 5,
+                                start: 3,
                               ),
                               child: Text(
                                 c.projectName(project),
@@ -239,7 +244,7 @@ class _WeekTape extends StatelessWidget {
           ),
           MergeSemantics(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(6, 2, 6, 6),
+              padding: const EdgeInsets.only(top: 2),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
@@ -321,44 +326,47 @@ class _EntryDays extends StatelessWidget {
     final week = c.week, entries = c.entriesFor(week);
     final text = kit.text(context);
     if (entries.isEmpty) return kit.empty(context, title: w.noEntries);
-    return StudioAccordion<DateTime>(
-      expanded: c.openDays(week, all: !context.isPhone),
-      onExpansionChanged: (days) => c.unfoldDays(week, days),
-      children: [
-        for (final day in c.daysWorked(week))
-          StudioDisclosure(
-            value: day,
-            title: _FoldHead(
-              w.dayHeading(day),
-              w.duration(c.dailyMinutes(week)[day.weekday - 1]),
-            ),
-            child: _Glass(
-              child: _Glass.rows(context, [
-                for (final entry in entries.where((e) => e.date == day))
-                  _Track(
-                    words: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 1,
-                      children: [
-                        Text(w.text(entry.note), style: text.row),
-                        Text(
-                          [
-                            w.timeRange(entry),
-                            c.projectName(entry.project),
-                          ].join(w.dot),
-                          style: text.quiet,
-                        ),
-                      ],
+    return StintRow(
+      reach: _foldReach,
+      row: StudioAccordion<DateTime>(
+        expanded: c.openDays(week, all: !context.isPhone),
+        onExpansionChanged: (days) => c.unfoldDays(week, days),
+        children: [
+          for (final day in c.daysWorked(week))
+            StudioDisclosure(
+              value: day,
+              title: _FoldHead(
+                w.dayHeading(day),
+                w.duration(c.dailyMinutes(week)[day.weekday - 1]),
+              ),
+              child: _Glass(
+                child: _Glass.rows(context, [
+                  for (final entry in entries.where((e) => e.date == day))
+                    _Track(
+                      words: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 1,
+                        children: [
+                          Text(w.text(entry.note), style: text.row),
+                          Text(
+                            [
+                              w.timeRange(entry),
+                              c.projectName(entry.project),
+                            ].join(w.dot),
+                            style: text.quiet,
+                          ),
+                        ],
+                      ),
+                      trailing: Text(
+                        w.duration(entry.end - entry.start),
+                        style: text.small,
+                      ),
                     ),
-                    trailing: Text(
-                      w.duration(entry.end - entry.start),
-                      style: text.small,
-                    ),
-                  ),
-              ]),
+                ]),
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
