@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -130,9 +128,10 @@ class GlassCheckCircle extends StatelessWidget {
         brightness: brightness,
         builder: (context, dark, strong) => Faint(
           off: onChanged == null,
-          child: SizedBox.square(
-            dimension: math.max(sizes.checkRoom, size + 2 * _clear),
-            child: Center(
+          child: RawTapTargetPadding(
+            minSize: Size.square(sizes.checkRoom),
+            child: SizedBox.square(
+              dimension: size + 2 * _clear,
               // The ring lies round the disc, clear of it: drawn on the disc it would vanish into the accent.
               child: Ring(
                 shown: states.contains(WidgetState.focused),

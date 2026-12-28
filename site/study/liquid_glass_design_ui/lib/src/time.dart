@@ -1,18 +1,166 @@
 part of '../stint_liquid_glass_design.dart';
 
-extension _Time on _Desk {
-  void addTime() {
-    if (c.place != Place.time) c.navigate(Place.time);
-    redraw(() {
-      entry?.dispose();
-      entry = EntryDraft(studyToday);
-    });
+extension _Time on _WorkspaceState {
+  /// The week's entries, or what everybody's week went into.
+  Widget time() {
+    final view = c.timeView;
+    return _Page(
+      title: w.time,
+      acts: [_SignKey(StudioSign.add, label: w.addEntry, onPressed: addTime), ?searchAct],
+      body: WhenReady(
+        this,
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            kit.views(
+              context,
+              StudioViews(
+                label: w.time,
+                names: [for (final view in TimeView.values) w.timeView(view)],
+                open: view.index,
+                onChanged: (i) => c.showTime(TimeView.values[i]),
+              ),
+              wide: context.isPhone,
+            ),
+            const SizedBox(height: 6),
+            const _WeekLine(),
+            if (view == TimeView.report) WeekReport(c.week, wide: !context.isPhone) else const _Columns(first: _WeekTotal(), second: _EntryDays()),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The week in view, and the ways to the one before and the one after.
+class _WeekLine extends StatelessWidget {
+  const _WeekLine();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        _PlainKey(CupertinoIcons.chevron_back, label: w.previousWeek, onPressed: () => c.shiftWeek(-1)),
+        // On a phone the keys stand at its sides, elsewhere beside the words, which keep their width from week to week.
+        Flexible(
+          fit: context.isPhone ? FlexFit.tight : FlexFit.loose,
+          child: Container(
+            constraints: BoxConstraints(minWidth: context.isPhone ? 0 : MediaQuery.textScalerOf(context).scale(170)),
+            child: Semantics(
+            header: true,
+            child: Text(
+              // Between the keys, large text has room for the month once.
+              w.weekRange(c.week, compact: MediaQuery.textScalerOf(context).scale(10) > 15),
+              semanticsLabel: w.weekRange(c.week),
+              textAlign: TextAlign.center,
+              style: context.kit.text(context).name,
+            ),
+          ),
+          ),
+        ),
+        _PlainKey(CupertinoIcons.chevron_forward, label: w.nextWeek, onPressed: () => c.shiftWeek(1)),
+      ],
+    );
+  }
+}
+
+/// The week's hours against its target, and each day's under them.
+class _WeekTotal extends StatelessWidget {
+  const _WeekTotal();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, text = context.kit.text(context), week = c.week;
+    final total = c.totalMinutes(week), target = c.settings.weekTarget, progress = c.weekProgress;
+    // With large text a phone has room for the letters that tell the days apart.
+    final letters = context.isPhone && MediaQuery.textScalerOf(context).scale(10) > 15;
+    final all = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          MergeSemantics(
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              spacing: 12,
+              children: [
+                Text(w.duration(total), style: text.title),
+                Text(w.toTarget(total, target), style: text.quiet),
+              ],
+            ),
+          ),
+          ExcludeSemantics(child: GlassGauge(value: progress.hours, max: progress.scale, semanticLabel: w.weekTarget)),
+          const SizedBox(height: 4),
+          _DayBars(
+            label: w.logged,
+            names: letters ? w.weekdayLetters : [for (var i = 0; i < 7; i++) w.weekdayShort(addDays(week, i))],
+            spoken: [for (var i = 0; i < 7; i++) w.weekday(addDays(week, i))],
+            minutes: c.dailyMinutes(week),
+          ),
+        ],
+      );
+    if (context.isPhone) return _Card(room: 6, child: all);
+    return _Section(
+      title: w.weekTotal,
+      child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: all),
+    );
+  }
+}
+
+/// The hours of a few days.
+class _DayBars extends StatelessWidget {
+  const _DayBars({required this.label, required this.names, this.spoken, required this.minutes});
+
+  final String label;
+  final List<String> names;
+  final List<String>? spoken;
+  final List<int> minutes;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = context.words;
+    return SizedBox(
+      // The words round the plot grow, the plot stays.
+      height: 90 + MediaQuery.textScalerOf(context).scale(60),
+      child: GlassBarChart(
+        semanticLabel: [
+          label,
+          for (final (i, name) in (spoken ?? names).indexed) '$name ${w.duration(minutes[i])}',
+        ].join(w.listSeparator),
+        categories: names,
+        series: [
+          GlassChartSeries(label: label, values: [for (final minutes in minutes) minutes / 60]),
+        ],
+        valueFormat: RawChartValueFormat.custom((hours, _, _) => w.duration((hours * 60).round())),
+      ),
+    );
+  }
+}
+
+/// The week's entries, each day with its hours, its lines unfolding under it.
+class _EntryDays extends StatefulWidget {
+  const _EntryDays();
+
+  @override
+  State<_EntryDays> createState() => _EntryDaysState();
+}
+
+class _EntryDaysState extends State<_EntryDays> {
+  /// A day's fold, so that one the time sheet opens, the day of an entry just added, unfolds where it stands.
+  final _folds = <DateTime, ExpansibleController>{};
+
+  @override
+  void dispose() {
+    for (final fold in _folds.values) {
+      fold.dispose();
+    }
+    super.dispose();
   }
 
-  void _closeEntry() => redraw(() => entry = null);
-
-  ExpansibleController _fold(DateTime day, bool open) {
-    final fold = dayFolds.putIfAbsent(day, ExpansibleController.new);
+  ExpansibleController _fold(DateTime day, {required bool open}) {
+    final fold = _folds.putIfAbsent(day, ExpansibleController.new);
     if (fold.isExpanded != open) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || fold.isExpanded == open) return;
@@ -22,341 +170,153 @@ extension _Time on _Desk {
     return fold;
   }
 
-  Widget time() {
-    final scroll = scrolls[Place.time]!;
-    final report = c.timeView == TimeView.report;
-    return page(
-      scroll: scroll,
-      title: w.place(Place.time),
-      trailing: [barButton(w.addEntry, CupertinoIcons.plus, addTime)],
-      body: (room) => data(
-        () => _Scroll(
-          controller: scroll,
-          padding: room,
-          children: [
-            Padding(
-              // On a phone the chevrons under it have room round them of their own.
-              padding: _sides(context).copyWith(bottom: _tabsFor(context) == _Tabs.bar ? 6 : 16),
-              child: _viewsLine(
-                GlassSegmentedControl<TimeView>(value: c.timeView, onChanged: c.showTime, tabs: true, children: {for (final v in TimeView.values) v: Text(w.timeView(v))}),
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, week = c.week, all = !context.isPhone, kit = context.kit, text = kit.text(context);
+    final days = c.daysWorked(week), open = c.openDays(week, all: all), daily = c.dailyMinutes(week);
+    if (days.isEmpty) return kit.empty(context, title: w.noEntries, sign: StudioSign.time);
+    return GlassListSection(
+      margin: EdgeInsets.zero,
+      header: Text(w.entries),
+      children: [
+        for (final day in days)
+          GlassDisclosure(
+            key: ValueKey('day-${day.toIso8601String()}'),
+            controller: _fold(day, open: open.contains(day)),
+            initiallyExpanded: open.contains(day),
+            onExpansionChanged: (on) => c.unfoldDays(week, on ? {...c.openDays(week, all: all), day} : ({...c.openDays(week, all: all)}..remove(day))),
+            title: SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 8,
+                children: [
+                  Text(w.dayHeading(day)),
+                  Text(w.duration(daily[day.weekday - 1]), style: TextStyle(color: text.faint)),
+                ],
               ),
             ),
-            _weekSwitch(),
-            SizedBox(height: _tabsFor(context) == _Tabs.bar ? 7 : 16),
-            if (report) ..._report() else ..._timesheet(),
-          ],
-        ),
-      ),
+            children: [
+              for (final entry in c.entriesFor(week).where((entry) => entry.date == day))
+                GlassListRow(
+                  title: Text(w.text(entry.note)),
+                  subtitle: Text('${w.timeRange(entry)}${w.dot}${c.projectName(entry.project)}'),
+                  additionalInfo: Text(w.duration(entry.end - entry.start)),
+                ),
+            ],
+          ),
+      ],
     );
   }
+}
 
-  // A key to the week [by] weeks from the one shown: on a phone a plain chevron, as it stands inside the page.
-  Widget _weekKey(int by, String label, IconData icon) => _tabsFor(context) == _Tabs.bar
-      ? _PlainKey(icon, label: label, onPressed: () => c.shiftWeek(by))
-      : GlassButton.round(diameter: 40, semanticLabel: label, onPressed: () => c.shiftWeek(by), icon: Icon(icon, size: 18));
+/// The report's figures beside each other, one under another where a word has no room.
+class _Figures extends StatelessWidget {
+  const _Figures(this.figures);
 
-  // The week shown, with keys to the one before and after.
-  Widget _weekSwitch() => Padding(
-    padding: _sides(context),
-    child: Row(
-      spacing: 12,
-      children: [
-        _weekKey(-1, w.previousWeek, CupertinoIcons.left_chevron),
-        Expanded(
-          child: Text(
-            // Between the keys, large text has room for the month once.
-            w.weekRange(c.week, compact: MediaQuery.textScalerOf(context).scale(10) > 15),
-            semanticsLabel: w.weekRange(c.week),
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-          ),
-        ),
-        _weekKey(1, w.nextWeek, CupertinoIcons.right_chevron),
-      ],
-    ),
-  );
+  final List<StudioFigure> figures;
 
-  /// The days under the week's bars: their names, or with large text on a phone, where those would be cut, the letters that tell them apart.
-  List<String> _weekNames(DateTime week) => MediaQuery.sizeOf(context).shortestSide < 600 && MediaQuery.textScalerOf(context).scale(10) > 15
-      ? w.weekdayLetters
-      : [for (var i = 0; i < 7; i++) w.weekdayShort(addDays(week, i))];
-
-  List<Widget> _timesheet() {
-    final week = c.week, s = c.settings;
-    final total = c.totalMinutes(week), progress = c.weekProgress;
-    final daily = c.dailyMinutes(week);
-    final days = c.daysWorked(week);
-    // A phone unfolds the latest day; a window with room, every day.
-    final all = MediaQuery.sizeOf(context).width >= 600;
-    final open = c.openDays(week, all: all);
-    final muted = _Ink.secondary.at(context);
-    // On a phone everything starts at the page's start: the target's name and figure at the two ends of a line, the meter under them.
-    final phone = _tabsFor(context) == _Tabs.bar;
-    return [
-      _Card(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: [
-            if (phone) ...[
-              MergeSemantics(
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  spacing: 12,
-                  children: [
-                    Text(w.weekTarget, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    Text(w.ofTarget(total, s.weekTarget), style: TextStyle(color: muted)),
-                  ],
-                ),
-              ),
-              ExcludeSemantics(child: GlassGauge(value: progress.hours, max: progress.scale, semanticLabel: w.weekTarget)),
-            ] else
-              GlassGauge(
-                value: progress.hours,
-                max: progress.scale,
-                label: Text(w.weekTarget),
-                valueLabel: Text(w.ofTarget(total, s.weekTarget), textAlign: TextAlign.center),
-                semanticLabel: w.weekTarget,
-              ),
-            // Under the gauge centred, as its name and value are (SwiftUI's Gauge in a Form).
-            Text(
-              w.toTarget(total, s.weekTarget),
-              textAlign: phone ? TextAlign.start : TextAlign.center,
-              style: TextStyle(fontSize: 15, color: muted),
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 12),
-      _Card(
-        child: SizedBox(
-          height: _chartHigh(context, 180),
-          child: GlassBarChart(
-            semanticLabel: w.hoursWorked,
-            categories: _weekNames(week),
-            series: [
-              GlassChartSeries(label: w.hoursWorked, values: [for (final m in daily) m / 60]),
-            ],
-            valueFormat: RawChartValueFormat.custom((v, _, _) => w.duration((v * 60).round())),
-          ),
-        ),
-      ),
-      _cardRoom,
-      if (days.isEmpty)
-        GlassListSection(children: [GlassListRow(title: Text(w.noEntries))])
-      else
-        GlassListSection(
-          header: Text(w.entries),
-          children: [
-            for (final day in days)
-              GlassDisclosure(
-                key: ValueKey('day-${day.toIso8601String()}'),
-                controller: _fold(day, open.contains(day)),
-                initiallyExpanded: open.contains(day),
-                onExpansionChanged: (on) => c.unfoldDays(week, on ? {...c.openDays(week, all: all), day} : ({...c.openDays(week, all: all)}..remove(day))),
-                title: phone
-                    // The day's hours at the row's end, over those of its entries; under the day where the two don't fit.
-                    ? SizedBox(
-                        width: double.infinity,
-                        child: Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          spacing: 8,
-                          children: [
-                            Text(w.dayHeading(day)),
-                            Text(w.duration(daily[day.weekday - 1]), style: TextStyle(color: muted)),
-                          ],
-                        ),
-                      )
-                    : Text('${w.dayHeading(day)}${w.dot}${w.duration(daily[day.weekday - 1])}'),
-                children: [
-                  for (final e in c.entriesFor(week).where((e) => e.date == day))
-                    GlassListRow(
-                      title: Text(w.text(e.note)),
-                      subtitle: Text('${w.timeRange(e)}${w.dot}${c.projectName(e.project)}'),
-                      additionalInfo: Text(w.duration(e.end - e.start)),
-                    ),
-                ],
-              ),
-          ],
-        ),
-    ];
-  }
-
-  List<Widget> _report() {
-    final review = c.weekReview;
-    final grid = c.hoursGrid;
-    final measured = c.measuredTasks;
-    final series = c.estimateSeries;
-    final inset = _tabsFor(context) == _Tabs.bar ? _statInset : null;
-    final stats = [
-      GlassStat(
-        label: w.weekTotal,
-        value: w.duration(review.total),
-        change: review.change == 0 ? null : w.duration(review.change.abs()),
-        trend: review.change == 0 ? null : (review.change > 0 ? RawStatTrend.up : RawStatTrend.down),
-        comparison: w.weekBefore,
-        shadow: false,
-        padding: inset,
-      ),
-      GlassStat(label: w.averageDay, value: w.duration(review.average), comparison: w.overDays(review.days), shadow: false, padding: inset),
-    ];
-    return [
-      Padding(
-        padding: _sides(context),
-        // On a phone side by side, as on Today.
-        child: _tabsFor(context) == _Tabs.bar && !largeText(context)
-            ? _Even(children: stats)
-            : Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: stats),
-      ),
-      _cardRoom,
-      _Section(
-        header: w.hoursWorked,
-        // Each day a band 32 points high, which grows with its name.
-        child: SizedBox(
-          height: grid.days.length * (MediaQuery.textScalerOf(context).scale(18) + 14) + MediaQuery.textScalerOf(context).scale(64),
-          child: GlassHeatmap(
-            semanticLabel: c.hoursSpoken,
-            values: grid.minutes,
-            rowLabels: grid.days,
-            columnLabels: grid.hours,
-            valueFormat: RawChartValueFormat.custom((v, _, _) => w.duration(v.round())),
-          ),
-        ),
-      ),
-      _Section(
-        header: w.estimateAndActual,
-        child: measured.isEmpty
-            ? Text(w.noMeasuredTasks)
-            : Column(
+  @override
+  Widget build(BuildContext context) {
+    final w = context.words, kit = context.kit;
+    if (context.isPhone) {
+      final text = kit.text(context);
+      return kit.list(
+        context,
+        rows: [
+          for (final figure in figures)
+            // Heard as the figure, then what it is beside.
+            Padding(
+              padding: _inset(context),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 10,
                 children: [
-                  Text(c.estimateSpoken, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  SizedBox(
-                    height: _chartHigh(context, 220),
-                    child: GlassScatterChart(
-                      semanticLabel: w.estimateAndActualHelp,
-                      series: [
-                        for (final s in series) GlassChartSeries(label: s.label, x: [for (final p in s.points) p.x], values: [for (final p in s.points) p.y]),
-                      ],
-                      valueFormat: RawChartValueFormat.custom((v, _, _) => w.duration(v.round())),
-                      formatX: (v) => w.duration(v.round()),
-                    ),
+                  RawBesideOrUnder(
+                    spacing: 12,
+                    end: Text(figure.value ?? w.duration(figure.minutes!), style: text.title),
+                    child: Text(figure.label, style: text.row),
                   ),
+                  if (figure.change != 0)
+                    Text('${figure.change > 0 ? '+' : '−'}${w.duration(figure.change.abs())} ${w.weekBefore}', textAlign: TextAlign.end, style: text.quiet),
                 ],
               ),
-      ),
+            ),
+        ],
+      );
+    }
+    final cards = [
+      for (final figure in figures)
+        GlassStat(
+          label: figure.label,
+          value: figure.value ?? w.duration(figure.minutes!),
+          change: figure.change == 0 ? null : w.duration(figure.change.abs()),
+          trend: figure.change == 0
+              ? null
+              : figure.change > 0
+              ? RawStatTrend.up
+              : RawStatTrend.down,
+          comparison: figure.change == 0 ? null : figure.beside,
+          footnote: figure.change == 0 ? figure.note : null,
+          shadow: false,
+          padding: GlassSizes.isDesktopOf(context) ? null : const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        ),
     ];
-  }
-
-  /// A new entry on a sheet: when it began (its day and time on one capsule), when it ended, the project and a note.
-  Widget entrySheet(Widget child) {
-    final d = entry;
-    return GlassSheet(
-      open: d != null,
-      onOpenChanged: (open) {
-        if (!open) _closeEntry();
-      },
-      heights: sheetHeights(const [.75, 1]),
-      card: _mac(context) ? _macCard(400, 288) : const Size(580, 660),
-      grouped: true,
-      semanticLabel: w.addEntry,
-      content: (context) {
-        final draft = d ?? EntryDraft(studyToday);
-        return ListenableBuilder(
-          listenable: draft,
-          builder: (context, _) {
-            final errors = draft.submitted ? draft.errors(w) : const <String, String>{};
-            final red = _Ink.red.at(context);
-            Widget? said(String key) => switch (errors[key]) {
-              final error? => Semantics(
-                liveRegion: true,
-                child: Text(error, style: TextStyle(color: red)),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: largeText(context)
+          ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: cards)
+          : IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: [for (final card in cards) Expanded(child: card)],
               ),
-              null => null,
-            };
-            void add() {
-              if (c.addEntry(draft)) {
-                _closeEntry();
-                GlassToaster.show(context, RawToast(message: w.entrySaved));
-              }
-            }
+            ),
+    );
+  }
+}
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _sheetBar(
-                  w.addEntry,
-                  leading: barButton(w.cancel, CupertinoIcons.xmark, _closeEntry),
-                  trailing: GlassButtonGroup(
-                    tint: _Ink.accent(context),
-                    items: [GlassBarItem(icon: const Icon(CupertinoIcons.checkmark), semanticLabel: w.addEntry, onPressed: add)],
-                  ),
-                ),
-                Expanded(
-                  child: ListView(
-                    padding: EdgeInsets.only(top: 6, bottom: _mac(context) ? 12 : 30),
-                    children: [
-                      GlassListSection(
-                        footer: said('start') ?? said('end'),
-                        children: [
-                          _Field(
-                            w.starts,
-                            GlassDatePicker(
-                              value: draft.startsAt ?? atMinute(draft.date, draft.start),
-                              firstDate: DateTime(2026),
-                              lastDate: DateTime(2028),
-                              currentDate: studyToday,
-                              mode: GlassDateWheelMode.dateAndTime,
-                              use24HourFormat: true,
-                              semanticLabel: w.starts,
-                              onChanged: draft.setStart,
-                            ),
-                          ),
-                          _Field(
-                            w.ends,
-                            GlassDatePicker(
-                              value: atMinute(draft.date, draft.end),
-                              firstDate: DateTime(2026),
-                              lastDate: DateTime(2028),
-                              mode: GlassDateWheelMode.time,
-                              use24HourFormat: true,
-                              semanticLabel: w.ends,
-                              onChanged: (v) => draft.update(() => draft.end = minuteOfDay(v)),
-                            ),
-                          ),
-                        ],
-                      ),
-                      GlassListSection(
-                        footer: said('project'),
-                        children: [
-                          _Field(
-                            w.project,
-                            GlassMenuPicker<String>(
-                              value: draft.project,
-                              options: [for (final p in projects) p.id],
-                              labelOf: c.projectName,
-                              semanticLabel: w.project,
-                              onChanged: (v) => draft.update(() => draft.project = v),
-                            ),
-                          ),
-                        ],
-                      ),
-                      GlassListSection(
-                        footer: said('note'),
-                        children: [
-                          GlassTextField(hintText: w.noteHint, semanticLabel: w.note, fieldStyle: GlassTextFieldStyle.plain, onChanged: (v) => draft.update(() => draft.note = v)),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
-        );
-      },
-      child: child,
+/// A line for each teammate, a column for each project.
+class _HoursTable extends StatelessWidget {
+  const _HoursTable({required this.label, required this.projects, required this.rows});
+
+  final String label;
+  final List<String> projects;
+  final List<(String, List<int>)> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words;
+    int sum(Iterable<int> minutes) => minutes.fold(0, (a, b) => a + b);
+    const strong = TextStyle(fontWeight: FontWeight.w600);
+    Widget figure(int minutes, {bool all = false}) => Text(minutes == 0 ? '–' : w.duration(minutes), style: all ? strong : null);
+    return Semantics(
+      label: label,
+      container: true,
+      explicitChildNodes: true,
+      child: GlassTable(
+        background: false,
+        columns: [
+          GlassTableColumn(label: Text(w.name)),
+          for (final project in projects) GlassTableColumn(label: Text(c.projectName(project))),
+          GlassTableColumn(label: Text(w.total)),
+        ],
+        rows: [
+          for (final (who, minutes) in rows)
+            GlassTableRow(
+              key: ValueKey(who),
+              cells: [Text(c.personName(who)), for (final minutes in minutes) figure(minutes), figure(sum(minutes), all: true)],
+            ),
+          GlassTableRow(
+            key: const ValueKey('all'),
+            cells: [
+              Text(w.everybody, style: strong),
+              for (final i in projects.indexed) figure(sum([for (final (_, minutes) in rows) minutes[i.$1]]), all: true),
+              figure(sum([for (final (_, minutes) in rows) sum(minutes)]), all: true),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

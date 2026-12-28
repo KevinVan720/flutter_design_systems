@@ -1341,17 +1341,20 @@ class _GlassUnfoldState extends State<GlassUnfold>
                       child: Focus(
                         focusNode: _inside,
                         includeSemantics: false,
-                        child: RepaintBoundary(
-                          child: RowsScope(
-                            opened: _rows,
-                            label: widget.semanticLabel,
-                            // What opens takes the app's size of text, not the cap a bar puts on its own keys: a menu from a sidebar's head
-                            // grows as the same menu does on a page.
-                            child: MediaQuery(
-                              data: MediaQuery.of(
-                                context,
-                              ).copyWith(textScaler: glassScreenText(context)),
-                              child: Builder(builder: widget.content),
+                        child: ExcludeSemantics(
+                          excluding: !widget.open,
+                          child: RepaintBoundary(
+                            child: RowsScope(
+                              opened: _rows,
+                              label: widget.semanticLabel,
+                              // What opens takes the app's size of text, not the cap a bar puts on its own keys: a menu from a sidebar's head
+                              // grows as the same menu does on a page.
+                              child: MediaQuery(
+                                data: MediaQuery.of(context).copyWith(
+                                  textScaler: glassScreenText(context),
+                                ),
+                                child: Builder(builder: widget.content),
+                              ),
                             ),
                           ),
                         ),
@@ -1405,6 +1408,9 @@ class _GlassUnfoldState extends State<GlassUnfold>
       trigger: RawPopoverTrigger.manual,
       arrowKeyNavigation: true,
       focusOnOpen: false,
+      // As it folds back the page is heard again at once, and what folds no longer. Closed it is as while open, so that nothing changes on the
+      // page as it opens.
+      blockSemantics: _away && !widget.open ? false : null,
       // A tap beside it only closes it, wherever it lands, as an iPad's menu does: the row under it is not pressed.
       // On its way back one counts again.
       consumeOutsideTaps: widget.open,

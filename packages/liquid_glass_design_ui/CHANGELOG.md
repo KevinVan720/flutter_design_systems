@@ -1,9 +1,27 @@
-## 0.5.1
+## 0.6.0
 
 It needs ui_core 3.18.
 
+- **With a Mac's sizes cards look as in a Mac's window**: a `GlassListSection`, a `GlassCard` and a `GlassBoard`'s cards are a light grey on a
+  white page and a step lighter than a window's dark grey in dark mode, where they were an iPhone's and all but vanished. On a page you make
+  grey they are white. Tell the page's colour with `GlassHost.color` or `GlassApp.color`, `Color(0xFF1E1E1E)` for a Mac's dark window.
+- **With a Mac's sizes a list's card is a form of the Mac's**: its rows are 38 points high, and a `GlassSwitch` in one is the small switch of a
+  Mac's settings, 36 by 16. Lists in a column, sidebars and tables keep their rows of 32, and a switch outside a card its size.
+- **A toast is as wide as its words need and stands in the middle of the page**: up to its greatest width it stretched before, with a hole
+  between two short words and Undo, and beside a `GlassSplitView`'s sidebar or a `GlassInspector` it stood in the middle of the window.
+- **Words beside a `GlassCheckCircle` begin where they do beside a picture** in a `GlassListRow`, on an iPhone and an iPad: they stood 12
+  points further in, as the circle's room for a finger pushed them.
+- **`GlassComposer.margin` sets the room round the composer**: with `EdgeInsets.zero` on a page that has its margin already, the field begins
+  and ends where the messages do. Without it the composer keeps Messages' room from the sides of the screen, as before.
+- **Five examples in the API docs compile again**: `GlassTour`, `GlassStepProgress`, `GlassTimeline` and its entry, and `GlassRefreshControl`
+  used names that are gone.
+- **A `GlassBoard`'s cards show on a grey page**: on a grouped list's grey they had the page's own colour on an iPhone and an iPad.
+- **`GlassTabBar.onChosenAgain` tells when the chosen tab is pressed once more**: bring its page back to the top, or to its first page.
 - **A screen reader hears a control's name once** where its `GlassTooltip` says the same: in a browser it heard it twice. While a tooltip shows,
   its words are no longer on the page a second time.
+- **A screen reader reaches a menu that opens on a sheet or in a popover**: a `GlassMenu` or `GlassMenuPicker` there opened, but its rows
+  weren't heard and couldn't be chosen. And once a menu closes, the page is heard again at once, not only after the glass has gone back.
+- **A badge on the chosen tab stays whole when the tab bar shrinks to a circle.** The circle's edge cut it off.
 - **In a browser ⌘, ⇧, ⌥ and ⌃ show from the start**, in your own typeface and in a code block too. They were empty boxes until the browser had
   fetched a font for them.
 

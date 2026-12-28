@@ -98,6 +98,7 @@ class GlassTabBar extends StatelessWidget {
     required this.tabs,
     required this.index,
     required this.onChanged,
+    this.onChosenAgain,
     this.kind = GlassKind.regular,
     this.brightness,
     this.color,
@@ -145,6 +146,7 @@ class GlassTabBar extends StatelessWidget {
     required this.tabs,
     required this.index,
     required this.onChanged,
+    this.onChosenAgain,
     this.kind = GlassKind.regular,
     this.brightness,
     this.color,
@@ -195,6 +197,7 @@ class GlassTabBar extends StatelessWidget {
     required this.tabs,
     required this.index,
     required this.onChanged,
+    this.onChosenAgain,
     this.kind = GlassKind.regular,
     this.brightness,
     this.color,
@@ -222,6 +225,10 @@ class GlassTabBar extends StatelessWidget {
   /// Called when a finger, a key or a screen reader chooses another tab. The tabs are faint and don't answer when null. Unless [index] follows,
   /// the mark goes back.
   final ValueChanged<int>? onChanged;
+
+  /// Called when the chosen tab is pressed once more, by a finger, a key or a screen reader: bring its page back to the top, or to its first
+  /// page. Null: nothing happens. Pulling the lens away and back again doesn't count, nor does the press that opens a bar that has shrunk.
+  final VoidCallback? onChosenAgain;
 
   /// Regular or clear glass. Clear glass over photos wants [brightness] dark: white names read over all of them, black ones not over a dark
   /// one.
@@ -595,6 +602,7 @@ class GlassTabBar extends StatelessWidget {
                         count: list.length,
                         chosen: at,
                         onChosen: choose,
+                        onChosenAgain: onChosenAgain,
                         fill: mark,
                         tinted: mark != null,
                         brightness: on,
@@ -658,6 +666,7 @@ class GlassTabBar extends StatelessWidget {
                         count: tabs.length + (search == null ? 0 : 1),
                         chosen: at,
                         onChosen: choose,
+                        onChosenAgain: onChosenAgain,
                         // As an iPad's, the chosen tab's mark is gone as soon as its page turns away, and back once it is whole.
                         fill:
                             at < tabs.length && (share(at) < 1 || !staying(at))
@@ -887,6 +896,7 @@ class GlassTabBar extends StatelessWidget {
                           count: tabs.length,
                           chosen: index,
                           onChosen: choose,
+                          onChosenAgain: onChosenAgain,
                           fill: mark,
                           tinted: mark != null,
                           brightness: on,
@@ -1978,12 +1988,14 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
       brightness: bar.brightness,
       tint: bar.tint,
       touch: const GlassTouch.bar(),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(_Places.bar / 2),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            FadeTransition(
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          // The tabs go within the glass as it folds; the circle's sign is whole, a badge that stands over its edge with it.
+          ClipRRect(
+            borderRadius: BorderRadius.circular(_Places.bar / 2),
+            child: FadeTransition(
               opacity: _tabsSeen,
               child: _reached(
                 _onTabs,
@@ -2002,39 +2014,39 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
                 ),
               ),
             ),
-            FadeTransition(
-              opacity: _circleSeen,
-              child: _reached(
-                _onCircle,
-                when: !whole,
-                child: RawButton(
-                  onPressed: choose == null
-                      ? null
-                      : _searching
-                      ? () => choose(_last)
-                      : _grow,
-                  semanticLabel: bar.tabs[shown].label,
-                  builder: (context, states, _) => Ring(
-                    shown: states.contains(WidgetState.focused),
-                    shape: const GlassShape.capsule(),
-                    child: Center(
-                      child: icon == null
-                          ? const SizedBox.shrink()
-                          // With search chosen, the tab chosen before keeps its place uncoloured.
-                          : bar._chosenIcon(
-                              context,
-                              widget.dark,
-                              icon,
-                              chosen: !_searchChosen,
-                              held: !_searchChosen && _heldIn(context, states),
-                            ),
-                    ),
+          ),
+          FadeTransition(
+            opacity: _circleSeen,
+            child: _reached(
+              _onCircle,
+              when: !whole,
+              child: RawButton(
+                onPressed: choose == null
+                    ? null
+                    : _searching
+                    ? () => choose(_last)
+                    : _grow,
+                semanticLabel: bar.tabs[shown].label,
+                builder: (context, states, _) => Ring(
+                  shown: states.contains(WidgetState.focused),
+                  shape: const GlassShape.capsule(),
+                  child: Center(
+                    child: icon == null
+                        ? const SizedBox.shrink()
+                        // With search chosen, the tab chosen before keeps its place uncoloured.
+                        : bar._chosenIcon(
+                            context,
+                            widget.dark,
+                            icon,
+                            chosen: !_searchChosen,
+                            held: !_searchChosen && _heldIn(context, states),
+                          ),
                   ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -2593,8 +2605,8 @@ class _HeldState extends State<_Held> with SingleTickerProviderStateMixin {
   }
 
   // The lens draws a picture of the sign, and what lies on that picture's edge is drawn on to the edge of the glass: so it has room for a sign
-  // that is larger than its place.
-  static const _room = 48.0;
+  // that is larger than its place, and for a badge on it with several figures.
+  static const _room = 120.0;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(

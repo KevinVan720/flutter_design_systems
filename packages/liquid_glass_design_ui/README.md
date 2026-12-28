@@ -145,8 +145,8 @@ Give a `GlassSegmentedControl` that changes what the page shows, such as its sec
 
 ## On a desktop
 
-On macOS, Windows and Linux, and in a browser there, the parts have a Mac's sizes: words of 13 points, buttons of 24, 28 and 36, rows of 32.
-Menus and the time in a date picker work as a Mac's do, and a switch and a slider are drawn as a Mac's. `GlassSizes` chooses for itself:
+On macOS, Windows and Linux, and in a browser there, the parts have a Mac's sizes: words of 13 points, buttons of 24, 28 and 36, rows of 32, and
+of 38 on a list's card, as in a Mac's settings. Menus and the time in a date picker work as a Mac's do, and a switch and a slider are drawn as a Mac's. `GlassSizes` chooses for itself:
 
 ```dart
 // A finger's sizes everywhere, as for a touch screen on a counter.

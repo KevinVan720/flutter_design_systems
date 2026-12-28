@@ -18,6 +18,7 @@ const sharedPages = {
   'keycap',
   'lacquer',
   'ledger',
+  'liquid_glass',
   'material',
   'material_expressive',
   'minimal',

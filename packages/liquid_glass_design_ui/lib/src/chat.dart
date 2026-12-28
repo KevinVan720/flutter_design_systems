@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
@@ -14,6 +16,7 @@ import 'package:ui_core/ui_core.dart'
 
 import 'float.dart';
 import 'glass.dart';
+import 'ground.dart';
 import 'hover.dart';
 import 'menu_item.dart';
 import 'press_reach.dart';
@@ -49,6 +52,22 @@ const _theirs = Tones(
   Color(0xFFDFDFE1),
   Color(0xFF303033),
 );
+
+// In the dark at least a step lighter than what it lies on, which on a Mac's card is as light as the bubble itself.
+Color _over(Color? ground, Color fill, double dark) {
+  if (ground == null || dark == 0) return fill;
+  double lift(double fill, double ground) =>
+      math.max(fill, math.min(1, ground + 8 / 255));
+  return Color.lerp(
+    fill,
+    fill.withValues(
+      red: lift(fill.r, ground.r),
+      green: lift(fill.g, ground.g),
+      blue: lift(fill.b, ground.b),
+    ),
+    dark,
+  )!;
+}
 
 /// A message of a conversation on a filled bubble with corners of 18: what the app's user sends in the accent with white words, at the end;
 /// what comes in grey with words in the page's ink, at the start. The last of a run has a tighter corner at its foot on the sender's side,
@@ -303,7 +322,7 @@ class _BubbleState extends State<_Bubble>
         // What I send, with white words: the accent, deeper where more contrast is asked for, also in dark.
         final fill = mine
             ? pageAccent(context).underWhite.at(dark, strong)
-            : _theirs.at(dark, strong);
+            : _over(Ground.of(context), _theirs.at(dark, strong), dark);
         final words = mine
             ? const Color(0xFFFFFFFF)
             : pageInk(context).at(dark, strong);

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kTouchSlop;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -48,6 +48,7 @@ class GlassChoice extends StatefulWidget {
     required this.count,
     required this.chosen,
     required this.onChosen,
+    this.onChosenAgain,
     required this.itemBuilder,
     this.fill,
     this.tinted = false,
@@ -76,6 +77,7 @@ class GlassChoice extends StatefulWidget {
     required this.count,
     required this.chosen,
     required this.onChosen,
+    this.onChosenAgain,
     required this.itemBuilder,
     this.fill,
     this.tinted = false,
@@ -105,6 +107,7 @@ class GlassChoice extends StatefulWidget {
     required this.count,
     required this.chosen,
     required this.onChosen,
+    this.onChosenAgain,
     required this.itemBuilder,
     this.fill,
     this.tinted = false,
@@ -146,7 +149,8 @@ class GlassChoice extends StatefulWidget {
     bool macBar = false,
     bool asTabs = false,
     this.line,
-  }) : tinted = false,
+  }) : onChosenAgain = null,
+       tinted = false,
        _tabbed = false,
        _asTabs = asTabs,
        _atOnce = atOnce || macBar,
@@ -300,6 +304,9 @@ class GlassChoice extends StatefulWidget {
   /// Called when another one is chosen; the row doesn't answer when null.
   final ValueChanged<int>? onChosen;
 
+  /// Called when the chosen one is pressed, by a finger, a key or a screen reader; not when the lens was pulled away and back.
+  final VoidCallback? onChosenAgain;
+
   /// What is on the places.
   final GlassChoiceBuilder itemBuilder;
 
@@ -374,6 +381,7 @@ class _GlassChoiceState extends State<GlassChoice>
   late int _going = widget.chosen;
   int? _pressed; // let go there, the lens comes
   double? _base, _from; // the lens is held: from where, by a finger from where
+  bool _pulled = false; // it was pulled along, not only pressed
   LensPull? _pull;
   // Where a mouse on a desktop came down, until it is held longer than a click or dragged: let go before that, it was a click.
   Offset? _clicked;
@@ -440,7 +448,10 @@ class _GlassChoiceState extends State<GlassChoice>
   }
 
   void _choose(int place) {
-    if (place == widget.chosen) return;
+    if (place == widget.chosen) {
+      if (!_pulled) widget.onChosenAgain?.call();
+      return;
+    }
     widget.onChosen?.call(place);
     // Back where it was if the app leaves it there.
     SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -474,6 +485,7 @@ class _GlassChoiceState extends State<GlassChoice>
     }
     _base = room.middle(place);
     _from = room.along(at);
+    _pulled = false;
     _turn(place);
     _motion
       ..lift()
@@ -494,6 +506,7 @@ class _GlassChoiceState extends State<GlassChoice>
       if (_pressed != null && !on) setState(() => _pressed = null);
       return;
     }
+    if ((room.along(at) - _from!).abs() > kTouchSlop) _pulled = true;
     final x = base + room.along(at) - _from!,
         first = room.middle(0),
         last = room.middle(room.count - 1),
@@ -525,6 +538,7 @@ class _GlassChoiceState extends State<GlassChoice>
         ..go(room.middle(_going))
         ..drop();
       _choose(_going);
+      _pulled = false;
     } else if (pressed != null) {
       setState(() => _pressed = null);
       _go(pressed, finger: true);
@@ -537,6 +551,7 @@ class _GlassChoiceState extends State<GlassChoice>
     _clicked = null;
     _clicking?.cancel();
     if (_pressed != null) setState(() => _pressed = null);
+    _pulled = false;
     if (_base == null) return;
     _base = null;
     final room = _motion.room!;
