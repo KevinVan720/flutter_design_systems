@@ -117,9 +117,11 @@ async function readFrames(page, width, look, from = look) {
 const appUrl = look => `${base}${lookData[look].wasm ? 'examples-wasm' : 'examples'}/`;
 
 function exampleUrl(look, page, example, width, {top = false} = {}) {
-  // The app sizes itself to the window unless the address names one of the site's two widths.
-  return `${appUrl(look)}?a11y=1#/${look}/${page}/${example}?width=fit&preset=default&palette=preset&theme=day` +
-    `&dir=ltr&scale=1${top ? '&align=top' : ''}`;
+  // The app sizes itself to the window unless the address names one of the site's two widths. The device is the one that
+  // the page's own button would ask for: a phone's window starts at Phone (site.js).
+  const device = width === 'phone' ? 'phone' : 'desktop';
+  return `${appUrl(look)}?a11y=1#/${look}/${page}/${example}?width=fit&device=${device}&preset=default` +
+    `&palette=preset&theme=day&dir=ltr&scale=1${top ? '&align=top' : ''}`;
 }
 
 // Opens the example and waits for its specimen node to keep one size; returns that size. A tab that has the app
@@ -278,6 +280,11 @@ async function open(tab, decoder, item, width, height, top) {
   else await tab.mouse.click(trigger.x, trigger.y);
   // A hover card or tooltip opens after a delay (ui_core's is 700 ms); then wait for the screen to settle.
   await tab.waitForTimeout(1200);
+  // On a phone some looks open it as a finger rests on it, not under a pointer.
+  if (item.opens === 'hover' && item.width === 'phone' && !added(before, await screenNodes(tab)).length) {
+    await tab.mouse.down();
+    await tab.waitForTimeout(1200);
+  }
   // A text field that opens nothing on a click gets the manifest's openText typed into it, or a down arrow.
   if (trigger.field && !added(before, await screenNodes(tab)).length) {
     if (item.openText) await tab.keyboard.type(item.openText);
@@ -293,6 +300,7 @@ async function open(tab, decoder, item, width, height, top) {
   }
   const opened = added(before, await screenNodes(tab));
   const box = await changed(decoder, still, shot);
+  await tab.mouse.up();
   await tab.mouse.move(0, 0);
   await tab.goto('about:blank');
   return {opened, box: box && !box.whole ? box : null, field: trigger.field};

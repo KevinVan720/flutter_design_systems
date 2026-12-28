@@ -13,6 +13,7 @@ import 'package:web/web.dart' as web;
 
 import 'modal_focus.dart';
 import 'preview_look.dart';
+import 'preview_platform.dart';
 import 'preview_status.dart';
 
 class _MissingCoverBundle extends CachingAssetBundle {
@@ -135,14 +136,17 @@ class _PreviewState extends State<Preview> {
               textScaler: TextScaler.linear(scale),
               platformBrightness: brightness,
             ),
-            child: Directionality(textDirection: direction, child: navigator!),
+            child: Directionality(
+              textDirection: direction,
+              child: PreviewScrolling(child: navigator!),
+            ),
           );
         }
 
         final alignment = params['align'] == 'top'
             ? Alignment.topCenter
             : Alignment.center;
-        return _OneAppAtATime(
+        final app = _OneAppAtATime(
           app: (_lookId, example == null),
           child: example == null
               ? MaterialApp(
@@ -199,6 +203,10 @@ class _PreviewState extends State<Preview> {
                     ),
                   ),
                 ),
+        );
+        return PreviewPlatform(
+          platform: previewPlatform(params, android: look?.android ?? false),
+          child: app,
         );
       },
     );

@@ -1544,6 +1544,7 @@
     "package": "hyper_design_ui",
     "swatch": "#3482ff",
     "fontLoader": "hyperLoadFonts",
+    "phone": "android",
     "theme": "HyperThemeData",
     "sheetOnBar": true,
     "note": "An independent Flutter look after HyperOS 4, not affiliated with or endorsed by Xiaomi.",
@@ -2160,6 +2161,7 @@
     "package": "material_expressive_ui",
     "swatch": "#728044",
     "fontLoader": "expressiveLoadFonts",
+    "phone": "android",
     "theme": "ExpressiveThemeData",
     "sheetOnBar": false,
     "styles": {
@@ -2791,6 +2793,7 @@
     "package": "nothing_ui",
     "swatch": "#1c1c1c",
     "fontLoader": "nothingLoadFonts",
+    "phone": "android",
     "theme": "NothingThemeData",
     "sheetOnBar": true,
     "note": "An independent Flutter look after Nothing OS 5, not affiliated with or endorsed by Nothing Technology.",
@@ -2925,6 +2928,7 @@
     "package": "one_design_ui",
     "swatch": "#387aff",
     "fontLoader": "oneLoadFonts",
+    "phone": "android",
     "theme": "OneThemeData",
     "sheetOnBar": true,
     "note": "An independent Flutter look after One UI 9, not affiliated with or endorsed by Samsung.",
@@ -4150,6 +4154,7 @@
     "package": "material_ui",
     "swatch": "#6750a4",
     "fontLoader": "materialLoadFonts",
+    "phone": "android",
     "reference": "Material"
   },
   "cupertino": {
