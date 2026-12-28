@@ -46,7 +46,7 @@ class _PageTurnState extends State<PageTurn> {
   bool _goesBack = false;
 
   // Each page keeps what it holds as it goes under another and comes back.
-  final _keys = <Object, GlobalKey>{};
+  final _keys = <Object, GlobalKey<_KeptState>>{};
 
   Object _name(Widget page) => (page.runtimeType, page.key);
 
@@ -80,10 +80,16 @@ class _PageTurnState extends State<PageTurn> {
   }
 
   // The page that [over], opened in [place], comes in over; null where that isn't
-  // the whole page, or none was left for it.
+  // the whole page, or none was left for it. In a window that got narrower the
+  // page left is the same place, with its list beside it: under what is open
+  // there it would lie inside itself.
   Widget? _pageUnder(_OpensOverState over, Widget place) {
     final before = _before;
     if (before == null || !Widget.canUpdate(_page, place)) return null;
+    final now = _placeIn(context);
+    if (now != null && _keys[_name(before)]?.currentState?._place == now) {
+      return null;
+    }
     _over = over;
     _under = before;
     return _kept(before);
@@ -112,6 +118,10 @@ class _PageTurnState extends State<PageTurn> {
   Widget build(BuildContext context) => _kept(_page);
 }
 
+// The place the app is at; null outside the studio.
+Place? _placeIn(BuildContext context) =>
+    context.getInheritedWidgetOfExactType<StudioScope>()?.notifier!.c.place;
+
 class _Kept extends StatefulWidget {
   const _Kept({super.key, required this.page});
 
@@ -129,11 +139,7 @@ class _KeptState extends State<_Kept> {
     final turn = PageTurn._of(context)!;
     final next = turn._goesBack ? turn._under! : turn._page;
     if (_place == null || Widget.canUpdate(next, widget.page)) {
-      _place = context
-          .getInheritedWidgetOfExactType<StudioScope>()
-          ?.notifier!
-          .c
-          .place;
+      _place = _placeIn(context);
     }
     return PlaceOfPage(_place, child: widget.page);
   }
