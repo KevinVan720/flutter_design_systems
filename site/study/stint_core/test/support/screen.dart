@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -63,6 +65,13 @@ Future<void> letWork(WidgetTester tester) async {
   }
   await settle(tester);
 }
+
+/// Whether the button [label] is there and can't be pressed.
+bool asleep(WidgetTester tester, String label) => heard(tester).any((node) {
+  final data = node.getSemanticsData();
+  return data.label == label &&
+      data.flagsCollection.isEnabled == Tristate.isFalse;
+});
 
 /// What a screen reader is told, in reading order.
 List<SemanticsNode> heard(WidgetTester tester) {

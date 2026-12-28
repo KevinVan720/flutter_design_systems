@@ -28,8 +28,8 @@ class TalkView extends StatefulWidget {
 
 class _TalkViewState extends State<TalkView> {
   final scroll = ScrollController();
-  final field = RawMentionsController();
   final focus = FocusNode();
+  RawMentionsController get field => context.host.wordsFor(widget.talk.id);
   int seen = 0;
   bool atEnd = true, speaking = false;
 
@@ -44,7 +44,6 @@ class _TalkViewState extends State<TalkView> {
   @override
   void dispose() {
     scroll.dispose();
-    field.dispose();
     focus.dispose();
     super.dispose();
   }

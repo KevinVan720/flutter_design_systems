@@ -1,44 +1,48 @@
-import 'dart:math' show max;
 import 'dart:math' as math;
 
-import 'package:fluent2_design_ui/fluent2_design_parts.dart'
-    show Fluent2MenuRowSurface, fluent2Initials;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/services.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'design/theme.dart';
 
-part 'src/workspace.dart';
-part 'src/today.dart';
-part 'src/tasks.dart';
-part 'src/projects.dart';
-part 'src/detail.dart';
+part 'src/files.dart';
+part 'src/find.dart';
+part 'src/kit.dart';
 part 'src/localizations.dart';
-part 'src/time_settings.dart';
-part 'src/report.dart';
-part 'src/assistant.dart';
+part 'src/parts.dart';
+part 'src/projects.dart';
+part 'src/talk.dart';
+part 'src/time.dart';
+part 'src/today.dart';
+part 'src/workspace.dart';
 
+/// Loads the look's fonts before a host app mounts Stint.
 Future<Widget> openStintFluent2Design(StintLaunch launch) async {
   await loadStintFluent2Fonts();
   return StintFluent2Design(launch: launch);
 }
 
-/// Fluent2 Text covers the Latin script. Load the Arabic face for both the
-/// standalone study and the documentation site's embed.
+/// The look's typeface has no Arabic: Stint brings one, for itself alone and
+/// inside a host app.
 Future<void> loadStintFluent2Fonts() async {
   const face = 'assets/fonts/NotoSansArabic-Regular.ttf';
   const embedded = 'packages/stint_fluent2_design/$face';
   final assets = await AssetManifest.loadFromAssetBundle(rootBundle);
-  final arabic = FontLoader('packages/stint_fluent2_design/StintArabic')
+  final arabic = FontLoader(_arabic)
     ..addFont(
       rootBundle.load(assets.listAssets().contains(embedded) ? embedded : face),
     );
   await Future.wait([fluent2LoadFonts(), arabic.load()]);
 }
 
+const _arabic = 'packages/stint_fluent2_design/StintArabic';
+
+/// Stint in Fluent 2. A host app can load this library deferred and mount this
+/// widget.
 class StintFluent2Design extends StatefulWidget {
   const StintFluent2Design({
     super.key,
@@ -72,13 +76,11 @@ class _AppState extends State<StintFluent2Design> {
       Route<void> route() => Fluent2PageRoute<void>(
         builder: (_) => _Workspace(key: workspace, model: model),
       );
-      Fluent2ThemeData themed(Brightness brightness) {
-        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
-        if (prefs.compact) {
-          return theme.copyWith(density: Fluent2Density.compact);
-        }
-        return theme;
-      }
+      Fluent2ThemeData themed(Brightness brightness) =>
+          siteTheme(prefs.preset, prefs.accent, brightness).copyWith(
+            density: prefs.compact ? Fluent2Density.compact : null,
+            fontFamilyFallback: const [_arabic],
+          );
 
       return Fluent2App(
         light: themed(Brightness.light),
@@ -117,7 +119,7 @@ class _AppState extends State<StintFluent2Design> {
                     meta: meta,
                     control: !meta,
                   ): () =>
-                      workspace.currentState?.palette(),
+                      workspace.currentState?.openSearch(),
                   SingleActivator(
                     LogicalKeyboardKey.keyS,
                     meta: meta,
@@ -126,7 +128,11 @@ class _AppState extends State<StintFluent2Design> {
                       workspace.currentState?.save(),
                 },
               },
-              child: child!,
+              child: StudioScope(
+                crew: model.crew,
+                host: workspace,
+                child: child!,
+              ),
             ),
           ),
         ),

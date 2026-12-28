@@ -1,815 +1,758 @@
 part of '../stint_material_expressive.dart';
 
-const _symbols = [
-  ExpressiveSymbols.clearDay,
-  ExpressiveSymbols.checklist,
-  ExpressiveSymbols.folder,
-  ExpressiveSymbols.schedule,
-  ExpressiveSymbols.chatBubble,
-  ExpressiveSymbols.settings,
-];
+extension _Look on BuildContext {
+  ExpressiveColorScheme get colors => expressiveTheme.colors;
+  ExpressiveTextTheme get type => expressiveTheme.type;
+  bool get still => MediaQuery.disableAnimationsOf(this);
+}
 
-class _WorkspaceState extends State<_Workspace> {
-  // The list's and the open task's notices, each in its pane side by side.
-  late final notices = PaneNotices(
-    (pane) => ExpressiveSnackBarHost(child: pane),
-  );
+/// The app on the window's tinted ground: the rail lies on it, and each page is a
+/// large round sheet over it. On a phone a page is the whole screen.
+class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
+  @override
   StintController get c => widget.model;
-  StintWords get w => c.words;
-  ExpressiveThemeData get theme => context.expressiveTheme;
-  final taskNavigator = GlobalKey<NavigatorState>();
-  final projectNavigator = GlobalKey<NavigatorState>();
-
-  /// Projects and Team are two pages with one control over them: under this key
-  /// it goes from one to the other, so its mark moves rather than starts anew.
-  final projectTabs = GlobalKey();
-  late final budget = BudgetText(c);
-  final search = TextEditingController();
-  bool deciding = false;
+  @override
+  StudioKit get kit => const _ExpressiveKit();
 
   // What the tour points at on Today.
-  final timerSpot = GlobalKey(),
+  final needsSpot = GlobalKey(),
+      timerSpot = GlobalKey(),
       planSpot = GlobalKey(),
-      weekSpot = GlobalKey(),
-      commandSpot = GlobalKey();
-
-  /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
-  /// "Ctrl+S" elsewhere.
-  String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
+      searchSpot = GlobalKey();
 
   @override
-  void dispose() {
-    search.dispose();
-    budget.dispose();
-    super.dispose();
-  }
-
-  Future<bool> mayLeave() async {
-    if (c.draft?.dirty != true) return true;
-    if (deciding) return false;
-    deciding = true;
-    try {
-      final result = await showExpressiveDialog<bool>(
-        context: context,
-        builder: (_) => ExpressiveDialog(
-          icon: Icon(ExpressiveSymbols.edit),
-          title: Text(w.dirty),
-          text: Text(w.leaveMessage),
-          actions: [
-            // Cancel closes with nothing: the task stays open. The kit has no
-            // destructive action; Discard is a plain one.
-            ExpressiveDialogAction(Text(w.cancel)),
-            ExpressiveDialogAction(Text(w.discard), value: false),
-            ExpressiveDialogAction(Text(w.save), value: true, filled: true),
-          ],
-        ),
-      );
-      return mounted && result != null && (!result || c.saveTask());
-    } finally {
-      deciding = false;
-    }
-  }
-
-  Future<void> go(Place place) async {
-    if (!await mayLeave() || !mounted) return;
-    if (c.draft != null) {
-      c.openTask(null);
-      await WidgetsBinding.instance.endOfFrame;
-    }
-    if (mounted) c.navigate(place);
-  }
-
-  Future<void> open(Task task) async {
-    if (c.draft?.task.id != task.id && await mayLeave() && mounted) {
-      c.openTask(task);
-    }
-  }
-
-  void save() {
-    if (c.signedIn &&
-        c.place == Place.tasks &&
-        c.draft?.dirty == true &&
-        c.saveTask()) {
-      releaseSaveFocus();
-      showExpressiveSnackBar(notices.forDetail(context), w.saved);
-    }
-  }
-
-  Widget icon(IconData glyph, String label, VoidCallback action) =>
-      ExpressiveTooltip.plain(
-        message: Text(label),
-        child: ExpressiveIconButton(
-          Icon(glyph),
-          semanticLabel: label,
-          onPressed: action,
-        ),
-      );
-  // A phone has no keyboard to press K on: the key shows the look's search
-  // glyph there, as the palette searches the app's commands.
-  Widget get commandKey => MediaQuery.sizeOf(context).width < 600
-      ? icon(ExpressiveSymbols.search, w.commands, palette)
-      : icon(
-          ExpressiveSymbols.keyboard,
-          '${w.commands}  ${shortcut(LogicalKeyboardKey.keyK)}',
-          palette,
-        );
-
-  Future<void> takeTour() async {
-    await go(Place.today);
-    if (mounted && c.place == Place.today) c.startTour();
-  }
-
-  void palette({List<Task>? timerTasks}) {
-    if (!c.signedIn || deciding || c.tourStep != null) return;
-    final picking = timerTasks != null;
-    final title = picking
-        ? (c.data.timer == null ? w.startTimer : w.switchTask)
-        : w.commands;
-    final hint = picking ? w.search : w.findCommand;
-    showRawCommandPalette(
-      context: context,
-      surfaceBuilder: (ctx, child) {
-        final picker = picking
-            ? Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 8,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Wrap(
-                          spacing: 10,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                title,
-                                style: theme.type.titleLargeEmphasized,
-                              ),
-                            ),
-                            Text(
-                              w.totalTasks(timerTasks.length),
-                              style: theme.type.labelMedium.copyWith(
-                                color: theme.colors.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      icon(
-                        ExpressiveSymbols.close,
-                        w.cancel,
-                        () => Navigator.of(ctx).pop(),
-                      ),
-                    ],
-                  ),
-                  Flexible(child: child),
-                ],
-              )
-            : child;
-        return Padding(
-          padding: const EdgeInsets.all(16),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 540),
-            child: ExpressiveCard.elevated(
-              padding: const EdgeInsets.all(16),
-              child: picker,
-            ),
-          ),
-        );
-      },
-      palette: (run) => RawCommandPalette(
-        semanticLabel: title,
-        maxHeight: picking
-            ? 7.5 * 56 +
-                  14 +
-                  MediaQuery.textScalerOf(context)
-                          .scale(theme.type.labelLarge.fontSize!) *
-                      (theme.type.labelLarge.height ?? 1.43)
-            : 360,
-        onSelected: run,
-        commands: picking
-            ? [
-                for (final task in timerTasks)
-                  RawCommand(
-                    label: w.text(task.title),
-                    group: c.projectName(task.project),
-                    keywords: [c.projectName(task.project)],
-                    data: ExpressiveSymbols.description,
-                    onPressed: () => c.track(task.id),
-                  ),
-              ]
-            : [
-                for (final p in Place.values)
-                  RawCommand(
-                    label: w.place(p),
-                    data: _symbols[p.index],
-                    onPressed: () => go(p),
-                  ),
-                RawCommand(
-                  label: w.addEntry,
-                  data: ExpressiveSymbols.add,
-                  onPressed: addTime,
-                ),
-                RawCommand(
-                  label: w.takeTour,
-                  data: ExpressiveSymbols.help,
-                  onPressed: takeTour,
-                ),
-                if (c.draft != null)
-                  RawCommand(
-                    label: w.save,
-                    data: ExpressiveSymbols.check,
-                    shortcut: shortcut(LogicalKeyboardKey.keyS),
-                    onPressed: save,
-                  ),
-              ],
-        groupBuilder: (_, group) => Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 4),
-          child: Text(
-            group,
-            style: theme.type.labelLarge.copyWith(color: theme.colors.primary),
-          ),
-        ),
-        fieldBuilder: (ctx, field) => ExpressiveTextField(
-          rounded: true,
-          labelText: hint,
-          leading: const ExpressiveIcon(ExpressiveSymbols.search),
-          controller: field.controller,
-          focusNode: field.focusNode,
-          onEditingComplete: field.submit,
-        ),
-        emptyBuilder: (_) => Padding(
-          padding: const EdgeInsets.all(16),
-          child: Text(picking ? w.noMatches : w.noCommands),
-        ),
-        itemBuilder: (ctx, command, states) => ExpressiveListTile(
-          title: Text(command.label),
-          leading: ExpressiveIcon(command.data! as IconData),
-          trailing: command.shortcut == null ? null : Text(command.shortcut!),
-          style: ExpressiveComponentThemeData(
-            shape: picking && states.contains(WidgetState.focused)
-                ? const WidgetStatePropertyAll(StadiumBorder())
-                : null,
-            backgroundColor: states.contains(WidgetState.focused)
-                ? WidgetStatePropertyAll(theme.colors.secondaryContainer)
-                : null,
-          ),
-        ),
+  List<Widget> get ownDisplay => [
+    SettingLine(
+      w.density,
+      kit.pick<bool>(
+        context,
+        label: w.density,
+        value: c.settings.compact,
+        options: [(false, w.standard), (true, w.compact)],
+        onChanged: (v) => c.settings.update(() => c.settings.compact = v),
       ),
+    ),
+  ];
+
+  /// The list one chooses from stands beside what was chosen.
+  @override
+  bool get beside => MediaQuery.sizeOf(context).width >= 1000;
+
+  @override
+  Widget? get searchAct => context.isPhone
+      ? ExpressiveIconButton(
+          const ExpressiveIcon(ExpressiveSymbols.search),
+          tooltip: w.searchOrAsk,
+          onPressed: openSearch,
+        )
+      : null;
+
+  void openSearch() {
+    if (!maySearch) return;
+    final groups = <String, List<_Found<StudioCommand>>>{};
+    for (final command in commands) {
+      groups
+          .putIfAbsent(command.group, () => [])
+          .add(
+            _Found(
+              command,
+              command.label,
+              leading: command.leading,
+              also: [command.group, ...command.keywords],
+            ),
+          );
+    }
+    _find(
+      context,
+      hint: w.searchOrAsk,
+      nothing: w.noCommands,
+      groups: groups,
+    ).then((command) => command?.run());
+  }
+
+  static const _icons = {
+    Place.today: ExpressiveSymbols.today,
+    Place.tasks: ExpressiveSymbols.taskAlt,
+    Place.projects: ExpressiveSymbols.folder,
+    Place.time: ExpressiveSymbols.schedule,
+    Place.chats: ExpressiveSymbols.chatBubble,
+    Place.settings: ExpressiveSymbols.settings,
+  };
+
+  ExpressiveNavItem _item(Place place) {
+    final count = waitingIn(place);
+    return ExpressiveNavItem(
+      ExpressiveIcon(_icons[place]!),
+      Text(
+        w.nameOf(place),
+        semanticsLabel: [
+          w.nameOf(place),
+          if (count > 0) waitingWords(place),
+        ].join(w.listSeparator),
+      ),
+      selectedIcon: ExpressiveIcon(_icons[place]!, selected: true),
+      badge: count == 0
+          ? null
+          : ExcludeSemantics(child: ExpressiveBadge.count(count)),
     );
   }
 
-  Widget data(Widget Function() ready) => switch (c.state) {
-    DataState.ready => ready(),
-    DataState.error => ExpressiveErrorState(
-      title: Text(w.loadError),
-      message: Text(w.retryHelp),
-      onRetry: c.refresh,
-    ),
-    DataState.loading => Semantics(
-      liveRegion: true,
-      label: w.loading,
-      child: Column(
-        spacing: 8,
-        children: [
-          for (var i = 0; i < 5; i++) const ExpressiveSkeleton(height: 56),
+  /// What this place begins, as the one round button of a phone. Today begins
+  /// anything: its button opens into all of it.
+  Widget? get _begin {
+    if (opened || c.state != DataState.ready) return null;
+    Widget button(String label, VoidCallback act, [IconData? icon]) =>
+        ExpressiveFloatingActionButton(
+          icon: ExpressiveIcon(icon ?? ExpressiveSymbols.add),
+          tooltip: label,
+          semanticLabel: label,
+          onPressed: act,
+        );
+    return switch (c.place) {
+      Place.tasks => button(w.newTask, create),
+      Place.projects => button(w.newProject, newProject),
+      Place.time => button(w.addEntry, addTime),
+      Place.chats => button(w.newChat, newChat, ExpressiveSymbols.edit),
+      Place.today => ExpressiveFabMenu(
+        icon: const ExpressiveIcon(ExpressiveSymbols.add),
+        semanticLabel: w.startNew,
+        padded: false,
+        overlayItems: true,
+        scrim: true,
+        items: [
+          for (final one in beginnings)
+            ExpressiveFabMenuItem(
+              icon: kit.sign(one.sign),
+              label: Text(one.short),
+              onPressed: (_) => one.act(),
+            ),
         ],
       ),
-    ),
-  };
+      _ => null,
+    };
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: c,
+    listenable: crew,
     builder: (context, _) {
       if (!c.signedIn) {
-        return ExpressiveScaffold(
-          title: Text('Stint'),
-          body: ExpressiveEmptyState(
-            icon: Icon(ExpressiveSymbols.logout),
-            title: Text(w.signedOut),
-            actionLabel: Text(w.returnToStudio),
-            onAction: () => c.signIn(true),
+        return ColoredBox(
+          color: context.colors.surface,
+          child: Center(
+            child: kit.empty(
+              context,
+              title: w.signedOut,
+              act: w.returnToStudio,
+              onAct: () => c.signIn(true),
+            ),
           ),
         );
       }
-      final bar = MediaQuery.sizeOf(context).width < 600;
-      final places = bar ? Place.bar : Place.values;
-      return ExpressiveTour(
-        steps: [
-          for (final (i, (spot, side)) in [
-            (timerSpot, RawPopoverSide.below),
-            (planSpot, RawPopoverSide.above),
-            (weekSpot, RawPopoverSide.above),
-            (commandSpot, RawPopoverSide.below),
-          ].indexed)
-            ExpressiveTourStep(
-              target: spot,
-              side: side,
-              title: w.tour[i].$1,
-              description: Text(w.tour[i].$2),
-            ),
-        ],
-        step: c.tourStep,
-        onStepChanged: c.showTourStep,
-        child: ColoredBox(
-          color: theme.colors.surface,
-          child: RawAdaptiveShell(
-            selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
-            onDestinationSelected: (i) => go(places[i]),
-            showNavigation: c.draft == null && c.openedProject == null,
-            destinations: [
-              for (final p in places)
-                RawNavigationDestination(
-                  label: w.place(p),
-                  icon: Icon(_symbols[p.index]),
-                ),
-            ],
-            destinationBuilder: (ctx, item, d) {
-              final side = d.mode == RawNavigationMode.sidebar,
-                  selected = d.states.contains(WidgetState.selected);
-              final col = theme.colors;
-              final ink = selected
-                  ? col.onSecondaryContainer
-                  : col.onSurfaceVariant;
-              final shape = StadiumBorder(
-                side: d.states.contains(WidgetState.focused)
-                    ? BorderSide(color: col.secondary, width: 3)
-                    : BorderSide.none,
-              );
-              final glyph = ExpressiveIcon(
-                (item.icon as Icon).icon!,
-                selected: selected,
-                color: ink,
-                size: 24,
-              );
-              final indicator = ShapeDecoration(
-                shape: shape,
-                color: theme.stateLayers.composite(
-                  selected ? col.secondaryContainer : col.surfaceContainerLow,
-                  ink,
-                  d.states,
-                ),
-              );
-              if (side) {
-                return Container(
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 3,
-                  ),
-                  padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 10, 14),
-                  decoration: indicator,
-                  child: Row(
-                    spacing: 12,
-                    children: [
-                      glyph,
-                      Expanded(
-                        child: ExpressiveText(
-                          item.label,
-                          role: ExpressiveTextRole.label,
-                          size: ExpressiveTextSize.large,
-                          emphasized: selected,
-                          color: ink,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 3,
-                  children: [
-                    Container(
-                      width: 56,
-                      height: 32,
-                      alignment: Alignment.center,
-                      decoration: indicator,
-                      child: glyph,
-                    ),
-                    if (d.mode == RawNavigationMode.bar)
-                      // On one line at any text size, as StintTitle sets a
-                      // name, and clear of the names beside it.
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: ExpressiveText(
-                            item.label,
-                            role: ExpressiveTextRole.label,
-                            emphasized: selected,
-                            color: ink,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              );
-            },
-            navigationBuilder: (ctx, nav) {
-              final side = nav.mode == RawNavigationMode.sidebar;
-              if (nav.mode == RawNavigationMode.bar) {
-                return ColoredBox(
-                  color: theme.colors.surfaceContainerLow,
-                  child: SafeArea(
-                    top: false,
-                    child: Row(
-                      children: [
-                        for (final (i, p) in places.indexed)
-                          Expanded(
-                            flex: MediaQuery.textScalerOf(ctx).scale(1) > 1.4
-                                ? (TextPainter.computeWidth(
-                                            text: TextSpan(
-                                              text: w.place(p),
-                                              style: const TextStyle(
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                            textDirection: Directionality.of(
-                                              ctx,
-                                            ),
-                                            textScaler: MediaQuery.textScalerOf(
-                                              ctx,
-                                            ),
-                                          ) +
-                                          18)
-                                      .ceil()
-                                : 1,
-                            child: nav.destinations[i],
-                          ),
-                      ],
-                    ),
-                  ),
-                );
-              }
-              return Container(
-                width: side ? 228 : 80,
-                color: theme.colors.surfaceContainerLow,
-                child: SafeArea(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: EdgeInsetsDirectional.fromSTEB(
-                          side ? 22 : 10,
-                          0,
-                          10,
-                          22,
-                        ),
-                        // On the page title's line, the middle of the 64 top
-                        // app bar.
-                        child: StintSideName(
-                          middle: 64 / 2,
-                          child: Row(
-                            mainAxisAlignment: side
-                                ? MainAxisAlignment.start
-                                : MainAxisAlignment.center,
-                            spacing: 10,
-                            children: [
-                              _Mark(
-                                size: 36,
-                                color: theme.colors.primary,
-                                child: ExpressiveIcon(
-                                  ExpressiveSymbols.schedule,
-                                  color: theme.colors.onPrimary,
-                                  size: 22,
-                                ),
-                              ),
-                              if (side)
-                                const Flexible(
-                                  child: ExpressiveText(
-                                    'Stint',
-                                    role: ExpressiveTextRole.title,
-                                    size: ExpressiveTextSize.large,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      ...nav.destinations,
-                    ],
-                  ),
-                ),
-              );
-            },
-            body: Semantics(
-              container: true,
-              child: StintPane.body(
-                child: switch (c.place) {
-                  Place.today => today(),
-                  Place.tasks => tasks(),
-                  Place.projects => projectsPlace(),
-                  Place.time => time(),
-                  Place.assistant => assistant(),
-                  Place.settings => settings(),
-                },
-              ),
-            ),
-          ),
+      final phone = context.isPhone;
+      final page = Semantics(
+        container: true,
+        child: StintPane.body(
+          child: switch (c.place) {
+            Place.today => today(),
+            Place.tasks => TasksPlace(host: this),
+            Place.projects => projects(),
+            Place.time => time(),
+            Place.settings => SettingsPage(told: told),
+            _ => chats(),
+          },
+        ),
+      );
+      return _tour(
+        ColoredBox(
+          color: context.colors.surfaceContainer,
+          child: phone ? _phone(page) : _window(page),
         ),
       );
     },
   );
 
-  Widget chart(DateTime week, {double height = 148}) {
-    final minutes = c.dailyMinutes(week);
-    final direction = Directionality.of(context);
-    final rtl = direction == TextDirection.rtl;
-    final logicalDays = List.generate(7, (i) => i);
-    // The chart paints its bars from the physical left. Keep the day captions
-    // and the highlighted Friday in the same physical order as the bars.
-    final physicalDays = rtl ? logicalDays.reversed : logicalDays;
-    return LayoutBuilder(
-      builder: (ctx, box) {
-        final widthPerDay = (box.maxWidth - 6 * ExpressiveSpacing.s8) / 7;
-        final labels = [
-          for (final i in logicalDays) w.weekdayShort(addDays(week, i)),
-        ];
-        final compact =
-            !w.arabic &&
-            labels.any(
-              (label) =>
-                  TextPainter.computeWidth(
-                    text: TextSpan(
-                      text: label,
-                      style: theme.type.labelSmallEmphasized,
-                    ),
-                    textDirection: direction,
-                    textScaler: MediaQuery.textScalerOf(ctx),
-                  ) >
-                  widthPerDay,
-            );
-        final todayIndex = rtl
-            ? 7 - studyToday.weekday
-            : studyToday.weekday - 1;
-        // The words' ink is the chart's place's: the card it stands on may
-        // set its own (see Time's week card).
-        final ink = ctx.expressiveTheme.colors;
-        // One form for the week: each day in full where every one fits its
-        // column on one line, else all as h:mm, under a caption
-        // naming the hours.
-        final readings = WeekReadings.fit(
-          ctx,
-          words: w,
-          minutes: minutes,
-          style: theme.type.labelSmallEmphasized,
-          slot: widthPerDay,
-        );
-        // Large text can outgrow a column even so: then a row for each day.
-        final rows = readings.labels.any(
-          (reading) =>
-              textWidth(ctx, reading, theme.type.labelSmallEmphasized) >
-              widthPerDay,
-        );
-        return Semantics(
-          image: true,
-          excludeSemantics: true,
-          textDirection: direction,
-          label: [
-            w.logged,
-            for (final i in logicalDays)
-              '${w.weekdayNames[i]} ${w.duration(minutes[i])}',
-          ].join(', '),
-          child: rows
-              ? _DayRows(words: w, week: week, minutes: minutes)
-              : Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 5,
-                    children: [
-                      if (readings.compact)
-                        Text(
-                          w.logged,
-                          textDirection: direction,
-                          style: theme.type.labelSmall.copyWith(
-                            color: ink.onSurfaceVariant,
-                          ),
-                        ),
-                      Row(
-                        children: [
-                          for (final day in physicalDays)
-                            Expanded(
-                              child: Text(
-                                readings.labels[day],
-                                maxLines: 1,
-                                softWrap: false,
-                                textDirection: direction,
-                                textAlign: TextAlign.center,
-                                style: theme.type.labelSmallEmphasized.copyWith(
-                                  color: ink.onSurface,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                      // No tooltip: each day's reading stands over its bar, and
-                      // the chart's own would write it as a decimal (2.8).
-                      ExpressiveBarChart(
-                        aspectRatio: (box.maxWidth / height).clamp(1.4, 10.0),
-                        highlight: week == mondayOf(studyToday)
-                            ? todayIndex
-                            : null,
-                        points: [
-                          for (final i in physicalDays)
-                            ExpressiveChartPoint(
-                              compact ? w.weekdayLetters[i] : labels[i],
-                              minutes[i] / 60,
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
+  Widget _phone(Widget page) => Column(
+    children: [
+      Expanded(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (opened)
+              page
+            else
+              MediaQuery.removePadding(
+                context: context,
+                removeBottom: true,
+                child: page,
+              ),
+            if (_begin case final begin?)
+              PositionedDirectional(end: 16, bottom: 16, child: begin),
+          ],
+        ),
+      ),
+      if (!opened)
+        ExpressiveNavigationBar(
+          selectedIndex: Place.tabs.indexOf(c.place.inBar),
+          onDestinationSelected: (i) => go(Place.tabs[i]),
+          destinations: [for (final place in Place.tabs) _item(place)],
+        ),
+    ],
+  );
+
+  Widget _window(Widget page) {
+    const places = [...Place.tabs, Place.settings];
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SafeArea(
+          right: false,
+          // Its names keep their lines beside the pages' large text.
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.3,
+            child: ExpressiveNavigationRail(
+              style: ExpressiveComponentThemeData(
+                backgroundColor: WidgetStatePropertyAll(
+                  context.colors.surfaceContainer,
                 ),
-        );
-      },
+              ),
+              selectedIndex: places.indexOf(c.place),
+              onDestinationSelected: (i) => go(places[i]),
+              header: SizedBox(
+                width: _Sheet.rail,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 8,
+                  children: [
+                    Builder(
+                      builder: (anchor) => ExpressiveFloatingActionButton(
+                        icon: const ExpressiveIcon(ExpressiveSymbols.add),
+                        lowered: true,
+                        tooltip: w.startNew,
+                        semanticLabel: w.startNew,
+                        onPressed: () => startNew(anchor),
+                      ),
+                    ),
+                    KeyedSubtree(
+                      key: searchSpot,
+                      child: ExpressiveIconButton(
+                        const ExpressiveIcon(ExpressiveSymbols.search),
+                        tooltip:
+                            '${w.searchOrAsk}${w.dot}${stintShortcut(context, LogicalKeyboardKey.keyK)}',
+                        semanticLabel: w.searchOrAsk,
+                        onPressed: openSearch,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              destinations: [for (final place in places) _item(place)],
+            ),
+          ),
+        ),
+        Expanded(child: page),
+      ],
     );
+  }
+
+  Widget _tour(Widget child) => ExpressiveTour(
+    steps: [
+      for (final (i, (spot, side)) in [
+        (needsSpot, beside ? RawPopoverSide.end : RawPopoverSide.below),
+        (timerSpot, beside ? RawPopoverSide.start : RawPopoverSide.below),
+        (planSpot, beside ? RawPopoverSide.start : RawPopoverSide.above),
+        (
+          searchSpot,
+          context.isPhone ? RawPopoverSide.below : RawPopoverSide.end,
+        ),
+      ].indexed)
+        ExpressiveTourStep(
+          target: spot,
+          side: side,
+          title: w.tourSteps[i].$1,
+          description: Text(w.tourSteps[i].$2),
+        ),
+    ],
+    step: c.tourStep,
+    onStepChanged: c.showTourStep,
+    child: child,
+  );
+
+  /// The chats beside the open one, on a wide window; else one at a time.
+  Widget chats() => beside
+      ? _Panes(list: const _ChatPane(), page: chatsPlace(this))
+      : chatsPlace(this);
+
+  /// The projects beside the open one; all of them as cards when none is.
+  Widget projects() {
+    final place = roomsPlace(this, overview: overview);
+    return beside && c.openedProject != null
+        ? _Panes(list: const _ProjectPane(), page: place)
+        : place;
   }
 }
 
-/// A week as a row for each day, its length beside its bar: what a phone
-/// shows at a text size the columns have no room for.
-class _DayRows extends StatelessWidget {
-  const _DayRows({
-    required this.words,
-    required this.week,
-    required this.minutes,
+/// A round sheet on the window's ground.
+class _Sheet extends StatelessWidget {
+  const _Sheet({required this.child});
+
+  final Widget child;
+
+  /// The ground that shows round a sheet.
+  static const edge = 12.0;
+  static const rail = ExpressiveChromeMetrics.railWidth;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.fromSTEB(0, edge, edge, edge),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: ColoredBox(color: context.colors.surface, child: child),
+    ),
+  );
+}
+
+/// The list one chooses from on a sheet of its own, beside what was chosen.
+class _Panes extends StatelessWidget {
+  const _Panes({required this.list, required this.page});
+
+  final Widget list, page;
+
+  static double widthOf(BuildContext context) =>
+      316 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.3);
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SizedBox(
+        width: widthOf(context),
+        child: _Sheet(
+          child: StintPane.list(side: 0, child: PagePart(child: list)),
+        ),
+      ),
+      Expanded(
+        child: StintPane.detail(child: PagePart(child: page)),
+      ),
+    ],
+  );
+}
+
+/// A list pane: its name, what it begins, and its rows.
+class _ListPane extends StatelessWidget {
+  const _ListPane({
+    required this.title,
+    required this.add,
+    required this.onAdd,
+    required this.children,
   });
-  final StintWords words;
-  final DateTime week;
-  final List<int> minutes;
+
+  final String title, add;
+  final VoidCallback onAdd;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsetsDirectional.only(start: 24, end: 12),
+        child: SizedBox(
+          height: _Page.barHeight,
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: StintTitle(
+                    title,
+                    style: context.type.headlineSmallEmphasized,
+                  ),
+                ),
+              ),
+              ExpressiveIconButton.filledTonal(
+                const ExpressiveIcon(ExpressiveSymbols.add),
+                tooltip: add,
+                onPressed: onAdd,
+              ),
+            ],
+          ),
+        ),
+      ),
+      Expanded(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          children: [_Rows(children)],
+        ),
+      ),
+    ],
+  );
+}
+
+class _ChatPane extends StatelessWidget {
+  const _ChatPane();
+
   @override
   Widget build(BuildContext context) {
-    final theme = context.expressiveTheme;
-    final name = theme.type.labelSmall.copyWith(
-      color: theme.colors.onSurfaceVariant,
-    );
-    final length = theme.type.labelSmallEmphasized.copyWith(
-      color: theme.colors.onSurface,
-    );
-    final peak = minutes.fold(1, math.max);
-    return Table(
-      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-      columnWidths: const {
-        0: IntrinsicColumnWidth(),
-        2: IntrinsicColumnWidth(),
-      },
+    final crew = context.crew, c = crew.c, w = c.words, kit = context.kit;
+    return _ListPane(
+      title: w.nameOf(Place.chats),
+      add: w.newChat,
+      onAdd: context.host.newChat,
       children: [
-        for (final (i, n) in minutes.indexed)
-          TableRow(
-            children: [
-              Text(words.weekdayShort(addDays(week, i)), style: name),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: ExpressiveSpacing.s8,
-                  vertical: ExpressiveSpacing.s4,
-                ),
-                child: ExpressiveLinearProgressIndicator(value: n / peak),
-              ),
-              Text(words.duration(n), style: length, textAlign: TextAlign.end),
-            ],
+        for (final talk in crew.chats)
+          _Row(
+            leading: TalkFace(talk),
+            title: crew.titleOf(talk),
+            titleLines: 1,
+            facts: switch (talk.last) {
+              null => null,
+              Message(who: 'maya', :final text) => w.said(w.you, w.text(text)),
+              Message(:final text) => w.text(text),
+            }?.replaceAll('\n', ' '),
+            factLines: 1,
+            selected: c.openedChat == talk.id,
+            trailing: talk.unread > 0
+                ? kit.badge(talk.unread, w.unreadCount(talk.unread))
+                : switch (talk.only) {
+                    final who? when agentOf(who) != null => switch (crew
+                        .stateOf(who)) {
+                      RawWorkState.waiting => null,
+                      final state => kit.state(
+                        state,
+                        size: 20,
+                        label: w.agentState(state),
+                      ),
+                    },
+                    _ => null,
+                  },
+            onPressed: () => context.host.openTalk(talk.id),
           ),
       ],
     );
   }
 }
 
-class _Columns extends StatelessWidget {
-  const _Columns({
-    required this.first,
-    required this.second,
-    this.breakpoint,
-    this.matchHeight = false,
-  });
-  final double? breakpoint;
-  final bool matchHeight;
-  final Widget first, second;
+class _ProjectPane extends StatelessWidget {
+  const _ProjectPane();
+
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (ctx, box) =>
-        box.maxWidth >=
-            (breakpoint ??
-                670 * MediaQuery.textScalerOf(ctx).scale(1).clamp(1, 1.45))
-        ? matchHeight
-              ? Table(
-                  defaultVerticalAlignment:
-                      TableCellVerticalAlignment.intrinsicHeight,
-                  columnWidths: const {
-                    0: FlexColumnWidth(1),
-                    1: FixedColumnWidth(16),
-                    2: FlexColumnWidth(1),
-                  },
-                  children: [
-                    TableRow(children: [first, const SizedBox(), second]),
-                  ],
-                )
-              : Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 16,
-                  children: [
-                    Expanded(child: first),
-                    Expanded(child: second),
-                  ],
-                )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [first, second],
+  Widget build(BuildContext context) {
+    final crew = context.crew, c = crew.c, w = c.words, kit = context.kit;
+    return _ListPane(
+      title: w.projects,
+      add: w.newProject,
+      onAdd: context.host.newProject,
+      children: [
+        for (final project in c.everyProject)
+          if (c.data.plans[project.id] case final plan?)
+            _Row(
+              leading: kit.projectMark(context, project.id),
+              title: c.projectName(project.id),
+              titleLines: 1,
+              facts: w.stageName(plan.stage),
+              selected: c.openedProject == project.id,
+              trailing: switch (crew.needsIn(project.id)) {
+                0 => null,
+                final needs => kit.badge(needs, w.waitingForYou(needs)),
+              },
+              onPressed: () => context.host.openRoom(project.id),
+            ),
+        _Row(
+          leading: const SizedBox(
+            width: 36,
+            child: ExpressiveIcon(ExpressiveSymbols.gridView),
           ),
-  );
+          title: w.allProjects,
+          onPressed: () => context.host.go(Place.projects),
+        ),
+      ],
+    );
+  }
 }
 
-class _Mark extends StatelessWidget {
-  const _Mark({
-    super.key,
-    required this.size,
-    required this.color,
-    required this.child,
-  });
-  final double size;
-  final Color color;
-  final Widget child;
-  @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    alignment: Alignment.center,
-    decoration: ShapeDecoration(
-      color: color,
-      shape: const ExpressiveMaterialShapeBorder(
-        ExpressiveMaterialShape.cookie9Sided,
-      ),
-    ),
-    child: child,
-  );
-}
-
-class _Heading extends StatelessWidget {
-  const _Heading(this.label);
-  final String label;
-  @override
-  Widget build(BuildContext context) => Semantics(
-    header: true,
-    child: ExpressiveText(
-      label,
-      role: ExpressiveTextRole.title,
-      size: ExpressiveTextSize.large,
-    ),
-  );
-}
-
-/// One of Stint's pages on Expressive's scaffold: in a wide window in the
-/// middle of its room, its bar, its foot and its floating key with it.
-class _Page extends StatelessWidget {
+/// One of Stint's pages: its name in the largest type of the page, in the row of
+/// its buttons. In a wide window the page stands in the middle of its sheet.
+class _Page extends StatefulWidget {
   const _Page({
-    this.topBar,
+    required this.title,
+    this.facts,
+    this.mark,
+    this.back,
+    this.acts = const [],
+    this.under,
     this.scroll = true,
     this.footer,
-    this.floating,
     required this.body,
   });
-  final Widget? topBar;
-  final bool scroll;
 
+  final String title;
+  final String? facts;
+  final Widget? mark;
+  final VoidCallback? back;
+  final List<Widget> acts;
+
+  /// The views of the page, under its title.
+  final Widget? under;
+  final bool scroll;
   final Widget? footer;
-  final Widget? floating;
   final Widget body;
 
-  @override
-  Widget build(BuildContext context) => WidePage(
-    builder: (context, beside, _) {
-      final media = MediaQuery.of(context);
-      Widget? over(Widget? part) => part == null || beside.horizontal == 0
-          ? part
-          : Padding(padding: beside, child: part);
-      return ExpressiveScaffold(
-        // The bar's ground runs over the whole pane, its words over the page.
-        topBar: beside.horizontal == 0 || topBar == null
-            ? topBar
-            : identical(topBar, ExpressiveAppBar.none)
-            ? topBar
-            : MediaQuery(
-                data: media.copyWith(
-                  padding: media.padding
-                      .add(beside)
-                      .resolve(Directionality.of(context)),
-                ),
-                child: topBar!,
-              ),
-        scroll: scroll,
-        padding: beside.horizontal == 0
-            ? null
-            : ExpressiveScaffold.defaultPadding.add(beside),
-        footer: over(footer),
-        floating: over(floating),
-        body: body,
-      );
-    },
+  static const barHeight = 84.0;
+
+  /// What a page leaves free at its sides.
+  static double marginOf(BuildContext context) => context.isPhone ? 16 : 32;
+
+  /// How wide a page gets: as wide as it is where the window is as wide as the
+  /// pages are drawn for.
+  static double widestOf(BuildContext context) => math.min(
+    1200,
+    WideWindow.widest -
+        _Sheet.rail -
+        _Sheet.edge -
+        (context.findAncestorWidgetOfExactType<_Panes>() == null
+            ? 0
+            : _Panes.widthOf(context)) -
+        2 * marginOf(context),
   );
+
+  @override
+  State<_Page> createState() => _PageState();
+}
+
+class _PageState extends State<_Page> {
+  /// Whether the page has gone under its bar.
+  bool under = false;
+
+  /// Two pages may stand beside each other: each scrolls by its own.
+  final scroller = ScrollController();
+
+  @override
+  void dispose() {
+    scroller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final phone = context.isPhone;
+    return phone
+        ? ColoredBox(
+            color: context.colors.surface,
+            child: LayoutBuilder(builder: _layOut),
+          )
+        : _Sheet(child: LayoutBuilder(builder: _layOut));
+  }
+
+  Widget _layOut(BuildContext context, BoxConstraints box) {
+    final margin = _Page.marginOf(context), phone = context.isPhone;
+    final widest = _Page.widestOf(context), colors = context.colors;
+    final centred = math.max(
+      margin,
+      ((box.maxWidth - widest) / 2).floorToDouble(),
+    );
+    // A list that makes room for the task that opens beside it keeps its start,
+    // so its rows stay where they were pressed.
+    final list = StintPane.of(context) == StintPaneKind.list && !phone;
+    final start = list ? _listStart(context, margin) : centred;
+    final end = list
+        ? math.max(margin, box.maxWidth - start - widest)
+        : centred;
+    final edges = EdgeInsetsDirectional.only(start: start, end: end);
+    final media = MediaQuery.of(context);
+    final foot = math.max(media.padding.bottom, media.viewInsets.bottom);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AnimatedContainer(
+          duration: context.still
+              ? Duration.zero
+              : const Duration(milliseconds: 200),
+          color: under ? colors.surfaceContainer : colors.surface,
+          child: SafeArea(
+            bottom: false,
+            left: false,
+            right: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: widget.back == null
+                      ? edges
+                      : EdgeInsetsDirectional.only(start: start - 12, end: end),
+                  child: _Head(
+                    title: widget.title,
+                    facts: widget.facts,
+                    mark: widget.mark,
+                    back: widget.back,
+                    acts: _acts,
+                  ),
+                ),
+                if (widget.under case final views?)
+                  Padding(
+                    padding: edges.add(const EdgeInsets.only(bottom: 12)),
+                    child: views,
+                  ),
+              ],
+            ),
+          ),
+        ),
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: NotificationListener<ScrollNotification>(
+              onNotification: _scrolled,
+              child: widget.scroll
+                  ? SingleChildScrollView(
+                      controller: scroller,
+                      padding: edges.add(
+                        EdgeInsets.only(
+                          top: 8,
+                          // Clear of the round button over a phone's page.
+                          bottom:
+                              (phone && widget.back == null ? 96 : 32) + foot,
+                        ),
+                      ),
+                      child: widget.body,
+                    )
+                  : Padding(
+                      padding: edges.add(
+                        EdgeInsets.only(
+                          top: 8,
+                          bottom: media.viewInsets.bottom,
+                        ),
+                      ),
+                      child: widget.body,
+                    ),
+            ),
+          ),
+        ),
+        if (widget.footer case final footer?)
+          Padding(
+            padding: edges.add(EdgeInsets.only(top: 12, bottom: 12 + foot)),
+            child: footer,
+          ),
+      ],
+    );
+  }
+
+  /// What the page begins has a name in a wide window, and floats over the
+  /// places of a phone.
+  List<Widget> get _acts {
+    final kit = context.kit, phone = context.isPhone;
+    return [
+      for (final act in widget.acts)
+        if (act is! _SignAct || !act.begins)
+          act
+        else if (!phone)
+          kit.button(
+            context,
+            act.label,
+            act.onPressed,
+            sign: kit.sign(act.sign),
+          )
+        else if (widget.back != null)
+          act,
+    ];
+  }
+
+  bool _scrolled(ScrollNotification scroll) {
+    if (scroll.metrics.axis == Axis.vertical && scroll.depth <= 1) {
+      final gone = scroll.metrics.extentBefore > 0;
+      if (gone != under) setState(() => under = gone);
+    }
+    return false;
+  }
+
+  /// Where the list of tasks begins: in the middle of the sheet, and closer to
+  /// its edge while a task is open.
+  static double _listStart(BuildContext context, double margin) {
+    double startIn(double window) => math.max(
+      margin,
+      ((window - _Sheet.rail - _Sheet.edge - _Page.widestOf(context)) / 2)
+          .floorToDouble(),
+    );
+    final window = MediaQuery.sizeOf(context).width;
+    final near = startIn(math.min(window, WideWindow.widest));
+    // What is left of the room beside the pages, as the task comes.
+    final side = WideWindow.sideOf(context);
+    final share = side == 0 ? 0.0 : WideWindow.beside(context) / side;
+    return near + (startIn(window) - near) * share;
+  }
+}
+
+/// The name of a page and its buttons.
+class _Head extends StatelessWidget {
+  const _Head({
+    required this.title,
+    required this.facts,
+    required this.mark,
+    required this.back,
+    required this.acts,
+  });
+
+  final String title;
+  final String? facts;
+  final Widget? mark;
+  final VoidCallback? back;
+  final List<Widget> acts;
+
+  @override
+  Widget build(BuildContext context) {
+    final phone = context.isPhone, type = context.type;
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: phone ? 68 : _Page.barHeight),
+      child: Row(
+        children: [
+          if (back case final back?)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 4),
+              child: ExpressiveIconButton(
+                const ExpressiveIcon(ExpressiveSymbols.arrowBack),
+                tooltip: context.words.back,
+                onPressed: back,
+              ),
+            ),
+          if (mark case final mark?)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: ExcludeSemantics(child: mark),
+            ),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: StintTitle(
+                    title,
+                    style: back != null || mark != null
+                        ? type.titleLargeEmphasized
+                        : phone
+                        ? type.headlineMediumEmphasized
+                        : type.headlineLargeEmphasized,
+                  ),
+                ),
+                if (facts case final facts?)
+                  Text(
+                    facts,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.kit.text(context).quiet,
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: phone ? 0 : 8,
+            children: acts,
+          ),
+        ],
+      ),
+    );
+  }
 }

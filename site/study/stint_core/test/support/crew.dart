@@ -15,6 +15,10 @@ import 'screen.dart';
 void checkCrew({
   required Widget Function(StintLaunch launch, StintRepository repository) app,
   required Future<void> Function() loadFonts,
+
+  /// Whether a form's button sleeps until the form has what it can't do
+  /// without ([StudioKit.until]).
+  bool sleeps = false,
 }) {
   const w = StintWords();
   final studio = StudioTester(app, loadFonts: loadFonts);
@@ -258,8 +262,7 @@ void checkCrew({
       tester,
     ) async {
       await studio.open(tester, 'page=today', width: width, height: 1000);
-      await press(tester, w.startNew);
-      await press(tester, w.aChat);
+      await begin(tester, w, w.newChat, w.aChat);
       await press(tester, w.text(tally.good.first.$2));
       await letWork(tester);
       expect(words(tester), contains(w.thisWeekSoFar));
@@ -277,11 +280,17 @@ void checkCrew({
         height: 1200,
       );
       final before = kept.snapshot.tasks.length;
-      await press(tester, w.startNew);
-      await press(tester, w.aProject);
-      // Empty, it says what is missing.
-      await press(tester, w.createProject);
-      expect(words(tester), contains(w.projectNameMissing));
+      await begin(tester, w, w.newProject, w.aProject);
+      if (sleeps) {
+        // Without a name it can't be made; with one it says what is missing.
+        expect(asleep(tester, w.createProject), isTrue);
+        await write(tester, w.name, 'River walk leaflet');
+        await press(tester, w.createProject);
+      } else {
+        // Empty, it says what is missing.
+        await press(tester, w.createProject);
+        expect(words(tester), contains(w.projectNameMissing));
+      }
       expect(words(tester), contains(w.clientMissing));
       await write(tester, w.name, 'River walk leaflet');
       await press(tester, starting(w.client));
@@ -421,7 +430,7 @@ void checkCrew({
       await studio.open(tester, 'page=today', width: width, height: 3000);
       final said = words(tester);
       final order = [
-        w.greeting,
+        w.needsYou,
         w.questionOn(CardKind.print),
         w.sendNow,
         w.questionOn(CardKind.names),

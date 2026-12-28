@@ -1,37 +1,44 @@
-import 'design/theme.dart';
-
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/services.dart';
-import 'package:material_expressive_ui/material_expressive_parts.dart'
-    show ExpressiveSnackBarHost;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart';
 import 'package:ui_core/ui_core.dart';
 
-part 'src/workspace.dart';
-part 'src/today.dart';
-part 'src/tasks.dart';
-part 'src/projects.dart';
-part 'src/detail.dart';
-part 'src/time_settings.dart';
-part 'src/report.dart';
-part 'src/assistant.dart';
+import 'design/theme.dart';
 
+part 'src/files.dart';
+part 'src/find.dart';
+part 'src/kit.dart';
+part 'src/localizations.dart';
+part 'src/parts.dart';
+part 'src/projects.dart';
+part 'src/shapes.dart';
+part 'src/talk.dart';
+part 'src/time.dart';
+part 'src/today.dart';
+part 'src/workspace.dart';
+
+/// Loads the look's fonts before a host app mounts Stint.
 Future<Widget> openStintMaterialExpressive(StintLaunch launch) async {
   await expressiveLoadFonts();
   return StintMaterialExpressive(launch: launch);
 }
 
+/// Stint in Material 3 Expressive. A host app can load this library deferred and
+/// mount this widget.
 class StintMaterialExpressive extends StatefulWidget {
   const StintMaterialExpressive({
     super.key,
     this.launch = const StintLaunch(),
     this.repository,
   });
+
   final StintLaunch launch;
   final StintRepository? repository;
+
   @override
   State<StintMaterialExpressive> createState() => _AppState();
 }
@@ -43,6 +50,7 @@ class _AppState extends State<StintMaterialExpressive> {
     palettes: _palettes,
   )..refresh();
   final workspace = GlobalKey<_WorkspaceState>();
+
   @override
   void dispose() {
     model.dispose();
@@ -57,16 +65,14 @@ class _AppState extends State<StintMaterialExpressive> {
       Route<void> route() => ExpressivePageRoute<void>(
         builder: (_) => _Workspace(key: workspace, model: model),
       );
-      ExpressiveThemeData themed(Brightness brightness) {
-        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
-        // Standard unless the reader picks Compact, as Material's: left to
-        // the platform, a Mac or a PC came out compact with the switch off.
-        return theme.copyWith(
-          density: prefs.compact
-              ? ExpressiveDensity.compact
-              : ExpressiveDensity.standard,
-        );
-      }
+      // Standard unless the reader picks Compact: left to the platform, a Mac or
+      // a PC would be compact with the switch off.
+      ExpressiveThemeData themed(Brightness brightness) =>
+          siteTheme(prefs.preset, prefs.accent, brightness).copyWith(
+            density: prefs.compact
+                ? ExpressiveDensity.compact
+                : ExpressiveDensity.standard,
+          );
 
       return ExpressiveApp(
         theme: themed(Brightness.light),
@@ -84,7 +90,6 @@ class _AppState extends State<StintMaterialExpressive> {
           _StintControls(),
           ExpressiveLocalizations.delegate,
         ],
-
         onGenerateInitialRoutes: (_) => [route()],
         onGenerateRoute: (_) => route(),
         builder: (ctx, child) => StintTapTargets(
@@ -105,7 +110,7 @@ class _AppState extends State<StintMaterialExpressive> {
                     meta: meta,
                     control: !meta,
                   ): () =>
-                      workspace.currentState?.palette(),
+                      workspace.currentState?.openSearch(),
                   SingleActivator(
                     LogicalKeyboardKey.keyS,
                     meta: meta,
@@ -114,7 +119,11 @@ class _AppState extends State<StintMaterialExpressive> {
                       workspace.currentState?.save(),
                 },
               },
-              child: child!,
+              child: StudioScope(
+                crew: model.crew,
+                host: workspace,
+                child: child!,
+              ),
             ),
           ),
         ),
@@ -123,151 +132,11 @@ class _AppState extends State<StintMaterialExpressive> {
   );
 }
 
-class _StintControls extends LocalizationsDelegate<ExpressiveLocalizations> {
-  const _StintControls();
-  @override
-  bool isSupported(Locale locale) =>
-      ['ar', 'zh', 'es'].contains(locale.languageCode);
-  @override
-  Future<ExpressiveLocalizations> load(Locale locale) =>
-      SynchronousFuture(switch (locale.languageCode) {
-        'zh' => _chinese,
-        'es' => _spanish,
-        _ => _arabic,
-      });
-  @override
-  bool shouldReload(_StintControls old) => false;
-}
-
-final _arabic = ExpressiveLocalizations(
-  reorder: const StintWords(StintLanguage.ar).dragToMove,
-  cancelSearch: 'إلغاء البحث',
-  messageFromYou: const StintWords(StintLanguage.ar).you,
-  messageRead: const StintWords(StintLanguage.ar).read,
-  showSuggestions: 'عرض الاقتراحات',
-  sheetDragHandle: 'مقبض السحب',
-  tryAgain: 'أعد المحاولة',
-  toastDismiss: 'إغلاق',
-  chartEmpty: 'لا توجد بيانات بعد',
-  selectDate: 'اختر التاريخ',
-  selectedDate: 'التاريخ المحدد',
-  date: 'التاريخ',
-  quantity: 'الكمية',
-  selectTime: 'اختر الوقت',
-  enterTime: 'أدخل الوقت',
-  hour: 'الساعة',
-  minute: 'الدقيقة',
-  selectHour: 'اختر الساعة',
-  selectMinute: 'اختر الدقائق',
-  am: 'ص',
-  pm: 'م',
-  period: 'صباحًا أو مساءً',
-  toKeyboard: 'اكتب الوقت',
-  toDial: 'اختر من الساعة',
-  toScroll: 'مرّر لاختيار الوقت',
-  badHour: 'أدخل ساعة صحيحة',
-  badMinute: 'أدخل دقيقة صحيحة',
-  increase: (s) => 'زيادة $s',
-  decrease: (s) => 'تقليل $s',
-  hours: (n) => '${const StintWords(StintLanguage.ar).number(n)} ساعة',
-  minutes: (n) => '${const StintWords(StintLanguage.ar).number(n)} دقيقة',
-  oClock: (n) => 'الساعة ${const StintWords(StintLanguage.ar).number(n)}',
-  pagination: const StintWords(StintLanguage.ar).pages,
-  goToPage: const StintWords(StintLanguage.ar).goToPage,
-  pageOf: const StintWords(StintLanguage.ar).pageOf,
-  selectPage: const StintWords(StintLanguage.ar).selectPage,
-  removeChip: const StintWords(StintLanguage.ar).remove,
-  // A project's stage as "Step 2 of 4", in the reader's language.
-  stepOf: RawWidgetsLocalizations.forLocale(const Locale('ar')).tourStepLabel,
-);
-
-final _chinese = ExpressiveLocalizations(
-  reorder: const StintWords(StintLanguage.zh).dragToMove,
-  cancelSearch: '取消搜索',
-  messageFromYou: const StintWords(StintLanguage.zh).you,
-  messageRead: const StintWords(StintLanguage.zh).read,
-  showSuggestions: '显示建议',
-  sheetDragHandle: '拖动条',
-  tryAgain: '重试',
-  toastDismiss: '关闭',
-  chartEmpty: '暂无数据',
-  selectDate: '选择日期',
-  selectedDate: '所选日期',
-  date: '日期',
-  quantity: '数量',
-  selectTime: '选择时间',
-  enterTime: '输入时间',
-  hour: '小时',
-  minute: '分钟',
-  selectHour: '选择小时',
-  selectMinute: '选择分钟',
-  am: '上午',
-  pm: '下午',
-  period: '上午或下午',
-  toKeyboard: '键盘输入',
-  toDial: '表盘选择',
-  toScroll: '滚动选择',
-  badHour: '请输入有效的小时',
-  badMinute: '请输入有效的分钟',
-  increase: (s) => '增加$s',
-  decrease: (s) => '减少$s',
-  hours: (n) => '$n 小时',
-  minutes: (n) => '$n 分钟',
-  oClock: (n) => '$n 点',
-  pagination: const StintWords(StintLanguage.zh).pages,
-  goToPage: const StintWords(StintLanguage.zh).goToPage,
-  pageOf: const StintWords(StintLanguage.zh).pageOf,
-  selectPage: const StintWords(StintLanguage.zh).selectPage,
-  removeChip: const StintWords(StintLanguage.zh).remove,
-  // A project's stage as "Step 2 of 4", in the reader's language.
-  stepOf: RawWidgetsLocalizations.forLocale(const Locale('zh')).tourStepLabel,
-);
-
-final _spanish = ExpressiveLocalizations(
-  reorder: const StintWords(StintLanguage.es).dragToMove,
-  cancelSearch: 'Cancelar búsqueda',
-  messageFromYou: const StintWords(StintLanguage.es).you,
-  messageRead: const StintWords(StintLanguage.es).read,
-  showSuggestions: 'Mostrar sugerencias',
-  sheetDragHandle: 'Controlador de arrastre',
-  tryAgain: 'Reintentar',
-  toastDismiss: 'Cerrar',
-  chartEmpty: 'Aún no hay datos',
-  selectDate: 'Elegir fecha',
-  selectedDate: 'Fecha seleccionada',
-  date: 'Fecha',
-  quantity: 'Cantidad',
-  selectTime: 'Elegir hora',
-  enterTime: 'Escribir hora',
-  hour: 'Hora',
-  minute: 'Minuto',
-  selectHour: 'Elegir hora',
-  selectMinute: 'Elegir minutos',
-  am: 'a. m.',
-  pm: 'p. m.',
-  period: 'a. m. o p. m.',
-  toKeyboard: 'Escribir la hora',
-  toDial: 'Elegir en el reloj',
-  toScroll: 'Elegir deslizando',
-  badHour: 'Escribe una hora válida',
-  badMinute: 'Escribe minutos válidos',
-  increase: (s) => 'Aumentar $s',
-  decrease: (s) => 'Reducir $s',
-  hours: (n) => n == 1 ? '1 hora' : '$n horas',
-  minutes: (n) => n == 1 ? '1 minuto' : '$n minutos',
-  oClock: (n) => n == 1 ? 'la $n' : 'las $n',
-  pagination: const StintWords(StintLanguage.es).pages,
-  goToPage: const StintWords(StintLanguage.es).goToPage,
-  pageOf: const StintWords(StintLanguage.es).pageOf,
-  selectPage: const StintWords(StintLanguage.es).selectPage,
-  removeChip: const StintWords(StintLanguage.es).remove,
-  // A project's stage as "Step 2 of 4", in the reader's language.
-  stepOf: RawWidgetsLocalizations.forLocale(const Locale('es')).tourStepLabel,
-);
-
 class _Workspace extends StatefulWidget {
   const _Workspace({super.key, required this.model});
+
   final StintController model;
+
   @override
   State<_Workspace> createState() => _WorkspaceState();
 }

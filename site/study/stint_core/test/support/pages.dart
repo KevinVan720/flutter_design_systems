@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show CheckedState, Tristate;
 
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
@@ -8,8 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
 import 'dates.dart';
+import 'field_edges.dart';
 import 'rows.dart';
 import 'screen.dart';
+import 'sizes.dart';
 
 /// Walks the pages by themselves: the timer and the plan, the timesheet and
 /// the report, a task with its files and comments, the filters, a project's
@@ -18,12 +21,25 @@ import 'screen.dart';
 void checkPages({
   required Widget Function(StintLaunch launch, StintRepository repository) app,
   required Future<void> Function() loadFonts,
+
+  /// Whether a form's button sleeps until the form has what it can't do
+  /// without ([StudioKit.until]).
+  bool sleeps = false,
+
+  /// The widths at which a talk's field stands further in than the talk, by
+  /// how much, and why ([checkFieldEdges]).
+  Map<int, (double by, String why)> fieldInset = const {},
+
+  /// What a look sizes or places otherwise on purpose, and why ([checkSizes]).
+  Map<String, String> sizesUnless = const {},
 }) {
   const w = StintWords();
   final studio = StudioTester(app, loadFonts: loadFonts);
   const phone = 402.0, desktop = 1440.0;
   checkDateOrder(app: app);
   checkRows(app: app, menus: false, loadFonts: loadFonts);
+  checkFieldEdges(studio, inset: fieldInset);
+  checkSizes(studio, unless: sizesUnless);
 
   // What the studio holds now, as the app reads it.
   T read<T>(StintRepository kept, T Function(StintController c) of) {
@@ -179,8 +195,12 @@ void checkPages({
       final kept = await studio.open(tester, 'page=time', width: width);
       final before = kept.snapshot.entries.length;
       await begin(tester, w, w.addEntry, w.anEntry);
-      await press(tester, w.addEntry);
-      expect(words(tester), contains(w.noteError));
+      if (sleeps) {
+        expect(asleep(tester, w.addEntry), isTrue);
+      } else {
+        await press(tester, w.addEntry);
+        expect(words(tester), contains(w.noteError));
+      }
       expect(kept.snapshot.entries, hasLength(before));
       await write(tester, w.note, 'Sort the plates');
       await press(tester, w.addEntry);
@@ -193,7 +213,11 @@ void checkPages({
       tester,
     ) async {
       await studio.open(tester, 'page=settings', width: width, height: 1800);
-      final target = find.semantics.byAction(SemanticsAction.decrease);
+      final target = find.semantics.byPredicate(
+        (node) =>
+            !node.isMergedIntoParent &&
+            node.getSemanticsData().hasAction(SemanticsAction.decrease),
+      );
       expect(
         target.evaluate().single.getSemanticsData().value,
         w.duration(20 * 60),
@@ -241,11 +265,17 @@ void checkPages({
           matches(RegExp('${w.people}\\D{0,4}${w.duration(total)}')),
         );
         for (final (name, sum, projects) in lines) {
-          final from = said.lastIndexOf(RegExp('^$name\$', multiLine: true));
+          // A look says a line cell by cell, or all of it at once.
+          final from = said.lastIndexOf(
+            RegExp('(^|: )$name(\$|,)', multiLine: true),
+          );
           expect(from, isNot(-1), reason: '$name in\n$said');
-          final line = said.substring(from).split('\n').skip(1);
           // Every project of theirs, and then all of it.
-          final own = line.take(projects.length + 2).join('\n');
+          final own = said
+              .substring(from)
+              .split('\n')
+              .take(projects.length + 3)
+              .join('\n');
           for (final minutes in [...projects, sum]) {
             expect(own, contains(w.duration(minutes)), reason: name);
           }
@@ -294,6 +324,48 @@ void checkPages({
       expect(words(tester), contains(w.fileRemoved('canal-path.heic')));
       await press(tester, w.undo);
       expect(kept.snapshot.attachments, hasLength(before + 1));
+    });
+
+    testWidgets('words begun in a chat and under a task are there again, $at', (
+      tester,
+    ) async {
+      // Through Search, which every look has.
+      Future<void> goTo(String name) async {
+        await command(tester, LogicalKeyboardKey.keyK);
+        await tester.enterText(find.byType(EditableText).last, name);
+        await settle(tester);
+        await press(tester, starting(name));
+      }
+
+      Finder begun(String words) => find.byWidgetPredicate(
+        (widget) => widget is EditableText && widget.controller.text == words,
+      );
+
+      for (final (page, name, said) in [
+        ('page=chat&id=noor', 'Noor Haddad', 'About the plates'),
+        (
+          width == phone ? 'page=comments' : 'page=detail',
+          'Proof the studio map',
+          'The door is',
+        ),
+      ]) {
+        await studio.open(tester, page, width: width, height: 2400);
+        final field = page.startsWith('page=chat')
+            ? find.byType(EditableText).last
+            : find.descendant(
+                of: find.bySemanticsLabel(starting(w.writeComment)).last,
+                matching: find.byType(EditableText),
+              );
+        await tester.enterText(field, said);
+        await tester.pump();
+        await goTo(w.today);
+        expect(begun(said), findsNothing, reason: page);
+        await goTo(name);
+        if (width == phone && begun(said).evaluate().isEmpty) {
+          await press(tester, starting(w.comments));
+        }
+        expect(begun(said), findsOne, reason: page);
+      }
     });
 
     testWidgets('a comment joins the others, $at', (tester) async {
@@ -477,19 +549,22 @@ void checkPages({
       tester,
     ) async {
       await studio.open(tester, 'page=settings', width: width, height: 2400);
+      // A setting is heard with what it is set to, after a colon or a comma.
+      RegExp named(String name, [String to = '']) =>
+          RegExp('^${RegExp.escape(name)}[:,] ${RegExp.escape(to)}');
       Future<void> set(String name, String to) async {
-        await press(tester, starting('$name: '));
+        await press(tester, named(name));
         await choose(tester, to);
-        expect(control(starting('$name: $to')), findsOne);
+        expect(control(named(name, to)), findsOne);
       }
 
       await set(w.appearance, w.appearanceName(Appearance.dark));
       // Not every look has a denser form.
-      if (control(starting('${w.density}: ')).evaluate().isNotEmpty) {
+      if (control(named(w.density)).evaluate().isNotEmpty) {
         await set(w.density, w.compact);
       }
       const ar = StintWords(StintLanguage.ar);
-      await press(tester, starting('${w.languageLabel}: '));
+      await press(tester, named(w.languageLabel));
       await choose(tester, StintLanguage.ar.nativeName);
       await press(tester, ar.signOut);
       await press(tester, ar.cancel);
@@ -497,8 +572,11 @@ void checkPages({
       await press(tester, ar.signOut);
       expect(words(tester), contains(ar.signedOut));
       await press(tester, ar.returnToStudio);
-      expect(words(tester), contains(ar.greeting));
-      final page = tester.element(drawn(ar.greeting).first);
+      expect(words(tester), contains(ar.needsYou));
+      // A look may draw a sign or a line beside the words.
+      final page = tester.element(
+        find.textContaining(ar.needsYou, findRichText: true).first,
+      );
       expect(Directionality.of(page), TextDirection.rtl);
     });
 
@@ -519,7 +597,7 @@ void checkPages({
       }
       await press(tester, 'Done');
       expect(words(tester), isNot(contains(w.tourSteps.last.$2)));
-      expect(words(tester), contains(w.greeting));
+      expect(words(tester), contains(w.needsYou));
     });
   }
 
@@ -568,7 +646,9 @@ void checkPages({
     final waiting = read(kept, (c) => c.crew.needs.length);
     expect(
       words(tester),
-      contains('${w.today}, ${w.questionCount(waiting)}\n'),
+      contains(
+        RegExp('${w.today},? ${RegExp.escape(w.questionCount(waiting))}\n'),
+      ),
     );
     // What an agent wrote stands in its row.
     for (final place in [Place.projects, Place.chats]) {
@@ -613,7 +693,14 @@ void checkPages({
       }
       // After what the page's head offers come the words, then the fields, and
       // the words are not come back to.
-      final edge = placeOf(control(starting(w.assignee)).evaluate().last).left;
+      // A field's name may stand before it, on its line.
+      final name = find.text(w.assignee).evaluate().lastOrNull;
+      final edge = math.min(
+        placeOf(control(starting(w.assignee)).evaluate().last).left,
+        name == null
+            ? double.infinity
+            : tester.getRect(find.byWidget(name.widget)).left,
+      );
       bool isField(double left) => left >= edge - 40;
       final first = sides.indexWhere((left) => !isField(left));
       final fields = sides.indexWhere(isField, first);
