@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'page_turn.dart';
+
 /// Where a list and its detail show their notices. Side by side, each pane
 /// has a toaster of its own, so a notice stands in the pane it is about and
 /// never across the seam between them; narrow, the list is the page and the
@@ -141,7 +143,7 @@ class StintPane extends StatelessWidget {
     child: switch (kind) {
       StintPaneKind.body => WideWindow._(
         side: centred ? 0 : WideWindow.sideOf(context),
-        child: child,
+        child: PageTurn(child: child),
       ),
       // A list on its own, as a table is, is the page.
       StintPaneKind.list => LayoutBuilder(
