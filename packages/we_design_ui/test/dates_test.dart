@@ -95,6 +95,72 @@ void main() {
     }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
   }
 
+  for (final (name, field) in [
+    (
+      'a time',
+      WeTimeField(
+        labelText: 'Reminder',
+        value: const WeTimeOfDay(hour: 9, minute: 30),
+        onChanged: (_) {},
+      ),
+    ),
+    (
+      'a day with a time',
+      WeDateTimePicker(
+        labelText: 'Starts',
+        value: _day,
+        firstDate: _first,
+        lastDate: _last,
+        onChanged: (_) {},
+      ),
+    ),
+  ]) {
+    testWidgets('the two buttons of $name share its panel, and stay in it in '
+        'large text', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1280, 1400);
+      addTearDown(tester.view.reset);
+      for (final direction in TextDirection.values) {
+        for (final scale in [1.0, 2.0]) {
+          await show(
+            tester,
+            field,
+            width: 350,
+            scale: scale,
+            direction: direction,
+          );
+          final icon = find.byType(WeFieldButton);
+          await tester.tap(
+            icon.evaluate().isEmpty ? find.byType(field.runtimeType) : icon,
+          );
+          await tester.pumpAndSettle();
+          final panel = tester.getRect(find.byType(WeFloating));
+          final [cancel, ok] = [
+            for (final word in ['Cancel', 'OK'])
+              tester.getRect(find.widgetWithText(WeButton, word)),
+          ];
+          for (final button in [cancel, ok]) {
+            expect(button.left, greaterThan(panel.left));
+            expect(button.right, lessThan(panel.right));
+          }
+          if (scale == 1) {
+            final (left, right) = direction == TextDirection.ltr
+                ? (cancel, ok)
+                : (ok, cancel);
+            expect(cancel.top, ok.top);
+            expect(cancel.width, moreOrLessEquals(ok.width, epsilon: 0.5));
+            expect(
+              left.left - panel.left,
+              moreOrLessEquals(panel.right - right.right, epsilon: 0.5),
+            );
+          }
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await tester.pumpAndSettle();
+        }
+      }
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+  }
+
   testWidgets('a date field opens its month in a popover, and a press '
       'takes a day', (tester) async {
     DateTime? taken;

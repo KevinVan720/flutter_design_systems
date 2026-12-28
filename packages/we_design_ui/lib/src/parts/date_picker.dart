@@ -11,6 +11,7 @@ import 'chooser.dart';
 import 'date_field.dart';
 import 'day_panel.dart';
 import 'field.dart';
+import 'foot.dart';
 import 'named_ranges.dart';
 import 'select.dart';
 
@@ -280,7 +281,7 @@ class WeDateRangePicker extends StatelessWidget {
       inside: true,
       child: WeChooser(
         title: labelText ?? words.datePickerHelpText,
-        calendar: true,
+        spreads: true,
         fieldBuilder: (context, {required isOpen, required open}) => _field(
           context,
           style: style,
@@ -433,7 +434,7 @@ class WeDateTimePicker extends StatelessWidget {
       inside: true,
       child: WeChooser(
         title: labelText ?? words.datePickerHelpText,
-        calendar: true,
+        spreads: true,
         fieldBuilder: (context, {required isOpen, required open}) => _field(
           context,
           style: style,
@@ -496,22 +497,16 @@ class WeDateTimePicker extends StatelessWidget {
                   segmentBuilder: (context, segment) =>
                       weDateSegment(context, [theme.textFieldStyle], segment),
                 ),
-                const SizedBox(height: 12),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    WeButton.text(
-                      onPressed: picker.cancel,
-                      child: Text(words.cancelButtonLabel),
-                    ),
-                    WeButton.primary(
-                      onPressed: picker.commit,
-                      child: Text(words.okButtonLabel),
-                    ),
-                  ],
-                ),
+                weFoot([
+                  WeButton(
+                    onPressed: picker.cancel,
+                    child: Text(words.cancelButtonLabel),
+                  ),
+                  WeButton.primary(
+                    onPressed: picker.commit,
+                    child: Text(words.okButtonLabel),
+                  ),
+                ], top: 16)!,
               ],
             ),
           ),

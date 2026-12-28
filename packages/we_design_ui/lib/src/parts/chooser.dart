@@ -25,7 +25,7 @@ class WeChooser extends StatefulWidget {
     this.semanticLabel,
     required this.fieldBuilder,
     required this.builder,
-    this.calendar = false,
+    this.spreads = false,
   });
 
   /// The sheet's heading.
@@ -41,8 +41,9 @@ class WeChooser extends StatefulWidget {
   /// argument.
   final Widget Function(BuildContext context, VoidCallback close) builder;
 
-  /// Whether it is a calendar. In a phone's window it is as wide as its field.
-  final bool calendar;
+  /// Whether it takes the whole width there is on a phone: its field's, or its
+  /// sheet's.
+  final bool spreads;
 
   @override
   State<WeChooser> createState() => _WeChooserState();
@@ -74,7 +75,7 @@ class _WeChooserState extends State<WeChooser> {
       semanticLabel: name,
       builder: (context) {
         final child = widget.builder(context, Navigator.of(context).pop);
-        return widget.calendar
+        return widget.spreads
             ? WeSpread(child: child)
             : Center(heightFactor: 1, child: child);
       },
@@ -95,7 +96,7 @@ class _WeChooserState extends State<WeChooser> {
     overlayBuilder: (context, info) {
       final field = info.anchorRect.width;
       final spread =
-          widget.calendar &&
+          widget.spreads &&
           weIsPhone(context) &&
           field <= info.maxSize.width &&
           field >= _least(context);

@@ -219,6 +219,7 @@ class WeTimeField extends StatelessWidget {
       inside: true,
       child: WeChooser(
         title: labelText ?? semanticLabel ?? words.timePickerDialHelpText,
+        spreads: true,
         builder: (context, close) => WeTimeWheels(
           initialValue: value,
           showSeconds: showSeconds,

@@ -5,6 +5,8 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
 import 'button.dart';
+import 'calendar.dart' show WeSpread;
+import 'foot.dart';
 import 'pickers.dart';
 
 /// Wheels for the hours, the minutes and AM and PM, in the reader's own order,
@@ -121,7 +123,13 @@ class _WeTimeWheelsState extends State<WeTimeWheels> {
     }
     final size = MediaQuery.textScalerOf(context).scale(17) / 17;
     return SizedBox(
-      width: 76.0 * wheels.length * math.max(1, math.min(size, 1.5)),
+      // The two buttons are as wide as the grey band the time stands on.
+      width: WeSpread.of(context)
+          ? null
+          : math.max(
+              304,
+              76.0 * wheels.length * math.max(1, math.min(size, 1.5)),
+            ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -142,24 +150,18 @@ class _WeTimeWheelsState extends State<WeTimeWheels> {
               }),
             ),
           ),
-          const SizedBox(height: 12),
-          Wrap(
-            alignment: WrapAlignment.end,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              WeButton.text(
-                onPressed: widget.onCancel,
-                style: widget.style,
-                child: Text(words.cancelButtonLabel),
-              ),
-              WeButton.primary(
-                onPressed: () => widget.onCommit(_time),
-                style: widget.style,
-                child: Text(words.okButtonLabel),
-              ),
-            ],
-          ),
+          weFoot([
+            WeButton(
+              onPressed: widget.onCancel,
+              style: widget.style,
+              child: Text(words.cancelButtonLabel),
+            ),
+            WeButton.primary(
+              onPressed: () => widget.onCommit(_time),
+              style: widget.style,
+              child: Text(words.okButtonLabel),
+            ),
+          ], top: 16)!,
         ],
       ),
     );
