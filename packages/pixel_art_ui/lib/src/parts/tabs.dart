@@ -91,7 +91,8 @@ class PixelTabSurface extends StatelessWidget {
     );
     final ink = disabled
         ? c.textFaint
-        : look.words(selected ? c.text : c.textMuted);
+        // Under a mouse the name takes full ink, and nothing is laid under it.
+        : look.words(selected || hovered ? c.text : c.textMuted);
     final room =
         look.artPadding(grid, Directionality.of(context)) ??
         pixelRoom(theme, (left: 6, top: 2, right: 6, bottom: 3));
@@ -128,12 +129,8 @@ class PixelTabSurface extends StatelessWidget {
               canvas
                 ..runs(s.outline(), c.well.edge)
                 ..rect(3, canvas.height - 3, canvas.width - 6, 1, bar.face);
-            } else if (hovered || pressed) {
-              canvas.ditherShape(
-                s,
-                pressed ? c.well.band : c.well.light,
-                pressed ? 16 : 8,
-              );
+            } else if (pressed) {
+              canvas.ditherShape(s, c.well.band, 16);
             }
             if (disabled) canvas.ditherShape(s, c.well.face, 8);
           },

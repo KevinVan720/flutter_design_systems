@@ -1,9 +1,14 @@
 ## 5.5.1
 
+### Added
+
+- `PixelMenu.align` and `PixelPopover.align`: what a key at the end of a page opens may end where the key does. It ran
+  past the page's edge.
+
 ### Changed
 
-- A `PixelSegmentedButton` and a `PixelNavigationBar` look the same under a mouse as without one, as they do on a phone.
-  A press and the keyboard's focus show as before.
+- Under a mouse a tab of a `PixelTabBar` shows its name in full ink, and nothing is laid under it. A
+  `PixelSegmentedButton`, a `PixelNavigationBar` and a `PixelNavigationRail` stay as they are.
 
 ### Fixed
 

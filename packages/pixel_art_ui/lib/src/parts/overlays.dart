@@ -377,6 +377,7 @@ class PixelPopover extends StatelessWidget {
     required this.content,
     this.semanticLabel,
     this.width = 150,
+    this.align = RawPopoverAlign.start,
     this.style,
   });
 
@@ -392,6 +393,10 @@ class PixelPopover extends StatelessWidget {
   /// Its width, in art pixels; a narrow screen takes it in.
   final int width;
 
+  /// Which edge of the control it keeps to: the end for one at the end of a
+  /// page.
+  final RawPopoverAlign align;
+
   /// Overrides, as [PixelPopoverWindow.style].
   final PixelStyle? style;
 
@@ -401,7 +406,7 @@ class PixelPopover extends StatelessWidget {
     return RawPopover(
       motion: theme.motion.travel(3),
       semanticLabel: semanticLabel,
-      placement: _overlayPlacement(PixelGrid.of(context), width),
+      placement: _overlayPlacement(PixelGrid.of(context), width, align),
       anchorBuilder: builder,
       overlayBuilder: (context, info) => _OverlayCard(
         animation: info.animation,
@@ -471,14 +476,18 @@ class PixelHoverCard extends StatelessWidget {
   }
 }
 
-RawPopoverPlacement _overlayPlacement(PixelGrid grid, int width) =>
-    RawPopoverPlacement(
-      gap: grid.art(2),
-      margin: grid.art(4),
-      matchAnchorWidth: false,
-      maxWidth: grid.art(width),
-      preferredExtent: grid.art(120),
-    );
+RawPopoverPlacement _overlayPlacement(
+  PixelGrid grid,
+  int width, [
+  RawPopoverAlign align = RawPopoverAlign.start,
+]) => RawPopoverPlacement(
+  align: align,
+  gap: grid.art(2),
+  margin: grid.art(4),
+  matchAnchorWidth: false,
+  maxWidth: grid.art(width),
+  preferredExtent: grid.art(120),
+);
 
 class _OverlayCard extends StatelessWidget {
   const _OverlayCard({
@@ -621,6 +630,7 @@ class PixelMenu extends StatelessWidget {
     required this.entries,
     required this.builder,
     this.semanticLabel,
+    this.align = RawPopoverAlign.start,
     this.style,
   });
 
@@ -633,6 +643,9 @@ class PixelMenu extends StatelessWidget {
 
   /// What a screen reader calls the menu.
   final String? semanticLabel;
+
+  /// Which edge of the key it keeps to: the end for one at the end of a page.
+  final RawPopoverAlign align;
 
   /// Overrides, over [PixelThemeData.menuStyle], as [PixelMenuWindow.style]
   /// and [PixelMenuRow.style].
@@ -652,7 +665,7 @@ class PixelMenu extends StatelessWidget {
       motion: theme.motion.travel(3),
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
-      placement: _overlayPlacement(PixelGrid.of(context), 180),
+      placement: _overlayPlacement(PixelGrid.of(context), 180, align),
       anchorBuilder: builder,
       overlayBuilder: (context, info) => PixelMenuWindow(
         animation: info.animation,

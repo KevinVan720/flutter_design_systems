@@ -530,7 +530,7 @@ class PixelSegmentedButton<T> extends StatelessWidget {
         final ramp = on ? look.ramp(c.fill) : c.fill;
         final ink = off
             ? c.textFaint
-            // A pointer over it changes nothing, as on a phone; a press does.
+            // A mouse lays nothing under a name; a press does.
             : look.words(on ? ramp.onFace : (pressed ? c.text : c.textMuted));
         // The well's row stands at least as high as a finger's or a
         // pointer's reach.

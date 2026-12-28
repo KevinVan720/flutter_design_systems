@@ -198,16 +198,15 @@ class PixelDestination {
 }
 
 // A place in a bar or a rail: its glyph over its name. The current place's
-// glyph stands in a sunk plate lit by a lamp of the fill colour. In a phone's
-// bar a pointer over it changes nothing.
+// glyph stands in a sunk plate lit by a lamp of the fill colour. A mouse lays
+// nothing under either.
 Widget _stackedPlace(
   BuildContext context,
   PixelDestination d,
   Set<WidgetState> states,
   bool current,
-  List<PixelStyle?> layers, {
-  bool hovers = true,
-}) {
+  List<PixelStyle?> layers,
+) {
   final theme = PixelTheme.of(context);
   final c = theme.colors;
   final grid = PixelGrid.of(context);
@@ -217,7 +216,6 @@ Widget _stackedPlace(
   });
   final off = states.contains(WidgetState.disabled);
   final pressed = states.contains(WidgetState.pressed);
-  final hovered = hovers && states.contains(WidgetState.hovered);
   final ink = off ? c.textFaint : look.words(current ? c.text : c.textMuted);
   final lamp = look.ramp(c.fill);
   return PixelFocusMark(
@@ -239,15 +237,8 @@ Widget _stackedPlace(
               h: 17,
             )
             ..rect(x + 4, 15, w - 8, 1, lamp.face);
-        } else if (!off && (pressed || hovered)) {
-          canvas.dither(
-            x,
-            1,
-            w,
-            17,
-            pressed ? c.well.band : c.well.light,
-            pressed ? 16 : 8,
-          );
+        } else if (!off && pressed) {
+          canvas.dither(x, 1, w, 17, c.well.band, 16);
         }
       },
       child: Padding(
@@ -543,14 +534,7 @@ class PixelNavigationBar extends StatelessWidget {
           onDestinationSelected,
           layers,
           (context, d, states, current) => RawTapTargetPadding(
-            child: _stackedPlace(
-              context,
-              d,
-              states,
-              current,
-              layers,
-              hovers: false,
-            ),
+            child: _stackedPlace(context, d, states, current, layers),
           ),
         );
     final Widget strip = PixelPaint(
@@ -961,14 +945,7 @@ class PixelScaffold extends StatelessWidget {
       key: d.key,
       child: switch (details.mode) {
         RawNavigationMode.bar => RawTapTargetPadding(
-          child: _stackedPlace(
-            context,
-            d,
-            details.states,
-            current,
-            layers,
-            hovers: false,
-          ),
+          child: _stackedPlace(context, d, details.states, current, layers),
         ),
         RawNavigationMode.rail || RawNavigationMode.top => RawTapTargetPadding(
           child: _stackedPlace(context, d, details.states, current, layers),
