@@ -2,45 +2,18 @@
   "order": 101,
   "group": "Feedback",
   "title": "Work mark",
-  "phonePreviewHeight": 270,
+  "phonePreviewHeight": 295,
   "lookPreviewHeights": {
-    "appliance": {
-      "phonePreviewHeight": 290
-    },
-    "backlit": {
-      "phonePreviewHeight": 290
-    },
-    "brutal": {
-      "phonePreviewHeight": 290
-    },
-    "carbon": {
-      "phonePreviewHeight": 290
-    },
     "civic": {
       "previewHeight": 304,
       "phonePreviewHeight": 304
     },
-    "cyberdeck": {
-      "phonePreviewHeight": 290
-    },
-    "lacquer": {
-      "phonePreviewHeight": 290
-    },
-    "polariscope": {
-      "phonePreviewHeight": 290
+    "spectrum": {
+      "phonePreviewHeight": 305
     },
     "streamline": {
       "previewHeight": 304,
       "phonePreviewHeight": 310
-    },
-    "nothing": {
-      "phonePreviewHeight": 280
-    },
-    "one_ui": {
-      "phonePreviewHeight": 280
-    },
-    "liquid_glass": {
-      "phonePreviewHeight": 290
     }
   },
   "examples": {

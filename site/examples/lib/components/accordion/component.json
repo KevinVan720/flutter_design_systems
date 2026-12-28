@@ -2,7 +2,7 @@
   "order": 59,
   "group": "Containers",
   "title": "Accordion",
-  "phonePreviewHeight": 290,
+  "phonePreviewHeight": 300,
   "lookPreviewHeights": {
     "backlit": {
       "phonePreviewHeight": 330

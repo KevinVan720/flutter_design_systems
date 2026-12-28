@@ -8,6 +8,9 @@
     },
     "weui": {
       "phonePreviewHeight": 270
+    },
+    "neumorphism": {
+      "phonePreviewHeight": 265
     }
   },
   "examples": {

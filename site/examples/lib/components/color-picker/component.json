@@ -7,6 +7,9 @@
     "liquid_glass": {
       "previewHeight": 680,
       "phonePreviewHeight": 670
+    },
+    "terminal": {
+      "phonePreviewHeight": 565
     }
   },
   "examples": {

@@ -2,7 +2,7 @@
   "order": 61,
   "group": "Containers",
   "title": "Data table",
-  "phonePreviewHeight": 270,
+  "phonePreviewHeight": 280,
   "lookPreviewHeights": {
     "backlit": {
       "phonePreviewHeight": 300

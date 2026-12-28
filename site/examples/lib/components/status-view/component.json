@@ -7,6 +7,9 @@
     "ant": {
       "previewHeight": 360
     },
+    "clay": {
+      "phonePreviewHeight": 325
+    },
     "streamline": {
       "previewHeight": 340
     },
