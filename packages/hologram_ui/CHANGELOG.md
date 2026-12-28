@@ -23,7 +23,8 @@
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action. Its action is as large as its words, too.
 - Under a mouse the tabs of `HologramTabs`, the options of a `HologramSegmentedButton` and the places of a
-  `HologramNavigationBar` and a `HologramNavigationRail` light nothing round a name. A press shows as before.
+  `HologramNavigationBar` and a `HologramNavigationRail` light nothing round a name; an option's words take full ink. A
+  press shows as before.
 
 ## 5.4.0
 
