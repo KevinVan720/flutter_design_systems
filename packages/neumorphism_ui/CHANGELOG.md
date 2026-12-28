@@ -4,6 +4,7 @@
 
 - `NeumorphicTap.mergeSemantics`: false lets a control inside a press keep a place of its own for a screen reader, such as
   a button in a row.
+- `showNeumorphicMenu(align:)`: a menu can end where its key does, at the end of a page. It always began with it.
 
 ### Fixed
 
