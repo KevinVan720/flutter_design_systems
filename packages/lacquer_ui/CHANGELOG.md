@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- On the web without WebAssembly a page with cards scrolls as smoothly as one without. For each step of a scroll the
+  browser drew every card's stepped outline again on the processor, about 25 pictures; now it draws none.
 - Fields, selects, date and time pickers, number fields and tag fields are as high as `metrics.controlHeight`, as its
   documentation says: 44, like a button beside them. They were 48, whatever you set.
 - `LacquerSegmentedButton` keeps its segments on one line in a row. Where their words measured a fraction of a pixel, it

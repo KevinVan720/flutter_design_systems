@@ -19,12 +19,7 @@ void main() {
         ),
       ),
     );
-    showLacquerToast(
-      page,
-      words,
-      actionLabel: 'Undo',
-      onAction: () {},
-    );
+    showLacquerToast(page, words, actionLabel: 'Undo', onAction: () {});
     await tester.pumpAndSettle();
     return tester.getRect(
       find

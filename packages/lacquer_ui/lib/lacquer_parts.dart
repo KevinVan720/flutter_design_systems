@@ -22,7 +22,7 @@ export 'src/lacquer/fonts.dart';
 export 'src/lacquer/group_radio.dart';
 export 'src/lacquer/keep_in_view.dart';
 export 'src/lacquer/lists.dart';
-export 'src/lacquer/paint.dart';
+export 'src/lacquer/paint.dart' hide lacquerCutCorners;
 export 'src/lacquer/plate.dart' hide LacquerCapsScope;
 export 'src/lacquer/searching.dart';
 export 'src/lacquer/spring_value.dart';
