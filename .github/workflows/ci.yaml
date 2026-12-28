@@ -292,6 +292,9 @@ jobs:
       - name: A preview gives the page its focus back
         if: ${{ !cancelled() && matrix.part == 1 }}
         run: node site/tool/page_focus_test.mjs
+      - name: A page and a script of two builds work together
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
+        run: node site/tool/mixed_builds_test.mjs
       - name: Every page keeps its rows at every width
         if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
         run: node site/tool/page_layout_test.mjs

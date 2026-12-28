@@ -47,9 +47,10 @@ ten minutes, so leave that long between two pushes.
 | `look_groups.json` | The groups the looks are listed in, in order: each one's name and what it is good for. Every list of looks on the site takes them from here. The repository's README has the same groups; `tool/check_site_looks.dart` fails if it doesn't, or if a look has no group. |
 | `assets/` | The site's fonts, icon and images. |
 
-The home page, search directory and look pages are static. Each component page loads the selected look's highlighted
-source and Flutter examples on demand, and Stint loads the selected edition separately. The `docs/` folder can sit
-below a path prefix, as it does on GitHub Pages.
+The home page, search directory and look pages are static. A page carries the styles and palettes of its own look, and
+`site.js` and `stint.js` those of all looks, for the picker. Each component page loads the selected look's highlighted
+source and Flutter examples on demand, and Stint loads the selected edition separately. The `docs/` folder can sit below
+a path prefix, as it does on GitHub Pages.
 
 Each page but Stint is there as text too, at its own address with `.md` in place of the last slash (`docs/popover.md`,
 and `docs/popover/frosted.md` for one look): the generator writes it from what the page is made from, and Copy page

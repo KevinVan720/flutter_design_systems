@@ -946,14 +946,15 @@ void main(List<String> args) {
     file.copySync(copy.path);
   }
   for (final asset in pageFiles) {
+    final text = File.fromUri(site.uri.resolve('tool/$asset'))
+        .readAsStringSync()
+        .replaceAllMapped(
+          RegExp(r'url\("(assets/[^"?]+)"\)'),
+          (match) => 'url("${versioned(match[1]!)}")',
+        );
     write(
       File.fromUri(output.uri.resolve(asset)),
-      File.fromUri(site.uri.resolve('tool/$asset'))
-          .readAsStringSync()
-          .replaceAllMapped(
-            RegExp(r'url\("(assets/[^"?]+)"\)'),
-            (match) => 'url("${versioned(match[1]!)}")',
-          ),
+      lookScripts.contains(asset) ? withLookAppearances(text) : text,
     );
   }
   for (final slug in components.keys) {

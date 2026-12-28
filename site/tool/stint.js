@@ -1,3 +1,5 @@
+// Every look's styles, palettes and their colours: generate.dart writes them here (lookAppearance in pages.dart).
+const lookAppearances = {};
 const study = document.querySelector('#study');
 const selector = document.querySelector('#look');
 const studyFrame = study.querySelector('iframe');
@@ -177,7 +179,7 @@ let shownPalettes = '';
 function showPalettes(palettes, theme = 'day', style) {
   const valid = (Array.isArray(palettes) ? palettes : []).filter(p =>
     p && typeof p.id === 'string' && typeof p.name === 'string' && /^#[0-9a-f]{6}$/i.test(p.swatch));
-  const appearance = appearanceOptions(selector.selectedOptions[0]);
+  const appearance = appearanceOptions(selector.selectedOptions[0], lookAppearances);
   const colors = new Map(palettesOf(appearance, style).map(p => [p.id, p]));
   const entries = valid.map(p => p.id === 'preset' ? ownColours(appearance, theme, style)
     : {id: p.id, name: p.name, dots: colors.get(p.id)?.[theme] || [p.swatch]});
@@ -218,7 +220,7 @@ function send(changes) {
 
 function choose(key, value) {
   const changes = {[key]: value};
-  const appearance = appearanceOptions(selector.selectedOptions[0]);
+  const appearance = appearanceOptions(selector.selectedOptions[0], lookAppearances);
   const state = {...chosen, ...effective};
   if (key === 'preset') {
     const theme = pairedTheme(appearance, value, state.theme);
@@ -303,10 +305,11 @@ function showStudy() {
   const off = densityGroup.parentElement.querySelector('.seg-off');
   off.textContent = density ? '' : 'One density in ' + name;
   off.hidden = density;
-  // Flutter's own libraries have no style presets of ours.
-  const appearance = appearanceOptions(option);
+  // Flutter's own libraries have no style presets of ours. A look without colours either is one of a newer build than
+  // this file: the app knows its presets.
+  const appearance = appearanceOptions(option, lookAppearances);
   const styles = appearance.styles;
-  if (!styles.length && 'preset' in chosen) forget('preset');
+  if (!styles.length && appearance.colors.length && 'preset' in chosen) forget('preset');
   if (chosen.theme) {
     const preset = pairedStyle(appearance, chosen.preset || 'default', chosen.theme);
     if (preset !== (chosen.preset || 'default')) remember({preset});

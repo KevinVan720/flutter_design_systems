@@ -164,6 +164,16 @@ void main(List<String> args) {
         problems.add('$page lists ${lists(shown)}, not ${lists(listed)}');
       }
     }
+    final appearances = {
+      for (final script in ['site.js', 'stint.js'])
+        script: jsonDecode(
+          RegExp(
+                r'^const lookAppearances = (\{.*\});$',
+                multiLine: true,
+              ).firstMatch(read(script))?[1] ??
+              '{}',
+        ) as Map,
+    };
     for (final id in expected) {
       read('looks/$id/index.html');
       if (!home.contains('href="./looks/$id/"')) {
@@ -175,10 +185,22 @@ void main(List<String> args) {
       }
       for (final slug in components) {
         read('$slug/parts/$id.html');
-        read('$slug/$id/index.html');
+        final carried = [
+          for (final m in RegExp(
+            r'<option value="(\w+)"[^>]* data-(?:styles|palettes)=',
+          ).allMatches(read('$slug/$id/index.html')))
+            m[1]!,
+        ];
+        if (carried.length != 1 || carried.single != id) {
+          problems.add(
+            '$slug/$id/ carries the colours of ${carried.isEmpty ? 'no look' : carried.join(', ')}, not its own alone',
+          );
+        }
       }
-      if (!chipColours(id, stint, looks[id]!)) {
-        problems.add('Stint draws no chip colours for $id');
+      for (final MapEntry(key: script, value: all) in appearances.entries) {
+        if (!chipColours(id, all[id], looks[id]!)) {
+          problems.add('$script has no chip colours for $id');
+        }
       }
     }
     problems
@@ -542,16 +564,13 @@ List<String> staleAddresses(Directory docs) {
   return problems;
 }
 
-/// Whether Stint's design-system select carries [id]'s chip colours, in light
-/// and dark mode: every style's for a design system, every palette's for
-/// Flutter's own libraries.
-bool chipColours(String id, String stint, Map look) {
-  final option = RegExp('<option value="$id"[^>]*>').firstMatch(stint)?[0];
+/// Whether [appearance], what a script has of [id], names its chip colours in
+/// light and dark mode: every style's for a design system, every palette's
+/// for Flutter's own libraries.
+bool chipColours(String id, Object? appearance, Map look) {
+  if (appearance is! Map) return false;
   final reference = references.containsKey(id);
-  final attribute = reference ? 'data-palettes' : 'data-style-colours';
-  final value = RegExp('$attribute="([^"]*)"').firstMatch(option ?? '')?[1];
-  if (value == null) return false;
-  final drawn = jsonDecode(plain(value));
+  final drawn = appearance[reference ? 'palettes' : 'styleColours'];
   bool painted(Object? colours) =>
       colours is Map &&
       [

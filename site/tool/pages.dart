@@ -13,18 +13,57 @@ String plainText(String markdownText) => markdownText
     .replaceAll(RegExp(r'\s+'), ' ')
     .trim();
 
+/// What the Style and Palette rows draw of the look [id], each part by the name
+/// the scripts read it by. Flutter's own libraries have no style presets; their
+/// palettes are their Stint edition's.
+Map<String, Object> lookAppearance(String id) {
+  final look = looks[id]!;
+  final colours = swatches[id] as Json?;
+  if (isReference(id)) return {'palettes': ?colours?['palettes']};
+  return {
+    'styles': ?look['styles'],
+    'palettes': ?look['paletteOptions'],
+    'stylePalettes': ?look['stylePalettes'],
+    'styleColours': ?colours?['styles'],
+    'stylePairs': ?look['stylePairs'],
+  };
+}
+
+/// The scripts of the pages on which a reader changes the look.
+const lookScripts = ['site.js', 'stint.js'];
+
+/// [script], one of [lookScripts], with the [lookAppearance] of every look: in
+/// every page, it was three quarters of the site's pages.
+String withLookAppearances(String script) {
+  const empty = 'const lookAppearances = {};';
+  if (!script.contains(empty)) {
+    throw StateError('${lookScripts.join(' and ')} need the line "$empty"');
+  }
+  final all = {for (final id in looks.keys) id: lookAppearance(id)};
+  return script.replaceFirst(
+    empty,
+    'const lookAppearances = ${jsonEncode(all)};',
+  );
+}
+
+/// The options of a select of looks. The [selected] one, the page's own look,
+/// carries its [lookAppearance]; the others' is in [lookScripts].
 String lookOptions({String? selected}) {
   String option(MapEntry<String, Json> entry) {
     final look = entry.value;
     final name = escape(look['name']);
-    final colours = swatches[entry.key] as Json?;
-    String drawn(String attribute, Object? value) =>
-        value == null ? '' : ' $attribute="${escape(jsonEncode(value))}"';
-    // Flutter's own libraries have no style presets; their palettes are their
-    // Stint edition's.
-    final appearance = isReference(entry.key)
-        ? drawn('data-palettes', colours?['palettes'])
-        : '${drawn('data-styles', look['styles'])}${drawn('data-palettes', look['paletteOptions'])}${drawn('data-style-palettes', look['stylePalettes'])}${drawn('data-style-colours', colours?['styles'])}${drawn('data-style-pairs', look['stylePairs'])}';
+    String attribute(String part) => part.replaceAllMapped(
+      RegExp('[A-Z]'),
+      (match) => '-${match[0]!.toLowerCase()}',
+    );
+    final appearance = entry.key != selected
+        ? ''
+        : [
+            for (final MapEntry(key: part, :value) in lookAppearance(
+              entry.key,
+            ).entries)
+              ' data-${attribute(part)}="${escape(jsonEncode(value))}"',
+          ].join();
     return '<option value="${entry.key}"${entry.key == selected ? ' selected' : ''}$appearance data-name="$name" data-swatch="${look['swatch']}" data-package="${look['package']}" data-study="${studyPackages.containsKey(entry.key)}"${look['wasm'] == true ? ' data-examples="${examplesOf(look)}"' : ''}${look['stintDensity'] == false ? ' data-density="false"' : ''}${look['tapFloor'] == null ? '' : ' data-tap-floor="${escape(look['tapFloor'])}"'}>$name</option>';
   }
 
