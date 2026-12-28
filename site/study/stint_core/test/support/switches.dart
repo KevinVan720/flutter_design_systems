@@ -84,6 +84,9 @@ Element? _round(List<Element> elements) {
       .firstOrNull;
 }
 
+Rect _whole(Iterable<Rect> places) =>
+    places.reduce((a, b) => a.expandToInclude(b));
+
 double _apart(Rect a, Rect b) => [
   (a.left - b.left).abs(),
   (a.top - b.top).abs(),
@@ -116,12 +119,16 @@ void checkSwitches(
         '${width.round()}', (tester) async {
       await mouseOn(tester, width);
       final faults = <String>{};
-      for (final (page, query, views) in [
+      for (final (page, query, all) in [
         ('Tasks', 'tasks', [w.arrangementName(Arrangement.board), w.list]),
         ('Projects', 'projects', [w.projects, w.team]),
         ('Time', 'time', [w.timesheet, w.report]),
         ('a chat', 'chat&id=noor', [w.chat, w.aboutIt]),
-        ('a project', 'project&id=guide', [w.talk, w.tasks, w.files]),
+        (
+          'a project',
+          'project&id=guide',
+          [w.talk, w.tasks, w.files, w.aboutIt],
+        ),
       ]) {
         await studio.open(tester, 'page=$query', width: width, height: height);
         final body = find.byWidgetPredicate(
@@ -141,7 +148,11 @@ void checkSwitches(
           return found.firstOrNull;
         }
 
-        if (views.any((name) => key(name) == null)) continue;
+        final views = [
+          for (final name in all)
+            if (key(name) != null) name,
+        ];
+        if (views.length < 2) continue;
         for (final to in [...views.skip(1), views.first]) {
           void found(String fault) {
             final whole = '$page, to "$to": $fault';
@@ -187,6 +198,14 @@ void checkSwitches(
               } else if (off.every((by) => by > 1)) {
                 found('"$said" moves');
               }
+            }
+            final there = [
+              for (final name in views)
+                if (key(name) case final at?) placeOf(at),
+            ];
+            if (there.length == views.length &&
+                _apart(_whole(there), _whole(keys.values)) > 1) {
+              found('the switch changes its width');
             }
             for (final MapEntry(key: name, value: was) in keys.entries) {
               final at = key(name);
