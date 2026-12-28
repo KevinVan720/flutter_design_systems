@@ -349,7 +349,7 @@ class _SearchPill extends StatelessWidget {
             focus: states.contains(WidgetState.focused) ? 1 : 0,
           ),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
+            constraints: const BoxConstraints(minHeight: _height),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               child: Row(
