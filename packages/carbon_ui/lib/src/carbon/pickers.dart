@@ -496,17 +496,29 @@ Widget _clearable(BuildContext context, Widget calendar, VoidCallback? clear) {
   );
 }
 
+// The widest a panel stands: on a phone it ends where its field does, if a
+// month has room there.
+double _widest(RawPopoverInfo info) {
+  final field = info.anchorRect.width;
+  return info.maxSize.width < 464 && field >= 304 && field < info.maxSize.width
+      ? field
+      : info.maxSize.width;
+}
+
 Widget _calendarPanel(RawPopoverInfo info, Widget calendar) => Builder(
   builder: (context) => CarbonPanelReveal(
     animation: info.animation,
     below: info.side != RawPopoverSide.above,
-    child: CarbonPanel(
-      style: RawStyleOf([CarbonTheme.of(context).popoverStyle], const {}),
-      padding: const EdgeInsets.all(CarbonSpacing.spacing04),
-      // The sheet keeps to the room the popover gives it, and the calendar
-      // scrolls past it: a day chosen brings the Clear key in while the sheet
-      // closes, and a short window can have less room than the two need.
-      child: SingleChildScrollView(child: calendar),
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: _widest(info)),
+      child: CarbonPanel(
+        style: RawStyleOf([CarbonTheme.of(context).popoverStyle], const {}),
+        padding: const EdgeInsets.all(CarbonSpacing.spacing04),
+        // The sheet keeps to the room the popover gives it, and the calendar
+        // scrolls past it: a day chosen brings the Clear key in while the sheet
+        // closes, and a short window can have less room than the two need.
+        child: SingleChildScrollView(child: calendar),
+      ),
     ),
   ),
 );

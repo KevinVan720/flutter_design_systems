@@ -510,6 +510,15 @@ Widget _clearable(BuildContext context, Widget calendar, VoidCallback? clear) {
   );
 }
 
+// The widest a panel stands: on a phone it ends where its field does, if a
+// month has room there.
+double _widest(RawPopoverInfo info) {
+  final field = info.anchorRect.width;
+  return info.maxSize.width < 464 && field >= 304 && field < info.maxSize.width
+      ? field
+      : info.maxSize.width;
+}
+
 // The sheet of paper [calendar] stands on, no taller than the room beside its
 // field: where the month is taller it scrolls, inside the pencil line, which
 // wobbles and so keeps a gap of its own.
@@ -523,6 +532,7 @@ Widget _calendarPanel(RawPopoverInfo info, Widget calendar) => Builder(
       padding: const EdgeInsets.all(SketchSpacing.tight),
       child: ConstrainedBox(
         constraints: BoxConstraints(
+          maxWidth: _widest(info) - 2 * SketchSpacing.tight,
           maxHeight: math.max(0, info.maxSize.height - 2 * SketchSpacing.tight),
         ),
         child: _DayScroll(

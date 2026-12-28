@@ -845,30 +845,33 @@ class _PixelDatePickerState extends State<PixelDatePicker> {
               widget.errorText != null || RawInputDecorator.isErrorOf(context),
           open: anchor.isOpen,
         ),
-        overlayBuilder: (context, info) => PixelPopoverWindow(
-          animation: info.animation,
-          side: info.side,
-          child: _clearable(
-            context,
-            PixelCalendar(
-              firstDate: widget.firstDate,
-              lastDate: widget.lastDate,
-              selectedDate: value,
-              currentDate: widget.currentDate,
-              selectableDayPredicate: widget.selectableDayPredicate,
-              autofocus: true,
-              style: widget.calendarStyle,
-              onDateChanged: (day) {
-                info.close();
-                change?.call(day);
-              },
+        overlayBuilder: (context, info) => ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: _widest(info)),
+          child: PixelPopoverWindow(
+            animation: info.animation,
+            side: info.side,
+            child: _clearable(
+              context,
+              PixelCalendar(
+                firstDate: widget.firstDate,
+                lastDate: widget.lastDate,
+                selectedDate: value,
+                currentDate: widget.currentDate,
+                selectableDayPredicate: widget.selectableDayPredicate,
+                autofocus: true,
+                style: widget.calendarStyle,
+                onDateChanged: (day) {
+                  info.close();
+                  change?.call(day);
+                },
+              ),
+              value == null || !widget.clearable
+                  ? null
+                  : () {
+                      info.close();
+                      change?.call(null);
+                    },
             ),
-            value == null || !widget.clearable
-                ? null
-                : () {
-                    info.close();
-                    change?.call(null);
-                  },
           ),
         ),
       ),
@@ -1048,36 +1051,48 @@ class _PixelDateRangePickerState extends State<PixelDateRangePicker> {
               widget.errorText != null || RawInputDecorator.isErrorOf(context),
           open: anchor.isOpen,
         ),
-        overlayBuilder: (context, info) => PixelPopoverWindow(
-          animation: info.animation,
-          side: info.side,
-          child: _clearable(
-            context,
-            PixelCalendar.range(
-              firstDate: widget.firstDate,
-              lastDate: widget.lastDate,
-              selectedRange: span,
-              currentDate: widget.currentDate,
-              months: wide ? 2 : 1,
-              namedRanges: widget.namedRanges,
-              autofocus: true,
-              style: widget.calendarStyle,
-              onRangeChanged: (range) {
-                info.close();
-                change?.call(range);
-              },
+        overlayBuilder: (context, info) => ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: _widest(info)),
+          child: PixelPopoverWindow(
+            animation: info.animation,
+            side: info.side,
+            child: _clearable(
+              context,
+              PixelCalendar.range(
+                firstDate: widget.firstDate,
+                lastDate: widget.lastDate,
+                selectedRange: span,
+                currentDate: widget.currentDate,
+                months: wide ? 2 : 1,
+                namedRanges: widget.namedRanges,
+                autofocus: true,
+                style: widget.calendarStyle,
+                onRangeChanged: (range) {
+                  info.close();
+                  change?.call(range);
+                },
+              ),
+              span == null || !widget.clearable
+                  ? null
+                  : () {
+                      info.close();
+                      change?.call(null);
+                    },
             ),
-            span == null || !widget.clearable
-                ? null
-                : () {
-                    info.close();
-                    change?.call(null);
-                  },
           ),
         ),
       ),
     );
   }
+}
+
+// The widest a panel stands: on a phone it ends where its field does, if a
+// month has room there.
+double _widest(RawPopoverInfo info) {
+  final field = info.anchorRect.width;
+  return info.maxSize.width < 464 && field >= 304 && field < info.maxSize.width
+      ? field
+      : info.maxSize.width;
 }
 
 // A time field's well round its [segments].

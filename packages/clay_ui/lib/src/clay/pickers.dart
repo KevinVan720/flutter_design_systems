@@ -741,12 +741,28 @@ Widget _fieldColumn({
   child: box,
 );
 
-Widget _calendarPanel(BuildContext context, Widget calendar) => ClaySurface(
-  decoration: clayMenuDecoration(ClayTheme.of(context)),
-  child: SingleChildScrollView(
-    primary: false,
-    padding: const EdgeInsets.all(ClaySpacing.medium),
-    child: calendar,
+// The widest a panel stands: on a phone it ends where its field does, if a
+// month has room there.
+double _widest(RawPopoverInfo info) {
+  final field = info.anchorRect.width;
+  return info.maxSize.width < 464 && field >= 304 && field < info.maxSize.width
+      ? field
+      : info.maxSize.width;
+}
+
+Widget _calendarPanel(
+  BuildContext context,
+  RawPopoverInfo info,
+  Widget calendar,
+) => ConstrainedBox(
+  constraints: BoxConstraints(maxWidth: _widest(info)),
+  child: ClaySurface(
+    decoration: clayMenuDecoration(ClayTheme.of(context)),
+    child: SingleChildScrollView(
+      primary: false,
+      padding: const EdgeInsets.all(ClaySpacing.medium),
+      child: calendar,
+    ),
   ),
 );
 
@@ -874,6 +890,7 @@ class ClayDatePicker extends StatelessWidget {
           info: info,
           child: _calendarPanel(
             context,
+            info,
             ClayCalendar(
               firstDate: firstDate,
               lastDate: lastDate,
@@ -1034,6 +1051,7 @@ class ClayDateRangePicker extends StatelessWidget {
           info: info,
           child: _calendarPanel(
             context,
+            info,
             ClayCalendar.range(
               firstDate: firstDate,
               lastDate: lastDate,

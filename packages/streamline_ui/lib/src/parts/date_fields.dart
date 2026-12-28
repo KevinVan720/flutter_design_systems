@@ -171,6 +171,15 @@ class _Opener extends StatelessWidget {
   }
 }
 
+// The widest a panel stands: on a phone it ends where its field does, if a
+// month has room there.
+double _widest(RawPopoverInfo info) {
+  final field = info.anchorRect.width;
+  return info.maxSize.width < 464 && field >= 304 && field < info.maxSize.width
+      ? field
+      : info.maxSize.width;
+}
+
 /// The enamel plate a picker opens on, under its field, with its keys at its
 /// [foot]. Where neither side of the field holds it, it keeps to the room
 /// there: what is over the keys scrolls, and the keys stay in reach.
@@ -185,7 +194,7 @@ Widget _plate(
     animation: info.animation,
     child: ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: info.maxSize.width,
+        maxWidth: _widest(info),
         maxHeight: info.maxSize.height,
       ),
       child: Column(

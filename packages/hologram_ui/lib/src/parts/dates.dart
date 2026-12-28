@@ -591,12 +591,24 @@ Widget _windowBody(Widget body, {Widget? keys}) {
   );
 }
 
+// The widest a panel stands: on a phone it ends where its field does, if a
+// month has room there.
+double _widest(RawPopoverInfo info) {
+  final field = info.anchorRect.width;
+  return info.maxSize.width < 464 && field >= 304 && field < info.maxSize.width
+      ? field
+      : info.maxSize.width;
+}
+
 // A picker's window: a raised panel building from its emitter toward the
 // field's far side.
-Widget _window(RawPopoverInfo info, Widget child) => HologramPanel(
-  animation: info.animation,
-  buildDown: info.side == RawPopoverSide.below,
-  child: child,
+Widget _window(RawPopoverInfo info, Widget child) => ConstrainedBox(
+  constraints: BoxConstraints(maxWidth: _widest(info)),
+  child: HologramPanel(
+    animation: info.animation,
+    buildDown: info.side == RawPopoverSide.below,
+    child: child,
+  ),
 );
 
 // [calendar] in a picker's window, a Clear key under it, at its end, when

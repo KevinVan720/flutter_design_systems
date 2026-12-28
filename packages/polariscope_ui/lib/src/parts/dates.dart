@@ -628,6 +628,15 @@ class _PickerField extends StatelessWidget {
   }
 }
 
+// The widest a panel stands: on a phone it ends where its field does, if a
+// month has room there.
+double _widest(RawPopoverInfo info) {
+  final field = info.anchorRect.width;
+  return info.maxSize.width < 464 && field >= 304 && field < info.maxSize.width
+      ? field
+      : info.maxSize.width;
+}
+
 /// The plate a picker opens on, under its field. Where neither side of
 /// the field holds it, it keeps to the room there and scrolls.
 Widget _pickerPlate(RawPopoverInfo info, Widget child, {double inset = 12}) =>
@@ -636,7 +645,7 @@ Widget _pickerPlate(RawPopoverInfo info, Widget child, {double inset = 12}) =>
         animation: info.animation,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: info.maxSize.width,
+            maxWidth: _widest(info),
             maxHeight: info.maxSize.height,
           ),
           child: SingleChildScrollView(

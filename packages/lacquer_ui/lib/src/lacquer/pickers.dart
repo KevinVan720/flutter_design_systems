@@ -686,17 +686,29 @@ class _PickerWell extends StatelessWidget {
   }
 }
 
+// The widest a panel stands: on a phone it ends where its field does, if a
+// month has room there.
+double _widest(RawPopoverInfo info) {
+  final field = info.anchorRect.width;
+  return info.maxSize.width < 464 && field >= 304 && field < info.maxSize.width
+      ? field
+      : info.maxSize.width;
+}
+
 // The panel a calendar opens in: the menu's lacquer.
 Widget _calendarPanel(RawPopoverInfo info, Widget calendar) =>
     LacquerMenuReveal(
       animation: info.animation,
       below: info.side != RawPopoverSide.above,
-      child: LacquerMenuPanel(
-        maxHeight: info.maxSize.height,
-        child: SingleChildScrollView(
-          primary: false,
-          padding: const EdgeInsets.all(LacquerSpacing.small),
-          child: calendar,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: _widest(info)),
+        child: LacquerMenuPanel(
+          maxHeight: info.maxSize.height,
+          child: SingleChildScrollView(
+            primary: false,
+            padding: const EdgeInsets.all(LacquerSpacing.small),
+            child: calendar,
+          ),
         ),
       ),
     );
