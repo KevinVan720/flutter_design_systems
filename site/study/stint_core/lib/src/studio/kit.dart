@@ -432,7 +432,7 @@ abstract class StudioKit {
         : Row(
             children: [
               Expanded(child: Semantics(header: true, child: name)),
-              ?act,
+              if (act != null) _ending(context, act),
             ],
           );
   }
@@ -570,6 +570,23 @@ abstract class StudioKit {
     ],
   );
 
+  /// How far before the end of a small [signButton] its drawing ends. At the end
+  /// of a line the button reaches over the edge by as much, so that the sign
+  /// itself ends there with everything else.
+  double get signInset => 0;
+
+  Widget _ending(BuildContext context, Widget button) => signInset == 0
+      ? button
+      : Transform.translate(
+          offset: Offset(
+            Directionality.of(context) == TextDirection.rtl
+                ? -signInset
+                : signInset,
+            0,
+          ),
+          child: button,
+        );
+
   /// Where what stands under a question begins: after the mark of who asks it
   /// and the room behind that, as the question does.
   double underMark(BuildContext context) => along(48);
@@ -602,7 +619,7 @@ abstract class StudioKit {
               ],
             ),
           ),
-          open,
+          _ending(context, open),
         ],
       ),
       Padding(
