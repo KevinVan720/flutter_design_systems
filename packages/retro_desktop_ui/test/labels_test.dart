@@ -151,7 +151,7 @@ void main() {
           );
           final real = withoutMisreads('labels', problems, labelMisreads);
           expect(real, isEmpty, reason: real.join('\n'));
-        }, tags: const ['goldens']);
+        });
       }
     }
   }

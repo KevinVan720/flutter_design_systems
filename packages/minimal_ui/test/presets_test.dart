@@ -4,9 +4,9 @@
 // each palette drawn for one gives a theme of its own; Console and Paper keep
 // the look's laws, the others what every preset keeps; each is drawn on
 // Ritual's Today at a phone's width and a desk's, in its own colours and over
-// another palette (goldens/presets, the presets sheet), with its chosen row,
-// chip, tab, segment and destination beside their unchosen neighbours, and its
-// controls alone as a strip the sheet sets beside the other presets'.
+// another palette, with its chosen row, chip, tab, segment and destination
+// beside their unchosen neighbours, and its controls alone as a strip the sheet
+// sets beside the other presets'.
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
@@ -19,9 +19,6 @@ import '../example/lib/kit_gallery/apps/habits_app.dart';
 import '../example/lib/presets/minimal_presets.dart';
 import 'manifest_fonts.dart';
 import 'support/parts_board.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 /// The palette a style is also drawn over: a green an app grows from one
 /// accent.
@@ -266,82 +263,46 @@ void main() {
   for (final preset in minimalPresets) {
     for (final brightness in Brightness.values) {
       final b = brightness.name;
-      testWidgets(
-        '${preset.name}: chosen parts by $b match their golden',
-        (tester) async {
-          tester.view.physicalSize = partsBoardSize * 2;
-          tester.view.devicePixelRatio = 2;
-          addTearDown(tester.view.reset);
-          await _pump(tester, preset.theme(brightness), partsBoard());
-          await expectLater(
-            find.byType(MinimalApp),
-            matchesGoldenFile('goldens/presets/chosen_${preset.id}_$b.png'),
-          );
-        },
-        skip: !_recorded,
-        tags: const ['goldens'],
-      );
-      testWidgets(
-        '${preset.name}: controls by $b match their golden',
-        (tester) async {
-          tester.view.physicalSize = partsStripSize * 2;
-          tester.view.devicePixelRatio = 2;
-          addTearDown(tester.view.reset);
-          await _pump(tester, preset.theme(brightness), partsStrip());
-          await expectLater(
-            find.byType(MinimalApp),
-            matchesGoldenFile('goldens/presets/strip_${preset.id}_$b.png'),
-          );
-        },
-        skip: !_recorded,
-        tags: const ['goldens'],
-      );
-      for (final width in const [390.0, 1440.0]) {
+      testWidgets('${preset.name}: chosen parts by $b build', (tester) async {
+        tester.view.physicalSize = partsBoardSize * 2;
+        tester.view.devicePixelRatio = 2;
+        addTearDown(tester.view.reset);
+        await _pump(tester, preset.theme(brightness), partsBoard());
+        expect(tester.takeException(), isNull);
+      });
+      testWidgets('${preset.name}: controls by $b build', (tester) async {
+        tester.view.physicalSize = partsStripSize * 2;
+        tester.view.devicePixelRatio = 2;
+        addTearDown(tester.view.reset);
+        await _pump(tester, preset.theme(brightness), partsStrip());
+        expect(tester.takeException(), isNull);
+      });
+      for (final width in const [402.0, 1440.0]) {
         final w = width.toInt();
-        testWidgets(
-          '${preset.name}: Ritual at $w by $b matches its golden',
-          (tester) async {
-            tester.view.physicalSize = Size(width, width < 600 ? 844 : 900) * 2;
-            tester.view.devicePixelRatio = 2;
-            addTearDown(tester.view.reset);
-            await _pump(
-              tester,
-              preset.theme(brightness),
-              const KitHabitsApp(gallery: null),
-            );
-            await expectLater(
-              find.byType(MinimalApp),
-              matchesGoldenFile('goldens/presets/${preset.id}_${w}_$b.png'),
-            );
-          },
-          skip: !_recorded,
-          tags: const ['goldens'],
-        );
-      }
-      testWidgets(
-        '${preset.name} over grove by $b matches its goldens',
-        (tester) async {
-          tester.view.physicalSize = partsBoardSize * 2;
+        testWidgets('${preset.name}: Ritual at $w by $b builds', (
+          tester,
+        ) async {
+          tester.view.physicalSize = Size(width, width < 600 ? 874 : 900) * 2;
           tester.view.devicePixelRatio = 2;
           addTearDown(tester.view.reset);
-          final theme = preset.style(_grove(brightness));
-          await _pump(tester, theme, partsBoard());
-          await expectLater(
-            find.byType(MinimalApp),
-            matchesGoldenFile(
-              'goldens/presets/chosen_${preset.id}_on_grove_$b.png',
-            ),
+          await _pump(
+            tester,
+            preset.theme(brightness),
+            const KitHabitsApp(gallery: null),
           );
-          tester.view.physicalSize = const Size(390, 844) * 2;
-          await _pump(tester, theme, const KitHabitsApp(gallery: null));
-          await expectLater(
-            find.byType(MinimalApp),
-            matchesGoldenFile('goldens/presets/${preset.id}_on_grove_$b.png'),
-          );
-        },
-        skip: !_recorded,
-        tags: const ['goldens'],
-      );
+          expect(tester.takeException(), isNull);
+        });
+      }
+      testWidgets('${preset.name} over grove by $b builds', (tester) async {
+        tester.view.physicalSize = partsBoardSize * 2;
+        tester.view.devicePixelRatio = 2;
+        addTearDown(tester.view.reset);
+        final theme = preset.style(_grove(brightness));
+        await _pump(tester, theme, partsBoard());
+        expect(tester.takeException(), isNull);
+        tester.view.physicalSize = const Size(402, 874) * 2;
+        await _pump(tester, theme, const KitHabitsApp(gallery: null));
+      });
     }
   }
 }

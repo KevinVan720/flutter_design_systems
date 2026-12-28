@@ -1,6 +1,6 @@
-// `flutter test --exclude-tags goldens,sweep` exercises every component and page
-// with a representative set of widths, presets, settings and platforms.
-// `flutter test --tags sweep` covers the remaining combinations.
+// `flutter test --exclude-tags sweep` exercises every component and page with a
+// representative set of widths, presets, settings and platforms. `flutter test
+// --tags sweep` covers the remaining combinations.
 import 'package:flutter/foundation.dart';
 
 /// The tag of a case only the full run takes.

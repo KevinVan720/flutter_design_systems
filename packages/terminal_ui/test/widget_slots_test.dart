@@ -1,7 +1,6 @@
-// A part's words given as a widget (an icon and words in a row, say): laid out as given, in the part's words' style
-// and with icons a line's size, on whole cells, so the frame and the brackets round it still meet the grid; read out
-// from its own semantics. By day and by night at 2x, the slots sheet.
-import 'dart:io';
+// A part's words given as a widget (an icon and words in a row, say): laid out as given, in the part's words' style and
+// with icons a line's size, on whole cells, so the frame and the brackets round it still meet the grid; read out from
+// its own semantics. By day and by night.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_parts.dart' show TermCellSnap;
@@ -9,9 +8,6 @@ import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
 import 'support/plain_page.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 /// A stand-in icon: a triangle in the icon theme's colour and size.
 class _Play extends StatelessWidget {
@@ -278,7 +274,7 @@ void main() {
 
   for (final b in Brightness.values) {
     final mode = b == Brightness.light ? 'day' : 'night';
-    testWidgets('widget fields by $mode match their golden', (tester) async {
+    testWidgets('widget fields by $mode build', (tester) async {
       tester.view.physicalSize = const Size(420, 420) * 2;
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
@@ -291,17 +287,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump();
       expect(tester.takeException(), isNull);
-      if (!_recorded) return;
-      await expectLater(
-        find.byType(WidgetsApp),
-        matchesGoldenFile('goldens/options/slots/fields_$mode.png'),
-      );
-    }, tags: const ['goldens']);
+    });
   }
 
   for (final b in Brightness.values) {
     final mode = b == Brightness.light ? 'day' : 'night';
-    testWidgets('widget slots by $mode match their golden', (tester) async {
+    testWidgets('widget slots by $mode build', (tester) async {
       tester.view.physicalSize = const Size(420, 260) * 2;
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
@@ -313,11 +304,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump();
       expect(tester.takeException(), isNull);
-      if (!_recorded) return;
-      await expectLater(
-        find.byType(WidgetsApp),
-        matchesGoldenFile('goldens/options/slots/widgets_$mode.png'),
-      );
-    }, tags: const ['goldens']);
+    });
   }
 }

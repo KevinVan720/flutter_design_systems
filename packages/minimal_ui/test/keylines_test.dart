@@ -4,7 +4,6 @@
 // leading keyline and what ends a row on a glyph or a control ends on one
 // trailing keyline; controls sharing a row share a height and a centre line.
 // ignore_for_file: avoid_relative_lib_imports
-@Tags(['goldens'])
 library;
 
 import 'dart:convert';
@@ -601,38 +600,33 @@ void main() {
 
   for (final size in const [Size(390, 844), Size(1440, 900)]) {
     for (final screen in keylineScreens) {
-      testWidgets(
-        '${screen.name} at ${size.width.round()}',
-        (tester) async {
-          await openKeylineScreen(tester, screen, size);
-          final (boxes, image) = await measureKeylines(
-            tester,
-            scope: screen.scope,
+      testWidgets('${screen.name} at ${size.width.round()}', (tester) async {
+        await openKeylineScreen(tester, screen, size);
+        final (boxes, image) = await measureKeylines(
+          tester,
+          scope: screen.scope,
+        );
+        image.dispose();
+        expect(boxes, isNotEmpty);
+        for (final box in boxes) {
+          final allowed =
+              _declared['${screen.name} at ${size.width.round()} ${box.kind}'];
+          final where =
+              '${screen.name} at ${size.width.round()}\n'
+              '${box.describe()}';
+          expect(
+            box.leading.length,
+            lessThanOrEqualTo(allowed?.lead ?? 1),
+            reason: 'leading keylines: $where',
           );
-          image.dispose();
-          expect(boxes, isNotEmpty);
-          for (final box in boxes) {
-            final allowed =
-                _declared['${screen.name} at ${size.width.round()} ${box.kind}'];
-            final where =
-                '${screen.name} at ${size.width.round()}\n'
-                '${box.describe()}';
-            expect(
-              box.leading.length,
-              lessThanOrEqualTo(allowed?.lead ?? 1),
-              reason: 'leading keylines: $where',
-            );
-            expect(
-              box.trailing.length,
-              lessThanOrEqualTo(allowed?.trail ?? 1),
-              reason: 'trailing keylines: $where',
-            );
-            expect(box.rowFaults, isEmpty, reason: 'controls in a row: $where');
-          }
-        },
-        tags: 'goldens',
-        experimentalLeakTesting: longWalkLeakTesting,
-      );
+          expect(
+            box.trailing.length,
+            lessThanOrEqualTo(allowed?.trail ?? 1),
+            reason: 'trailing keylines: $where',
+          );
+          expect(box.rowFaults, isEmpty, reason: 'controls in a row: $where');
+        }
+      }, experimentalLeakTesting: longWalkLeakTesting);
     }
   }
 }

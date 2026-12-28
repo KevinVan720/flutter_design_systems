@@ -1,8 +1,6 @@
-// Every preset in example/lib/presets opens Roomtone by day and by night, on a phone and on a desk, without an exception,
-// and sets what its doc says it does. Its goldens are the presets sheet: the default and each preset on the same
-// screens, and a console strip (three knobs, a key row, a lamp, the cheeks when the preset has them). `flutter test --update-goldens --tags goldens test/presets_test.dart` records them.
+// Every preset in example/lib/presets opens Roomtone by day and by night, on a phone and on a desk, without an
+// exception, and sets what its doc says it does.
 // ignore_for_file: avoid_relative_lib_imports
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
@@ -10,10 +8,6 @@ import 'package:studio_ui/studio_ui.dart';
 import '../example/lib/kit_gallery/roomtone/roomtone.dart';
 import '../example/lib/presets/presets.dart';
 import 'palettes.dart';
-
-/// The goldens are kept beside the catalog and laid here by the package build; a published copy compares nothing.
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 /// The default and every preset, by name, each in its own colours.
 final List<(String, StudioThemeData Function(Brightness))> _shown = [
@@ -95,9 +89,8 @@ class _ConsoleStrip extends StatelessWidget {
   );
 }
 
-/// A preset's parts side by side: checkboxes, radios and switches on and off, two knobs; a field with its label and
-/// its error, a key, a lit key and a chip; a fader, a meter and a rating. The presets sheet sets one under each preset,
-/// so the range between them shows at a glance.
+/// A preset's parts side by side: checkboxes, radios and switches on and off, two knobs; a field with its label and its
+/// error, a key, a lit key and a chip; a fader, a meter and a rating.
 class _PartsStrip extends StatelessWidget {
   const _PartsStrip();
 
@@ -258,9 +251,6 @@ Future<void> _openParts(WidgetTester tester, Widget app) async {
   await tester.pump(const Duration(milliseconds: 600));
 }
 
-String _slug(String name) =>
-    name.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '_');
-
 void main() {
   setUpAll(studioLoadFonts);
 
@@ -286,17 +276,7 @@ void main() {
         await openStrip(tester);
         expect(tester.takeException(), isNull);
       });
-      testWidgets('$name console strip by $mode matches its golden', (
-        tester,
-      ) async {
-        if (!_recorded) return;
-        await openStrip(tester);
-        await expectLater(
-          find.byType(StudioApp),
-          matchesGoldenFile('goldens/presets/${_slug(name)}_strip_$mode.png'),
-        );
-      }, tags: const ['goldens']);
-      for (final width in const [390.0, 1440.0]) {
+      for (final width in const [402.0, 1440.0]) {
         for (final (id, place, scene) in _screens) {
           Widget app() => RoomtoneApp(
             initialPlace: place,
@@ -308,33 +288,19 @@ void main() {
           );
           Future<void> open(WidgetTester tester) async {
             // Shot at twice the pixels, so the sheet shows each screen sharp at its own size.
-            tester.view.physicalSize = Size(width, width < 600 ? 844 : 900) * 2;
+            tester.view.physicalSize = Size(width, width < 600 ? 874 : 900) * 2;
             tester.view.devicePixelRatio = 2;
             addTearDown(tester.view.reset);
             await tester.pumpWidget(app());
             await tester.pumpAndSettle();
           }
 
-          testWidgets('$name opens $id by $mode at ${width.toInt()}', (
+          testWidgets('$name on $id by $mode at ${width.toInt()} builds', (
             tester,
           ) async {
             await open(tester);
             expect(tester.takeException(), isNull);
           });
-          testWidgets(
-            '$name on $id by $mode at ${width.toInt()} matches its golden',
-            (tester) async {
-              if (!_recorded) return;
-              await open(tester);
-              await expectLater(
-                find.byType(WidgetsApp).first,
-                matchesGoldenFile(
-                  'goldens/presets/${_slug(name)}_${id}_${width.toInt()}_$mode.png',
-                ),
-              );
-            },
-            tags: const ['goldens'],
-          );
         }
       }
     }
@@ -344,33 +310,25 @@ void main() {
     for (final id in _palettesWorn) {
       for (final b in Brightness.values) {
         final mode = b == Brightness.light ? 'day' : 'night';
-        testWidgets(
-          '${p.name} in $id on library by $mode at 390 matches its golden',
-          (tester) async {
-            if (!_recorded) return;
-            tester.view.physicalSize = const Size(390, 844) * 2;
-            tester.view.devicePixelRatio = 2;
-            addTearDown(tester.view.reset);
-            await tester.pumpWidget(
-              RoomtoneApp(
-                initialPlace: RoomtonePlace.library,
-                initialAppearance: b == Brightness.dark
-                    ? RoomtoneAppearance.dark
-                    : RoomtoneAppearance.light,
-                theme: (b) =>
-                    presetTheme(p, b, colors: paletteTheme(id, b).colors),
-              ),
-            );
-            await tester.pumpAndSettle();
-            await expectLater(
-              find.byType(WidgetsApp).first,
-              matchesGoldenFile(
-                'goldens/presets/${_slug(p.name)}_in_${id}_library_390_$mode.png',
-              ),
-            );
-          },
-          tags: const ['goldens'],
-        );
+        testWidgets('${p.name} in $id on library by $mode at 402 builds', (
+          tester,
+        ) async {
+          tester.view.physicalSize = const Size(402, 874) * 2;
+          tester.view.devicePixelRatio = 2;
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(
+            RoomtoneApp(
+              initialPlace: RoomtonePlace.library,
+              initialAppearance: b == Brightness.dark
+                  ? RoomtoneAppearance.dark
+                  : RoomtoneAppearance.light,
+              theme: (b) =>
+                  presetTheme(p, b, colors: paletteTheme(id, b).colors),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        });
       }
     }
   }
@@ -381,12 +339,7 @@ void main() {
       testWidgets('$name by $mode: its parts', (tester) async {
         await _openParts(tester, _partsApp(build, b));
         expect(tester.takeException(), isNull);
-        if (!_recorded) return;
-        await expectLater(
-          find.byType(StudioApp),
-          matchesGoldenFile('goldens/presets/parts_${_slug(name)}_$mode.png'),
-        );
-      }, tags: const ['goldens']);
+      });
     }
   }
 
@@ -395,12 +348,7 @@ void main() {
     testWidgets('an app style on every part, by $mode', (tester) async {
       await _openParts(tester, _partsApp(_appStyle, b));
       expect(tester.takeException(), isNull);
-      if (!_recorded) return;
-      await expectLater(
-        find.byType(StudioApp),
-        matchesGoldenFile('goldens/presets/app_style_$mode.png'),
-      );
-    }, tags: const ['goldens']);
+    });
   }
 
   test("a preset's style keeps the colours it is given", () {

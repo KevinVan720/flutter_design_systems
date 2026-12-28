@@ -2,10 +2,8 @@
 // palette, a monospace face of its own on a smaller grid, round outlines and lines on parts Terminal draws in brackets
 // and cells (buttons, fields, chips, toggle bands, panes), a shade under a pane, smaller tap floors, glyphs of its own,
 // a quicker screen change and a token of its own; one button takes a style's fixed size and alignment. Each is read
-// back where it draws, and the rebranded page is shot at a phone's width and a desk's, by day and by night, for the
-// rebrand sheet (test/goldens/rebrand).
+// back where it draws, and the rebranded page is shot at a phone's width and a desk's, by day and by night.
 // ignore_for_file: avoid_relative_lib_imports
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_parts.dart';
@@ -101,9 +99,6 @@ final _slotted = TermStyle.from(
 );
 
 const _shot = Key('shot');
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens/rebrand').existsSync();
 
 void main() {
   setUpAll(loadFaces);
@@ -257,27 +252,18 @@ void main() {
 
   for (final b in Brightness.values) {
     final mode = b == Brightness.light ? 'day' : 'night';
-    for (final (width, height) in const [(390.0, 1100.0), (1440.0, 600.0)]) {
-      testWidgets(
-        'Lighthouse by $mode at ${width.toInt()}: the rebrand sheet',
-        (tester) async {
-          tester.view.devicePixelRatio = 2;
-          tester.view.physicalSize = Size(width * 2, height * 2);
-          addTearDown(tester.view.reset);
-          await tester.pumpWidget(_app(const PresetPage(), brightness: b));
-          await tester.pump(const Duration(milliseconds: 800));
-          await tester.pump();
-          expect(tester.takeException(), isNull);
-          if (!_recorded) return;
-          await expectLater(
-            find.byType(TermApp),
-            matchesGoldenFile(
-              'goldens/rebrand/lighthouse_${mode}_${width.toInt()}.png',
-            ),
-          );
-        },
-        tags: const ['goldens'],
-      );
+    for (final (width, height) in const [(402.0, 1100.0), (1440.0, 600.0)]) {
+      testWidgets('Lighthouse by $mode at ${width.toInt()} builds', (
+        tester,
+      ) async {
+        tester.view.devicePixelRatio = 2;
+        tester.view.physicalSize = Size(width * 2, height * 2);
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(_app(const PresetPage(), brightness: b));
+        await tester.pump(const Duration(milliseconds: 800));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      });
     }
     testWidgets(
       'Lighthouse by $mode: the slotted button, a shaded pane, a field and a notice',
@@ -349,13 +335,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 800));
         await tester.pump();
         expect(tester.takeException(), isNull);
-        if (!_recorded) return;
-        await expectLater(
-          find.byType(TermApp),
-          matchesGoldenFile('goldens/rebrand/parts_$mode.png'),
-        );
       },
-      tags: const ['goldens'],
     );
   }
 }

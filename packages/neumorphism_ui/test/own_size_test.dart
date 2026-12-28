@@ -521,7 +521,6 @@ void main() {
                 }
                 expect(problems, isEmpty);
               },
-              tags: ['goldens'],
             );
           }
         }
@@ -584,7 +583,7 @@ void main() {
               }
             }
             expect(problems, isEmpty);
-          }, tags: ['goldens']);
+          });
         }
       }
     }

@@ -355,8 +355,6 @@ void main() {
           expect(tester.takeException(), isNull);
           expect(failures, isEmpty, reason: failures.join('\n'));
         },
-        // It compares drawn pixels: the rasterizer's, as a golden's (Linux CI leaves it to macOS).
-        tags: 'goldens',
       );
     }
   }

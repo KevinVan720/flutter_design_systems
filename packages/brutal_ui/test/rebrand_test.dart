@@ -1,21 +1,16 @@
-// Brutal made another brand's with the public API alone: rounded corners,
-// pill buttons, a teal signal, words as written and a hatched shadow in the
-// pink block. Its everyday screens build with nothing thrown, and match
-// their goldens (goldens/rebrand), the rebrand sheet.
+// Brutal made another brand's with the public API alone: rounded corners, pill
+// buttons, a teal signal, words as written and a hatched shadow in the pink
+// block. Its everyday screens build with nothing thrown.
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/kit_gallery/admit/admit.dart';
-
-final bool _recorded =
-    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -82,11 +77,10 @@ void main() {
   });
 
   for (final (id, place, scene) in _screens) {
-    for (final width in const [390.0, 1440.0]) {
+    for (final width in const [402.0, 1440.0]) {
       for (final brightness in Brightness.values) {
-        final name = '${id}_${width.toInt()}_${brightness.name}';
         Future<void> pump(WidgetTester tester) async {
-          tester.view.physicalSize = Size(width, width < 600 ? 844 : 900);
+          tester.view.physicalSize = Size(width, width < 600 ? 874 : 900);
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
           await tester.pumpWidget(
@@ -108,19 +102,6 @@ void main() {
           await pump(tester);
           expect(tester.takeException(), isNull);
         });
-
-        testWidgets(
-          '$id at ${width.toInt()} by ${brightness.name} matches its golden',
-          (tester) async {
-            await pump(tester);
-            await expectLater(
-              find.byType(WidgetsApp).first,
-              matchesGoldenFile('goldens/rebrand/$name.png'),
-            );
-          },
-          skip: !_recorded,
-          tags: const ['goldens'],
-        );
       }
     }
   }

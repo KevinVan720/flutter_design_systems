@@ -103,7 +103,7 @@ void main() {
       await tester.pumpAndSettle();
       faults.addAll(await corners(tester, 'settled'));
       expect(faults, isEmpty, reason: faults.join('\n'));
-    }, tags: const ['goldens']);
+    });
 
     // With a peek each slide keeps its own corners and the frame cuts
     // straight: the frame's round corners squeezed the peek into a capsule
@@ -131,7 +131,7 @@ void main() {
           'the peek is rounded off where the frame ends',
       ];
       expect(faults, isEmpty, reason: faults.join('\n'));
-    }, tags: const ['goldens']);
+    });
 
     testWidgets('its dots say the slide, the carousel its label', (
       tester,

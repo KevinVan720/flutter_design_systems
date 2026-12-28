@@ -19,7 +19,7 @@ void main() {
       ) async {
         await pumpGalleryPage(tester, page, kitPreset, brightness);
         await expectMeetsGuidelines(tester);
-      }, tags: 'goldens');
+      });
     }
   }
 }

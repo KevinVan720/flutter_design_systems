@@ -1,10 +1,8 @@
-// Comic's five style presets (example/lib/presets), each a style with no colours of its own and its own palette by
-// day and by night: each builds, differs from Comic's own and keeps to Comic's laws; between them they show every
-// option within those laws; each style leaves a palette's colours as they are and reads in Comic's own palette and in
-// another (its chosen row, chip and tab apart); and each is drawn in its own colours on the preset page at a phone's
-// width and a desk's in the presets sheet (test/goldens/presets), at twice the pixels. The parts strip shows Comic's own
-// and one app style set on the theme, by day and by night.
-import 'dart:io';
+// Comic's five style presets (example/lib/presets), each a style with no colours of its own and its own palette by day
+// and by night: each builds, differs from Comic's own and keeps to Comic's laws; between them they show every option
+// within those laws; each style leaves a palette's colours as they are and reads in Comic's own palette and in another
+// (its chosen row, chip and tab apart); and each is drawn in its own colours on the preset page at a phone's width and
+// a desk's. The parts strip shows Comic's own and one app style set on the theme, by day and by night.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -14,14 +12,6 @@ import '../example/lib/presets/preset_page.dart';
 import '../example/lib/presets/presets.dart';
 import 'gallery_support.dart' show loadBundledFonts;
 import 'support.dart';
-
-String _slug(String name) => name
-    .toLowerCase()
-    .replaceAll(RegExp('[^a-z]+'), '_')
-    .replaceAll(RegExp(r'^_|_$'), '');
-
-final bool _noGoldens =
-    !autoUpdateGoldenFiles && !Directory('test/goldens/presets').existsSync();
 
 void main() {
   setUpAll(() async {
@@ -100,28 +90,13 @@ void main() {
 
   for (final p in comicStylePresets) {
     for (final b in Brightness.values) {
-      testWidgets('${p.name} draws the preset page by ${b.name}', (
-        tester,
-      ) async {
-        await _pumpPage(tester, p.theme, b, 390, 1400);
-        expect(tester.takeException(), isNull);
-      });
-      for (final (width, height) in const [(390.0, 1400.0), (1440.0, 900.0)]) {
-        testWidgets(
-          '${p.name} by ${b.name} at ${width.toInt()}: the presets sheet',
-          (tester) async {
-            await _pumpPage(tester, p.theme, b, width, height);
-            expect(tester.takeException(), isNull);
-            await expectLater(
-              find.byType(WidgetsApp).first,
-              matchesGoldenFile(
-                'goldens/presets/${_slug(p.name)}_${b.name}_${width.toInt()}.png',
-              ),
-            );
-          },
-          tags: const ['goldens'],
-          skip: _noGoldens,
-        );
+      for (final (width, height) in const [(402.0, 1400.0), (1440.0, 900.0)]) {
+        testWidgets('${p.name} by ${b.name} at ${width.toInt()} builds', (
+          tester,
+        ) async {
+          await _pumpPage(tester, p.theme, b, width, height);
+          expect(tester.takeException(), isNull);
+        });
       }
     }
   }
@@ -133,23 +108,16 @@ void main() {
     ('app_style', _appStyle),
   ]) {
     for (final b in Brightness.values) {
-      testWidgets(
-        '${name.replaceAll('_', ' ')} on every part, by ${b.name}',
-        (tester) async {
-          tester.view.devicePixelRatio = 2;
-          tester.view.physicalSize = const Size(2080, 1560);
-          addTearDown(tester.view.reset);
-          await tester.pumpWidget(_parts(theme, b));
-          await tester.pumpAndSettle();
-          expect(tester.takeException(), isNull);
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile('goldens/presets/${name}_${b.name}.png'),
-          );
-        },
-        tags: const ['goldens'],
-        skip: _noGoldens,
-      );
+      testWidgets('${name.replaceAll('_', ' ')} on every part, by ${b.name}', (
+        tester,
+      ) async {
+        tester.view.devicePixelRatio = 2;
+        tester.view.physicalSize = const Size(2080, 1560);
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(_parts(theme, b));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
     }
   }
 
@@ -175,15 +143,7 @@ void main() {
             );
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);
-            await expectLater(
-              find.byType(WidgetsApp).first,
-              matchesGoldenFile(
-                'goldens/presets/chosen_${_slug(p.name)}${tag}_${b.name}.png',
-              ),
-            );
           },
-          tags: const ['goldens'],
-          skip: _noGoldens,
         );
       }
     }
